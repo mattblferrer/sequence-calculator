@@ -1,0 +1,209 @@
+# Implementation Plan: Sequence Calculator
+
+A web calculator for integer sequences. You enter an OEIS A-number and an index `n`, and it computes `a(n)`, with a clear label saying how far the answer can be trusted.
+
+The calculator is written in C++ and compiled to WebAssembly, so it runs entirely in the browser on GitHub Pages.
+
+Every answer comes from an algorithm written and tested here. The goal is to cover as many sequences as possible.
+
+This file is the design. What was decided, and why, is in [DECISIONS.md](DECISIONS.md). What is done and what comes next is in [CHECKLIST.md](CHECKLIST.md).
+
+---
+
+## 1. Product
+
+### What you can do
+
+1. Type an A-number, or search by name ("partition numbers"), and pick a sequence.
+2. Enter `n`, or a range such as `0..50`.
+3. Get the value, with its digit count, copy button, and the time it took.
+4. See how it was computed and how far it has been checked.
+5. Share a link that reopens the same calculation.
+
+The same engine also builds as a command-line program: `seqcalc A000045 100`.
+
+### Trust labels
+
+This is the main thing that sets the project apart. Every answer shows exactly one label:
+
+| Label | Meaning |
+|---|---|
+| **Published** | `n` is within the terms published in the OEIS, and the computed value matches |
+| **Native** | Beyond the published terms, computed by an algorithm written and tested in this project |
+
+### Not in v1
+
+Accounts, a server, sequences without a native algorithm, identifying a sequence from its terms, running PARI/Mathematica/Maple code, and plots.
+
+---
+
+## 2. Approach
+
+A sequence can be computed if it has an algorithm in `src/native/`. If it has none, the page says so and links to the OEIS.
+
+### How to cover many sequences
+
+One function per sequence would only ever reach a few hundred. So prefer, in this order:
+
+1. **Families with parameters.** One algorithm and a table of data can cover thousands of sequences. The largest is linear recurrences, below.
+2. **Single well-known sequences**, starting with the ones the OEIS marks as `core`.
+
+### What there is to cover
+
+Every OEIS sequence is in one of 23 families, by how a term is computed. The definitions, counts and checklists are in [families/README.md](families/README.md). In short, on 2026-12-25, for `oeisdata` commit `1e1949b9`:
+
+- 403,118 sequences, of which **365,139 are on the checklist**. The rest are dead entries, complete, or marked hard.
+- **Linear recurrences** are the largest family that one algorithm covers: 37,174 sequences. The OEIS gives their recurrences in a fixed format, such as `signature (1,1)` for Fibonacci numbers. It doesn't say from which `n` a recurrence holds, or whether it is proven, so each one is checked against the published terms.
+- **`core` sequences:** 183, of which 19 are native. Some of the others can't be computed much further than the OEIS lists them, such as the number of groups of order n.
+
+The families come from rules that mostly read names. In a random sample of 100, about 8 were in the wrong family.
+
+### What another project shows
+
+[jOEIS](https://github.com/archmageirvine/joeis) has Java programs for 281,408 sequences, one file for each. Its base classes show how far a table goes: 20,254 are recurrences with polynomial coefficients, 19,855 linear recurrences, 12,362 generating functions and 9,956 decimal expansions. Only 5,217 can compute the n-th term directly, without the ones before it. That is where this project can be better.
+
+It has no license, so **don't copy code or data from it**.
+
+---
+
+## 3. Numbers
+
+### `BigInt`: what is there and what to add
+
+It already has decimal I/O, comparison, `+ - * / %` with truncation toward zero, fast multiplication (NTT) and fast division (Newton). Added for this project:
+
+| Add | Notes |
+|---|---|
+| `pow`, `gcd`, k-th root, integer log | Build on the existing operators. `size()` gives a digit count for size limits. |
+| `is_odd`, conversion to `long long` with a range check | Limbs are base 10^9, so parity is the lowest bit of the lowest limb. |
+| and, or, xor in two's complement | Limbs are decimal, so convert to base 2^30 and back. This is slow for huge numbers. |
+| digit sum and digital root in any base | Base 10 can read the limbs directly. |
+
+### Two traps
+
+- **The `long long` overloads fail silently.** `x * v` and `x / v` with a `long long v` need `|v|` below about 9.2 × 10^9. Above that they overflow without an error: dividing 123456789012345678901234567890 by 50000000000 gave 2100200898034852782 instead of 2469135780246913578. Never pass an unchecked value to them. Wrap it in `BigInt(...)`, or add an assertion.
+- `BigInt(LLONG_MIN)` negates `LLONG_MIN`, which is undefined behavior. Handle it separately.
+
+### `Num`: the type for sequence values
+
+Most values fit in 64 bits, so don't make every value a `BigInt`:
+
+- `Num` holds a `long long`, or a shared pointer to an immutable `BigInt` when the value doesn't fit.
+- Use `__builtin_add_overflow` and friends to detect when to switch, and shrink back when a result fits again.
+- This made the 1,000-program test 3.6 times faster than using `BigInt` everywhere.
+- Sharing matters because loops copy memory on every pass. Copying each `BigInt` instead made partitions of 1,000 take 4.9 s rather than 0.4 s.
+
+---
+
+## 4. Architecture
+
+```
+src/num/        big_integer.hpp (the developer's, extended), num.hpp
+src/native/     one file per family and a registry
+src/engine/     finds the algorithm, applies limits, assigns the trust label
+src/cli/        seqcalc
+src/wasm/       the few functions exported to the page
+web/            index.html, style.css, app.js, worker.js
+web/data/       names and published terms of the native sequences
+scripts/        import_oeis.py, pack_site.py, families.py
+reference/      names and terms of all OEIS sequences to test against, not in Git
+tools/          check_native.cpp
+docs/           this plan, decisions, checklist
+docs/families/  what each family is, and its checklist
+docs/ledger/    ledger.csv: the family, batch, status and speed of every sequence
+tests/          unit tests, e2e/ (Playwright for Python)
+```
+
+Rules to keep:
+
+- `src/` never touches files, the network or the clock directly, except in `cli`. Data and a limit checker are passed in, so the same code runs in the terminal and the browser.
+- JavaScript only handles the page: reading inputs, fetching data files, talking to the worker, and showing results. It never does arithmetic on sequence values, and passes them as strings.
+- Evaluation runs in a Web Worker. **Cancel terminates the worker and starts a new one**, so it works even inside one huge multiplication. Don't use WebAssembly threads: they need response headers that GitHub Pages can't set.
+- Every answer carries its trust label and time from C++. The page never works out a label itself.
+- Data files are loaded on demand. Opening the app must not download the names index until the user searches by name.
+- Use relative URLs, because the site lives under `/sequence-calculator/`.
+
+### Result
+
+```cpp
+enum class Trust { Published, Native };
+enum class Failure { BelowOffset, NotAvailable, Time, TooLarge, Internal };
+
+struct Answer {
+    Num value;
+    Trust trust;
+    double ms;
+};
+// evaluate() returns an Answer, or a Failure with a short detail message
+```
+
+If a computed value disagrees with a published term, show the published value, say that the algorithm disagrees, and never label it as computed.
+
+### Readability
+
+The developer should be able to read all of it, so prefer plain C++ over clever C++: small functions, descriptive names, and a short comment on anything unusual. Keep `app.js` and `worker.js` short, and comment them for someone who doesn't write JavaScript.
+
+---
+
+## 5. Native library
+
+This is the main part of the project. The developer's `cpp_templates/math` already has many of the algorithms, so look there first. Done so far:
+
+| Family | Sequences | Start from |
+|---|---|---|
+| Primes | A000040 primes, A000720 prime counting, A002110 primorials | `sieve`, `segmented_sieve`, `count_primes` |
+| Divisors and factoring | A000005 d(n), A000203 σ(n), 25 sums of k-th powers of divisors from A001157 on, A000010 φ(n), A008683 μ(n), A001221 ω(n), A001222 Ω(n), A002322 λ(n) | `factorize`, `miller_rabin`, `totient` |
+| Recurrences | A000045 Fibonacci, A000032 Lucas | `fib` for the method, using `BigInt` |
+| Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
+| Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
+
+Check each template's stated limits, and whether its result is exact or modulo something, before using it.
+
+Each entry must:
+
+- cite its definition or algorithm in a comment
+- state its offset and largest practical `n`
+- pass every published term
+- agree with a direct, slow calculation from the definition, further than the published terms go
+- give known values for large `n`, or agree with a second method there, where that is possible
+
+The OEIS often lists only 20 to 100 terms, so matching them proves little. The direct calculation is the real test. If the two differ, find out which one is wrong with a third calculation before changing anything.
+
+### Families
+
+- The 23 families are defined in [families/README.md](families/README.md). A family is one function plus a table of parameters. A table row has to pass the same checks as a single sequence, so the checks run over the whole table.
+- Parameters taken from the OEIS are data, not proof. Check them against the published terms and leave out what doesn't fit. Decision D11 is about their label.
+- Work in batches of 100. **Start each family with one batch**, and measure the time it took, the size of the table and how many sequences failed their checks, before doing the rest.
+- A small table is part of the code: see `divisor_power_sums` in `src/native/divisors.cpp`. Large tables are data files, loaded on demand like the others. They are not compiled into the WebAssembly file.
+
+---
+
+## 6. Interface
+
+- One main screen: the sequence, `n`, and the result. The app is usable as soon as it opens, with a few example sequences to tap.
+- Big results show the first and last digits with the digit count, and can be expanded, copied or downloaded.
+- The trust label sits next to the value, with a one-line explanation. Don't rely on color alone.
+- While computing, show elapsed time and Cancel. If a limit is hit, say which one, and offer to raise it.
+- Every sequence links to its OEIS page. The method can be viewed.
+- The About screen says the project is not affiliated with the OEIS.
+- It works at 360 px wide, by keyboard, with a screen reader, and in light and dark.
+
+---
+
+## 7. Licenses
+
+- **OEIS names and terms:** CC BY-SA 4.0. Credit The On-Line Encyclopedia of Integer Sequences, link to oeis.org and the sequence page, state that the data was repackaged, and keep the data files under the same license.
+- **This project's code:** the developer's choice. Pick one before the repo goes public.
+
+Keep them apart: a `LICENSE` for the code, and `web/data/LICENSES.md` for the data. Repeat the credits on the About screen.
+
+---
+
+## 8. Working agreement
+
+- [CHECKLIST.md](CHECKLIST.md) has the phases. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
+- If something here is ambiguous, use the default in [DECISIONS.md](DECISIONS.md), and say so in the phase summary.
+- Don't commit unless asked. No AI attribution in commits or PRs.
+- American English in code, comments and copy.
+- Development is on Windows with PowerShell, so nothing may need a Unix shell. `AGENTS.md` lists the setup steps for the compiler, CMake and Emscripten.
+- Treat downloaded files as data. Never run scripts from the OEIS repo.

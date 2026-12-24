@@ -1,0 +1,31 @@
+# Decisions
+
+D1 to D4 and D13 to D17 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+
+The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
+
+| # | Question | Answer |
+|---|----------|--------|
+| D1 | Where do answers come from? | **Only from algorithms written here**, chosen by the developer. Cover as many sequences as possible with them. See PLAN.md, section 2. |
+| D2 | Language? | **C++20**, compiled to WebAssembly with Emscripten. Everything that isn't the page itself lives in C++. The page is plain HTML, CSS and a thin layer of plain JavaScript: no TypeScript, no framework, no JavaScript build step. |
+| D3 | Name? | **Sequence Calculator** |
+| D4 | Hosting? | **GitHub Pages**, with the repo made public. Pages needs a public repo on GitHub's free plan, so it stays off until the launch phase. |
+| D5 | Big integers? | **The developer's own `BigInt`**, copied from `cpp_templates/math/big_integer.cpp` in `mattblferrer/competitive-programming` at commit `6a4256bcedc8e6e2e1c9975e799fbf26c5e0d7be`, and extended. See PLAN.md, section 3. |
+| D6 | What index does `n` mean? | *Default:* the OEIS offset. Primes start at `n = 1`, Fibonacci at `n = 0`. An `n` below the offset is an error that says where the sequence starts. |
+| D7 | Limits? | *Default:* 10 seconds and 1,000,000 digits, both adjustable, with a Cancel button that always works. |
+| D8 | What if a sequence has no algorithm? | *Default:* say so plainly and link to its OEIS page. |
+| D9 | What if a computed value disagrees with the OEIS? | Find out which one is wrong with a third calculation, before changing anything. If it ever happens in the app, it shows the published value and says that they differ. |
+| D10 | Which compiler and tools? | *Default:* GCC or Clang (not MSVC, because `BigInt` uses `__int128` and `<bits/stdc++.h>`), CMake, and CTest. Python for the scripts that pack data. |
+| D11 | Which label for a recurrence listed in the OEIS? | **Open, to decide before Phase 7.** The OEIS line doesn't say whether a recurrence is proven, or from which `n` it holds, so **Native** would promise too much where it is only a guess. *Default:* a third label, **Unproven**, for those, saying where the recurrence comes from and how many published terms it matches. **Native** if it follows from the definition, as for Fibonacci numbers. |
+| D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
+| D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
+| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences and those marked `hard` or `more` are left out. |
+| D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
+| D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
+| D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
+
+## Changes
+
+- **2026-12-25, D1:** native algorithms only.
+- **2026-12-25, D11 and D12:** added.
+- **2026-12-25, D13 to D17:** added, after sorting all OEIS sequences into families as a test.
