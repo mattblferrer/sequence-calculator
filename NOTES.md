@@ -166,23 +166,32 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   the work, not the time, so it is the same on every computer.
 - **When it leaves a sequence out:** fewer than 8 terms, a polynomial that only lists the terms, or several choices of
   coefficients that differ after the known terms.
-- **How much of SR it covers:** about 17,200 of the 25,435 entries have a generating function that gives all terms in the
-  entry, and about 4,000 of them use `solve`. With the b-files, some drop out because the long lists take too much work. The
-  rows would take about 0.9 MB.
+- **Formulas that depend on n:** a row with an `N` in it, such as `product(k=1,N,1/(1-k*x))`, has another series for each
+  term. `[x^n] f(x)^n g(x)` doesn't need that, because Lagrange's formula gives one series for all terms.
+- **Conditions such as** `[x^n] A(x)^(n+1) = (n+1)^n` are written `zero(...)`, which finds A one coefficient after the other.
+- **Sequences in formulas** that aren't native are replaced by their own generating function, from the tables or from
+  their entry. That one only has to give the terms in its entry, because the terms of the final row are all compared.
+- **Where a sum ends:** after 16 terms that are 0 because the powers of x are too high. It used to count all terms that are
+  0, so `sum(n=1,A010051(n)*x^n)` ended at the gap between the primes 523 and 541, and gave 0 for 541. No row in
+  `web/data/` had such a sum.
+- **How much of SR it covers:** about 6 in 10. Of 200 random sequences, 123 got a row that gives all terms, b-files
+  included. Before the reader knew sums inside sums, `N`, numerators, conditions and transforms in words, it was 111 of
+  the same 200. If only the terms in the entries counted, it would be 19,000 of the 25,435.
 - **Trial with the b-files,** not in `web/data/` yet:
 
   | Batch | Rows | Left out: can't be read | Too much work | Other |
   |---|---|---|---|---|
-  | SR-2 | 37 | 59 | 2 | 2 |
-  | SR-120 | 58 | 25 | 12 | 5 |
+  | SR-2 | 48 | 50 | 0 | 2 |
+  | SR-120 | 64 | 17 | 14 | 5 |
 
-  `check_native` compared all 181,942 published terms of these 95, and none was wrong. At the largest n, a term took at
-  most 1 second in a sample of 60, on a cloud machine.
+  `check_native` compared all published terms of these 112 and of the 123 above, 306,785 in total, and none was wrong. As
+  another test, one term was changed in each of 698 sequences, and then none of them got a row.
+- **Too much work:** all known terms together may take about 25 seconds. About 1 in 8 sequences need more, half of them up
+  to 3 times as much. Most have an equation or a sum with 200 to 10,000 terms in the b-file.
 - **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
   old entries often describe theirs in words. Those need another family or a row by hand.
-- **What could be added,** with the number of entries: McKay-Thompson series (425, need the formulas for each class),
-  sums over all whole n with negative powers of x (up to 340), coefficients of x^n in something that depends on n, and
-  numerators or denominators (283).
+- **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
+  are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
 
 ## b-files
 

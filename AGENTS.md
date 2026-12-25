@@ -144,7 +144,7 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py` and `power_series.py` make `web/data/`, `oeis_formulas.py` and `oeis_series.py` read formulas and generating functions from OEIS entries, `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py` and `power_series.py` make `web/data/`, `oeis_formulas.py` and `oeis_series.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py` |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
