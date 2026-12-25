@@ -41,6 +41,7 @@ add_library(engine STATIC
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
+  src/native/reals.cpp
   src/native/formulas.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp

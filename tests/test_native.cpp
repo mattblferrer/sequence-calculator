@@ -181,13 +181,39 @@ static void test_formulas() {
         {"2^(10^n)", "30", "too large"},
         {"n/2", "3", "the formula doesn't give a whole number here"},
         {"1/(n-3)", "3", "the formula divides by 0 here"},
+        // the functions added for the family FM
+        {"n!", "20", "2432902008176640000"},
+        {"(n!)!", "3", "720"},
+        {"sum(k=1,n,k^2)", "10", "385"},
+        {"sum(k=5,n,k)", "4", "0"},                  // empty
+        {"product(k=1,n,2*k-1)", "5", "945"},
+        {"sum(k=1,n,1/k)*n!", "4", "50"},            // fractions on the way
+        {"sum(j=0,n,sum(k=0,j,binomial(j,k)))", "3", "15"},
+        {"round(n/4)", "6", "2"}, {"round(-n/4)", "6", "-1"}, {"ceiling(n/4)", "5", "2"}, {"ceiling(-n/4)", "5", "-1"},
+        {"stirling1(n,2)", "5", "50"}, {"stirling2(n,2)", "5", "15"}, {"associated2(n,2)", "6", "25"},  // no signs
+        {"digitsum(n,10)", "98765", "35"}, {"digitsum(n,2)", "255", "8"},
+        {"A000040(n)", "100", "541"},
+        {"floor(sqrt(n))", "1000000000000000000000000", "1000000000000"},
+        {"floor(exp(n))", "10", "22026"},
+        {"floor(n*pi)", "100", "314"},
+        {"floor(log(n))", "1000", "6"},
+        {"round(n*cos(n))", "3", "-3"},
+        {"floor(10^20*sin(1))", "0", "84147098480789650665"},
+        {"floor(sum(k=1,n,sqrt(k)))", "10", "22"},
+        {"floor(cos(n))", "0", "1"},                 // exactly 1
+        {"sqrt(n)", "4", "a real number needs floor, round or ceiling"},
+        {"floor(sqrt(-n))", "4", "the formula takes the square root of a negative number"},
+        {"floor(log(n))", "0", "the formula takes the logarithm of a number that isn't positive"},
+        {"A000001(n)", "1", "the formula needs a sequence that isn't native"},
+        {"digitsum(n,1)", "5", "digitsum needs n >= 0, b >= 2"},
     };
     for (auto &[formula, n, expected] : samples) CHECK_EQUAL(row_value(formula_row(formula), n), expected);
     CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "-1"), "5");
     CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "0"), "6");
     CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "1"), "1");
     CHECK_EQUAL(row_value("A000001,-5,formula,,,,n|n+100", "-3"), "97");  // -3 mod 2 = 1
-    for (string bad : {"2*", "(n", "n)", "x+1", "2n", "F n", "binomial(n)", "|n", "n**2", "+n"})
+    for (string bad : {"2*", "(n", "n)", "x+1", "2n", "F n", "binomial(n)", "|n", "n**2", "+n", "A(n)", "sum(k=1,n)",
+                       "sum(i=1,n,i)", "exp(x)"})
         CHECK(!reads(formula_row(bad)));
     for (string bad : {"A000001,0,formula,,,,", "A000001,0,formula,,,n", "A000001,0,formula,proven,,,n",
                        "A000001,0,formula,,1,,n", "A000001,0,magic,,1,2,", "A000001,0,formula,,,,binomial(n,2)"})

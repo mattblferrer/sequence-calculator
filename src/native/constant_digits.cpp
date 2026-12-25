@@ -300,6 +300,10 @@ static NativeSequence digits_of(int id, ll offset, ll largest, const Approximati
     return {.id = id, .offset = offset, .largest = largest, .compute = digit, .method = method, .list = list};
 }
 
+BigInt pi_digits(ll places, Limits &limits) { return pi(places, limits); }
+BigInt log_2_digits(ll places, Limits &limits) { return log_2(places, limits); }
+BigInt euler_constant_digits(ll places, Limits &limits) { return euler_constant(places, limits); }
+
 vector<NativeSequence> constant_digits() {
     return {
         digits_of(796, 1, 700000, pi,

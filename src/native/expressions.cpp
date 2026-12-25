@@ -52,7 +52,7 @@ private:
     }
     Node power() {  // 2^3^n is 2^(3^n)
         Node base = single();
-        while (series && accept("!")) base = combine('!', {base});
+        while (accept("!")) base = combine('!', {base});
         if (accept("^")) return combine('^', {base, sign()});
         return base;
     }
@@ -91,8 +91,14 @@ private:
             return node;
         }
         if (series && accept("x")) return {'x', 0, {}, true};
-        if (series && accept("k")) return {'k', 0, {}};
-        if (series && accept("A")) return sequence_or_unknown();
+        if (accept("k")) return {'k', 0, {}};
+        if (!series && accept("j")) return {'j', 0, {}};
+        if (!series && accept("pi")) return {'P', 0, {}};
+        if (accept("A")) {
+            Node node = sequence_or_unknown();
+            if (!series && node.kind != 'a') fail();  // a formula in n only has terms
+            return node;
+        }
         expect("n");
         return {'n', 0, {}};
     }

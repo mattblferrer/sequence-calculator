@@ -1,16 +1,41 @@
-// Sequences given by a formula in n, such as 1+F(2*n+1)+(-1)^n*L(n). The formulas are text in web/data/tables.
+// Sequences given by a formula in n, such as 1+F(2*n+1)+(-1)^n*L(n). The formulas are text in web/data/tables, or in
+// formula_table.cpp.
 //
-// They can have whole numbers, n, + - * / ^ and brackets, a%b (never negative), floor(x), binomial(n,k), and the
-// Fibonacci and Lucas numbers F(n) and L(n). Everything is exact: a value on the way can be a fraction, but not a(n).
+// They can have whole numbers, n, + - * / ^ and brackets, a%b (never negative), n! and these functions:
+//   floor(x), round(x), ceiling(x)      x can be a real number, see below
+//   binomial(n,k), F(n), L(n)           F and L are the Fibonacci and Lucas numbers
+//   stirling1(n,k), stirling2(n,k)      Stirling numbers of both kinds, the first without signs
+//   associated2(n,k)                    ways to split n things into k groups of at least 2
+//   digitsum(n,b)                       the sum of the digits of n >= 0 in base b
+//   sum(k=1,n,y), product(k=1,n,y)      y for k from 1 to n; also with j instead of k, for a sum inside a sum
+//   A000040(n)                          a term of a sequence that is native itself
+// Everything is exact: a value on the way can be a fraction, but not a(n).
+//
+// Inside floor, round and ceiling, there can also be real numbers: sqrt, exp, log, sin, cos, tan, sinh, cosh and pi.
+// They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
 
+#include <map>
 #include <sstream>
 
 #include "native/expressions.hpp"
+#include "native/reals.hpp"
 #include "num/big_math.hpp"
 
 const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b', ","}};
 
-// ---- calculating ----
+const vector<FunctionName> FORMULA_FUNCTIONS = [] {
+    vector<FunctionName> all = NUMBER_FUNCTIONS;
+    const vector<FunctionName> more{
+        {"round(", 'R'},         {"ceiling(", 'U'},       {"stirling1(", 'Z', ","}, {"stirling2(", 'z', ","},
+        {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sum(k=", 'u', ",,"},  {"product(k=", 'p', ",,"},
+        {"sum(j=", 'v', ",,"},   {"product(j=", 'w', ",,"}, {"sqrt(", 'q'},         {"exp(", 'e'},
+        {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
+        {"cos(", 'c'},           {"tan(", 't'}};
+    all.insert(all.end(), more.begin(), more.end());
+    return all;
+}();
+
+// ---- whole numbers and fractions ----
 
 static Num times(const Num &a, const Num &b, Limits &limits) {
     if (a.is_small() && b.is_small()) return a * b;
@@ -29,6 +54,17 @@ static Fraction make_fraction(Num top, Num bottom) {
     return {top, bottom};
 }
 
+static Fraction add(const Fraction &a, const Fraction &b, Limits &limits) {
+    if (a.bottom == b.bottom) return make_fraction(a.top + b.top, a.bottom);
+    return make_fraction(times(a.top, b.bottom, limits) + times(b.top, a.bottom, limits), times(a.bottom, b.bottom, limits));
+}
+
+static Fraction in_lowest_terms(const Fraction &x, Limits &limits) {
+    if (x.bottom == Num(1)) return x;
+    const Num common = big_gcd(x.top.to_big(), x.bottom.to_big(), limits);
+    return {x.top / common, x.bottom / common};
+}
+
 static Num whole(const Fraction &x) {
     if (x.bottom != Num(1)) throw EvalError(Failure::Internal, "the formula doesn't give a whole number here");
     return x.top;
@@ -45,84 +81,298 @@ static Num power(const Num &base, const Num &exponent, Limits &limits) {  // exp
     return big_pow(base.to_big(), small_whole({exponent}), limits);
 }
 
-Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k) {
-    limits.tick();
-    vector<Fraction> x;
-    for (const Node &part : node.parts) x.push_back(calculate(part, n, limits, k));
-    switch (node.kind) {
-        case '0': return {node.number};
-        case 'n': return {n};
-        case 'k': return {k};
-        case '!': return {factorial(whole(x[0]), limits)};
-        case '~': return {-x[0].top, x[0].bottom};
-        case '+':
-        case '-': {
-            Num second = node.kind == '+' ? x[1].top : -x[1].top;
-            if (x[0].bottom == x[1].bottom) return make_fraction(x[0].top + second, x[0].bottom);
-            return make_fraction(times(x[0].top, x[1].bottom, limits) + times(second, x[0].bottom, limits),
-                                 times(x[0].bottom, x[1].bottom, limits));
+static ll small_count(const Num &x) {  // for the size of a table
+    if (x.sign() < 0 || x > Num(100000000)) throw EvalError(Failure::TooLarge, "a number got far too large");
+    return x.small();
+}
+
+// |s(n, k)|, the permutations of n things with k cycles: c(n, k) = c(n - 1, k - 1) + (n - 1) c(n - 1, k)
+static Num stirling1(ll n, ll k, Limits &limits) {
+    if (k < 0 || k > n) return 0;
+    vector<BigInt> row(k + 1);
+    row[0] = 1;
+    for (ll m = 1; m <= n; m++)
+        for (ll j = min(m, k); j >= 0; j--) {
+            row[j] = row[j] * (m - 1) + (j > 0 ? row[j - 1] : BigInt(0));
+            limits.tick(1 + (ll)row[j].a.size());
         }
-        case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits));
-        case '/': return make_fraction(times(x[0].top, x[1].bottom, limits), times(x[0].bottom, x[1].top, limits));
-        case '^': {
-            Num exponent = whole(x[1]);
-            if (exponent.sign() < 0) {
-                exponent = -exponent;
-                swap(x[0].top, x[0].bottom);
-            }
-            return make_fraction(power(x[0].top, exponent, limits), power(x[0].bottom, exponent, limits));
+    return row[k];
+}
+
+// S(n, k), the ways to split n things into k groups: S(n, k) = S(n - 1, k - 1) + k S(n - 1, k)
+static Num stirling2(ll n, ll k, Limits &limits) {
+    if (k < 0 || k > n) return 0;
+    vector<BigInt> row(k + 1);
+    row[0] = 1;
+    for (ll m = 1; m <= n; m++)
+        for (ll j = min(m, k); j >= 0; j--) {
+            row[j] = row[j] * j + (j > 0 ? row[j - 1] : BigInt(0));
+            limits.tick(1 + (ll)row[j].a.size());
         }
-        case '%': {
-            Num value = whole(x[0]), divisor = whole(x[1]);
-            if (divisor.sign() <= 0) throw EvalError(Failure::Internal, "the formula divides by 0 here");
-            return {value - floor_divide(value, divisor) * divisor};
+    return row[k];
+}
+
+// The same with groups of at least 2: S2(n, k) = k S2(n - 1, k) + (n - 1) S2(n - 2, k - 1). The last thing is in a group
+// with others, or in a pair with one of the other n - 1.
+static Num associated2(ll n, ll k, Limits &limits) {
+    if (k < 0 || 2 * k > n) return 0;
+    vector<BigInt> before(k + 1), now(k + 1);  // rows m - 2 and m - 1
+    now[0] = 1;                               // m - 1 = 0
+    for (ll m = 1; m <= n; m++) {
+        vector<BigInt> next(k + 1);
+        for (ll j = 1; j <= k && 2 * j <= m; j++) {
+            next[j] = now[j] * j + before[j - 1] * (m - 1);
+            limits.tick(1 + (ll)next[j].a.size());
         }
-        case 'f': return {floor_divide(x[0].top, x[0].bottom)};
-        case 'b': {
-            Num upper = whole(x[0]);
-            ll k = small_whole(x[1]);
-            if (k < 0 || upper < Num(k)) return {0};  // also for a negative upper, where conventions differ
-            if (Num(k) > upper - Num(k)) k = (upper - Num(k)).small();
-            return {binomial(upper.to_big(), k, limits)};
-        }
-        case 'F':
-        case 'L': {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
-            Num index = whole(x[0]);
-            Num value = (node.kind == 'F' ? fibonacci : lucas)(index.abs(), limits);
-            return {index.sign() < 0 && index.is_odd() == (node.kind == 'L') ? -value : value};
-        }
-        default: throw EvalError(Failure::Internal, "the formula has something that isn't a number");
+        before = std::move(now);
+        now = std::move(next);
     }
+    return now[k];
+}
+
+// ---- calculating ----
+
+namespace {
+
+// does it have a real number in it, outside a floor, round or ceiling?
+bool is_real(const Node &node) {
+    if (string("qelsctSCP").find(node.kind) != string::npos) return true;
+    if (string("fRU").find(node.kind) != string::npos) return false;
+    for (const Node &part : node.parts)
+        if (is_real(part)) return true;
+    return false;
+}
+
+bool has_real(const Node &node) {  // anywhere
+    if (string("qelsctSCP").find(node.kind) != string::npos) return true;
+    for (const Node &part : node.parts)
+        if (has_real(part)) return true;
+    return false;
+}
+
+struct Evaluation {
+    Num n, k = 0, j = 0;
+    Limits &limits;
+    map<pair<int, ll>, Num> terms = {};  // of other sequences, as a formula often needs the same one many times
+
+    Fraction exact(const Node &node) {
+        limits.tick();
+        const vector<Node> &parts = node.parts;
+        switch (node.kind) {
+            case 'u':
+            case 'p':
+            case 'v':
+            case 'w': return sum_or_product(node);
+            case 'f':
+            case 'R':
+            case 'U': return {floor_of(node)};
+            case 'a': return {term((int)node.number.small(), small_whole(exact(parts[0])))};
+            default: break;
+        }
+        vector<Fraction> x;
+        for (const Node &part : parts) x.push_back(exact(part));
+        switch (node.kind) {
+            case '0': return {node.number};
+            case 'n': return {n};
+            case 'k': return {k};
+            case 'j': return {j};
+            case '!': return {factorial(whole(x[0]), limits)};
+            case '~': return {-x[0].top, x[0].bottom};
+            case '+': return add(x[0], x[1], limits);
+            case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
+            case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits));
+            case '/': return make_fraction(times(x[0].top, x[1].bottom, limits), times(x[0].bottom, x[1].top, limits));
+            case '^': {
+                Num exponent = whole(x[1]);
+                if (exponent.sign() < 0) {
+                    exponent = -exponent;
+                    swap(x[0].top, x[0].bottom);
+                }
+                return make_fraction(power(x[0].top, exponent, limits), power(x[0].bottom, exponent, limits));
+            }
+            case '%': {
+                Num value = whole(x[0]), divisor = whole(x[1]);
+                if (divisor.sign() <= 0) throw EvalError(Failure::Internal, "the formula divides by 0 here");
+                return {value - floor_divide(value, divisor) * divisor};
+            }
+            case 'b': {
+                Num upper = whole(x[0]);
+                ll k = small_whole(x[1]);
+                if (k < 0 || upper < Num(k)) return {0};  // also for a negative upper, where conventions differ
+                if (Num(k) > upper - Num(k)) k = (upper - Num(k)).small();
+                return {binomial(upper.to_big(), k, limits)};
+            }
+            case 'F':
+            case 'L': {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
+                Num index = whole(x[0]);
+                Num value = (node.kind == 'F' ? fibonacci : lucas)(index.abs(), limits);
+                return {index.sign() < 0 && index.is_odd() == (node.kind == 'L') ? -value : value};
+            }
+            case 'Z': return {stirling1(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case 'z': return {stirling2(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case 'Q': return {associated2(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case 'D': {
+                const Num value = whole(x[0]), base = whole(x[1]);
+                if (value.sign() < 0 || base < Num(2)) throw EvalError(Failure::Internal, "digitsum needs n >= 0, b >= 2");
+                return {digit_sum(value.to_big(), base.to_big(), limits)};
+            }
+            default:
+                if (is_real(node)) throw EvalError(Failure::Internal, "a real number needs floor, round or ceiling");
+                throw EvalError(Failure::Internal, "the formula has something that isn't a number");
+        }
+    }
+
+    Num term(int id, ll index) {
+        auto found = terms.find({id, index});
+        if (found != terms.end()) return found->second;
+        const NativeSequence *sequence = find_native(id);
+        if (!sequence) throw EvalError(Failure::Internal, "the formula needs a sequence that isn't native");
+        if (index < sequence->offset) throw EvalError(Failure::Internal, "the formula needs a term below the offset");
+        return terms[{id, index}] = compute_native(*sequence, index, limits);
+    }
+
+    // a sum or product from parts[0] to parts[1] of parts[2], over k or j
+    Fraction sum_or_product(const Node &node) {
+        const bool is_sum = node.kind == 'u' || node.kind == 'v';
+        Num &variable = node.kind == 'u' || node.kind == 'p' ? k : j;
+        const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
+        Fraction total{is_sum ? 0 : 1};
+        for (variable = first; variable <= last; variable = variable + 1) {
+            const Fraction next = exact(node.parts[2]);
+            if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
+            else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
+                                                       times(total.bottom, next.bottom, limits)), limits);
+        }
+        variable = saved;
+        return total;
+    }
+
+    // floor, round or ceiling
+    Num floor_of(const Node &node) {
+        const Node &inside = node.parts[0];
+        if (is_real(inside)) return real_floor(node);
+        const Fraction x = exact(inside);
+        if (node.kind == 'f') return floor_divide(x.top, x.bottom);
+        if (node.kind == 'U') return -floor_divide(-x.top, x.bottom);
+        return floor_divide(x.top * 2 + x.bottom, x.bottom * 2);  // x + 1/2
+    }
+
+    // the same with real numbers, with more and more limbs until it is certain
+    Num real_floor(const Node &node) {
+        const Node &inside = node.parts[0];
+        if (node.kind == 'f' && inside.kind == 'q' && !is_real(inside.parts[0])) {
+            // floor(sqrt(x)) = floor(sqrt(floor(x)))
+            const Num whole_part = floor_of({'f', 0, {inside.parts[0]}});
+            if (whole_part.sign() < 0)
+                throw EvalError(Failure::Internal, "the formula takes the square root of a negative number");
+            return big_root(whole_part.to_big(), 2, limits);
+        }
+        for (int limbs = 2;;) {
+            int next = 2 * limbs;
+            try {
+                const Reals reals(limbs, limits);
+                Ball x = approximate(inside, reals);
+                if (node.kind == 'R') x = reals.plus(x, reals.fraction(1, 2));
+                if (node.kind == 'U') x = reals.negative(x);
+                if (optional<BigInt> result = reals.floor(x)) return node.kind == 'U' ? -*result : *result;
+                // A radius of r limbs needs about r more, such as for exp(n) with many digits before the point.
+                next = std::max(next, limbs + (int)x.radius.a.size() + 1);
+            }
+            catch (const NeedsMorePrecision &) {
+            }
+            limits.check_time();
+            limbs = next;
+        }
+    }
+
+    Ball approximate(const Node &node, const Reals &reals) {
+        limits.tick();
+        if (!is_real(node)) {
+            const Fraction x = exact(node);
+            return reals.fraction(x.top.to_big(), x.bottom.to_big());
+        }
+        const vector<Node> &parts = node.parts;
+        if (node.kind == 'u') {
+            const Num saved = k, last = whole(exact(parts[1]));
+            Ball total{0, 0};
+            for (k = whole(exact(parts[0])); k <= last; k = k + 1) total = reals.plus(total, approximate(parts[2], reals));
+            k = saved;
+            return total;
+        }
+        if (node.kind == '^') {
+            const ll exponent = small_whole(exact(parts[1]));
+            const Ball base = approximate(parts[0], reals), result = reals.power(base, std::abs(exponent));
+            return exponent >= 0 ? result : reals.divided(reals.fraction(1, 1), result);
+        }
+        if (node.kind == 'P') return reals.pi();
+        vector<Ball> x;
+        for (const Node &part : parts) x.push_back(approximate(part, reals));
+        switch (node.kind) {
+            case '~': return reals.negative(x[0]);
+            case '+': return reals.plus(x[0], x[1]);
+            case '-': return reals.minus(x[0], x[1]);
+            case '*': return reals.times(x[0], x[1]);
+            case '/': return reals.divided(x[0], x[1]);
+            case 'q': return reals.sqrt(x[0]);
+            case 'e': return reals.exp(x[0]);
+            case 'l': return reals.log(x[0]);
+            case 's': return reals.sin(x[0]);
+            case 'c': return reals.cos(x[0]);
+            case 't': return reals.divided(reals.sin(x[0]), reals.cos(x[0]));
+            case 'S':
+            case 'C': {  // (e^x -+ e^-x) / 2
+                const Ball up = reals.exp(x[0]), down = reals.exp(reals.negative(x[0]));
+                const Ball both = node.kind == 'S' ? reals.minus(up, down) : reals.plus(up, down);
+                return reals.divided(both, reals.fraction(2, 1));
+            }
+            default: throw EvalError(Failure::Internal, "the formula has something that isn't a real number");
+        }
+    }
+};
+
+}  // namespace
+
+Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k) {
+    return Evaluation{n, k, 0, limits}.exact(node);
 }
 
 // ---- the table ----
+
+NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first) {
+    if (formula.empty()) throw runtime_error("the formula is missing");
+    vector<Node> formulas;
+    istringstream items(formula);
+    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, FORMULA_FUNCTIONS));
+
+    NativeSequence sequence;
+    sequence.offset = offset;
+    sequence.given = (ll)first.size();
+    sequence.from_oeis = true;
+    string text = formula;
+    for (size_t bar; (bar = text.find('|')) != string::npos;) text.replace(bar, 1, " or ");
+    sequence.method = "a(n) = " + text + ", with exact fractions.";
+    if (formulas.size() > 1)
+        sequence.method += " Which one depends on n mod " + std::to_string(formulas.size()) + " = 0, 1, and so on.";
+    if (text.find("F(") != string::npos || text.find("L(") != string::npos)
+        sequence.method += " F(n) and L(n) are Fibonacci and Lucas numbers.";
+    bool real = false;
+    for (const Node &node : formulas) real |= has_real(node);
+    if (real) sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
+    sequence.compute = [=](const Num &n, Limits &limits) {
+        if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
+        Num which = n % Num((ll)formulas.size());
+        if (which.sign() < 0) which = which + (ll)formulas.size();
+        Num value = whole(Evaluation{n, 0, 0, limits}.exact(formulas[which.small()]));
+        limits.check_digits((double)value.digits());
+        return value;
+    };
+    return sequence;
+}
 
 // A row such as A005517,1,formula,,,1 2,3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
 // The first terms are those before the formula starts. With | there are several, for n mod 2, 3, ... = 0, 1, ...
 NativeSequence read_formula(const TableRow &row) {
     if (!row.status.empty() || !row.coefficients.empty())
         throw runtime_error("a formula has no status and no coefficients");
-    if (row.formula.empty()) throw runtime_error("the formula is missing");
-    vector<Num> first = read_numbers(row.first_terms);
-    vector<Node> formulas;
-    istringstream items(row.formula);
-    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, NUMBER_FUNCTIONS));
-
-    NativeSequence sequence;
-    sequence.given = (ll)first.size();
-    string text = row.formula;
-    for (size_t bar; (bar = text.find('|')) != string::npos;) text.replace(bar, 1, " or ");
-    sequence.method = "a(n) = " + text + ", with exact fractions.";
-    if (formulas.size() > 1)
-        sequence.method += " Which one depends on n mod " + std::to_string(formulas.size()) + " = 0, 1, and so on.";
-    if (text.find_first_of("FL") != string::npos) sequence.method += " F(n) and L(n) are Fibonacci and Lucas numbers.";
-    sequence.compute = [=, offset = row.offset](const Num &n, Limits &limits) {
-        if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
-        Num which = n % Num((ll)formulas.size());
-        if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(calculate(formulas[which.small()], n, limits));
-        limits.check_digits((double)value.digits());
-        return value;
-    };
-    return sequence;
+    return formula_sequence(row.formula, row.offset, read_numbers(row.first_terms));
 }
