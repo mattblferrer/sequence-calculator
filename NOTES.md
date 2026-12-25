@@ -184,6 +184,38 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   sums over all whole n with negative powers of x (up to 340), coefficients of x^n in something that depends on n, and
   numerators or denominators (283).
 
+## Formulas
+
+- **FM-1:** 93 of the 100 are native, 86 of them new. All of their terms match the OEIS, b-files included.
+- **One method and a table:** 73 of the 86 are a formula as text in `src/native/formula_table.cpp`, such as
+  `2*(3*n)!/((2*n+1)!*(n+1)!)`. Two more are rows of generating functions. The other 11 have a few lines each in
+  `src/native/formula_functions.cpp`: Bessel functions, counts up to symmetry, records, and lists that a formula would
+  repeat for each n.
+- **The language** of formulas in n now also has n!, sums and products over k and j, round and ceiling, Stirling numbers
+  of both kinds, 2-associated ones, digit sums, and terms of other native sequences, such as `A000040(n)`. The header of
+  `src/native/formulas.cpp` lists it all.
+- **Real numbers:** inside floor, round and ceiling, a formula can have sqrt, exp, log, sin, cos, tan, sinh, cosh and pi.
+  `src/native/reals.cpp` computes them as a center and a bound on the error, and tries again with more digits until the
+  result is certain. So `floor(exp(n))` is never wrong where e^n is close to a whole number. It only gets slower.
+- **exp(n) for large n** is e^n by repeated squaring times e^r for the rest, with 0 <= r < 1. The series for all of e^n
+  took 18 seconds at n = 100,000. This takes 0.4.
+- **Time:** at the largest n of each row, under 6 seconds on a cloud machine. Rows with large factorials, such as
+  A000139, stop at n = 50,000 to 100,000, because a number on the way passes the limit of 1,000,000 digits.
+- **A000805** uses the recurrence of order 15 that the entry states as a fact (Irvine), checked against its b-file.
+- **Direct calculations** are in `tests/test_formulas.cpp`, in 10 parts: other series for the real numbers, and trying
+  every case for small n, such as all set partitions, all permutations and all 2-colorings of a cube.
+- **Left out:**
+
+  | Sequence | Why | Suggested family |
+  |---|---|---|
+  | A000020 primitive polynomials over GF(2) | needs the factors of 2^n - 1 | FF |
+  | A000092, A000223 records of 3-dimensional lattice points | counts up to about 2 x 10^7, too slow this way | VS |
+  | A000134 zeros of the Bessel function J_0 | needs a search for zeros, with certain bounds | CD |
+  | A000230 first prime gaps of 2n | primes up to 10^18 | PS |
+  | A000319, A000329 iterated tan | a recurrence of real numbers | RC |
+
+- **`calculator.wasm`** wasn't built here, because the cloud session has no Emscripten.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
