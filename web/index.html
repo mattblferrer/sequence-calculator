@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sequence Calculator</title>
+  <meta name="description" content="Compute terms of integer sequences from the OEIS, and see how far to trust them.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Everything comes from this site, and nothing else can be loaded. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Sequence Calculator</h1>
+    <p>Compute any term of <span id="sequence-count">many</span> integer sequences, and see how far to trust it.</p>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <div class="field sequence-field">
+        <label for="sequence">Sequence</label>
+        <input id="sequence" type="text" role="combobox" aria-expanded="false" aria-controls="matches"
+               aria-autocomplete="list" aria-describedby="sequence-about" spellcheck="false" autocapitalize="off"
+               placeholder="A000045, or words from its name">
+        <ul id="matches" role="listbox" aria-label="Matching sequences" hidden></ul>
+      </div>
+      <div class="field">
+        <label for="n">n</label>
+        <input id="n" type="text" inputmode="text" spellcheck="false" aria-describedby="n-hint">
+      </div>
+      <button id="calculate" type="submit">Calculate</button>
+      <p id="sequence-about"></p>
+      <p id="n-hint">A whole number, or a range such as 0..50</p>
+      <details id="limits">
+        <summary>Limits</summary>
+        <label for="seconds">Seconds</label>
+        <input id="seconds" type="number" min="1" max="86400" step="1" value="10" required>
+        <label for="max-digits">Digits</label>
+        <input id="max-digits" type="number" min="10" max="100000000" step="1" value="1000000" required>
+      </details>
+    </form>
+
+    <section id="busy" hidden>
+      <p><span id="busy-text">Computing</span> <span id="elapsed"></span></p>
+      <button id="cancel" type="button">Cancel</button>
+    </section>
+
+    <!-- what a screen reader announces when a calculation ends -->
+    <p id="announcement" class="visually-hidden" role="status"></p>
+
+    <section id="problem" hidden>
+      <h2 id="problem-title"></h2>
+      <p id="problem-detail"></p>
+      <p id="problem-link"></p>
+      <button id="raise" type="button" hidden></button>
+    </section>
+
+    <section id="result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title"></h2>
+      <div id="value"></div>
+      <p id="disagrees" hidden>Our algorithm disagrees with this published term.</p>
+      <div id="trust">
+        <strong id="trust-label"></strong>
+        <span id="explanation"></span>
+      </div>
+      <p id="facts"></p>
+      <div class="actions">
+        <button id="expand" type="button" hidden>Show all digits</button>
+        <button id="copy" type="button">Copy value</button>
+        <button id="download" type="button">Download</button>
+        <button id="copy-link" type="button">Copy link</button>
+      </div>
+    </section>
+
+    <section id="table" aria-labelledby="table-title" hidden>
+      <h2 id="table-title"></h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">n</th><th scope="col">Value</th><th scope="col">Trust</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <dl id="legend"></dl>
+      <div class="actions">
+        <button id="copy-table" type="button">Copy values</button>
+        <button id="download-table" type="button">Download</button>
+        <button id="copy-table-link" type="button">Copy link</button>
+      </div>
+    </section>
+
+    <details id="how" hidden>
+      <summary>How it was computed</summary>
+      <p id="method"></p>
+    </details>
+
+    <section id="examples">
+      <h2>Try one of these</h2>
+      <ul></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Names and published terms are from <a href="https://oeis.org/">The On-Line Encyclopedia of Integer Sequences</a>,
+      repackaged under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. This project
+      is not affiliated with it.</p>
+  </footer>
+</body>
+</html>
