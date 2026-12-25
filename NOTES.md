@@ -109,7 +109,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   Above that, only the formulas speak for it.
 - **Moved to another family:** A000959 (GR), A001003, A002487 and A006318 (RC), A020653 and A038567 to A038569 (TR), A000140 (PW),
   A001190 (CT), A001285 (DF) and A003415 (FF).
-- **`calculator.wasm`** grew from 333 KB to 584 KB.
+- **`calculator.wasm`** grew from 333 KB to 584 KB, and to 626 KB with MU-1.
 
 ## b-files
 

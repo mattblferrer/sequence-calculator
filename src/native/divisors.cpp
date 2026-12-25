@@ -1,6 +1,6 @@
-// Functions of the prime factorization, with miller_rabin, pollard_rho and factorize adapted from the developer's
-// cpp_templates/math. Changed: the random numbers have a fixed seed (the code here may not read a clock), each thread
-// has its own, and the search stops at the time limit.
+// Functions of the prime factorization, with miller_rabin (here is_prime), pollard_rho and factorize adapted from the
+// developer's cpp_templates/math. Changed: the random numbers have a fixed seed (the code here may not read a clock),
+// each thread has its own, and the search stops at the time limit. multiplicative.cpp uses is_prime and factorize too.
 
 #include <numeric>
 #include <random>

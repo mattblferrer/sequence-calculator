@@ -4,7 +4,7 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**37,328 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
+**37,404 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
 | ID | Family | Native | Sequences | Batches |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [RC](02-recurrences.md) | Other recurrences | 7 | 6,152 | 62 |
 | [FM](03-formulas.md) | Formulas | 5 | 18,649 | 187 |
 | [SR](04-series.md) | Power series | 8 | 25,435 | 255 |
-| [MU](05-multiplicative.md) | Multiplicative functions | 37 | 3,169 | 32 |
+| [MU](05-multiplicative.md) | Multiplicative functions | 113 | 3,169 | 32 |
 | [FF](06-factor-functions.md) | Divisors and factors | 9 | 12,254 | 123 |
 | [DF](07-digit-functions.md) | Digit functions | 4 | 15,085 | 151 |
 | [PS](08-prime-search.md) | Primes with a property | 7 | 16,369 | 164 |

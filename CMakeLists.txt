@@ -37,13 +37,14 @@ add_library(engine STATIC
   src/native/registry.cpp
   src/native/primes.cpp
   src/native/divisors.cpp
+  src/native/multiplicative.cpp
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/formulas.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
   src/native/digits.cpp
-  src/native/multiplicative_functions.cpp
+  src/native/modular_forms.cpp
   src/native/factor_functions.cpp
   src/native/partition_counts.cpp
   src/native/number_searches.cpp

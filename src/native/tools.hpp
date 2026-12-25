@@ -9,13 +9,7 @@ using i128 = __int128;
 
 ll isqrt(ll n);  // floor(sqrt(n)) for 0 <= n < 9e18
 
-bool is_prime(ll n);
-struct Factor {
-    ll prime;
-    int exponent;
-};
-vector<Factor> factorize(ll n, Limits &limits);  // n >= 1, primes in increasing order
-ll power(ll base, int exponent);                 // only where the result fits, such as p^e that divides n
+ll power(ll base, int exponent);  // only where the result fits, such as p^e that divides n
 
 vector<ll> primes_up_to(ll n, Limits &limits);
 vector<ll> primes_between(ll low, ll high, Limits &limits);  // in [low, high]

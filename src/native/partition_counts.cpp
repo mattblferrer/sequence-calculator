@@ -23,13 +23,15 @@ static vector<Num> to_nums(const vector<BigInt> &values) { return {values.begin(
 
 // A000041: https://oeis.org/A000041
 // Euler: p(n) = p(n - 1) + p(n - 2) - p(n - 5) - p(n - 7) + ... About n^1.5 additions.
-static vector<Num> partitions(ll n, Limits &limits) {
+static vector<Num> all_partitions(ll n, Limits &limits) {
     // log10 p(n) is a little below pi sqrt(2n/3) / log(10), by the formula of Hardy and Ramanujan
     limits.check_digits(1.1 * sqrt((double)n) - 10 - log10((double)n + 1));
     vector<BigInt> p{1};
     for (ll m = 1; m <= n; m++) p.push_back(-pentagonal_sum(p, m, limits));
     return to_nums(p);
 }
+
+Num partitions(const Num &n, Limits &limits) { return all_partitions(n.small(), limits).back(); }
 
 // A000009, partitions into distinct parts: https://oeis.org/A000009
 // The product of (1 + x^k) is that of (1 - x^(2k)) / (1 - x^k). So the same recurrence holds, but the sum is not always
@@ -160,7 +162,7 @@ static vector<Num> huffman_codes(ll n, Limits &limits) {
 
 vector<NativeSequence> partition_counts() {
     return {
-        from_list(41, 0, 150000, partitions, "Euler's recurrence with pentagonal numbers."),
+        from_list(41, 0, 150000, all_partitions, "Euler's recurrence with pentagonal numbers."),
         from_list(9, 0, 130000, distinct_partitions,
                  "Euler's recurrence with pentagonal numbers, adapted to different parts."),
         from_list(219, 0, 10000, plane_partitions,

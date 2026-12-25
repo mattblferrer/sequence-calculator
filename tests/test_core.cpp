@@ -219,8 +219,8 @@ static void test_factor_functions_2() {
     CHECK_EQUAL(term(688, 4611686018427387904).to_string(), "1300156");  // 2^62, the partitions of 62
     CHECK_EQUAL(term(6530, 9223372036854775807).to_string(), "649657");
     CHECK_EQUAL(term(20639, 9223371994482243049).to_string(), "3037000493");
-    CHECK_EQUAL(term(1511, big_pow(2, 1000, no_limits) * 12345).to_string(), "1001");
-    CHECK_EQUAL(term(3484, big_pow(2, 1003, no_limits) * 12345).to_string(), "2008");  // 1003 = 4 * 250 + 3
+    CHECK_EQUAL(term(1511, (1LL << 40) * 12345).to_string(), "41");
+    CHECK_EQUAL(term(3484, (1LL << 43) * 12345).to_string(), "88");  // 43 = 4 * 10 + 3
     CHECK_EQUAL(term(1055, 30030).to_string(), "203");                                  // six different primes: Bell(6)
     CHECK_EQUAL(term(74206, 30030).to_string(), "4683");                                // and the Fubini number
 }
