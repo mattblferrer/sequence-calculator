@@ -675,6 +675,12 @@ static void test_equations() {
     // inside a larger formula
     CHECK_EQUAL(solved("exp(x*solve(A=1+x*A^2,1))-exp((1-sqrt(1-4*x))/2)", 60, 1), "0");
 
+    // Terms can be 0 for longer than it takes to end a sum: there is no prime between 523 and 541.
+    for (string zero : {"sum(n=1,A010051(n)*x^n)-sum(n=1,x^A000040(n))", "sum(n=0,A010052(n)*x^n)-(theta(x,x)+1)/2",
+                        "product(n=1,(1+x^n)^A010051(n))-product(n=1,1+x^A000040(n))",
+                        "product(n=1,1+A010052(n)*x^n)-product(n=1,1+x^(n^2))"})
+        for (ll n : {100, 541, 625}) CHECK_EQUAL(solved(zero, n), "0");
+
     // an equation that doesn't determine A is an error, not a guess
     const string unsolvable = "this kind of equation can't be solved";
     CHECK_EQUAL(solved("solve(A=A,1)", 3), unsolvable);

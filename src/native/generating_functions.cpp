@@ -133,7 +133,8 @@ struct Evaluator {
     OtherSequences &sequences;
     const Series *unknown = nullptr;  // A, as far as it is known
     bool with_slope = false;
-    Indices indices = {};  // in sums and products
+    Indices indices = {};        // in sums and products
+    bool without_zeros = false;  // count factors that are 0 as 1, to see where a sum ends
 
     // The last finite sum or product, for each place in the text. The next one often only needs one more term.
     struct Partial {
@@ -240,7 +241,9 @@ struct Evaluator {
         return low;
     }
 
-    Evaluator without_partial() const { return {f, size, sequences, unknown, with_slope, indices}; }
+    Evaluator without_partial() const { 
+        return {f, size, sequences, unknown, with_slope, indices, without_zeros};
+    }
 
     Series constant(Residue value) const {
         Series result(size);
@@ -351,8 +354,13 @@ struct Evaluator {
 
     // ---- sums and products ----
 
-    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, but a term can be 0 in between, as with
-    // Euler's phi or Moebius' mu. So it takes several in a row to end it.
+    static bool all_zero(const Series &y) {
+        return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
+    }
+
+    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, and the sum ends after
+    // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
+    // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
     template <class Term>
     Dual infinite_sum(const Node &node, Term term) const {
         static constexpr int ZEROS = 16;
@@ -360,14 +368,20 @@ struct Evaluator {
         Evaluator inside = *this;
         Num &n = inside.indices[node.number.small()];
         n = exponent(node.parts[0]).first;
+        Evaluator again = without_partial();
+        again.without_zeros = true;
         int zeros = 0;
         for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
             if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
             const Dual next = term(inside);
-            const bool zero = all_of(next.value.begin(), next.value.end(), [](Residue x) { return x == 0; }) &&
-                              all_of(next.slope.begin(), next.slope.end(), [](Residue x) { return x == 0; });
-            zeros = zero ? zeros + 1 : 0;
-            if (!zero) total = sum_of(total, next);
+            if (!all_zero(next.value) || !all_zero(next.slope)) {
+                total = sum_of(total, next);
+                zeros = 0;
+                continue;
+            }
+            again.indices = inside.indices;
+            const Dual powers = term(again);
+            zeros = all_zero(powers.value) && all_zero(powers.slope) ? zeros + 1 : 0;
         }
         return total;
     }
@@ -382,7 +396,7 @@ struct Evaluator {
         }
         if (node.has_x && node.kind == '^' && !node.parts[1].has_x) {
             const Dual base = log_of_factor(node.parts[0]);
-            const Residue factor = number(node.parts[1]);
+            const Residue factor = not_zero(number(node.parts[1]));
             return {scale(f, base.value, factor), scale(f, base.slope, factor)};
         }
         return log_of(run(node));
@@ -432,10 +446,6 @@ struct Evaluator {
     }
 
     // ---- equations ----
-
-    static bool all_zero(const Series &y) {
-        return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
-    }
 
     // left - right, with these coefficients of A, as far as "count" coefficients or a few less
     Dual difference(const Node &node, const Series &a, ll count, bool slope) const {
@@ -552,6 +562,9 @@ struct Evaluator {
         return y.value;
     }
 
+    Residue not_zero(Residue number) const { return without_zeros && number == 0 ? f.one() : number; }
+    Dual factor(const Node &node) const { return node.has_x ? run(node) : Dual{constant(not_zero(number(node)))}; }
+
     Dual run(const Node &node) const {
         if (!node.has_x) return {constant(number(node))};
         switch (node.kind) {
@@ -581,7 +594,7 @@ struct Evaluator {
             }
             default: break;
         }
-        const Dual y = run(node.parts[0]);
+        const Dual y = node.kind == '*' || node.kind == '/' ? factor(node.parts[0]) : run(node.parts[0]);
         switch (node.kind) {
             case '~': return {minus(y.value), minus(y.slope)};
             case '+': return sum_of(y, run(node.parts[1]));
@@ -589,7 +602,7 @@ struct Evaluator {
                 const Dual second = run(node.parts[1]);
                 return sum_of(y, {minus(second.value), minus(second.slope)});
             }
-            case '*': return product_of(y, run(node.parts[1]));
+            case '*': return product_of(y, factor(node.parts[1]));
             case '/': return quotient_of(y, run(node.parts[1]));
             case '^': {
                 if (node.parts[1].has_x) return exp_of(product_of(run(node.parts[1]), log_of(y)));
