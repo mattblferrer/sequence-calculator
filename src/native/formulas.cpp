@@ -172,26 +172,26 @@ static Fraction calculate(const Node &node, const Num &n, Limits &limits) {
 
 // ---- the table ----
 
-// The words after the kind, as in: A005517 1 formula 1,2 3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
-// First the terms before the formula starts, or "-", then one formula, or several for n mod 2, 3, ... = 0, 1, ...
-NativeSequence read_formula(istream &words, ll offset) {
-    string term_list, formula_list, rest;
-    if (!(words >> term_list >> formula_list) || words >> rest) throw runtime_error("a word is missing, or too many");
-    vector<Num> first;
-    if (term_list != "-") first = read_numbers(term_list);
+// A row such as A005517,1,formula,,,1 2,3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
+// The first terms are those before the formula starts. With | there are several, for n mod 2, 3, ... = 0, 1, ...
+NativeSequence read_formula(const TableRow &row) {
+    if (!row.status.empty() || !row.coefficients.empty())
+        throw runtime_error("a formula has no status and no coefficients");
+    if (row.formula.empty()) throw runtime_error("the formula is missing");
+    vector<Num> first = read_numbers(row.first_terms);
     vector<Node> formulas;
-    istringstream items(formula_list);
+    istringstream items(row.formula);
     for (string item; getline(items, item, '|');) formulas.push_back(Reader(item).read_all());
 
     NativeSequence sequence;
     sequence.given = (ll)first.size();
-    string text = formula_list;
+    string text = row.formula;
     for (size_t bar; (bar = text.find('|')) != string::npos;) text.replace(bar, 1, " or ");
     sequence.method = "a(n) = " + text + ", with exact fractions.";
     if (formulas.size() > 1)
         sequence.method += " Which one depends on n mod " + std::to_string(formulas.size()) + " = 0, 1, and so on.";
     if (text.find_first_of("FL") != string::npos) sequence.method += " F(n) and L(n) are Fibonacci and Lucas numbers.";
-    sequence.compute = [=](const Num &n, Limits &limits) {
+    sequence.compute = [=, offset = row.offset](const Num &n, Limits &limits) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
         Num which = n % Num((ll)formulas.size());
         if (which.sign() < 0) which = which + (ll)formulas.size();

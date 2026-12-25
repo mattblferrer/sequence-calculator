@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 from oeis_formulas import best_row, enough, evaluator, terms_needed  # noqa: E402
 
 SQUARES = [n * n for n in range(20)]
-LISTED = "recurrence proven 3,-3,1 0,1,4"
-UNPROVEN = "recurrence unproven 3,-3,1 0,1,4"
+LISTED = "recurrence", "proven", "3 -3 1", "0 1 4", ""
+UNPROVEN = "recurrence", "unproven", "3 -3 1", "0 1 4", ""
 CONJECTURE = "%F Empirical: a(n) = 3*a(n-1) - 3*a(n-2) + a(n-3)."
 
 
@@ -40,6 +40,10 @@ def test_confirmed():
                  "%C The conjectured recurrence is true, see the link. - _Someone_, May 07 2016",
                  "%C The above g.f. was an empirical observation, but I now have a proof. This justifies the b-file.",
                  "%C The above conjectures are correct. The formula may be derived from another one.",
+                 "%C These conjectures are true, see the link.", "%F Conjectures verified by _Someone_, Jun 27 2018.",
+                 "%F The above g.f. is correct. See another entry for the order of the recurrence.",
+                 "%F Formulas confirmed using the transfer matrix method.",
+                 "%C In particular, Someone's conjectures are true.",
                  "%F The conjecture is correct.", "%F The conjectures are all correct; cf. another entry.",
                  "%F a(n+4) = a(n) + 20. This confirms Someone's conjecture.",
                  "%F a(n) = 3*a(n-1) - 3*a(n-2) + a(n-3) for n >= 3. [Proved in Someone (2026)]",
@@ -68,12 +72,12 @@ def test_confirmed():
 
 
 def test_other_formulas():
-    check("formula - n^2", CONJECTURE, "%F a(n) = n^2.")
-    check("formula - n^2", CONJECTURE, "%N a(n) = n^2 with a nice name.")
-    check("formula - 2*binomial(n,2)+n", CONJECTURE, "%F a(n) = A000001(n) = 2*C(n, 2) + n for all n.")
-    check("formula 0,1,4 n^2", CONJECTURE, "%F a(n) = n^2 for n > 2.")
-    check("formula - n^2", CONJECTURE, "%F a(n) = n^3.", "%F a(n) = n^2. - _Someone_, Jan 01 2020")
-    for line in ("%F a(n) = n^2 at least until n = 10000.", "%F a(n) = n^2 (derived from g.f.).",
+    check(("formula", "", "", "", "n^2"), CONJECTURE, "%F a(n) = n^2.")
+    check(("formula", "", "", "", "n^2"), CONJECTURE, "%N a(n) = n^2 with a nice name.")
+    check(("formula", "", "", "", "2*binomial(n,2)+n"), CONJECTURE, "%F a(n) = A000001(n) = 2*C(n, 2) + n for all n.")
+    check(("formula", "", "", "0 1 4", "n^2"), CONJECTURE, "%F a(n) = n^2 for n > 2.")
+    check(("formula", "", "", "", "n^2"), CONJECTURE, "%F a(n) = n^3.", "%F a(n) = n^2. - _Someone_, Jan 01 2020")
+    for line in ("%F a(n) = n^2 at least until n = 10000.", "%F a(n) = n^2 (derived from g.f.).", "%F a(n) = n^2 (from g.f.).",
                  "%F Conjecture: a(n) = n^2.", "%F a(n) = n^2 except for n = 1000.", "%F a(n) = n^2 + A000001(n).",
                  "%F a(2*n) = 4*n^2.", "%F a(n) = n^2 for n > 17."):  # too few terms to check it on
         check(UNPROVEN, CONJECTURE, line)
@@ -87,9 +91,9 @@ def test_other_formulas():
     check(UNPROVEN, CONJECTURE, "%F E.g.f.: x*(1+x)/(1-x)^3.")
     check(UNPROVEN, CONJECTURE, "%F G.f.: x*(1+x)/(1-x)^4.")
     # x^0 may go with the first term, whatever its n is
-    check("recurrence proven 3,-3,1 1,4,9", CONJECTURE, "%F G.f.: (1+x)/(1-x)^3.", terms=SQUARES[1:], offset=1)
+    check(("recurrence", "proven", "3 -3 1", "1 4 9", ""), CONJECTURE, "%F G.f.: (1+x)/(1-x)^3.", terms=SQUARES[1:], offset=1)
     # the numerator is longer, so more terms have to be given
-    check("recurrence proven 2 1,1,1,9", CONJECTURE, "%F G.f.: 1 + x + x^2 + 9*x^3/(1-2*x).",
+    check(("recurrence", "proven", "2", "1 1 1 9", ""), CONJECTURE, "%F G.f.: 1 + x + x^2 + 9*x^3/(1-2*x).",
           terms=[1, 1, 1] + [9 * 2 ** i for i in range(12)], coefficients=[2])
 
 

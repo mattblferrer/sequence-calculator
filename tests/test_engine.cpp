@@ -11,9 +11,9 @@ static Engine sample() {
                     "A000045 0 0,1,1,2,4 Fibonacci numbers, with a wrong term at the end.\n"
                     "A000040 1 2,3,5\n"
                     "A000126 1 1,2,4,8,15,27\n");
-    engine.add_file("tables/000.txt", "A000079 0 recurrence proven 2 1\n"
-                                          "A000126 1 recurrence unproven 3,-2,-1,1 1,2,4,8\n"
-                                          "A004830 1 recurrence proven 2,-1 0,1,2,4,5\n");
+    engine.add_file("tables/000.csv", TABLE_COLUMNS + "\nA000079,0,recurrence,proven,2,1,\n"
+                                          "A000126,1,recurrence,unproven,3 -2 -1 1,1 2 4 8,\n"
+                                          "A004830,1,recurrence,proven,2 -1,0 1 2 4 5,\n");
     return engine;
 }
 
@@ -55,8 +55,8 @@ static void test_failures() {
 
 static void test_files() {
     Engine engine;
-    CHECK(engine.missing_files(1) == vector<string>{"tables/000.txt"});  // it may be in the table
-    engine.add_file("tables/000.txt", "A000079 0 recurrence proven 2 1\n");
+    CHECK(engine.missing_files(1) == vector<string>{"tables/000.csv"});  // it may be in the table
+    engine.add_file("tables/000.csv", TABLE_COLUMNS + "\nA000079,0,recurrence,proven,2,1,\n");
     CHECK(engine.missing_files(1).empty());  // it isn't, so its terms aren't needed
     CHECK(engine.missing_files(79) == vector<string>{"terms/000.txt"});
     CHECK(engine.sequence(79) && engine.sequence(45) && !engine.sequence(1));
@@ -69,6 +69,19 @@ static void test_files() {
     CHECK_EQUAL(sample().published(45)->name, "Fibonacci numbers, with a wrong term at the end.");
     CHECK_EQUAL(sample().published(40)->name, "");
     CHECK(sample().published(1) == nullptr);
+
+    engine.add_file("tables/399.csv", "");  // the page passes this for a file that doesn't exist
+    // without the names of the columns, or not all of them
+    for (string bad : {"A000079,0,recurrence,proven,2,1,\n", "sequence,offset\n"}) {
+        bool refused = false;
+        try {
+            engine.add_file("tables/001.csv", bad);
+        }
+        catch (const runtime_error &) {
+            refused = true;
+        }
+        CHECK(refused);
+    }
 
     bool rejected = false;
     try {

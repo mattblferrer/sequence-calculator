@@ -3,6 +3,7 @@
 usage: python test_recurrences.py path/to/seqcalc
 """
 
+import csv
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -13,10 +14,10 @@ DATA = ROOT / "web" / "data"
 LARGE = (1000, 3001)
 
 
-def check_far_terms(line):
+def check_far_terms(row):
     """The calculator jumps to a term. Here, it is one term after the other."""
-    id, offset, _, _, *lists = line.split(" ")
-    coefficients, a = (list(map(int, text.split(","))) for text in lists)
+    id, offset = row["sequence"], row["offset"]
+    coefficients, a = (list(map(int, row[column].split())) for column in ("coefficients", "first_terms"))
     while len(a) <= max(LARGE):
         a.append(sum(c * a[-j] for j, c in enumerate(coefficients, 1)))
     for i in LARGE:
@@ -27,11 +28,13 @@ def check_far_terms(line):
 
 
 def test_far_terms():
-    lines = [line for path in sorted((DATA / "tables").glob("*.txt"))
-             for line in path.read_text(encoding="utf-8").splitlines() if " recurrence " in line]
-    assert lines
+    rows = []
+    for path in sorted((DATA / "tables").glob("*.csv")):
+        with open(path, encoding="utf-8", newline="") as file:
+            rows += [row for row in csv.DictReader(file) if row["kind"] == "recurrence"]
+    assert rows
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(check_far_terms, lines[::max(1, len(lines) // 200)]))  # at most about 400 of them
+        list(pool.map(check_far_terms, rows[::max(1, len(rows) // 200)]))  # at most about 400 of them
 
 
 def main():

@@ -48,37 +48,48 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Linear recurrences
 
-- **LR-1 to LR-80:** all 8,000 match the OEIS, b-files included. 7,998 come from the tables, and Fibonacci and Lucas
-  from their own algorithm. 7,924 recurrences are listed as facts, 47 are conjectures that the entry confirms, 22 use
-  another formula (`recurrences.py` prints which), and 5 are Unproven: A004484, A004485, A005045, A006479 and A032126.
+- **All of LR** matches the OEIS, b-files included: 37,170 sequences in 372 batches. 37,168 come from the tables, and
+  Fibonacci and Lucas from their own algorithm. 36,592 recurrences are listed as facts, 310 are conjectures that the
+  entry confirms, 105 use another formula, generating function or recurrence that is stated as a fact, and 161 are
+  Unproven. `recurrences.py` prints the counts, and `web/data/tables` has the status of each.
 - **A005045 is a close call.** Its entry says that the generating function is "now known to be correct", but also that
   the proof may not be written down in full. The linked one has 3 of 12 cases. So it stays Unproven.
 - **The b-files caught two:** A004829 and A004830, the sums of at most 7 and 8 cubes. Their recurrence fits every term
   in the entry, but only holds after the last exceptions, 454 and 239. So `recurrences.py` now reads the b-files too,
   up to 3,000 terms, to see where each recurrence starts. Terms before that are stored, and labeled Published.
-- **Without a b-file, that can't be seen.** 2,878 of the 8,000 have none, so for those a late start could go unnoticed.
+- **Without a b-file, that can't be seen.** 11,526 of the 37,170 have none, so for those a late start could go unnoticed.
+- **A004829, A004830, A071451 and A192336** start later than their entries can show. A094914 only fits from n = 1167 on.
+  Its entry says so, and it is in `LATE` in `recurrences.py`, like A071451.
+- **Four weren't linear recurrences.** The one in the entry only fits the first terms, so they moved to other families:
+  A135358 and A338433 (NS), A227728 (RC) and A297466 (GR). That is why four batches have 99 sequences.
 - **Conjectures** are found by words such as "Conjecture", "Empirical" and "Apparently" in the entry. Over the whole
-  family, 578 of the 37,174 entries have such a line about a recurrence or generating function. With D20, checked on
-  the terms in the entries, 244 of them are confirmed, 109 have another formula, and 225 stay Unproven. The rule
-  prefers Unproven if in doubt.
+  family, 578 entries have such a line about a recurrence or generating function. The rule prefers Unproven if in doubt.
 - **What counts as confirmed** needed several corrections after reading the entries. "Confirmed for more terms", "if
   the conjecture is true" and "it would not be difficult to prove" don't count. "The conjecture is correct" only counts
   if the entry has no other conjecture that it could mean.
-- **By hand:** the formulas of A005517 and A011369 have three parts, which the script can't read. They are in `BY_HAND`
-  in `recurrences.py`. A031149 is in `CONFIRMED_BY_HAND`, because its proof is spread over several comments.
-- **Speed in 100 ms, in LR-1:** 50 of the 100 get to n = 10^18 (polynomials, periodic sequences), 46 to 10^5 or 10^6,
-  and 4 to 10^4.
-- **All 372 batches** would need about 2 MB of recurrences, 10.5 MB of terms and 2.5 MB of names. The page downloads
-  one file per thousand sequences (at most about 210 KB of terms), and names in files of ten thousand A-numbers, only
-  as many as a search needs (P7.8).
+- **By hand:** where the script can't read a formula or a proof, `recurrences.py` has it in `BY_HAND` or
+  `CONFIRMED_BY_HAND`, with what the entry says. `UNPROVEN_BY_HAND` is the opposite: the formula there is only the
+  conjecture in other words.
+- **Speed in 100 ms:** 16,569 of the 37,170 get to n = 10^18 (polynomials, periodic sequences), 1,330 to 10^6 or 10^7,
+  15,682 to 10^5, 3,588 to 10^4, and one to 10^3. What counts is how fast the terms grow, not the length: of the 100
+  recurrences with more than 50 coefficients, all but one get to 10^18.
+- **Size:** 2.6 MB of tables, 10.6 MB of terms and 2.5 MB of names. The page downloads one file per thousand sequences
+  (at most 75 KB of tables and 210 KB of terms), and names in files of ten thousand A-numbers, only as many as a search
+  needs (P7.8).
+- **The tables are CSV files** with named columns, like the ledger. The names and terms stay plain text: many names have
+  commas, and a spreadsheet would round the long numbers (D21).
+- **Memory:** `recurrences.py` needs about 1 GB for the whole family, and reading the clone takes more while it runs.
+- **Don't read the ledger while `families.py` writes it.** Windows refuses to replace a file that is open, so
+  `families.py` now tries again for 10 seconds.
 
 ## b-files
 
-- 221,284 sequences have one, 25,648 of them in LR. Those of the 8,042 native sequences take 836 MB. With the entries,
-  that is 17,113,607 terms, and all match.
-- `check_native` loads the lists of 50 sequences at a time, so memory doesn't grow with every batch (117 MB).
+- 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
+  that is 63,579,214 terms, and all match.
+- `check_native` loads the lists of 50 sequences at a time, so memory grows slowly:
+  117 MB for LR-1 to LR-80, 709 MB for all of LR. Checking everything takes 9 minutes.
 - The sanitizer build still needs over 3 GB to check all of them in one run. With `--only` and 100 sequences at a time,
   it fits.
 - The clone only has their checksums. `fetch_bfiles.py` gets them with Git LFS, from oeis.org, and checks the
   checksums.
-- 2,878 sequences in LR-1 to LR-80 have none, so only the terms in their entries were compared.
+- 11,526 sequences in LR have none, so only the terms in their entries were compared.

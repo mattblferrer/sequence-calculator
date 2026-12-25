@@ -96,22 +96,22 @@ static string describe(const vector<Num> &coefficients) {
     return text.back() == '=' ? "a(n) = 0" : text;
 }
 
-// The words after the kind, as in: A000073 0 recurrence proven 1,1,1 0,0,1
-// First whether it is proven, then the coefficients and the first terms.
-NativeSequence read_linear_recurrence(istream &words, ll offset) {
-    string basis, coefficient_list, term_list, rest;
-    if (!(words >> basis >> coefficient_list >> term_list) || words >> rest)
-        throw runtime_error("a word is missing, or too many");
-    vector<Num> coefficients = read_numbers(coefficient_list), first = read_numbers(term_list);
-    if (basis != "proven" && basis != "unproven") throw runtime_error("it isn't proven or unproven, but " + basis);
+// A row such as A000073,0,recurrence,proven,1 1 1,0 0 1,
+// The status says whether it is proven. The first terms go up to where the recurrence starts to hold.
+NativeSequence read_linear_recurrence(const TableRow &row) {
+    vector<Num> coefficients = read_numbers(row.coefficients), first = read_numbers(row.first_terms);
+    if (row.status != "proven" && row.status != "unproven")
+        throw runtime_error("it isn't proven or unproven, but " + row.status);
+    if (coefficients.empty() || !row.formula.empty())
+        throw runtime_error("a recurrence has coefficients, and no formula");
     if (first.size() < coefficients.size()) throw runtime_error("too few first terms");
 
     NativeSequence sequence;
-    sequence.proven = basis == "proven";
+    sequence.proven = row.status == "proven";
     sequence.given = (ll)first.size();
     sequence.method = describe(coefficients) + ". Repeated squaring of x modulo its characteristic polynomial gets to n "
                                                "without computing every term before it.";
-    sequence.compute = [=](const Num &n, Limits &limits) {
+    sequence.compute = [=, offset = row.offset](const Num &n, Limits &limits) {
         return linear_recurrence_term(coefficients, first, n - Num(offset), limits);
     };
     return sequence;

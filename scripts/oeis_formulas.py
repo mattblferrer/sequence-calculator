@@ -38,7 +38,7 @@ DENIED = re.compile(r"\b(wrong|incorrect|false|disproved|unproven|not (yet )?(\w
 # Checking many terms isn't a proof, and neither is what follows from the conjecture.
 ONLY_EVIDENCE = re.compile(r"probably|more terms|at least (until|up to|for)|up to n|b-file|by extension|comput"
                            r"|first [\d,]+ terms|checked"
-                           r"|(derived|deduced|follows?) from (the )?(above |conjectured |empirical )*"
+                           r"|(derived|deduced|follows?|\() ?from (the )?(above |conjectured |empirical )*"
                            r"(o?\.?g\.f|conjecture|recurrence|formula)", re.IGNORECASE)
 KINDS = {
     "recurrence": re.compile(r"a\(n\) *= *[^;.]*a\(n *- *\d+\)|recurrence|signature", re.IGNORECASE),
@@ -46,8 +46,12 @@ KINDS = {
 }
 HAVE_PROOF = re.compile(r"\b(I|we) (now )?have a proof\b|[\[(]proved\b", re.IGNORECASE)
 # These say which conjecture they mean only if the entry has no other one.
-THE_CONJECTURE = re.compile(r"\bthe conjectures? (is|are|was|were) (all |both |indeed )?(correct|true|proven|proved)\b"
-                            r"|\bconfirms? (the|\S+'s?) conjectures?\b", re.IGNORECASE)
+RIGHT = r"(all |both |indeed )?(correct|true|proven|proved|confirmed|verified)"
+THE_CONJECTURE = re.compile(rf"\b(the|these|this|both|\S+'s) conjectures?( by \S+)? (is|are|was|were) {RIGHT}\b"
+                            rf"|^\W*conjectures? (is |are |was |were )?{RIGHT}\b"
+                            rf"|^\W*(the |these |both |all )?(formulas?|recurrence|gf) (is |are |was |were )?{RIGHT}\b"
+                            r"|\b(confirms?|proves?|proving) (the|\S+'s?) (conjectures?|gf|recurrence)\b"
+                            r"|^Conjectures? (from|by) .*(verified|proved|confirmed) by ", re.IGNORECASE)
 # As in "it would not be difficult to prove that ...". Lowercase only, because May is also a month.
 HYPOTHETICAL = re.compile(r"\b(would|should|could|might|may|presumably|hopefully|to prove that|remains to"
                           r"|[Ii]f the (conjectured|empirical)|[Cc]an (any|some)one)\b")
@@ -90,6 +94,7 @@ def is_confirmed(doubts, notes):
     confirmed = False
     said = {line[11:] for line in notes}
     only_formulas = all(any(pattern.search(line) for pattern in KINDS.values()) or line in said
+                        or re.search(r"\ba\(n\) *=", line)
                         or "(Start)" in line or line.strip() == "(End)" for line in doubts)
     for line in notes:
         body = AS_A_TOOL.sub("", line[11:])
@@ -103,6 +108,7 @@ def is_confirmed(doubts, notes):
             confirmed = True
         if ONLY_EVIDENCE.search(body):
             continue
+        body = re.sub(r"\bg\. ?f\.", "gf", body, flags=re.IGNORECASE)  # its dots don't end a sentence
         body = ". ".join(sentence for sentence in body.split(". ") if not HYPOTHETICAL.search(sentence))
         confirmed = confirmed or bool(about and DOUBT.search(body) and CONFIRMED.search(body))
         confirmed = confirmed or bool(only_formulas and THE_CONJECTURE.search(body))
@@ -357,11 +363,17 @@ def find_recurrence(facts, terms, offset):
 # ---- the choice ----
 
 def numbers(values):
-    return ",".join(map(str, values)) or "-"
+    return " ".join(map(str, values))
 
 
-def recurrence_row(basis, coefficients, first):
-    return f"recurrence {basis} {numbers(coefficients)} {numbers(first)}"
+# The columns of web/data/tables after the offset: kind, status, coefficients, first terms, formula
+
+def recurrence_row(status, coefficients, first):
+    return "recurrence", status, numbers(coefficients), numbers(first), ""
+
+
+def formula_row(first, formula):
+    return "formula", "", "", numbers(first), formula
 
 
 def best_row(text, coefficients, terms, offset):
@@ -377,7 +389,7 @@ def best_row(text, coefficients, terms, offset):
         return "conjecture confirmed", listed
     if found := find_formula(facts, terms, offset):
         start, formula = found
-        return "another formula", f"formula {numbers(terms[:start - offset])} {formula}"
+        return "another formula", formula_row(terms[:start - offset], formula)
     for kind, find in (("series", find_series), ("recurrence", find_recurrence)):
         if found := find(name if kind in conjectured else facts, terms, offset):
             return f"another {kind}", recurrence_row("proven", found[0], terms[:found[1]])

@@ -21,6 +21,7 @@ import csv
 import re
 import subprocess
 import sys
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -316,14 +317,27 @@ def read_ledger():
     return ledger
 
 
+def replace_file(new, old):
+    """On Windows this is refused while another program reads the old file, so it tries again for 10 seconds."""
+    for _ in range(50):
+        try:
+            new.replace(old)
+            return
+        except PermissionError:
+            time.sleep(0.2)
+    new.replace(old)
+
+
 def write_ledger(ledger):
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    with open(LEDGER, "w", encoding="utf-8", newline="\n") as file:
+    new = LEDGER.with_suffix(".new")  # replaces the old one when it is complete, so nobody reads half a ledger
+    with open(new, "w", encoding="utf-8", newline="\n") as file:
         rows = csv.writer(file, lineterminator="\n")
         rows.writerow(COLUMNS)
         for id, row in sorted(ledger.items()):
             rows.writerow([f"A{id:06}", row.family, batch_id(row.family, row.batch), row.status, " ".join(row.topics),
                            row.n, row.ms])
+    replace_file(new, LEDGER)
 
 
 def fill_batches(ledger):

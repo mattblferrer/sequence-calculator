@@ -41,6 +41,7 @@ def entries_at_head(folder, parts=("seq",)):
                 match = re.fullmatch(r"A(\d{6})\.seq", Path(file.name).name)
                 if file.isfile() and match:
                     yield int(match[1]), archive.extractfile(file).read().decode("utf-8")
+        process.stdout.read()  # the empty blocks at the end, or Git may fail because nobody reads them
     if process.returncode:
         sys.exit(f"git archive failed in {folder}")
 
@@ -61,7 +62,7 @@ def read_entry(text):
     return entry
 
 
-def write_blocks(folder, lines, size=1000):
+def write_blocks(folder, lines, size=1000, suffix=".txt", header=""):
     """Writes (id, line) pairs to one file for each 1,000 ids (000.txt, ...) or 10,000 ids (00.txt, ...), and
     removes files left over from an earlier run."""
     blocks = defaultdict(list)
@@ -69,12 +70,12 @@ def write_blocks(folder, lines, size=1000):
         blocks[id // size].append(line)
     folder.mkdir(parents=True, exist_ok=True)
     width = 3 if size == 1000 else 2
-    names = {f"{block:0{width}}.txt" for block in blocks}
-    for old in folder.glob("[0-9]*.txt"):
+    names = {f"{block:0{width}}{suffix}" for block in blocks}
+    for old in folder.glob(f"[0-9]*{suffix}"):
         if old.name not in names:
             old.unlink()
     for block, texts in blocks.items():
-        (folder / f"{block:0{width}}.txt").write_text("".join(texts), encoding="utf-8", newline="\n")
+        (folder / f"{block:0{width}}{suffix}").write_text(header + "".join(texts), encoding="utf-8", newline="\n")
 
 
 def write_names(path, names):

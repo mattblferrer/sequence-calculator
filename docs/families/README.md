@@ -4,21 +4,21 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**8,042 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
+**37,212 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
 | ID | Family | Native | Sequences | Batches |
 |---|---|---|---|---|
-| [LR](01-linear-recurrences.md) | Linear recurrences | 8,000 | 37,174 | 372 |
-| [RC](02-recurrences.md) | Other recurrences | 1 | 6,148 | 62 |
+| [LR](01-linear-recurrences.md) | Linear recurrences | 37,170 | 37,170 | 372 |
+| [RC](02-recurrences.md) | Other recurrences | 1 | 6,149 | 62 |
 | [FM](03-formulas.md) | Formulas | 3 | 18,650 | 187 |
 | [SR](04-series.md) | Power series | 0 | 25,435 | 255 |
 | [MU](05-multiplicative.md) | Multiplicative functions | 29 | 3,169 | 32 |
 | [FF](06-factor-functions.md) | Divisors and factors | 3 | 12,253 | 123 |
 | [DF](07-digit-functions.md) | Digit functions | 1 | 15,084 | 151 |
 | [PS](08-prime-search.md) | Primes with a property | 3 | 16,369 | 164 |
-| [NS](09-number-search.md) | Numbers with a property | 0 | 35,167 | 352 |
+| [NS](09-number-search.md) | Numbers with a property | 0 | 35,169 | 352 |
 | [VS](10-value-search.md) | Least and largest | 0 | 17,216 | 173 |
-| [GR](11-greedy.md) | Greedy and self-describing | 0 | 2,286 | 23 |
+| [GR](11-greedy.md) | Greedy and self-describing | 0 | 2,287 | 23 |
 | [IT](12-iterations.md) | Iterations | 1 | 2,712 | 28 |
 | [TF](13-transforms.md) | Transforms of other sequences | 0 | 29,134 | 292 |
 | [TR](14-triangles.md) | Triangles and arrays | 0 | 26,754 | 268 |

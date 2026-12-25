@@ -23,9 +23,10 @@ const char *name_of(Failure failure) {
 // ---- data files ----
 
 vector<string> Engine::missing_files(int id) const {
-    string name = a_number(id).substr(1, 3) + ".txt";  // A045000 is in terms/045.txt
-    if (!find_native(id) && !files.count("tables/" + name)) return {"tables/" + name};
-    if (sequence(id) && !files.count("terms/" + name)) return {"terms/" + name};
+    string thousand = a_number(id).substr(1, 3);  // A045000 is in terms/045.txt
+    string table = "tables/" + thousand + ".csv", published_terms = "terms/" + thousand + ".txt";
+    if (!find_native(id) && !files.count(table)) return {table};
+    if (sequence(id) && !files.count(published_terms)) return {published_terms};
     return {};
 }
 
@@ -33,7 +34,10 @@ void Engine::add_file(const string &path, const string &text) {
     try {
         if (path.rfind("tables/", 0) == 0) {
             istringstream lines(text);
-            for (string line; getline(lines, line);) {
+            string line;
+            if (getline(lines, line) && line != TABLE_COLUMNS)
+                throw runtime_error("the first line isn't " + TABLE_COLUMNS);
+            while (getline(lines, line)) {
                 NativeSequence sequence = read_table_row(line);
                 from_tables[sequence.id] = std::move(sequence);
             }

@@ -75,9 +75,10 @@ def test_recurrence_from_the_data_files(page):
     expect(page.locator("#trust")).to_contain_text("Native")
     page.get_by_text("How it was computed").click()
     expect(page.locator("#method")).to_contain_text("a(n) = a(n-1) + a(n-2) + a(n-3)")
-    # none of the sequences so far has a recurrence that is only conjectured, so change one on its way to the page
-    page.route("**/data/tables/000.txt",
-               lambda route: route.fulfill(body="A000126 1 recurrence unproven 3,-2,-1,1 1,2,4,8\n"))
+    # change a proven recurrence into a conjectured one on its way to the page
+    page.route("**/data/tables/000.csv",
+               lambda route: route.fulfill(body="sequence,offset,kind,status,coefficients,first_terms,formula\n"
+                                             "A000126,1,recurrence,unproven,3 -2 -1 1,1 2 4 8,\n"))
     page.reload()
     calculate(page, "A000126", "1000")
     expect(page.locator("#trust")).to_contain_text("Unproven")

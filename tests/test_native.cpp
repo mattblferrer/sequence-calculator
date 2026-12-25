@@ -128,22 +128,26 @@ static void test_linear_recurrences() {
         }
     }
     // the same as the separate algorithm for Fibonacci numbers, and closed forms at large n
-    CHECK_EQUAL(row_value("A000045 0 recurrence proven 1,1 0,1", "100003"), value(45, "100003"));
-    CHECK_EQUAL(row_value("A000290 0 recurrence proven 3,-3,1 0,1,4", "1" + string(30, '0')), "1" + string(60, '0'));
-    CHECK_EQUAL(row_value("A000035 0 recurrence proven 0,1 0,1", string(40, '9')), "1");
-    CHECK_EQUAL(row_value("A000027 1 recurrence proven 2,-1 1,2", "123456789012345678901"), "123456789012345678901");
-    CHECK_EQUAL(row_value("A000079 0 recurrence proven 2 1", "1" + string(18, '0')), "too large");
-    CHECK_EQUAL(row_value("A000079 0 recurrence proven 2 1", "100000000"), "too large");  // over a million digits
+    CHECK_EQUAL(row_value("A000045,0,recurrence,proven,1 1,0 1,", "100003"), value(45, "100003"));
+    CHECK_EQUAL(row_value("A000290,0,recurrence,proven,3 -3 1,0 1 4,", "1" + string(30, '0')), "1" + string(60, '0'));
+    CHECK_EQUAL(row_value("A000035,0,recurrence,proven,0 1,0 1,", string(40, '9')), "1");
+    CHECK_EQUAL(row_value("A000027,1,recurrence,proven,2 -1,1 2,", "123456789012345678901"), "123456789012345678901");
+    CHECK_EQUAL(row_value("A000079,0,recurrence,proven,2,1,", "1" + string(18, '0')), "too large");
+    CHECK_EQUAL(row_value("A000079,0,recurrence,proven,2,1,", "100000000"), "too large");  // over a million digits
 
-    CHECK(read_table_row("A000079 0 recurrence proven 2 1").proven);
-    CHECK(!read_table_row("A000079 0 recurrence unproven 2 1").proven);
-    CHECK_EQUAL(read_table_row("A000338 3 recurrence unproven -1,0,3 5,18,42,75").given, 4);
-    string method = read_table_row("A000338 3 recurrence unproven -1,0,3 5,18,42").method;
+    CHECK(read_table_row("A000079,0,recurrence,proven,2,1,").proven);
+    CHECK(!read_table_row("A000079,0,recurrence,unproven,2,1,").proven);
+    CHECK_EQUAL(read_table_row("A000338,3,recurrence,unproven,-1 0 3,5 18 42 75,").given, 4);
+    string method = read_table_row("A000338,3,recurrence,unproven,-1 0 3,5 18 42,").method;
     CHECK_EQUAL(method.substr(0, method.find(". ")), "a(n) = -a(n-1) + 3 a(n-3)");
-    for (string bad : {"A000079 0 recurrence proven 2", "A000079 0 recurrence guess 2 1",
-                       "A000079 x recurrence proven 2 1", "A000079 0 recurrence proven 2,3 1",
-                       "A000079 0 recurrence proven 2 1 1", ""}) CHECK(!reads(bad));
+    for (string bad : {"A000079,0,recurrence,proven,2", "A000079,0,recurrence,proven,2,,", "A000079,0,recurrence,proven,,1,",
+                       "A000079,0,recurrence,guess,2,1,",
+                       "A000079,x,recurrence,proven,2,1,", "A000079,0,recurrence,proven,2 3,1,",
+                       "A000079,0,recurrence,proven,2,1,,", "A000079,0,recurrence,proven,2,1,n",
+                       "A000079,0,recurrence,proven,\"2,1,", "A000079,,recurrence,proven,2,1,", ""}) CHECK(!reads(bad));
 }
+
+static string formula_row(const string &formula) { return "A000001,0,formula,,,,\"" + formula + "\""; }
 
 static void test_formulas() {
     vector<tuple<string, string, string>> samples{  // formula, n, value
@@ -164,14 +168,17 @@ static void test_formulas() {
         {"n/2", "3", "the formula doesn't give a whole number here"},
         {"1/(n-3)", "3", "the formula divides by 0 here"},
     };
-    for (auto &[formula, n, expected] : samples) CHECK_EQUAL(row_value("A000001 0 formula - " + formula, n), expected);
-    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "-1"), "5");
-    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "0"), "6");
-    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "1"), "1");
-    CHECK_EQUAL(row_value("A000001 -5 formula - n|n+100", "-3"), "97");  // -3 mod 2 = 1
+    for (auto &[formula, n, expected] : samples) CHECK_EQUAL(row_value(formula_row(formula), n), expected);
+    CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "-1"), "5");
+    CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "0"), "6");
+    CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "1"), "1");
+    CHECK_EQUAL(row_value("A000001,-5,formula,,,,n|n+100", "-3"), "97");  // -3 mod 2 = 1
     for (string bad : {"2*", "(n", "n)", "x+1", "2n", "F n", "binomial(n)", "|n", "n**2", "+n"})
-        CHECK(!reads("A000001 0 formula - " + bad));
-    CHECK(!reads("A000001 0 formula n") && !reads("A000001 0 magic 1 2"));
+        CHECK(!reads(formula_row(bad)));
+    for (string bad : {"A000001,0,formula,,,,", "A000001,0,formula,,,n", "A000001,0,formula,proven,,,n",
+                       "A000001,0,formula,,1,,n", "A000001,0,magic,,1,2,", "A000001,0,formula,,,,binomial(n,2)"})
+        CHECK(!reads(bad));
+    CHECK_EQUAL(row_value("A000001,0,formula,,,,n^2", "7"), "49");  // it only needs quotation marks if it has commas
 }
 
 static void test_registry() {

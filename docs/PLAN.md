@@ -170,7 +170,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Primes | A000040 primes, A000720 prime counting, A002110 primorials | `sieve`, `segmented_sieve`, `count_primes` |
 | Divisors and factoring | A000005 d(n), A000203 σ(n), 25 sums of k-th powers of divisors from A001157 on, A000010 φ(n), A008683 μ(n), A001221 ω(n), A001222 Ω(n), A002322 λ(n) | `factorize`, `miller_rabin`, `totient` |
 | Recurrences | A000045 Fibonacci, A000032 Lucas | `fib` for the method, using `BigInt` |
-| Linear recurrences | 998 more in LR-1 to LR-10 | New: powers of x modulo the characteristic polynomial, and an evaluator for formulas |
+| Linear recurrences | 37,168 more, all of LR | New: powers of x modulo the characteristic polynomial, and an evaluator for formulas |
 | Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 

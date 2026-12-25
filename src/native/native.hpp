@@ -42,15 +42,20 @@ Num carmichael_lambda(const Num &n, Limits &limits);
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
 
 // tables.cpp, for the files in web/data/tables
+inline const string TABLE_COLUMNS = "sequence,offset,kind,status,coefficients,first_terms,formula";
+struct TableRow {
+    ll offset;
+    string status, coefficients, first_terms, formula;
+};
 NativeSequence read_table_row(const string &line);
-vector<Num> read_numbers(const string &text);  // "1,2,3"
+vector<Num> read_numbers(const string &text);  // "1 2 3"
 
 // linear_recurrences.cpp. first: the terms from the offset on, of which the last coefficients.size() start the recurrence
 Num linear_recurrence_term(const vector<Num> &coefficients, const vector<Num> &first, const Num &index, Limits &limits);
-NativeSequence read_linear_recurrence(istream &words, ll offset);
+NativeSequence read_linear_recurrence(const TableRow &row);
 
 // formulas.cpp
-NativeSequence read_formula(istream &words, ll offset);
+NativeSequence read_formula(const TableRow &row);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);

@@ -1,9 +1,10 @@
-// The files in web/data/tables: one line for each sequence that a general algorithm computes from a few parameters.
+// The files in web/data/tables: one row for each sequence that a general algorithm computes from a few parameters.
 //
-//     A000073 0 recurrence proven 1,1,1 0,0,1
-//     A006172 0 formula - 1+F(2*n+1)+(-1)^n*L(n)
+//     sequence,offset,kind,status,coefficients,first_terms,formula
+//     A000073,0,recurrence,proven,1 1 1,0 0 1,
+//     A006172,0,formula,,,,1+F(2*n+1)+(-1)^n*L(n)
 //
-// First the A-number, its offset and the kind. What follows depends on the kind.
+// Which columns are used depends on the kind. A formula with commas is in quotation marks.
 
 #include <sstream>
 
@@ -12,27 +13,46 @@
 vector<Num> read_numbers(const string &text) {
     vector<Num> numbers;
     istringstream items(text);
-    for (string item; getline(items, item, ',');) numbers.push_back(Num(item));
+    for (string item; getline(items, item, ' ');) numbers.push_back(Num(item));
     return numbers;
+}
+
+static vector<string> split_row(const string &line) {
+    vector<string> fields(1);
+    bool quoted = false;
+    for (char c : line) {
+        if (c == '"') quoted = !quoted;
+        else if (c == ',' && !quoted) fields.emplace_back();
+        else fields.back() += c;
+    }
+    if (quoted) throw runtime_error("a quotation mark is missing");
+    return fields;
+}
+
+static ll read_offset(const string &text) {
+    size_t used = 0;
+    ll offset = text.empty() ? 0 : stoll(text, &used);
+    if (text.empty() || used != text.size()) throw runtime_error("the offset isn't a number");
+    return offset;
 }
 
 NativeSequence read_table_row(const string &line) {
     try {
-        istringstream words(line);
-        string id, kind;
-        ll offset;
-        if (!(words >> id >> offset >> kind) || id.size() != 7)
-            throw runtime_error("it needs an A-number and an offset");
+        vector<string> fields = split_row(line);
+        if (fields.size() != 7) throw runtime_error("it doesn't have 7 columns");
+        if (fields[0].size() != 7) throw runtime_error("it needs an A-number");
+        TableRow row{read_offset(fields[1]), fields[3], fields[4], fields[5], fields[6]};
+        const string &kind = fields[2];
         NativeSequence sequence;
-        if (kind == "recurrence") sequence = read_linear_recurrence(words, offset);
-        else if (kind == "formula") sequence = read_formula(words, offset);
+        if (kind == "recurrence") sequence = read_linear_recurrence(row);
+        else if (kind == "formula") sequence = read_formula(row);
         else throw runtime_error("unknown kind " + kind);
-        sequence.id = stoi(id.substr(1));
-        sequence.offset = offset;
+        sequence.id = stoi(fields[0].substr(1));
+        sequence.offset = row.offset;
         sequence.from_oeis = true;
         return sequence;
     }
     catch (const exception &error) {
-        throw runtime_error("bad line in a table: " + line.substr(0, 80) + ": " + error.what());
+        throw runtime_error("bad row in a table: " + line.substr(0, 80) + ": " + error.what());
     }
 }

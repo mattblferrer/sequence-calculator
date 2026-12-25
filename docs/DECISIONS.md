@@ -1,6 +1,6 @@
 # Decisions
 
-D1 to D4, D11 and D13 to D20 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+D1 to D4, D11 and D13 to D21 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
 The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
 
@@ -26,6 +26,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D18 | When does a sequence or batch count as checked or implemented? | **Only when every term matches the OEIS**, chosen by the developer: those in the entry, and those in the b-file. See PLAN.md, section 5. |
 | D19 | How are phases, families and batches named? | **P7.4** for step 4 of phase 7, and **LR-12** for batch 12 of linear recurrences, chosen by the developer. See PLAN.md, "IDs". |
 | D20 | What if the OEIS only conjectures a recurrence? | **Use another formula that it states as a fact, if there is one**, chosen by the developer: a formula for a(n), or a generating function or recurrence that isn't the one in doubt. It has to give every published term, in the entry and in the b-file. Having checked many terms, or a formula derived from the conjecture, doesn't count as a fact. Only without any of these, the recurrence is used and labeled Unproven. `scripts/oeis_formulas.py` decides that. |
+| D21 | Which format do the files in `web/data/` have? | **CSV with named columns for `tables/`**, because the meaning of its columns depends on the row. Chosen by the developer. `names/` and `terms/` stay plain text: many names have commas, and a spreadsheet would round long terms. |
 
 ## Changes
 
@@ -35,3 +36,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-25, D13 to D17:** added, after sorting all OEIS sequences into families as a test.
 - **2026-12-25, D18 and D19:** added.
 - **2026-12-25, D20:** added.
+- **2026-12-25, D21:** added.

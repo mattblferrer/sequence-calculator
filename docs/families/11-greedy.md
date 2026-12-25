@@ -4,7 +4,7 @@
 
 Each term depends on which numbers were used before, or the sequence describes itself.
 
-0 of 2,286 are native. [All families](README.md)
+0 of 2,287 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -30,4 +30,4 @@ Each term depends on which numbers were used before, or the sequence describes i
 | [ ] GR-20 | A362927 to A367742 | 0/100 |  |
 | [ ] GR-21 | A367895 to A375615 | 0/100 |  |
 | [ ] GR-22 | A375781 to A383442 | 0/100 |  |
-| [ ] GR-23 | A383999 to A403653 | 0/86 |  |
+| [ ] GR-23 | A297466 to A403653 | 0/87 |  |
