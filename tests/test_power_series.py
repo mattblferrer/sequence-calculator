@@ -118,17 +118,27 @@ def test_coefficients():
     """Another series for each term, and parts of fractions"""
     for name, expected in {
         "a(n) = [x^n] Product_{k=1..n} 1/(1 - k*x).": "0 1 0 product(k=1,N,1/(1-k*x))",
-        "a(n) = n! * [x^n] exp(n*x)*tan(x).": "1 1 0 exp(N*x)*tan(x)",
+        "a(n) = n! * [x^n] exp(n^2*x)*tan(x).": "1 1 0 exp(N^2*x)*tan(x)",
         "a(n) = (n+1) * [x^(2*n)] (1+x)^(n^2).": "0 2 0 (N+1)*(1+x)^(N^2)",
         "Coefficient of x^(2n+1) in expansion of 1/(1-n*x-x^2).": "0 2 1 1/(1-N*x-x^2)",
         "a(n) = coefficient of x^n/n! in 1/(1-n*x).": "1 1 0 1/(1-N*x)",
-        "Constant term in the expansion of (x + 1 + 1/x)^n * (1+x).": "0 1 0 (x*(x+1)+1)^N*(1+x)",
+        "Constant term in the expansion of (x + 1 + 1/x)^n * (1+x).":
+            "0 1 0 x*derivative(reverse(x/(x*(x+1)+1)))/reverse(x/(x*(x+1)+1))"
+            "*compose(1+x,reverse(x/(x*(x+1)+1)))",
         "a(n) = [x^n] Sum_{k>=0} x^k/(1-n*x).": "0 1 0 sum(n=0,x^n/(1-N*x))",
         "Numerators of coefficients in expansion of x/sin(x).": "0 1 0 numerator(x/sin(x))",
         "Denominator of [x^(2n)] in the Taylor expansion of cos(x)^2.": "0 2 0 denominator(cos(x)^2)",
         "Denominators of coefficients in Taylor series expansion of 1/(1-x/2).": "0 1 0 denominator(1/(1-x/2))",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
+    # f(x)^n g(x) needs only one series, by Lagrange's formula
+    for name, f, g in (("a(n) = n! * [x^n] exp(n*x - exp(x) + 1).", "exp(x)", "exp(-exp(x)+1)"),
+                       ("a(n) = [x^n] Product_{k>=1} (1+x^k)/(1-x^k)^n.", "product(n=1,1/(1-x^n))",
+                        "product(n=1,1+x^n)"),
+                       ("a(n) = [x^n] (1+x)^(2*n+1)/(1-x)^n.", "((1+x)^2/(1-x))", "1+x")):
+        w = f"reverse(x/{f})"
+        assert first(name)[6:] == f"x*derivative({w})/{w}*compose({g},{w})", (name, first(name))
+    assert first("a(n) = [x^n] (1+x+x^2)^(n+1).") == "0 1 0 derivative(reverse(x/(1+x+x^2)))"
     # these say something about an unknown series, not what a(n) is
     for name in ("G.f. A(x) satisfies: [x^n] (1+x)^(n^4) / A(x) < 5 for n > 0.", "Numerators of primes."):
         assert found(f"%N {name}") == [], (name, found(f"%N {name}"))

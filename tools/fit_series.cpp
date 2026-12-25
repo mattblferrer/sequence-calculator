@@ -23,7 +23,8 @@
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. The first is about a second.
-static constexpr double WORK_AT_LARGEST = 4e8, WORK_FOR_KNOWN_TERMS = 2e9, WORK_TO_COMPARE = 1e9;
+// All known terms together may take longer, because that is only needed for the check.
+static constexpr double WORK_AT_LARGEST = 4e8, WORK_FOR_KNOWN_TERMS = 1e10, WORK_TO_COMPARE = 1e9;
 static constexpr size_t FEWEST_TERMS = 8;   // fewer don't show enough
 static constexpr size_t COMPARED = 60;      // terms to tell quickly which coefficients could be the sequence
 static constexpr ll LARGEST_STEP = 8;

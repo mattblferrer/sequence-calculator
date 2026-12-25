@@ -740,6 +740,7 @@ static void test_term_index() {
     const vector<Num> all = terms_of(row, 1, 12, limits);
     for (ll n = 1; n <= 12; n++) CHECK_EQUAL(all[n - 1].to_string(), terms_of(row, n, n, limits)[0].to_string());
     CHECK_EQUAL(all[3].to_string(), "4");  // x^7 in (1 + x + x^2)^4
+    CHECK(!uses_term_index("zero(exp(N*x)/A,1)"));  // one series for all terms
     CHECK(uses_term_index("sum(n=0,N*x^n)") && !uses_term_index("sum(n=0,A000040(n+1)*x^n)"));
     CHECK_EQUAL(solved("sum(N=0,x^N)", 3), "cannot read the formula sum(N=0,x^N)");
 }

@@ -569,6 +569,14 @@ struct Evaluator {
         Series a = beginning(node.parts[1]);
         while ((ll)a.size() < size) {
             const ll known = (ll)a.size();
+            // With e x^known more in A, the coefficient of x^known in y grows by e times this
+            auto find_slope = [&] {
+                const Series first(a.begin(), a.begin() + min((ll)a.size(), 1 + SPARE));
+                Evaluator inside{f, min(1 + SPARE, f.size()), sequences, &first, true, indices};
+                inside.indices[TERM_INDEX] = known;
+                const Series slope = inside.run(node.parts[0]).slope;
+                return slope.empty() ? Residue(0) : slope[0];
+            };
             auto coefficient = [&](ll next) {
                 Series filled = a;
                 filled.push_back(f.from(next));
@@ -579,9 +587,17 @@ struct Evaluator {
                 if ((ll)y.size() <= known) cannot_solve();
                 return y[known];
             };
-            const Residue at_0 = coefficient(0), at_1 = coefficient(1), at_2 = coefficient(2);
-            const Residue slope = f.sub(at_1, at_0);
-            if (slope == 0 || f.sub(at_2, at_1) != slope) cannot_solve();
+            const Residue at_0 = coefficient(0);
+            Residue slope;
+            try {
+                slope = find_slope();
+            }
+            catch (const NoSlope &) {
+                const Residue at_1 = coefficient(1), at_2 = coefficient(2);
+                slope = f.sub(at_1, at_0);
+                if (f.sub(at_2, at_1) != slope) cannot_solve();
+            }
+            if (slope == 0) cannot_solve();
             a.push_back(f.negative(f.divide(at_0, slope)));
         }
         return a;
@@ -690,6 +706,7 @@ static Node read_text(const string &text) {
 }
 
 static bool has_term_index(const Node &node) {
+    if (node.kind == 'Z') return false;  // it has all N in it, not the one of the wanted term
     return (node.kind == 'v' && node.number == Num(TERM_INDEX)) ||
            any_of(node.parts.begin(), node.parts.end(), has_term_index);
 }

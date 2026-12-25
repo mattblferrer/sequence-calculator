@@ -38,11 +38,13 @@ USED = re.compile(r"A(\d{6})")
 EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
 
 
-def known_terms(id, text):
-    """(offset, terms), from the b-file if it has more"""
+def known_terms(id, text, used_by_another=False):
+    """(offset, terms), from the b-file if it has more. The entry is enough for a sequence that another one uses,
+    because the terms of that other one are all compared."""
     entry = read_entry(text)
     terms = [int(term) for term in entry["terms"].split(",")]
-    return entry["offset"], longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
+    longer = None if used_by_another else longer_list(id, entry["offset"], terms, MOST_TERMS)
+    return entry["offset"], longer or terms
 
 
 def fit(tool, questions):
@@ -132,7 +134,7 @@ def answers_for(tool, entries, read_entries, depth=DEEPEST):
     """[(A-number, offset, the answer of fit_series)]. read_entries(ids) gives the entries of other sequences"""
     found, questions = [], []
     for id, text in entries:
-        offset, terms = known_terms(id, text)
+        offset, terms = known_terms(id, text, depth < DEEPEST)
         if made := suggestions(text, terms, offset):
             questions.append((id, offset, terms, made))
         else:

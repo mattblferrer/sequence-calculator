@@ -11,7 +11,7 @@ import re
 from fractions import Fraction
 from math import factorial
 
-from formula_trees import END, Unreadable, constant, polynomial, read, read_whole, tree_of
+from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
 from oeis_formulas import split_lines
 from series_writer import PRODUCT, Writer, bracketed, exponential, product_of
 
@@ -42,8 +42,6 @@ SAME_AS = re.compile(r"\b([A-Za-z]\w{0,4})(?:\([a-z]\))? *= *(A\d{6})\b(?![(\w])
 OLD_PRODUCT = re.compile(r"\bProduct *\(?_?\{?(?=\()(.*?)\)?[;,] *([a-z]) *= *(\d+) *\.\. *(?:infinity|oo|inf)\b\)?",
                          re.IGNORECASE)
 # The coefficients of x^n in f(x)^n are those of x*R'(x)/R(x), where R is the reversion of x/f(x) (Lagrange)
-DIAGONAL = re.compile(r"(?:a\(n\) *(?:=|is the) *)?(?:the )?"
-                      r"(?:\[x\^n\]|coefficient of x\^n in(?: the)?(?: expansion of)?) *", re.IGNORECASE)
 # Numerators of coefficients in the expansion of f(x)
 PART = re.compile(r"(?:a\(n\) *(?:=|is) *)?(?:the )?(numerator|denominator)s?,? *(?:of|in|\()(?: the)?"
                   r"(?: (?:reduced|nonzero))?"
@@ -149,36 +147,97 @@ def is_unknown(tree, unknown, variable):
     return tree == ("name", unknown) or tree == ("call", unknown, [("name", variable)])
 
 
-def diagonal(line):
-    """For "a(n) = [x^n] f(x)^n" and "coefficient of x^n in the expansion of f(x)^(2*n)", as text, or None"""
-    match = DIAGONAL.match(line)
-    if not match:
-        return None
-    n = "name", "n"
-    try:
-        tree, _ = read_whole(line[match.end():TOO_MUCH])
-        writer = Writer()
-        if tree[0] != "^":
+N = "name", "n"
+
+
+def linear(tree):
+    """(u, v) if a tree is n*u + v, where neither has an n in it, or None"""
+    zero = "number", 0
+
+    def scaled(part, other):
+        return zero if part == zero else product_of(part, other)
+
+    def combined(kind, left, right):
+        if right == zero:
+            return left
+        return (kind, left, right) if left != zero else right if kind == "+" else ("negative", right)
+
+    if tree == N:
+        return ("number", 1), zero
+    if "n" not in names_in(tree):
+        return zero, tree
+    kind = tree[0]
+    if kind == "negative":
+        found = linear(tree[1])
+        return found and tuple(combined("-", zero, part) for part in found)
+    if kind in ("+", "-"):
+        left, right = linear(tree[1]), linear(tree[2])
+        return left and right and tuple(combined(kind, *parts) for parts in zip(left, right))
+    if kind == "*":
+        for this, other in ((1, 2), (2, 1)):
+            if "n" not in names_in(tree[other]):
+                found = linear(tree[this])
+                return found and tuple(scaled(part, tree[other]) for part in found)
+    if kind == "/" and "n" not in names_in(tree[2]):
+        found = linear(tree[1])
+        return found and tuple(zero if part == zero else ("/", part, tree[2]) for part in found)
+    return None
+
+
+def as_power(tree):
+    """(f, g) if a tree is f^n * g, where neither has an n in it, or None"""
+    one = "number", 1
+    if "n" not in names_in(tree):
+        return one, tree
+    kind = tree[0]
+    if kind == "negative":
+        found = as_power(tree[1])
+        return found and (found[0], ("negative", found[1]))
+    if kind in ("*", "/"):
+        left, right = as_power(tree[1]), as_power(tree[2])
+        if not left or not right:
             return None
-        base, exponent = bracketed(writer.text(tree[1])), tree[2]
-        if exponent == ("+", n, ("number", 1)):
-            return f"derivative(reverse(x/{base}))"
-        if exponent == n:
-            times = Fraction(1)
-        elif exponent[0] != "*" or exponent[2] != n or (times := constant(exponent[1])) is None:
+        if kind == "*":
+            return product_of(left[0], right[0]), product_of(left[1], right[1])
+        return tuple(over if below == one else ("/", over, below) for over, below in zip(left, right))
+    if kind == "^":
+        if "n" not in names_in(tree[2]):
+            found = as_power(tree[1])
+            return found and tuple(one if part == one else ("^", part, tree[2]) for part in found)
+        exponent = polynomial(tree[2], "n")
+        if "n" in names_in(tree[1]) or not exponent or len(exponent) != 2:
             return None
-        base = f"reverse(x/{base})" if times == 1 else f"reverse(x/{base}^{bracketed(str(times))})"
-        return f"x*derivative({base})/{base}"
-    except (Unreadable, RecursionError):
+        return tuple(one if c == 0 else tree[1] if c == 1 else ("^", tree[1], tree_of([c], "n"))
+                     for c in reversed(exponent))
+    if kind == "call" and tree[1] == "exp" and len(tree[2]) == 1:
+        found = linear(tree[2][0])
+        return found and tuple(one if part == ("number", 0) else ("call", "exp", [part]) for part in found)
+    if kind == "product" and tree[1] != "n" and not any(
+            isinstance(bound, tuple) and "n" in names_in(bound) for bound in tree[2:4]):
+        found = as_power(tree[4])
+        return found and tuple(one if part == one else (*tree[:4], part) for part in found)
+    return None
+
+
+def without_n(tree, writer):
+    """The generating function of [x^n] f(x)^n g(x), as text, or None if a tree isn't of this kind. By Lagrange's
+    formula, it is g(w) x w'/w, where w = x f(w), which is the reversion of x/f(x)."""
+    parts = as_power(tree)
+    if not parts or parts[0] == ("number", 1):
         return None
+    f, g = (writer.text(part) for part in parts)
+    w = f"reverse(x/{bracketed(f)})"
+    if f == g:
+        return f"derivative({w})"
+    return f"x*derivative({w})/{w}" + ("" if g == "1" else f"*compose({g},{w})")
 
 
 def coefficient(line):
-    """For "a(n) = n! * [x^(2*n)] f(x)", where n can also be in f(x), as "factorials step shift text", or None"""
+    """For "a(n) = n! * [x^(2*n)] f(x)", where n can also be in f(x), as ["factorials step shift text"]"""
     line = SIGNED.sub("", line)
     match = COEFFICIENT.match(line)
     if not match:
-        return None
+        return []
     variable = match["x"] or variable_of(line)
     try:
         at = read_whole(match["at"])[0] if match["at"] else ("number", 0 if match["constant"] else 1)
@@ -193,21 +252,23 @@ def coefficient(line):
             low = [Fraction(0)]
         wanted = polynomial(("-", at, tree_of(low, "n")), "n")  # [x^m] x^low tree
         if wanted is None or len(wanted) != 2 or wanted[1] < 1 or any(c.denominator != 1 for c in wanted):
-            return None
+            return []
         shift, step = map(int, wanted)
         factorials = 0
         if factor == ("factorial", at) and low == [0]:
             factorials, factor = 1, ("number", 1)
         exponent, text = writer.write(tree)
         if exponent.denominator != 1:
-            return None
+            return []
+        simple = (step, shift) == (1, 0) and factor == ("number", 1) and without_n(tree, writer)
         if factor != ("number", 1):
             text = f"{bracketed(writer.text(factor), PRODUCT)}*{bracketed(text, PRODUCT)}"
         if exponent and (factorials or "N" in text):
             exponent, text = Fraction(0), Writer.flat((exponent, text))
-        return f"{factorials} {step} {shift - int(exponent)} {text}"
+        return ([f"{factorials} 1 0 {simple}"] if simple else []) + [
+            f"{factorials} {step} {shift - int(exponent)} {text}"]
     except (Unreadable, RecursionError):
-        return None
+        return []
 
 
 CONDITION = re.compile(r"(?:\([\w.]+\) *)?(?:0 *= *)?(?=\[[a-z]\^n\])")
@@ -416,10 +477,7 @@ def suggestion(kind, exponent, text, factorials):
 
 def of_line(line, exponential_name, terms, offset):
     """The suggestions for one line, one after the other"""
-    if made := diagonal(SIGNED.sub("", line)):
-        yield f"0 1 0 {made}"
-    if made := coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line)):
-        yield made
+    yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
     for factorials, text in in_words(line) + reversion(line):
         yield f"{factorials} 1 0 {text}"
     for text in condition(line, line, terms, offset, exponential_name):  # with no "G.f." before it
