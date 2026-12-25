@@ -4,7 +4,7 @@
 
 a(n) is a formula in n: powers, binomials, factorials, floors, sums and products.
 
-5 of 18,649 are native. [All families](README.md)
+5 of 18,653 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -14,7 +14,7 @@ a(n) is a formula in n: powers, binomials, factorials, floors, sums and products
 | [ ] FM-4 | A003519 to A004346 | 0/100 |  |
 | [ ] FM-5 | A004347 to A005081 | 0/100 |  |
 | [ ] FM-6 | A005083 to A006473 | 0/100 |  |
-| [ ] FM-7 | A006480 to A008546 | 0/100 |  |
+| [ ] FM-7 | A006480 to A008546 | 0/99 |  |
 | [ ] FM-8 | A008548 to A012475 | 0/100 |  |
 | [ ] FM-9 | A012477 to A014813 | 0/100 |  |
 | [ ] FM-10 | A014816 to A015321 | 0/100 |  |
@@ -39,7 +39,7 @@ a(n) is a formula in n: powers, binomials, factorials, floors, sums and products
 | [ ] FM-29 | A034861 to A036711 | 0/100 |  |
 | [ ] FM-30 | A036713 to A039702 | 0/100 |  |
 | [ ] FM-31 | A039703 to A047680 | 0/100 |  |
-| [ ] FM-32 | A047681 to A050452 | 0/100 |  |
+| [ ] FM-32 | A047681 to A050452 | 0/99 |  |
 | [ ] FM-33 | A050454 to A051894 | 0/100 |  |
 | [ ] FM-34 | A051920 to A054206 | 0/100 |  |
 | [ ] FM-35 | A054207 to A055755 | 0/100 |  |
@@ -194,4 +194,4 @@ a(n) is a formula in n: powers, binomials, factorials, floors, sums and products
 | [ ] FM-184 | A395174 to A396262 | 0/100 |  |
 | [ ] FM-185 | A396283 to A397538 | 0/100 |  |
 | [ ] FM-186 | A397539 to A400422 | 0/100 |  |
-| [ ] FM-187 | A400575 to A403481 | 0/50 |  |
+| [ ] FM-187 | A000178 to A403481 | 0/56 |  |

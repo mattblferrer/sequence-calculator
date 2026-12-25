@@ -4,7 +4,7 @@
 
 Each term depends on which numbers were used before, or the sequence describes itself.
 
-3 of 2,288 are native. [All families](README.md)
+3 of 2,290 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -31,3 +31,4 @@ Each term depends on which numbers were used before, or the sequence describes i
 | [ ] GR-21 | A367895 to A375615 | 0/100 |  |
 | [ ] GR-22 | A375781 to A383442 | 0/100 |  |
 | [ ] GR-23 | A000959 to A403653 | 1/88 | A000959 |
+| [ ] GR-24 | A005132 to A064413 | 0/2 |  |

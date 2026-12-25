@@ -4,13 +4,13 @@
 
 Tables T(n,k) read by rows or antidiagonals.
 
-14 of 26,758 are native. [All families](README.md)
+14 of 26,753 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] TR-1 | A000267 to A008313 | 5/100 | A007318 A008275 A008277 A008279 A008292 |
-| [ ] TR-2 | A008314 to A014414 | 0/100 |  |
-| [ ] TR-3 | A014421 to A022185 | 1/100 | A020652 |
+| [ ] TR-1 | A000267 to A008313 | 5/97 | A007318 A008275 A008277 A008279 A008292 |
+| [ ] TR-2 | A008314 to A014414 | 0/99 |  |
+| [ ] TR-3 | A014421 to A022185 | 1/99 | A020652 |
 | [ ] TR-4 | A022186 to A027496 | 0/100 |  |
 | [ ] TR-5 | A027497 to A029658 | 0/100 |  |
 | [ ] TR-6 | A029659 to A035306 | 0/100 |  |

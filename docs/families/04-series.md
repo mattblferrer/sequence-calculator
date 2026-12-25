@@ -4,7 +4,7 @@
 
 Coefficients of a generating function: rational, algebraic, exponential, eta quotients, Euler transforms, theta series, reversions.
 
-8 of 25,435 are native. [All families](README.md)
+8 of 25,432 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -37,10 +37,10 @@ Coefficients of a generating function: rational, algebraic, exponential, eta quo
 | [ ] SR-27 | A013193 to A013292 | 0/100 |  |
 | [ ] SR-28 | A013293 to A013394 | 0/100 |  |
 | [ ] SR-29 | A013395 to A013494 | 0/100 |  |
-| [ ] SR-30 | A013495 to A014969 | 0/100 |  |
+| [ ] SR-30 | A013495 to A014969 | 0/99 |  |
 | [ ] SR-31 | A014970 to A022076 | 0/100 |  |
 | [ ] SR-32 | A022077 to A022661 | 0/100 |  |
-| [ ] SR-33 | A022662 to A023875 | 0/100 |  |
+| [ ] SR-33 | A022662 to A023875 | 0/99 |  |
 | [ ] SR-34 | A023876 to A024268 | 0/100 |  |
 | [ ] SR-35 | A024269 to A028578 | 0/100 |  |
 | [ ] SR-36 | A028579 to A028714 | 0/100 |  |
@@ -54,7 +54,7 @@ Coefficients of a generating function: rational, algebraic, exponential, eta quo
 | [ ] SR-44 | A052616 to A052732 | 0/100 |  |
 | [ ] SR-45 | A052733 to A053262 | 0/100 |  |
 | [ ] SR-46 | A053263 to A054912 | 0/100 |  |
-| [ ] SR-47 | A055142 to A058553 | 0/100 |  |
+| [ ] SR-47 | A055142 to A058553 | 0/99 |  |
 | [ ] SR-48 | A058554 to A058708 | 0/100 |  |
 | [ ] SR-49 | A058709 to A060746 | 0/100 |  |
 | [ ] SR-50 | A060905 to A065619 | 0/100 |  |

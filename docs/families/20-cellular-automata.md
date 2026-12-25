@@ -4,11 +4,11 @@
 
 Cells, rows and totals of cellular automata.
 
-0 of 4,034 are native. [All families](README.md)
+0 of 4,033 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] CA-1 | A001316 to A097996 | 0/100 |  |
+| [ ] CA-1 | A001316 to A097996 | 0/99 |  |
 | [ ] CA-2 | A100053 to A178699 | 0/100 |  |
 | [ ] CA-3 | A178880 to A253908 | 0/100 |  |
 | [ ] CA-4 | A254460 to A262859 | 0/100 |  |

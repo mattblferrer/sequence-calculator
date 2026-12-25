@@ -4,7 +4,7 @@
 
 Functions of the digits of n in some base.
 
-4 of 15,085 are native. [All families](README.md)
+4 of 15,091 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Functions of the digits of n in some base.
 | [ ] DF-68 | A138490 to A140816 | 0/100 |  |
 | [ ] DF-69 | A140866 to A147591 | 0/100 |  |
 | [ ] DF-70 | A147764 to A154876 | 0/100 |  |
-| [ ] DF-71 | A155078 to A159199 | 0/100 |  |
+| [ ] DF-71 | A155078 to A159199 | 0/99 |  |
 | [ ] DF-72 | A159292 to A162229 | 0/100 |  |
 | [ ] DF-73 | A162231 to A164714 | 0/100 |  |
 | [ ] DF-74 | A164715 to A165090 | 0/100 |  |
@@ -111,7 +111,7 @@ Functions of the digits of n in some base.
 | [ ] DF-101 | A265746 to A269027 | 0/100 |  |
 | [ ] DF-102 | A269130 to A273888 | 0/100 |  |
 | [ ] DF-103 | A273913 to A276025 | 0/100 |  |
-| [ ] DF-104 | A276034 to A276959 | 0/100 |  |
+| [ ] DF-104 | A276034 to A276959 | 0/99 |  |
 | [ ] DF-105 | A276982 to A279206 | 0/100 |  |
 | [ ] DF-106 | A279237 to A283996 | 0/100 |  |
 | [ ] DF-107 | A283997 to A286630 | 0/100 |  |
@@ -159,3 +159,4 @@ Functions of the digits of n in some base.
 | [ ] DF-149 | A390053 to A394641 | 0/100 |  |
 | [ ] DF-150 | A394798 to A399787 | 0/100 |  |
 | [ ] DF-151 | A001285 to A403018 | 1/85 | A001285 |
+| [ ] DF-152 | A003188 to A055642 | 0/8 |  |

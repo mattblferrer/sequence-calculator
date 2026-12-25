@@ -4,12 +4,12 @@
 
 a(n) is given by earlier terms, but not as a fixed linear combination: sums over all earlier terms, coefficients that depend on n, products.
 
-7 of 6,152 are native. [All families](README.md)
+7 of 6,149 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
 | [ ] RC-1 | A000058 to A004978 | 3/100 | A000058 A000110 A002658 |
-| [ ] RC-2 | A004979 to A008338 | 1/100 | A006882 |
+| [ ] RC-2 | A004979 to A008338 | 1/98 | A006882 |
 | [ ] RC-3 | A008339 to A020943 | 0/100 |  |
 | [ ] RC-4 | A020944 to A024722 | 0/100 |  |
 | [ ] RC-5 | A024723 to A026438 | 0/100 |  |
@@ -18,7 +18,7 @@ a(n) is given by earlier terms, but not as a fixed linear combination: sums over
 | [ ] RC-8 | A049919 to A050056 | 0/100 |  |
 | [ ] RC-9 | A050057 to A053759 | 0/100 |  |
 | [ ] RC-10 | A053817 to A061021 | 0/100 |  |
-| [ ] RC-11 | A061083 to A064466 | 0/100 |  |
+| [ ] RC-11 | A061083 to A064466 | 0/99 |  |
 | [ ] RC-12 | A064491 to A070948 | 0/100 |  |
 | [ ] RC-13 | A070965 to A074864 | 0/100 |  |
 | [ ] RC-14 | A074865 to A079118 | 0/100 |  |

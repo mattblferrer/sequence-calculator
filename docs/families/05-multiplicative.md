@@ -4,7 +4,7 @@
 
 a(mn) = a(m) a(n) for coprime m and n.
 
-113 of 3,169 are native. [All families](README.md)
+113 of 3,170 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -39,4 +39,4 @@ a(mn) = a(m) a(n) for coprime m and n.
 | [ ] MU-29 | A379218 to A385049 | 0/100 |  |
 | [ ] MU-30 | A385118 to A390753 | 0/100 |  |
 | [ ] MU-31 | A390754 to A399838 | 0/100 |  |
-| [ ] MU-32 | A399839 to A402967 | 0/69 |  |
+| [ ] MU-32 | A007913 to A402967 | 0/70 |  |

@@ -4,7 +4,7 @@
 
 The n-th prime that passes a test.
 
-7 of 16,369 are native. [All families](README.md)
+7 of 16,370 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -171,4 +171,4 @@ The n-th prime that passes a test.
 | [ ] PS-161 | A386198 to A390936 | 0/100 |  |
 | [ ] PS-162 | A391004 to A395346 | 0/100 |  |
 | [ ] PS-163 | A395408 to A400842 | 0/100 |  |
-| [ ] PS-164 | A400843 to A403598 | 0/69 |  |
+| [ ] PS-164 | A151800 to A403598 | 0/70 |  |
