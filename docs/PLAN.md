@@ -109,12 +109,19 @@ Most values fit in 64 bits, so don't make every value a `BigInt`:
 - This made the 1,000-program test 3.6 times faster than using `BigInt` everywhere.
 - Sharing matters because loops copy memory on every pass. Copying each `BigInt` instead made partitions of 1,000 take 4.9 s rather than 0.4 s.
 
+### `Real`: real numbers for the digits of constants
+
+- `Real` is a `BigInt` divided by a power of 10, with a bound for how far off it can be. Every operation works out the bound
+  of its result.
+- A digit is only given out if every number within the bound has the same one. Otherwise the calculation starts again with
+  more places. So a wrong digit would need a wrong bound, not just bad luck.
+
 ---
 
 ## 4. Architecture
 
 ```
-src/num/        big_integer.hpp (the developer's, extended), num.hpp
+src/num/        big_integer.hpp (the developer's, extended), num.hpp, real.hpp
 src/native/     one file per family and a registry
 src/engine/     finds the algorithm, applies limits, assigns the trust label
 src/cli/        seqcalc
@@ -174,6 +181,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
+| Digits of constants | 86 more, from CD-1, such as A002210 Khinchin's constant, A003957 the solution of cos(x) = x, and pi, e and square roots in bases 2 to 9 | New: `Real`, a number with a bound for its error, and expressions such as `22/7-pi` |
 | Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.

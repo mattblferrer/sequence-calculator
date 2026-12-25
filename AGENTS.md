@@ -128,7 +128,7 @@ it in WSL. GitHub Actions runs both.
 
 | Folder | What is in it |
 |---|---|
-| `src/num/` | `BigInt` (copied from the developer's templates, then extended), `Num`, limits |
+| `src/num/` | `BigInt` (copied from the developer's templates, then extended), `Num`, `Real`, limits |
 | `src/native/` | the algorithms, one file per family, `registry.cpp`, and `tools.hpp` for what several families share |
 | `src/engine/` | finds the algorithm, applies the limits, and assigns the trust label |
 | `src/cli/` | `seqcalc` |

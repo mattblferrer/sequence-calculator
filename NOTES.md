@@ -1,4 +1,4 @@
-# Notes on Phases 1 to 8
+# Notes on Phases 1 to 9
 
 Decisions made while building that aren't in `docs/PLAN.md`, problems, and things worth a look.
 
@@ -131,6 +131,32 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   to 1,200 digits. A074962, Glaisher's constant, gets 150 that way, because the only other way here is its definition.
 - **`tests/native_checks.hpp`** has what `test_core.cpp` and `test_building_blocks.cpp` share.
 - **`calculator.wasm`** grew from 626 KB to 762 KB.
+
+## Digits of constants
+
+- **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files
+  included.
+- **6 are left out:**
+
+  | Sequences | Why |
+  |---|---|
+  | A003671 Bohr radius, A003672 electron mass, A003673 fine-structure constant, A003675 neutron mass | They are measured, not calculated, so there is no algorithm. New measurements change their last digits |
+  | A004748 and A004751, "Binary expansion contains 101" and "001" | They aren't constants. They are numbers with a property (NS), found by the word "expansion" in the name |
+
+- **A row in the table is an expression and a base,** such as `22/7-pi` and 10. `src/native/constants.cpp` calculates it.
+  The offset needs no special cases: it is always the number of digits before the point.
+- **Roots don't use `big_root`,** which divides. Newton's method for 1 / a^(1/k) only multiplies, so sqrt(2) to 1,000,000
+  digits takes 0.7 seconds instead of 2.8. It works for every k, which the k-th roots in CD-2 to CD-8 need.
+- **Largest n** comes from the slowest part of an expression (`INGREDIENTS` in `constant_digits.cpp`), so a new row needs no
+  measuring. Each takes at most 9 seconds here.
+- **Speed in 100 ms:** 47 of the 94 get to n = 10^5, 38 to 10^4, 7 to 10^3, A002210 to 10^2, and A003137 to 10^18.
+- **How far this goes:** a quick script found an expression for 3,580 of the 14,803 sequences in their names. 3,248 of them
+  gave the published terms, 317 had something that can't be read yet, mostly powers such as pi^e, and 15 need a closer
+  look. The largest groups in the rest are equations (2,077), sums and products (1,835), sines and other functions of
+  angles (1,232), and k-th roots (1,111). Only the entries were compared, not the b-files.
+- **Direct calculations** are in `tests/test_constant_digits.cpp`, in 9 parts, and go further than the b-files. For roots,
+  r^k <= n < (r + 1)^k proves the digits. The others use another series.
+- **`calculator.wasm`** grew from 762 KB to 822 KB.
 
 ## b-files
 
