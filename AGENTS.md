@@ -28,6 +28,25 @@ Every answer comes from our own algorithms.
    $env:EMSDK = "$HOME\emsdk" -replace '\\', '/'
    ```
 
+### Claude Code cloud sessions (optional)
+
+These run on Ubuntu, not on your computer. In the settings of the cloud environment on claude.ai/code, add `oeis.org` to
+the allowed domains, and paste this as the setup script. It gets the OEIS export at the commit in
+`web/data/snapshot.json`, so change both together:
+
+```bash
+set -e
+apt-get update && apt-get install -y git-lfs
+git init /opt/oeisdata && cd /opt/oeisdata
+git remote add origin https://github.com/oeis/oeisdata.git
+git config lfs.url https://oeis.org/lfs/
+git fetch --depth 1 origin 1e1949b90910bdfb004d00629912506087e5a27a
+git update-ref HEAD FETCH_HEAD    # no checkout: the scripts read the files from the commit
+```
+
+The session then makes `reference/` with `import_oeis.py` and `fetch_bfiles.py`, as below, from `/opt/oeisdata`. With the
+b-files of only one batch, the test `published_terms` fails, so check that batch with `check_native --only` instead.
+
 ## Commands
 
 ```powershell
