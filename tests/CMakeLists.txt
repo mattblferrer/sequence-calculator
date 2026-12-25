@@ -51,6 +51,11 @@ set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME oeis_formulas COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_formulas.py)
 
+add_test(NAME oeis_multiplicative
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_multiplicative.py)
+add_test(NAME multiplicative_by_hand COMMAND Python3::Interpreter
+         ${CMAKE_CURRENT_SOURCE_DIR}/test_multiplicative_by_hand.py $<TARGET_FILE:fit_multiplicative>)
+
 add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_recurrences.py $<TARGET_FILE:seqcalc>)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
