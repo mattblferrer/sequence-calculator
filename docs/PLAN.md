@@ -70,7 +70,7 @@ Every OEIS sequence is in one of 23 families, by how a term is computed. The def
 
 - 403,118 sequences, of which **365,139 are on the checklist**. The rest are dead entries, complete, or marked hard.
 - **Linear recurrences** are the largest family that one algorithm covers: 37,174 sequences. The OEIS gives their recurrences in a fixed format, such as `signature (1,1)` for Fibonacci numbers. It doesn't say from which `n` a recurrence holds, or whether it is proven, so each one is checked against the published terms.
-- **`core` sequences:** 183, of which 19 are native. Some of the others can't be computed much further than the OEIS lists them, such as the number of groups of order n.
+- **`core` sequences:** 183, of which 170 are native. The other 13 can't be computed as far as the OEIS lists them, such as the number of groups of order n. They are in [NOTES.md](../NOTES.md), under "Core sequences".
 
 The families come from rules that mostly read names. In a random sample of 100, about 8 were in the wrong family.
 
@@ -173,6 +173,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Linear recurrences | 37,168 more, all of LR | New: powers of x modulo the characteristic polynomial, and an evaluator for formulas |
 | Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
+| `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.
 
@@ -203,6 +204,7 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 - Parameters taken from the OEIS are data, not proof. Check them against the published terms and leave out what doesn't fit. Whether a recurrence is proven is what the OEIS says (D11), so these need no definition or direct calculation of their own.
 - **If a recurrence is unproven, look for another formula first (D20).** If the OEIS entry states one as a fact, compute the sequence with that one, and it is **Native**. Only if there is none, use the recurrence and label it **Unproven**.
 - Work in batches of 100, named by family: LR-12 is batch 12 of linear recurrences. **Start each family with one batch**, and measure the time it took, the size of the table and how many sequences failed their checks, before doing the rest.
+- If a term needs all the ones before it, write a function that lists them all (`list` in `src/native/native.hpp`). A range on the page and `check_native` then calculate once, not once for each term.
 - A small table is part of the code: see `divisor_power_sums` in `src/native/divisors.cpp`. Large tables are data files, loaded on demand like the others. They are not compiled into the WebAssembly file.
 
 ---

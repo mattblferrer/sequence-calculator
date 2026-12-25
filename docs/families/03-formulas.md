@@ -4,13 +4,13 @@
 
 a(n) is a formula in n: powers, binomials, factorials, floors, sums and products.
 
-3 of 18,650 are native. [All families](README.md)
+5 of 18,649 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
 | [ ] FM-1 | A000006 to A001031 | 3/100 | A000108 A000142 A000984 |
-| [ ] FM-2 | A001039 to A002054 | 0/100 |  |
-| [ ] FM-3 | A002057 to A003518 | 0/100 |  |
+| [ ] FM-2 | A001039 to A002054 | 1/100 | A001700 |
+| [ ] FM-3 | A002057 to A003518 | 1/99 | A002083 |
 | [ ] FM-4 | A003519 to A004346 | 0/100 |  |
 | [ ] FM-5 | A004347 to A005081 | 0/100 |  |
 | [ ] FM-6 | A005083 to A006473 | 0/100 |  |

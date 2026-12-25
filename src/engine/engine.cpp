@@ -139,6 +139,24 @@ string Calculation::explain(const Answer &answer, const Num &n) const {
     return "Beyond the terms in the OEIS. Computed by an algorithm written and tested in this project.";
 }
 
+// For a range, a sequence that can compute all terms at once does so, with some to spare for the next ones.
+Num Calculation::compute(const Num &n) {
+    bool alone = !asked || !native->list || n > Num(*native->largest);
+    asked = true;
+    if (alone) return compute_native(*native, n, limits);
+    ll index = (n - Num(native->offset)).small();
+    if (index >= (ll)listed.size()) {
+        try {
+            listed = native->list(min(*native->largest, native->offset + index + index / 4 + 10), limits);
+        }
+        catch (const EvalError &error) {
+            if (error.kind != Failure::TooLarge) throw;
+            listed = native->list(n.small(), limits);  // the spare ones were too large, but maybe not this one
+        }
+    }
+    return listed[index];
+}
+
 Outcome Calculation::judge(const Num &n) {
     if (!native) return Problem{Failure::NotAvailable, a_number(id) + " has no algorithm in this project yet"};
     ll first = native->offset;
@@ -147,7 +165,7 @@ Outcome Calculation::judge(const Num &n) {
     double start = limits.elapsed_ms();
     Answer answer;
     answer.trust = native->proven ? Trust::Native : Trust::Unproven;
-    answer.value = compute_native(*native, n, limits);
+    answer.value = compute(n);
     answer.ms = limits.elapsed_ms() - start;
     // The first terms in a table are from the OEIS, sometimes from the longer list that the engine doesn't have.
     if (native->from_oeis && n - Num(first) < Num(native->given)) answer.trust = Trust::Published;

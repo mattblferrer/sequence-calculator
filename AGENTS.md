@@ -83,7 +83,7 @@ Then get the b-files, the long lists of terms, of the sequences you are working 
 from oeis.org:
 
 ```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # without a batch: those of all native sequences
+python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # or a list, A000009,A000031. Without either: all native ones
 ```
 
 The tables of linear recurrences also come from that clone. Get the b-files of all these batches first, because they
@@ -98,7 +98,7 @@ After adding native sequences:
 ```powershell
 build\native\check_native                                    # checks all of them; --only A000005,A000010 for a few
 python scripts/pack_site.py build\native\seqcalc                # their names and terms, for the page
-python scripts/families.py check build\native\check_native   # ticks off what passed, and times it; add LR-1 for only that batch
+python scripts/families.py check build\native\check_native   # ticks off what passed, and times it; add LR-1 or A000009,A000031 for only those
 ```
 
 The checklist of native sequences, by family and in batches of 100:
@@ -117,7 +117,7 @@ it in WSL. GitHub Actions runs both.
 | Folder | What is in it |
 |---|---|
 | `src/num/` | `BigInt` (copied from the developer's templates, then extended), `Num`, limits |
-| `src/native/` | the algorithms, one file per family, and `registry.cpp` |
+| `src/native/` | the algorithms, one file per family, `registry.cpp`, and `tools.hpp` for what several families share |
 | `src/engine/` | finds the algorithm, applies the limits, and assigns the trust label |
 | `src/cli/` | `seqcalc` |
 | `src/wasm/` | the functions the page can call |

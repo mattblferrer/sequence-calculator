@@ -1,15 +1,15 @@
 """Sorts the OEIS sequences into families by how a term is computed, and keeps the checklist of what is native.
 
 usage: python scripts/families.py assign path/to/oeisdata      give new sequences a family and a batch
-       python scripts/families.py check path/to/check_native [LR-1]
-                                                               run it, for all or one batch, and record what passed
+       python scripts/families.py check path/to/check_native [LR-1 or A000009,A000031]
+                                                               run it, for all, a batch or a list, and record what passed
        python scripts/families.py move A000123 PT              correct the family of a sequence
        python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt)
        python scripts/families.py pages                        write docs/families again from the ledger
 
 The ledger, docs/ledger/ledger.csv, has a row for every sequence: A-number, family, batch, status, topics, n and ms.
 The last two say how fast a native sequence is: a(n) took ms milliseconds, where n is the largest of 7, 97, 997, ... that
-takes at most 100 ms. "check" measures them for sequences without a time, and again if you name a batch. The ledger is the
+takes at most 100 ms. "check" measures them for sequences without a time, and again if you name a batch or a list. The ledger is the
 only record; the pages in docs/families are made from it.
 
 Every family has a code of two letters, and LR-12 is batch 12 of the family LR. Codes and batches never change. Batches
@@ -396,13 +396,18 @@ def measure(tool, ledger, ids):
             ledger[int(id[1:])].n, ledger[int(id[1:])].ms = ("", "") if n == "-" else (n, ms)
 
 
-def check(tool, family=None, batch=None):
+def check(tool, which=None):
     """Marks the sequences that pass every check of check_native. If anything fails, the ledger isn't changed."""
     tool, ledger = str(Path(tool).resolve()), read_ledger()
-    ids = [id for id, row in ledger.items() if family is None or (row.family, row.batch) == (family, batch)]
-    if not ids:
-        sys.exit(f"there is no batch {batch_id(family, batch)}")
-    only = ["--only", ",".join(f"A{id:06}" for id in ids)] if family else []
+    if which is None:
+        ids = list(ledger)
+    elif re.fullmatch(r"A\d{6}(,A\d{6})*", which):
+        ids = [int(id[1:]) for id in which.split(",")]
+    else:
+        ids = [id for id, row in ledger.items() if (row.family, row.batch) == parse_batch(which)]
+    if not ids or not set(ids) <= set(ledger):
+        sys.exit(f"the ledger doesn't have {which}")
+    only = ["--only", ",".join(f"A{id:06}" for id in ids)] if which else []
     result = subprocess.run([tool, *only], cwd=ROOT, capture_output=True, text=True)
     if result.returncode:
         sys.exit(f"check_native failed, so nothing was recorded:\n{result.stdout}{result.stderr}")
@@ -411,7 +416,7 @@ def check(tool, family=None, batch=None):
         ledger[id].status = "native" if id in passed else "todo"
         if id not in passed:
             ledger[id].n = ledger[id].ms = ""
-    measure(tool, ledger, [id for id in ids if id in passed and (family or not ledger[id].ms)])
+    measure(tool, ledger, [id for id in ids if id in passed and (which or not ledger[id].ms)])
     write_ledger(ledger)
     print(f"{len(passed)} of {len(ids)} are native")
     print(result.stdout.splitlines()[-1])
@@ -503,8 +508,8 @@ def main():
             assign(folder)
         case ["check", tool]:
             check(tool)
-        case ["check", tool, batch]:
-            check(tool, *parse_batch(batch))
+        case ["check", tool, which]:
+            check(tool, which)
         case ["move", id, family]:
             move(id, family)
         case ["list", id]:

@@ -4,12 +4,12 @@
 
 Ways to write n as a sum.
 
-1 of 11,435 are native. [All families](README.md)
+15 of 11,435 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] PT-1 | A000009 to A001560 | 1/100 | A000041 |
-| [ ] PT-2 | A001680 to A005407 | 0/100 |  |
+| [ ] PT-1 | A000009 to A001560 | 12/100 | A000009 A000041 A000085 A000123 A000161 A000219 A000262 A000311 A000670 A000793 A001055 A001147 |
+| [ ] PT-2 | A001680 to A005407 | 3/100 | A002033 A002572 A004018 |
 | [ ] PT-3 | A005421 to A015745 | 0/100 |  |
 | [ ] PT-4 | A015746 to A025151 | 0/100 |  |
 | [ ] PT-5 | A025152 to A027195 | 0/100 |  |

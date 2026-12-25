@@ -4,11 +4,11 @@
 
 Counts of arrays, matrices, colorings and tilings of an n by k grid.
 
-0 of 36,893 are native. [All families](README.md)
+1 of 36,893 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] GT-1 | A000186 to A025602 | 0/100 |  |
+| [ ] GT-1 | A000186 to A025602 | 1/100 | A005130 |
 | [ ] GT-2 | A025603 to A054759 | 0/100 |  |
 | [ ] GT-3 | A054771 to A068248 | 0/100 |  |
 | [ ] GT-4 | A068249 to A069335 | 0/100 |  |

@@ -4,16 +4,17 @@
 #include <cmath>
 
 #include "native/native.hpp"
+#include "native/tools.hpp"
 #include "num/big_math.hpp"
 
-static ll isqrt(ll n) {  // floor(sqrt(n)) for 0 <= n < 9e18
+ll isqrt(ll n) {
     ll r = (ll)sqrt((double)n);
     while (r * r > n) r--;
     while ((r + 1) * (r + 1) <= n) r++;
     return r;
 }
 
-static vector<ll> primes_up_to(ll n, Limits &limits) {  // Sieve of Eratosthenes
+vector<ll> primes_up_to(ll n, Limits &limits) {  // Sieve of Eratosthenes
     vector<char> composite(n + 1);
     vector<ll> primes;
     for (ll i = 2; i <= n; i++) {
@@ -26,8 +27,8 @@ static vector<ll> primes_up_to(ll n, Limits &limits) {  // Sieve of Eratosthenes
     return primes;
 }
 
-// primes in [low, high], in increasing order; O((high - low) log log high + sqrt(high))
-static vector<ll> primes_between(ll low, ll high, Limits &limits) {
+// O((high - low) log log high + sqrt(high))
+vector<ll> primes_between(ll low, ll high, Limits &limits) {
     low = max(low, 2LL);
     vector<ll> found;
     if (low > high) return found;
@@ -43,10 +44,7 @@ static vector<ll> primes_between(ll low, ll high, Limits &limits) {
 
 // Lucy_Hedgehog's method, O(n^(3/4)) time and O(sqrt(n)) memory. low[i] and high[i] count the numbers in [2, i] and
 // [2, n / i] that are left after sieving with the primes so far.
-static ll count_primes(ll n, Limits &limits) {
-    if (n < 2) return 0;
-    ll r = isqrt(n);
-    vector<ll> low(r + 1), high(r + 1);
+PrimeCounts::PrimeCounts(ll n, Limits &limits): n(n), r(isqrt(n)), low(r + 1), high(r + 1) {
     for (ll i = 1; i <= r; i++) {
         low[i] = i - 1;
         high[i] = n / i - 1;
@@ -58,8 +56,9 @@ static ll count_primes(ll n, Limits &limits) {
         for (ll i = 1; i <= top; i++) high[i] -= (i * p <= r ? high[i * p] : low[n / (i * p)]) - before;
         for (ll i = r; i >= square; i--) low[i] -= low[i / p] - before;
     }
-    return high[1];
 }
+
+ll count_primes(ll n, Limits &limits) { return n < 2 ? 0 : PrimeCounts(n, limits)(n); }
 
 // Riemann's R(x), an excellent approximation of the number of primes up to x, by the Gram series
 static double riemann_r(double x) {
@@ -105,13 +104,6 @@ Num nth_prime(const Num &n, Limits &limits) {
 // A000720: https://oeis.org/A000720
 Num prime_count(const Num &n, Limits &limits) { return count_primes(n.small(), limits); }
 
-static BigInt product(const vector<ll> &numbers, size_t first, size_t end, Limits &limits) {
-    if (first == end) return 1;
-    if (end - first == 1) return BigInt(numbers[first]);
-    size_t middle = (first + end) / 2;
-    return big_mul(product(numbers, first, middle, limits), product(numbers, middle, end, limits), limits);
-}
-
 // A002110, product of the first n primes: https://oeis.org/A002110
 Num primorial(const Num &n, Limits &limits) {
     ll count = n.small();
@@ -119,5 +111,6 @@ Num primorial(const Num &n, Limits &limits) {
     double k = max((double)count, 6.0);
     limits.check_digits((double)count * log10(k / exp(1.0)));  // it is larger than n!, which is larger than (n/e)^n
     vector<ll> primes = primes_up_to((ll)(k * (log(k) + log(log(k)))) + 1, limits);
-    return product(primes, 0, count, limits);
+    primes.resize(count);
+    return product_of(primes, limits);
 }

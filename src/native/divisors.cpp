@@ -6,8 +6,7 @@
 #include <random>
 
 #include "native/native.hpp"
-
-using i128 = __int128;
+#include "native/tools.hpp"
 
 static ll mul_mod(ll a, ll b, ll m) { return (ll)((i128)a * b % m); }
 
@@ -96,7 +95,7 @@ vector<Factor> factorize(ll n, Limits &limits) {
     return result;
 }
 
-static ll power(ll base, int exponent) {  // only for p^e that divides n, so it fits
+ll power(ll base, int exponent) {
     ll result = 1;
     while (exponent--) result *= base;
     return result;

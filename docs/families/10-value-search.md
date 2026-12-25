@@ -4,16 +4,16 @@
 
 a(n) is the least, largest or nearest number that fits a condition on n.
 
-0 of 17,216 are native. [All families](README.md)
+3 of 17,215 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] VS-1 | A000015 to A003567 | 0/100 |  |
-| [ ] VS-2 | A003568 to A007845 | 0/100 |  |
+| [ ] VS-1 | A000015 to A003567 | 1/99 | A003418 |
+| [ ] VS-2 | A003568 to A007845 | 1/100 | A006530 |
 | [ ] VS-3 | A007860 to A018865 | 0/100 |  |
 | [ ] VS-4 | A018867 to A023056 | 0/100 |  |
 | [ ] VS-5 | A023094 to A025421 | 0/100 |  |
-| [ ] VS-6 | A025478 to A029550 | 0/100 |  |
+| [ ] VS-6 | A025478 to A029550 | 1/100 | A025487 |
 | [ ] VS-7 | A029551 to A033809 | 0/100 |  |
 | [ ] VS-8 | A033835 to A034498 | 0/100 |  |
 | [ ] VS-9 | A034499 to A034979 | 0/100 |  |

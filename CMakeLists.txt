@@ -44,6 +44,15 @@ add_library(engine STATIC
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
   src/native/digits.cpp
+  src/native/modular_forms.cpp
+  src/native/factor_functions.cpp
+  src/native/partition_counts.cpp
+  src/native/number_searches.cpp
+  src/native/greedy_sequences.cpp
+  src/native/power_series.cpp
+  src/native/structure_counts.cpp
+  src/native/triangles.cpp
+  src/native/constant_digits.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
 

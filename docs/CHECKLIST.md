@@ -74,7 +74,7 @@ The first full family, and the test of the whole approach.
 
 ## P8: Core sequences and building blocks
 
-- [ ] **P8.1** The 164 `core` sequences that aren't native yet, where a practical algorithm exists. List the others with the reason
+- [x] **P8.1** The 164 `core` sequences that weren't native after P5, where a practical algorithm exists. The 13 others are in [NOTES.md](../NOTES.md), under "Core sequences", with the reason
 - [ ] **P8.2** Sequences that many others build on, such as A010051 (is n prime), A006530 (greatest prime factor), A003415 (arithmetic derivative) and A032742 (largest proper divisor)
 
 **Gate**

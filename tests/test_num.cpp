@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "check.hpp"
+#include "num/big_math.hpp"
 #include "num/num.hpp"
 
 static const Num MAX(LLONG_MAX), MIN(LLONG_MIN);
@@ -62,6 +63,24 @@ static void test_threads() {
 }
 #endif
 
+static void test_sum_of_products() {
+    Limits limits;
+    const BigInt a = big_pow(-7, 301, limits), b = big_pow(11, 97, limits);
+    SumOfProducts sum;
+    BigInt expected;
+    CHECK(sum.value() == expected);
+    for (ll i = -300; i <= 200; i++) {  // the sum changes its sign on the way
+        sum.add(a * i, b + BigInt(i), limits);
+        sum.add(b, i % 2 ? LLONG_MAX - 300 - i : LLONG_MIN + 400 + i, limits);
+        expected += a * i * (b + BigInt(i)) + b * BigInt(i % 2 ? LLONG_MAX - 300 - i : LLONG_MIN + 400 + i);
+        CHECK(sum.value() == expected);
+    }
+    SumOfProducts nothing;
+    nothing.add(a, b, limits);
+    nothing.add(-a, b, limits);
+    CHECK(nothing.value().is_zero());
+}
+
 static void test_switching_to_big() {
     CHECK_EQUAL((MAX + 1).to_string(), "9223372036854775808");
     CHECK_EQUAL((MIN - 1).to_string(), "-9223372036854775809");
@@ -99,6 +118,7 @@ int main() {
 #ifndef __EMSCRIPTEN__
     test_threads();
 #endif
+    test_sum_of_products();
     test_switching_to_big();
     test_shrinking_back();
     test_comparing();

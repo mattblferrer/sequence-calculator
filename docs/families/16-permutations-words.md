@@ -4,11 +4,11 @@
 
 Counts of permutations, words, strings and subsets with a property.
 
-0 of 5,384 are native. [All families](README.md)
+3 of 5,385 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] PW-1 | A000023 to A005819 | 0/100 |  |
+| [ ] PW-1 | A000023 to A005819 | 1/100 | A000166 |
 | [ ] PW-2 | A005835 to A026587 | 0/100 |  |
 | [ ] PW-3 | A026589 to A047177 | 0/100 |  |
 | [ ] PW-4 | A047178 to A048086 | 0/100 |  |
@@ -18,7 +18,7 @@ Counts of permutations, words, strings and subsets with a property.
 | [ ] PW-8 | A073964 to A076220 | 0/100 |  |
 | [ ] PW-9 | A077698 to A088808 | 0/100 |  |
 | [ ] PW-10 | A088809 to A102736 | 0/100 |  |
-| [ ] PW-11 | A102832 to A113324 | 0/100 |  |
+| [ ] PW-11 | A102832 to A113324 | 1/100 | A104725 |
 | [ ] PW-12 | A113533 to A124188 | 0/100 |  |
 | [ ] PW-13 | A124197 to A130943 | 0/100 |  |
 | [ ] PW-14 | A130944 to A132134 | 0/100 |  |
@@ -61,4 +61,4 @@ Counts of permutations, words, strings and subsets with a property.
 | [ ] PW-51 | A365501 to A374145 | 0/100 |  |
 | [ ] PW-52 | A374162 to A386374 | 0/100 |  |
 | [ ] PW-53 | A386375 to A397206 | 0/100 |  |
-| [ ] PW-54 | A397335 to A403805 | 0/84 |  |
+| [ ] PW-54 | A000140 to A403805 | 1/85 | A000140 |

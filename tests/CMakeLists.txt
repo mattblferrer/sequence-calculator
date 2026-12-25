@@ -7,6 +7,17 @@ foreach(name num native multiplicative engine)
   endif()
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
+
+# The core sequences have so many tests that they run in parts, at the same time.
+add_executable(test_core test_core.cpp)
+target_link_libraries(test_core engine)
+if(EMSCRIPTEN)
+  target_link_options(test_core PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 18)
+  add_test(NAME core_${part} COMMAND test_core ${part} 19)
+endforeach()
+
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
 endif()
