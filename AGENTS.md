@@ -162,3 +162,5 @@ it in WSL. GitHub Actions runs both.
 - Don't commit unless asked. No AI attribution in commits or pull requests: not in the text, and not as the author or
   committer. Before pushing, check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
+- Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
+  such as `claude/quirky-planck-jl8jr3`, rename it before the first push.
