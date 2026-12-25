@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from multiplicative_by_hand import BY_HAND, MODULE_DISCRIMINANTS  # noqa: E402
+from multiplicative_by_hand import BY_HAND, DERIVED, MODULE_DISCRIMINANTS  # noqa: E402
 
 LONG, SHORT = 300, 72  # how many terms, depending on the time it takes
 
@@ -198,6 +198,7 @@ def expected_terms():
 def main():
     lines = []
     terms = expected_terms()
+    assert terms.keys() == DERIVED, "each derived formula needs a direct count, and only those are marked"
     lists = [(id, 1, found) for id, found in terms.items()]
     # Larger prime powers. For A398964, the formula in the entry is wrong at 7^4.
     lists += [(398964, n, [cubes_and_square(n)]) for n in (2**10, 3**6, 5**4, 7**4, 11**3)]

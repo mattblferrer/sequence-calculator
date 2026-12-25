@@ -569,3 +569,11 @@ BY_HAND = {
     402248: ("sum(k,0,e,(p^k if bitand(k,e-k)=0 or bitand(k,e-k)%2=1; 0))", "its name, and that gcid(p^j, p^k) = p^bitand(j, k)"),
     402249: ("sum(k,0,e,(p^k if bitand(k,e-k)!=1; 0))", "its name, and that gcid(p^j, p^k) = p^bitand(j, k)"),
 } | {id: (modules(discriminant), DEDEKIND) for id, discriminant in MODULE_DISCRIMINANTS.items()}
+
+# Those that were derived for this project, because the entry states no formula, or a wrong one. The page says so.
+# tests/test_multiplicative_by_hand.py compares all of them with a direct count.
+DERIVED = MODULE_DISCRIMINANTS.keys() | {
+    52273, 52274, 52275, 60457, 85310, 85311, 85312, 85313, 85314, 87412, 87785, 98513, 155919, 182158, 184997,
+    226756, 227553, 227628, 227867, 228849, 236553, 261928, 276270, 289460, 290309, 293482, 293483, 293484,
+    327790, 398964,
+}

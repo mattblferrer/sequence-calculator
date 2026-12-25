@@ -142,7 +142,8 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   term but differ after those, neither is used. That didn't happen.
 - **By hand:** `multiplicative_by_hand.py` has the other 442, each with its source. Most are stated in the entry in words
   that the reader doesn't know, or are the definition itself. 50 are derived by counting, such as the solutions of an
-  equation mod n. `tests/test_multiplicative_by_hand.py` compares those with a direct count.
+  equation mod n. They have the status `derived` in the table, so that the page doesn't say that the OEIS lists the
+  formula. `tests/test_multiplicative_by_hand.py` compares those with a direct count.
 - **A language of its own:** `multiplicative_formulas.cpp` has its own reader and fractions, instead of those in
   `formulas.cpp`, because P9.1 changes that file. They could be merged later.
 - **What is left:** 202 sequences.

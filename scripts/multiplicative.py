@@ -14,6 +14,7 @@ Lines of other kinds stay as they are.
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A001615,1,multiplicative,,,,p^(e-1)*(p+1)
+           with the status "derived" if the formula isn't in the OEIS, but was derived for this project, and
            with the coefficients c d, a(n) = f(c n + d) for the function f with the formula. Its language is explained
            in src/native/multiplicative_formulas.cpp
 """
@@ -25,6 +26,7 @@ from pathlib import Path
 
 import families
 from import_oeis import entries_at_head, read_entry
+from multiplicative_by_hand import DERIVED
 from oeis_multiplicative import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
@@ -81,7 +83,8 @@ def rows_for(tool, entries):
                 continue
             coefficients, formula = found[int(answer[1])]
             first = " ".join(map(str, first_terms(coefficients, offset, terms)))
-            lines.append((id, csv_line([f"A{id:06}", offset, "multiplicative", "", coefficients, first, formula])))
+            status = "derived" if id in DERIVED else ""
+            lines.append((id, csv_line([f"A{id:06}", offset, "multiplicative", status, coefficients, first, formula])))
             if not coefficients:
                 known[id] = formula
             del open_entries[id]

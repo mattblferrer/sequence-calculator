@@ -764,7 +764,8 @@ ll largest_for(const Node &node) {
 // With coefficients c and d, a(n) = f(c n + d) for the multiplicative function f. The first terms are those with
 // c n + d < 1, usually a(0).
 NativeSequence read_multiplicative(const TableRow &row) {
-    if (!row.status.empty()) throw runtime_error("a multiplicative function has no status");
+    if (!row.status.empty() && row.status != "derived")
+        throw runtime_error("a multiplicative function can only have the status derived");
     vector<Num> numbers = read_numbers(row.coefficients), first = read_numbers(row.first_terms);
     if (numbers.empty()) numbers = {1, 0};
     if (numbers.size() != 2 || !numbers[0].is_small() || !numbers[1].is_small() || numbers[0] < Num(1))

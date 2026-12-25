@@ -5,7 +5,8 @@
 //     A006172,0,formula,,,,1+F(2*n+1)+(-1)^n*L(n)
 //     A048250,1,multiplicative,,,,p+1
 //
-// Which columns are used depends on the kind. A formula with commas is in quotation marks.
+// Which columns are used depends on the kind. A multiplicative function has the status derived if its formula isn't in the
+// OEIS. A formula with commas is in quotation marks.
 
 #include <sstream>
 
@@ -51,7 +52,7 @@ NativeSequence read_table_row(const string &line) {
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
-        sequence.from_oeis = true;
+        sequence.from_oeis = row.status != "derived";  // a formula that we derived, because the OEIS has none
         return sequence;
     }
     catch (const exception &error) {

@@ -142,6 +142,8 @@ static void test_linear_recurrences() {
     CHECK_EQUAL(row_value("A048250,1,multiplicative,,,,p+1", "30"), "72");
     CHECK_EQUAL(row_value("A099999,1,multiplicative,,2 -1,,\"gcd(p,9)\"", "8"), "3");  // f(15)
     CHECK(!reads("A048250,1,multiplicative,proven,,,p+1"));
+    CHECK(read_table_row("A048250,1,multiplicative,,,,p+1").from_oeis);
+    CHECK(!read_table_row("A052273,1,multiplicative,derived,,,p+1").from_oeis);
     string method = read_table_row("A000338,3,recurrence,unproven,-1 0 3,5 18 42,").method;
     CHECK_EQUAL(method.substr(0, method.find(". ")), "a(n) = -a(n-1) + 3 a(n-3)");
     for (string bad : {"A000079,0,recurrence,proven,2", "A000079,0,recurrence,proven,2,,", "A000079,0,recurrence,proven,,1,",
