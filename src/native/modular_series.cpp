@@ -544,6 +544,12 @@ static optional<pair<BigInt, BigInt>> small_fraction(const BigInt &x, const BigI
     static constexpr int EXTRA_DIGITS = 27;
     BigInt a = m, next_a = x, b, next_b = 1;
     while (2 * next_a.size() > m.size()) {
+        // These steps can't go past a pair with a small a and b, because the quotient after it is far too large.
+        if (const EuclidSteps steps = euclid_steps(a, next_a); steps.q != 0) {
+            steps.apply(a, next_a, limits);
+            steps.apply(b, next_b, limits);
+            continue;
+        }
         const BigInt quotient = a / next_a;
         limits.tick((ll)(a.a.size() + b.a.size()) * (ll)(quotient.a.size() + 1));
         a = a - quotient * next_a;
