@@ -28,6 +28,30 @@ Every answer comes from our own algorithms.
    $env:EMSDK = "$HOME\emsdk" -replace '\\', '/'
    ```
 
+### Claude Code cloud sessions (optional)
+
+These run on Ubuntu, not on your computer. In the settings of the cloud environment on claude.ai/code, add `oeis.org` to
+the allowed domains, and paste this as the setup script. It gets the OEIS export at the commit in
+`web/data/snapshot.json`, so change both together:
+
+```bash
+set -e
+apt-get update && apt-get install -y git-lfs
+git init /opt/oeisdata && cd /opt/oeisdata
+git remote add origin https://github.com/oeis/oeisdata.git
+git config lfs.url https://oeis.org/lfs/
+git fetch --depth 1 origin 1e1949b90910bdfb004d00629912506087e5a27a
+git update-ref HEAD FETCH_HEAD    # no checkout: the scripts read the files from the commit
+```
+
+The session then makes `reference/` with `import_oeis.py` and `fetch_bfiles.py`, as below, from `/opt/oeisdata`. With the
+b-files of only one batch, the test `published_terms` fails, so check that batch with `check_native --only` instead.
+
+Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/`, `docs/CHECKLIST.md` and `web/data/`,
+so they leave those alone, and the test `site_data` fails on their pull requests. Before merging one, check out its branch
+on your computer, bring it up to date with `main`, run `check_native`, `pack_site.py` and `families.py check` as below, and
+push the result to the same pull request. Do this for one pull request at a time.
+
 ## Commands
 
 ```powershell
@@ -128,3 +152,4 @@ it in WSL. GitHub Actions runs both.
 - American English in code, comments and copy.
 - Nothing may need a Unix shell.
 - Don't commit unless asked. No AI attribution in commits or pull requests.
+- Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
