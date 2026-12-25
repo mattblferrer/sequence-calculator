@@ -4,14 +4,14 @@
 
 Coefficients of a generating function: rational, algebraic, exponential, eta quotients, Euler transforms, theta series, reversions.
 
-0 of 25,435 are native. [All families](README.md)
+8 of 25,435 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] SR-1 | A000025 to A001907 | 0/100 |  |
-| [ ] SR-2 | A001908 to A003296 | 0/100 |  |
-| [ ] SR-3 | A003297 to A004706 | 0/100 |  |
-| [ ] SR-4 | A004707 to A006728 | 0/100 |  |
+| [ ] SR-1 | A000025 to A001907 | 4/100 | A000111 A000182 A000364 A000521 |
+| [ ] SR-2 | A001908 to A003296 | 1/100 | A002426 |
+| [ ] SR-3 | A003297 to A004706 | 1/100 | A004011 |
+| [ ] SR-4 | A004707 to A006728 | 1/100 | A005811 |
 | [ ] SR-5 | A006729 to A007801 | 0/100 |  |
 | [ ] SR-6 | A007804 to A009026 | 0/100 |  |
 | [ ] SR-7 | A009027 to A009139 | 0/100 |  |
@@ -46,7 +46,7 @@ Coefficients of a generating function: rational, algebraic, exponential, eta quo
 | [ ] SR-36 | A028579 to A028714 | 0/100 |  |
 | [ ] SR-37 | A028715 to A030060 | 0/100 |  |
 | [ ] SR-38 | A030181 to A033759 | 0/100 |  |
-| [ ] SR-39 | A033760 to A035235 | 0/100 |  |
+| [ ] SR-39 | A033760 to A035235 | 1/100 | A035099 |
 | [ ] SR-40 | A035236 to A037216 | 0/100 |  |
 | [ ] SR-41 | A037217 to A047803 | 0/100 |  |
 | [ ] SR-42 | A047817 to A050253 | 0/100 |  |

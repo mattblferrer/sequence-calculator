@@ -16,7 +16,6 @@ static vector<NativeSequence> single_sequences() {
          "Factors n with Pollard's rho, then takes the least common multiple of lambda(p^e) over its primes."},
         {45, 0, nullopt, fibonacci, "Fast doubling: F(2k) and F(2k+1) from F(k) and F(k+1)."},
         {32, 0, nullopt, lucas, "Fast doubling for Fibonacci numbers, then L(n) = 2 F(n+1) - F(n)."},
-        {41, 0, 150000, partitions, "Euler's recurrence with pentagonal numbers."},
         {108, 0, 10000000, catalan, "binomial(2n, n) / (n + 1), with the binomial from its prime factors."},
         {110, 0, 3000, bell, "The Bell triangle, one row after the other."},
         {142, 0, nullopt, factorial, "Multiplies 1 to n in halves of similar size."},
@@ -28,7 +27,9 @@ static vector<NativeSequence> single_sequences() {
 
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
-    for (auto table : {divisor_power_sums})
+    for (auto table : {divisor_power_sums, multiplicative_functions, factor_functions, partition_counts, number_searches,
+                       greedy_sequences, power_series, structure_counts, triangles, constant_digits, digit_functions,
+                       other_recurrences, products_and_permutations})
         for (NativeSequence &sequence : table()) all.push_back(std::move(sequence));
     sort(all.begin(), all.end(), [](const auto &x, const auto &y) { return x.id < y.id; });
     return all;
@@ -43,6 +44,11 @@ const NativeSequence *find_native(int id) {
     const vector<NativeSequence> &all = native_sequences();
     auto found = lower_bound(all.begin(), all.end(), id, [](const NativeSequence &x, int id) { return x.id < id; });
     return found != all.end() && found->id == id ? &*found : nullptr;
+}
+
+NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const string &method) {
+    auto last = [list](const Num &n, Limits &limits) { return list(n.small(), limits).back(); };
+    return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list};
 }
 
 Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits) {

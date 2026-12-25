@@ -30,6 +30,45 @@ BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
     return a;
 }
 
+void SumOfProducts::add(const BigInt &a, const BigInt &b, Limits &limits) {
+    const size_t n = a.a.size(), m = b.a.size();
+    limits.tick(1 + (ll)(n * m) / 4);
+    if (n == 0 || m == 0) return;
+    if (limbs.size() < n + m) limbs.resize(n + m);
+    for (size_t i = 0; i < n; i++) {
+        const ll factor = a.sign * b.sign * a.a[i];
+        for (size_t j = 0; j < m; j++) limbs[i + j] += factor * b.a[j];
+    }
+}
+
+void SumOfProducts::add(const BigInt &a, ll b, Limits &limits) {
+    limits.tick(1 + (ll)a.a.size() / 4);
+    if (limbs.size() < a.a.size()) limbs.resize(a.a.size());
+    const __int128 factor = (__int128)b * a.sign;
+    for (size_t i = 0; i < a.a.size(); i++) limbs[i] += factor * a.a[i];
+}
+
+BigInt SumOfProducts::value() const {
+    BigInt result;
+    for (int sign : {1, -1}) {  // the second time only if the sum is negative
+        result = BigInt();
+        __int128 carry = 0;
+        for (size_t i = 0; i < limbs.size() || carry > 0; i++) {
+            carry += i < limbs.size() ? sign * limbs[i] : 0;
+            // most sums fit in 64 bits, where division is much faster
+            ll digit = carry == (ll)carry ? (ll)carry % BigInt::BASE : (ll)(carry % BigInt::BASE);
+            if (digit < 0) digit += BigInt::BASE;
+            carry -= digit;
+            carry = carry == (ll)carry ? (ll)carry / BigInt::BASE : carry / BigInt::BASE;
+            result.a.push_back((int)digit);
+        }
+        result.sign = sign;
+        result.trim();
+        if (carry == 0) break;
+    }
+    return result;
+}
+
 double log10_abs(const BigInt &a) {
     double top = 0;  // the three highest limbs hold at least 19 digits, more than a double can
     int used = min((int)a.a.size(), 3);
@@ -43,19 +82,26 @@ BigInt big_root(const BigInt &a, ll k, Limits &limits) {
     double digits = log10_abs(a);
     if ((double)k * log10(2.0) > digits + 1e-6) return 1;  // a < 2^k
 
-    // 10^(digits / k), rounded up by one part in 10^7, which is far more than the error in these doubles
-    double target = digits / (double)k;
-    int zeros = max(0, (int)target - 14);
-    BigInt x = BigInt((ll)(pow(10.0, target - zeros) * (1 + 1e-7)) + 1);
-    if (zeros) x = x * big_pow(10, zeros, limits);
+    BigInt x;
+    if (int half = (int)((ll)a.a.size() / (2 * k)); half >= 2) {
+        x = (big_root(a.shift(-half * (int)k), k, limits) + BigInt(1)).shift(half);  // right in the upper half already
+    }
+    else {
+        // 10^(digits / k), rounded up by one part in 10^7, which is far more than the error in these doubles
+        double target = digits / (double)k;
+        int zeros = max(0, (int)target - 14);
+        x = BigInt((ll)(pow(10.0, target - zeros) * (1 + 1e-7)) + 1);
+        for (; zeros > 0; zeros--) x *= 10;  // at most about 30
+    }
 
     while (true) {
         limits.check_time();
         BigInt quotient;  // a / x^(k - 1); it stays 0 if the power is clearly larger than a
-        if (log10_abs(x) * (double)(k - 1) < digits + 1) quotient = a / big_pow(x, k - 1, limits);
+        if (log10_abs(x) * (double)(k - 1) < digits + 1) quotient = a / (k == 2 ? x : big_pow(x, k - 1, limits));
         BigInt next = (x * (k - 1) + quotient) / k;
         if (next >= x) return x;
         x = std::move(next);
+        if (k == 2 && x * x <= a) return x;  // it is never below the floor, and this is faster than one more division
     }
 }
 
@@ -84,6 +130,15 @@ BigInt product_range(const BigInt &first, ll count, Limits &limits) {
     BigInt low = product_range(first, half, limits);
     return big_mul(low, product_range(first + BigInt(half), count - half, limits), limits);
 }
+
+static BigInt product_of(const vector<ll> &numbers, size_t first, size_t end, Limits &limits) {
+    if (first == end) return 1;
+    if (end - first == 1) return BigInt(numbers[first]);
+    size_t middle = (first + end) / 2;
+    return big_mul(product_of(numbers, first, middle, limits), product_of(numbers, middle, end, limits), limits);
+}
+
+BigInt product_of(const vector<ll> &numbers, Limits &limits) { return product_of(numbers, 0, numbers.size(), limits); }
 
 BigInt binomial(const BigInt &n, ll k, Limits &limits) {
     if (n < BigInt(k) * 2) k = (n - BigInt(k)).to_ll();

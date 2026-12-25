@@ -1,8 +1,8 @@
 """Gets the long lists of terms (b-files) that a sequence is checked against, from the OEIS into reference/bfiles.
 
-usage: python scripts/fetch_bfiles.py path/to/oeisdata [LR-1]
+usage: python scripts/fetch_bfiles.py path/to/oeisdata [LR-1 or A000009,A000031]
 
-Without a batch, it gets those of all native sequences. An OEIS entry has room for 20 to 100 terms, and most link to a
+Without a batch or a list of sequences, it gets those of all native sequences. An OEIS entry has room for 20 to 100 terms, and most link to a
 b-file with 1,000 or more. A local clone of github.com/oeis/oeisdata only has their checksums, so this is the one script
 that downloads something: it runs "git lfs fetch" for the files that are missing. Needs Git LFS. Run import_oeis.py
 first, which lists the sequences that have a b-file.
@@ -63,7 +63,9 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     folder, ledger = Path(sys.argv[1]).resolve(), families.read_ledger()
-    if len(sys.argv) == 3:
+    if len(sys.argv) == 3 and re.fullmatch(r"A\d{6}(,A\d{6})*", sys.argv[2]):
+        wanted = {int(id[1:]) for id in sys.argv[2].split(",")}
+    elif len(sys.argv) == 3:
         batch = families.parse_batch(sys.argv[2])
         wanted = {id for id, row in ledger.items() if (row.family, row.batch) == batch}
     else:

@@ -4,11 +4,11 @@
 
 Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it ends.
 
-1 of 2,712 are native. [All families](README.md)
+2 of 2,712 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] IT-1 | A000310 to A031349 | 1/100 | A006577 |
+| [ ] IT-1 | A000310 to A031349 | 2/100 | A001065 A006577 |
 | [ ] IT-2 | A031350 to A039656 | 0/100 |  |
 | [ ] IT-3 | A044050 to A058972 | 0/100 |  |
 | [ ] IT-4 | A058974 to A072086 | 0/100 |  |

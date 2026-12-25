@@ -73,6 +73,7 @@ public:
     Outcome term(const Num &n);
 
 private:
+    Num compute(const Num &n);
     Outcome judge(const Num &n);
     string explain(const Answer &answer, const Num &n) const;
 
@@ -80,4 +81,6 @@ private:
     int id;
     const NativeSequence *native;  // nullptr if there is no algorithm for it
     Limits limits;
+    bool asked = false;  // was there a term before this one?
+    vector<Num> listed;  // the first terms, if the sequence computes them all at once
 };

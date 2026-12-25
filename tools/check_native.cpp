@@ -44,6 +44,7 @@ struct Check {
 struct Piece {
     Check *check;
     size_t from, to;
+    bool at_once = false;  // compare with all terms from one calculation
 };
 
 // Lines such as "12 144", with comments after #.
@@ -83,9 +84,17 @@ static void run(const Piece &piece, mutex &lock) {
     Check &check = *piece.check;
     try {
         Limits limits(now_ms, 60000, 1000000);
+        vector<Num> all;
+        if (piece.at_once) {
+            Num last = 0;
+            for (auto &[n, value] : check.terms) last = max(last, n);
+            all = check.native->list(last.small(), limits);
+        }
         for (size_t i = piece.from; i < piece.to; i++) {
             auto &[n, value] = check.terms[i];
-            check.wrong += compute_native(*check.native, n, limits) != value;
+            const Num term = piece.at_once ? all.at((n - Num(check.native->offset)).small())
+                                           : compute_native(*check.native, n, limits);
+            check.wrong += term != value;
         }
     }
     catch (const exception &error) {
@@ -97,10 +106,18 @@ static void run(const Piece &piece, mutex &lock) {
 // Compares all terms of these sequences, on all cores but two.
 static void run_all(vector<Check> &checks) {
     static constexpr size_t PIECE = 50;  // each has a time limit, also in the slow sanitizer build
+    static constexpr size_t SAMPLES = 40;
     vector<Piece> pieces;
-    for (Check &check : checks)
-        for (size_t from = 0; from < check.terms.size(); from += PIECE)
-            pieces.push_back({&check, from, min(from + PIECE, check.terms.size())});
+    for (Check &check : checks) {
+        const size_t count = check.terms.size();
+        if (check.native->list && count) {
+            // One calculation gives every term. Some are computed alone too, as for a single n on the page.
+            pieces.push_back({&check, 0, count, true});
+            for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
+            continue;
+        }
+        for (size_t from = 0; from < count; from += PIECE) pieces.push_back({&check, from, min(from + PIECE, count)});
+    }
     atomic<size_t> next = 0;
     mutex lock;
     vector<thread> workers;

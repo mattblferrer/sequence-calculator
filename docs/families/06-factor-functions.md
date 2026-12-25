@@ -4,19 +4,19 @@
 
 Other functions of the divisors or prime factors of n, and of gcds and residues.
 
-3 of 12,253 are native. [All families](README.md)
+9 of 12,254 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] FF-1 | A000028 to A005670 | 3/100 | A001221 A001222 A002322 |
+| [ ] FF-1 | A000028 to A005670 | 5/100 | A000396 A001221 A001222 A002322 A005101 |
 | [ ] FF-2 | A005678 to A017677 | 0/100 |  |
-| [ ] FF-3 | A017678 to A024712 | 0/100 |  |
+| [ ] FF-3 | A017678 to A024712 | 1/100 | A020639 |
 | [ ] FF-4 | A024713 to A034716 | 0/100 |  |
 | [ ] FF-5 | A034717 to A039982 | 0/100 |  |
 | [ ] FF-6 | A043754 to A049238 | 0/100 |  |
 | [ ] FF-7 | A049454 to A053023 | 0/100 |  |
 | [ ] FF-8 | A053034 to A054615 | 0/100 |  |
-| [ ] FF-9 | A054616 to A056831 | 0/100 |  |
+| [ ] FF-9 | A054616 to A056831 | 1/100 | A056239 |
 | [ ] FF-10 | A056835 to A058979 | 0/100 |  |
 | [ ] FF-11 | A059028 to A062007 | 0/100 |  |
 | [ ] FF-12 | A062008 to A063509 | 0/100 |  |
@@ -59,7 +59,7 @@ Other functions of the divisors or prime factors of n, and of gcds and residues.
 | [ ] FF-49 | A193254 to A200581 | 0/100 |  |
 | [ ] FF-50 | A200582 to A211177 | 0/100 |  |
 | [ ] FF-51 | A211178 to A217854 | 0/100 |  |
-| [ ] FF-52 | A217858 to A227246 | 0/100 |  |
+| [ ] FF-52 | A217858 to A227246 | 1/100 | A226898 |
 | [ ] FF-53 | A227314 to A234347 | 0/100 |  |
 | [ ] FF-54 | A234359 to A238949 | 0/100 |  |
 | [ ] FF-55 | A238950 to A243346 | 0/100 |  |
@@ -130,4 +130,4 @@ Other functions of the divisors or prime factors of n, and of gcds and residues.
 | [ ] FF-120 | A394425 to A397070 | 0/100 |  |
 | [ ] FF-121 | A397127 to A400525 | 0/100 |  |
 | [ ] FF-122 | A400581 to A402706 | 0/100 |  |
-| [ ] FF-123 | A402739 to A403954 | 0/53 |  |
+| [ ] FF-123 | A003415 to A403954 | 1/54 | A003415 |

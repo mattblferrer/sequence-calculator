@@ -1,4 +1,4 @@
-# Notes on Phases 1 to 6
+# Notes on Phases 1 to 8
 
 Decisions made while building that aren't in `docs/PLAN.md`, problems, and things worth a look.
 
@@ -81,6 +81,35 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **Memory:** `recurrences.py` needs about 1 GB for the whole family, and reading the clone takes more while it runs.
 - **Don't read the ledger while `families.py` writes it.** Windows refuses to replace a file that is open, so
   `families.py` now tries again for 10 seconds.
+
+## Core sequences
+
+- **170 of the 183 `core` sequences are native:** 19 from P5, 35 linear recurrences from P7, and 116 from P8.1. All of
+  their terms match the OEIS, b-files included.
+- **13 are left out.** 12 of them are marked `hard` or `more`, so they weren't on the checklist anyway:
+
+  | Sequences | Why |
+  |---|---|
+  | A000001 groups of order n, A000019 primitive and A002106 transitive permutation groups | They come from long classifications. There is no known way to count them without redoing those |
+  | A000043 Mersenne exponents | The last ones in the entry stand for primes with tens of millions of digits. One such test is already far too slow here, and all smaller exponents need one too |
+  | A000105 polyominoes | The number grows about 4 times with each n, and every known method grows exponentially too. The b-file goes to n = 59 |
+  | A000112 posets, A000798 topologies, A006966 and A055512 lattices, A000609 threshold functions | No practical formula is known. The terms come from listing the structures, or large parts of them |
+  | A000109 triangulations, A003094 and A005470 planar graphs | There is a method: count the maps that each possible symmetry keeps (Tutte 1980, and James Guillochon's programs from 2026, linked there). But every kind of symmetry needs its own count, so it would be a project of its own |
+
+- **A000396, perfect numbers,** stops at n = 17. After that, nobody has ruled out that an odd perfect number comes first.
+- **`list`:** in 23 of them, a term needs all the ones before it, or all come out of one calculation. Those have a function that
+  gives all terms at once. `check_native` compares that list with every published term, and computes about 40 terms alone
+  as well. Starting over for each of the 200,000 lucky numbers in the b-file would be far too slow.
+- **A000088, graphs,** went through all partitions of n at first, and took over a minute for n = 87. Now it merges the choices that
+  make no difference later, and takes 4 seconds.
+- **Direct calculations** are in `tests/test_core.cpp`, in 19 parts that CTest runs at the same time. For A005588, A000088, A000273,
+  A000612, A001034 and the necklaces they don't go further than the entries, because listing every structure is only possible
+  for small n. Those rely on the b-files, and on a second formula where there is one.
+- **A001034, simple groups,** is a list of formulas from the classification. The b-file confirms it up to order 5 * 10^14.
+  Above that, only the formulas speak for it.
+- **Moved to another family:** A000959 (GR), A001003, A002487 and A006318 (RC), A020653 and A038567 to A038569 (TR), A000140 (PW),
+  A001190 (CT), A001285 (DF) and A003415 (FF).
+- **`calculator.wasm`** grew from 333 KB to 584 KB.
 
 ## b-files
 

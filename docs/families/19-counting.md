@@ -4,20 +4,20 @@
 
 Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 
-0 of 19,109 are native. [All families](README.md)
+23 of 19,109 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] CT-1 | A000003 to A000456 | 0/100 |  |
-| [ ] CT-2 | A000459 to A000829 | 0/100 |  |
-| [ ] CT-3 | A000830 to A001326 | 0/100 |  |
-| [ ] CT-4 | A001327 to A002215 | 0/100 |  |
-| [ ] CT-5 | A002218 to A003407 | 0/100 |  |
+| [ ] CT-1 | A000003 to A000456 | 11/100 | A000014 A000029 A000031 A000048 A000055 A000081 A000088 A000169 A000272 A000273 A000312 |
+| [ ] CT-2 | A000459 to A000829 | 2/100 | A000602 A000612 |
+| [ ] CT-3 | A000830 to A001326 | 2/100 | A001034 A001037 |
+| [ ] CT-4 | A001327 to A002215 | 3/100 | A001349 A001699 A001764 |
+| [ ] CT-5 | A002218 to A003407 | 0/99 |  |
 | [ ] CT-6 | A003425 to A003845 | 0/100 |  |
-| [ ] CT-7 | A003846 to A005254 | 0/100 |  |
-| [ ] CT-8 | A005256 to A005741 | 0/100 |  |
+| [ ] CT-7 | A003846 to A005254 | 1/100 | A005036 |
+| [ ] CT-8 | A005256 to A005741 | 1/100 | A005588 |
 | [ ] CT-9 | A005742 to A006391 | 0/100 |  |
-| [ ] CT-10 | A006402 to A006894 | 0/100 |  |
+| [ ] CT-10 | A006402 to A006894 | 1/100 | A006894 |
 | [ ] CT-11 | A006896 to A007166 | 0/100 |  |
 | [ ] CT-12 | A007167 to A007888 | 0/100 |  |
 | [ ] CT-13 | A007889 to A013980 | 0/100 |  |
@@ -55,7 +55,7 @@ Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 | [ ] CT-45 | A065068 to A066832 | 0/100 |  |
 | [ ] CT-46 | A066851 to A069930 | 0/100 |  |
 | [ ] CT-47 | A070000 to A072325 | 0/100 |  |
-| [ ] CT-48 | A072361 to A074936 | 0/100 |  |
+| [ ] CT-48 | A072361 to A074936 | 1/100 | A074206 |
 | [ ] CT-49 | A075084 to A076366 | 0/100 |  |
 | [ ] CT-50 | A076411 to A079436 | 0/100 |  |
 | [ ] CT-51 | A079473 to A082164 | 0/100 |  |
@@ -199,4 +199,4 @@ Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 | [ ] CT-189 | A398815 to A399985 | 0/100 |  |
 | [ ] CT-190 | A400016 to A401567 | 0/100 |  |
 | [ ] CT-191 | A401647 to A403555 | 0/100 |  |
-| [ ] CT-192 | A403570 to A403820 | 0/9 |  |
+| [ ] CT-192 | A001190 to A403820 | 1/10 | A001190 |

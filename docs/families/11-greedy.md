@@ -4,11 +4,11 @@
 
 Each term depends on which numbers were used before, or the sequence describes itself.
 
-0 of 2,287 are native. [All families](README.md)
+3 of 2,288 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] GR-1 | A000002 to A026808 | 0/100 |  |
+| [ ] GR-1 | A000002 to A026808 | 2/100 | A000002 A001462 |
 | [ ] GR-2 | A026906 to A066425 | 0/100 |  |
 | [ ] GR-3 | A066572 to A082019 | 0/100 |  |
 | [ ] GR-4 | A082201 to A101674 | 0/100 |  |
@@ -30,4 +30,4 @@ Each term depends on which numbers were used before, or the sequence describes i
 | [ ] GR-20 | A362927 to A367742 | 0/100 |  |
 | [ ] GR-21 | A367895 to A375615 | 0/100 |  |
 | [ ] GR-22 | A375781 to A383442 | 0/100 |  |
-| [ ] GR-23 | A297466 to A403653 | 0/87 |  |
+| [ ] GR-23 | A000959 to A403653 | 1/88 | A000959 |

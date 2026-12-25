@@ -1,7 +1,8 @@
 #pragma once
 
 // The sequences this project can compute, each by a real algorithm. There is one file per family, and registry.cpp puts
-// them all in one list. A family with a table of parameters has a function that returns one entry for each row.
+// them all in one list. A family with a table of parameters has a function that returns one entry for each row. The newer
+// families return their entries themselves too, so their algorithms aren't listed here.
 
 #include <functional>
 #include <optional>
@@ -10,6 +11,9 @@
 #include "num/num.hpp"
 
 constexpr ll ANY_64_BIT = LLONG_MAX;  // for "largest"
+constexpr ll HUGE_ROWS = 1000000000000000000;  // the same for triangles, where 8n + 1 has to fit in 64 bits
+
+using ComputeAll = function<vector<Num>(ll n, Limits &limits)>;
 
 struct NativeSequence {
     int id = 0;
@@ -20,7 +24,11 @@ struct NativeSequence {
     bool from_oeis = false;  // does it use a recurrence or formula from the OEIS, instead of its own algorithm?
     bool proven = true;      // false for a recurrence that the OEIS calls a conjecture
     ll given = 0;          // how many of the first terms aren't computed, because the calculation starts from them
+    ComputeAll list = {};  // all terms from the offset to n at once, if that is much faster than one at a time; or empty
 };
+
+// for a sequence where a term needs all the ones before it anyway
+NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const string &method);
 
 const vector<NativeSequence> &native_sequences();  // sorted by id
 const NativeSequence *find_native(int id);  // nullptr if there is none; those from data files are in the engine
@@ -60,14 +68,28 @@ NativeSequence read_formula(const TableRow &row);
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
+vector<NativeSequence> other_recurrences();
 
 // combinatorics.cpp
-Num partitions(const Num &n, Limits &limits);
 Num catalan(const Num &n, Limits &limits);
 Num bell(const Num &n, Limits &limits);
 Num factorial(const Num &n, Limits &limits);
 Num central_binomial(const Num &n, Limits &limits);
 
+vector<NativeSequence> products_and_permutations();
+
 // digits.cpp
 Num binary_ones(const Num &n, Limits &limits);
 Num collatz_steps(const Num &n, Limits &limits);
+vector<NativeSequence> digit_functions();
+
+// one file each, with the same name
+vector<NativeSequence> multiplicative_functions();
+vector<NativeSequence> factor_functions();
+vector<NativeSequence> partition_counts();
+vector<NativeSequence> number_searches();
+vector<NativeSequence> greedy_sequences();
+vector<NativeSequence> power_series();
+vector<NativeSequence> structure_counts();
+vector<NativeSequence> triangles();
+vector<NativeSequence> constant_digits();

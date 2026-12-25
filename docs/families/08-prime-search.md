@@ -4,11 +4,11 @@
 
 The n-th prime that passes a test.
 
-3 of 16,369 are native. [All families](README.md)
+7 of 16,369 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] PS-1 | A000040 to A004683 | 3/100 | A000040 A000720 A002110 |
+| [ ] PS-1 | A000040 to A004683 | 6/100 | A000040 A000720 A000961 A001097 A001358 A002110 |
 | [ ] PS-2 | A004684 to A018847 | 0/100 |  |
 | [ ] PS-3 | A019334 to A020458 | 0/100 |  |
 | [ ] PS-4 | A020459 to A023285 | 0/100 |  |
@@ -134,7 +134,7 @@ The n-th prime that passes a test.
 | [ ] PS-124 | A240623 to A242382 | 0/100 |  |
 | [ ] PS-125 | A242383 to A243701 | 0/100 |  |
 | [ ] PS-126 | A243704 to A245393 | 0/100 |  |
-| [ ] PS-127 | A245427 to A247981 | 0/100 |  |
+| [ ] PS-127 | A245427 to A247981 | 1/100 | A246655 |
 | [ ] PS-128 | A248005 to A253297 | 0/100 |  |
 | [ ] PS-129 | A253318 to A256561 | 0/100 |  |
 | [ ] PS-130 | A256563 to A259730 | 0/100 |  |

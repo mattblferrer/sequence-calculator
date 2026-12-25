@@ -11,6 +11,7 @@ class Num {
 public:
     Num(ll value = 0): value(value) {}
     Num(int value): value(value) {}
+    Num(long value): value(value) {}  // on Linux, a large number in the code has this type
     Num(const BigInt &v) { set_big(v); }
     Num(BigInt &&v) { set_big(std::move(v)); }
     explicit Num(const string &text): Num(BigInt(text)) {}

@@ -109,6 +109,27 @@ static void test_explanations() {
     CHECK(explanation(126, 9).find("gives 2 published terms correctly") != string::npos);
 }
 
+// A range of a sequence that computes all its terms at once gives the same as one term at a time.
+static void test_ranges() {
+    Engine engine = sample();
+    for (int id : {41, 81, 959, 796, 521}) {
+        const ll first = find_native(id)->offset;
+        Calculation range(engine, id, Limits());
+        for (ll n = first; n < first + 120; n++) {
+            const Num alone = get<Answer>(Calculation(engine, id, Limits()).term(n)).value;
+            CHECK_EQUAL(get<Answer>(range.term(n)).value.to_string(), alone.to_string());
+        }
+        CHECK(get<Answer>(range.term(first + 5)).value == get<Answer>(Calculation(engine, id, Limits()).term(first + 5)).value);
+    }
+    // near a limit it only computes what was asked for: the number of partitions of 1000 has 32 digits
+    Calculation partitions(engine, 41, Limits(nullptr, 0, 32));
+    CHECK(holds_alternative<Answer>(partitions.term(999)) && holds_alternative<Answer>(partitions.term(1000)));
+    CHECK_EQUAL(get<Problem>(partitions.term(2000)).kind == Failure::TooLarge, true);
+    Calculation largest(engine, 273, Limits());
+    CHECK(holds_alternative<Answer>(largest.term(0)) && holds_alternative<Answer>(largest.term(20)));
+    CHECK(get<Problem>(largest.term(86)).kind == Failure::TooLarge);
+}
+
 static string input_error(const string &text) {
     try {
         parse_range(text);
@@ -137,6 +158,7 @@ int main() {
     test_failures();
     test_files();
     test_explanations();
+    test_ranges();
     test_input();
     return test_result();
 }

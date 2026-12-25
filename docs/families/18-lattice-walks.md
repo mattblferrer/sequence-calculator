@@ -4,11 +4,11 @@
 
 Walks and paths on a lattice, and coordination sequences.
 
-0 of 12,850 are native. [All families](README.md)
+2 of 12,850 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] WL-1 | A000511 to A008007 | 0/100 |  |
+| [ ] WL-1 | A000511 to A008007 | 2/100 | A001006 A001405 |
 | [ ] WL-2 | A008008 to A008112 | 0/100 |  |
 | [ ] WL-3 | A008113 to A008216 | 0/100 |  |
 | [ ] WL-4 | A008219 to A009900 | 0/100 |  |

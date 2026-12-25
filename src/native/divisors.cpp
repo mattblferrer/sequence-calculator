@@ -6,8 +6,7 @@
 #include <random>
 
 #include "native/native.hpp"
-
-using i128 = __int128;
+#include "native/tools.hpp"
 
 static ll mul_mod(ll a, ll b, ll m) { return (ll)((i128)a * b % m); }
 
@@ -19,7 +18,7 @@ static ll pow_mod(ll a, ll b, ll m) {
 }
 
 // Is n prime? Certain for every n that fits in a long long, with these bases (Jim Sinclair, see miller-rabin.appspot.com).
-static bool miller_rabin(ll n) {
+bool is_prime(ll n) {
     if (n < 2) return false;
     for (ll p : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37})
         if (n % p == 0) return n == p;
@@ -69,12 +68,7 @@ static ll pollard_rho(ll n, Limits &limits) {
     }
 }
 
-struct Factor {
-    ll prime;
-    int exponent;
-};
-
-static vector<Factor> factorize(ll n, Limits &limits) {  // n >= 1, primes in increasing order
+vector<Factor> factorize(ll n, Limits &limits) {
     vector<ll> primes;
     for (ll p = 2; p < 100 && p * p <= n; p++) {
         for (; n % p == 0; n /= p) primes.push_back(p);
@@ -84,7 +78,7 @@ static vector<Factor> factorize(ll n, Limits &limits) {  // n >= 1, primes in in
     while (!parts.empty()) {
         ll part = parts.back();
         parts.pop_back();
-        if (miller_rabin(part)) {
+        if (is_prime(part)) {
             primes.push_back(part);
             continue;
         }
@@ -101,7 +95,7 @@ static vector<Factor> factorize(ll n, Limits &limits) {  // n >= 1, primes in in
     return result;
 }
 
-static ll power(ll base, int exponent) {  // only for p^e that divides n, so it fits
+ll power(ll base, int exponent) {
     ll result = 1;
     while (exponent--) result *= base;
     return result;

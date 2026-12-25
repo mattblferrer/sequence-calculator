@@ -4,13 +4,13 @@
 
 Partial sums, differences, records, positions, and other operations on a sequence that has its own number.
 
-0 of 29,134 are native. [All families](README.md)
+3 of 29,134 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
 | [ ] TF-1 | A000033 to A002286 | 0/100 |  |
 | [ ] TF-2 | A002297 to A004733 | 0/100 |  |
-| [ ] TF-3 | A004734 to A006087 | 0/100 |  |
+| [ ] TF-3 | A004734 to A006087 | 1/100 | A005230 |
 | [ ] TF-4 | A006135 to A013540 | 0/100 |  |
 | [ ] TF-5 | A013541 to A022466 | 0/100 |  |
 | [ ] TF-6 | A022467 to A023630 | 0/100 |  |
@@ -26,7 +26,7 @@ Partial sums, differences, records, positions, and other operations on a sequenc
 | [ ] TF-16 | A027040 to A027159 | 0/100 |  |
 | [ ] TF-17 | A027160 to A027291 | 0/100 |  |
 | [ ] TF-18 | A027292 to A027542 | 0/100 |  |
-| [ ] TF-19 | A027543 to A029880 | 0/100 |  |
+| [ ] TF-19 | A027543 to A029880 | 2/100 | A027641 A027642 |
 | [ ] TF-20 | A029882 to A030500 | 0/100 |  |
 | [ ] TF-21 | A030501 to A031013 | 0/100 |  |
 | [ ] TF-22 | A031014 to A031224 | 0/100 |  |
