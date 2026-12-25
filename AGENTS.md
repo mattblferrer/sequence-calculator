@@ -53,7 +53,11 @@ the person who runs the session as the author, with the name and noreply address
 ```bash
 git config user.name "$(gh api user --jq '.name // .login')"
 git config user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+git config commit.gpgsign false
 ```
+
+The last line turns off signing. These sessions sign with a key that isn't on that person's account, so GitHub would show
+the commits as "Unverified".
 
 Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/`, `docs/CHECKLIST.md` and `web/data/`,
 so they leave those alone, and the test `site_data` fails on their pull requests. Before merging one, check out its branch
