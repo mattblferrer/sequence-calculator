@@ -34,6 +34,7 @@ endif()
 add_library(engine STATIC
   src/num/limits.cpp
   src/num/big_math.cpp
+  src/num/real.cpp
   src/native/registry.cpp
   src/native/primes.cpp
   src/native/divisors.cpp
