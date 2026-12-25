@@ -8,6 +8,14 @@
 BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits);  // checks the size before multiplying
 BigInt big_pow(BigInt base, ll exponent, Limits &limits);          // exponent >= 0
 BigInt big_gcd(BigInt a, BigInt b, Limits &limits);                // never negative
+
+// Several steps of Euclid's algorithm at once: a and b become p a + q b and r a + s b
+struct EuclidSteps {
+    ll p = 1, q = 0, r = 0, s = 1;  // below 10^9
+    void apply(BigInt &a, BigInt &b, Limits &limits) const;
+};
+EuclidSteps euclid_steps(const BigInt &a, const BigInt &b);  // a >= b > 0. If q is 0, b is too small, so divide instead
+
 BigInt big_root(const BigInt &a, ll k, Limits &limits);            // floor of the k-th root, a >= 0, k >= 1
 ll big_log(const BigInt &a, const BigInt &base, Limits &limits);   // floor of the logarithm, a >= 1, base >= 2
 
