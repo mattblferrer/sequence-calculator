@@ -43,6 +43,8 @@ add_library(engine STATIC
   src/native/expressions.cpp
   src/native/reals.cpp
   src/native/formulas.cpp
+  src/native/formula_table.cpp
+  src/native/formula_functions.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
   src/native/simple_formulas.cpp

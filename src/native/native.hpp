@@ -114,3 +114,5 @@ vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
+vector<NativeSequence> formula_table();      // formula_table.cpp, the family FM
+vector<NativeSequence> formula_functions();  // formula_functions.cpp, the sequences of FM written by hand
