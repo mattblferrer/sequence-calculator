@@ -1,6 +1,6 @@
-// Functions of the prime factorization, with miller_rabin, pollard_rho and factorize adapted from the developer's
-// cpp_templates/math. Changed: the random numbers have a fixed seed (the code here may not read a clock), each thread
-// has its own, and the search stops at the time limit.
+// Functions of the prime factorization, with miller_rabin (here is_prime), pollard_rho and factorize adapted from the
+// developer's cpp_templates/math. Changed: the random numbers have a fixed seed (the code here may not read a clock),
+// each thread has its own, and the search stops at the time limit. multiplicative.cpp uses is_prime and factorize too.
 
 #include <numeric>
 #include <random>
@@ -19,7 +19,7 @@ static ll pow_mod(ll a, ll b, ll m) {
 }
 
 // Is n prime? Certain for every n that fits in a long long, with these bases (Jim Sinclair, see miller-rabin.appspot.com).
-static bool miller_rabin(ll n) {
+bool is_prime(ll n) {
     if (n < 2) return false;
     for (ll p : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37})
         if (n % p == 0) return n == p;
@@ -69,12 +69,7 @@ static ll pollard_rho(ll n, Limits &limits) {
     }
 }
 
-struct Factor {
-    ll prime;
-    int exponent;
-};
-
-static vector<Factor> factorize(ll n, Limits &limits) {  // n >= 1, primes in increasing order
+vector<Factor> factorize(ll n, Limits &limits) {
     vector<ll> primes;
     for (ll p = 2; p < 100 && p * p <= n; p++) {
         for (; n % p == 0; n /= p) primes.push_back(p);
@@ -84,7 +79,7 @@ static vector<Factor> factorize(ll n, Limits &limits) {  // n >= 1, primes in in
     while (!parts.empty()) {
         ll part = parts.back();
         parts.pop_back();
-        if (miller_rabin(part)) {
+        if (is_prime(part)) {
             primes.push_back(part);
             continue;
         }
