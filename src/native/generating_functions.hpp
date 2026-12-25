@@ -24,7 +24,11 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 //   A001160             the sum of a(n) x^n over the terms of a sequence that is native itself, or A000084
 //   A001160(n)          one of its terms, in a sum or product
 //   compose(y,z)        y with z in place of x, where z starts with 0
-//   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something else
+//   scaled(y,n!)        y with each coefficient multiplied by a number, where n is the exponent of x
+//   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something
+//                       else, and a(n) one of its coefficients
+//   zero((1+x)^(N^2)/A,1)   the series A for which the coefficient of x^N in this is 0 for each N, after what it starts
+//                       with. It has to say so with an N, because otherwise all of it would be 0
 //
 // The start can also be a polynomial: solve(A(A)=x+x^2,x). solve throws an error if the equation doesn't determine A.
 // Most equations take a few rounds of Newton's method. The ones with an integral or derivative, or with A of something

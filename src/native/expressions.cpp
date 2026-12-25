@@ -94,6 +94,12 @@ private:
         if (series && accept("sum(")) return large_operator("&u|");
         if (series && accept("product(")) return large_operator("$p:");
         if (series && accept("A")) return sequence_or_unknown();
+        if (series && accept("a(")) {
+            Node inside = sum();
+            expect(")");
+            if (inside.has_x) fail();
+            return {'z', 0, {inside}};
+        }
         return {'v', index(), {}};
     }
     ll index() {

@@ -14,7 +14,8 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
     {"tan(", 't'},      {"sinh(", 'S'},   {"cosh(", 'C'},    {"tanh(", 'T'},       {"arcsin(", '1'},
     {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
     {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
-    {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'}};
+    {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'},
+    {"scaled(", 'W', ","}, {"zero(", 'Z', ",", true}};
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
 // and so on
@@ -156,6 +157,13 @@ struct Evaluator {
             case '*': return f.mul(number(parts[0]), number(parts[1]));
             case '/': return f.divide(number(parts[0]), number(parts[1]));
             case 'q': return square_root(parts[0], 1);
+            case 'z': {  // a coefficient of the unknown series
+                if (!unknown) throw EvalError(Failure::Internal, "there is an A outside of an equation");
+                if (with_slope) throw NoSlope();
+                const ll at = exponent(parts[0]).first;
+                if (at < 0) throw EvalError(Failure::Internal, "the formula has a negative index");
+                return at < (ll)unknown->size() ? (*unknown)[at] : arbitrary();
+            }
             case '^': {
                 const auto [top, bottom] = exponent(parts[1]);
                 if (bottom == 2) return square_root(parts[0], top);
@@ -555,6 +563,30 @@ struct Evaluator {
         return a;
     }
 
+    // The A for which the coefficient of x^N in y is 0, for each N after the known coefficients. y has both A and N in it,
+    // so each coefficient of A needs another series. It has to be linear in that coefficient.
+    Series solve_term_by_term(const Node &node) const {
+        Series a = beginning(node.parts[1]);
+        while ((ll)a.size() < size) {
+            const ll known = (ll)a.size();
+            auto coefficient = [&](ll next) {
+                Series filled = a;
+                filled.push_back(f.from(next));
+                filled.resize(min(known + 1 + SPARE, f.size()), arbitrary());
+                Evaluator inside{f, (ll)filled.size(), sequences, &filled, false, indices};
+                inside.indices[TERM_INDEX] = known;
+                const Series y = inside.run(node.parts[0]).value;
+                if ((ll)y.size() <= known) cannot_solve();
+                return y[known];
+            };
+            const Residue at_0 = coefficient(0), at_1 = coefficient(1), at_2 = coefficient(2);
+            const Residue slope = f.sub(at_1, at_0);
+            if (slope == 0 || f.sub(at_2, at_1) != slope) cannot_solve();
+            a.push_back(f.negative(f.divide(at_0, slope)));
+        }
+        return a;
+    }
+
     // ---- everything together ----
 
     Series without_slope(const Dual &y) const {
@@ -576,6 +608,7 @@ struct Evaluator {
             case 'u': return finite(node, false);
             case 'p': return finite(node, true);
             case '=': return {solve(node)};
+            case 'Z': return {solve_term_by_term(node)};
             case 'A': {
                 const int id = (int)node.number.small();
                 if (id == 84) return {networks(f, size)};
@@ -634,6 +667,15 @@ struct Evaluator {
                 return result;
             }
             case 'r': return {reverse(f, without_slope(y))};
+            case 'W': {
+                Series result = without_slope(y);
+                Evaluator inside = without_partial();
+                for (size_t i = 0; i < result.size(); i++) {
+                    inside.indices[0] = (ll)i;
+                    if (result[i] != 0) result[i] = f.mul(result[i], inside.number(node.parts[1]));
+                }
+                return {result};
+            }
             case 'o': return composed(without_slope(y), run(node.parts[1]));
             default: throw EvalError(Failure::Internal, "the generating function has something that isn't a series");
         }

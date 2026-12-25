@@ -681,6 +681,17 @@ static void test_equations() {
                         "product(n=1,1+A010052(n)*x^n)-product(n=1,1+x^(n^2))"})
         for (ll n : {100, 541, 625}) CHECK_EQUAL(solved(zero, n), "0");
 
+    // equations with single coefficients of A
+    for (string zero : {"solve(A=product(n=1,(1-x^n)^(-a(n-1))),1)-solve(A=euler(x*A),1)",
+                        "solve(1=sum(n=0,a(n)*x^n*(1-x)^n),1)-1", "solve(exp(x)=sum(n=0,a(n)*x^n/n!),1)-1/(1-x)",
+                        "solve(1/(1-x)=sum(n=0,a(n)*x^n/(1-x)^n),1)-1-x", "scaled(exp(x),n!)-1/(1-x)",
+                        "scaled(1/(1-x),1/n!)-exp(x)", "solve(A=1+x*scaled(A,n+1),1)-A000142",
+                        // by Lagrange, the coefficient of x^N in A^(N+1) is N + 1 times the next one of reverse(x/A)
+                        "zero(A^(N+1)-(N+1)*x^N,1)-1-x", "zero(A^(N+1)-(N+1)*A000108(N)*x^N,1)-1/(1-x)"})
+        for (ll n : {0, 1, 2, 3, 20}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("zero(A-x^N*N^2,0)", 7), "49");
+    CHECK_EQUAL(solved("2*zero(A^2-x^N,1)", 1), "1");
+
     // an equation that doesn't determine A is an error, not a guess
     const string unsolvable = "this kind of equation can't be solved";
     CHECK_EQUAL(solved("solve(A=A,1)", 3), unsolvable);
@@ -693,6 +704,9 @@ static void test_equations() {
     CHECK_EQUAL(solved("solve(A=1+x*A,2)", 3), "the equation doesn't hold at x = 0");
     CHECK_EQUAL(solved("solve(A^2=1+x,0)", 3), "the equation doesn't hold at x = 0");
     CHECK_EQUAL(solved("A", 3), "there is an A outside of an equation");
+    CHECK_EQUAL(solved("sum(n=0,a(n)*x^n)", 3), "there is an A outside of an equation");
+    CHECK_EQUAL(solved("zero(x*A,1)", 3), unsolvable);
+    CHECK_EQUAL(solved("zero(A^2-x^2,0)", 3), unsolvable);
     for (string bad : {"solve(A=1+x*A)", "solve(1+x*A,1)", "A(", "A()"})
         CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
 }

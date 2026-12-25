@@ -19,6 +19,7 @@ struct Node {
     //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
     //   'u' 'p'  the same from parts[0] to parts[1]
     //   '|' ':'  the same over the divisors of parts[0]
+    //   'z'      the coefficient of x^parts[0] of A
     char kind;
     Num number;  // for '0', 'A' and 'a'. For an index, and for sums and products, the place in INDEX_NAMES
     vector<Node> parts;
@@ -34,7 +35,7 @@ struct FunctionName {
 
 // They can have whole numbers, n, + - * / ^ % and brackets, and these functions. In a series also x, the other indices,
 // n!, sums and products, A000045 for the series of a sequence, A000045(n) for a term, and A or A(x^2) for the unknown
-// series of an equation.
+// series of an equation, with a(n) for its coefficients.
 // Throws a runtime_error if the text is anything else.
 Node read_expression(const string &text, const vector<FunctionName> &functions, bool series = false);
 
