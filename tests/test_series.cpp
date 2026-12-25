@@ -1,0 +1,610 @@
+// The sequences of src/native/power_series.cpp against their definitions, computed directly and further than the terms
+// in their entries. The library works modulo primes. Here everything is exact, with short and slow methods. The
+// comparison with the published terms, b-files included, is in tools/check_native.cpp.
+
+#include <functional>
+#include <map>
+#include <numeric>
+
+#include "check.hpp"
+#include "native/generating_functions.hpp"
+#include "num/big_math.hpp"
+
+static string value(int id, ll n) {
+    Limits limits;
+    try {
+        return compute_native(*find_native(id), Num(n), limits).to_string();
+    }
+    catch (const EvalError &error) {
+        return error.kind == Failure::TooLarge ? "too large" : error.what();
+    }
+}
+
+static void compare_one(int id, ll n, const Num &expected) {
+    string at = "A" + std::to_string(id) + "(" + std::to_string(n) + ") = ";  // to say which one failed
+    CHECK_EQUAL(at + value(id, n), at + expected.to_string());
+}
+
+// a(n) = expected[step n + shift], from the offset on. Uses the list if there is one, and the last term alone too.
+static void compare(int id, const vector<Num> &expected, ll step = 1, ll shift = 0) {
+    const NativeSequence &native = *find_native(id);
+    const ll last = ((ll)expected.size() - 1 - shift) / step;
+    if (native.list) {
+        Limits limits;
+        const vector<Num> all = native.list(last, limits);
+        CHECK_EQUAL((ll)all.size(), last - native.offset + 1);
+        for (ll n = native.offset; n <= last; n++) {
+            string at = "A" + std::to_string(id) + "(" + std::to_string(n) + ") = ";
+            CHECK_EQUAL(at + all[n - native.offset].to_string(), at + expected[step * n + shift].to_string());
+        }
+    }
+    for (ll n = native.list ? last : native.offset; n <= last; n++) compare_one(id, n, expected[step * n + shift]);
+}
+
+// ---- series with whole coefficients, ordinary and exponential ----
+
+static vector<vector<Num>> pascal(ll size) {
+    vector<vector<Num>> rows;
+    for (ll n = 0; n < size; n++) {
+        rows.emplace_back(n + 1, Num(1));
+        for (ll k = 1; k < n; k++) rows[n][k] = rows[n - 1][k - 1] + rows[n - 1][k];
+    }
+    return rows;
+}
+static const vector<vector<Num>> CHOOSE = pascal(130);
+
+// Exponential: a[n] is n! times the coefficient of x^n, so a product is a sum of binomial(n, k) a[k] b[n - k]. Ordinary
+// ones leave out the binomial. All of these have whole numbers a[n].
+template <bool EXPONENTIAL>
+struct Whole {
+    vector<Num> a;
+    static Num weight(ll n, ll k) { return EXPONENTIAL ? CHOOSE[n][k] : Num(1); }
+
+    friend Whole operator+(Whole x, const Whole &y) {
+        for (size_t i = 0; i < x.a.size(); i++) x.a[i] = x.a[i] + y.a[i];
+        return x;
+    }
+    friend Whole operator*(Whole x, const Num &factor) {
+        for (Num &v : x.a) v = v * factor;
+        return x;
+    }
+    friend Whole operator-(const Whole &x, const Whole &y) { return x + y * -1; }
+    friend Whole operator*(const Whole &x, const Whole &y) {
+        Whole result{vector<Num>(x.a.size())};
+        for (ll n = 0; n < (ll)x.a.size(); n++)
+            for (ll k = 0; k <= n; k++)
+                if (!x.a[k].is_zero()) result.a[n] = result.a[n] + weight(n, k) * x.a[k] * y.a[n - k];
+        return result;
+    }
+    friend Whole operator/(Whole x, const Whole &y) {  // y starts with 1 or -1
+        for (ll n = 0; n < (ll)x.a.size(); n++) {
+            for (ll k = 0; k < n; k++) x.a[n] = x.a[n] - weight(n, k) * x.a[k] * y.a[n - k];
+            x.a[n] = x.a[n] * y.a[0];
+        }
+        return x;
+    }
+};
+using Exponential = Whole<true>;
+using Ordinary = Whole<false>;
+
+template <class S>
+static S make(ll size, const function<Num(ll)> &f) {
+    S result;
+    for (ll n = 0; n < size; n++) result.a.push_back(f(n));
+    return result;
+}
+
+template <class S>
+static S power(S base, int exponent) {
+    S result = make<S>((ll)base.a.size(), [](ll n) { return n == 0; });
+    while (exponent--) result = result * base;
+    return result;
+}
+
+static Exponential integrate(const Exponential &y, const Num &first) {
+    Exponential result = y;
+    result.a.insert(result.a.begin(), first);
+    result.a.pop_back();
+    return result;
+}
+
+static Exponential exp_of(const Exponential &y) {  // e' = y' e
+    Exponential e = y;
+    e.a[0] = 1;
+    for (ll n = 1; n < (ll)y.a.size(); n++) {
+        e.a[n] = 0;
+        for (ll k = 1; k <= n; k++) e.a[n] = e.a[n] + CHOOSE[n - 1][k - 1] * y.a[k] * e.a[n - k];
+    }
+    return e;
+}
+
+static Exponential log_of(const Exponential &y) {  // the integral of y' / y
+    Exponential slope = y, rest = y;
+    slope.a.erase(slope.a.begin());
+    rest.a.pop_back();
+    Exponential quotient = slope / rest;
+    quotient.a.insert(quotient.a.begin(), Num(0));
+    return quotient;
+}
+
+static Exponential composed(const Exponential &outer, const Exponential &inner) {  // the sum of a[k] inner^k / k!
+    const ll size = (ll)outer.a.size();
+    Exponential slope = inner, power = make<Exponential>(size, [](ll n) { return n == 0; });
+    slope.a.erase(slope.a.begin());
+    slope.a.push_back(0);  // unknown, but the integral drops it
+    Exponential sum = power * outer.a[0];
+    for (ll k = 1; k < size; k++) {
+        power = integrate(power * slope, 0);  // (inner^k / k!)' = inner^(k-1) / (k-1)! inner'
+        sum = sum + power * outer.a[k];
+    }
+    return sum;
+}
+
+static void test_exponential() {
+    const ll N = 80;
+    auto series = [&](const function<Num(ll)> &f) { return make<Exponential>(N, f); };
+    auto exp_x = [&](ll c) {  // e^(cx)
+        Num p = 1;
+        return series([&](ll n) { return n == 0 ? p : p = p * c; });
+    };
+    auto sin_x = [&](ll c) {
+        auto all = exp_x(c);
+        for (ll n = 0; n < N; n++) all.a[n] = n % 2 == 0 ? Num(0) : n % 4 == 1 ? all.a[n] : -all.a[n];
+        return all;
+    };
+    auto cos_x = [&](ll c) {
+        auto all = exp_x(c);
+        for (ll n = 0; n < N; n++) all.a[n] = n % 2 ? Num(0) : n % 4 == 0 ? all.a[n] : -all.a[n];
+        return all;
+    };
+    auto at = [&](ll k, ll c) { return series([=](ll n) { return n == k ? c : 0; }); };  // c x^k / k!
+    const auto one = at(0, 1), x = at(1, 1), e = exp_x(1), down = exp_x(-1);
+    const auto s = sin_x(1), c = cos_x(1), tan = s / c, s2 = sin_x(2), c2 = cos_x(2);
+
+    compare(90, (exp_of(at(3, -2)) / (one - x)).a);  // x^3 / 3 = 2 x^3 / 3!
+    compare(138, (exp_of(at(4, -6)) / (one - x)).a);
+    compare(266, (exp_of(at(2, -1)) / (one - x)).a);
+    compare(180, (down / (one - x * 3)).a);
+    compare(354, (down / (one - x * 2)).a);
+    compare(1907, (down / (one - x * 4)).a);
+    compare(248, exp_of(x * e).a);
+    compare(258, exp_of(exp_of(e - one) - one).a);
+    compare(268, (log_of(one + log_of(one + log_of(one - x))) * -1).a);
+    compare(587, exp_of(one - e).a);
+    compare(1861, exp_of((e - one) * 2).a);
+    compare(556, (down / (one - e + down)).a);
+    compare(557, (one / (one - e + down)).a);
+    compare(772, exp_of(tan + one / c - one).a);
+    compare(281, (c / c2).a, 2);
+    compare(464, (s / c2).a, 2, 1);
+    compare(795, (series([](ll n) { return n % 2 == 0; }) / c).a, 2);
+    compare(810, ((s + c) / cos_x(3)).a);
+    compare(813, ((s + c) / cos_x(4)).a);
+    compare(816, (s * s / c2).a, 2);
+    compare(819, (c * c / c2).a, 2);
+    compare(822, ((s * s + s) / c2).a);
+    compare(825, (c * (one + s) / c2).a);
+    compare(828, (c / (c - s)).a);
+    compare(831, ((one + tan) / (one - tan)).a);
+    compare(834, (e * (one + tan) / (one - tan)).a);
+    compare(1728, (c / cos_x(4)).a, 2);
+    compare(1340, (e * 2 / power(one - x, 3)).a);
+    compare(1341, (e * 6 / power(one - x, 4)).a);
+    compare(1342, (e * 24 / power(one - x, 5)).a);
+    compare(1464, exp_of(at(1, -1) + at(2, -1)).a);
+    auto twice = exp_of(at(1, 2) + at(2, 2));  // 2x + x^2, then (e^that + 1) / 2
+    for (ll n = 0; n < N; n++) twice.a[n] = (twice.a[n] + (n == 0)) / 2;
+    compare(902, twice.a);
+    // A001469: x tan(x / 2) for the size, and the signs alternate. tan(x / 2) = sin(x) / (1 + cos(x)), and with 2x for x
+    // the denominators go away: 2x tan(x) has the coefficients 4^n a(n)
+    vector<Num> genocchi = (x * 2 * tan).a;
+    for (ll n = 0; n < N; n += 2) {
+        for (ll i = 0; i < n; i++) genocchi[n] = genocchi[n] / 2;
+        if (n % 4 == 2) genocchi[n] = -genocchi[n];
+    }
+    compare(1469, genocchi, 2);
+    // c(x) / (1 - 2x)^(k / 2), where the coefficients of 1 / sqrt(1 - 2x) are 1, 1, 3, 15, 105, ...
+    Num odd = 1;
+    const auto root = series([&](ll n) { return n == 0 ? odd : odd = odd * (2 * n - 1); });
+    compare(457, ((one + x * 3) * power(root, 7)).a);
+    compare(906, ((one + x * 3) * power(root, 7) * 2).a);
+    const vector<Num> two_to = (exp_x(2)).a;
+    compare(1814, (x * power(series([&](ll n) { return root.a[n] * two_to[n]; }), 3)).a);
+
+    // The functional equations, by putting in the series so far again and again: each round gives one more coefficient.
+    const ll M = 32;
+    Exponential twice_applied = make<Exponential>(M, [](ll n) { return n == 1; }), substituted, airey;
+    const Exponential unit = make<Exponential>(M, [](ll n) { return n == 0; });
+    Num factorial = 1;
+    const Exponential inner = make<Exponential>(M, [&](ll n) { return n == 0 ? Num(0) : factorial = factorial * n; });
+    substituted = unit;
+    airey = unit * 0;
+    for (ll round = 0; round < M; round++) {
+        twice_applied = integrate(unit + composed(twice_applied, twice_applied), 0);
+        substituted = integrate(composed(substituted, inner), 1);  // inner is x / (1 - x)
+        // A001662: B = (W(e^(4x + 1)) - 1) / 2 has 1 + 2B + log(1 + 2B) = 4x + 1, and so B' = (1 + 2B) / (1 + B)
+        airey = integrate((unit + airey * 2) / (unit + airey), 0);
+    }
+    compare(1028, twice_applied.a);
+    compare(1063, substituted.a);
+    compare(1662, airey.a);
+}
+
+// ---- ordinary ones ----
+
+static void test_ordinary() {
+    const ll N = 260;
+    auto series = [](ll size, const function<Num(ll)> &f) { return make<Ordinary>(size, f); };
+    auto product = [&](ll size, ll sign) {  // of 1 - (sign x)^k, one factor after the other
+        Ordinary all = series(size, [](ll n) { return n == 0; });
+        for (ll k = 1; k < size; k++)
+            for (ll n = size - 1; n >= k; n--) all.a[n] = all.a[n] - all.a[n - k] * (k % 2 ? sign : 1);
+        return all;
+    };
+    const Ordinary one = series(N, [](ll n) { return n == 0; }), eta = product(N, 1), minus = product(N, -1) - one;
+    for (auto [id, exponent] : {pair{727, 4}, {728, 5}, {729, 6}, {730, 7}, {731, 8}, {735, 12}, {739, 16}})
+        compare(id, power(eta, exponent).a);
+    for (auto [id, exponent] : {pair{1482, 4}, {1483, 5}, {1484, 6}, {1485, 7}, {1486, 8}, {1487, 9}, {1488, 10}})
+        compare(id, power(minus, exponent).a);
+    compare(1490, power(minus, 12).a, 1, 11);
+    compare(713, (one / (one - series(N, [](ll n) { return n == 1; })) / eta / eta).a);
+
+    // the mock theta function by its definition, the sum of x^(n^2) / ((1 + x) (1 + x^2) ... (1 + x^n))^2
+    Ordinary mock = one, term = one;
+    for (ll n = 1; n * n < N; n++) {
+        const Ordinary factor = one + series(N, [=](ll i) { return i == n; });
+        term = term / factor / factor;
+        mock = mock + term * series(N, [=](ll i) { return i == n * n; });
+    }
+    compare(25, mock.a);
+    compare(39, mock.a, 2);
+    compare(199, mock.a, 2, -1);
+
+    // A001365, partitions into parts 1, 1, 2, 6, 12, 24, 48 and 60
+    vector<Num> ways = one.a;
+    for (ll part : {1, 1, 2, 6, 12, 24, 48, 60})
+        for (ll n = part; n < N; n++) ways[n] = ways[n] + ways[n - part];
+    compare(1365, ways);
+
+    const ll M = 90;
+    const Ordinary unit = series(M, [](ll n) { return n == 0; });
+    auto choose = [](ll n, ll k) {  // small binomials
+        Num result = 1;
+        for (ll i = 1; i <= k; i++) result = result * (n - k + i) / i;
+        return result;
+    };
+    // 1 / (1 - x^k)^count, from the number of ways to choose j things of "count" kinds
+    auto with_kinds = [&](const Ordinary &before, ll k, const Num &count) {
+        Num ways = 1;
+        Ordinary factor = series(M, [&](ll n) -> Num {
+            if (n % k) return 0;
+            if (n) ways = ways * (count + (n / k - 1)) / (n / k);
+            return ways;
+        });
+        return before * factor;
+    };
+    for (auto [id, k] : {pair{294, 2}, {335, 3}, {391, 4}, {417, 5}, {428, 6}}) {  // binomial(n + k - 1, k) kinds of n
+        Ordinary all = unit;
+        for (ll n = 1; n < M; n++) all = with_kinds(all, n, choose(n + k - 1, k));
+        compare(id, all.a);
+    }
+
+    // Series-parallel networks. s(n) counts those with n edges, and s(0) = 1. For n > 1, half of them are in parallel, and
+    // half in series. As a product: divide 1 / (1 - x) by (1 - x^k)^(the coefficient of x^k so far) for k = 2, 3, ...
+    Ordinary s = with_kinds(unit, 1, 1);
+    for (ll k = 2; k < M; k++) s = with_kinds(s, k, s.a[k]);
+    CHECK_EQUAL(s.a[8].to_string(), "522");  // A000084
+    const Ordinary networks = s - unit, x = series(M, [](ll n) { return n == 1; });
+    compare(137, (x * s / (unit - networks)).a);
+    compare(163, (s * 2 / power(unit - networks, 3)).a, 1, -2);
+    compare(432, ((unit * 2 + networks) * s * 4 / power(unit - networks, 5)).a, 1, -3);
+    compare(527, ((unit * 13 + networks * 14 + networks * networks * 3) * s * 4 / power(unit - networks, 7)).a, 1, -4);
+
+    const Ordinary eisenstein = series(M, [](ll n) {  // 1 - 504 (the sum of sigma_5(n) x^n)
+        Num sum = 0;
+        for (ll d = 1; d <= n; d++) if (n % d == 0) sum = sum + Num(d) * d * d * d * d;
+        return n == 0 ? Num(1) : sum * -504;
+    });
+    compare(706, (unit / eisenstein).a);
+
+    // A001659 by its definition, the sum of x^k / ((1 + x)^k - x^k)
+    Ordinary bracket = unit * 0, up = unit;
+    for (ll k = 1; k < M; k++) {
+        up = up * (unit + x);
+        const Ordinary x_k = series(M, [=](ll n) { return n == k; });
+        bracket = bracket + x_k / (up - x_k);
+    }
+    compare(1659, bracket.a);
+
+    // A001002: A = 1 + x A^2 + x^2 A^3, and A000912: c(x) - x c(x^2), where c = 1 + x c^2
+    Ordinary dissections = unit, catalan = unit;
+    for (ll round = 0; round < 60; round++) {
+        dissections = unit + x * dissections * dissections + x * x * power(dissections, 3);
+        catalan = unit + x * catalan * catalan;
+    }
+    dissections.a.resize(60);
+    compare(1002, dissections.a);
+    vector<Num> difference(catalan.a.begin(), catalan.a.begin() + 60);
+    for (ll n = 1; n < 60; n += 2) difference[n] = difference[n] - catalan.a[n / 2];
+    compare(912, difference);
+}
+
+// ---- other definitions ----
+
+struct Rational {  // in lowest terms, bottom > 0
+    BigInt top, bottom;
+    Rational(BigInt t, BigInt b = 1) {
+        Limits limits;
+        const BigInt divisor = big_gcd(t, b, limits);
+        top = t / divisor;
+        bottom = b / divisor;
+    }
+    friend Rational operator+(const Rational &x, const Rational &y) {
+        return {x.top * y.bottom + y.top * x.bottom, x.bottom * y.bottom};
+    }
+    friend Rational operator*(const Rational &x, const Rational &y) { return {x.top * y.top, x.bottom * y.bottom}; }
+};
+
+static BigInt odd_part(BigInt v) {
+    while (!v.is_odd()) v = v / 2;
+    return v;
+}
+
+static void test_polynomials() {
+    const ll N = 45;
+    using Polynomial = vector<Num>;  // the coefficient of x^i is at i
+    auto combine = [](const Polynomial &x_times, const Num &a, const Polynomial &p, const Num &b, const Polynomial &q,
+                      const Num &c) {  // a x (the first) + b p + c q
+        Polynomial result(x_times.size() + 1);
+        for (size_t i = 0; i < x_times.size(); i++) result[i + 1] = x_times[i] * a;
+        for (size_t i = 0; i < p.size(); i++) result[i] = result[i] + p[i] * b;
+        for (size_t i = 0; i < q.size(); i++) result[i] = result[i] + q[i] * c;
+        return result;
+    };
+    // Bessel polynomials: y_n = (2n - 1) x y_(n-1) + y_(n-2). Laguerre, times n!: L_n = (2n - 1 - x) L_(n-1) - (n - 1)^2 L_(n-2)
+    vector<Polynomial> bessel{{1}, {1, 1}}, laguerre{{1}, {1, -1}};
+    for (ll n = 2; n < N; n++) {
+        bessel.push_back(combine(bessel[n - 1], 2 * n - 1, bessel[n - 2], 1, {}, 0));
+        laguerre.push_back(combine(laguerre[n - 1], -1, laguerre[n - 1], 2 * n - 1, laguerre[n - 2], -(n - 1) * (n - 1)));
+    }
+    for (ll n = 4; n < N; n++) {
+        compare_one(1880, n, bessel[n][n - 4]);
+        compare_one(1811, n, laguerre[n][4]);
+    }
+    for (ll n = 5; n < N; n++) {
+        compare_one(1881, n, bessel[n][n - 5]);
+        compare_one(1812, n, -laguerre[n][5]);
+    }
+    // (2x)^m in Hermite polynomials, from 2x H_k = H_(k+1) + 2k H_(k-1)
+    vector<Num> hermite{1};
+    for (ll m = 1; m < 2 * N; m++) {
+        vector<Num> next(m + 1);
+        for (ll k = 0; k < m; k++) {
+            next[k + 1] = next[k + 1] + hermite[k];
+            if (k) next[k - 1] = next[k - 1] + hermite[k] * (2 * k);
+        }
+        hermite = next;
+        if (m % 2 == 0) compare_one(1814, m / 2, hermite[2]);
+    }
+    // x^m in Legendre polynomials, from x P_k = ((k + 1) P_(k+1) + k P_(k-1)) / (2k + 1)
+    vector<Rational> legendre{Rational(1)};
+    Num central = 1;  // binomial(2m, m)
+    for (ll m = 0; m < 2 * N; m++) {
+        for (ll k = m % 2; k <= min(m, 4LL); k += 2) {
+            Rational expected = legendre[k] * Rational(odd_part(central.to_big()));
+            CHECK(expected.bottom == BigInt(1));
+            compare_one(1795 + (int)k, m / 2, expected.top);
+        }
+        vector<Rational> next(m + 2, Rational(0));
+        for (ll k = 0; k <= m; k++) {
+            next[k + 1] = next[k + 1] + legendre[k] * Rational(k + 1, 2 * k + 1);
+            if (k) next[k - 1] = next[k - 1] + legendre[k] * Rational(k, 2 * k + 1);
+        }
+        legendre = next;
+        central = central * (2 * (2 * m + 1)) / (m + 1);
+    }
+}
+
+static void test_other_definitions() {
+    // (1 - x)^(-1/2) and (1 - x)^(-3/2): each coefficient from the one before
+    Rational root(1), cubed(1);
+    for (ll n = 0; n < 80; n++) {
+        compare_one(1790, n, root.top);
+        compare_one(1803, n, cubed.top);
+        root = root * Rational(2 * n + 1, 2 * n + 2);
+        cubed = cubed * Rational(2 * n + 3, 2 * n + 2);
+    }
+
+    // A000965: the coefficients c(n) of x^(2n) in sinh(x) / sin(x), from c(x) sin(x) = sinh(x), then times (2n)!
+    vector<Rational> c;
+    vector<BigInt> factorial{1};
+    for (ll n = 1; n < 100; n++) factorial.push_back(factorial.back() * n);
+    for (ll n = 0; n < 40; n++) {
+        Rational next(1, factorial[2 * n + 1]);
+        for (ll k = 1; k <= n; k++) next = next + c[n - k] * Rational(k % 2 ? 1 : -1, factorial[2 * k + 1]);
+        c.push_back(next);
+        compare_one(965, n, (next * Rational(factorial[2 * n])).top);
+    }
+
+    // The triangle A059366 has 2^n n! times the average of binomial(n, k) cos(t)^(2k) sin(t)^(2n - 2k) over a circle.
+    // With z = e^(it), that average is the constant term of (z + 1/z)^(2k) (z - 1/z)^(2n - 2k) (-1)^(n - k) / 4^n.
+    auto entry = [&](ll n, ll k) {
+        vector<Num> p{1};  // times z^(2n)
+        for (ll i = 0; i < 2 * n; i++) {
+            p.resize(p.size() + 2);
+            for (size_t j = p.size() - 1; j >= 2; j--) p[j] = p[j - 2] + (i < 2 * k ? p[j] : -p[j]);
+            if (i >= 2 * k) p[0] = -p[0], p[1] = -p[1];
+        }
+        Num sum = (n - k) % 2 ? -p[2 * n] : p[2 * n];
+        sum = sum * CHOOSE[n][k] * factorial[n];
+        for (ll i = 0; i < n; i++) sum = sum / 2;  // 2^n / 4^n
+        return sum;
+    };
+    for (ll n = 0; n < 40; n++) {
+        if (n >= 2) compare_one(1194, n, entry(n, 2));
+        if (n >= 3) compare_one(1756, n, entry(n, 3));
+        compare_one(1757, n, entry(n, n / 2));
+    }
+
+    // A000275 counts pairs of permutations that never rise at the same place
+    for (int n = 0; n <= 6; n++) {
+        vector<int> order(n);
+        iota(order.begin(), order.end(), 0);
+        map<int, ll> with_rises;  // how many permutations have rises exactly at these places
+        do {
+            int rises = 0;
+            for (int i = 0; i + 1 < n; i++) rises |= (order[i] < order[i + 1]) << i;
+            with_rises[rises]++;
+        } while (next_permutation(order.begin(), order.end()));
+        ll pairs = 0;
+        for (auto [p, count] : with_rises)
+            for (auto [q, other] : with_rises) pairs += (p & q) == 0 ? count * other : 0;
+        compare_one(275, n, pairs);
+    }
+    // and beyond that, 1 = J0 / J0: the sum of (-1)^k binomial(n, k)^2 a(n - k) is 0 for n > 0
+    vector<Num> bessel{1};
+    for (ll n = 1; n < 60; n++) {
+        Num sum = 0;
+        for (ll k = 1; k <= n; k++) sum = sum + CHOOSE[n][k] * CHOOSE[n][k] * bessel[n - k] * (k % 2 ? 1 : -1);
+        bessel.push_back(sum);
+    }
+    compare(275, bessel);
+
+    for (ll n = 0; n < 1000; n++) {
+        ll roots = 0, one = 0, two = 0;
+        for (ll m = -32; m <= 32; m++) roots += m * m == n;
+        compare_one(122, n, roots);
+        for (ll d = 1; d <= n; d++)
+            if (n % d == 0) one += d % 3 == 1, two += d % 3 == 2;
+        if (n) compare_one(1817, n, one);
+        if (n) compare_one(1822, n, two);
+    }
+}
+
+// ---- large n, by a second method ----
+
+static void test_large() {
+    Limits limits;
+    // a(n) from a(n - 1) and a(n - 2), which follows from a differential equation for the generating function
+    auto recurrence = [](ll n, Num before, Num now, const function<pair<ll, ll>(ll)> &factors, bool alternating = false) {
+        for (ll i = 2; i <= n; i++) {
+            auto [b, a] = factors(i);
+            Num next = now * a + before * b + (alternating ? i % 2 ? -1 : 1 : 0);
+            before = now;
+            now = next;
+        }
+        return now;
+    };
+    const ll big = 6000;
+    for (auto [id, c] : {pair{354, 2}, {180, 3}, {1907, 4}})  // (1 - cx) A = e^-x
+        compare_one(id, big, recurrence(big, 1, c - 1, [c = c](ll n) { return pair(0LL, c * n); }, true));
+    compare_one(1464, big, recurrence(big, 1, -1, [](ll n) { return pair(1 - n, -1LL); }));
+    compare_one(902, big, recurrence(big, 1, 2, [](ll n) { return pair(2 * n - 2, 2LL); }) / 2);
+    compare_one(1340, big, recurrence(big, 2, 8, [](ll n) { return pair(1 - n, n + 3); }));
+
+    // (1 + tan x) / (1 - tan x) = sec 2x + tan 2x, cos x / (cos x - sin x) is half of that plus 1/2, and
+    // cos(x)^2 / cos 2x = (1 + sec 2x) / 2. The up/down and tangent numbers have an algorithm of their own.
+    const Num up_down = compute_native(*find_native(111), 1200, limits);
+    compare_one(831, 1200, up_down * big_pow(2, 1200, limits));
+    compare_one(828, 1200, up_down * big_pow(2, 1199, limits));
+    compare_one(819, 600, up_down * big_pow(2, 1199, limits));
+    compare_one(816, 600, up_down * big_pow(2, 1199, limits));
+    const Num tangent = compute_native(*find_native(182), 501, limits);  // a(n) = (-1)^n n T(n) / 4^(n - 1)
+    compare_one(1469, 501, -(tangent * 501 / big_pow(4, 500, limits)));
+
+    // These powers of eta are Hecke eigenforms, if x^n stands for q^(dn + 1): b(pq) = b(p) b(q) for primes p and q
+    for (auto [id, d] : {pair{727, 6}, {729, 4}, {731, 3}, {735, 2}}) {
+        auto b = [&, id = id, d = d](ll index) { return Num(value(id, (index - 1) / d)); };
+        CHECK(!b(1009).is_zero());
+        CHECK_EQUAL(b(1009LL * 997).to_string(), (b(1009) * b(997)).to_string());
+    }
+
+    CHECK_EQUAL(value(122, 1000000007LL * 1000000007), "2");
+    CHECK_EQUAL(value(1817, 7 * 7 * 7 * 25 * 11 * 27), "12");  // 4 powers of 7; 1, 25 and 5 * 11 of 25 * 11
+    CHECK_EQUAL(value(1822, 7 * 7 * 7 * 25 * 11 * 27), "12");
+    CHECK_EQUAL(value(1790, 1 << 20), (Num(value(1795, 1 << 19)) * ((1 << 20) + 1)).to_string());  // the same binomial
+    CHECK_EQUAL(value(457, 100000000), "too large");
+    CHECK_EQUAL(value(1811, 100000000), "too large");
+    CHECK_EQUAL(value(1814, 100000000), "too large");
+    CHECK_EQUAL(value(90, 6001), "too large");
+}
+
+// ---- the method itself ----
+
+static string row_value(const GeneratingFunction &row, ll n, ll max_digits = 1000000) {
+    Limits limits(nullptr, 0, max_digits);
+    try {
+        const NativeSequence sequence = from_generating_function(row);
+        const Num alone = sequence.compute(n, limits), last = sequence.list(n, limits).back();
+        return alone == last ? alone.to_string() : "two different values";
+    }
+    catch (const EvalError &error) {
+        return error.kind == Failure::TooLarge ? "too large" : error.what();
+    }
+    catch (const exception &error) {
+        return error.what();
+    }
+}
+
+static void test_method() {
+    auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
+    auto exponential = [](const string &text, ll n) {
+        return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 1}, n);
+    };
+    CHECK_EQUAL(ordinary("1/(1-x-x^2)", 100), "573147844013817084101");
+    CHECK_EQUAL(ordinary("-1/(1-x-x^2)", 100), "-573147844013817084101");
+    CHECK_EQUAL(ordinary("1/(1-1000000007*x)", 3), "1000000021000000147000000343");
+    CHECK_EQUAL(ordinary("(1-sqrt(1-4*x))/(2*x)", 10), "16796");
+    CHECK_EQUAL(ordinary("reverse(x-x^2)/x", 10), "16796");
+    CHECK_EQUAL(ordinary("reverse(x-x^2-x^3)/x", 600), value(1002, 600));
+    CHECK_EQUAL(ordinary("(1-4*x)^(-1/2)", 5), "252");
+    CHECK_EQUAL(ordinary("(1-4*x)^(-3/2)", 2), "30");
+    CHECK_EQUAL(ordinary("(2+x)^3", 1), "12");
+    CHECK_EQUAL(ordinary("(x+x^2)^3", 4), "3");
+    CHECK_EQUAL(ordinary("7", 0), "7");
+    CHECK_EQUAL(ordinary("7", 1), "0");
+    CHECK_EQUAL(ordinary("euler(x/(1-x))", 100), "190569292");  // partitions, three ways
+    CHECK_EQUAL(ordinary("1/eta(x)", 100), "190569292");
+    CHECK_EQUAL(ordinary("1+sum(n=1,x^n^2/eta(x)*eta(x))", 9), "1");
+    CHECK_EQUAL(ordinary("eta(x^2)^5/eta(x)^2/eta(x^4)^2", 400), "2");  // theta_3
+    CHECK_EQUAL(ordinary("sum(n=1,n^3*x^n/(1-x^n))", 12), "2044");  // sigma_3
+    CHECK_EQUAL(ordinary("A001160", 12), "257908");
+    CHECK_EQUAL(exponential("exp(x)", 50), "1");
+    CHECK_EQUAL(exponential("exp(exp(x)-1)", 10), "115975");
+    CHECK_EQUAL(exponential("log(1/(1-x))", 21), "2432902008176640000");
+    CHECK_EQUAL(exponential("cosh(x)^2-sinh(x)^2+sin(x)^2+cos(x)^2", 0), "2");
+    CHECK_EQUAL(exponential("cosh(x)^2-sinh(x)^2+sin(x)^2+cos(x)^2", 40), "0");
+    CHECK_EQUAL(exponential("tan(x)", 9), "7936");
+    CHECK_EQUAL(exponential("tan(x)-sin(x)/cos(x)", 300), "0");
+
+    // long series, where products use the transform: these have to be 0 or 1
+    CHECK_EQUAL(ordinary("exp(log(1/eta(x)))*eta(x)", 3000), "0");
+    CHECK_EQUAL(ordinary("(1/eta(x))^(1/3)*(1/eta(x))^(2/3)-1/eta(x)", 3000), "0");
+    CHECK_EQUAL(exponential("sin(x/(1-x))^2+cos(x/(1-x))^2", 500), "0");
+
+    // what can't work is an error, not a wrong number
+    CHECK_EQUAL(ordinary("1/x", 3), "the generating function isn't a power series");
+    CHECK_EQUAL(ordinary("1/(x-x)", 3), "the generating function divides by 0");
+    CHECK_EQUAL(ordinary("log(2+x)", 3), "log needs a series that starts with 1");
+    CHECK_EQUAL(ordinary("exp(1+x)", 3), "exp needs a series that starts with 0");
+    CHECK_EQUAL(ordinary("sqrt(4+x)", 3), "a root needs a series that starts with 1");
+    CHECK_EQUAL(ordinary("euler(1+x)", 3), "the Euler transform needs a series that starts with 0");
+    CHECK_EQUAL(ordinary("reverse(1+x)", 3), "this series can't be reversed");
+    CHECK_EQUAL(ordinary("eta(x+x^2)", 3), "eta needs a multiple of a power of x");
+    CHECK_EQUAL(ordinary("2^x", 3), "an exponent has an x in it");
+    CHECK_EQUAL(ordinary("A000001", 3), "a sequence in the formula isn't there");
+    for (string bad : {"1/(1-x", "y", "exp x", "A45", "sum(n=1)", "2x"})
+        CHECK_EQUAL(ordinary(bad, 3), "cannot read the formula " + bad);
+    // 1/8 is never whole, so there is no end to its digits
+    CHECK_EQUAL(row_value({.id = 1, .offset = 0, .largest = 9, .text = "1/(2-x)"}, 2, 2000), "too large");
+    CHECK_EQUAL(row_value({.id = 1, .offset = 0, .largest = 9999, .text = "1/(1-10*x)"}, 3000, 2000), "too large");
+}
+
+// usage: test_series [part]. Without a part, it runs them all.
+int main(int argc, char **argv) {
+    const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
+                                   test_large};
+    for (int i = 0; i < (int)parts.size(); i++)
+        if (argc < 2 || stoi(argv[1]) == i) parts[i]();
+    return test_result();
+}

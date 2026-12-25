@@ -18,6 +18,15 @@ foreach(part RANGE 18)
   add_test(NAME core_${part} COMMAND test_core ${part} 19)
 endforeach()
 
+add_executable(test_series test_series.cpp)  # also in parts
+target_link_libraries(test_series engine)
+if(EMSCRIPTEN)
+  target_link_options(test_series PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 5)
+  add_test(NAME series_${part} COMMAND test_series ${part})
+endforeach()
+
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
 endif()

@@ -1,0 +1,394 @@
+// Power series modulo primes. See modular_series.hpp.
+
+#include "native/modular_series.hpp"
+
+// ---- numbers modulo p ----
+
+ll Field::prime_step(ll size) {
+    ll step = 8;
+    while (step < 2 * size) step *= 2;  // a product of two series has up to twice the length
+    return step;
+}
+
+Field::Field(uint32_t prime, ll size, Limits &limits): p(prime), limits(limits) {
+    uint32_t inverse = 1;  // of p modulo 2^32: each step doubles the number of correct bits
+    for (int round = 0; round < 5; round++) inverse *= 2 - p * inverse;
+    minus_inverse = 0 - inverse;
+    square = (uint32_t)((((uint64_t)1 << 32) % p * (((uint64_t)1 << 32) % p)) % p);
+
+    limits.tick(20 * size);
+    inverses = factorials = inverse_factorials = Series(max(size, 2LL), one());
+    for (ll n = 2; n < size; n++) {
+        inverses[n] = negative(mul(from(p / n), inverses[p % n]));
+        factorials[n] = mul(factorials[n - 1], from(n));
+        inverse_factorials[n] = mul(inverse_factorials[n - 1], inverses[n]);
+    }
+
+    // a root of unity w of order "step" is one with w^(step / 2) = -1
+    const ll step = prime_step(size);
+    Residue root = 0;
+    for (ll base = 2; root == 0; base++) {
+        Residue candidate = power(from(base), (p - 1) / step);
+        if (power(candidate, step / 2) == negative(one())) root = candidate;
+    }
+    i = power(root, step / 4);
+    roots.resize(step);
+    for (ll half = step / 2; half >= 1; half /= 2) {
+        roots[half] = one();
+        for (ll j = 1; j < half; j++) roots[half + j] = mul(roots[half + j - 1], root);
+        root = mul(root, root);
+    }
+}
+
+Residue Field::power(Residue a, ll exponent) const {
+    Residue result = one();
+    for (; exponent; exponent >>= 1, a = mul(a, a))
+        if (exponent & 1) result = mul(result, a);
+    return result;
+}
+
+Residue Field::invert(Residue a) const {
+    if (a == 0) throw EvalError(Failure::Internal, "the generating function divides by 0");
+    return power(a, p - 2);
+}
+
+Residue Field::from(ll value) const {
+    ll rest = value % (ll)p;
+    return mul((uint32_t)(rest < 0 ? rest + p : rest), square);
+}
+
+Residue Field::from(const Num &value) const {
+    if (value.is_small()) return from(value.small());
+    const BigInt big = value.to_big();
+    limits.tick((ll)big.a.size());
+    uint64_t rest = 0;
+    for (size_t at = big.a.size(); at-- > 0;) rest = (rest * BigInt::BASE + big.a[at]) % p;
+    return from(big.sign < 0 ? -(ll)rest : (ll)rest);
+}
+
+void Field::transform(Series &a) const {
+    limits.tick((ll)a.size() * 16);
+    for (size_t half = a.size() / 2; half >= 1; half /= 2) {
+        const Residue *w = &roots[half];
+        for (size_t start = 0; start < a.size(); start += 2 * half) {
+            Residue *low = &a[start], *high = low + half;
+            for (size_t j = 0; j < half; j++) {
+                Residue u = low[j], v = high[j];
+                low[j] = add(u, v);
+                high[j] = mul(sub(u, v), w[j]);
+            }
+        }
+    }
+}
+
+void Field::transform_back(Series &a) const {
+    limits.tick((ll)a.size() * 16);
+    for (size_t half = 1; half < a.size(); half *= 2) {
+        const Residue *w = &roots[half];
+        for (size_t start = 0; start < a.size(); start += 2 * half) {
+            Residue *low = &a[start], *high = low + half;
+            for (size_t j = 0; j < half; j++) {
+                Residue u = low[j], v = mul(high[j], w[j]);
+                low[j] = add(u, v);
+                high[j] = sub(u, v);
+            }
+        }
+    }
+    // this used w where it should be 1 / w, which puts the result in the opposite order
+    std::reverse(a.begin() + 1, a.end());
+    Residue factor = invert(from((ll)a.size()));
+    for (Residue &x : a) x = mul(x, factor);
+}
+
+// ---- series ----
+
+static constexpr size_t FEW = 64;  // with so few terms, multiplying one by one is faster than the transform
+
+// the positions of the terms that aren't 0, or nothing if there are more than FEW
+static optional<vector<size_t>> few_terms(const Series &a) {
+    vector<size_t> found;
+    for (size_t i = 0; i < a.size(); i++) {
+        if (a[i] == 0) continue;
+        if (found.size() == FEW) return nullopt;
+        found.push_back(i);
+    }
+    return found;
+}
+
+static Series first_terms(const Series &a, size_t count) {
+    return Series(a.begin(), a.begin() + (ptrdiff_t)min(count, a.size()));
+}
+
+Series add(const Field &f, const Series &a, const Series &b) {
+    Series result(min(a.size(), b.size()));
+    for (size_t i = 0; i < result.size(); i++) result[i] = f.add(a[i], b[i]);
+    f.limits.tick((ll)result.size());
+    return result;
+}
+
+Series subtract(const Field &f, const Series &a, const Series &b) {
+    Series result(min(a.size(), b.size()));
+    for (size_t i = 0; i < result.size(); i++) result[i] = f.sub(a[i], b[i]);
+    f.limits.tick((ll)result.size());
+    return result;
+}
+
+Series scale(const Field &f, Series a, Residue factor) {
+    for (Residue &x : a) x = f.mul(x, factor);
+    f.limits.tick((ll)a.size());
+    return a;
+}
+
+// a times the few terms of b
+static Series multiply_few(const Field &f, const Series &a, const Series &b, const vector<size_t> &terms) {
+    Series result(min(a.size(), b.size()));
+    for (size_t shift : terms) {
+        if (shift >= result.size()) break;
+        const Residue factor = b[shift];
+        for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], f.mul(a[i - shift], factor));
+        f.limits.tick((ll)(result.size() - shift));
+    }
+    return result;
+}
+
+Series multiply(const Field &f, const Series &a, const Series &b) {
+    if (auto terms = few_terms(b)) return multiply_few(f, a, b, *terms);
+    if (auto terms = few_terms(a)) return multiply_few(f, b, a, *terms);
+    const size_t size = min(a.size(), b.size());
+    size_t length = 1;
+    while (length < 2 * size) length *= 2;
+    Series x = first_terms(a, size), y = first_terms(b, size);
+    x.resize(length);
+    y.resize(length);
+    f.transform(x);
+    f.transform(y);
+    for (size_t i = 0; i < length; i++) x[i] = f.mul(x[i], y[i]);
+    f.transform_back(x);
+    x.resize(size);
+    return x;
+}
+
+// 1 / a by Newton's method: if g is correct up to x^k, then g (2 - a g) is correct up to x^(2k)
+static Series invert(const Field &f, const Series &a) {
+    Series g(1, f.invert(a[0]));
+    while (g.size() < a.size()) {
+        const size_t size = min(2 * g.size(), a.size());
+        g.resize(size);
+        Series rest = scale(f, multiply(f, first_terms(a, size), g), f.from(-1));
+        rest[0] = f.add(rest[0], f.from(2));
+        g = multiply(f, g, rest);
+    }
+    return g;
+}
+
+Series divide(const Field &f, const Series &a, const Series &b) {
+    size_t zeros = 0;
+    while (zeros < b.size() && b[zeros] == 0) zeros++;
+    if (zeros == b.size()) throw EvalError(Failure::Internal, "the generating function divides by 0");
+    if (zeros) {
+        for (size_t i = 0; i < min(zeros, a.size()); i++)
+            if (a[i]) throw EvalError(Failure::Internal, "the generating function isn't a power series");
+        if (a.size() <= zeros) return {};
+        return divide(f, Series(a.begin() + (ptrdiff_t)zeros, a.end()), Series(b.begin() + (ptrdiff_t)zeros, b.end()));
+    }
+    const auto terms = few_terms(b);
+    if (!terms) return multiply(f, a, invert(f, b));
+    Series result(min(a.size(), b.size()));  // long division
+    const Residue factor = f.invert(b[0]);
+    for (size_t i = 0; i < result.size(); i++) {
+        Residue rest = a[i];
+        for (size_t t = 1; t < terms->size() && (*terms)[t] <= i; t++)
+            rest = f.sub(rest, f.mul(b[(*terms)[t]], result[i - (*terms)[t]]));
+        result[i] = f.mul(rest, factor);
+    }
+    f.limits.tick((ll)(result.size() * terms->size()));
+    return result;
+}
+
+Series log(const Field &f, const Series &a) {
+    if (!a.empty() && a[0] != f.one()) throw EvalError(Failure::Internal, "log needs a series that starts with 1");
+    Series slope(a.size());  // x a'(x), because x log(a)' = x a' / a
+    for (size_t n = 0; n < a.size(); n++) slope[n] = f.mul(a[n], f.from((ll)n));
+    Series result = divide(f, slope, a);
+    for (size_t n = 1; n < result.size(); n++) result[n] = f.mul(result[n], f.inverse((ll)n));
+    return result;
+}
+
+Series exp(const Field &f, const Series &a) {
+    if (!a.empty() && a[0] != 0) throw EvalError(Failure::Internal, "exp needs a series that starts with 0");
+    if (a.empty()) return a;
+    if (const auto terms = few_terms(a)) {  // from e' = a' e, one coefficient after the other
+        Series weighted, e(a.size());
+        for (size_t k : *terms) weighted.push_back(f.mul(a[k], f.from((ll)k)));
+        e[0] = f.one();
+        for (size_t n = 1; n < e.size(); n++) {
+            Residue sum = 0;
+            for (size_t t = 0; t < terms->size() && (*terms)[t] <= n; t++)
+                sum = f.add(sum, f.mul(weighted[t], e[n - (*terms)[t]]));
+            e[n] = f.mul(sum, f.inverse((ll)n));
+        }
+        f.limits.tick((ll)(e.size() * (terms->size() + 1)));
+        return e;
+    }
+    Series e(1, f.one());  // Newton's method: if e is correct up to x^k, then e (1 + a - log e) is up to x^(2k)
+    while (e.size() < a.size()) {
+        const size_t size = min(2 * e.size(), a.size());
+        e.resize(size);
+        Series rest = subtract(f, first_terms(a, size), log(f, e));
+        rest[0] = f.add(rest[0], f.one());
+        e = multiply(f, e, rest);
+    }
+    return e;
+}
+
+Series power(const Field &f, const Series &a, ll top, ll bottom) {
+    if (a.empty()) return a;
+    if (bottom == 1 && top < 0) {
+        Series one(a.size());
+        one[0] = f.one();
+        return power(f, divide(f, one, a), -top, 1);
+    }
+    if (bottom != 1 && a[0] != f.one()) throw EvalError(Failure::Internal, "a root needs a series that starts with 1");
+    const auto terms = few_terms(a);
+    if (terms && terms->size() == 1 && bottom == 1) {  // (c x^k)^top
+        const ll k = (ll)terms->front();
+        Series result(a.size());
+        if (k == 0 || top <= ((ll)a.size() - 1) / k) result[k * top] = f.power(a[k], top);
+        return result;
+    }
+    if (terms && a[0] != 0) {  // from a r' = e a' r for r = a^e, one coefficient after the other
+        const Residue exponent = f.divide(f.from(top), f.from(bottom)), factor = f.invert(a[0]);
+        Series r(a.size());
+        r[0] = bottom == 1 ? f.power(a[0], top) : f.one();
+        for (size_t n = 1; n < r.size(); n++) {
+            Residue sum = 0;
+            for (size_t t = 1; t < terms->size() && (*terms)[t] <= n; t++) {
+                const size_t k = (*terms)[t];
+                Residue weight = f.sub(f.mul(exponent, f.from((ll)k)), f.from((ll)(n - k)));
+                sum = f.add(sum, f.mul(weight, f.mul(a[k], r[n - k])));
+            }
+            r[n] = f.mul(f.mul(sum, factor), f.inverse((ll)n));
+        }
+        f.limits.tick((ll)(5 * r.size() * terms->size()));
+        return r;
+    }
+    if (bottom != 1) return exp(f, scale(f, log(f, a), f.divide(f.from(top), f.from(bottom))));
+    Series result(a.size()), square = a;
+    result[0] = f.one();
+    for (ll rest = top; rest; rest /= 2) {
+        if (rest % 2) result = multiply(f, result, square);
+        if (rest > 1) square = multiply(f, square, square);
+    }
+    return result;
+}
+
+// Lagrange: the coefficient of x^n is 1/n times that of x^(n-1) in (x / a)^n. With n = j s + i, that power is a product
+// of one of the first s powers and a power of the s-th one. So about 2 sqrt(size) series are enough, and of each
+// product only one coefficient is needed.
+Series reverse(const Field &f, const Series &a) {
+    if (a.size() < 2) return a;
+    if (a[0] != 0 || a[1] == 0) throw EvalError(Failure::Internal, "this series can't be reversed");
+    Series one(a.size() - 1), result(a.size());
+    one[0] = f.one();
+    const Series base = divide(f, one, Series(a.begin() + 1, a.end()));
+    size_t s = 1;
+    while (s * s < a.size()) s++;
+    vector<Series> small(1, one);
+    for (size_t i = 1; i < s; i++) small.push_back(multiply(f, small.back(), base));
+    const Series step = multiply(f, small.back(), base);
+    Series large = one;  // step^j
+    for (size_t n = 1; n < a.size(); n++) {
+        if (n % s == 0) large = multiply(f, large, step);
+        Residue sum = 0;
+        for (size_t k = 0; k < n; k++) sum = f.add(sum, f.mul(large[k], small[n % s][n - 1 - k]));
+        f.limits.tick((ll)n);
+        result[n] = f.mul(sum, f.inverse((ll)n));
+    }
+    return result;
+}
+
+Series euler_transform(const Field &f, const Series &a) {  // exp(a(x) + a(x^2)/2 + a(x^3)/3 + ...)
+    if (!a.empty() && a[0] != 0)
+        throw EvalError(Failure::Internal, "the Euler transform needs a series that starts with 0");
+    Series sum(a.size());
+    for (size_t m = 1; m < a.size(); m++)
+        for (size_t k = 1; k * m < a.size(); k++) sum[k * m] = f.add(sum[k * m], f.mul(a[k], f.inverse((ll)m)));
+    f.limits.tick(20 * (ll)a.size());
+    return exp(f, sum);
+}
+
+// ---- whole numbers from remainders ----
+
+// d0 + d1 p0 + d2 p0 p1 + ..., or the same for the digits p - 1 - d. All primes fit in a limb of a BigInt.
+static BigInt from_digits(const vector<uint32_t> &digits, const vector<uint32_t> &primes, bool complement) {
+    BigInt result;
+    for (size_t at = digits.size(); at-- > 0;) {
+        uint64_t carry = complement ? primes[at] - 1 - digits[at] : digits[at];
+        for (int &limb : result.a) {
+            carry += (uint64_t)limb * primes[at];
+            limb = (int)(carry % BigInt::BASE);
+            carry /= BigInt::BASE;
+        }
+        for (; carry; carry /= BigInt::BASE) result.a.push_back((int)(carry % BigInt::BASE));
+    }
+    return result;
+}
+
+vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const Field &)> &remainders, Limits &limits) {
+    static constexpr size_t EXTRA = 3;  // digits that show that a number is complete
+    static constexpr double DIGITS_PER_PRIME = 8.7;  // decimal, at least
+    static constexpr ll LARGEST = 1 << 30;  // so that products of two residues can be reduced
+    vector<BigInt> result(count);
+    vector<vector<uint32_t>> digits(count);
+    vector<uint32_t> primes;
+    vector<size_t> open(count);
+    for (size_t i = 0; i < count; i++) open[i] = i;
+
+    const ll step = Field::prime_step(size);
+    for (ll candidate = LARGEST - step + 1; !open.empty(); candidate -= step) {
+        if (candidate < LARGEST / 2) throw EvalError(Failure::TooLarge, "the numbers got far too large");
+        if (!is_prime(candidate)) continue;
+        const Field f((uint32_t)candidate, size, limits);
+        const Series values = remainders(f);
+        Residue product = f.one();
+        Series earlier;
+        for (uint32_t prime : primes) {
+            earlier.push_back(f.from((ll)prime));
+            product = f.mul(product, earlier.back());
+        }
+        const Residue factor = f.invert(product);
+        primes.push_back(f.p);
+
+        vector<size_t> still_open;
+        for (size_t which : open) {
+            vector<uint32_t> &d = digits[which];
+            uint32_t known = 0;  // the number that the digits so far stand for, modulo p
+            for (size_t i = d.size(); i-- > 0;) {
+                // An earlier prime is at most twice as large, so subtracting p once is enough. A product of one number
+                // in Montgomery form and one that isn't, isn't.
+                uint32_t digit = d[i] >= f.p ? d[i] - f.p : d[i];
+                known = f.add(f.mul(known, earlier[i]), digit);
+            }
+            limits.tick(2 * (ll)d.size());
+            d.push_back(f.mul(f.sub(f.remainder(values.at(which)), known), factor));
+
+            bool zeros = d.size() > EXTRA, largest = zeros;
+            for (size_t i = d.size() - min(EXTRA, d.size()); i < d.size(); i++) {
+                zeros &= d[i] == 0;
+                largest &= d[i] == primes[i] - 1;
+            }
+            if (zeros || largest) {
+                limits.tick((ll)(d.size() * d.size()));
+                d.resize(d.size() - EXTRA);
+                result[which] = from_digits(d, primes, largest);
+                if (largest) result[which] = -(result[which] + BigInt(1));
+                limits.check_digits((double)result[which].size());
+                d = {};
+            }
+            else still_open.push_back(which);
+        }
+        open = std::move(still_open);
+        limits.check_digits(DIGITS_PER_PRIME * ((double)primes.size() - (double)EXTRA - 1));
+    }
+    return result;
+}

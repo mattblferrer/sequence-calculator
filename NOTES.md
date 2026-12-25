@@ -111,6 +111,29 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   A001190 (CT), A001285 (DF) and A003415 (FF).
 - **`calculator.wasm`** grew from 333 KB to 584 KB, and to 626 KB with MU-1.
 
+## Power series
+
+- **SR-1:** 95 of the 100 are native, 91 of them new. All of their terms match the OEIS, b-files included.
+- **One method and a table:** a row has the generating function as text, such as `exp(x*exp(x))`, and 64 of the 91 are
+  such rows. Three more need a few lines for their series, and one is a fraction. The other 23 have a formula for a(n).
+- **How it calculates:** modulo primes just below 2^30, one after the other, so no coefficient is ever long. Then it puts
+  the whole number back together (`whole_numbers` in `src/native/modular_series.cpp`). It stops when three more primes
+  change nothing. By chance, that would happen too early about once in 2^90 numbers, so it isn't a proof.
+- **Time:** at the largest n of each row, 0.1 to 8 seconds on a cloud machine. That is n = 1,500 to
+  6,000 for most exponential ones, and 1,000,000 for powers of eta.
+- **Left out, because they aren't power series:**
+
+  | Sequence | Suggested family |
+  |---|---|
+  | A000425, A000426 coefficients of ménage hit polynomials | FM: sums of factorials and binomials |
+  | A001171 swap moves for traveling salesman tours | FM: a double sum of factorials |
+  | A001466 greedy Egyptian fraction of Pi - 3 | TF, where A001467 and A006487 are, or GR |
+  | A001664 coefficients of converging polynomials | RC: a recurrence in two variables |
+
+- **What the rest of SR needs,** by a rough look at the names: about 3,400 have a formula that can be read now, and 1,900
+  need a few more functions, such as arctan. The largest group, about 6,700, has an equation such as
+  A(x) = 1 + x A(x)^3, which needs a way to solve for A. About 5,000 are products or theta functions.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,

@@ -40,6 +40,7 @@ add_library(engine STATIC
   src/native/multiplicative.cpp
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
+  src/native/expressions.cpp
   src/native/formulas.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
@@ -49,6 +50,8 @@ add_library(engine STATIC
   src/native/partition_counts.cpp
   src/native/number_searches.cpp
   src/native/greedy_sequences.cpp
+  src/native/modular_series.cpp
+  src/native/generating_functions.cpp
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
