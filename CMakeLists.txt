@@ -38,6 +38,7 @@ add_library(engine STATIC
   src/native/primes.cpp
   src/native/divisors.cpp
   src/native/multiplicative.cpp
+  src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/formulas.cpp

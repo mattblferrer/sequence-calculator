@@ -3,6 +3,7 @@
 //     sequence,offset,kind,status,coefficients,first_terms,formula
 //     A000073,0,recurrence,proven,1 1 1,0 0 1,
 //     A006172,0,formula,,,,1+F(2*n+1)+(-1)^n*L(n)
+//     A048250,1,multiplicative,,,,p+1
 //
 // Which columns are used depends on the kind. A formula with commas is in quotation marks.
 
@@ -46,6 +47,7 @@ NativeSequence read_table_row(const string &line) {
         NativeSequence sequence;
         if (kind == "recurrence") sequence = read_linear_recurrence(row);
         else if (kind == "formula") sequence = read_formula(row);
+        else if (kind == "multiplicative") sequence = read_multiplicative(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
