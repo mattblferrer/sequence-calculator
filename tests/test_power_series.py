@@ -58,10 +58,79 @@ def test_expressions():
         "Expansion of Product_{k>=1} (1 + x^k)^k.": "0 1 0 product(n=1,(1+x^n)^n)",
         "G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (1 + k*x).": "0 1 0 sum(n=0,x^n*product(k=1,n,1+k*x))",
         "G.f.: Sum_{k>0} sigma(k)*x^k/k!.": "0 1 0 sum(n=1,A000203(n)*x^n/n!)",
-        "G.f.: Sum_{n=-oo..+oo} x^(n^2).": "0 1 0 sum(n=0,x^(n^2))+sum(n=1,x^((-n)^2))",
+        "G.f.: Sum_{n=-oo..+oo} x^(n^2).": "0 1 0 sum(n=0,x^(n^2))+sum(n=1,x^(n^2))",
         "Expansion of Product (1-m*q^m)^-2; m=1..infinity.": "0 1 0 product(n=1,(1-n*x^n)^(-2))",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
+
+
+def test_other_notation():
+    for name, expected in {
+        "Expansion of e.g.f. sin 3x + cos x.": "1 1 0 sin(3*x)+cos(x)",
+        "Arctanh(tan(x)*x)=2/2!*x^2+...": "1 1 0 arctanh(tan(x)*x)",
+        "Expansion of (q;q)_inf / (q^2;q^2)_inf^3.": "0 1 0 product(n=0,1-x*x^n)/product(n=0,1-x^2*(x^2)^n)^3",
+        "G.f.: Sum_{n>=0} q^(n^2)/((1-q)*(1-q^3)...(1-q^(2n+1))).":
+            "0 1 0 sum(n=0,x^(n^2)/product(k=0,n,1-x^(2*k+1)))",
+        "G.f.: Sum_{i>=1, j>=1} x^(i*j).": "0 1 0 sum(n=1,sum(k=1,x^(n*k)))",
+        "G.f.: Sum_{n>=1} Sum_{d|n} d*x^n/n.": "0 1 0 sum(n=1,sum(d|n,d*x^n/n))",
+        "G.f.: Product_{p prime} 1/(1 - x^p).": "0 1 0 product(n=1,1/(1-x^A000040(n)))",
+        "G.f.: sum(n>=0, x^n/prod(k=1, n, 1-k*x)).": "0 1 0 sum(n=0,x^n/product(k=1,n,1-k*x))",
+        "Expansion of sum ( x^n / product( 1-x^k, k=1..4*n), n=0..inf ).":
+            "0 1 0 sum(n=0,x^n/product(k=1,4*n,1-x^k))",
+        "G.f.: Sum_{n>=0} (2*n-1)!!*x^n.": "0 1 0 sum(n=0,(2*n-1+1)!/(2^n*n!)*x^n)",
+        "G.f.: 2F1(1/3, 1; 1/2; x).": "0 1 0 sum(n=0,product(k=0,n-1,1/3+k)/product(k=0,n-1,1/2+k)*x^n)",
+        "G.f.: hypergeom([1/3], [1/2], x).": "0 1 0 sum(n=0,product(k=0,n-1,1/3+k)/(n!*product(k=0,n-1,1/2+k))*x^n)",
+        "E.g.f.: BesselI(0, 2*x).": "1 1 0 sum(n=0,1/(n!*n!)*(2^2*x^2/4)^n)",
+        "G.f.: 1/AGM(1, 1-16*x).": "0 1 0 1/(1/sum(n=0,binomial(2*n,n)^2*((1-(1-16*x)^2)/16)^n))",
+        "E.g.f.: cosec(2*x) - cot(x)/2.": "1 1 0 (x/sin(2*x)-x/tan(x)/2)/x",
+        "E.g.f.: cosh(sqrt(2)*x).": "1 1 0 cosh(sqrt(2)*x)",
+        # negative powers of x are taken out of the sum
+        "G.f.: Sum_{n=-oo..+oo} x^n*(1 - x^n)^n.": "0 1 0 sum(n=0,x^n*(1-x^n)^n)+sum(n=1,x^(n^2-n)*(x^n-1)^(-n))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+
+
+def test_other_series():
+    """Series that an entry only names by the number of their sequence"""
+    for name, expected in {
+        "G.f.: 1/(1 - x*B(x^2)), where B(x) is the g.f. of A000041.": "0 1 0 1/(1-x*compose(A000041,x^2))",
+        "G.f.: exp(E(x)) where E(x) is the e.g.f. of A000041.": "0 1 0 exp(sum(n=0,A000041(n)*x^n/n!))",
+        "G.f.: 1 + x*(g.f. of A000041)^2.": "0 1 0 1+x*A000041^2",
+        "Expansion of sqrt(T) in powers of q, where T = A000041.": "0 1 0 sqrt(A000041)",
+        "G.f. A(x) satisfies A(x) = (1+x)^2 * B(x*A(x)), where B(x) is the g.f. of A001764.":
+            "0 1 0 solve(A=(1+x)^2*compose(solve(A=1+x*A^3,1),x*A),1)",
+        "Euler transform of A000041.": "0 1 0 euler(A000041)",
+        "Inverse Euler transform of the partition numbers A000041.":
+            "0 1 0 sum(n=1,A008683(n)/n*log(compose(A000041,x^n)))",
+        "Convolution of A000041 and A000009.": "0 1 0 A000041*A000009",
+        "Convolution inverse of A000041.": "0 1 0 1/A000041",
+        "Series reversion of x*exp(x).": "0 1 0 reverse(x*exp(x))",
+        "Euler transform of period 3 sequence [ 1, 0, -2, ...].": "0 1 0 euler((1*x^1-2*x^3)/(1-x^3))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+    assert "0 1 0 euler(x*A000041)" in found("%N Euler transform of A000041.")
+    for name in ("Euler transform of A000041 and A000009.", "Euler transform of 3*A000041(n)+1."):
+        assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
+
+
+def test_coefficients():
+    """Another series for each term, and parts of fractions"""
+    for name, expected in {
+        "a(n) = [x^n] Product_{k=1..n} 1/(1 - k*x).": "0 1 0 product(k=1,N,1/(1-k*x))",
+        "a(n) = n! * [x^n] exp(n*x)*tan(x).": "1 1 0 exp(N*x)*tan(x)",
+        "a(n) = (n+1) * [x^(2*n)] (1+x)^(n^2).": "0 2 0 (N+1)*(1+x)^(N^2)",
+        "Coefficient of x^(2n+1) in expansion of 1/(1-n*x-x^2).": "0 2 1 1/(1-N*x-x^2)",
+        "a(n) = coefficient of x^n/n! in 1/(1-n*x).": "1 1 0 1/(1-N*x)",
+        "Constant term in the expansion of (x + 1 + 1/x)^n * (1+x).": "0 1 0 (x*(x+1)+1)^N*(1+x)",
+        "a(n) = [x^n] Sum_{k>=0} x^k/(1-n*x).": "0 1 0 sum(n=0,x^n/(1-N*x))",
+        "Numerators of coefficients in expansion of x/sin(x).": "0 1 0 numerator(x/sin(x))",
+        "Denominator of [x^(2n)] in the Taylor expansion of cos(x)^2.": "0 2 0 denominator(cos(x)^2)",
+        "Denominators of coefficients in Taylor series expansion of 1/(1-x/2).": "0 1 0 denominator(1/(1-x/2))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+    # these say something about an unknown series, not what a(n) is
+    for name in ("G.f. A(x) satisfies: [x^n] (1+x)^(n^4) / A(x) = 0 for n > 0.", "Numerators of primes."):
+        assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
 
 
 def test_modular_forms():
@@ -102,11 +171,11 @@ def test_refused():
     """What it can't read has to give nothing, and not a part of it."""
     for name in ("Primes.", "Decimal expansion of Pi.", "G.f.: 1/(1-x) + frobnicate(x).", "G.f.: exp(Pi*x).",
                  "G.f.: 1 + x + 2*x^2 + 5*x^3 + ...", "G.f.: __import__('os').system('ls')", "G.f.: x!!",
+                 "G.f.: Sum_{e|n} x^e, for n = 3.",
                  "Dirichlet g.f.: zeta(s)/(1-2^(-s)).", "G.f.: Sum_{d|n} x^d.", "G.f.: (1-x", "G.f.: 1.5*x/(1-x).",
-                 "G.f.: Sum_{i>=1, j>=1} x^(i*j).", "a(n) = [x^n] 1/(1-n*x)^(1/n).",
-                 "G.f.: Sum_{n>=1} Sum_{k>=1} x^(n*k).",
-                 # B(x*A(x)) would put A into the equation for B, where it means something else
-                 "G.f. A(x) satisfies A(x) = (1+x)^2 * B(x*A(x)), where B(x) is the g.f. of A001764."):
+                 "a(n) = [x^(n^2)] 1/(1-x).",
+                 # this would put A into the equation for B, where it means something else
+                 "G.f. A(x) satisfies A(x) = 1 + x*B(x), where B(x) = 1 + x*A(x)*B(x)^2."):
         assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
 
 

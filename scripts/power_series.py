@@ -44,7 +44,7 @@ def fit(tool, questions):
 
 
 def rows_for(tool, entries):
-    """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
+    """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, its text in the OEIS format)]"""
     lines, left_out, questions = [], {}, []
     for id, text in entries:
         offset, terms = known_terms(id, text)
