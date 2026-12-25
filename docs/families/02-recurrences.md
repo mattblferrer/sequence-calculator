@@ -4,11 +4,11 @@
 
 a(n) is given by earlier terms, but not as a fixed linear combination: sums over all earlier terms, coefficients that depend on n, products.
 
-7 of 6,149 are native. [All families](README.md)
+8 of 6,149 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] RC-1 | A000058 to A004978 | 3/100 | A000058 A000110 A002658 |
+| [ ] RC-1 | A000058 to A004978 | 4/100 | A000058 A000110 A002658 A004001 |
 | [ ] RC-2 | A004979 to A008338 | 1/98 | A006882 |
 | [ ] RC-3 | A008339 to A020943 | 0/100 |  |
 | [ ] RC-4 | A020944 to A024722 | 0/100 |  |
