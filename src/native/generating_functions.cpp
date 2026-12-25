@@ -14,7 +14,7 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
     {"tan(", 't'},      {"sinh(", 'S'},   {"cosh(", 'C'},    {"tanh(", 'T'},       {"arcsin(", '1'},
     {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
     {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
-    {"solve(", '=', "=,", true}};
+    {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'}};
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
 // and so on
@@ -154,8 +154,10 @@ struct Evaluator {
             case '-': return f.sub(number(parts[0]), number(parts[1]));
             case '*': return f.mul(number(parts[0]), number(parts[1]));
             case '/': return f.divide(number(parts[0]), number(parts[1]));
+            case 'q': return square_root(parts[0], 1);
             case '^': {
                 const auto [top, bottom] = exponent(parts[1]);
+                if (bottom == 2) return square_root(parts[0], top);
                 if (bottom != 1) break;
                 const Residue base = number(parts[0]);
                 return top < 0 ? f.invert(f.power(base, -top)) : f.power(base, top);
@@ -194,6 +196,16 @@ struct Evaluator {
         return f.divide(f.from(value.top), f.from(value.bottom));
     }
 
+    // the root of a fraction, to this power: sqrt(a / b) = sqrt(a b) / b
+    Residue square_root(const Node &node, ll power) const {
+        const auto [top, bottom] = exponent(node);
+        ll product;
+        if (__builtin_mul_overflow(top, bottom, &product) || abs(product) > 1000000000000)
+            throw EvalError(Failure::TooLarge, "a number got far too large");
+        const Residue root = f.divide(f.square_root(product), f.from(bottom));
+        return power < 0 ? f.invert(f.power(root, -power)) : f.power(root, power);
+    }
+
     // The same as a fraction, for what can't be done modulo p, such as an exponent. The terms of other sequences in it
     // are replaced by their values first.
     Fraction exact(const Node &node) const { return calculate(with_values(node), indices, f.limits); }
@@ -215,7 +227,8 @@ struct Evaluator {
 
     vector<ll> divisors(const Node &node) const {
         const auto [number, bottom] = exponent(node);
-        if (number < 1 || bottom != 1) throw EvalError(Failure::Internal, "divisors of something else than 1, 2, 3, ...");
+        if (number < 1 || bottom != 1)
+            throw EvalError(Failure::Internal, "divisors of something else than 1, 2, 3, ...");
         vector<ll> low, high;
         for (ll d = 1; d * d <= number; d++) {
             if (number % d) continue;
@@ -329,6 +342,13 @@ struct Evaluator {
         return {compose(f, a, y)};
     }
 
+    // y(z(x)), and its slope y'(z) z'
+    Dual composed(const Series &y, const Dual &z) const {
+        Dual result{compose(f, y, z.value)};
+        if (!z.slope.empty()) result.slope = times(compose(f, derivative(f, y), z.value), z.slope);
+        return result;
+    }
+
     // ---- sums and products ----
 
     // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, but a term can be 0 in between, as with
@@ -377,7 +397,8 @@ struct Evaluator {
             allowed.insert(node.number.small());
             return uses_others(node.parts.back(), allowed);
         }
-        return any_of(node.parts.begin(), node.parts.end(), [&](const Node &part) { return uses_others(part, allowed); });
+        return any_of(node.parts.begin(), node.parts.end(),
+                      [&](const Node &part) { return uses_others(part, allowed); });
     }
 
     // a sum or product over the divisors of a number
@@ -600,18 +621,36 @@ struct Evaluator {
                 return result;
             }
             case 'r': return {reverse(f, without_slope(y))};
+            case 'o': return composed(without_slope(y), run(node.parts[1]));
             default: throw EvalError(Failure::Internal, "the generating function has something that isn't a series");
         }
     }
 };
 }  // namespace
 
-SeriesMaker read_series(const string &text) {
+static Node read_text(const string &text) {
     vector<FunctionName> all_functions = NUMBER_FUNCTIONS;
     all_functions.insert(all_functions.end(), SERIES_FUNCTIONS.begin(), SERIES_FUNCTIONS.end());
-    const Node node = read_expression(text, all_functions, true);
+    return read_expression(text, all_functions, true);
+}
+
+static bool has_term_index(const Node &node) {
+    return (node.kind == 'v' && node.number == Num(TERM_INDEX)) ||
+           any_of(node.parts.begin(), node.parts.end(), has_term_index);
+}
+bool uses_term_index(const string &text) { return has_term_index(read_text(text)); }
+
+SeriesMaker read_series(const string &text, ll term) {
+    Node node = read_text(text);
+    if (node.kind == 'U' || node.kind == 'D') node = Node(node.parts[0]);  // terms() does this part
     auto sequences = make_shared<OtherSequences>();
-    return [=](const Field &f, ll size) { return Evaluator{f, size, *sequences}.run(node).value; };
+    Indices indices = {};
+    indices[TERM_INDEX] = term;
+    return [=](const Field &f, ll size) {
+        Evaluator evaluator{f, size, *sequences};
+        evaluator.indices = indices;
+        return evaluator.run(node).value;
+    };
 }
 
 // ---- the sequences ----
@@ -636,6 +675,13 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
         }
         return wanted;
     };
+    const char part = row.maker ? ' ' : read_text(row.text).kind;
+    if (part == 'U' || part == 'D') {  // numerators or denominators
+        vector<Num> wanted;
+        for (auto &[top, bottom] : fractions(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits))
+            wanted.push_back(part == 'U' ? top : bottom);
+        return wanted;
+    }
     vector<BigInt> values = whole_numbers(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits);
     for (size_t i = 0; i < denominators.size(); i++)
         values[i] = values[i] / big_gcd(values[i], denominators[i], limits);
@@ -643,7 +689,11 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
 }
 
 vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &limits) {
-    return terms(row, row.maker ? row.maker : read_series(row.text), first, last, limits);
+    if (row.maker) return terms(row, row.maker, first, last, limits);
+    if (!uses_term_index(row.text)) return terms(row, read_series(row.text), first, last, limits);
+    vector<Num> result;  // another series for each term
+    for (ll n = first; n <= last; n++) result.push_back(terms(row, read_series(row.text, n), n, n, limits)[0]);
+    return result;
 }
 
 NativeSequence from_generating_function(const GeneratingFunction &row) {
@@ -657,13 +707,11 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
     sequence.largest = row.largest;
     sequence.method = string(row.denominator ? "The numerator of the" : "The") + " coefficient of x^" +
                       (index == "n" ? index : "(" + index + ")") + factor + " in " + row.text +
+                      (!row.maker && uses_term_index(row.text) ? ", where N is n" : "") +
                       ". Calculates the power series modulo many primes, then puts the whole number back together.";
-    // A new maker for each calculation, because threads can't share the terms that one keeps.
-    auto make = [row] { return row.maker ? row.maker : read_series(row.text); };
-    sequence.compute = [=](const Num &n, Limits &limits) {
-        return terms(row, make(), n.small(), n.small(), limits)[0];
-    };
-    sequence.list = [=](ll n, Limits &limits) { return terms(row, make(), row.offset, n, limits); };
+    // This reads the text again for each calculation, because threads can't share the terms that a maker keeps.
+    sequence.compute = [=](const Num &n, Limits &limits) { return terms_of(row, n.small(), n.small(), limits)[0]; };
+    sequence.list = [=](ll n, Limits &limits) { return terms_of(row, row.offset, n, limits); };
     return sequence;
 }
 

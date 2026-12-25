@@ -23,12 +23,18 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 //                       An index can be n, k, m, j, i or d, and sums and products can be inside each other
 //   A001160             the sum of a(n) x^n over the terms of a sequence that is native itself, or A000084
 //   A001160(n)          one of its terms, in a sum or product
+//   compose(y,z)        y with z in place of x, where z starts with 0
 //   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something else
 //
 // The start can also be a polynomial: solve(A(A)=x+x^2,x). solve throws an error if the equation doesn't determine A.
 // Most equations take a few rounds of Newton's method. The ones with an integral or derivative, or with A of something
 // other than a power of x, need at least one round for each coefficient, so they don't get as far.
-SeriesMaker read_series(const string &text);
+//
+// sqrt(2) and other square roots of numbers work if they cancel in the end.
+// With an N in it, there is another series for each term: a(n) is a coefficient of the one for N = n, as in (1+x+x^2)^N.
+// If all of it is in numerator(...) or denominator(...), a(n) is that part of the coefficient, in lowest terms.
+SeriesMaker read_series(const string &text, ll term = 0);
+bool uses_term_index(const string &text);  // is there an N in it?
 
 // a(n) = c(m) m!^factorials for m = step n + shift, where c(m) is the coefficient of x^m
 struct GeneratingFunction {

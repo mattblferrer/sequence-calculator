@@ -1,6 +1,6 @@
 """Reads generating functions from OEIS entries, and writes them as src/native/generating_functions.hpp wants them.
 
-suggestions(text, terms, offset) gives those that an entry states as a fact, such as "1 0 exp(x)*tan(x)" for the name
+suggestions(text, terms, offset) gives those that an entry states as a fact, such as "1 1 0 exp(x)*tan(x)" for the name
 "Expansion of e.g.f. exp(x)*tan(x)." The program fit_series then checks which of them gives the terms.
 
 The entries are data, and never run as code. A Reader turns a formula into a tree, and only knows numbers, operators and
@@ -736,10 +736,10 @@ def suggestion(kind, exponent, text, factorials):
     if kind.startswith("l"):  # a(n) x^n / n
         if exponent != 0:
             raise Unreadable("a logarithmic one with a power of x")
-        return f"0 0 x*derivative({text})"
+        return f"0 1 0 x*derivative({text})"
     if exponent.denominator == 1 and (exponent > 0 or exponent < 0 and factorials):
         exponent, text = Fraction(0), Writer.flat((exponent, text))
-    return f"{factorials} {-exponent if exponent.denominator == 1 else 0} {text}"
+    return f"{factorials} 1 {-exponent if exponent.denominator == 1 else 0} {text}"
 
 
 def suggestions(text, terms, offset):
@@ -752,7 +752,7 @@ def suggestions(text, terms, offset):
         if "dirichlet" in line.lower():
             continue
         if made := diagonal(SIGNED.sub("", line)):
-            found.setdefault(f"0 0 {made}")
+            found.setdefault(f"0 1 0 {made}")
         for kind, formula in readings(line):
             factorials = 1 if kind.startswith(("e", "n!")) or not kind and (
                 exponential_name or re.search(r"\d!", line)) else 0
@@ -763,4 +763,4 @@ def suggestions(text, terms, offset):
                     pass
                 if len(found) >= MOST_SUGGESTIONS:
                     return list(found)
-    return [known for known in found if re.search(r"x|A", known.split(" ", 2)[2])]
+    return [known for known in found if re.search(r"x|A", known.split(" ", 3)[3])]

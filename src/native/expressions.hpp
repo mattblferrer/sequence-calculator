@@ -7,13 +7,15 @@
 
 #include "native/native.hpp"
 
-// The names that whole numbers can have in a formula: n, and in a series also those of the sums and products in it
-inline const string INDEX_NAMES = "nkmjid";
-using Indices = array<Num, 6>;  // what each of them is
+// The names that whole numbers can have in a formula: n, and in a series also those of the sums and products in it, and N
+// for the n of the term a(n) that is wanted
+inline const string INDEX_NAMES = "nkmjidN";
+static constexpr ll TERM_INDEX = 6;  // the place of N
+using Indices = array<Num, 7>;       // what each of them is
 
 struct Node {
-    // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, or the kind of a function. In a series
-    // also 'x', 'A' a sequence, 'a' one of its terms, 'Y' the unknown A(x) of an equation, '@' A of something else, and
+    // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, or the kind of a function. In a
+    // series also 'x', 'A' a sequence, 'a' one of its terms, 'Y' the unknown A(x) of an equation, '@' A of something else, and
     //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
     //   'u' 'p'  the same from parts[0] to parts[1]
     //   '|' ':'  the same over the divisors of parts[0]

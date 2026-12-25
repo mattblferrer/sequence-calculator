@@ -8,6 +8,7 @@ import csv
 import subprocess
 import sys
 import tempfile
+from fractions import Fraction
 from math import comb, factorial
 from pathlib import Path
 
@@ -37,64 +38,64 @@ def first(name, **options):
 
 def test_expressions():
     for name, expected in {
-        "Expansion of 1/(1-x-x^2).": "0 0 1/(1-x-x^2)",
-        "Expansion of 1/((1-2x)(1-x)) in powers of x.": "0 0 1/((1-2*x)*(1-x))",
-        "G.f.: (1-sqrt(1-4*x))/(2*x).": "0 0 (1-sqrt(1-4*x))/(2*x)",
-        "G.f.: x - (x - x^2)": "0 0 x-(x-x^2)",
-        "G.f.: 1/(x/(1-x))": "0 0 1/(x/(1-x))",
-        "G.f.: (-x)^2/(1-x^2)^-3": "0 0 (-x)^2/(1-x^2)^(-3)",
-        "G.f. A(x) = 1/(1-x)^(1/3) = 1 + x/3 + ...": "0 0 1/(1-x)^(1/3)",
-        "Expansion of e.g.f. exp(x)*sec(x).": "1 0 exp(x)*1/cos(x)",
-        "E.g.f. exp(x*tan(x)) (even powers only).": "1 0 exp(x*tan(x))",
-        "sinh(arcsin(tan(x)))=x+4/3!*x^3+76/5!*x^5...": "1 0 sinh(arcsin(tan(x)))",
-        "E.g.f.: -LambertW(-x).": "1 0 -lambertw(-x)",
-        "L.g.f.: log(1/(1-x)).": "0 0 x*derivative(log(1/(1-x)))",
-        "E.g.f.: 1 + Integral exp(x)*cos(x) + x dx.": "1 0 1+integral(exp(x)*cos(x)+x)",
-        "Expansion of (1/x) * Series_Reversion( x*(1-x) ).": "0 1 reverse(x*(1-x))",
-        "Expansion of e.g.f. (1/x) * Series_Reversion( x*exp(-x) ).": "1 0 reverse(x*exp(-x))/x",
-        "a(n) = [x^n] 1/(1-3*x).": "0 0 1/(1-3*x)",
-        "a(n) = n! * [x^n] exp(3*x).": "1 0 exp(3*x)",
-        "Expansion of Product_{k>=1} (1 + x^k)^k.": "0 0 product(n=1,(1+x^n)^n)",
-        "G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (1 + k*x).": "0 0 sum(n=0,x^n*product(k=1,n,1+k*x))",
-        "G.f.: Sum_{k>0} sigma(k)*x^k/k!.": "0 0 sum(n=1,A000203(n)*x^n/n!)",
-        "G.f.: Sum_{n=-oo..+oo} x^(n^2).": "0 0 sum(n=0,x^(n^2))+sum(n=1,x^((-n)^2))",
-        "Expansion of Product (1-m*q^m)^-2; m=1..infinity.": "0 0 product(n=1,(1-n*x^n)^(-2))",
+        "Expansion of 1/(1-x-x^2).": "0 1 0 1/(1-x-x^2)",
+        "Expansion of 1/((1-2x)(1-x)) in powers of x.": "0 1 0 1/((1-2*x)*(1-x))",
+        "G.f.: (1-sqrt(1-4*x))/(2*x).": "0 1 0 (1-sqrt(1-4*x))/(2*x)",
+        "G.f.: x - (x - x^2)": "0 1 0 x-(x-x^2)",
+        "G.f.: 1/(x/(1-x))": "0 1 0 1/(x/(1-x))",
+        "G.f.: (-x)^2/(1-x^2)^-3": "0 1 0 (-x)^2/(1-x^2)^(-3)",
+        "G.f. A(x) = 1/(1-x)^(1/3) = 1 + x/3 + ...": "0 1 0 1/(1-x)^(1/3)",
+        "Expansion of e.g.f. exp(x)*sec(x).": "1 1 0 exp(x)*1/cos(x)",
+        "E.g.f. exp(x*tan(x)) (even powers only).": "1 1 0 exp(x*tan(x))",
+        "sinh(arcsin(tan(x)))=x+4/3!*x^3+76/5!*x^5...": "1 1 0 sinh(arcsin(tan(x)))",
+        "E.g.f.: -LambertW(-x).": "1 1 0 -lambertw(-x)",
+        "L.g.f.: log(1/(1-x)).": "0 1 0 x*derivative(log(1/(1-x)))",
+        "E.g.f.: 1 + Integral exp(x)*cos(x) + x dx.": "1 1 0 1+integral(exp(x)*cos(x)+x)",
+        "Expansion of (1/x) * Series_Reversion( x*(1-x) ).": "0 1 1 reverse(x*(1-x))",
+        "Expansion of e.g.f. (1/x) * Series_Reversion( x*exp(-x) ).": "1 1 0 reverse(x*exp(-x))/x",
+        "a(n) = [x^n] 1/(1-3*x).": "0 1 0 1/(1-3*x)",
+        "a(n) = n! * [x^n] exp(3*x).": "1 1 0 exp(3*x)",
+        "Expansion of Product_{k>=1} (1 + x^k)^k.": "0 1 0 product(n=1,(1+x^n)^n)",
+        "G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (1 + k*x).": "0 1 0 sum(n=0,x^n*product(k=1,n,1+k*x))",
+        "G.f.: Sum_{k>0} sigma(k)*x^k/k!.": "0 1 0 sum(n=1,A000203(n)*x^n/n!)",
+        "G.f.: Sum_{n=-oo..+oo} x^(n^2).": "0 1 0 sum(n=0,x^(n^2))+sum(n=1,x^((-n)^2))",
+        "Expansion of Product (1-m*q^m)^-2; m=1..infinity.": "0 1 0 product(n=1,(1-n*x^n)^(-2))",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
 
 
 def test_modular_forms():
     for name, expected in {
-        "Expansion of eta(q)^2 / eta(q^2) in powers of q.": "0 0 eta(x)^2/eta(x^2)",
-        "Expansion of q^(-1/3) * eta(q)^8 in powers of q.": "0 0 eta(x)^8",
-        "Expansion of eta(q^4)^24 in powers of q.": "0 0 x^4*eta(x^4)^24",
-        "Expansion of (eta(q)/eta(q^25))^1 in powers of q.": "0 1 eta(x)/eta(x^25)",
-        "Expansion of theta_3(q)*theta_2(q^2)/q^(1/2).": "0 0 theta(x,x)*2*theta((x^2)^2,(x^2)^6)",
+        "Expansion of eta(q)^2 / eta(q^2) in powers of q.": "0 1 0 eta(x)^2/eta(x^2)",
+        "Expansion of q^(-1/3) * eta(q)^8 in powers of q.": "0 1 0 eta(x)^8",
+        "Expansion of eta(q^4)^24 in powers of q.": "0 1 0 x^4*eta(x^4)^24",
+        "Expansion of (eta(q)/eta(q^25))^1 in powers of q.": "0 1 1 eta(x)/eta(x^25)",
+        "Expansion of theta_3(q)*theta_2(q^2)/q^(1/2).": "0 1 0 theta(x,x)*2*theta((x^2)^2,(x^2)^6)",
         "Expansion of phi(-x) * psi(x^2) in powers of x where phi(), psi() are Ramanujan theta functions.":
-            "0 0 theta(-x,-x)*theta(x^2,(x^2)^3)",
-        "Expansion of f(x, x^3) in powers of x where f(,) is Ramanujan's general theta function.": "0 0 theta(x,x^3)",
-        "Expansion of E_4.": "0 0 1+240*sum(n=1,n^3*x^n/(1-x^n))",
+            "0 1 0 theta(-x,-x)*theta(x^2,(x^2)^3)",
+        "Expansion of f(x, x^3) in powers of x where f(,) is Ramanujan's general theta function.": "0 1 0 theta(x,x^3)",
+        "Expansion of E_4.": "0 1 0 1+240*sum(n=1,n^3*x^n/(1-x^n))",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
 
 
 def test_equations():
     for name, expected in {
-        "G.f. satisfies A(x) = 1 + x*A(x)^2.": "0 0 solve(A=1+x*A^2,1)",
-        "E.g.f. satisfies A(x) = exp(x*A(x)).": "1 0 solve(A=exp(x*A),1)",
-        "G.f. A(x) satisfies: 1 + x = A(x)/(1 + x*A(x)).": "0 0 solve(1+x=A/(1+x*A),1)",
-        "G.f. A(x) satisfies A(x) = 1 + x*A(x^2)*A(-x).": "0 0 solve(A=1+x*A(x^2)*A(-x),1)",
-        "E.g.f. satisfies: A'(x) = 1 + A(x)^2 with A(0) = 0.": "1 0 solve(A=0+integral(1+A^2),0)",
-        "G.f. A(x) satisfies A(x) = 1 + x*A'(x).": "0 0 solve(A=1+x*derivative(A),1)",
-        "G.f.: G(x)^2 where G(x) = 1 + x*G(x)^3.": "0 0 solve(A=1+x*A^3,1)^2",
-        "G.f.: exp(x*B(x)), where B(x) is the g.f. of A001764.": "0 0 exp(x*solve(A=1+x*A^3,1))",
+        "G.f. satisfies A(x) = 1 + x*A(x)^2.": "0 1 0 solve(A=1+x*A^2,1)",
+        "E.g.f. satisfies A(x) = exp(x*A(x)).": "1 1 0 solve(A=exp(x*A),1)",
+        "G.f. A(x) satisfies: 1 + x = A(x)/(1 + x*A(x)).": "0 1 0 solve(1+x=A/(1+x*A),1)",
+        "G.f. A(x) satisfies A(x) = 1 + x*A(x^2)*A(-x).": "0 1 0 solve(A=1+x*A(x^2)*A(-x),1)",
+        "E.g.f. satisfies: A'(x) = 1 + A(x)^2 with A(0) = 0.": "1 1 0 solve(A=0+integral(1+A^2),0)",
+        "G.f. A(x) satisfies A(x) = 1 + x*A'(x).": "0 1 0 solve(A=1+x*derivative(A),1)",
+        "G.f.: G(x)^2 where G(x) = 1 + x*G(x)^3.": "0 1 0 solve(A=1+x*A^3,1)^2",
+        "G.f.: exp(x*B(x)), where B(x) is the g.f. of A001764.": "0 1 0 exp(x*solve(A=1+x*A^3,1))",
         "Expansion of 1/(1 - x*C(x^2)), where C = (1-(1-4*x)^(1/2))/(2*x).":
-            "0 0 1/(1-x*(1-(1-4*x^2)^(1/2))/(2*x^2))",
-        "a(n) = [x^n] (1+x+x^2)^n.": "0 0 x*derivative(reverse(x/(1+x+x^2)))/reverse(x/(1+x+x^2))",
+            "0 1 0 1/(1-x*(1-(1-4*x^2)^(1/2))/(2*x^2))",
+        "a(n) = [x^n] (1+x+x^2)^n.": "0 1 0 x*derivative(reverse(x/(1+x+x^2)))/reverse(x/(1+x+x^2))",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
     # with A(A(x)), the coefficient of x can have two values, so there is one suggestion with the known one
-    assert "0 0 solve(A(A)=x+x^2,x)" in found("%N G.f. A(x) satisfies A(A(x)) = x + x^2.", terms=[1, 1, 0], offset=1)
+    assert "0 1 0 solve(A(A)=x+x^2,x)" in found("%N G.f. A(x) satisfies A(A(x)) = x + x^2.", terms=[1, 1, 0], offset=1)
 
 
 def test_refused():
@@ -111,12 +112,12 @@ def test_refused():
 
 def test_only_facts():
     good = "%F G.f.: 1/(1-x)."
-    assert found("%N Ones.", good) == ["0 0 1/(1-x)"]
+    assert found("%N Ones.", good) == ["0 1 0 1/(1-x)"]
     assert found("%N Ones.", "%F Conjecture: g.f.: 1/(1-x).") == []
     assert found("%N Ones.", "%F Empirical g.f.: 1/(1-x).") == []
     assert found("%N Ones.", "%F Conjectures from _Someone_: (Start)", good, "%F (End)") == []
     assert found("%N Ones.", "%C G.f.: 1/(1-x).", "%p G.f.: 1/(1-x).") == []  # comments and programs aren't formulas
-    assert found("%N Ones.", good, good) == ["0 0 1/(1-x)"]
+    assert found("%N Ones.", good, good) == ["0 1 0 1/(1-x)"]
 
 
 # ---- checking ----
@@ -127,18 +128,18 @@ def answers(*questions):
 
 def test_fit():
     tangent = [1, 1, 0, 2, 0, 16, 0, 272, 0, 7936, 0, 353792, 0, 22368256, 0, 1903757312]
-    good = ["0 0 1/(1-x)", "0 0 nonsense", "0 0 solve(A=1+x*A^2,1)"]
+    good = ["0 1 0 1/(1-x)", "0 1 0 nonsense", "0 1 0 solve(A=1+x*A^2,1)"]
     wrong = CATALAN[:-1] + [CATALAN[-1] + 1]
     results = answers(
         (999999, 0, CATALAN, good),
         (999998, 0, wrong, good),
-        (999997, 0, tangent, ["0 0 1+tan(x)"]),       # it is exponential, which the entry didn't say
-        (999996, 1, tangent[1::2], ["1 0 tan(x)"]),    # only the odd powers
-        (999995, 1, CATALAN[1:], ["0 0 solve(A=1+x*A^2,1)"]),
-        (999994, 0, [1, 2, 3], ["0 0 1/(1-x)^2"]),
-        (999993, 0, [1, 2, 3, 4, 5, 6, 7, 8], ["0 0 1+2*x+3*x^2+4*x^3+5*x^4+6*x^5+7*x^6+8*x^7"]),
-        (999992, 0, ONES, ["0 0 sum(n=0,1/(1-x))"]),
-        (45, 0, [0, 1, 1, 2, 3, 5, 8, 13, 21, 34], ["0 0 x/(1-x-x^2)"]),
+        (999997, 0, tangent, ["0 1 0 1+tan(x)"]),       # it is exponential, which the entry didn't say
+        (999996, 1, tangent[1::2], ["1 1 0 tan(x)"]),    # only the odd powers
+        (999995, 1, CATALAN[1:], ["0 1 0 solve(A=1+x*A^2,1)"]),
+        (999994, 0, [1, 2, 3], ["0 1 0 1/(1-x)^2"]),
+        (999993, 0, [1, 2, 3, 4, 5, 6, 7, 8], ["0 1 0 1+2*x+3*x^2+4*x^3+5*x^4+6*x^5+7*x^6+8*x^7"]),
+        (999992, 0, ONES, ["0 1 0 sum(n=0,1/(1-x))"]),
+        (45, 0, [0, 1, 1, 2, 3, 5, 8, 13, 21, 34], ["0 1 0 x/(1-x-x^2)"]),
     )
     assert results[0][:2] == ["fits", "2"] and results[0][2].startswith("0 1 0 "), results[0]
     assert int(results[0][2].split()[3]) >= 100
@@ -150,7 +151,28 @@ def test_fit():
     assert [row[1] for row in results[5:]] == [
         "too few terms to compare with", "is only a list of the terms", "the sum doesn't end", "built in already"]
     # The coefficients 1, 2, 3, ... and 0, 2, 4, ... both give these terms, but not the same ones after that.
-    assert answers((999999, 0, [0] * 8 + [1], ["0 0 x^9+x^16+x^18"])) == [["none", "fits in several ways"]]
+    assert answers((999999, 0, [0] * 8 + [1], ["0 1 0 x^9+x^16+x^18"])) == [["none", "fits in several ways"]]
+
+
+def test_fit_other_kinds():
+    """Another series for each term, and the parts of fractions"""
+    middle = [comb(2 * n, n) for n in range(15)]
+    harmonic = [sum(Fraction(1, k) for k in range(1, n + 1)) for n in range(1, 30)]
+    results = answers(
+        (999999, 0, middle, ["0 1 0 (1+x)^N", "0 1 0 (1+x)^(2*N)"]),
+        (999998, 1, middle[1:], ["0 1 0 (1+x)^(2*N)"]),
+        (999997, 0, [n ** n for n in range(12)], ["0 1 0 exp(N*x)"]),  # with n!, which the entry didn't say
+        (999996, 0, middle[:-1] + [1], ["0 1 0 (1+x)^(2*N)"]),
+        (999995, 0, [comb(4 * n, 2 * n + 1) for n in range(12)], ["0 2 1 (1+x)^(4*N)"]),
+        (999994, 1, [h.numerator for h in harmonic], ["0 1 0 numerator(-log(1-x)/(1-x))"]),
+        (999993, 1, [h.denominator for h in harmonic], ["0 1 0 denominator(-log(1-x)/(1-x))"]),
+        (999992, 0, [2 * n + 1 for n in range(20)], ["0 1 0 denominator(arctan(x))"]),  # only the odd powers
+        (999991, 0, [2 ** n for n in range(12)], ["0 1 0 cosh(sqrt(2)*x)"]),
+    )
+    rows = [" ".join(row[2].split()[:3]) if row[0] == "fits" else row[1] for row in results]
+    assert rows == ["0 1 0", "0 1 0", "1 1 0", "doesn't give the terms", "0 2 1", "0 1 0", "0 1 0", "0 2 1",
+                    "1 2 0"], rows
+    assert results[0][1] == "1"
 
 
 def test_script():

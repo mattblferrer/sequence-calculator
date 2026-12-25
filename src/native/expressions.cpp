@@ -105,6 +105,7 @@ private:
     // after "sum(" or "product(": n=1,y or n=1,5,y or d|n,y. These are the three kinds
     Node large_operator(const string &kinds) {
         const ll which = index();
+        if (which == TERM_INDEX) fail();
         const bool divisors = accept("|");
         if (!divisors) expect("=");
         vector<Node> parts{sum()};
