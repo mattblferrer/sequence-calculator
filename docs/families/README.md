@@ -4,33 +4,33 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**2,042 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its sequences have passed the checks of `check_native`; native sequences are in bold.
+**4,042 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
-| ID | Family | Native | Sequences | Batches | Checklist |
-|---|---|---|---|---|---|
-| **LR** | Linear recurrences | 2,000 | 37,174 | 372 | [1](01-linear-recurrences-1.md) [2](01-linear-recurrences-2.md) [3](01-linear-recurrences-3.md) [4](01-linear-recurrences-4.md) |
-| **RC** | Other recurrences | 1 | 6,148 | 62 | [page](02-recurrences.md) |
-| **FM** | Formulas | 3 | 18,650 | 187 | [1](03-formulas-1.md) [2](03-formulas-2.md) |
-| **SR** | Power series | 0 | 25,435 | 255 | [1](04-series-1.md) [2](04-series-2.md) [3](04-series-3.md) |
-| **MU** | Multiplicative functions | 29 | 3,169 | 32 | [page](05-multiplicative.md) |
-| **FF** | Divisors and factors | 3 | 12,253 | 123 | [1](06-factor-functions-1.md) [2](06-factor-functions-2.md) |
-| **DF** | Digit functions | 1 | 15,084 | 151 | [1](07-digit-functions-1.md) [2](07-digit-functions-2.md) |
-| **PS** | Primes with a property | 3 | 16,369 | 164 | [1](08-prime-search-1.md) [2](08-prime-search-2.md) |
-| **NS** | Numbers with a property | 0 | 35,167 | 352 | [1](09-number-search-1.md) [2](09-number-search-2.md) [3](09-number-search-3.md) [4](09-number-search-4.md) |
-| **VS** | Least and largest | 0 | 17,216 | 173 | [1](10-value-search-1.md) [2](10-value-search-2.md) |
-| **GR** | Greedy and self-describing | 0 | 2,286 | 23 | [page](11-greedy.md) |
-| **IT** | Iterations | 1 | 2,712 | 28 | [page](12-iterations.md) |
-| **TF** | Transforms of other sequences | 0 | 29,134 | 292 | [1](13-transforms-1.md) [2](13-transforms-2.md) [3](13-transforms-3.md) |
-| **TR** | Triangles and arrays | 0 | 26,754 | 268 | [1](14-triangles-1.md) [2](14-triangles-2.md) [3](14-triangles-3.md) |
-| **PT** | Partitions and compositions | 1 | 11,435 | 115 | [1](15-partitions-1.md) [2](15-partitions-2.md) |
-| **PW** | Permutations and words | 0 | 5,384 | 54 | [page](16-permutations-words.md) |
-| **GT** | Grids and tilings | 0 | 36,893 | 369 | [1](17-grid-counting-1.md) [2](17-grid-counting-2.md) [3](17-grid-counting-3.md) [4](17-grid-counting-4.md) |
-| **WL** | Walks and lattices | 0 | 12,850 | 129 | [1](18-lattice-walks-1.md) [2](18-lattice-walks-2.md) |
-| **CT** | Graphs, trees and other counts | 0 | 19,109 | 192 | [1](19-counting-1.md) [2](19-counting-2.md) |
-| **CA** | Cellular automata | 0 | 4,034 | 41 | [page](20-cellular-automata.md) |
-| **CD** | Digits of constants | 0 | 14,803 | 149 | [1](21-constant-digits-1.md) [2](21-constant-digits-2.md) |
-| **CF** | Continued fractions | 0 | 2,656 | 27 | [page](22-continued-fractions.md) |
-| **UN** | Unsorted | 0 | 10,424 | 105 | [1](23-unsorted-1.md) [2](23-unsorted-2.md) |
+| ID | Family | Native | Sequences | Batches |
+|---|---|---|---|---|
+| [LR](01-linear-recurrences.md) | Linear recurrences | 4,000 | 37,174 | 372 |
+| [RC](02-recurrences.md) | Other recurrences | 1 | 6,148 | 62 |
+| [FM](03-formulas.md) | Formulas | 3 | 18,650 | 187 |
+| [SR](04-series.md) | Power series | 0 | 25,435 | 255 |
+| [MU](05-multiplicative.md) | Multiplicative functions | 29 | 3,169 | 32 |
+| [FF](06-factor-functions.md) | Divisors and factors | 3 | 12,253 | 123 |
+| [DF](07-digit-functions.md) | Digit functions | 1 | 15,084 | 151 |
+| [PS](08-prime-search.md) | Primes with a property | 3 | 16,369 | 164 |
+| [NS](09-number-search.md) | Numbers with a property | 0 | 35,167 | 352 |
+| [VS](10-value-search.md) | Least and largest | 0 | 17,216 | 173 |
+| [GR](11-greedy.md) | Greedy and self-describing | 0 | 2,286 | 23 |
+| [IT](12-iterations.md) | Iterations | 1 | 2,712 | 28 |
+| [TF](13-transforms.md) | Transforms of other sequences | 0 | 29,134 | 292 |
+| [TR](14-triangles.md) | Triangles and arrays | 0 | 26,754 | 268 |
+| [PT](15-partitions.md) | Partitions and compositions | 1 | 11,435 | 115 |
+| [PW](16-permutations-words.md) | Permutations and words | 0 | 5,384 | 54 |
+| [GT](17-grid-counting.md) | Grids and tilings | 0 | 36,893 | 369 |
+| [WL](18-lattice-walks.md) | Walks and lattices | 0 | 12,850 | 129 |
+| [CT](19-counting.md) | Graphs, trees and other counts | 0 | 19,109 | 192 |
+| [CA](20-cellular-automata.md) | Cellular automata | 0 | 4,034 | 41 |
+| [CD](21-constant-digits.md) | Digits of constants | 0 | 14,803 | 149 |
+| [CF](22-continued-fractions.md) | Continued fractions | 0 | 2,656 | 27 |
+| [UN](23-unsorted.md) | Unsorted | 0 | 10,424 | 105 |
 
 Not on the checklist:
 

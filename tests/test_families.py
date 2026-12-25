@@ -98,8 +98,8 @@ def test_ids():
 def test_pages():
     ledger = {id: Row("partitions", 1 + (id > 2), "native" if id < 4 else "todo") for id in range(1, 5)}
     page = next(text for file, text in families.render(ledger).items() if file.endswith("-partitions.md"))
-    check("a finished batch", "- [x] **PT-1** (2/2): **A000001** **A000002**\n" in page, True)
-    check("an unfinished batch", "- [ ] **PT-2** (1/2): **A000003** A000004\n" in page, True)
+    check("a finished batch", "| [x] PT-1 | A000001 to A000002 | 2/2 | all |\n" in page, True)
+    check("an unfinished batch", "| [ ] PT-2 | A000003 to A000004 | 1/2 | A000003 |\n" in page, True)
 
     ledger = families.read_ledger()
     names = {rule[0] for rule in families.RULES} | {"unsorted"}

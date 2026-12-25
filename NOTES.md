@@ -48,16 +48,16 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Linear recurrences
 
-- **LR-1 to LR-20:** all 2,000 match the OEIS, b-files included. 1,998 come from the tables, and Fibonacci and Lucas
-  from their own algorithm. 1,953 recurrences are listed as facts, 28 are conjectures that the entry confirms, 13 use
+- **LR-1 to LR-40:** all 4,000 match the OEIS, b-files included. 3,998 come from the tables, and Fibonacci and Lucas
+  from their own algorithm. 3,941 recurrences are listed as facts, 37 are conjectures that the entry confirms, 16 use
   another formula (A001224, A001658, A002413, A002414, A003477, A005517, A005522, A005943, A006172, A008133, A010049,
-  A010905, A011369), and 4 are Unproven: A004484, A004485, A005045 and A006479.
+  A010905, A011369, A015440, A015446, A015455), and 4 are Unproven: A004484, A004485, A005045 and A006479.
 - **A005045 is a close call.** Its entry says that the generating function is "now known to be correct", but also that
   the proof may not be written down in full. The linked one has 3 of 12 cases. So it stays Unproven.
 - **The b-files caught two:** A004829 and A004830, the sums of at most 7 and 8 cubes. Their recurrence fits every term
   in the entry, but only holds after the last exceptions, 454 and 239. So `recurrences.py` now reads the b-files too,
   up to 3,000 terms, to see where each recurrence starts. Terms before that are stored, and labeled Published.
-- **Without a b-file, that can't be seen.** 292 of the 2,000 have none, so for those a late start could go unnoticed.
+- **Without a b-file, that can't be seen.** 657 of the 4,000 have none, so for those a late start could go unnoticed.
 - **Conjectures** are found by words such as "Conjecture", "Empirical" and "Apparently" in the entry. The first count
   over the whole family gave 416 of the 37,174. With D20, checked on the terms in the entries, 109 of them are
   confirmed, 95 have another formula, and 212 stay Unproven. The rule prefers Unproven if in doubt.
@@ -71,12 +71,11 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## b-files
 
-- 221,284 sequences have one, 25,648 of them in LR. Those of the 2,042 native sequences take 266 MB. With the entries,
-  that is 7,122,354 terms. All match, in about 20 seconds. Most of that is A000041, where each of the 10,001 terms is
-  computed from scratch.
+- 221,284 sequences have one, 25,648 of them in LR. Those of the 4,042 native sequences take 542 MB. With the entries,
+  that is 12,813,737 terms. All match, in about 75 seconds.
 - `check_native` loads the lists of 50 sequences at a time, so memory doesn't grow with every batch (117 MB).
 - The sanitizer build still needs over 3 GB to check all of them in one run. With `--only` and 100 sequences at a time,
   it fits.
 - The clone only has their checksums. `fetch_bfiles.py` gets them with Git LFS, from oeis.org, and checks the
   checksums.
-- 292 sequences in LR-1 to LR-20 have none, so only the terms in their entries were compared.
+- 657 sequences in LR-1 to LR-40 have none, so only the terms in their entries were compared.

@@ -12,8 +12,8 @@ The last two say how fast a native sequence is: a(n) took ms milliseconds, where
 takes at most 100 ms. "check" measures them for sequences without a time, and again if you name a batch. The ledger is the
 only record; the pages in docs/families are made from it.
 
-Every family has a code of two letters, and LR-12 is batch 12 of the family LR. Codes and batches never change. Batches have 100 sequences and are filled in A-number order. A
-sequence that has a batch keeps it. New ones go at the end, into the last batch if it has room and nothing in it is
+Every family has a code of two letters, and LR-12 is batch 12 of the family LR. Codes and batches never change. Batches
+have 100 sequences and are filled in A-number order. A sequence that has a batch keeps it. New ones go at the end, into the last batch if it has room and nothing in it is
 native yet, and then into new batches.
 """
 
@@ -30,7 +30,6 @@ COLUMNS = ["sequence", "family", "batch", "status", "topics", "n", "ms"]  # topi
 PAGES = ROOT / "docs" / "families"
 REFERENCE = ROOT / "reference"
 BATCH_SIZE = 100
-BATCHES_PER_PAGE = 100
 
 
 # ---- the families ----
@@ -409,10 +408,12 @@ def check(tool, family=None, batch=None):
 MADE_BY = "<!-- Made by scripts/families.py from docs/ledger/ledger.csv. Don't edit it by hand. -->\n\n"
 
 
-def file_names(number, family, batches):
-    """One page for every 100 batches, so that each stays small enough to open anywhere."""
-    pages = max(1, -(-batches // BATCHES_PER_PAGE))
-    return [f"{number:02}-{family}{f'-{page}' if pages > 1 else ''}.md" for page in range(1, pages + 1)]
+def batch_row(name, batch):
+    """The line of a batch, [(id, is it native)]. It only lists sequences if some are native, but not all."""
+    native = [f"A{id:06}" for id, is_native in batch if is_native]
+    finished = len(native) == len(batch)
+    return (f"| [{'x' if finished else ' '}] {name} | A{batch[0][0]:06} to A{batch[-1][0]:06} | {len(native)}/{len(batch)} "
+            f"| {'all' if finished else ' '.join(native)} |\n")
 
 
 def render(ledger):
@@ -432,28 +433,23 @@ def render(ledger):
         count = sum(len(batch) for batch in batches[family].values())
         native = sum(done for batch in batches[family].values() for _, done in batch)
         total, total_native = total + count, total_native + native
-        files = file_names(number, family, len(numbers))
-        links = " ".join(f"[{i}]({file})" for i, file in enumerate(files, 1)) if len(files) > 1 else f"[page]({files[0]})"
-        table.append(f"| **{code}** | {title} | {native:,} | {count:,} | {len(numbers):,} | {links} |\n")
+        file = f"{number:02}-{family}.md"
+        table.append(f"| [{code}]({file}) | {title} | {native:,} | {count:,} | {len(numbers):,} |\n")
         definitions.append(f"### {code}: {title}\n\n{belongs}\n\n- **Method:** {method}\n- **A table row holds:** "
                            f"{parameters}\n- **Name in the ledger:** `{family}`\n\n")
-        for i, file in enumerate(files):
-            text = f"{MADE_BY}# {code}: {title}{f', page {i + 1} of {len(files)}' if len(files) > 1 else ''}\n\n"
-            text += f"{belongs} {native:,} of {count:,} are native. [All families](README.md)\n\n"
-            for batch_number in numbers[i * BATCHES_PER_PAGE:(i + 1) * BATCHES_PER_PAGE]:
-                batch = batches[family][batch_number]
-                done = sum(is_native for _, is_native in batch)
-                ids = " ".join(f"**A{id:06}**" if is_native else f"A{id:06}" for id, is_native in batch)
-                text += f"- [{'x' if done == len(batch) else ' '}] **{code}-{batch_number}** ({done}/{len(batch)}): {ids}\n"
-            pages[file] = text
+        pages[file] = (f"{MADE_BY}# {code}: {title}\n\n{belongs}\n\n{native:,} of {count:,} are native. "
+                       "[All families](README.md)\n\n"
+                       "| Batch | Sequences | Done | Native so far |\n|---|---|---|---|\n" +
+                       "".join(batch_row(f"{code}-{i}", batches[family][i]) for i in numbers))
 
     pages["README.md"] = (
         f"{MADE_BY}# Families\n\nEvery OEIS sequence is in one family, by **how a term is computed**. One family is one "
         "code file in `src/native/`, one table of parameters and one set of tests.\n\n"
         f"**{total_native:,} of {total:,} sequences are native.** Each family is split into batches of "
-        f"{BATCH_SIZE}, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its "
-        "sequences have passed the checks of `check_native`; native sequences are in bold.\n\n"
-        "| ID | Family | Native | Sequences | Batches | Checklist |\n|---|---|---|---|---|---|\n" + "".join(table) +
+        f"{BATCH_SIZE}, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when "
+        "all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their "
+        "names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.\n\n"
+        "| ID | Family | Native | Sequences | Batches |\n|---|---|---|---|---|\n" + "".join(table) +
         "\nNot on the checklist:\n\n| Group | Sequences | Why |\n|---|---|---|\n" +
         "".join(f"| {title} | {left_out[group]:,} | {why} |\n" for group, (title, why) in LEFT_OUT.items()) +
         "\n## How a sequence gets its family\n\nThe rules are in `scripts/families.py`. They look at the keywords, index "
