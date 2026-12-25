@@ -136,8 +136,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 - **P9.2 covers 2,968 of the 3,170 sequences:** 123 were in the code before, and 2,845 are lines of a table with a formula
   for a(p^e). All of their terms match the OEIS, b-files included: 43,801,583 terms. Ten of the new ones have no b-file.
-- **The table isn't in Git yet,** and neither are the ledger and the names and terms, because P9.1 changes the same files
-  at the same time. AGENTS.md has the commands that make them. The table is 195 KB for the whole family.
+- **Size:** the table takes 195 KB for the whole family. P9.2 stays open until the sequences below are done or moved.
 - **Where the formulas come from:** `oeis_multiplicative.py` reads 2,403 of them from the entries. It only uses a
   sentence that it understood completely, and none that the entry calls a conjecture. If two of them give every known
   term but differ after those, neither is used. That didn't happen.
