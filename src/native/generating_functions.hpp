@@ -9,12 +9,23 @@
 using SeriesMaker = function<Series(const Field &f, ll size)>;
 
 // Reads a generating function in x. It can have whole numbers, x, + - * / ^ and brackets, with fractions as exponents, and
-//   exp, log, sqrt, sin, cos, tan, sinh, cosh
+//   exp, log, sqrt, sin, cos, tan, sinh, cosh, tanh, arcsin, arctan, arcsinh, arctanh
+//   lambertw(y)         Lambert's function, the w with w exp(w) = y
+//   derivative(y), integral(y)      by x. The integral starts with 0
 //   eta(y)              the product of 1 - y^k for k = 1, 2, 3, ..., where y is a multiple of a power of x
 //   euler(y)            the Euler transform: the product of 1 / (1 - x^k)^(the coefficient of x^k in y)
 //   reverse(y)          the series g for which y(g(x)) = x
+//   theta(y,z)          Ramanujan's f(y, z), the sum of y^(n (n + 1) / 2) z^(n (n - 1) / 2) over all whole n
 //   sum(n=1,y)          a sum over n = 1, 2, 3, ... where y has an n in it and starts with a higher and higher power of x
+//   product(n=1,y)      the same as a product, where y starts with 1
+//   sum(k=0,n,y)        a sum over k from 0 to n, and product(k=1,n,y). The bounds can be other numbers
 //   A001160             the sum of a(n) x^n over the terms of a sequence that is native itself, or A000084
+//   A001160(n)          one of its terms, in a sum or product
+//   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something else
+//
+// The start can also be a polynomial: solve(A(A)=x+x^2,x). solve throws an error if the equation doesn't determine A.
+// Most equations take a few rounds of Newton's method. The ones with an integral or derivative, or with A of something
+// other than a power of x, need at least one round for each coefficient, so they don't get as far.
 SeriesMaker read_series(const string &text);
 
 // a(n) = c(m) m!^factorials for m = step n + shift, where c(m) is the coefficient of x^m
@@ -29,3 +40,4 @@ struct GeneratingFunction {
     function<BigInt(ll m, Limits &limits)> denominator = {};
 };
 NativeSequence from_generating_function(const GeneratingFunction &row);
+vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &limits);  // a(first), ..., a(last)

@@ -14,7 +14,10 @@ using Series = vector<Residue>;  // the coefficients of 1, x, x^2, ... as far as
 class Field {
 public:
     Field(uint32_t prime, ll size, Limits &limits);  // see prime_for
-    static ll prime_step(ll size);  // p - 1 has to be a multiple of this, a power of 2
+    ll size() const { return (ll)inverses.size(); }
+    // The largest prime below a number that works for series of this length: p - 1 is a multiple of a power of 2.
+    // Throws if there is none left above 2^29.
+    static uint32_t prime_for(ll size, ll below = 1 << 30);  // so that products of two residues can be reduced
 
     const uint32_t p;
     Limits &limits;
@@ -63,8 +66,11 @@ Series multiply(const Field &f, const Series &a, const Series &b);
 Series divide(const Field &f, const Series &a, const Series &b);
 Series exp(const Field &f, const Series &a);  // a starts with 0
 Series log(const Field &f, const Series &a);  // a starts with 1
-Series power(const Field &f, const Series &a, ll top, ll bottom);  // a^(top / bottom); a starts with 1 if bottom isn't 1
+Series power(const Field &f, const Series &a, ll top, ll bottom);  // a^(top / bottom); for a root, a starts with 1 or a power of x
 Series reverse(const Field &f, const Series &a);  // the g with a(g(x)) = x; a starts with 0 and a number that isn't 0
+Series compose(const Field &f, const Series &a, const Series &b);  // a(b(x)); b starts with 0
+Series derivative(const Field &f, const Series &a);  // one coefficient less
+Series integral(const Field &f, const Series &a);    // starts with 0, and has one coefficient more
 Series euler_transform(const Field &f, const Series &a);  // the product of 1 / (1 - x^k)^a(k) for k >= 1; a starts with 0
 
 // Whole numbers, positive or negative, from their remainders. remainders() gives those of all "count" numbers modulo one

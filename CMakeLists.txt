@@ -73,6 +73,8 @@ else()
   find_package(Threads REQUIRED)
   add_executable(check_native tools/check_native.cpp)
   target_link_libraries(check_native engine Threads::Threads)
+  add_executable(fit_series tools/fit_series.cpp)
+  target_link_libraries(fit_series engine Threads::Threads)
 endif()
 
 enable_testing()

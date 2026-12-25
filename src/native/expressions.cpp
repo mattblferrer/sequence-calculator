@@ -52,6 +52,7 @@ private:
     }
     Node power() {  // 2^3^n is 2^(3^n)
         Node base = single();
+        while (series && accept("!")) base = combine('!', {base});
         if (accept("^")) return combine('^', {base, sign()});
         return base;
     }
@@ -59,6 +60,16 @@ private:
         size_t start = at;
         while (at < text.size() && isdigit((unsigned char)text[at])) at++;
         return text.substr(start, at - start);
+    }
+    Node sequence_or_unknown() {  // after an A
+        const string number = digits();
+        if (!number.empty() && number.size() != 6) fail();
+        if (!accept("(")) return {number.empty() ? 'Y' : 'A', Num(number), {}, true};
+        Node inside = sum();
+        expect(")");
+        if (number.empty()) return {'@', 0, {inside}, true};
+        if (inside.has_x) fail();
+        return {'a', Num(number), {inside}};
     }
     Node single() {
         if (string number = digits(); !number.empty()) return {'0', Num(number), {}};
@@ -70,8 +81,8 @@ private:
         for (const FunctionName &function : functions) {
             if (!accept(function.opening)) continue;
             vector<Node> arguments{sum()};
-            while ((int)arguments.size() < function.arguments) {
-                expect(",");
+            for (char separator : function.separators) {
+                expect(string(1, separator));
                 arguments.push_back(sum());
             }
             expect(")");
@@ -80,11 +91,8 @@ private:
             return node;
         }
         if (series && accept("x")) return {'x', 0, {}, true};
-        if (series && accept("A")) {
-            string number = digits();
-            if (number.size() != 6) fail();
-            return {'A', Num(number), {}, true};
-        }
+        if (series && accept("k")) return {'k', 0, {}};
+        if (series && accept("A")) return sequence_or_unknown();
         expect("n");
         return {'n', 0, {}};
     }

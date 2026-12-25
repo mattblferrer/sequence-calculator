@@ -591,7 +591,7 @@ static void test_method() {
     CHECK_EQUAL(ordinary("euler(1+x)", 3), "the Euler transform needs a series that starts with 0");
     CHECK_EQUAL(ordinary("reverse(1+x)", 3), "this series can't be reversed");
     CHECK_EQUAL(ordinary("eta(x+x^2)", 3), "eta needs a multiple of a power of x");
-    CHECK_EQUAL(ordinary("2^x", 3), "an exponent has an x in it");
+    CHECK_EQUAL(ordinary("2^x", 3), "log needs a series that starts with 1");
     CHECK_EQUAL(ordinary("A000001", 3), "a sequence in the formula isn't there");
     for (string bad : {"1/(1-x", "y", "exp x", "A45", "sum(n=1)", "2x"})
         CHECK_EQUAL(ordinary(bad, 3), "cannot read the formula " + bad);
@@ -600,10 +600,129 @@ static void test_method() {
     CHECK_EQUAL(row_value({.id = 1, .offset = 0, .largest = 9999, .text = "1/(1-10*x)"}, 3000, 2000), "too large");
 }
 
+// ---- equations for the generating function ----
+
+static string solved(const string &text, ll n, int factorials = 0) {
+    return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = factorials}, n);
+}
+
+static void test_equations() {
+    Limits counting;  // the work doesn't depend on the time, so it is the same twice
+    for (ll expected = 0, i = 1; i <= 3; i++) {
+        counting.tick(i * 4000);
+        expected += i * 4000;
+        CHECK_EQUAL(counting.work(), expected);
+    }
+    // Fuss-Catalan numbers, the coefficients of A = 1 + x A^m, are binomial(m n, n) / ((m - 1) n + 1)
+    for (ll m = 2; m <= 6; m++) {
+        for (ll n : {0, 1, 2, 3, 4, 7, 8, 9, 40, 150}) {
+            Limits limits;
+            const Num expected = Num(binomial(BigInt(m * n), n, limits) / BigInt((m - 1) * n + 1));
+            const string text = "1+x*A^" + std::to_string(m);
+            CHECK_EQUAL(solved("solve(A=" + text + ",1)", n), expected.to_string());
+        }
+    }
+    // Labeled trees: A = x e^A gives n^(n-1), and A = e^(x A) gives (n + 1)^(n - 1)
+    for (ll n : {1, 2, 5, 30, 90}) {
+        Num rooted = 1, forests = 1;
+        for (ll i = 1; i < n; i++) {
+            rooted = rooted * Num(n);
+            forests = forests * Num(n + 1);
+        }
+        for (string text : {"solve(A=x*exp(A),0)", "reverse(x*exp(-x))", "-lambertw(-x)", "solve(A*exp(-A)=x,0)"})
+            CHECK_EQUAL(solved(text, n, 1), rooted.to_string());
+        for (string text : {"solve(A=exp(x*A),1)", "solve(log(A)=x*A,1)", "exp(-lambertw(-x))", "solve(1=A*exp(-x*A),1)"})
+            CHECK_EQUAL(solved(text, n, 1), forests.to_string());
+    }
+    // rooted trees without labels, where A(x^k) is part of the equation. A000081, from Otter's recurrence
+    vector<Num> trees{0, 1};
+    for (ll n = 1; n < 60; n++) {
+        Num total = 0;
+        for (ll k = 1; k <= n; k++) {
+            Num divisors = 0;
+            for (ll d = 1; d <= k; d++)
+                if (k % d == 0) divisors = divisors + Num(d) * trees[d];
+            total = total + divisors * trees[n - k + 1];
+        }
+        trees.push_back(Num(total.to_big() / BigInt(n)));
+    }
+    for (ll n : {1, 2, 3, 4, 5, 20, 59}) {
+        CHECK_EQUAL(solved("solve(A=x*euler(A),0)", n), trees[n].to_string());
+        CHECK_EQUAL(solved("solve(A=x*exp(sum(n=1,A(x^n)/n)),0)", n), trees[n].to_string());
+    }
+    // equations solved one coefficient after the other, against another form of the same series
+    CHECK_EQUAL(solved("solve(A=1+integral(A),1)", 40, 1), "1");
+    CHECK_EQUAL(solved("solve(A=integral(1+A^2),0)-tan(x)", 41, 1), "0");
+    CHECK_EQUAL(solved("solve(A=1/(1-integral(A)),1)-(1-2*x)^(-1/2)", 30, 1), "0");
+    CHECK_EQUAL(solved("solve(A=1+x*A(-x),1)-(1+x)/(1+x^2)", 33), "0");
+    CHECK_EQUAL(solved("solve(A=x+A(x^2),0)", 32), "1");
+    CHECK_EQUAL(solved("solve(A=x+A(x^2),0)", 33), "0");
+    // A = x + A(A(x))^2, by putting the terms in: x + x^2 + 4 x^3 + ...
+    CHECK_EQUAL(solved("solve(A=x+x*A(A),0)", 1), "1");
+    CHECK_EQUAL(solved("solve(A=x+x*A(A),0)", 2), "1");
+    CHECK_EQUAL(solved("solve(A=x+x*A(A),0)", 3), "2");
+    CHECK_EQUAL(solved("solve(A=x+x*A(A),0)", 4), "6");
+    // long enough for the transform, and then for several rounds of Newton's method
+    CHECK_EQUAL(solved("solve(A=1+x*A^2,1)-(1-sqrt(1-4*x))/(2*x)", 700), "0");
+    CHECK_EQUAL(solved("solve(x=A-3*A^2-2*A^3,0)-reverse(x-3*x^2-2*x^3)", 500), "0");
+    CHECK_EQUAL(solved("solve(A=1/(1-x*exp(x)*A)^4,1)-solve(A^(-1/4)=1-x*exp(x)*A,1)", 100, 1), "0");
+    // equations where A isn't alone on one side, against a solution in closed form
+    CHECK_EQUAL(solved("solve(A(A)=x/(1-2*x),x)-x/(1-x)", 30), "0");
+    CHECK_EQUAL(solved("solve(A(x-x^2)=x,0)-(1-sqrt(1-4*x))/2", 30), "0");
+    CHECK_EQUAL(solved("solve(A(x*exp(-x))=x,0)+lambertw(-x)", 30, 1), "0");
+    CHECK_EQUAL(solved("solve(derivative(A)=A^2,1)-1/(1-x)", 30), "0");
+    CHECK_EQUAL(solved("solve(A=x+x*derivative(A)*A,0)-solve(A=x/(1-x*derivative(A)),0)", 20), "0");
+    CHECK_EQUAL(solved("solve(A^2=x^2+x^3,x)-x*(1+x)^(1/2)", 30, 1), "0");
+    // inside a larger formula
+    CHECK_EQUAL(solved("exp(x*solve(A=1+x*A^2,1))-exp((1-sqrt(1-4*x))/2)", 60, 1), "0");
+
+    // an equation that doesn't determine A is an error, not a guess
+    const string unsolvable = "this kind of equation can't be solved";
+    CHECK_EQUAL(solved("solve(A=A,1)", 3), unsolvable);
+    CHECK_EQUAL(solved("solve(A=A(-x),1)", 3), unsolvable);
+    CHECK_EQUAL(solved("solve(A=2*A-A,1)", 3), unsolvable);
+    CHECK_EQUAL(solved("solve(A(A)=x+x^2,0)", 3), unsolvable);  // x + ... or -x + ...
+    CHECK_EQUAL(solved("solve(A^2=x^2,0)", 3), unsolvable);     // x or -x
+    CHECK_EQUAL(solved("solve(A(x)*x=A*x,1)", 3), unsolvable);
+    CHECK_EQUAL(solved("solve(A=1+x*A,1+2*x)", 3), unsolvable);  // it is 1 + x + ...
+    CHECK_EQUAL(solved("solve(A=1+x*A,2)", 3), "the equation doesn't hold at x = 0");
+    CHECK_EQUAL(solved("solve(A^2=1+x,0)", 3), "the equation doesn't hold at x = 0");
+    CHECK_EQUAL(solved("A", 3), "there is an A outside of an equation");
+    for (string bad : {"solve(A=1+x*A)", "solve(1+x*A,1)", "A(", "A()"})
+        CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
+}
+
+static void test_more_functions() {
+    // each against the function that undoes it, or another form
+    for (string zero : {"sin(arcsin(x))-x", "tan(arctan(x))-x", "sinh(arcsinh(x))-x", "tanh(arctanh(x))-x",
+                        "arcsin(sin(x))-x", "arctan(tan(x))-x", "arcsinh(sinh(x))-x", "arctanh(tanh(x))-x",
+                        "arctanh(x)-log((1+x)/(1-x))/2", "arcsinh(x)-log(x+sqrt(1+x^2))", "tanh(x)-sinh(x)/cosh(x)",
+                        "lambertw(x)*exp(lambertw(x))-x", "derivative(sin(x))-cos(x)", "integral(exp(x))-exp(x)+1",
+                        "(1+x)^x-exp(x*log(1+x))", "(1+x)^(1/3)*(1+x)^(2/3)-1-x"})
+        for (ll n : {0, 1, 2, 3, 30, 41}) CHECK_EQUAL(solved(zero, n, 1), "0");
+    for (string zero : {"product(n=1,1-x^n)-eta(x)", "product(n=1,1/(1-x^n)^n)-euler(sum(n=1,n*x^n))",
+                        "theta(x,x)-eta(x^2)^5/eta(x)^2/eta(x^4)^2", "theta(x,x^3)-eta(x^2)^2/eta(x)",
+                        "theta(-x,-x^2)-eta(x)", "theta(x,x)-1-2*sum(n=1,x^(n^2))",
+                        "sum(n=0,x^n*product(k=1,n,1/(1-x^k)))-1/eta(x)",
+                        "sum(n=0,x^n*sum(k=0,n,x^k))-1/((1-x)*(1-x^2))", "sum(n=1,A000010(n)*x^n/(1-x^n))-x/(1-x)^2",
+                        "sum(n=0,A000108(n)*x^n)-A000108", "exp(sum(n=1,A000203(3*n)*x^n/n))-exp(sum(n=1,A000203(n*3)*x^n/n))",
+                        "sum(n=0,sum(k=0,n,binomial(n,k)^2)*x^n)-(1-4*x)^(-1/2)", "sum(n=1,x^A000040(n))-sum(n=1,x^A000040(n)*x)/x",
+                        "sqrt(x^2+x^3)-x*sqrt(1+x)",
+                        // the inner sum starts at the k of the outer one
+                        "sum(k=1,5,sum(k=k,5,x^k))-x-2*x^2-3*x^3-4*x^4-5*x^5",
+                        "sum(n=0,x^n*sum(k=1,3,sum(k=k,3,x^k)))-(x+2*x^2+3*x^3)/(1-x)", "sum(n=0,n!*x^n)-A000142"})
+        for (ll n : {0, 1, 2, 3, 30, 200}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
+    CHECK_EQUAL(solved("arcsin(1+x)", 3), "an inverse function needs a series that starts with 0");
+    CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
+    CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
+    CHECK_EQUAL(solved("sum(n=0,1/(1-x))", 3), "the sum doesn't end");
+}
+
 // usage: test_series [part]. Without a part, it runs them all.
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
-                                   test_large};
+                                   test_large, test_equations, test_more_functions};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();

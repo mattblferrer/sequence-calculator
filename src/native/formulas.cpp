@@ -8,7 +8,7 @@
 #include "native/expressions.hpp"
 #include "num/big_math.hpp"
 
-const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f', 1}, {"F(", 'F', 1}, {"L(", 'L', 1}, {"binomial(", 'b', 2}};
+const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b', ","}};
 
 // ---- calculating ----
 
@@ -45,13 +45,15 @@ static Num power(const Num &base, const Num &exponent, Limits &limits) {  // exp
     return big_pow(base.to_big(), small_whole({exponent}), limits);
 }
 
-Fraction calculate(const Node &node, const Num &n, Limits &limits) {
+Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k) {
     limits.tick();
     vector<Fraction> x;
-    for (const Node &part : node.parts) x.push_back(calculate(part, n, limits));
+    for (const Node &part : node.parts) x.push_back(calculate(part, n, limits, k));
     switch (node.kind) {
         case '0': return {node.number};
         case 'n': return {n};
+        case 'k': return {k};
+        case '!': return {factorial(whole(x[0]), limits)};
         case '~': return {-x[0].top, x[0].bottom};
         case '+':
         case '-': {
@@ -83,11 +85,13 @@ Fraction calculate(const Node &node, const Num &n, Limits &limits) {
             if (Num(k) > upper - Num(k)) k = (upper - Num(k)).small();
             return {binomial(upper.to_big(), k, limits)};
         }
-        default: {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
+        case 'F':
+        case 'L': {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
             Num index = whole(x[0]);
             Num value = (node.kind == 'F' ? fibonacci : lucas)(index.abs(), limits);
             return {index.sign() < 0 && index.is_odd() == (node.kind == 'L') ? -value : value};
         }
+        default: throw EvalError(Failure::Internal, "the formula has something that isn't a number");
     }
 }
 

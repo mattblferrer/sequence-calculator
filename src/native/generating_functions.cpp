@@ -9,17 +9,16 @@
 
 // ---- the functions ----
 
-static vector<FunctionName> series_functions() {
-    vector<FunctionName> all = NUMBER_FUNCTIONS;
-    for (const FunctionName &function : vector<FunctionName>{
-             {"exp(", 'e', 1}, {"log(", 'l', 1}, {"sqrt(", 'q', 1}, {"sin(", 's', 1}, {"cos(", 'c', 1}, {"tan(", 't', 1},
-             {"sinh(", 'S', 1}, {"cosh(", 'C', 1}, {"eta(", 'h', 1}, {"euler(", 'E', 1}, {"reverse(", 'r', 1},
-             {"sum(n=", '&', 2}})
-        all.push_back(function);
-    return all;
-}
+static const vector<FunctionName> SERIES_FUNCTIONS{
+    {"exp(", 'e'},      {"log(", 'l'},    {"sqrt(", 'q'},    {"sin(", 's'},        {"cos(", 'c'},
+    {"tan(", 't'},      {"sinh(", 'S'},   {"cosh(", 'C'},    {"tanh(", 'T'},       {"arcsin(", '1'},
+    {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
+    {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
+    {"sum(n=", '&', ","}, {"product(n=", '$', ","}, {"sum(k=", 'u', ",,"}, {"product(k=", 'p', ",,"},
+    {"solve(", '=', "=,", true}};
 
-// Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1, ...
+// Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
+// and so on
 static Series eta_product(const Field &f, const Series &y) {
     size_t degree = 0;
     for (size_t i = 0; i < y.size(); i++) {
@@ -39,6 +38,34 @@ static Series eta_product(const Field &f, const Series &y) {
             const Residue value = f.power(y[degree], exponent);
             result[exponent * degree] = k % 2 ? f.negative(value) : value;
         }
+    }
+}
+
+// Ramanujan's f(a, b), the sum of a^(n (n + 1) / 2) b^(n (n - 1) / 2) over all whole n, for two multiples of powers of x
+static Series theta(const Field &f, const Series &a, const Series &b) {
+    const size_t size = min(a.size(), b.size());
+    auto degree = [size](const Series &y) {
+        size_t found = 0;
+        for (size_t i = 0; i < y.size(); i++) {
+            if (y[i] == 0) continue;
+            if (found || i == 0) throw EvalError(Failure::Internal, "theta needs multiples of powers of x");
+            found = i;
+        }
+        return found ? (ll)found : (ll)size;  // a power of x beyond the known coefficients
+    };
+    Series result(size);
+    if (size <= 1) return Series(size, f.one());
+    const ll in_a = degree(a), in_b = degree(b);
+    const Residue factor_a = in_a < (ll)size ? a[in_a] : 0, factor_b = in_b < (ll)size ? b[in_b] : 0;
+    for (ll n = 0;; n++) {
+        bool any = false;
+        for (ll m : {n, -n}) {
+            const ll up = m * (m + 1) / 2, down = m * (m - 1) / 2, at = up * in_a + down * in_b;
+            if (at >= (ll)size || (n == 0 && any)) continue;
+            result[at] = f.add(result[at], f.mul(f.power(factor_a, up), f.power(factor_b, down)));
+            any = true;
+        }
+        if (!any) return result;
     }
 }
 
@@ -65,129 +92,489 @@ static Series networks(const Field &f, ll size) {
 // ---- calculating ----
 
 namespace {
+// A series, and how it changes with the unknown A of the equation around it: replacing A by A + e adds slope * e, for
+// small e. The slope is empty if there is no A in it. This is what Newton's method needs.
+struct Dual {
+    Series value, slope = {};
+};
+
+// The terms of the sequences in the text, at their index: 0 before the offset. They are the same for every prime, so
+// they are kept.
+class OtherSequences {
+public:
+    const vector<Num> &first(int id, ll count, Limits &limits) {  // at least so many
+        vector<Num> &terms = known[id];
+        if ((ll)terms.size() >= count) return terms;
+        const NativeSequence *native = find_native(id);
+        if (!native || native->offset < 0) throw EvalError(Failure::Internal, "a sequence in the formula isn't there");
+        terms.resize(max((ll)terms.size(), min(count, native->offset)));
+        if (native->list && count > native->offset) {
+            terms.resize(native->offset);
+            for (const Num &term : native->list(count - 1, limits)) terms.push_back(term);
+        }
+        while ((ll)terms.size() < count) terms.push_back(compute_native(*native, (ll)terms.size(), limits));
+        return terms;
+    }
+    Num term(int id, ll at, Limits &limits) {
+        if (at < 0) throw EvalError(Failure::Internal, "the formula has a negative index");
+        const ll count = known.count(id) ? (ll)known[id].size() : 0;
+        return first(id, at < count ? count : max(at + 1, 2 * count), limits)[at];
+    }
+
+private:
+    map<int, vector<Num>> known;
+};
+
+// thrown where there is no such slope, as for A(A(x)). The equation is then solved one coefficient after the other.
+struct NoSlope {};
+
 struct Evaluator {
     const Field &f;
     const ll size;
-    const map<int, vector<Num>> &sequences;  // the terms of the sequences in the text, at their index
-    Num n = 0;  // in a sum
+    OtherSequences &sequences;
+    const Series *unknown = nullptr;  // A, as far as it is known
+    bool with_slope = false;
+    Num n = 0, k = 0;  // in a sum or product
 
-    Series constant(const Num &top, const Num &bottom = 1) const {
+    // The last sum or product over k, for each place in the text. The next one often only needs one more term.
+    struct Partial {
+        ll last;
+        Dual result;
+    };
+    mutable map<const Node *, Partial> partial = {};
+
+    // ---- numbers ----
+
+    Residue number(const Node &node) const {
+        const vector<Node> &parts = node.parts;
+        switch (node.kind) {
+            case '0': return f.from(node.number);
+            case 'n': return f.from(n);
+            case 'k': return f.from(k);
+            case '~': return f.negative(number(parts[0]));
+            case '+': return f.add(number(parts[0]), number(parts[1]));
+            case '-': return f.sub(number(parts[0]), number(parts[1]));
+            case '*': return f.mul(number(parts[0]), number(parts[1]));
+            case '/': return f.divide(number(parts[0]), number(parts[1]));
+            case '^': {
+                const auto [top, bottom] = exponent(parts[1]);
+                if (bottom != 1) break;
+                const Residue base = number(parts[0]);
+                return top < 0 ? f.invert(f.power(base, -top)) : f.power(base, top);
+            }
+            case '!': {
+                const ll of = exponent(parts[0]).first;
+                if (of >= 0 && of < f.size()) return f.factorial(of);
+                break;
+            }
+            case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, f.limits));
+            case 'u':
+            case 'p': {  // a sum or product over k
+                const ll last = exponent(parts[1]).first;
+                Residue total = f.from(node.kind == 'p' ? 1 : 0);
+                Evaluator inside = *this;
+                for (ll at = exponent(parts[0]).first; at <= last; at++) {
+                    inside.k = at;
+                    const Residue next = inside.number(parts[2]);
+                    total = node.kind == 'p' ? f.mul(total, next) : f.add(total, next);
+                }
+                f.limits.tick(10);
+                return total;
+            }
+            default: break;
+        }
+        const Fraction value = exact(node);
+        return f.divide(f.from(value.top), f.from(value.bottom));
+    }
+
+    // The same as a fraction, for what can't be done modulo p, such as an exponent. The terms of other sequences in it
+    // are replaced by their values first.
+    Fraction exact(const Node &node) const { return calculate(with_values(node), n, f.limits, k); }
+    Node with_values(Node node) const {
+        for (Node &part : node.parts) part = with_values(part);
+        if (node.kind != 'a') return node;
+        const Fraction at = calculate(node.parts[0], n, f.limits, k);
+        if (at.bottom != Num(1) || !at.top.is_small())
+            throw EvalError(Failure::Internal, "an index isn't a whole number");
+        return {'0', sequences.term((int)node.number.small(), at.top.small(), f.limits), {}};
+    }
+
+    pair<ll, ll> exponent(const Node &node) const {  // or another number that isn't large
+        const Fraction value = exact(node);
+        if (!value.top.is_small() || !value.bottom.is_small())
+            throw EvalError(Failure::TooLarge, "a number got far too large");
+        return {value.top.small(), value.bottom.small()};
+    }
+
+    Series constant(Residue value) const {
         Series result(size);
-        result[0] = f.divide(f.from(top), f.from(bottom));
+        if (size) result[0] = value;
         return result;
     }
 
-    Fraction number(const Node &node) const {
-        if (node.has_x) throw EvalError(Failure::Internal, "an exponent has an x in it");
-        return calculate(node, n, f.limits);
-    }
+    // ---- series with a slope ----
 
-    Series sequence(int id) const {
-        if (id == 84) return networks(f, size);
-        Series result;
-        for (const Num &term : sequences.at(id)) result.push_back(f.from(term));
+    Series times(const Series &a, const Series &b) const {
+        return a.empty() || b.empty() ? Series() : multiply(f, a, b);
+    }
+    Series plus(const Series &a, const Series &b) const { return a.empty() ? b : b.empty() ? a : add(f, a, b); }
+    Series minus(const Series &a) const { return scale(f, a, f.from(-1)); }
+
+    Dual sum_of(const Dual &a, const Dual &b) const { return {add(f, a.value, b.value), plus(a.slope, b.slope)}; }
+    Dual product_of(const Dual &a, const Dual &b) const {
+        return {multiply(f, a.value, b.value), plus(times(a.slope, b.value), times(a.value, b.slope))};
+    }
+    Dual quotient_of(const Dual &a, const Dual &b) const {
+        Dual result{divide(f, a.value, b.value)};
+        const Series top = plus(a.slope, minus(times(result.value, b.slope)));
+        if (!top.empty()) result.slope = divide(f, top, b.value);
         return result;
+    }
+    Dual power_of(const Dual &a, ll top, ll bottom) const {
+        Dual result{power(f, a.value, top, bottom)};
+        if (!a.slope.empty() && top) {
+            const Series lower = power(f, a.value, top - bottom, bottom);
+            result.slope = scale(f, times(lower, a.slope), f.divide(f.from(top), f.from(bottom)));
+        }
+        return result;
+    }
+    Dual exp_of(const Dual &a) const {
+        Dual result{exp(f, a.value)};
+        result.slope = times(result.value, a.slope);
+        return result;
+    }
+    Dual log_of(const Dual &a) const {
+        return {log(f, a.value), a.slope.empty() ? Series() : divide(f, a.slope, a.value)};
     }
 
     // e^(iy), from which the sine and cosine follow: p - 1 is a multiple of 4, so there is an i with i^2 = -1
     Series turned(const Series &y) const { return exp(f, scale(f, y, f.imaginary_unit())); }
     // (e^y + sign e^-y) / divisor
     Series half_sum(const Series &up, int sign, Residue divisor) const {
-        const Series down = divide(f, constant(1), up);
+        const Series down = divide(f, constant(f.one()), up);
         return scale(f, sign > 0 ? add(f, up, down) : subtract(f, up, down), f.invert(divisor));
     }
-    Series sine(const Series &y) const {
-        return half_sum(turned(y), -1, f.mul(f.from(2), f.imaginary_unit()));
+    Dual sine(const Dual &y) const {
+        const Series up = turned(y.value);
+        return {half_sum(up, -1, f.mul(f.from(2), f.imaginary_unit())), times(half_sum(up, 1, f.from(2)), y.slope)};
     }
-    Series cosine(const Series &y) const { return half_sum(turned(y), 1, f.from(2)); }
-
-    Series sum(const Node &from, const Node &term) const {
-        Series total(size);
-        for (Num at = number(from).top;; at = at + 1) {
-            const Series next = Evaluator{f, size, sequences, at}.run(term);
-            if (all_of(next.begin(), next.end(), [](Residue x) { return x == 0; })) return total;
-            total = add(f, total, next);
-        }
+    Dual cosine(const Dual &y) const {
+        const Series up = turned(y.value), sine = half_sum(up, -1, f.mul(f.from(2), f.imaginary_unit()));
+        return {half_sum(up, 1, f.from(2)), minus(times(sine, y.slope))};
+    }
+    Dual hyperbolic(const Dual &y, int sign) const {  // the sine for -1, the cosine for 1
+        const Series up = exp(f, y.value);
+        return {half_sum(up, sign, f.from(2)), times(half_sum(up, -sign, f.from(2)), y.slope)};
     }
 
-    Series run(const Node &node) const {
-        if (!node.has_x) {
-            const Fraction value = number(node);
-            return constant(value.top, value.bottom);
+    // arcsin, arctan, arcsinh and arctanh are integrals of (1 + sign y^2)^(-1 / root) y'
+    Dual inverse_function(const Dual &y, int sign, ll root) const {
+        if (!y.value.empty() && y.value[0] != 0)
+            throw EvalError(Failure::Internal, "an inverse function needs a series that starts with 0");
+        const Series square = scale(f, multiply(f, y.value, y.value), f.from(sign));
+        const Series weight = power(f, add(f, constant(f.one()), square), -1, root);
+        return {::integral(f, multiply(f, weight, derivative(f, y.value))), times(weight, y.slope)};
+    }
+
+    // Lambert's W, the w with w e^w = y, by Newton's method
+    Dual lambert(const Dual &y) const {
+        if (!y.value.empty() && y.value[0] != 0)
+            throw EvalError(Failure::Internal, "lambertw needs a series that starts with 0");
+        Series w(min<size_t>(1, y.value.size())), slope;
+        while (true) {
+            const size_t known = w.size();
+            w.resize(min(2 * known, y.value.size()));
+            const Series e = exp(f, w), goal(y.value.begin(), y.value.begin() + (ptrdiff_t)w.size());
+            slope = add(f, e, multiply(f, e, w));
+            w = subtract(f, w, divide(f, subtract(f, multiply(f, e, w), goal), slope));
+            if (known == w.size()) break;
         }
-        if (node.kind == '&') return sum(node.parts[0], node.parts[1]);
-        if (node.kind == 'A') return sequence((int)node.number.small());
-        if (node.kind == 'x') {
-            Series result(size);
-            if (size > 1) result[1] = f.one();
-            return result;
+        return {w, y.slope.empty() ? Series() : divide(f, y.slope, slope)};
+    }
+
+    // The unknown A at y: A itself for y = x. Of A(x^2), A(x^3), ..., Newton's method only needs coefficients that it
+    // knows already, so they count as constants. Anything else has no slope.
+    Dual unknown_at(const Series &y) const {
+        if (!unknown) throw EvalError(Failure::Internal, "there is an A outside of an equation");
+        const bool one_term = count_if(y.begin(), y.end(), [](Residue c) { return c != 0; }) <= 1;
+        const bool is_x = one_term && y.size() > 1 && y[1] == f.one();
+        const bool is_higher = one_term && (y.size() < 2 || y[1] == 0);
+        if (with_slope && !is_x && !is_higher) throw NoSlope();
+        Series a = *unknown;
+        a.resize(size);
+        if (is_x) return {a, with_slope ? constant(f.one()) : Series()};
+        return {compose(f, a, y)};
+    }
+
+    // ---- sums and products ----
+
+    // The terms for n = first, first + 1, ... The powers of x have to go up, but a term can be 0 in between, as with
+    // Euler's phi or Moebius' mu. So it takes several in a row to end it.
+    template <class Term>
+    Dual infinite_sum(const Node &first, Term term) const {
+        static constexpr int ZEROS = 16;
+        Dual total{Series(size)};
+        Evaluator inside = *this;
+        inside.n = exponent(first).first;
+        int zeros = 0;
+        for (ll count = 0; zeros < ZEROS; count++, inside.n = inside.n + 1) {
+            if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
+            const Dual next = term(inside);
+            const bool zero = all_of(next.value.begin(), next.value.end(), [](Residue x) { return x == 0; }) &&
+                              all_of(next.slope.begin(), next.slope.end(), [](Residue x) { return x == 0; });
+            zeros = zero ? zeros + 1 : 0;
+            if (!zero) total = sum_of(total, next);
         }
-        const Series y = run(node.parts[0]);
-        switch (node.kind) {
-            case '~': return scale(f, y, f.from(-1));
-            case '+': return add(f, y, run(node.parts[1]));
-            case '-': return subtract(f, y, run(node.parts[1]));
-            case '*': return multiply(f, y, run(node.parts[1]));
-            case '/': return divide(f, y, run(node.parts[1]));
-            case '^': {
-                const Fraction exponent = number(node.parts[1]);
-                if (!exponent.top.is_small() || !exponent.bottom.is_small())
-                    throw EvalError(Failure::TooLarge, "a number got far too large");
-                return power(f, y, exponent.top.small(), exponent.bottom.small());
+        return total;
+    }
+
+    // log of a product, without calculating the powers in it
+    Dual log_of_factor(const Node &node) const {
+        if (node.has_x && node.kind == '*')
+            return sum_of(log_of_factor(node.parts[0]), log_of_factor(node.parts[1]));
+        if (node.has_x && node.kind == '/') {
+            const Dual below = log_of_factor(node.parts[1]);
+            return sum_of(log_of_factor(node.parts[0]), {minus(below.value), minus(below.slope)});
+        }
+        if (node.has_x && node.kind == '^' && !node.parts[1].has_x) {
+            const Dual base = log_of_factor(node.parts[0]);
+            const Residue factor = number(node.parts[1]);
+            return {scale(f, base.value, factor), scale(f, base.slope, factor)};
+        }
+        return log_of(run(node));
+    }
+
+    static bool uses(const Node &node, char letter) {
+        return node.kind == letter || any_of(node.parts.begin(), node.parts.end(),
+                                             [=](const Node &part) { return uses(part, letter); });
+    }
+
+    // a sum or product over k = first, ..., last
+    Dual finite(const Node &node, bool product) const {
+        const ll first = exponent(node.parts[0]).first, last = exponent(node.parts[1]).first;
+        // A k in the first bound is the one of a sum around this one.
+        const bool keep = !uses(node.parts[0], 'n') && !uses(node.parts[0], 'k') && !uses(node.parts[2], 'n');
+        Partial now{first - 1, {constant(f.from(product ? 1 : 0))}};
+        if (auto found = partial.find(&node); keep && found != partial.end() && found->second.last <= last)
+            now = found->second;
+        Evaluator inside = *this;
+        while (now.last < last) {
+            inside.k = ++now.last;
+            const Dual next = inside.run(node.parts[2]);
+            now.result = product ? product_of(now.result, next) : sum_of(now.result, next);
+        }
+        if (keep) partial.insert_or_assign(&node, now);
+        return now.result;
+    }
+
+    // ---- equations ----
+
+    static bool all_zero(const Series &y) {
+        return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
+    }
+
+    // left - right, with these coefficients of A, as far as "count" coefficients or a few less
+    Dual difference(const Node &node, const Series &a, ll count, bool slope) const {
+        const Evaluator inside{f, min(count, f.size()), sequences, &a, slope, n, k};
+        const Dual left = inside.run(node.parts[0]), right = inside.run(node.parts[1]);
+        return sum_of(left, {minus(right.value), minus(right.slope)});
+    }
+
+    static void cannot_solve() { throw EvalError(Failure::Internal, "this kind of equation can't be solved"); }
+
+    // What A starts with: a number, or a polynomial such as x, which says that A(0) = 0 and A'(0) = 1.
+    Series beginning(const Node &node) const {
+        if (!node.has_x) return Series(1, number(node));
+        Series a = run(node).value;
+        while (a.size() > 1 && a.back() == 0) a.pop_back();
+        return a;
+    }
+
+    // The A with left = right. Newton's method doubles the number of coefficients in each round: if A is right up to
+    // x^m, then A - (left - right) / slope is up to x^(2m). Without a slope, it takes a round for each coefficient.
+    Series solve(const Node &node) const {
+        const Series start = beginning(node.parts[2]);
+        const ll seen = min((ll)start.size() + SPARE, f.size());
+        Series filled = start;
+        filled.resize(seen, arbitrary());
+        const Series gap = difference(node, start, seen, false).value;
+        const Series check = difference(node, filled, seen, false).value;
+        // With a derivative, whether it holds at 0 can depend on the next coefficient.
+        if (gap.empty() || check.empty() || (gap[0] != 0 && check[0] == gap[0]))
+            throw EvalError(Failure::Internal, "the equation doesn't hold at x = 0");
+        Series a;
+        for (auto method : {&Evaluator::solve_with_slope, &Evaluator::solve_in_steps, &Evaluator::solve_by_testing}) {
+            try {
+                a = (this->*method)(node, start);
+                break;
             }
-            case 'e': return exp(f, y);
-            case 'l': return log(f, y);
-            case 'q': return power(f, y, 1, 2);
+            catch (const NoSlope &) {
+            }
+            catch (const EvalError &error) {
+                if (error.kind != Failure::Internal || method == &Evaluator::solve_by_testing) throw;
+            }
+        }
+        if (!equal(start.begin(), start.begin() + (ptrdiff_t)min(start.size(), a.size()), a.begin()) ||
+            !all_zero(difference(node, a, size, false).value))
+            cannot_solve();
+        return a;
+    }
+
+    static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
+
+    Series solve_with_slope(const Node &node, const Series &start) const {
+        Series a = start;
+        while ((ll)a.size() < size) {
+            const ll known = (ll)a.size(), goal = min(2 * known, size);
+            a.resize(min(goal + SPARE, f.size()));
+            const Dual gap = difference(node, a, (ll)a.size(), true);
+            if (gap.slope.empty() || gap.slope[0] == 0) throw NoSlope();
+            a = subtract(f, a, divide(f, gap.value, gap.slope));
+            a.resize(min((ll)a.size(), goal));
+            if ((ll)a.size() <= known) throw NoSlope();
+        }
+        return a;
+    }
+
+    // In the other two, the coefficients that aren't known yet get an arbitrary number. If it matters, the equation
+    // doesn't determine A in this way, and that is an error.
+    Residue arbitrary() const { return f.from(271828182); }
+
+    // For A = right, where each coefficient of the right side only needs earlier ones of A
+    Series solve_in_steps(const Node &node, const Series &start) const {
+        if (node.parts[0].kind != 'Y') cannot_solve();
+        Series a = start;
+        while ((ll)a.size() < size) {
+            const ll known = (ll)a.size(), seen = min(known + 1 + SPARE, f.size());
+            Series filled = a;
+            filled.resize(seen, arbitrary());
+            const Evaluator inside{f, seen, sequences, &filled, false, n, k};
+            const Series next = inside.run(node.parts[1]).value;
+            if ((ll)next.size() <= known || !equal(a.begin(), a.end(), next.begin()) || next[known] == arbitrary())
+                cannot_solve();
+            a.push_back(next[known]);
+        }
+        return a;
+    }
+
+    // For the rest, such as A(A(x)) = x + x^2. It puts in 0, 1 and 2 for the next coefficient. The first coefficient of
+    // left - right that changes has to be linear in it, and that says when it is 0.
+    Series solve_by_testing(const Node &node, const Series &start) const {
+        Series a = start;
+        while ((ll)a.size() < size) {
+            const ll known = (ll)a.size(), seen = min(known + 1 + SPARE, f.size());
+            auto gap = [&](ll next, Residue others) {
+                Series filled = a;
+                filled.push_back(f.from(next));
+                filled.resize(seen, others);
+                return difference(node, filled, seen, false).value;
+            };
+            const Series at_0 = gap(0, 0), at_1 = gap(1, 0), at_2 = gap(2, 0), check = gap(0, arbitrary());
+            const size_t count = min({at_0.size(), at_1.size(), at_2.size(), check.size()});
+            size_t i = 0;
+            while (i < count && at_0[i] == 0 && at_1[i] == 0 && at_2[i] == 0 && check[i] == 0) i++;
+            if (i == count) cannot_solve();
+            const Residue slope = f.sub(at_1[i], at_0[i]);
+            if (slope == 0 || f.sub(at_2[i], at_1[i]) != slope || check[i] != at_0[i]) cannot_solve();
+            a.push_back(f.negative(f.divide(at_0[i], slope)));
+        }
+        return a;
+    }
+
+    // ---- everything together ----
+
+    Series without_slope(const Dual &y) const {
+        if (!y.slope.empty()) throw NoSlope();
+        return y.value;
+    }
+
+    Dual run(const Node &node) const {
+        if (!node.has_x) return {constant(number(node))};
+        switch (node.kind) {
+            case '&': return infinite_sum(node.parts[0], [&](const Evaluator &at) { return at.run(node.parts[1]); });
+            case '$':
+                return exp_of(infinite_sum(node.parts[0],
+                                           [&](const Evaluator &at) { return at.log_of_factor(node.parts[1]); }));
+            case 'u': return finite(node, false);
+            case 'p': return finite(node, true);
+            case '=': return {solve(node)};
+            case 'A': {
+                const int id = (int)node.number.small();
+                if (id == 84) return {networks(f, size)};
+                Series result;
+                for (const Num &term : sequences.first(id, size, f.limits))
+                    if ((ll)result.size() < size) result.push_back(f.from(term));
+                return {result};
+            }
+            case 'x':
+            case 'Y': {
+                Series x(size);
+                if (size > 1) x[1] = f.one();
+                if (node.kind == 'x') return {x};
+                if (size == 1 && unknown) return {Series(1, (*unknown)[0]), with_slope ? constant(f.one()) : Series()};
+                return unknown_at(x);
+            }
+            default: break;
+        }
+        const Dual y = run(node.parts[0]);
+        switch (node.kind) {
+            case '~': return {minus(y.value), minus(y.slope)};
+            case '+': return sum_of(y, run(node.parts[1]));
+            case '-': {
+                const Dual second = run(node.parts[1]);
+                return sum_of(y, {minus(second.value), minus(second.slope)});
+            }
+            case '*': return product_of(y, run(node.parts[1]));
+            case '/': return quotient_of(y, run(node.parts[1]));
+            case '^': {
+                if (node.parts[1].has_x) return exp_of(product_of(run(node.parts[1]), log_of(y)));
+                const auto [top, bottom] = exponent(node.parts[1]);
+                return power_of(y, top, bottom);
+            }
+            case '@': return unknown_at(without_slope(y));
+            case 'e': return exp_of(y);
+            case 'l': return log_of(y);
+            case 'q': return power_of(y, 1, 2);
             case 's': return sine(y);
             case 'c': return cosine(y);
-            case 't': return divide(f, sine(y), cosine(y));
-            case 'S': return half_sum(exp(f, y), -1, f.from(2));
-            case 'C': return half_sum(exp(f, y), 1, f.from(2));
-            case 'h': return eta_product(f, y);
-            case 'E': return euler_transform(f, y);
-            case 'r': return reverse(f, y);
+            case 't': return quotient_of(sine(y), cosine(y));
+            case 'S': return hyperbolic(y, -1);
+            case 'C': return hyperbolic(y, 1);
+            case 'T': return quotient_of(hyperbolic(y, -1), hyperbolic(y, 1));
+            case '1': return inverse_function(y, -1, 2);
+            case '2': return inverse_function(y, 1, 1);
+            case '3': return inverse_function(y, 1, 2);
+            case '4': return inverse_function(y, -1, 1);
+            case 'w': return lambert(y);
+            case 'd': return {derivative(f, without_slope(y))};
+            case 'i': return {::integral(f, without_slope(y))};
+            case 'h': return {eta_product(f, without_slope(y))};
+            case 'H': return {theta(f, without_slope(y), without_slope(run(node.parts[1])))};
+            case 'E': {  // of y(x), y(x^2), ... only the first has coefficients that aren't known yet
+                Dual result{euler_transform(f, y.value)};
+                result.slope = times(result.value, y.slope);
+                return result;
+            }
+            case 'r': return {reverse(f, without_slope(y))};
             default: throw EvalError(Failure::Internal, "the generating function has something that isn't a series");
         }
     }
 };
 }  // namespace
 
-static void find_sequences(const Node &node, set<int> &found) {
-    if (node.kind == 'A' && node.number != Num(84)) found.insert((int)node.number.small());
-    for (const Node &part : node.parts) find_sequences(part, found);
-}
-
-static vector<Num> terms_by_index(int id, ll size, Limits &limits) {
-    const NativeSequence *native = find_native(id);
-    if (!native || native->offset < 0) throw EvalError(Failure::Internal, "a sequence in the formula isn't there");
-    vector<Num> terms(min(size, native->offset));
-    if (native->list && size > native->offset) {
-        for (const Num &term : native->list(size - 1, limits)) terms.push_back(term);
-    }
-    while ((ll)terms.size() < size) terms.push_back(compute_native(*native, (ll)terms.size(), limits));
-    return terms;
-}
-
 SeriesMaker read_series(const string &text) {
-    const Node node = read_expression(text, series_functions(), true);
-    set<int> used;
-    find_sequences(node, used);
-    // The terms of other sequences are the same for every prime, so they are kept from the first one on.
-    auto sequences = make_shared<map<int, vector<Num>>>();
-    return [=](const Field &f, ll size) {
-        for (int id : used) {
-            vector<Num> &terms = (*sequences)[id];
-            if ((ll)terms.size() < size) terms = terms_by_index(id, size, f.limits);
-        }
-        Series result = Evaluator{f, size, *sequences}.run(node);
-        return result;
-    };
+    vector<FunctionName> all_functions = NUMBER_FUNCTIONS;
+    all_functions.insert(all_functions.end(), SERIES_FUNCTIONS.begin(), SERIES_FUNCTIONS.end());
+    const Node node = read_expression(text, all_functions, true);
+    auto sequences = make_shared<OtherSequences>();
+    return [=](const Field &f, ll size) { return Evaluator{f, size, *sequences}.run(node).value; };
 }
 
 // ---- the sequences ----
 
 static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker, ll first, ll last, Limits &limits) {
     static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
+    static constexpr ll SPARE_TO_SOLVE = 24;  // and solving an equation, up to three inside each other, needs more
     const ll size = row.step * last + row.shift + 1 + SPARE;
     vector<BigInt> denominators;
     if (row.denominator)
@@ -205,10 +592,14 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
         }
         return wanted;
     };
-    vector<BigInt> values = whole_numbers(last - first + 1, size, remainders, limits);
+    vector<BigInt> values = whole_numbers(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits);
     for (size_t i = 0; i < denominators.size(); i++)
         values[i] = values[i] / big_gcd(values[i], denominators[i], limits);
     return {values.begin(), values.end()};
+}
+
+vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &limits) {
+    return terms(row, row.maker ? row.maker : read_series(row.text), first, last, limits);
 }
 
 NativeSequence from_generating_function(const GeneratingFunction &row) {
@@ -230,4 +621,20 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
     };
     sequence.list = [=](ll n, Limits &limits) { return terms(row, make(), row.offset, n, limits); };
     return sequence;
+}
+
+// A row such as A009006,0,series,,1 1 0 1000,,1+tan(x)
+// The numbers are factorials, step, shift and largest: a(n) = c(step n + shift) times (step n + shift)! to that power
+NativeSequence read_generating_function(const TableRow &row) {
+    if (!row.status.empty() || !row.first_terms.empty())
+        throw runtime_error("a generating function has no status and no first terms");
+    const vector<Num> numbers = read_numbers(row.coefficients);
+    if (numbers.size() != 4 || !all_of(numbers.begin(), numbers.end(), [](const Num &x) { return x.is_small(); }))
+        throw runtime_error("a generating function needs four numbers");
+    const ll factorials = numbers[0].small(), step = numbers[1].small(), shift = numbers[2].small();
+    if (factorials < 0 || factorials > 2 || step < 1 || step * row.offset + shift < 0 || numbers[3] < Num(row.offset))
+        throw runtime_error("a number of the generating function is out of range");
+    read_series(row.formula);  // throws if it can't be read
+    return from_generating_function({.id = 0, .offset = row.offset, .largest = numbers[3].small(), .text = row.formula,
+                                     .factorials = (int)factorials, .step = step, .shift = shift});
 }

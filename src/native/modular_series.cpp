@@ -4,10 +4,17 @@
 
 // ---- numbers modulo p ----
 
-ll Field::prime_step(ll size) {
+static ll prime_step(ll size) {
     ll step = 8;
     while (step < 2 * size) step *= 2;  // a product of two series has up to twice the length
     return step;
+}
+
+uint32_t Field::prime_for(ll size, ll below) {
+    const ll step = prime_step(size);
+    for (ll candidate = (below - 2) / step * step + 1; candidate >= 1 << 29; candidate -= step)
+        if (is_prime(candidate)) return (uint32_t)candidate;
+    throw EvalError(Failure::TooLarge, "the numbers got far too large");
 }
 
 Field::Field(uint32_t prime, ll size, Limits &limits): p(prime), limits(limits) {
@@ -216,7 +223,7 @@ Series log(const Field &f, const Series &a) {
 
 Series exp(const Field &f, const Series &a) {
     if (!a.empty() && a[0] != 0) throw EvalError(Failure::Internal, "exp needs a series that starts with 0");
-    if (a.empty()) return a;
+    if (a.empty()) return {};
     if (const auto terms = few_terms(a)) {  // from e' = a' e, one coefficient after the other
         Series weighted, e(a.size());
         for (size_t k : *terms) weighted.push_back(f.mul(a[k], f.from((ll)k)));
@@ -247,6 +254,14 @@ Series power(const Field &f, const Series &a, ll top, ll bottom) {
         Series one(a.size());
         one[0] = f.one();
         return power(f, divide(f, one, a), -top, 1);
+    }
+    if (const size_t zeros = (size_t)(find_if(a.begin(), a.end(), [](Residue c) { return c != 0; }) - a.begin());
+        bottom != 1 && zeros > 0 && zeros < a.size() && top > 0 && (ll)zeros * top % bottom == 0) {
+        const Series root = power(f, Series(a.begin() + (ptrdiff_t)zeros, a.end()), top, bottom);  // of a / x^zeros
+        Series result(zeros * (size_t)top / (size_t)bottom);
+        result.insert(result.end(), root.begin(), root.end());
+        result.resize(min(result.size(), a.size()));
+        return result;
     }
     if (bottom != 1 && a[0] != f.one()) throw EvalError(Failure::Internal, "a root needs a series that starts with 1");
     const auto terms = few_terms(a);
@@ -286,7 +301,7 @@ Series power(const Field &f, const Series &a, ll top, ll bottom) {
 // of one of the first s powers and a power of the s-th one. So about 2 sqrt(size) series are enough, and of each
 // product only one coefficient is needed.
 Series reverse(const Field &f, const Series &a) {
-    if (a.size() < 2) return a;
+    if (a.size() < 2) return Series(a.size());  // it starts with 0
     if (a[0] != 0 || a[1] == 0) throw EvalError(Failure::Internal, "this series can't be reversed");
     Series one(a.size() - 1), result(a.size());
     one[0] = f.one();
@@ -304,6 +319,58 @@ Series reverse(const Field &f, const Series &a) {
         f.limits.tick((ll)n);
         result[n] = f.mul(sum, f.inverse((ll)n));
     }
+    return result;
+}
+
+// The powers of b in between the s-th ones are used again and again: about 2 sqrt(size) products are enough.
+Series compose(const Field &f, const Series &a, const Series &b) {
+    const size_t size = min(a.size(), b.size());
+    if (size == 0) return {};
+    if (b[0] != 0) throw EvalError(Failure::Internal, "a series can only be put into another if it starts with 0");
+    const auto terms = few_terms(b);
+    if (terms && terms->size() <= 1) {  // a(c x^k)
+        Series result(size);
+        result[0] = a[0];
+        if (terms->empty()) return result;
+        const size_t k = terms->front();
+        Residue scale = f.one();
+        for (size_t i = 1; i * k < size; i++) {
+            scale = f.mul(scale, b[k]);
+            result[i * k] = f.mul(a[i], scale);
+        }
+        f.limits.tick((ll)size);
+        return result;
+    }
+    size_t s = 1;
+    while (s * s < size) s++;
+    Series one(size), result(size);
+    one[0] = f.one();
+    vector<Series> small(1, one);
+    for (size_t i = 1; i < s; i++) small.push_back(multiply(f, small.back(), b));
+    const Series step = multiply(f, small.back(), b);
+    for (size_t block = (size - 1) / s + 1; block-- > 0;) {  // Horner's method in b^s
+        result = multiply(f, result, step);
+        for (size_t i = 0; i < s && block * s + i < size; i++) {
+            const Residue factor = a[block * s + i];
+            if (factor == 0) continue;
+            for (size_t j = i; j < size; j++) result[j] = f.add(result[j], f.mul(small[i][j], factor));
+            f.limits.tick((ll)size);
+        }
+    }
+    return result;
+}
+
+Series derivative(const Field &f, const Series &a) {
+    Series result;
+    for (size_t n = 1; n < a.size(); n++) result.push_back(f.mul(a[n], f.from((ll)n)));
+    f.limits.tick((ll)a.size());
+    return result;
+}
+
+Series integral(const Field &f, const Series &a) {
+    Series result(1);
+    for (size_t n = 1; n <= a.size() && (ll)n < f.size(); n++) result.push_back(f.mul(a[n - 1], f.inverse((ll)n)));
+    f.limits.tick((ll)a.size());
     return result;
 }
 
@@ -337,18 +404,14 @@ static BigInt from_digits(const vector<uint32_t> &digits, const vector<uint32_t>
 vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const Field &)> &remainders, Limits &limits) {
     static constexpr size_t EXTRA = 3;  // digits that show that a number is complete
     static constexpr double DIGITS_PER_PRIME = 8.7;  // decimal, at least
-    static constexpr ll LARGEST = 1 << 30;  // so that products of two residues can be reduced
     vector<BigInt> result(count);
     vector<vector<uint32_t>> digits(count);
     vector<uint32_t> primes;
     vector<size_t> open(count);
     for (size_t i = 0; i < count; i++) open[i] = i;
 
-    const ll step = Field::prime_step(size);
-    for (ll candidate = LARGEST - step + 1; !open.empty(); candidate -= step) {
-        if (candidate < LARGEST / 2) throw EvalError(Failure::TooLarge, "the numbers got far too large");
-        if (!is_prime(candidate)) continue;
-        const Field f((uint32_t)candidate, size, limits);
+    while (!open.empty()) {
+        const Field f(primes.empty() ? Field::prime_for(size) : Field::prime_for(size, primes.back()), size, limits);
         const Series values = remainders(f);
         Residue product = f.one();
         Series earlier;

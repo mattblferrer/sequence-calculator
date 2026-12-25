@@ -73,6 +73,9 @@ vector<Num> read_numbers(const string &text);  // "1 2 3"
 Num linear_recurrence_term(const vector<Num> &coefficients, const vector<Num> &first, const Num &index, Limits &limits);
 NativeSequence read_linear_recurrence(const TableRow &row);
 
+// generating_functions.cpp
+NativeSequence read_generating_function(const TableRow &row);
+
 // formulas.cpp
 NativeSequence read_formula(const TableRow &row);
 

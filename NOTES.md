@@ -130,9 +130,38 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   | A001466 greedy Egyptian fraction of Pi - 3 | TF, where A001467 and A006487 are, or GR |
   | A001664 coefficients of converging polynomials | RC: a recurrence in two variables |
 
-- **What the rest of SR needs,** by a rough look at the names: about 3,400 have a formula that can be read now, and 1,900
-  need a few more functions, such as arctan. The largest group, about 6,700, has an equation such as
-  A(x) = 1 + x A(x)^3, which needs a way to solve for A. About 5,000 are products or theta functions.
+### Equations, and reading the entries
+
+- **The language** of a row can now have equations, such as `solve(A=1+x*A^3,1)`: the series A for which this holds, and
+  what it starts with. It also has more functions, products, sums over k, theta functions and terms of other native
+  sequences. `src/native/generating_functions.hpp` lists all of it.
+- **How `solve` works:** Newton's method, which doubles the number of coefficients each round. That needs the slope: how
+  the equation changes with A. A(A(x)), derivatives and integrals have none here, so those equations are solved one
+  coefficient after the other. The result is put into the equation again at the end. An equation that doesn't determine
+  A is an error.
+- **`scripts/power_series.py`** makes the rows for a batch. `oeis_series.py` translates the generating functions that an
+  entry states as a fact, from its name and formulas. `tools/fit_series.cpp` keeps those that give every known term, and
+  of those the one with the least work. It also finds out which coefficient a(n) is, and the largest n. That limit counts
+  the work, not the time, so it is the same on every computer.
+- **When it leaves a sequence out:** fewer than 8 terms, a polynomial that only lists the terms, or several choices of
+  coefficients that differ after the known terms.
+- **How much of SR it covers:** about 17,200 of the 25,435 entries have a generating function that gives all terms in the
+  entry, and about 4,000 of them use `solve`. With the b-files, some drop out because the long lists take too much work. The
+  rows would take about 0.9 MB.
+- **Trial with the b-files,** not in `web/data/` yet:
+
+  | Batch | Rows | Left out: can't be read | Too much work | Other |
+  |---|---|---|---|---|
+  | SR-2 | 37 | 59 | 2 | 2 |
+  | SR-120 | 58 | 25 | 12 | 5 |
+
+  `check_native` compared all 181,942 published terms of these 95, and none was wrong. At the largest n, a term took at
+  most 1 second in a sample of 60, on a cloud machine.
+- **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
+  old entries often describe theirs in words. Those need another family or a row by hand.
+- **What could be added,** with the number of entries: McKay-Thompson series (425, need the formulas for each class),
+  sums over all whole n with negative powers of x (up to 340), coefficients of x^n in something that depends on n, and
+  numerators or denominators (283).
 
 ## b-files
 
