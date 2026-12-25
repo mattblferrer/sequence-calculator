@@ -1,0 +1,182 @@
+// The native library against direct definitions for small n, and against well-known values for large n. The comparison
+// with the published terms is in tools/check_native.cpp.
+
+#include <numeric>
+
+#include "check.hpp"
+#include "native/native.hpp"
+
+static string value(int id, const string &n, ll max_digits = 1000000) {
+    Limits limits(nullptr, 0, max_digits);
+    try {
+        return compute_native(*find_native(id), Num(n), limits).to_string();
+    }
+    catch (const EvalError &error) {
+        return error.kind == Failure::TooLarge ? "too large" : error.what();
+    }
+}
+
+static void test_against_definitions() {
+    // straight from the definitions, by trying every number up to n
+    vector<ll> primes;
+    for (int n = 1; n <= 1500; n++) {
+        ll divisors = 0, sum = 0, coprime = 0, lambda = 1;
+        for (int d = 1; d <= n; d++) {
+            if (n % d == 0) divisors++, sum += d;
+            if (gcd(d, n) == 1) coprime++;
+        }
+        int distinct = 0, repeated = 0;
+        for (int p = 2, rest = n; rest > 1; p++) {
+            if (rest % p == 0) distinct++;
+            for (; rest % p == 0; rest /= p) repeated++;
+        }
+        if (n <= 300) {  // the smallest exponent that takes every number coprime to n to 1
+            for (int a = 1; a <= n; a++) {
+                if (gcd(a, n) != 1) continue;
+                ll order = 1;
+                for (ll x = a % n; x != 1 % n; x = x * a % n) order++;
+                lambda = lcm(lambda, order);
+            }
+            CHECK_EQUAL(value(2322, std::to_string(n)), std::to_string(lambda));
+        }
+        if (divisors == 2) primes.push_back(n);
+        ll ones = 0, steps = 0;
+        for (int rest = n; rest; rest /= 2) ones += rest % 2;
+        for (ll x = n; x != 1; steps++) x = x % 2 ? 3 * x + 1 : x / 2;
+
+        string text = std::to_string(n);
+        CHECK_EQUAL(value(5, text), std::to_string(divisors));
+        CHECK_EQUAL(value(203, text), std::to_string(sum));
+        CHECK_EQUAL(value(10, text), std::to_string(coprime));
+        CHECK_EQUAL(value(8683, text), std::to_string(repeated > distinct ? 0 : distinct % 2 ? -1 : 1));
+        CHECK_EQUAL(value(1221, text), std::to_string(distinct));
+        CHECK_EQUAL(value(1222, text), std::to_string(repeated));
+        CHECK_EQUAL(value(720, text), std::to_string(primes.size()));
+        CHECK_EQUAL(value(120, text), std::to_string(ones));
+        CHECK_EQUAL(value(6577, text), std::to_string(steps));
+    }
+    BigInt primorial = 1;
+    for (size_t i = 0; i < primes.size(); i++) {
+        CHECK_EQUAL(value(40, std::to_string(i + 1)), std::to_string(primes[i]));
+        primorial = primorial * primes[i];
+        CHECK_EQUAL(value(2110, std::to_string(i + 1)), primorial.to_string());
+    }
+}
+
+// {A-number, k} for each sigma_k, written down again here so that a typo in the table is found
+static void test_divisor_powers() {
+    vector<pair<int, int>> sequences{{203, 1}, {1157, 2}, {1158, 3}, {1159, 4}, {1160, 5}, {281959, 25}, {362870, 29}};
+    for (int k = 6; k <= 24; k++) sequences.push_back({13948 + k, k});
+    for (auto [id, k] : sequences) {
+        for (int n = 1; n <= 200; n++) {
+            BigInt sum = 0;
+            for (int d = 1; d <= n; d++) {
+                if (n % d != 0) continue;
+                BigInt power = 1;
+                for (int i = 0; i < k; i++) power = power * d;
+                sum += power;
+            }
+            CHECK_EQUAL(value(id, std::to_string(n)), sum.to_string());
+        }
+    }
+    CHECK_EQUAL(value(1157, "999", 7), "1123400");  // (1 + 9 + 81 + 729) * (1 + 37^2) has 7 digits
+    CHECK_EQUAL(value(1157, "999", 6), "too large");
+}
+
+static void test_registry() {
+    const vector<NativeSequence> &all = native_sequences();
+    for (size_t i = 0; i < all.size(); i++) {
+        CHECK(find_native(all[i].id) == &all[i]);
+        CHECK(i == 0 || all[i - 1].id < all[i].id);  // sorted, and no A-number twice
+    }
+    CHECK(find_native(1) == nullptr && find_native(0) == nullptr && find_native(999999) == nullptr);
+}
+
+static void test_growing_sequences() {
+    BigInt f0 = 0, f1 = 1, l0 = 2, l1 = 1, factorial = 1, central = 1;
+    for (int n = 0; n <= 400; n++) {
+        string text = std::to_string(n);
+        if (n > 0) {
+            factorial = factorial * n;
+            central = central * (2 * (2 * n - 1)) / n;
+        }
+        CHECK_EQUAL(value(45, text), f0.to_string());
+        CHECK_EQUAL(value(32, text), l0.to_string());
+        CHECK_EQUAL(value(142, text), factorial.to_string());
+        CHECK_EQUAL(value(984, text), central.to_string());
+        CHECK_EQUAL(value(108, text), (central / (n + 1)).to_string());
+        swap(f0, f1), f1 = f0 + f1;
+        swap(l0, l1), l1 = l0 + l1;
+    }
+    // Partitions by adding one part size at a time, and Bell(n) as a sum of Stirling numbers
+    vector<BigInt> ways(301);
+    ways[0] = 1;
+    for (int part = 1; part <= 300; part++)
+        for (int n = part; n <= 300; n++) ways[n] += ways[n - part];
+    vector<BigInt> stirling{1};
+    for (int n = 0; n <= 300; n++) {
+        CHECK_EQUAL(value(41, std::to_string(n)), ways[n].to_string());
+        if (n <= 120) {
+            BigInt sum = 0;
+            for (const BigInt &s : stirling) sum += s;
+            CHECK_EQUAL(value(110, std::to_string(n)), sum.to_string());
+            vector<BigInt> next(stirling.size() + 1);
+            for (size_t k = 0; k < stirling.size(); k++) next[k] += stirling[k] * (ll)k, next[k + 1] += stirling[k];
+            stirling = std::move(next);
+        }
+    }
+}
+
+static void test_large_values() {
+    CHECK_EQUAL(value(40, "1000000"), "15485863");
+    CHECK_EQUAL(value(40, "100000000"), "2038074743");
+    CHECK_EQUAL(value(720, "1000000000"), "50847534");
+    CHECK_EQUAL(value(720, "100000000000"), "4118054813");
+    for (ll n : {100001, 123456, 999999, 5000000})  // the two sides of the estimate, checked against each other
+        CHECK_EQUAL(value(720, value(40, std::to_string(n))), std::to_string(n));
+    CHECK_EQUAL(value(10, "1000000007"), "1000000006");
+    CHECK_EQUAL(value(10, "9223372036854775807"), "7713001620195508224");  // 7^2 73 127 337 92737 649657
+    CHECK_EQUAL(value(2322, "9223372036854775807"), "119536704");
+    CHECK_EQUAL(value(5, "9223372036854775807"), "96");
+    CHECK_EQUAL(value(1222, "4611686018427387904"), "62");
+    CHECK_EQUAL(value(203, "9223372036854775806").size(), 20u);  // larger than 64 bits
+    CHECK_EQUAL(value(1221, "9223371994482243049"), "1");        // the square of the prime 3037000493
+    CHECK_EQUAL(value(8683, "9223371994482243049"), "0");
+    CHECK_EQUAL(value(41, "1000"), "24061467864032622473692149727991");
+    CHECK_EQUAL(value(45, "1000000").size(), 208988u);
+    CHECK_EQUAL(value(45, "1000000").substr(0, 12), "195328212870");
+    CHECK_EQUAL(value(142, "1000").size(), 2568u);
+    CHECK_EQUAL(value(108, "1000").substr(0, 12), "204610552146");
+    CHECK_EQUAL(value(120, "1267650600228229401496703205375"), "100");  // 2^100 - 1
+    CHECK_EQUAL(value(6577, "1267650600228229401496703205376"), "100");
+    CHECK_EQUAL(value(6577, "837799"), "524");  // the longest below a million
+}
+
+static void test_limits() {
+    CHECK_EQUAL(value(45, "100", 21), "354224848179261915075");
+    CHECK_EQUAL(value(45, "100", 20), "too large");
+    CHECK_EQUAL(value(142, "1000", 2568).size(), 2568u);
+    CHECK_EQUAL(value(142, "1000", 2567), "too large");
+    string huge = "1" + string(30, '0');
+    for (int id : {45, 32, 142, 41, 40, 5, 108, 2110}) CHECK_EQUAL(value(id, huge), "too large");
+    double time = 0;
+    Limits limits([&] { return time += 1; }, 50, 1000000);
+    bool stopped = false;
+    try {
+        compute_native(*find_native(720), Num(10000000000000LL), limits);
+    }
+    catch (const EvalError &error) {
+        stopped = error.kind == Failure::Time;
+    }
+    CHECK(stopped);
+}
+
+int main() {
+    test_registry();
+    test_divisor_powers();
+    test_against_definitions();
+    test_growing_sequences();
+    test_large_values();
+    test_limits();
+    return test_result();
+}

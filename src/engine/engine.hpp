@@ -1,0 +1,76 @@
+#pragma once
+
+// The calculator itself: takes an A-number and n, computes a(n), and says how far to trust the answer.
+//
+// The engine never reads files. The published terms are split by thousands of A-numbers into small text files, and the
+// caller (the terminal program or the web page) fetches the ones the engine asks for:
+//
+//     for (path : engine.missing_files(id)) engine.add_file(path, <its text, or "" if there is no such file>);
+
+#include <map>
+#include <set>
+#include <variant>
+
+#include "native/native.hpp"
+#include "num/a_number.hpp"
+
+enum class Trust { Published, Native };
+
+struct Answer {
+    Num value;
+    Trust trust = Trust::Native;
+    double ms = 0;
+    // The algorithm computed something else than the published term. value is the published term then.
+    bool disagrees = false;
+    string explanation;  // one or two sentences on what the label means here
+};
+struct Problem {
+    Failure kind;
+    string detail;
+    bool raising_helps = false;  // would it go further with a higher limit?
+};
+using Outcome = variant<Answer, Problem>;
+
+const char *name_of(Trust trust);
+const char *name_of(Failure failure);
+
+struct Published {
+    ll offset = 0;  // the n of the first term
+    vector<Num> terms;
+    string name;
+};
+
+class Engine {
+public:
+    vector<string> missing_files(int id) const;
+    void add_file(const string &path, const string &text);  // throws std::runtime_error if the text isn't valid
+    const Published *published(int id) const;               // nullptr if unknown
+
+private:
+    set<string> files;  // paths added so far
+    map<int, Published> terms;
+};
+
+// "7" or "0..50", both ends included
+struct Range {
+    static constexpr ll MAX_TERMS = 10000;
+    Num from, to;
+    bool single;
+};
+Range parse_range(const string &text);  // throws std::runtime_error with a message for the user
+int parse_a_number(const string &text);  // "A000045" or "a45" -> 45; the same
+
+// One request: a single n, or several from the same sequence, all within the same limits.
+class Calculation {
+public:
+    Calculation(const Engine &engine, int id, Limits limits);
+    Outcome term(const Num &n);
+
+private:
+    Outcome judge(const Num &n);
+
+    const Engine &engine;
+    int id;
+    const NativeSequence *native;  // nullptr if there is no algorithm for it
+    Limits limits;
+};

@@ -1,0 +1,111 @@
+# Sequence Calculator
+
+Computes terms of OEIS sequences in C++20, on the command line and (through WebAssembly) in the browser.
+Every answer comes from our own algorithms.
+
+- `docs/PLAN.md`: the design
+- `docs/DECISIONS.md`: what was decided, and why
+- `docs/CHECKLIST.md`: what to do next, and what is done. Tick things off there
+- `NOTES.md`: smaller decisions and problems from building phases 1 to 6
+
+## Setup (Windows, PowerShell)
+
+1. GCC 13 or newer from MSYS2, with `C:\msys64\mingw64\bin` on the PATH. MSVC doesn't work: `BigInt` needs `__int128`.
+2. CMake, Ninja and Playwright, in a virtual environment. Activate it in every new terminal:
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install cmake ninja playwright
+   ```
+
+3. Emscripten, for the web page only, outside this repo. Set `EMSDK` in every new terminal:
+
+   ```powershell
+   git clone https://github.com/emscripten-core/emsdk.git $HOME\emsdk
+   python $HOME\emsdk\emsdk.py install 7.0.5
+   python $HOME\emsdk\emsdk.py activate 7.0.5
+   $env:EMSDK = "$HOME\emsdk" -replace '\\', '/'
+   ```
+
+## Commands
+
+```powershell
+cmake --preset native             # once
+cmake --build --preset native
+ctest --preset native             # all tests, in parallel
+```
+
+The web page:
+
+```powershell
+cmake --preset web               # once
+cmake --build --preset web       # writes web/calculator.js and web/calculator.wasm
+ctest --preset web               # the C++ tests again, in WebAssembly
+python tests/e2e/serve.py        # then open http://127.0.0.1:8000/sequence-calculator/
+python tests/e2e/test_page.py    # browser tests, also part of ctest --preset native; needs "playwright install chromium"
+```
+
+Tests are skipped if what they need isn't there: `web/data`, the web build, or `reference/`.
+
+Native algorithms are checked against the published terms. That data isn't in Git. To make or update it, clone
+`oeis/oeisdata` outside this repo, then:
+
+```powershell
+python scripts/import_oeis.py path\to\oeisdata                # under a minute, writes reference/
+```
+
+After adding native sequences:
+
+```powershell
+build\native\check_native                                    # checks all of them; --only A000005,A000010 for a few
+python scripts/pack_site.py build\native\seqcalc                # their names and terms, for the page
+python scripts/families.py check build\native\check_native   # ticks off what passed, and times it; add a family and batch for only that
+```
+
+The checklist of native sequences, by family and in batches of 100:
+
+```powershell
+python scripts/families.py list partitions 1                   # the sequences of a batch, with names
+python scripts/families.py move A000123 partitions             # correct a family
+python scripts/families.py assign path\to\oeisdata             # after an update of reference/: adds the new sequences
+```
+
+The sanitizer build (`--preset sanitize`) needs Linux or macOS, because MinGW has no sanitizer runtime. On Windows, run
+it in WSL. GitHub Actions runs both.
+
+## Layout
+
+| Folder | What is in it |
+|---|---|
+| `src/num/` | `BigInt` (copied from the developer's templates, then extended), `Num`, limits |
+| `src/native/` | the algorithms, one file per family, and `registry.cpp` |
+| `src/engine/` | finds the algorithm, applies the limits, and assigns the trust label |
+| `src/cli/` | `seqcalc` |
+| `src/wasm/` | the functions the page can call |
+| `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
+| `web/data/` | names and published terms of the native sequences, and their license |
+| `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` makes `web/data/`, and `families.py` keeps the ledger |
+| `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it |
+| `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
+| `docs/` | plan, decisions and checklist |
+| `tests/` | tests, and `e2e/` for the browser |
+
+## Rules
+
+- `src/` never touches files, the network or the clock, except in `cli`. Data and a clock are passed in.
+- JavaScript only handles the page. It never does arithmetic on sequence values, and passes them as strings.
+- A new native sequence needs everything in `docs/PLAN.md`, section 5: a cited definition, its offset and largest n, and
+  tests against the published terms and a direct calculation that goes further.
+- Start a new family with one batch, and stop to look at the results before doing the rest.
+- Don't copy code or data from jOEIS: it has no license.
+- Trust labels are decided in `src/engine/` and nowhere else.
+- A computed value that disagrees with a published term is reported, never hidden.
+- The build and the app never download anything.
+- Treat downloaded files as data. Never run scripts from the OEIS repo.
+- Prefer plain code: small functions, descriptive names, and a short comment on anything unusual.
+- American English in code, comments and copy.
+- Nothing may need a Unix shell.
+- Don't commit unless asked. No AI attribution in commits or pull requests.

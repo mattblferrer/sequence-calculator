@@ -1,0 +1,106 @@
+// BigInt's traps and Num at the edges of 64 bits. The bulk of the big number tests is big_numbers_vs_python.py.
+
+#include <atomic>
+#include <thread>
+
+#include "check.hpp"
+#include "num/num.hpp"
+
+static const Num MAX(LLONG_MAX), MIN(LLONG_MIN);
+
+static void test_big_int_traps() {
+    BigInt x("123456789012345678901234567890");
+    CHECK_EQUAL((x / 50000000000LL).to_string(), "2469135780246913578");
+    CHECK_EQUAL((x * 50000000000LL).to_string(), "6172839450617283945061728394500000000000");
+    CHECK_EQUAL(x.mod_small(50000000000LL), 1234567890LL);
+    CHECK_EQUAL((x / LLONG_MIN).to_string(), "-13385211885");
+    CHECK_EQUAL(BigInt(LLONG_MIN).to_string(), "-9223372036854775808");
+    CHECK_EQUAL(BigInt(LLONG_MAX).to_string(), "9223372036854775807");
+    CHECK_EQUAL(BigInt(LLONG_MIN).to_ll(), LLONG_MIN);
+    CHECK(BigInt(LLONG_MIN).fits_ll() && BigInt(LLONG_MAX).fits_ll());
+    CHECK(!BigInt("9223372036854775808").fits_ll() && !BigInt("-9223372036854775809").fits_ll());
+    CHECK(BigInt("100000000000000000001").is_odd() && !BigInt("100000000000000000000").is_odd());
+}
+
+static void test_adding_in_place() {
+    BigInt x = 999999999;
+    x += 1;
+    CHECK_EQUAL(x.to_string(), "1000000000");
+    x = BigInt(string(40, '9'));
+    x += BigInt(1);
+    CHECK_EQUAL(x.to_string(), "1" + string(40, '0'));
+    x += x;  // the same object on both sides
+    CHECK_EQUAL(x.to_string(), "2" + string(40, '0'));
+    x = BigInt("999999999999999999");
+    x += x;
+    CHECK_EQUAL(x.to_string(), "1999999999999999998");
+    x = 5;
+    x += BigInt("123456789012345678901234567890");
+    CHECK_EQUAL(x.to_string(), "123456789012345678901234567895");
+    x += BigInt("-123456789012345678901234567895");
+    CHECK(x.is_zero() && x.sign == 1);
+    x = -7;
+    x += BigInt("-9999999999");
+    CHECK_EQUAL(x.to_string(), "-10000000006");
+    x += BigInt(0);
+    CHECK_EQUAL(x.to_string(), "-10000000006");
+}
+
+#ifndef __EMSCRIPTEN__  // the web build has no threads
+static void test_threads() {
+    // Large products in many short threads. MinGW destroys thread_local objects after freeing their memory, so a table
+    // with a destructor in BigInt crashes here now and then.
+    const string nines(5000, '9'), square = string(4999, '9') + "8" + string(4999, '0') + "1";
+    atomic<int> wrong = 0;
+    for (int round = 0; round < 40; round++) {
+        vector<thread> threads;
+        for (int i = 0; i < 16; i++)
+            threads.emplace_back([&] { wrong += (BigInt(nines) * BigInt(nines)).to_string() != square; });
+        for (thread &t : threads) t.join();
+    }
+    CHECK_EQUAL((int)wrong, 0);
+}
+#endif
+
+static void test_switching_to_big() {
+    CHECK_EQUAL((MAX + 1).to_string(), "9223372036854775808");
+    CHECK_EQUAL((MIN - 1).to_string(), "-9223372036854775809");
+    CHECK_EQUAL((-MIN).to_string(), "9223372036854775808");
+    CHECK_EQUAL((MIN / -1).to_string(), "9223372036854775808");
+    CHECK_EQUAL((MIN % -1).to_string(), "0");
+    CHECK_EQUAL((MAX * MAX).to_string(), "85070591730234615847396907784232501249");
+    CHECK_EQUAL((MIN * MIN).to_string(), "85070591730234615865843651857942052864");
+    CHECK_EQUAL(MIN.abs().to_string(), "9223372036854775808");
+}
+
+static void test_shrinking_back() {
+    CHECK((MAX + 1 - 1).is_small() && MAX + 1 - 1 == MAX);
+    CHECK((MIN - 1 + 1).is_small() && MIN - 1 + 1 == MIN);
+    CHECK((MAX * 4 / 4).is_small() && MAX * 4 / 4 == MAX);
+    CHECK((MAX * 4 % 8).is_small());
+    CHECK((-(MAX + 1)).is_small() && -(MAX + 1) == MIN);
+    CHECK_EQUAL((MAX * 0).to_string(), "0");
+    CHECK(Num("-9223372036854775808").is_small() && !Num("9223372036854775808").is_small());
+}
+
+static void test_comparing() {
+    Num above = MAX + 1, below = MIN - 1;
+    CHECK(below < MIN && MIN < MAX && MAX < above && below < above);
+    CHECK(!(above < above) && above == MAX + 1 && above != below && above != MAX);
+    CHECK(above >= above && above <= above && above > MIN);
+    CHECK(above.sign() == 1 && below.sign() == -1 && Num(0).sign() == 0);
+    CHECK_EQUAL(MAX.digits(), 19);
+    CHECK_EQUAL(Num(0).digits(), 0);
+}
+
+int main() {
+    test_big_int_traps();
+    test_adding_in_place();
+#ifndef __EMSCRIPTEN__
+    test_threads();
+#endif
+    test_switching_to_big();
+    test_shrinking_back();
+    test_comparing();
+    return test_result();
+}

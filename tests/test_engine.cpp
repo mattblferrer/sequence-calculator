@@ -1,0 +1,110 @@
+// The engine: labels, every failure reason, and which data files it asks for.
+
+#include "check.hpp"
+#include "engine/engine.hpp"
+
+static double fake_time = 0;
+
+static Engine sample() {
+    Engine engine;
+    engine.add_file("terms/000.txt",
+                    "A000045 0 0,1,1,2,4 Fibonacci numbers, with a wrong term at the end.\n"
+                    "A000040 1 2,3,5\n");
+    return engine;
+}
+
+static string ask(int id, const Num &n) {
+    Engine engine = sample();
+    fake_time = 0;
+    // a clock that moves 1 ms each time someone looks at it
+    Outcome outcome = Calculation(engine, id, Limits([] { return fake_time++; }, 100, 1000)).term(n);
+    if (auto *problem = get_if<Problem>(&outcome))
+        return string(name_of(problem->kind)) + (problem->raising_helps ? ", raise the limit" : "");
+    Answer &answer = get<Answer>(outcome);
+    return answer.value.to_string() + " " + name_of(answer.trust) + (answer.disagrees ? " disagrees" : "");
+}
+
+static void test_labels() {
+    CHECK_EQUAL(ask(45, 0), "0 Published");
+    CHECK_EQUAL(ask(45, 3), "2 Published");
+    CHECK_EQUAL(ask(45, 4), "4 Published disagrees");  // the published term, not the computed 3
+    CHECK_EQUAL(ask(45, 5), "5 Native");
+    CHECK_EQUAL(ask(40, 1), "2 Published");  // starts at 1
+    CHECK_EQUAL(ask(40, 3), "5 Published");
+    CHECK_EQUAL(ask(40, 4), "7 Native");
+    CHECK_EQUAL(ask(10, 9), "6 Native");  // no published terms at all
+}
+
+static void test_failures() {
+    CHECK_EQUAL(ask(40, 0), "BelowOffset");
+    CHECK_EQUAL(ask(45, -1), "BelowOffset");
+    CHECK_EQUAL(ask(1, 5), "NotAvailable");
+    CHECK_EQUAL(ask(142, 1000), "TooLarge, raise the limit");
+    CHECK_EQUAL(ask(110, 1000000), "TooLarge");  // above the largest n, whatever the limits
+    CHECK_EQUAL(ask(720, 10000000000000LL), "Time, raise the limit");
+}
+
+static void test_files() {
+    Engine engine;
+    CHECK(engine.missing_files(1).empty());  // not native, so there is nothing to load
+    vector<string> missing = engine.missing_files(281959);
+    CHECK(missing.size() == 1 && missing[0] == "terms/281.txt");
+    engine.add_file(missing[0], "");
+    CHECK(engine.missing_files(281959).empty());
+    CHECK(engine.missing_files(45)[0] == "terms/000.txt");
+    CHECK_EQUAL(sample().published(45)->name, "Fibonacci numbers, with a wrong term at the end.");
+    CHECK_EQUAL(sample().published(40)->name, "");
+    CHECK(sample().published(1) == nullptr);
+
+    bool rejected = false;
+    try {
+        engine.add_file("terms/001.txt", "A001000 zero 1,2");
+    }
+    catch (const runtime_error &) {
+        rejected = true;
+    }
+    CHECK(rejected);
+}
+
+static string explanation(int id, const Num &n) {
+    Engine engine = sample();
+    return get<Answer>(Calculation(engine, id, Limits()).term(n)).explanation;
+}
+
+static void test_explanations() {
+    CHECK(explanation(45, 0).find("matches it") != string::npos);
+    CHECK(explanation(45, 4).find("computed something else") != string::npos);
+    CHECK(explanation(45, 9).find("written and tested in this project") != string::npos);
+}
+
+static string input_error(const string &text) {
+    try {
+        parse_range(text);
+        return "";
+    }
+    catch (const runtime_error &error) {
+        return error.what();
+    }
+}
+
+static void test_input() {
+    CHECK_EQUAL(parse_a_number("A000045"), 45);
+    CHECK_EQUAL(parse_a_number("a45"), 45);
+    CHECK(parse_range("7").single && parse_range(" 7 ").from == Num(7));
+    CHECK(!parse_range("-2..5").single && parse_range("-2 .. 5").from == Num(-2) && parse_range("-2..5").to == Num(5));
+    CHECK(parse_range("1" + string(30, '0')).from.digits() == 31);
+    CHECK(input_error("").find("missing") != string::npos);
+    CHECK(input_error("0..").find("missing") != string::npos);
+    CHECK(input_error("1.5").find("not a whole number") != string::npos);
+    CHECK(input_error("5..2").find("ends before") != string::npos);
+    CHECK(input_error("0..10000").find("at most 10000") != string::npos);
+}
+
+int main() {
+    test_labels();
+    test_failures();
+    test_files();
+    test_explanations();
+    test_input();
+    return test_result();
+}

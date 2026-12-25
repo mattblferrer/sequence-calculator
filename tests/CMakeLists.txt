@@ -1,0 +1,37 @@
+# C++ tests: each is a program that exits with 0 if everything passed.
+foreach(name num native engine)
+  add_executable(test_${name} test_${name}.cpp)
+  target_link_libraries(test_${name} engine)
+  if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
+    target_link_options(test_${name} PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
+  endif()
+  add_test(NAME ${name} COMMAND test_${name})
+endforeach()
+if(NOT EMSCRIPTEN)
+  target_link_libraries(test_num Threads::Threads)
+endif()
+
+if(EMSCRIPTEN)
+  return()
+endif()
+
+# Python's integers are the reference for the big number code.
+if(NOT DEFINED ENV{VIRTUAL_ENV} AND EXISTS ${CMAKE_SOURCE_DIR}/.venv)
+  set(ENV{VIRTUAL_ENV} ${CMAKE_SOURCE_DIR}/.venv)  # use it even if it isn't activated
+endif()
+set(Python3_FIND_VIRTUALENV FIRST)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_executable(math_tool math_tool.cpp)
+target_link_libraries(math_tool engine)
+add_test(NAME big_numbers_vs_python
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/big_numbers_vs_python.py $<TARGET_FILE:math_tool>)
+
+add_test(NAME import COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_import.py)
+
+# skipped without the data to check: web/data for the first, reference for the second
+add_test(NAME site_data COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_site_data.py $<TARGET_FILE:seqcalc>)
+add_test(NAME reference COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_reference.py)
+set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
+
+add_test(NAME published_terms COMMAND check_native ${CMAKE_SOURCE_DIR}/reference)
+set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)

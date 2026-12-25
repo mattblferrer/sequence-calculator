@@ -1,0 +1,54 @@
+#pragma once
+
+// The sequences this project can compute, each by a real algorithm. There is one file per family, and registry.cpp puts
+// them all in one list. A family with a table of parameters has a function that returns one entry for each row.
+
+#include <functional>
+#include <optional>
+
+#include "num/limits.hpp"
+#include "num/num.hpp"
+
+constexpr ll ANY_64_BIT = LLONG_MAX;  // for "largest"
+
+struct NativeSequence {
+    int id;
+    ll offset;             // the first n, as in the OEIS
+    optional<ll> largest;  // the largest practical n; empty if the digit limit alone decides
+    function<Num(const Num &n, Limits &limits)> compute;  // only called for offset <= n <= largest
+    const char *method;    // how it works, for the user
+};
+
+const vector<NativeSequence> &native_sequences();  // sorted by id
+const NativeSequence *find_native(int id);                             // nullptr if there is none
+Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits);  // checks "largest" first
+
+// primes.cpp
+Num nth_prime(const Num &n, Limits &limits);
+Num prime_count(const Num &n, Limits &limits);
+Num primorial(const Num &n, Limits &limits);
+
+// divisors.cpp
+Num divisor_count(const Num &n, Limits &limits);
+Num divisor_sum(const Num &n, Limits &limits);
+Num euler_phi(const Num &n, Limits &limits);
+Num moebius(const Num &n, Limits &limits);
+Num distinct_primes(const Num &n, Limits &limits);
+Num prime_factors(const Num &n, Limits &limits);
+Num carmichael_lambda(const Num &n, Limits &limits);
+vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
+
+// recurrences.cpp
+Num fibonacci(const Num &n, Limits &limits);
+Num lucas(const Num &n, Limits &limits);
+
+// combinatorics.cpp
+Num partitions(const Num &n, Limits &limits);
+Num catalan(const Num &n, Limits &limits);
+Num bell(const Num &n, Limits &limits);
+Num factorial(const Num &n, Limits &limits);
+Num central_binomial(const Num &n, Limits &limits);
+
+// digits.cpp
+Num binary_ones(const Num &n, Limits &limits);
+Num collatz_steps(const Num &n, Limits &limits);

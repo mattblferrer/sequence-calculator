@@ -1,0 +1,63 @@
+cmake_minimum_required(VERSION 3.25)
+project(sequence_calculator CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+if(MSVC)
+  message(FATAL_ERROR "Use GCC or Clang: BigInt needs __int128. See AGENTS.md.")
+endif()
+
+option(SANITIZE "Build with the address and undefined-behavior sanitizers (Linux or macOS)" OFF)
+
+add_compile_options(-Wall -Wextra)
+if(SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -g -O1)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+if(EMSCRIPTEN)
+  # run the tests with the Node.js that comes with Emscripten, if CMake didn't find one
+  if(NOT CMAKE_CROSSCOMPILING_EMULATOR)
+    file(GLOB node $ENV{EMSDK}/node/*/node.exe $ENV{EMSDK}/node/*/bin/node)
+    set(CMAKE_CROSSCOMPILING_EMULATOR ${node})
+  endif()
+  add_compile_options(-fwasm-exceptions)
+  # Running out of memory must be an error the engine can report, not the end of the program.
+  add_link_options(-fwasm-exceptions -sALLOW_MEMORY_GROWTH -sMAXIMUM_MEMORY=2GB -sABORTING_MALLOC=0 -sSTACK_SIZE=8MB)
+endif()
+if(MINGW)
+  add_link_options(-static)  # so the programs run without the compiler's DLLs on the PATH
+endif()
+
+add_library(engine STATIC
+  src/num/limits.cpp
+  src/num/big_math.cpp
+  src/native/registry.cpp
+  src/native/primes.cpp
+  src/native/divisors.cpp
+  src/native/recurrences.cpp
+  src/native/combinatorics.cpp
+  src/native/digits.cpp
+  src/engine/engine.cpp)
+target_include_directories(engine PUBLIC src)
+
+add_executable(seqcalc src/cli/main.cpp)
+target_link_libraries(seqcalc engine)
+
+if(EMSCRIPTEN)
+  # the calculator for the web page: web/calculator.js and web/calculator.wasm
+  add_executable(calculator src/wasm/exports.cpp)
+  target_link_libraries(calculator engine)
+  target_link_options(calculator PRIVATE
+    --bind -sMODULARIZE -sEXPORT_NAME=createCalculator -sENVIRONMENT=worker -sFILESYSTEM=0 -sDYNAMIC_EXECUTION=0)
+  set_target_properties(calculator PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/web)
+else()
+  find_package(Threads REQUIRED)
+  add_executable(check_native tools/check_native.cpp)
+  target_link_libraries(check_native engine Threads::Threads)
+endif()
+
+enable_testing()
+add_subdirectory(tests)
