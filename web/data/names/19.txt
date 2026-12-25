@@ -6,6 +6,7 @@ A190051 Expansion of (1-x)*(10*x^4-20*x^3+16*x^2-6*x+1)/(1-2*x)^5.
 A190062 a(n) = n*Fibonacci(n) - Sum_{i=0..n-1} Fibonacci(i).
 A190089 Row sums of the triangular matrix A190088.
 A190090 Diagonal sums of the triangular matrix A190088.
+A190125 If n = product(p_i^e_i), a(n) = product((p_i^e_i)^(p_i^e_i)).
 A190139 a(n) = 2*a(n-1) + a(n-2) + a(n-3) + a(n-4), a(-2)=0, a(-1)=0, a(0)=1, a(1)=1.
 A190140 a(n) = 2*a(n-1) + a(n-2) + 3*a(n-3), a(0)=1.
 A190153 Row sums of the triangle A190152.
@@ -34,6 +35,7 @@ A190576 a(n) = n^2 + 5*n - 5.
 A190577 a(n) = n*(n+2)*(n+4)*(n+6).
 A190578 a(n) = n^7 + n.
 A190621 a(n) = n if n is not divisible by 4, otherwise 0.
+A190623 Mobius transform of A008457.
 A190636 a(n) = (n^3 + 3*n^7)/4.
 A190667 Expansion of (1+2*x)/(1-x^4-2*x^3-2*x^2-x).
 A190705 a(n) = 6*n^2*(2*n + 1).
@@ -47,6 +49,7 @@ A190785 Numbers that are congruent to {0, 2, 3, 5, 7, 9, 11} mod 12.
 A190787 Odd powers of 2 and 9 times odd powers of 2, sorted.
 A190798 Maximum value of k^2 * (n-k).
 A190816 a(n) = 5*n^2 - 4*n + 1.
+A190867 Count of the 3-full divisors of n.
 A190869 a(n) = 10*a(n-1) - 2*a(n-2), a(0)=0, a(1)=1.
 A190870 a(n) = 11*a(n-1) - 22*a(n-2), a(0)=0, a(1)=1.
 A190871 a(n) = 11*a(n-1) - 11*a(n-2), a(0)=0, a(1)=1.
@@ -100,6 +103,7 @@ A190991 a(n) = 13*n + 1.
 A190994 a(n) = a(n-1) + a(n-2), for n>=2, with a(0)=27, a(1)=2.
 A190995 Fibonacci sequence beginning 9, 7.
 A190996 Fibonacci sequence beginning 10, 7.
+A191002 Completely multiplicative function with a(prime(k)) = prime(k)*prime(k+1).
 A191007 a(n) = n*2^(n+1) + (2^(n+3)+(-1)^n)/3.
 A191008 a(n) = (n*3^(n+1)+((5*3^(n+1)+(-1)^(n))/4))/4.
 A191010 a(n) = (n*4^(n+1) + (6*4^(n+1)+(-1)^n)/5)/5.
@@ -113,6 +117,7 @@ A191303 An infinite sequence of 4-digit half-palindromes.
 A191341 a(n) = 4^n - 2*2^n + 3.
 A191370 a(n) = 2*(1+(-1)^n)/3 + 2*A010892(n-1).
 A191413 a(n) = 3*n^2 - 2*n + 7.
+A191414 Unitary Jordan function J_2^*(n).
 A191465 a(n) = 9^n - 2^n.
 A191466 a(n) = 9^n - 5^n.
 A191467 a(n) = 9^n - 7^n.
@@ -135,6 +140,7 @@ A191697 a(n) = r1^n + r2^n + r3^n where r1, r2, r3 are the three roots of x^3 - 
 A191698 a(n) = (122n^3 + 140n^2 + 45n + 3n(-1)^n)/8.
 A191721 Permutations in S_n avoiding the patterns {4321, 34512, 45123, 35412, 43512, 45132, 45213, 53412, 45312, 45231}.
 A191745 a(n) = 12*n^3 + 9*n^2 + 2*n.
+A191750 Dirichlet convolution of A000012 with A007947.
 A191759 Least significant decimal digit of (2n-1)^2.
 A191760 Digital root of the n-th odd square.
 A191761 Last digit of (2*n)^2. Also period 5: repeat [0, 4, 6, 6, 4].
@@ -143,6 +149,7 @@ A191797 a(n) = binomial(F(n), 2) where F(n) = A000045(n).
 A191821 a(n) = n*(2^n - n + 1) + 2^(n-1)*(n^2 - 3*n + 2).
 A191830 Expansion of x^2*(2-3*x)/(1-x-x^2)^2.
 A191869 First differences of the dying rabbits sequence A000044.
+A191871 a(n) = numerator(n^2 / 2^n).
 A191899 Number of compositions of odd natural numbers into 8 parts <=n.
 A191900 Number of compositions of odd natural numbers into 7 parts <=n.
 A191901 Number of compositions of odd natural numbers into 6 parts <= n.
@@ -150,10 +157,13 @@ A191902 Number of compositions of odd positive integers into 5 parts <= n.
 A191903 Number of compositions of odd natural numbers into 4 parts <= n.
 A191967 n * (numbers that are not divisible by 3).
 A191968 a(n) = Fibonacci(8n+5) mod Fibonacci(8n+1).
+A192006 a(n) = Sum_{d|n} Kronecker(-14, d) with a(0) = 2.
+A192013 a(n) = Sum_{d|n} Kronecker(-6, d).
 A192021 The Wiener index of the binomial tree of order n.
 A192023 The Wiener index of the comb-shaped graph |_|_|...|_| with 2n (n>=1) nodes. The Wiener index of a connected graph is the sum of the distances between all unordered pairs of vertices in the graph.
 A192025 The Wiener index of the double-comb graph \/_\/_\/...\/_\/ with 3n (n>=1) nodes. The Wiener index of a connected graph is the sum of the distances between all unordered pairs of vertices in the graph.
 A192033 Expansion of g.f. x*(3*x^2+x+1)/((x-1)*(2*x-1)*(x+1)).
+A192066 Sum of the odd unitary divisors of n.
 A192080 Expansion of 1/((1-x)^6 - x^6).
 A192107 Sum of all the n-digit numbers whose digits are all odd.
 A192136 a(n) = (5*n^2 - 3*n + 2)/2.
@@ -452,6 +462,8 @@ A194524 First coordinate of (4,7)-Lagrange pair for n.
 A194525 Second coordinate of (4,7)-Lagrange pair for n.
 A194526 First coordinate of (5,6)-Lagrange pair for n.
 A194527 Second coordinate of (5,6)-Lagrange pair for n.
+A194532 Jordan function ratio J_6(n)/J_2(n).
+A194533 Jordan function ratio J_8(n)/J_2(n).
 A194585 Starting points of stapled intervals of length 17.
 A194599 Units' digits of the nonzero hexagonal numbers.
 A194605 Number of ways to place 2 nonattacking kings on an n X n X n X n raumschach board (four-dimensional chessboard).
@@ -529,6 +541,7 @@ A195161 Multiples of 8 and odd numbers interleaved.
 A195162 Generalized 12-gonal numbers: k*(5*k-4) for k = 0, +-1, +-2, ...
 A195163 1000-gonal numbers: a(n) = n*(499*n - 498).
 A195197 Number of Hamiltonian cycles in the generalized Petersen Graph P(n,2).
+A195198 Characteristic function of squares or three times squares.
 A195201 a(n) is the largest prime factor of the number made by taking the previous term and duplicating the final digit, a(1) = 1.
 A195241 Expansion of (1-x+19*x^3-3*x^4)/(1-x)^3.
 A195309 Row sums of an irregular triangle read by rows in which row n lists the next A026741(n+1) natural numbers A000027.
@@ -546,11 +559,13 @@ A195322 a(n) = 20*n^2.
 A195323 a(n) = 22*n^2.
 A195339 Expansion of 1/(1-4*x+2*x^3+x^4).
 A195350 Expansion of (1 - 3*x - x^2)/(1 - 4*x + 2*x^3 + x^4).
+A195459 a(n) = phi(3*n)/2.
 A195460 a(n) = 2^(2*n+1) - 3*2^n - 1.
 A195463 a(n) = 4^(n+1) + 7.
 A195464 a(n) = 2^(4*n + 3) + 2*4^n + 3.
 A195503 Numerators b(n) of Pythagorean approximations b(n)/a(n) to sqrt(3).
 A195572 Numerators b(n) of Pythagorean approximations b(n)/a(n) to 1/5.
+A195587 a(n) = A163659(n^2), where A163659 is the logarithmic derivative of Stern's diatomic series (A002487).
 A195590 Number of ways to place 2n nonattacking kings on a vertical cylinder 4 X 2n.
 A195591 Number of ways to place 3n nonattacking kings on a vertical cylinder 6 X 2n.
 A195592 Number of ways to place 4n nonattacking kings on a vertical cylinder 8 X 2n.
@@ -587,6 +602,7 @@ A195906 A periodic sequence.
 A195917 Numbers k such that both k+1 and 7k+1 are squares.
 A195938 a(n) = n/2 if n mod 4 = 2, 0 otherwise.
 A195971 Number of n X 1 0..4 arrays with each element x equal to the number its horizontal and vertical neighbors equal to 2,0,1,3,4 for x=0,1,2,3,4.
+A195986 Exponent of the largest power of 2 that divides 5^n - 3^n.
 A196081 Dungeons and Dragons Ability Modifier Sequence.
 A196279 Let r= (7n) mod 10 and x=floor(7n/10) be the last digit and leading part of 7n. Then a(n) = (x-2r)/7.
 A196280 a(n) = binomial(n+9, 9)*8^n.
@@ -606,6 +622,7 @@ A196508 a(n) = 2^n*(n^2 - n + 4) - 4.
 A196512 Expansion of g.f. (1-9*x)/(1-28*x).
 A196513 a(n) = 1*4*7 + 4*7*10 + 7*10*13 + ... (n terms).
 A196514 Partial sums of A100381.
+A196524 a(n) = phi(n)*tau(n^2).
 A196570 LAN party numbers.
 A196593 Number of fixed tree-like convex polyominoes.
 A196655 a(n) = 33*2^(n+1) + 7.
@@ -635,6 +652,9 @@ A197604 a(n) = floor((n+1/n)^5).
 A197605 Floor( ( n + 1/n )^6 ).
 A197649 a(n) = Sum_{k=0..n} k*Fibonacci(2*k).
 A197652 Numbers that are congruent to 0 or 1 mod 10.
+A197774 Suppose n has prime factorization n = p1^a1 * p2^a2 * ... * pk^ak. Then a(n) = (-1)^(n1 + n2 + ... + nk) if all the ai are ni^2 and a(n) = 0 otherwise.
+A197863 Smallest powerful number that is a multiple of n.
+A197881 Number of times n occurs in A197863.
 A197903 a(n) = ceiling((n+1/n)^4).
 A197904 a(n) = ceiling((n+1/n)^5).
 A197907 Ceiling((n+1/n)^8).
@@ -647,12 +667,14 @@ A198148 a(n) = n*(n+2)*(9 - 7*(-1)^n)/16.
 A198274 a(n) = 13*2^n-1.
 A198275 a(n) = 17*2^n - 1.
 A198276 a(n) = 19*2^n-1.
+A198286 a(n) = Sum_{d|n} (A053143(d) or smallest square divisible by d).
 A198294 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+217)^2 = y^2.
 A198306 Moore lower bound on the order of a (6,g)-cage.
 A198307 Moore lower bound on the order of a (7,g)-cage.
 A198308 Moore lower bound on the order of an (8,g)-cage.
 A198309 Moore lower bound on the order of a (9,g)-cage.
 A198310 Moore lower bound on the order of a (10,g)-cage.
+A198328 The Matula-Goebel number of the rooted tree obtained from the rooted tree with Matula-Goebel number n after removing the leaves, together with their incident edges.
 A198392 a(n) = (6*n*(3*n+7)+(2*n+13)*(-1)^n+3)/16 + 1.
 A198396 a(n) = 6^n - 6*n.
 A198397 a(n) = 7^n - 7*n.

@@ -12,7 +12,9 @@ A340228 a(n) is the sum of the lengths of all the segments used to draw a rectan
 A340257 a(n) = 2^n * (1+n*(n+1)/2).
 A340266 The number of degrees of freedom in a quadrilateral cell for a serendipity finite element space of order n.
 A340309 Number of ordered pairs of vertices which have two different shortest paths between them in the n-Hanoi graph (3 pegs, n discs).
+A340323 Multiplicative with a(p^e) = (p + 1) * (p - 1)^(e - 1).
 A340326 a(n) = a(n-2) + (-1)^n*a(n-1) + n*(1-(-1)^n) with a(0) = a(1) = 1.
+A340368 Multiplicative with a(p^e) = (p - 1) * (p + 1)^(e-1).
 A340395 a(n) = A340131(A001006(n)).
 A340403 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(4,n) (with n at least 4) missing three edges, where the removed edges are incident to different vertices in the 4-point set and none of the removed edges are incident to the same vertex in the other set.
 A340404 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where the removed edges are incident to different vertices in the 5-point set and none of the removed edges are incident to the same vertex in the other set.
@@ -35,12 +37,16 @@ A340648 a(n) is the maximum number of nonzero entries in an n X n sign-restricte
 A340670 Number of complex base i-1 points which can be represented within n bits and negated within those n bits.
 A340709 Let k = n/2 + floor(n/4) if n is even, otherwise (3n+1)/2; then a(n) = A093545(k).
 A340760 Number of partitions of n into 4 parts whose largest 3 parts have the same parity.
+A340774 Dirichlet g.f.: Sum_{n>0} a(n)/n^s = zeta(s-1) * zeta(2*s-1).
 A340849 a(n) = A001045(n) + A052928(n).
+A340850 Dirichlet g.f.: Sum_{n>0} a(n)/n^s = zeta(s) * zeta(s-2) / (zeta(s-1))^2.
 A340897 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 3) missing two edges, where the two removed edges are not incident to the same vertex in the 6-point set and are also not incident to the same vertex in the other set.
 A340898 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(3,n) (with n at least 4) missing three edges, where all three removed edges are incident to the same vertex in the 3-point set.
 A340899 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(4,n) (with n at least 4) missing three edges, where all three removed edges are incident to the same vertex in the 4-point set.
 A341029 Twice the area of the convex hull around dragon curve expansion level n.
+A341042 Multiplicative projection of odd part of n.
 A341043 a(n) = 16*n^3 - 36*n^2 + 30*n - 9.
+A341090 Fully multiplicative: for any prime p, if the reversal of p in base 10, say q, is prime, then a(p) = q, otherwise a(p) = p.
 A341092 Rows of Pascal's triangle which contain a 3-term arithmetic progression of a certain form: a(n) = (2*n^2 + 22*n + 37 + (2*n + 3)*(-1)^n)/8.
 A341208 a(n) = F(n+4) * F(n+1) - 4 * (-1)^n where F(n) = A000045(n) are the Fibonacci numbers.
 A341209 a(n) = (n^3 + 6*n^2 + 17*n + 6)/6.
@@ -49,9 +55,12 @@ A341248 a(n) = 5*a(n-1) - 4*a(n-3) for n >= 4, where a(1) = 1, a(2) = 4, a(3) = 
 A341250 a(n) = 5*a(n-1) - 4*a(n-3) for n >= 4, where a(1) = 1, a(2) = 3, a(3) = 13.
 A341277 Number of length-n binary mesosome-avoiding strings.
 A341307 Expansion of (x^9+x^8+2*x^7+x^6+2*x^5+2*x^4+x^3+x^2+1)/(1-x^6)^2.
+A341343 Dirichlet g.f.: Sum_{n>=1} a(n)/n^s = (zeta(s))^3 / (zeta(3*s))^2.
 A341414 a(n) = (Fibonacci(n)*Lucas(n)) mod 10.
 A341441 Total number of triangles visible in a regular (2n+1)-gon with all diagonals drawn.
 A341463 a(n) = (-1)^(n+1) * (3^n+1)/2.
+A341528 a(n) = n * sigma(A003961(n)), where A003961 shifts the prime factorization of n one step towards larger primes, and sigma is the sum of the divisors of n.
+A341529 a(n) = sigma(n) * A003961(n), where A003961 shifts the prime factorization of n one step towards larger primes, and sigma is the sum of the divisors of n.
 A341543 a(n) = sqrt( Product_{j=1..n} Product_{k=1..2} (4*sin((2*j-1)*Pi/(2*n))^2 + 4*sin((2*k-1)*Pi/2)^2) ).
 A341544 a(n) = sqrt( Product_{j=1..n} Product_{k=1..4} (4*sin((2*j-1)*Pi/(2*n))^2 + 4*sin((2*k-1)*Pi/4)^2) ).
 A341549 a(n) = Sum_{k=1..n} (-1)^(n+k)*A087322(n,k).
@@ -65,6 +74,10 @@ A341582 Number of simple moves of the smallest disk in the solution to the Tower
 A341583 Geometric length of the solution to the Towers of Hanoi exchanging disks puzzle with 3 pegs and n disks.
 A341590 a(n) = (Sum_{j=1..3} StirlingS1(3,j)*(2^j-1)^n)/3!.
 A341597 a(n) = A144066(n+3,3).
+A341635 a(n) = Sum_{d|n} phi(d) * mu(d) * mu(n/d).
+A341636 a(n) = Sum_{d|n} phi(d) * tau(d) * tau(n/d).
+A341637 a(n) = Sum_{d|n} phi(d) * sigma(d) * sigma(n/d).
+A341638 a(n) = Sum_{d|n} phi(d) * sigma(d) * tau(n/d).
 A341703 a(n) = 6*binomial(n,4) + 2*binomial(n,2) + 1.
 A341704 a(n) = 20*binomial(n,6) + 2*binomial(n,3) + 1.
 A341705 a(n) = 70*binomial(n,8) + 2*binomial(n,4) + 1.
@@ -72,6 +85,13 @@ A341735 a(n) = A007678(2*n+1).
 A341740 a(n) is the maximum value of the magic constant in a normal magic triangle of order n.
 A341744 a(0)=1, a(1)=2; for n > 1, a(n) = a(n - a(n-2)) + n.
 A341768 a(n) = n * (binomial(n,2) - 2).
+A341772 a(n) = Sum_{d|n} phi(d) * J_2(n/d).
+A341831 Dirichlet g.f.: 1 / zeta(s)^5.
+A341832 Dirichlet g.f.: 1 / zeta(s)^6.
+A341833 Dirichlet g.f.: 1 / zeta(s)^7.
+A341834 Dirichlet g.f.: 1 / zeta(s)^8.
+A341835 Dirichlet g.f.: 1 / zeta(s)^9.
+A341836 Dirichlet g.f.: 1 / zeta(s)^10.
 A341893 Indices of triangular numbers that are one-tenth of other triangular numbers.
 A341895 Indices of triangular numbers that are ten times other triangular numbers.
 A341896 a(n) is the number of words of length n over the alphabet {a,b,c} with an even number of appearances of the letter 'a' and the sum of appearances of the letters 'b' and 'c' add up to at most 3.
@@ -79,6 +99,7 @@ A341905 a(n) = a(n-1) + a(n-2) + 2*a(n-3) with a(0) = 3, a(1) = 0, a(2) = 2.
 A341927 Bisection of the numerators of the convergents of cf(1,4,1,6,1,6,...,6,1).
 A341928 a(n) = F(n+4) * F(n+2) + 7 * (-1)^n where F(n) = A000045(n) are the Fibonacci numbers.
 A341929 Bisection of the numerators of the convergents of cf (1,1,6,1,6,1,...,6,1).
+A342007 Multiplicative with a(p^e) = p^floor(e/p).
 A342073 Number of n-colorings of the vertices of the 5-dimensional cross polytope such that no two adjacent vertices have the same color.
 A342074 Number of n-colorings of the vertices of the 6-dimensional cross polytope such that no two adjacent vertices have the same color.
 A342075 Number of n-colorings of the vertices of the 7-dimensional cross polytope such that no two adjacent vertices have the same color.
@@ -98,10 +119,15 @@ A342380 Expansion of e.g.f. (exp(x)-1)*(exp(x) - x^4/24 - x^3/6 - x^2/2 - x - 1)
 A342397 Expansion of the o.g.f. (2*x^2 + 3*x + 2)*x/((x + 1)^2*(x - 1)^4).
 A342404 a(n) = binomial(n,2)*(2^(n-2) - n + 1).
 A342405 a(n) = (27^n - 3*9^n - 3*12^n)/6 + 6^n.
+A342470 a(n) = Sum_{d|n} phi(d)^4.
 A342482 a(n) = n*(2^(n-1) - n - 1).
 A342483 a(n) = binomial(n,2)*(2^(n-2) - n).
+A342534 a(n) = Sum_{k=1..n} phi(gcd(k, n))^2.
+A342535 a(n) = Sum_{k=1..n} phi(gcd(k, n))^3.
 A342558 a(n) is the maximum number of distinct currents > 0 in a network of n one-ohm resistors with a total resistance of 1 ohm.
 A342580 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where all three removed edges are incident to the same vertex in the 5-point set.
+A342661 a(n) = n * sigma(A064989(n)), where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and sigma gives the sum of the divisors of its argument.
+A342662 a(n) = sigma(n) * A064989(n), where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and sigma is the sum of the divisors of n.
 A342696 a(n) = floor(n/12).
 A342709 12-gonal (dodecagonal) square numbers.
 A342710 Solutions x to the Pell-Fermat equation x^2 - 5*y^2 = 4.
@@ -121,6 +147,7 @@ A343008 a(n) = F(n+5) * F(n+2) - 12 * (-1)^n where F(n) = A000045(n) are the Fib
 A343010 Integers k for which there exist three consecutive Fibonacci numbers a, b, and c such that a*b*c = k*(a+b+c).
 A343028 a(n) = floor(11*n / 3).
 A343034 Positive numbers m such that m^2 with last digit z deleted is still a perfect square k^2, and z divides m-k.
+A343068 Multiplicative with a(p^e) = e*a(p-1).
 A343077 a(n) is the smallest number that is the sum of n positive 4th powers in two ways.
 A343078 a(n) is the smallest number that is the sum of n positive 5th powers in two ways.
 A343080 a(n) is the smallest number that is the sum of n positive squares in three ways.
@@ -144,17 +171,31 @@ A343328 a(0) = 0. a(n) = the second smallest number greater than a(n-1) that can
 A343372 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(3,n) (with n at least 4) missing three edges, where exactly two removed edges are incident to the same vertex in the 3-point set and exactly two removed edges are incident to the same vertex in the other set.
 A343373 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(4,n) (with n at least 4) missing three edges, where exactly two removed edges are incident to the same vertex in the 4-point set and exactly two removed edges are incident to the same vertex in the other set.
 A343374 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where exactly two removed edges are incident to the same vertex in the 5-point set and exactly two removed edges are incident to the same vertex in the other set.
+A343430 Part of n composed of prime factors of the form 3k-1.
+A343431 Part of n composed of prime factors of the form 6k-1.
+A343442 If n = Product (p_j^k_j) then a(n) = Product (p_j + 2), with a(1) = 1.
+A343443 If n = Product (p_j^k_j) then a(n) = Product (k_j + 2), with a(1) = 1.
 A343461 a(n) is the maximum number of regular n-gons that can be arranged around a vertex without overlapping.
 A343462 Number of n-digit positive integers that undulate.
 A343485 Area of the convex hull around terdragon expansion level n, measured in unit triangles.
+A343497 a(n) = Sum_{k=1..n} gcd(k, n)^3.
+A343498 a(n) = Sum_{k=1..n} gcd(k, n)^4.
+A343499 a(n) = Sum_{k=1..n} gcd(k, n)^5.
+A343508 a(n) = Sum_{k=1..n} gcd(k, n)^6.
+A343509 a(n) = Sum_{k=1..n} gcd(k, n)^7.
+A343525 If n = Product (p_j^k_j) then a(n) = Product (2*p_j^k_j + 1), with a(1) = 1.
+A343526 Number of divisors of n^7.
 A343539 a(n) = (2*n+1)*Lucas(2*n+1).
 A343543 a(n) = n*Lucas(2*n).
 A343560 a(n) = (n-1)*(4*n+1).
 A343561 2nd row of A341867: a(n) = (n^2+15*n+32)*2^(n-3).
+A343569 If n = Product (p_j^k_j) then a(n) = Product (2*(p_j^k_j + 1)), with a(1) = 1.
+A343570 If n = Product (p_j^k_j) then a(n) = Product (p_j^k_j + 3), with a(1) = 1.
 A343578 a(n) = 32*n^2 - 40*n + 10.
 A343586 a(n) = the sum of all the multiples of 2 or 5 less than or equal to 10^n.
 A343608 a(n) = [n/5]*[n/5 - 1]*(3n - 10[n/5 + 1])/6, where [.] = floor: upper bound for minimum number of monochromatic triangles in a 3-edge-colored complete graph K_n.
 A343609 a(n) = floor(n/9).
+A343785 a(n) is completely multiplicative with a(p^e) = (-1)^e if p == 2 (mod 3) and a(p^e) = 1 otherwise.
 A343800 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where exactly two removed edges are incident to the same vertex in the 6-point set and exactly two removed edges are incident to the same vertex in the other set.
 A343808 Partial sums of A062074.
 A343885 a(n) = a(n-1) - a(n-2) + a(n-3) + a(n-4), with a(1) = a(2) = a(3) = a(4) = 1.
@@ -163,12 +204,40 @@ A343941 Number of strict integer partitions of 2*n with reverse-alternating sum 
 A343949 Shortest distance from curve start to end along the segments of dragon curve expansion level n, and which is the diameter of the curve as a graph.
 A343994 Number of nodes in graph BC(n,2) when the internal nodes are counted with multiplicity.
 A344004 Number of ordered subsequences of {1,...,n} containing at least three elements and such that the first differences contain only odd numbers.
+A344042 a(n) = n * Sum_{d|n} sigma(d)^2 / d.
+A344043 a(n) = n * Sum_{d|n} sigma(d)^3 / d.
+A344044 a(n) = Sum_{d|n} sigma(d)^3.
+A344082 a(n) = n * Sum_{d|n} tau(d)^3 / d, where tau(n) is the number of divisors of n.
 A344109 a(n) = (5*2^n + 7*(-1)^n)/3.
 A344121 a(n) is the multiplicative inverse of 24 (mod 7^n).
 A344126 Coordination sequence for the hypertriangular lattice.
+A344132 a(n) = Sum_{i|n, j|n, k|n} gcd(i,j,k).
+A344133 a(n) = Sum_{i|n, j|n, k|n} i*j*k/gcd(i,j,k).
+A344134 a(n) = Sum_{i|n, j|n, k|n} lcm(i,j,k).
+A344135 a(n) = Sum_{i|n, j|n, k|n} i*j*k/lcm(i,j,k).
+A344138 a(n) = Sum_{x_1|n, x_2|n, x_3|n, x_4|n} gcd(x_1,x_2,x_3,x_4).
+A344139 a(n) = Sum_{x_1|n, x_2|n, x_3|n, x_4|n, x_5|n} gcd(x_1,x_2,x_3,x_4,x_5).
 A344215 a(n) = n*(3^(n-1) - 2^(n-1)).
+A344219 Number of cyclic subgroups of the group (C_n)^5, where C_n is the cyclic group of order n.
+A344221 a(n) = Sum_{k=1..n} tau(gcd(k,n)^3), where tau(n) is the number of divisors of n.
+A344222 a(n) = Sum_{k=1..n} tau(gcd(k,n)^4), where tau(n) is the number of divisors of n.
 A344236 Number of n-step walks from a universal vertex to the other on the diamond graph.
 A344261 Number of n-step walks from one of the vertices with degree 3 to itself on the four-vertex diamond graph.
+A344299 Expansion of Sum_{k>=1} (-1)^(k+1) * x^(k^2) / (1 - x^(k^2)).
+A344300 Expansion of Sum_{k>=1} (-1)^(k+1) * k^2 * x^(k^2) / (1 - x^(k^2)).
+A344302 Number of cyclic subgroups of the group (C_n)^6, where C_n is the cyclic group of order n.
+A344303 Number of cyclic subgroups of the group (C_n)^7, where C_n is the cyclic group of order n.
+A344304 Number of cyclic subgroups of the group (C_n)^8, where C_n is the cyclic group of order n.
+A344305 Number of cyclic subgroups of the group (C_n)^9, where C_n is the cyclic group of order n.
+A344306 Number of cyclic subgroups of the group (C_n)^10, where C_n is the cyclic group of order n.
+A344326 Dirichlet g.f.: zeta(s)^2/zeta(2*s-1).
+A344327 Number of divisors of n^4.
+A344328 Number of divisors of n^5.
+A344329 Number of divisors of n^6.
+A344335 Number of divisors of n^8.
+A344336 Number of divisors of n^9.
+A344337 a(n) = 9^omega(n), where omega(n) is the number of distinct primes dividing n.
+A344372 a(n) = Sum_{k = 1..n} gcd(2*k, n).
 A344389 a(n) is the number of nonnegative numbers < 10^n with all digits distinct.
 A344410 a(n) = (3*n^2 - 1) * (3*n^2 - 2) * (3*n^3 - 3*n + 1)/2.
 A344420 a(n) = floor(n/11).
@@ -176,21 +245,27 @@ A344423 a(n) = 10^(2*n+2) + 111*10^n + 1.
 A344538 Lexicographically earliest sequence such that |a(n+1)-a(n)| is a cube > 1 and no number occurs twice; a(0) = 0.
 A344564 a(n) = [x^n] 3/(1 - 2*x)^5.
 A344679 Number of 2-matchings of the n-th centered square grid graph.
+A344683 Dirichlet convolution of the Euler totient function with itself, applied twice.
 A344684 Sum of two consecutive products of Fibonacci and Pell numbers: F(n)*P(n) + F(n+1)*P(n+1).
 A344747 a(n) = (1/6)*(3^n + (-2)^n - 1).
 A344791 a(n) is the number of 2-point antichains in the poset D_{2n+1} of type D, whose elements are compositions of 2n+1.
 A344805 Numbers that are the sum of six squares in one or more ways.
 A344866 Number of polygons formed when every pair of vertices of a regular (2n-1)-gon are joined by an infinite line.
+A344875 Multiplicative with a(2^e) = 2^(1+e) - 1, and a(p^e) = p^e - 1 for odd primes p.
 A344907 Number of polygon edges formed when every pair of vertices of a regular (2n-1)-gon is joined by an infinite line.
 A344920 The Worpitzky transform of the squares.
 A345019 Numbers whose last digit is refactorable.
 A345031 a(n) = 6*a(n-1) - 7*a(n-2) - 2*a(n-3) for n >= 3, with a(0) = a(1) = 0, a(2) = 1.
+A345052 a(n) = A003557(n) * A048250(n) * A173557(n).
+A345082 Number of elements of order n in R/Z X Z/2Z.
 A345095 a(n) is the sum of the two preceding terms if n is even or n < 8, and the sum of the two rightmost digits of a(n-1) if n is odd, with a(0) = 0, a(1) = 1.
 A345097 a(n) is the sum of the two preceding terms if n is odd or n < 8, and of the two rightmost digits of a(n-1) if n is even, with a(0) = 0, a(1) = 1.
 A345118 a(n) is the sum of the lengths of all the segments used to draw a square of side n representing a basketweave pattern where all the multiple strands are of unit width, the horizontal ones appearing as 1 X 3 rectangles, while the vertical ones as unit area squares.
 A345207 Number of (unlabeled) 7-paths with n vertices.
 A345225 a(n) = order of 2-primary subgroup of the group K_n(Z).
 A345240 a(1) = 1; thereafter a(n) = A161406(a(n-1)).
+A345261 a(n) = Sum_{d|n} d * rad(d).
+A345264 a(n) = Sum_{d|n} rad(d) * mu(n/d)^2.
 A345339 a(n) = 18*n + 20.
 A345448 Number of tilings of a 2 X n rectangle with dominoes and long L-shaped 4-minoes.
 A345455 a(n) = Sum_{k=0..n} binomial(5*n+1,5*k).
@@ -204,6 +279,7 @@ A345498 Numbers that are the sum of nine squares in one or more ways.
 A345508 Numbers that are the sum of ten squares in one or more ways.
 A345509 Numbers that are the sum of ten squares in two or more ways.
 A345510 Numbers that are the sum of ten squares in three or more ways.
+A345699 Multiplicative with a(p) = a(p-1) and a(p^e) = a(p) + a(e) if e>1.
 A345701 a(n) = 3*n^3 - 1.
 A345702 Numbers that can be written as 2*a^2 - 1 and 3*b^3 - 1.
 A345735 A prime-generating quasipolynomial: a(n) = 6*floor(n^2/4) + 17.
@@ -218,6 +294,7 @@ A346007 Let b=5. If n == -i (mod b) for 0 <= i < b, then a(n) = binomial(b,i+1)*
 A346054 Number of ways to tile a 3 X n strip with dominoes and L-shaped 5-minoes.
 A346174 Inverse binomial transform of A317614.
 A346178 Expansion of (1-2*x)/(1-10*x).
+A346234 Dirichlet inverse of A003961, where A003961(n) is fully multiplicative with a(prime(k)) = prime(k+1).
 A346273 Number of compositions of graph C_3 X P_n.
 A346295 a(n) = Sum_{k=0..n} (2^k + 1) * (2^k + 2) / 2.
 A346296 a(0) = 1; thereafter a(n) = 2*a(n-1) + 1, with digits rearranged into nondecreasing order.
@@ -233,6 +310,8 @@ A346513 a(n) = Fibonacci(n+1)^3 - Fibonacci(n)^3.
 A346514 a(n) = n^4 + 28*n^3 + 252*n^2 + 784*n + 448.
 A346515 a(n) = n*(n+2)*(n+4)*(n+6)*(n+8)*(n+10)*(n+12)*(n+14).
 A346535 Numbers obtained by adding the first k repdigits that consist of the same digit, for some number k.
+A346612 Moebius transform of A019554.
+A346613 Inverse Moebius transform of A019554.
 A346629 Number of n-digit positive integers that are the product of two integers ending with 2.
 A346636 a(n) is the number of quadruples (a_1, a_2, a_3, a_4) having all terms in {1,...,n} such that there exists a quadrilateral with these side lengths.
 A346637 a(n) is the number of quintuples (a_1,a_2,a_3,a_4,a_5) having all terms in {1,...,n} such that there exists a pentagon with these side-lengths.
@@ -241,9 +320,27 @@ A346642 a(n) = Sum_{j=1..n} Sum_{i=1..j} j^3*i^3.
 A346796 Number of equivalence classes of triangles in an n-dimensional hypercube, equivalent up to translation of difference vectors corresponding to edges.
 A346803 Numbers that are the sum of nine squares in ten or more ways.
 A347017 a(n) = floor(2^(n-1)) - binomial(n,3) + binomial(n,2) - n + 1.
+A347090 Dirichlet inverse of A332844.
+A347092 Dirichlet inverse of A322577, which is the convolution of Dedekind psi with Euler phi.
+A347101 Fully multiplicative with a(prime(k)) = A001223(k), where A001223 gives the distance from the k-th prime to the (k+1)-th prime.
 A347107 a(n) = Sum_{1 <= i < j <= n} j^3*i^3.
+A347123 Fully multiplicative with a(prime(k)) = prime(1+floor(A001223(k)/2)).
+A347124 Möbius transform of A341528, n * sigma(A003961(n)).
+A347125 Möbius transform of A341529, sigma(n) * A003961(n).
+A347127 a(n) = A327251(n) / A003557(n).
+A347128 a(n) = A018804(n) / A003557(n), where A018804 is Pillai's arithmetical function.
+A347136 a(n) = Sum_{d|n} d * A003961(n/d), where A003961 shifts the prime factorization of its argument one step towards larger primes.
+A347137 a(n) = Sum_{d|n} phi(d) * A003961(n/d), where A003961 shifts the prime factorization of its argument one step towards larger primes, and phi is Euler totient function.
+A347149 Dirichlet g.f.: Product_{primes p} (1 + 3/p^s).
+A347176 G.f.: Sum_{k>=1} (-1)^(k+1) * k * x^(k^2) / (1 - x^(k^2)).
+A347236 a(n) = Sum_{d|n} A061019(d) * A003961(n/d), where A061019 negates the primes in the prime factorization, while A003961 shifts the factorization one step towards larger primes.
+A347237 Möbius transform of A347236.
+A347238 Dirichlet inverse of A347236.
+A347291 Multiplicative function defined by a(p) = 2 and a(p^k) = p^(k-1) for k >= 2.
 A347319 a(n) = (2*n+1)*(n^3-2*n^2+n+1).
 A347365 a(n) = n * (2-(-1)^n), or zero together with first differences of even triangular numbers halved (A074378).
+A347379 Möbius transform of A108951, the primorial inflation of n.
+A347385 Dedekind psi function applied to the odd part of n: a(n) = A001615(A000265(n)).
 A347477 Number of total dominating sets in the complement graph of the n-cycle.
 A347478 Number of total dominating sets in the n-alkane graph.
 A347481 Number of total dominating sets in the n-dipyramidal graph.
@@ -282,6 +379,8 @@ A347861 a(n) = A000032(n)*A000032(n+1) mod A000032(n+2).
 A347902 a(n) = a(n-1) + a(n-3) + a(n-4) with initial values a(0) = 8, a(1)=5, a(2) = 13, a(3) = 30.
 A347922 Number of minimal total dominating sets in the n X n rook complement graph.
 A347941 For sets of n random points in the real plane, a(n) is an upper bound for the minimum number of nearest neighbors.
+A348011 a(n) = phi(n^2) * Sum_{d|n} 2^omega(d) / d.
+A348061 a(n) = Sum_{k=1..n, gcd(n,k) = 1} n / gcd(n,k-1).
 A348134 Number of ways two L-tiles (with rotation) can be placed on an n X n square.
 A348204 Fibonacci-like sequence of composite numbers with a(0) = 759135467284, a(1) = 74074527465.
 A348224 Lower matching number of the n-triangular honeycomb acute knight graph.
@@ -299,6 +398,7 @@ A348309 a(n) = Sum_{k=0..floor(n/8)} (-1)^k * binomial(n-4*k,4*k).
 A348310 a(n) = Sum_{k=0..floor(n/10)} (-1)^k * binomial(n-5*k,5*k).
 A348405 a(0) = 1, a(n) + a(n+1) = round(2^n/9), n >= 0.
 A348407 a(n) = ((n+1)*3*2^(n+1) + 29*2^n + (-1)^n)/9.
+A348512 a(n) = A003959(sigma(n)), where A003959 is multiplicative with a(p^e) = (p+1)^e and sigma is the sum of divisors function.
 A348536 Number of partitions of n into 3 parts that divide n.
 A348537 Number of partitions of n into 3 parts whose largest part divides n.
 A348543 Number of partitions of n into 3 parts with at least 1 odd part.
@@ -312,25 +412,63 @@ A348644 a(n) = (18*n + 1)*(24*n + 1)*(144*n + 11).
 A348645 a(n) = (12*n + 1)*(5184*n^2 + 540*n + 13).
 A348646 a(n) = (72*n + 5)*(1296*n^2 + 153*n + 4).
 A348663 Number of tree polyominoes with width 3 and height n.
+A348746 Fully multiplicative with a(2) = 3, a(3) = 5, a(A002144(n)) = A002144(1+n) and a(A002145(1+n)) = a(A002145(1+n)) for all n >= 1, where A002144 and A002145 give the primes of the form 4k+1 and 4k+3 respectively.
+A348747 Fully multiplicative with a(2) = 1, a(3) = 2, a(5) = 3, a(A002144(1+n)) = A002144(n) and a(A002145(1+n)) = a(A002145(1+n)) for all n >= 1, where A002144 and A002145 give the primes of the form 4k+1 and 4k+3 respectively.
+A348750 a(n) = A064989(A064989(sigma(A003961(A003961(n))))), where A003961 shifts the prime factorization of n one step towards larger primes, and A064989 shifts it back towards smaller primes.
 A348776 The numbers >= 2 with 3 repeated.
 A348845 Part two of the trisection of A017101: a(n) = 11 + 24*n.
 A348919 Sum of the middle parts of the partitions of k into 3 parts for all 0 <= k <= n.
+A348930 a(n) = A038502(sigma(n)), where A038502 is fully multiplicative with a(3) = 1, and a(p) = p for any other prime p.
+A348963 a(n) is multiplicative with a(p^e) = Sum_{d|e} p^(e-d).
+A349025 a(n) is multiplicative with a(p^e) = Sum_{d||e} p^(e-d), where d||e are the unitary divisors of e.
 A349050 Number of multisets of size n that have no alternating permutations and cover an initial interval of positive integers.
 A349055 Number of multisets of size n that have an alternating permutation and cover an initial interval of positive integers.
 A349118 Row sums of a triangle based on A261327.
+A349122 Inverse Möbius transform of A349128, where A349128(n) = phi(A064989(n)), A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and phi is Euler totient function.
+A349125 Dirichlet inverse of A064989, where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p.
+A349127 Möbius transform of A064989, where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p.
+A349128 a(n) = phi(A064989(n)), where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and phi is Euler totient function.
+A349129 a(n) = Sum_{d|n} A003958(d) * A003959(n/d), where A003958 is fully multiplicative with a(p) = (p-1), and A003959 is fully multiplicative with a(p) = (p+1).
+A349130 a(n) = Sum_{d|n} d * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1).
+A349131 a(n) = Sum_{d|n} phi(d) * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1), and phi is Euler totient function.
+A349132 a(n) = Sum_{d|n} psi(d) * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1), and psi is Dedekind psi function, A001615.
+A349170 a(n) = Sum_{d|n} d * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1).
+A349171 a(n) = Sum_{d|n} phi(d) * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1), and phi is Euler totient function.
+A349172 a(n) = Sum_{d|n} psi(d) * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1), and psi is Dedekind psi function, A001615.
 A349187 Number of tilings of a 5 X n rectangle using n pentominoes of shapes X, Y, Z.
 A349201 a(n) = [x^n] ((x^2*(1 + 3*x + x^2 - 2*x^3 + 3*x^4 + x^5 - x^6))/((-1 + x)^4 *(1 + x)^3)).
+A349340 Dirichlet inverse of A003557, where A003557 is multiplicative with a(p^e) = p^(e-1).
+A349341 Dirichlet inverse of A026741, which is defined as n if n is odd, n/2 if n is even.
+A349343 Dirichlet inverse of A193356, which is defined as n if n is odd, 0 if n is even.
+A349350 Dirichlet inverse of A057521, the powerful part of n.
+A349355 Dirichlet convolution of A003958 with A063441 (Dirichlet inverse of A003959), where A003958 and A003959 are fully multiplicative with a(p) = p-1 and p+1 respectively.
+A349356 Dirichlet convolution of A003959 with A097945 (Dirichlet inverse of A003958), where A003958 and A003959 are fully multiplicative with a(p) = p-1 and p+1 respectively.
+A349379 Möbius transform of A057521 (powerful part of n).
+A349381 Dirichlet convolution of A003961 with A349125 (Dirichlet inverse of A064989), where A003961 and A064989 are fully multiplicative sequences that shift the prime factorization of n one step towards larger and smaller primes respectively.
+A349382 Dirichlet convolution of A064989 with A346234 (Dirichlet inverse of A003961), where A003961 and A064989 are fully multiplicative sequences that shift the prime factorization of n one step towards larger and smaller primes respectively.
+A349387 Dirichlet convolution of A003961 with A055615 (Dirichlet inverse of n), where A003961 is fully multiplicative with a(p) = nextprime(p).
+A349388 Dirichlet convolution of A000027 with A346234 (Dirichlet inverse of A003961), where A003961 is fully multiplicative with a(p) = nextprime(p).
 A349407 The Farkas map: a(n) = x/3 if x mod 3 = 0; a(n) = (3x+1)/2 if x mod 3 <> 0 and x mod 4 = 3; a(n) = (x+1)/2 if x mod 3 <> 0 and x mod 4 = 1, where x = 2*n-1.
 A349414 a(n) = A324245(n) - n.
 A349415 Number of ways an n-set can be written as the union of 2 sets each with 4 or more elements and whose intersection contains exactly 3 elements.
 A349416 a(n) is the Wiener index of a broom on 2n vertices of which n+2 are pendant.
 A349417 a(n) is the Wiener index of a sling on n+1 vertices.
 A349418 a(n) is the Wiener index of a tridon on n vertices.
+A349441 Dirichlet convolution of A057521 (powerful part of n) with A055615 (Dirichlet inverse of n).
+A349442 Dirichlet convolution of A000027 (the identity function) with A349350 (Dirichlet inverse of the powerful part of n).
 A349466 Expansion of 1/((1-12*x)*(1-16*x)*(1-18*x)*(1-24*x)).
+A349469 Dirichlet g.f.: Sum_{n>0} a(n)/n^s = zeta(s-1)*zeta(s-3)/(zeta(s-2))^2.
 A349594 Number of 2 X n mazes that can be navigated from the top left corner to the bottom right corner.
 A349595 Number of self-counting sequences of length n (sequences indexed from 0 to (n-1) where a(i) is the number of times i appears in the sequence).
 A349596 Number of edge subsets E of the 3 X n grid graph such that E contains a path between the top left node and the bottom right node.
+A349623 Dirichlet inverse of A326042, where A326042(n) = A064989(sigma(A003961(n))).
+A349624 Dirichlet convolution of A326042 with A055615 (Dirichlet inverse of n), where A326042(n) = A064989(sigma(A003961(n))).
+A349625 Dirichlet convolution of A000027 (identity function) with the Dirichlet inverse of A326042, where A326042(n) = A064989(sigma(A003961(n))).
+A349626 Möbius transform of A326042, where A326042(n) = A064989(sigma(A003961(n))).
 A349682 a(n) = A000292(6*n + 1) where A000292 are the tetrahedral numbers.
+A349692 Dirichlet convolution of the gcd-sum function (A018804) with itself.
+A349693 Dirichlet convolution of the ruler function (A001511) with itself.
+A349694 Dirichlet convolution of the squarefree kernel function (A007947) with itself.
 A349700 Difference between 4*A001590(n+2) and A075092(n).
 A349704 Maximum terminal Wiener index for a tree of n vertices.
 A349707 Numbers that are congruent to {0, 1, 4, 6, 8, 10, 11} (mod 12).
@@ -338,6 +476,7 @@ A349710 Paschal full moon dates expressed as days after March 21 (Julian calenda
 A349723 Atomic number corresponding to the element that is the first of the two middle elements in the n-th row of the periodic table of elements.
 A349766 Numbers of the form 2*t^2 - 4 when t > 1 is a term in A001541.
 A349767 Numbers m such that 2^m - m is divisible by 5.
+A349770 a(n) = Sum_{d|n} usigma(d) * usigma(n/d).
 A349803 a(3*n) = 1 + 4*n^2, a(1+3*n) = 2 + 4*n*(n+1), a(2+3*n) = 5 + 4*n*(n+1).
 A349808 Number of cells in a regular 7-gon after n generations of mitosis.
 A349840 The number of compositions of n using elements from the set {1,3,5,7,8}.
@@ -345,6 +484,7 @@ A349842 Expansion of 1/((1 - 2*x)*(1 + x + x^2 + x^3 + x^4)).
 A349843 Expansion of (1 - x^2)/((1 - x^10)*(1 - x - x^2)).
 A349849 Number of transitive relations on an n-set with exactly four ordered pairs.
 A349895 Length of the longest self avoiding walk through a grid such that either x or y is changed by +1 or -1 in each step, and with 0 <= y, 0 <= x <= y, x + y <= n starting at (0,0) and terminating at (x,y) = (n,0).
+A349911 Dirichlet inverse of A336466, which is fully multiplicative with a(p) = oddpart(p-1).
 A349919 Number of transitive relations on an n-set with exactly two ordered pairs.
 A349927 Number of transitive relations on an n-set with exactly three ordered pairs.
 A349948 Tetrahedral-sided isosceles Heron triangle pairs.
