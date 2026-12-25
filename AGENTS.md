@@ -53,7 +53,11 @@ the person who runs the session as the author, with the name and noreply address
 ```bash
 git config user.name "$(gh api user --jq '.name // .login')"
 git config user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+git config commit.gpgsign false
 ```
+
+The last line turns off signing. These sessions sign with a key that isn't on that person's account, so GitHub would show
+the commits as "Unverified".
 
 Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/`, `docs/CHECKLIST.md` and `web/data/`,
 so they leave those alone, and the test `site_data` fails on their pull requests. Before merging one, check out its branch
@@ -167,6 +171,10 @@ it in WSL. GitHub Actions runs both.
 - Prefer plain code: small functions, descriptive names, and a short comment on anything unusual.
 - American English in code, comments and copy.
 - Nothing may need a Unix shell.
-- Don't commit unless asked. No AI attribution in commits or pull requests: not in the text, and not as the author or
-  committer. Before pushing, check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
+- Commit on a branch without asking, but never on `main`. Make small commits while you work: one change each, with its
+  tests, that builds and can be reverted alone.
+- No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
+  check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
+- Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
+  such as `claude/quirky-planck-jl8jr3`, rename it before the first push.

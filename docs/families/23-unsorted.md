@@ -4,13 +4,13 @@
 
 No rule recognized these from their name.
 
-0 of 10,417 are native. [All families](README.md)
+0 of 10,412 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] UN-1 | A000061 to A001627 | 0/98 |  |
+| [ ] UN-1 | A000061 to A001627 | 0/96 |  |
 | [ ] UN-2 | A001650 to A002924 | 0/100 |  |
-| [ ] UN-3 | A002926 to A005401 | 0/100 |  |
+| [ ] UN-3 | A002926 to A005401 | 0/99 |  |
 | [ ] UN-4 | A005402 to A006482 | 0/99 |  |
 | [ ] UN-5 | A006493 to A007780 | 0/100 |  |
 | [ ] UN-6 | A007874 to A011812 | 0/100 |  |
@@ -27,7 +27,7 @@ No rule recognized these from their name.
 | [ ] UN-17 | A036246 to A038478 | 0/100 |  |
 | [ ] UN-18 | A038479 to A042956 | 0/97 |  |
 | [ ] UN-19 | A042957 to A047976 | 0/100 |  |
-| [ ] UN-20 | A047977 to A051055 | 0/100 |  |
+| [ ] UN-20 | A047977 to A051055 | 0/99 |  |
 | [ ] UN-21 | A051121 to A054577 | 0/100 |  |
 | [ ] UN-22 | A054600 to A057032 | 0/100 |  |
 | [ ] UN-23 | A057042 to A059430 | 0/100 |  |
@@ -87,7 +87,7 @@ No rule recognized these from their name.
 | [ ] UN-77 | A255403 to A257904 | 0/100 |  |
 | [ ] UN-78 | A257905 to A261296 | 0/100 |  |
 | [ ] UN-79 | A261328 to A267217 | 0/100 |  |
-| [ ] UN-80 | A267218 to A271473 | 0/100 |  |
+| [ ] UN-80 | A267218 to A271473 | 0/99 |  |
 | [ ] UN-81 | A271492 to A276135 | 0/100 |  |
 | [ ] UN-82 | A276140 to A282401 | 0/100 |  |
 | [ ] UN-83 | A282540 to A288455 | 0/100 |  |

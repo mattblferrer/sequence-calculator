@@ -59,10 +59,13 @@ A000142 Factorial numbers: n! = 1*2*3*4*...*n (order of symmetric group S_n, num
 A000161 Number of partitions of n into 2 squares.
 A000166 Subfactorial or rencontres numbers, or derangements: number of permutations of n elements with no fixed points.
 A000169 Number of labeled rooted trees with n nodes: n^(n-1).
+A000178 Superfactorials: product of first n factorials.
 A000182 Tangent (or "Zag") numbers: e.g.f. tan(x), also (up to signs) e.g.f. tanh(x).
 A000188 (1) Number of solutions to x^2 == 0 (mod n). (2) Also square root of largest square dividing n. (3) Also max_{ d divides n } gcd(d, n/d).
 A000189 Number of solutions to x^3 == 0 (mod n).
 A000190 Number of solutions to x^4 == 0 (mod n).
+A000196 Integer part of square root of n. Or, number of positive squares <= n. Or, n appears 2n+1 times.
+A000201 Lower Wythoff sequence (a Beatty sequence): a(n) = floor(n*phi), where phi = (1+sqrt(5))/2 = A001622.
 A000202 a(8i+j) = 13i + a(j), where 1<=j<=8.
 A000203 a(n) = sigma(n), the sum of the divisors of n. Also called sigma_1(n).
 A000204 Lucas numbers (beginning with 1): L(n) = L(n-1) + L(n-2) with L(1) = 1, L(2) = 3.
@@ -127,6 +130,8 @@ A000498 Eulerian numbers (Euler's triangle: column k=4 of A008292, column k=3 of
 A000507 Number of permutations of [n] with exactly 3 increasing runs of length at least 2.
 A000517 Number of permutations of length n with exactly three valleys.
 A000521 Coefficients of modular function j as power series in q = e^(2 Pi i t). Another name is the elliptic modular invariant J(tau).
+A000522 Total number of ordered k-tuples (k=0..n) of distinct elements from an n-element set: a(n) = Sum_{k=0..n} n!/k!.
+A000523 a(n) = floor(log_2(n)).
 A000533 a(0)=1; a(n) = 10^n + 1, n >= 1.
 A000534 Numbers that are not the sum of 4 nonzero squares.
 A000537 Sum of first n cubes; or n-th triangular number squared.
@@ -206,6 +211,7 @@ A000993 Number of distinct quadratic residues mod 10^n; also number of distinct 
 A001001 Number of sublattices of index n in generic 3-dimensional lattice.
 A001003 Schroeder's second problem (generalized parentheses); also called super-Catalan numbers or little Schroeder numbers.
 A001006 Motzkin numbers: number of ways of drawing any number of nonintersecting chords joining n (labeled) points on a circle.
+A001008 a(n) = numerator of harmonic number H(n) = Sum_{i=1..n} 1/i.
 A001014 Sixth powers: a(n) = n^6.
 A001015 Seventh powers: a(n) = n^7.
 A001016 Eighth powers: a(n) = n^8.
@@ -269,13 +275,16 @@ A001204 Continued fraction for e^2.
 A001218 a(n) = 3^n mod 100.
 A001221 Number of distinct primes dividing n (also called omega(n)).
 A001222 Number of prime divisors of n counted with multiplicity (also called big omega of n, bigomega(n) or Omega(n)).
+A001223 Prime gaps: differences between consecutive primes.
 A001224 If F(n) is the n-th Fibonacci number, then a(2n) = (F(2n+1) + F(n+2))/2 and a(2n+1) = (F(2n+2) + F(n+1))/2.
 A001227 Number of odd divisors of n.
 A001240 Expansion of 1/((1-2x)(1-3x)(1-6x)).
 A001241 Differences of reciprocals of unity.
 A001242 Differences of reciprocals of unity.
+A001248 Squares of primes.
 A001249 Squares of tetrahedral numbers: a(n) = binomial(n+3,n)^2.
 A001254 Squares of Lucas numbers.
+A001263 Triangle of Narayana numbers T(n,k) = C(n-1,k-1)*C(n,k-1)/k with 1 <= k <= n, read by rows. Also called the Catalan triangle.
 A001264 Final 2 digits of 4^n.
 A001281 Image of n under the map n->n/2 if n even, n->3n-1 if n odd.
 A001285 Thue-Morse sequence: let A_k denote the first 2^k terms; then A_0 = 1 and for k >= 0, A_{k+1} = A_k B_k, where B_k is obtained from A_k by interchanging 1's and 2's.
@@ -299,6 +308,7 @@ A001352 a(0) = 1, a(1) = 6, a(2) = 24; for n>=3, a(n) = 4a(n-1) - a(n-2).
 A001353 a(n) = 4*a(n-1) - a(n-2) with a(0) = 0, a(1) = 1.
 A001354 Coordination sequence for hyperbolic tessellation 3^7 (from triangle group (2,3,7)).
 A001358 Semiprimes (or biprimes): products of two primes.
+A001359 Lesser of twin primes.
 A001360 Crystal ball sequence for hyperbolic tessellation 3^7 (from triangle group (2,3,7)).
 A001361 Number of points in interior of n-th crystal ball in E_8 lattice.
 A001362 Number of ways of making change for n cents using coins of 1, 2, 4, 10 cents.
@@ -308,6 +318,7 @@ A001400 Number of partitions of n into at most 4 parts.
 A001401 Number of partitions of n into at most 5 parts.
 A001402 Number of partitions of n into at most 6 parts.
 A001405 a(n) = binomial(n, floor(n/2)).
+A001414 Integer log of n: sum of primes dividing n (with repetition). Also called sopfr(n).
 A001444 Bending a piece of wire of length n+1 (configurations that can only be brought into coincidence by turning the figure over are counted as different).
 A001445 a(n) = (2^n + 2^[ n/2 ] )/2.
 A001446 a(n) = (4^n + 4^[n/2])/2.
@@ -365,6 +376,7 @@ A001593 a(n) = 5^n + n^5.
 A001594 a(n) = 6^n + n^6.
 A001595 a(n) = a(n-1) + a(n-2) + 1, with a(0) = a(1) = 1.
 A001596 a(n) = 7^n + n^7.
+A001597 Perfect powers: m^k where m > 0 and k >= 2.
 A001603 Odd-indexed terms of A124296.
 A001604 Odd-indexed terms of A124297.
 A001607 a(n) = -a(n-1) - 2*a(n-2).
@@ -375,6 +387,7 @@ A001611 a(n) = Fibonacci(n) + 1.
 A001612 a(n) = a(n-1) + a(n-2) - 1 for n > 1, a(0)=3, a(1)=2.
 A001615 Dedekind psi function: n * Product_{p|n, p prime} (1 + 1/p).
 A001616 Number of parabolic vertices of Gamma_0(n).
+A001620 Decimal expansion of Euler's constant (or the Euler-Mascheroni constant), gamma.
 A001621 a(n) = n*(n + 1)*(n^2 + n + 2)/4.
 A001622 Decimal expansion of golden ratio phi (or tau) = (1 + sqrt(5))/2.
 A001628 Convolved Fibonacci numbers.
@@ -403,6 +416,7 @@ A001656 Fibonomial coefficients.
 A001657 Fibonomial coefficients: column 5 of A010048.
 A001658 Fibonomial coefficients.
 A001687 a(n) = a(n-2) + a(n-5).
+A001694 Powerful numbers, definition (1): if a prime p divides n then p^2 must also divide n (also called squareful, square full, square-full or 2-powerful numbers).
 A001699 Number of binary trees of height n; or products (ways to insert parentheses) of height n when multiplication is non-commutative and non-associative.
 A001700 a(n) = binomial(2*n+1, n+1): number of ways to put n+1 indistinguishable balls into n+1 distinguishable boxes = number of (n+1)-st degree monomials in n+1 variables = number of monotone maps from 1..n+1 to 1..n+1.
 A001701 Generalized Stirling numbers, [n+2,n]_2.
@@ -462,6 +476,7 @@ A001945 a(n+6) = -a(n+5) + a(n+4) + 3a(n+3) + a(n+2) - a(n+1) - a(n). a(n) = sig
 A001946 a(n) = 11*a(n-1) + a(n-2).
 A001947 a(n) = Lucas(5*n+2).
 A001949 Solutions of a fifth-order probability difference equation.
+A001950 Upper Wythoff sequence (a Beatty sequence): a(n) = floor(n*phi^2), where phi = (1+sqrt(5))/2.
 A001969 Evil numbers: nonnegative integers with an even number of 1's in their binary expansion.
 A001971 Nearest integer to n^2/8.
 A001972 Expansion of 1/((1-x)^2*(1-x^4)) = 1/( (1+x)*(1+x^2)*(1-x)^3 ).
@@ -479,6 +494,7 @@ A001998 Bending a piece of wire of length n+1; walks of length n+1 on a tetrahed
 A002001 a(n) = 3*4^(n-1), n>0; a(0)=1.
 A002015 a(n) = n^2 reduced mod 100.
 A002023 a(n) = 6*4^n.
+A002024 k appears k times; a(n) = floor(sqrt(2n) + 1/2).
 A002033 Number of perfect partitions of n.
 A002041 Expansion of x/((1-x)(1-4x^2)(1-5x)).
 A002042 a(n) = 7*4^n.
@@ -493,14 +509,21 @@ A002083 Narayana-Zidek-Capell numbers: a(n) = 1 for n <= 2. Otherwise a(2n) = 2a
 A002089 a(n) = 11*4^n.
 A002110 Primorial numbers (first definition): product of first n primes. Sometimes written prime(n)#.
 A002113 Palindromes in base 10.
+A002117 Apéry's number or Apéry's constant zeta(3). Decimal expansion of zeta(3) = Sum_{m >= 1} 1/m^3.
 A002129 Generalized sum of divisors function: excess of sum of odd divisors of n over sum of even divisors of n.
 A002131 Sum of divisors d of n such that n/d is odd.
+A002144 Pythagorean primes: primes of the form 4*k + 1.
+A002162 Decimal expansion of the natural logarithm of 2.
+A002163 Decimal expansion of square root of 5.
 A002173 a(n) = Sum_{d|n, d == 1 mod 4} d^2 - Sum_{d|n, d == 3 mod 4} d^2.
+A002182 Highly composite numbers: numbers n where d(n), the number of divisors of n (A000005), increases to a record.
 A002186 Sprague-Grundy values for the game of Kayles (octal games .77 and .771).
+A002194 Decimal expansion of sqrt(3).
 A002203 Companion Pell numbers: a(n) = 2*a(n-1) + a(n-2), a(0) = a(1) = 2.
 A002248 Number of points on y^2 + xy = x^3 + x^2 + x over GF(2^n).
 A002249 a(n) = a(n-1) - 2*a(n-2) with a(0) = 2, a(1) = 1.
 A002250 a(n) = 4^n - 2*3^n.
+A002260 Triangle read by rows: T(n,k) = k for n >= 1, k = 1..n.
 A002264 Nonnegative integers repeated 3 times.
 A002265 Nonnegative integers repeated 4 times.
 A002266 Integers repeated 5 times.
@@ -513,6 +536,7 @@ A002280 a(n) = 6*(10^n - 1)/9.
 A002281 a(n) = 7*(10^n - 1)/9.
 A002282 a(n) = 8*(10^n - 1)/9.
 A002283 a(n) = 10^n - 1.
+A002293 Number of dissections of a polygon: binomial(4*n, n)/(3*n + 1).
 A002299 Binomial coefficients C(2*n+5,5).
 A002309 Sum of fourth powers of first n odd numbers.
 A002310 a(n) = 5*a(n-1) - a(n-2), with a(0) = 1 and a(1) = 2.
@@ -603,6 +627,7 @@ A002783 a(n) = 2*(3^n - 2^n) + 1.
 A002789 Number of integer points in a certain quadrilateral scaled by a factor of n.
 A002797 Number of solutions to a linear inequality.
 A002798 a(n) = a(n-1) + a(n-2) - a(n-3), starting with 18, 45, and 69.
+A002805 a(n) = denominator of harmonic number H(n) = Sum_{i=1..n} 1/i.
 A002808 The composite numbers: numbers n of the form x*y for x > 1 and y > 1.
 A002817 Doubly triangular numbers: a(n) = n*(n+1)*(n^2+n+2)/8.
 A002878 Bisection of Lucas sequence: a(n) = L(2*n+1).
@@ -616,12 +641,14 @@ A002965 Interleave denominators (A000129) and numerators (A001333) of convergent
 A002999 Expansion of (1 + x*exp(x))^2.
 A003013 E.g.f. 1 + x*exp(x) + x^2*exp(2*x).
 A003014 Expansion of e.g.f.: 1 + x*exp(x) + x^2*exp(2*x) + x^3*exp(3*x).
+A003056 n appears n+1 times. Also the array A(n,k) = n+k (n >= 0, k >= 0) read by antidiagonals. Also inverse of triangular numbers.
 A003063 a(n) = 3^(n-1) - 2^n.
 A003082 Number of multigraphs with 4 nodes and n edges.
 A003136 Loeschian numbers: numbers of the form x^2 + xy + y^2; norms of vectors in A2 lattice.
 A003143 a(2*n) = floor( 17*2^n/14 ), a(2*n+1) = floor( 12*2^n/7 ).
 A003154 Centered 12-gonal numbers, or centered dodecagonal numbers: numbers of the form 6*k*(k-1) + 1.
 A003185 a(n) = (4*n+1)*(4*n+5).
+A003188 Decimal equivalent of Gray code for n.
 A003215 Hex (or centered hexagonal) numbers: 3*n*(n+1)+1 (crystal ball sequence for hexagonal lattice).
 A003222 a(n) = 2^(3*n+1) - 2*n*(2*n+1).
 A003229 a(n) = a(n-1) + 2*a(n-3) with a(0)=a(1)=1, a(2)=3.
@@ -668,6 +695,7 @@ A003522 a(n) = Sum_{k=0..n} C(n-k,3k).
 A003539 a(0) = 587, a(n) = 3*a(n-1) + 16 for n > 0 (the first 11 terms are primes).
 A003555 Sum_{i=1..(10^n - 1)/9} i, or ((10^n -1)/9)*((10^n -1)/9 +1)/2 (n-th term is the middle 2(n-1) digits of the (n+9)-th term for n > 1).
 A003557 n divided by largest squarefree divisor of n; if n = Product p(k)^e(k) then a(n) = Product p(k)^(e(k)-1), with a(1) = 1.
+A003586 3-smooth numbers: numbers of the form 2^i*3^j with i, j >= 0.
 A003600 Maximum number of pieces obtained by slicing a torus (or a bagel) with n cuts: (n^3 + 3*n^2 + 8*n)/6 (n > 0).
 A003608 Add 4, then reverse digits; start with 0.
 A003662 a(n) is smallest number != a(j) + a(k), j < k and a(1) = 1, a(2) = 4.
@@ -760,6 +788,7 @@ A003980 Möbius transform of A003965.
 A003981 Inverse Möbius transform of A003965.
 A003993 Sequence b_3 (n) arising from homology of partitions with even number of blocks.
 A003994 Sequence b_4 (n) arising from homology of partitions with even number of blocks.
+A004001 Hofstadter-Conway $10000 sequence: a(n) = a(a(n-1)) + a(n-a(n-1)) with a(1) = a(2) = 1.
 A004004 a(n) = (3^(2*n+1) - 8*n - 3)/16.
 A004005 Coefficients of elliptic function sn.
 A004006 a(n) = C(n,1) + C(n,2) + C(n,3), or n*(n^2 + 5)/6.
@@ -769,6 +798,7 @@ A004054 Expansion of (1-x)/((1+x)*(1-2*x)*(1-3*x)).
 A004057 Expansion of (1-x)/( (1+x)*(1-2*x)*(1-3*x)*(1-4*x)).
 A004058 Expansion of (1-x)/( (1+x)*(1-2*x)*(1-3*x)*(1-4*x)*(1-5*x)).
 A004068 Number of atoms in a decahedron with n shells.
+A004086 Read n backwards (referred to as R(n) in many sequences).
 A004116 a(n) = floor((n^2 + 6n - 3)/4).
 A004119 a(0) = 1; thereafter a(n) = 3*2^(n-1) + 1.
 A004120 Expansion of (1 + x - x^5) / (1 - x)^3.
@@ -868,6 +898,8 @@ A004696 a(n) = floor(Fibonacci(n)/3).
 A004697 a(n) = floor(Fibonacci(n)/4).
 A004698 a(n) = floor(Fibonacci(n)/5).
 A004699 a(n) = floor(Fibonacci(n)/6).
+A004709 Cubefree numbers: numbers that are not divisible by any cube > 1.
+A004736 Triangle read by rows: row n lists the first n positive integers in decreasing order.
 A004766 Numbers whose binary expansion ends 01.
 A004767 a(n) = 4*n + 3.
 A004768 Binary expansion ends 001.
@@ -921,6 +953,7 @@ A005120 A sixth-order linear divisibility sequence: a(n+6) = -3*a(n+5) - 5*a(n+4
 A005126 a(n) = 2^n + n + 1.
 A005130 Robbins numbers: a(n) = Product_{k=0..n-1} (3k+1)!/(n+k)!; also the number of descending plane partitions whose parts do not exceed n; also the number of n X n alternating sign matrices (ASM's).
 A005131 A generalized continued fraction for Euler's number e.
+A005132 Recamán's sequence (or Recaman's sequence): a(0) = 0; for n > 0, a(n) = a(n-1) - n if nonnegative and not already in the sequence, otherwise a(n) = a(n-1) + n.
 A005151 Summarize the previous term (digits in increasing order), starting with a(1) = 1.
 A005152 Rotation distance between binary trees on n nodes.
 A005173 Number of rooted trees with 3 nodes of disjoint sets of labels with union {1..n}. If a node has an empty set of labels then it must have at least two children.
@@ -928,6 +961,7 @@ A005174 Number of rooted trees with 4 nodes of disjoint sets of labels with unio
 A005175 Number of rooted trees with 5 nodes of disjoint sets of labels with union {1..n}. If a node has an empty set of labels then it must have at least two children.
 A005178 Number of domino tilings of 4 X (n-1) board.
 A005183 a(n) = n*2^(n-1) + 1.
+A005187 a(n) = a(floor(n/2)) + n; also denominators in expansion of 1/sqrt(1-x) are 2^a(n); also 2n - number of 1's in binary expansion of 2n.
 A005207 a(n) = (F(2*n-1) + F(n+1))/2 where F(n) is a Fibonacci number.
 A005230 Stern's sequence: a(1) = 1, a(n+1) is the sum of the m preceding terms, where m*(m-1)/2 < n <= m*(m+1)/2 or equivalently m = ceiling((sqrt(8*n+1)-1)/2) = A002024(n).
 A005232 Expansion of (1-x+x^2)/((1-x)^2*(1-x^2)*(1-x^4)).
@@ -1052,6 +1086,7 @@ A005917 Rhombic dodecahedral numbers: a(n) = n^4 - (n - 1)^4.
 A005918 Number of points on surface of square pyramid: 3*n^2 + 2 (n>0).
 A005919 Number of points on surface of tricapped prism: a(n) = 7*n^2 + 2 for n > 0, a(0)=1.
 A005920 Tricapped prism numbers.
+A005940 The Doudna sequence: write n-1 in binary; power of prime(k) in a(n) is # of 1's that are followed by k-1 0's.
 A005943 Factor complexity (number of subwords of length n) of the Golay-Rudin-Shapiro binary word A020987.
 A005945 Number of n-step mappings with 4 inputs.
 A005946 Number of n-step mappings with 5 inputs.
@@ -1092,6 +1127,7 @@ A006083 Continued fraction for e/2.
 A006084 Continued fraction for e/3.
 A006085 Continued fraction for e/4.
 A006090 Expansion of bracket function.
+A006093 a(n) = prime(n) - 1.
 A006095 Gaussian binomial coefficient [n, 2] for q = 2.
 A006096 Gaussian binomial coefficient [n, 3] for q = 2.
 A006097 Gaussian binomial coefficient [n, 4] for q = 2.
@@ -1105,6 +1141,7 @@ A006111 Gaussian binomial coefficient [ n,2 ] for q=5.
 A006112 Gaussian binomial coefficient [ n,3 ] for q = 5.
 A006113 Gaussian binomial coefficient [ n,4 ] for q = 5.
 A006124 a(n) = 3 + n/2 + 7*n^2/2.
+A006125 a(n) = 2^(n*(n-1)/2).
 A006127 a(n) = 2^n + n.
 A006130 a(n) = a(n-1) + 3*a(n-2) for n > 1, a(0) = a(1) = 1.
 A006131 a(n) = a(n-1) + 4*a(n-2), a(0) = a(1) = 1.
@@ -1116,6 +1153,7 @@ A006189 Number of self-avoiding walks of any length from NW to SW corners of a g
 A006190 a(n) = 3*a(n-1) + a(n-2), with a(0)=0, a(1)=1.
 A006191 Number of paths on square lattice.
 A006192 Number of nonintersecting (or self-avoiding) rook paths joining opposite corners of 3 X n board.
+A006218 a(n) = Sum_{k=1..n} floor(n/k); also Sum_{k=1..n} d(k), where d = number of divisors (A000005); also number of solutions to x*y = z with 1 <= x,y,z <= n.
 A006221 From Apery continued fraction for zeta(3): zeta(3)=6/(5-1^6/(117-2^6/(535-3^6/(1463...)))).
 A006222 a(n) = 11*n^2 + 11*n + 3.
 A006230 Bitriangular permutations.
@@ -1211,6 +1249,7 @@ A006645 Self-convolution of Pell numbers (A000129).
 A006646 Exponential self-convolution of Pell numbers.
 A006668 Exponential self-convolution of Pell numbers (divided by 2).
 A006684 Convolve Fibonacci and Pell numbers.
+A006752 Decimal expansion of Catalan's constant 1 - 1/9 + 1/25 - 1/49 + 1/81 - ...
 A006857 a(n) = binomial(n+5,5) * binomial(n+5,4)/(n+5).
 A006858 Expansion of g.f. x*(1 + x)*(1 + 6*x + x^2)/(1 - x)^7.
 A006864 Number of Hamiltonian cycles in P_4 X P_n.
@@ -1231,6 +1270,7 @@ A007051 a(n) = (3^n + 1)/2.
 A007052 Number of order-consecutive partitions of n.
 A007068 a(n) = a(n-1) + (3+(-1)^n)*a(n-2)/2.
 A007070 a(n) = 4*a(n-1) - 2*a(n-2) with a(0) = 1, a(1) = 4.
+A007088 The binary numbers (or binary words, or binary vectors, or binary expansion of n): numbers written in base 2.
 A007179 Dual pairs of integrals arising from reflection coefficients.
 A007183 Maximal splittance of a planar graph with n nodes.
 A007202 Crystal ball sequence for hexagonal close-packing.
@@ -1270,6 +1310,7 @@ A007487 Sum of 9th powers.
 A007492 Fibonacci(n) - (-1)^n.
 A007494 Numbers that are congruent to 0 or 2 mod 3.
 A007502 Les Marvin sequence: a(n) = F(n) + (n-1)*F(n-1), F() = Fibonacci numbers.
+A007504 Sum of the first n primes.
 A007518 a(n) = floor(n*(n+2)*(2*n-1)/8).
 A007531 a(n) = n*(n-1)*(n-2) (or n!/(n-3)!).
 A007533 a(n) = (5*n + 1)^2 + 4*n + 1.
@@ -1309,6 +1350,7 @@ A007792 a(n) = (1/n)*Sum_{x in (Z/nZ)^6} e^(2*Pi*i*det(circ(x))/n), the normaliz
 A007798 Expected number of random moves in Tower of Hanoi problem with n disks starting with a randomly chosen position and ending at a position with all disks on the same peg.
 A007800 From a problem in AI planning: a(n) = 4+a(n-1)+a(n-2)+a(n-3)+a(n-4)-a(n-5)-a(n-6)-a(n-7), n>7.
 A007805 a(n) = Fibonacci(6*n + 3)/2.
+A007814 Exponent of highest power of 2 dividing n, a.k.a. the binary carry sequence, the ruler sequence, or the 2-adic valuation of n.
 A007829 From random walks on complete directed triangle.
 A007877 Period 4 zigzag sequence: repeat [0,1,2,1].
 A007879 Chimes made by clock striking the hour and half-hour.
@@ -1322,9 +1364,13 @@ A007900 Coordination sequence for D_4 lattice.
 A007904 Crystal ball sequence for diamond.
 A007909 Expansion of (1-x)/(1-2*x+x^2-2*x^3).
 A007910 Expansion of 1/((1-2*x)*(1+x^2)).
+A007913 Squarefree part of n: a(n) is the smallest positive number m such that n/m is a square.
 A007945 Expansion of g.f. (2-x-2*x^2)/((1-x)*(1-x+x^2)).
 A007947 Largest squarefree number dividing n: the squarefree kernel of n, rad(n), radical of n.
 A007948 Largest cubefree number dividing n.
+A007949 Greatest k such that 3^k divides n. Or, 3-adic valuation of n.
+A007953 Digital sum (i.e., sum of digits) of n; also called digsum(n).
+A007955 Product of divisors of n.
 A007979 Expansion of (1+x^2)(1+x^4)/((1-x)^2*(1-x^2)*(1-x^3)).
 A007980 Expansion of (1+x^2)/((1-x)^2*(1-x^3)).
 A007981 Number of nonsplit type 2 metacyclic 2-groups of order 2^n.
@@ -1358,6 +1404,7 @@ A008268 Coordination sequence T2 for Coesite.
 A008275 Triangle read by rows of Stirling numbers of first kind, s(n,k), n >= 1, 1 <= k <= n.
 A008277 Triangle of Stirling numbers of the second kind, S2(n,k), n >= 1, 1 <= k <= n.
 A008279 Triangle T(n,k) = n!/(n-k)! (0 <= k <= n) read by rows, giving number of permutations of n things k at a time.
+A008284 Triangle of partition numbers: T(n,k) = number of partitions of n in which the greatest part is k, 1 <= k <= n. Also number of partitions of n into k positive parts, 1 <= k <= n.
 A008292 Triangle of Eulerian numbers T(n,k) (n >= 1, 1 <= k <= n) read by rows.
 A008340 Coordination sequence for E_8 lattice.
 A008346 a(n) = Fibonacci(n) + (-1)^n.
@@ -1420,6 +1467,7 @@ A008462 Take sum of squares of digits of previous term; start with 8.
 A008463 Take sum of squares of digits of previous term; start with 9.
 A008464 a(n) = 2^(2n+3) - 2^n*(n+3).
 A008466 a(n) = 2^n - Fibonacci(n+2).
+A008472 Sum of the distinct primes dividing n.
 A008473 If n = Product (p_j^k_j) then a(n) = Product (p_j + k_j).
 A008486 Expansion of (1 + x + x^2)/(1 - x)^2.
 A008487 Expansion of (1-x^5) / (1-x)^5.
@@ -1460,6 +1508,7 @@ A008535 Coordination sequence for {A_7}* lattice.
 A008574 a(0) = 1, thereafter a(n) = 4n.
 A008576 Coordination sequence for planar net 4.8.8.
 A008577 Crystal ball sequence for planar net 4.8.8.
+A008578 Prime numbers at the beginning of the 20th century (today 1 is no longer regarded as a prime).
 A008579 Coordination sequence for planar net 3.6.3.6. Spherical growth function for a certain reflection group in plane.
 A008580 Crystal ball sequence for planar net 3.6.3.6.
 A008583 Molien series for Weyl group E_7.
@@ -1629,6 +1678,7 @@ A008822 Expansion of (1 + 2*x^2 + x^3)/((1 - x)^2*(1 - x^3)).
 A008823 Expansion of (1+2*x^3+x^5)/((1-x)^2*(1-x^5)).
 A008824 Expansion of (1+2*x^4+x^7)/((1-x)^2*(1-x^7)).
 A008825 Expansion of (1+2*x^5+x^9)/((1-x)^2*(1-x^9)).
+A008836 Liouville's function lambda(n) = (-1)^k, where k is number of primes dividing n (counted with multiplicity).
 A008838 a(n) = floor(n/8)*ceiling(n/8).
 A008843 Squares of NSW numbers (A002315): x^2 such that x^2 - 2y^2 = -1 for some y.
 A008844 Squares of sequence A001653: y^2 such that x^2 - 2*y^2 = -1 for some x.
@@ -1672,6 +1722,7 @@ A008937 a(n) = Sum_{k=0..n} T(k) where T(n) are the tribonacci numbers A000073.
 A008954 Final digit of triangular number n*(n+1)/2.
 A008959 Final digit of squares: a(n) = n^2 mod 10.
 A008960 Final digit of cubes: n^3 mod 10.
+A008966 a(n) = 1 if n is squarefree, otherwise 0.
 A008998 a(n) = 2*a(n-1) + a(n-3), with a(0)=1 and a(1)=2.
 A008999 a(n) = 2*a(n-1) + a(n-4).
 A009001 Expansion of e.g.f: (1+x)*cos(x).

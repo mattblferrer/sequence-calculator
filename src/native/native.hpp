@@ -38,6 +38,7 @@ Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits)
 Num nth_prime(const Num &n, Limits &limits);
 Num prime_count(const Num &n, Limits &limits);
 Num primorial(const Num &n, Limits &limits);
+vector<NativeSequence> prime_functions();
 
 // divisors.cpp
 struct Factor {
@@ -45,6 +46,8 @@ struct Factor {
     int exponent;
 };
 bool is_prime(ll n);                                // Miller-Rabin, certain for every long long
+ll next_prime(ll n);                                // the least prime above n, for n <= 10^18
+ll previous_prime(ll n);                            // the largest prime below n, for n > 2
 vector<Factor> factorize(ll n, Limits &limits);     // n >= 1, primes in increasing order
 Num divisor_count(const Num &n, Limits &limits);
 Num divisor_sum(const Num &n, Limits &limits);
@@ -107,4 +110,5 @@ vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
+vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
