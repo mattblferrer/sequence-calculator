@@ -4,7 +4,7 @@
 
 Partial sums, differences, records, positions, and other operations on a sequence that has its own number.
 
-3 of 29,134 are native. [All families](README.md)
+5 of 29,134 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Partial sums, differences, records, positions, and other operations on a sequenc
 | [ ] TF-2 | A002297 to A004733 | 0/100 |  |
 | [ ] TF-3 | A004734 to A006087 | 1/100 | A005230 |
 | [ ] TF-4 | A006135 to A013540 | 0/100 |  |
-| [ ] TF-5 | A013541 to A022466 | 0/100 |  |
+| [ ] TF-5 | A013541 to A022466 | 2/100 | A014137 A014138 |
 | [ ] TF-6 | A022467 to A023630 | 0/100 |  |
 | [ ] TF-7 | A023632 to A024596 | 0/100 |  |
 | [ ] TF-8 | A024599 to A024980 | 0/100 |  |

@@ -4,13 +4,13 @@
 
 a(n) is the least, largest or nearest number that fits a condition on n.
 
-3 of 17,215 are native. [All families](README.md)
+3 of 17,209 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
 | [ ] VS-1 | A000015 to A003567 | 1/99 | A003418 |
 | [ ] VS-2 | A003568 to A007845 | 1/100 | A006530 |
-| [ ] VS-3 | A007860 to A018865 | 0/100 |  |
+| [ ] VS-3 | A007860 to A018865 | 0/99 |  |
 | [ ] VS-4 | A018867 to A023056 | 0/100 |  |
 | [ ] VS-5 | A023094 to A025421 | 0/100 |  |
 | [ ] VS-6 | A025478 to A029550 | 1/100 | A025487 |
@@ -19,11 +19,11 @@ a(n) is the least, largest or nearest number that fits a condition on n.
 | [ ] VS-9 | A034499 to A034979 | 0/100 |  |
 | [ ] VS-10 | A034981 to A036949 | 0/100 |  |
 | [ ] VS-11 | A036950 to A043290 | 0/100 |  |
-| [ ] VS-12 | A043548 to A047224 | 0/100 |  |
+| [ ] VS-12 | A043548 to A047224 | 0/99 |  |
 | [ ] VS-13 | A047232 to A049256 | 0/100 |  |
 | [ ] VS-14 | A049257 to A051899 | 0/100 |  |
-| [ ] VS-15 | A051900 to A054321 | 0/100 |  |
-| [ ] VS-16 | A054342 to A056008 | 0/100 |  |
+| [ ] VS-15 | A051900 to A054321 | 0/98 |  |
+| [ ] VS-16 | A054342 to A056008 | 0/99 |  |
 | [ ] VS-17 | A056038 to A057763 | 0/100 |  |
 | [ ] VS-18 | A057775 to A060267 | 0/100 |  |
 | [ ] VS-19 | A060268 to A061598 | 0/100 |  |
@@ -81,7 +81,7 @@ a(n) is the least, largest or nearest number that fits a condition on n.
 | [ ] VS-71 | A136146 to A138859 | 0/100 |  |
 | [ ] VS-72 | A138960 to A143114 | 0/100 |  |
 | [ ] VS-73 | A143115 to A146525 | 0/100 |  |
-| [ ] VS-74 | A146526 to A153090 | 0/100 |  |
+| [ ] VS-74 | A146526 to A153090 | 0/99 |  |
 | [ ] VS-75 | A153091 to A157902 | 0/100 |  |
 | [ ] VS-76 | A157922 to A161656 | 0/100 |  |
 | [ ] VS-77 | A161657 to A164728 | 0/100 |  |
