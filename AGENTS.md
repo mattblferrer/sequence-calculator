@@ -5,7 +5,7 @@ Every answer comes from our own algorithms.
 
 - `docs/PLAN.md`: the design
 - `docs/DECISIONS.md`: what was decided, and why
-- `docs/CHECKLIST.md`: what to do next, and what is done. Tick things off there
+- `docs/CHECKLIST.md`: every phase in order, with what is done ticked off. The next step is the first open box
 - `NOTES.md`: smaller decisions and problems from building phases 1 to 6
 
 ## Setup (Windows, PowerShell)

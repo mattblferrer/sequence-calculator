@@ -1,6 +1,6 @@
 # Checklist
 
-What to do next, then what is done. The design is in [PLAN.md](PLAN.md), the decisions in [DECISIONS.md](DECISIONS.md).
+The phases in order, from first to last. The next step is the first `[ ]`. The design is in [PLAN.md](PLAN.md), the decisions in [DECISIONS.md](DECISIONS.md).
 
 Legend: `[ ]` to do · `[x]` done · **Gate** = run the tests, summarize what changed, then stop and wait for the developer
 
@@ -8,11 +8,46 @@ A sequence or batch is only done when every term matches the OEIS (D18).
 
 This file has the phases. P7 is phase 7, and P7.4 is its fourth step. IDs never change, so new steps go at the end of a phase. The checklist of every sequence, by family and in batches of 100, is in [families/README.md](families/README.md).
 
----
+## P1: Numbers and engine
 
-## To do
+- [x] **P1.1** CMake project with a native build, a sanitizer build and CTest, and a GitHub Actions run
+- [x] **P1.2** `AGENTS.md` with the commands, layout and rules from PLAN.md; `CLAUDE.md` containing `@AGENTS.md`
+- [x] **P1.3** `BigInt` copied in with its source commit noted, then extended as in PLAN.md, section 3
+- [x] **P1.4** `Num`, limits, the engine with its trust labels, and `seqcalc`
+- [x] **P1.5** Tests: `BigInt` checked against Python integers on random inputs, 64-bit boundaries, limits, and every failure reason
 
-### P7: Linear recurrences
+## P2: Names and terms
+
+- [x] **P2.1** `import_oeis.py` reads a local clone of `oeis/oeisdata`, the official export, and records the commit
+- [x] **P2.2** Two runs on the same input give identical files
+- [x] **P2.3** `pack_site.py` packs the names and terms of the native sequences for the page
+
+## P3: Checks
+
+- [x] **P3.1** `check_native` checks every native sequence against its published terms on all cores, or a single batch
+- [x] **P3.2** It measures how far each one gets in 100 ms, for the ledger
+
+## P4: Web page
+
+- [x] **P4.1** Emscripten build with the exported functions, checked with the same tests as the native build
+- [x] **P4.2** Worker, limits, Cancel, on-demand data loading
+- [x] **P4.3** Main screen, name search, ranges, big-number display, share links
+- [x] **P4.4** Trust labels and all error messages
+- [x] **P4.5** Browser tests: a normal calculation, a cancel, a limit, a sequence that isn't available, an `n` below the offset
+
+## P5: Native library
+
+- [x] **P5.1** Registry and the first 19 sequences in PLAN.md, section 5
+- [x] **P5.2** Tests from PLAN.md, section 5 for each
+
+## P6: Make room for thousands
+
+- [x] **P6.1** Families defined, and every sequence in one, with a checklist made by `scripts/families.py`
+- [x] **P6.2** A registry entry can be one function with parameters from a table. Tried with 25 sums of powers of divisors
+- [x] **P6.3** Fast lookup: `find_native` searches a sorted list
+- [x] **P6.4** The page says how many sequences it can compute
+
+## P7: Linear recurrences
 
 The first full family, and the test of the whole approach.
 
@@ -37,14 +72,14 @@ The first full family, and the test of the whole approach.
 
 **Gate.** Review the size of the new data before committing it.
 
-### P8: Core sequences and building blocks
+## P8: Core sequences and building blocks
 
 - [ ] **P8.1** The 164 `core` sequences that aren't native yet, where a practical algorithm exists. List the others with the reason
 - [ ] **P8.2** Sequences that many others build on, such as A010051 (is n prime), A006530 (greatest prime factor), A003415 (arithmetic derivative) and A032742 (largest proper divisor)
 
 **Gate**
 
-### P9: The other families
+## P9: The other families
 
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
@@ -63,7 +98,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 
 **Gate** after the first batch of each family, and after each family.
 
-### P10: Polish and launch
+## P10: Polish and launch
 
 It doesn't depend on P6 to P9, so it can move up (decision D12).
 
@@ -75,50 +110,7 @@ It doesn't depend on P6 to P9, so it can move up (decision D12).
 
 **Gate.** The developer makes the repo public and turns on Pages. Before that, check the whole history for anything that shouldn't be public.
 
-### Later
+## Later
 
 - Published terms for sequences that have no algorithm yet
 - Identify a sequence from its first terms
-
----
-
-## Done
-
-### P1: Numbers and engine
-
-- [x] **P1.1** CMake project with a native build, a sanitizer build and CTest, and a GitHub Actions run
-- [x] **P1.2** `AGENTS.md` with the commands, layout and rules from PLAN.md; `CLAUDE.md` containing `@AGENTS.md`
-- [x] **P1.3** `BigInt` copied in with its source commit noted, then extended as in PLAN.md, section 3
-- [x] **P1.4** `Num`, limits, the engine with its trust labels, and `seqcalc`
-- [x] **P1.5** Tests: `BigInt` checked against Python integers on random inputs, 64-bit boundaries, limits, and every failure reason
-
-### P2: Names and terms
-
-- [x] **P2.1** `import_oeis.py` reads a local clone of `oeis/oeisdata`, the official export, and records the commit
-- [x] **P2.2** Two runs on the same input give identical files
-- [x] **P2.3** `pack_site.py` packs the names and terms of the native sequences for the page
-
-### P3: Checks
-
-- [x] **P3.1** `check_native` checks every native sequence against its published terms on all cores, or a single batch
-- [x] **P3.2** It measures how far each one gets in 100 ms, for the ledger
-
-### P4: Web page
-
-- [x] **P4.1** Emscripten build with the exported functions, checked with the same tests as the native build
-- [x] **P4.2** Worker, limits, Cancel, on-demand data loading
-- [x] **P4.3** Main screen, name search, ranges, big-number display, share links
-- [x] **P4.4** Trust labels and all error messages
-- [x] **P4.5** Browser tests: a normal calculation, a cancel, a limit, a sequence that isn't available, an `n` below the offset
-
-### P5: Native library
-
-- [x] **P5.1** Registry and the first 19 sequences in PLAN.md, section 5
-- [x] **P5.2** Tests from PLAN.md, section 5 for each
-
-### P6: Make room for thousands
-
-- [x] **P6.1** Families defined, and every sequence in one, with a checklist made by `scripts/families.py`
-- [x] **P6.2** A registry entry can be one function with parameters from a table. Tried with 25 sums of powers of divisors
-- [x] **P6.3** Fast lookup: `find_native` searches a sorted list
-- [x] **P6.4** The page says how many sequences it can compute
