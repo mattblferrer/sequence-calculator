@@ -54,6 +54,7 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
+  src/native/constants.cpp
   src/native/constant_digits.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)

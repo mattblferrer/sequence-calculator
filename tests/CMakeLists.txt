@@ -22,6 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 13)
+add_test_in_parts(constant_digits 9)
 
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
