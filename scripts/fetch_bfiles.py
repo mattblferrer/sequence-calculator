@@ -17,6 +17,8 @@ from pathlib import Path
 
 import families
 
+sys.set_int_max_str_digits(0)  # some terms have more than the 4,300 digits that Python allows by default
+
 REFERENCE = Path(__file__).parent.parent / "reference"
 OUTPUT = REFERENCE / "bfiles"
 
