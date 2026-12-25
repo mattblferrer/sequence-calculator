@@ -9,7 +9,9 @@ static Engine sample() {
     Engine engine;
     engine.add_file("terms/000.txt",
                     "A000045 0 0,1,1,2,4 Fibonacci numbers, with a wrong term at the end.\n"
-                    "A000040 1 2,3,5\n");
+                    "A000040 1 2,3,5\n"
+                    "A000126 1 1,2,4,8,15,27\n");
+    engine.add_file("recurrences/000.txt", "A000079 0 proven 2 1\nA000126 1 unproven 3,-2,-1,1 1,2,4,8\n");
     return engine;
 }
 
@@ -33,6 +35,9 @@ static void test_labels() {
     CHECK_EQUAL(ask(40, 3), "5 Published");
     CHECK_EQUAL(ask(40, 4), "7 Native");
     CHECK_EQUAL(ask(10, 9), "6 Native");  // no published terms at all
+    CHECK_EQUAL(ask(79, 10), "1024 Native");  // from a table, and proven
+    CHECK_EQUAL(ask(126, 6), "27 Published");
+    CHECK_EQUAL(ask(126, 7), "47 Unproven");
 }
 
 static void test_failures() {
@@ -46,7 +51,12 @@ static void test_failures() {
 
 static void test_files() {
     Engine engine;
-    CHECK(engine.missing_files(1).empty());  // not native, so there is nothing to load
+    CHECK(engine.missing_files(1) == vector<string>{"recurrences/000.txt"});  // it may be in the table
+    engine.add_file("recurrences/000.txt", "A000079 0 proven 2 1\n");
+    CHECK(engine.missing_files(1).empty());  // it isn't, so its terms aren't needed
+    CHECK(engine.missing_files(79) == vector<string>{"terms/000.txt"});
+    CHECK(engine.sequence(79) && engine.sequence(45) && !engine.sequence(1));
+    CHECK_EQUAL(engine.available().size(), native_sequences().size() + 1);
     vector<string> missing = engine.missing_files(281959);
     CHECK(missing.size() == 1 && missing[0] == "terms/281.txt");
     engine.add_file(missing[0], "");
@@ -75,6 +85,11 @@ static void test_explanations() {
     CHECK(explanation(45, 0).find("matches it") != string::npos);
     CHECK(explanation(45, 4).find("computed something else") != string::npos);
     CHECK(explanation(45, 9).find("written and tested in this project") != string::npos);
+    CHECK(explanation(79, 9).find("the OEIS lists as a fact") != string::npos);
+    CHECK(explanation(126, 9).find("as a conjecture") != string::npos);
+    CHECK(explanation(126, 4).find("starts from") != string::npos);  // given, not computed
+    CHECK(explanation(126, 5).find("matches it") != string::npos);
+    CHECK(explanation(126, 9).find("gives 2 published terms correctly") != string::npos);
 }
 
 static string input_error(const string &text) {

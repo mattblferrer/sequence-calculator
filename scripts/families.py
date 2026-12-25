@@ -1,16 +1,18 @@
 """Sorts the OEIS sequences into families by how a term is computed, and keeps the checklist of what is native.
 
 usage: python scripts/families.py assign path/to/oeisdata      give new sequences a family and a batch
-       python scripts/families.py check path/to/check_native [family batch]
+       python scripts/families.py check path/to/check_native [LR-1]
                                                                run it, for all or one batch, and record what passed
-       python scripts/families.py move A000123 partitions      correct the family of a sequence
-       python scripts/families.py list partitions [batch]      print A-numbers and names (needs reference/names.txt)
+       python scripts/families.py move A000123 PT              correct the family of a sequence
+       python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt)
        python scripts/families.py pages                        write docs/families again from the ledger
 
 The ledger, docs/ledger/ledger.csv, has a row for every sequence: A-number, family, batch, status, topics, n and ms.
 The last two say how fast a native sequence is: a(n) took ms milliseconds, where n is the largest of 7, 97, 997, ... that
 takes at most 100 ms. "check" measures them for sequences without a time, and again if you name a batch. The ledger is the
-only record; the pages in docs/families are made from it. Batches have 100 sequences and are filled in A-number order. A
+only record; the pages in docs/families are made from it.
+
+Every family has a code of two letters, and LR-12 is batch 12 of the family LR. Codes and batches never change. Batches have 100 sequences and are filled in A-number order. A
 sequence that has a batch keeps it. New ones go at the end, into the last batch if it has room and nothing in it is
 native yet, and then into new batches.
 """
@@ -33,88 +35,110 @@ BATCHES_PER_PAGE = 100
 
 # ---- the families ----
 
-# name: (title, what belongs here, how a term is computed, what a table row holds)
+# name: (code, title, what belongs here, how a term is computed, what a table row holds)
 FAMILIES = {
     "linear-recurrences": (
-        "Linear recurrences", "The OEIS gives a recurrence with constant coefficients that fits the published terms, "
+        "LR", "Linear recurrences", "The OEIS gives a recurrence with constant coefficients that fits the published terms, "
         "with at least 5 to spare. Polynomials and periodic sequences are recurrences too.",
         "Jump to the n-th term in about log n steps, without the terms before it.",
         "coefficients, first terms, the n it holds from"),
     "recurrences": (
-        "Other recurrences", "a(n) is given by earlier terms, but not as a fixed linear combination: sums over all "
+        "RC", "Other recurrences", "a(n) is given by earlier terms, but not as a fixed linear combination: sums over all "
         "earlier terms, coefficients that depend on n, products.",
         "Compute all terms up to n and keep them. Where the coefficients are polynomials in n, split the product.",
         "the rule, first terms"),
     "formulas": (
-        "Formulas", "a(n) is a formula in n: powers, binomials, factorials, floors, sums and products.",
+        "FM", "Formulas", "a(n) is a formula in n: powers, binomials, factorials, floors, sums and products.",
         "Evaluate the formula with big integers. Compute sums term by term from the last one.", "the formula"),
     "series": (
-        "Power series", "Coefficients of a generating function: rational, algebraic, exponential, eta quotients, "
+        "SR", "Power series", "Coefficients of a generating function: rational, algebraic, exponential, eta quotients, "
         "Euler transforms, theta series, reversions.",
         "Compute the series up to x^n with fast multiplication.", "the function, ordinary or exponential"),
     "multiplicative": (
-        "Multiplicative functions", "a(mn) = a(m) a(n) for coprime m and n.",
+        "MU", "Multiplicative functions", "a(mn) = a(m) a(n) for coprime m and n.",
         "Factor n and multiply the values at its prime powers.", "the value at p^e"),
     "factor-functions": (
-        "Divisors and factors", "Other functions of the divisors or prime factors of n, and of gcds and residues.",
+        "FF", "Divisors and factors", "Other functions of the divisors or prime factors of n, and of gcds and residues.",
         "Factor n, then combine its primes, exponents or divisors.", "what to combine, and how"),
     "digit-functions": (
-        "Digit functions", "Functions of the digits of n in some base.",
+        "DF", "Digit functions", "Functions of the digits of n in some base.",
         "Convert n to the base and go through its digits.", "the base, and the rule for the digits"),
     "prime-search": (
-        "Primes with a property", "The n-th prime that passes a test.",
+        "PS", "Primes with a property", "The n-th prime that passes a test.",
         "Sieve in blocks and test each prime. Count without listing where possible.", "the test"),
     "number-search": (
-        "Numbers with a property", "The n-th number that passes a test.",
+        "NS", "Numbers with a property", "The n-th number that passes a test.",
         "Test the numbers in order, or build only those that can pass.", "the test, or how to build them"),
     "value-search": (
-        "Least and largest", "a(n) is the least, largest or nearest number that fits a condition on n.",
+        "VS", "Least and largest", "a(n) is the least, largest or nearest number that fits a condition on n.",
         "Search from the end where the answer is.", "the condition, and where to start"),
     "greedy": (
-        "Greedy and self-describing", "Each term depends on which numbers were used before, or the sequence describes "
+        "GR", "Greedy and self-describing", "Each term depends on which numbers were used before, or the sequence describes "
         "itself.", "Simulate from the start, with a fast record of the numbers used.", "the rule, first terms"),
     "iterations": (
-        "Iterations", "Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it ends.",
+        "IT", "Iterations", "Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it ends.",
         "Do the steps in 64 bits while the values fit, and remember results that come back.",
         "the step, when to stop, what to read"),
     "transforms": (
-        "Transforms of other sequences", "Partial sums, differences, records, positions, and other operations on a "
+        "TF", "Transforms of other sequences", "Partial sums, differences, records, positions, and other operations on a "
         "sequence that has its own number.", "Compute the other sequence, then apply the operation.",
         "the operation, the A-numbers"),
     "triangles": (
-        "Triangles and arrays", "Tables T(n,k) read by rows or antidiagonals.",
+        "TR", "Triangles and arrays", "Tables T(n,k) read by rows or antidiagonals.",
         "Find the row and column of the n-th entry, then compute that entry alone.", "T(n,k), how it is read"),
     "partitions": (
-        "Partitions and compositions", "Ways to write n as a sum.",
+        "PT", "Partitions and compositions", "Ways to write n as a sum.",
         "Count with a table over the allowed parts, or use the product formula.", "the allowed parts, order, limits"),
     "permutations-words": (
-        "Permutations and words", "Counts of permutations, words, strings and subsets with a property.",
+        "PW", "Permutations and words", "Counts of permutations, words, strings and subsets with a property.",
         "A formula if there is one, otherwise a table over the states of a word.", "the property"),
     "grid-counting": (
-        "Grids and tilings", "Counts of arrays, matrices, colorings and tilings of an n by k grid.",
+        "GT", "Grids and tilings", "Counts of arrays, matrices, colorings and tilings of an n by k grid.",
         "Go through the grid row by row and count the states (transfer matrix).", "the size, and the local rule"),
     "lattice-walks": (
-        "Walks and lattices", "Walks and paths on a lattice, and coordination sequences.",
+        "WL", "Walks and lattices", "Walks and paths on a lattice, and coordination sequences.",
         "Count the walks by position, step by step.", "the steps, the region, start and end"),
     "counting": (
-        "Graphs, trees and other counts", "Counts of graphs, trees, necklaces, polyominoes, groups and other "
+        "CT", "Graphs, trees and other counts", "Counts of graphs, trees, necklaces, polyominoes, groups and other "
         "structures.", "Count up to symmetry (Polya, Burnside). Listing them all is the last resort.",
         "the structure, and its symmetries"),
     "cellular-automata": (
-        "Cellular automata", "Cells, rows and totals of cellular automata.", "Simulate the automaton.",
+        "CA", "Cellular automata", "Cells, rows and totals of cellular automata.", "Simulate the automaton.",
         "the rule, the neighborhood, the start, what to read"),
     "constant-digits": (
-        "Digits of constants", "Decimal and other expansions of a real number.",
+        "CD", "Digits of constants", "Decimal and other expansions of a real number.",
         "Compute the number with an error bound, and more precisely until the digit is certain.",
         "an expression for the constant, the base"),
     "continued-fractions": (
-        "Continued fractions", "Continued fractions of constants, and their convergents.",
+        "CF", "Continued fractions", "Continued fractions of constants, and their convergents.",
         "Exact arithmetic for square roots. Otherwise use bounds on both sides, and keep the terms that agree.",
         "an expression for the constant, what to read"),
     "unsorted": (
-        "Unsorted", "No rule recognized these from their name.",
+        "UN", "Unsorted", "No rule recognized these from their name.",
         "Move each one to its family before working on it.", "none"),
 }
+
+CODES = {name: family[0] for name, family in FAMILIES.items()}
+
+
+def parse_family(code):
+    for name, known in CODES.items():
+        if code.upper() == known:
+            return name
+    sys.exit(f"there is no family {code}. The families are: {', '.join(CODES.values())}")
+
+
+def parse_batch(id):
+    """("linear-recurrences", 12) for LR-12"""
+    match = re.fullmatch(r"([A-Za-z]{2})-([1-9]\d*)", id)
+    if not match:
+        sys.exit(f"{id} is not the ID of a batch, such as LR-12")
+    return parse_family(match[1]), int(match[2])
+
+
+def batch_id(family, batch):
+    return f"{CODES[family]}-{batch}" if batch else ""
+
 
 # Not on the checklist: name: (title, why)
 LEFT_OUT = {
@@ -289,7 +313,7 @@ def read_ledger():
             if next(rows, None) != COLUMNS:
                 sys.exit(f"{LEDGER} doesn't start with the columns {','.join(COLUMNS)}")
             for id, family, batch, status, topics, n, ms in rows:
-                ledger[int(id[1:])] = Row(family, int(batch), status, topics.split(), n, ms)
+                ledger[int(id[1:])] = Row(family, int(batch.partition("-")[2] or 0), status, topics.split(), n, ms)
     return ledger
 
 
@@ -299,7 +323,8 @@ def write_ledger(ledger):
         rows = csv.writer(file, lineterminator="\n")
         rows.writerow(COLUMNS)
         for id, row in sorted(ledger.items()):
-            rows.writerow([f"A{id:06}", row.family, row.batch, row.status, " ".join(row.topics), row.n, row.ms])
+            rows.writerow([f"A{id:06}", row.family, batch_id(row.family, row.batch), row.status, " ".join(row.topics),
+                           row.n, row.ms])
 
 
 def fill_batches(ledger):
@@ -340,8 +365,8 @@ def assign(folder):
 
 
 def move(id, family):
-    if family not in FAMILIES and family not in LEFT_OUT:
-        sys.exit(f"there is no family {family}. The families are: {', '.join([*FAMILIES, *LEFT_OUT])}")
+    if family not in LEFT_OUT:
+        family = parse_family(family)
     ledger = read_ledger()
     row = ledger[int(id[1:])]
     row.family, row.batch = family, 0
@@ -352,7 +377,7 @@ def move(id, family):
 def measure(tool, ledger, ids):
     for start in range(0, len(ids), 1000):  # Windows limits the length of a command
         only = ",".join(f"A{id:06}" for id in ids[start:start + 1000])
-        output = subprocess.run([tool, "--time", only], check=True, capture_output=True, text=True).stdout
+        output = subprocess.run([tool, "--time", only], cwd=ROOT, check=True, capture_output=True, text=True).stdout
         for line in output.splitlines():
             id, n, ms = line.split(" ")
             ledger[int(id[1:])].n, ledger[int(id[1:])].ms = ("", "") if n == "-" else (n, ms)
@@ -363,7 +388,7 @@ def check(tool, family=None, batch=None):
     tool, ledger = str(Path(tool).resolve()), read_ledger()
     ids = [id for id, row in ledger.items() if family is None or (row.family, row.batch) == (family, batch)]
     if not ids:
-        sys.exit(f"there is no batch {batch} of {family}")
+        sys.exit(f"there is no batch {batch_id(family, batch)}")
     only = ["--only", ",".join(f"A{id:06}" for id in ids)] if family else []
     result = subprocess.run([tool, *only], cwd=ROOT, capture_output=True, text=True)
     if result.returncode:
@@ -402,40 +427,40 @@ def render(ledger):
 
     pages, table, definitions = {}, [], []
     total = total_native = 0
-    for number, (family, (title, belongs, method, parameters)) in enumerate(FAMILIES.items(), 1):
+    for number, (family, (code, title, belongs, method, parameters)) in enumerate(FAMILIES.items(), 1):
         numbers = sorted(batches[family])
         count = sum(len(batch) for batch in batches[family].values())
         native = sum(done for batch in batches[family].values() for _, done in batch)
         total, total_native = total + count, total_native + native
         files = file_names(number, family, len(numbers))
         links = " ".join(f"[{i}]({file})" for i, file in enumerate(files, 1)) if len(files) > 1 else f"[page]({files[0]})"
-        table.append(f"| {number} | {title} | {native:,} | {count:,} | {len(numbers):,} | {links} |\n")
-        definitions.append(f"### {number}. {title}\n\n{belongs}\n\n- **Method:** {method}\n- **A table row holds:** "
+        table.append(f"| **{code}** | {title} | {native:,} | {count:,} | {len(numbers):,} | {links} |\n")
+        definitions.append(f"### {code}: {title}\n\n{belongs}\n\n- **Method:** {method}\n- **A table row holds:** "
                            f"{parameters}\n- **Name in the ledger:** `{family}`\n\n")
         for i, file in enumerate(files):
-            text = f"{MADE_BY}# {number}. {title}{f', page {i + 1} of {len(files)}' if len(files) > 1 else ''}\n\n"
+            text = f"{MADE_BY}# {code}: {title}{f', page {i + 1} of {len(files)}' if len(files) > 1 else ''}\n\n"
             text += f"{belongs} {native:,} of {count:,} are native. [All families](README.md)\n\n"
             for batch_number in numbers[i * BATCHES_PER_PAGE:(i + 1) * BATCHES_PER_PAGE]:
                 batch = batches[family][batch_number]
                 done = sum(is_native for _, is_native in batch)
                 ids = " ".join(f"**A{id:06}**" if is_native else f"A{id:06}" for id, is_native in batch)
-                text += f"- [{'x' if done == len(batch) else ' '}] **Batch {batch_number}** ({done}/{len(batch)}): {ids}\n"
+                text += f"- [{'x' if done == len(batch) else ' '}] **{code}-{batch_number}** ({done}/{len(batch)}): {ids}\n"
             pages[file] = text
 
     pages["README.md"] = (
         f"{MADE_BY}# Families\n\nEvery OEIS sequence is in one family, by **how a term is computed**. One family is one "
         "code file in `src/native/`, one table of parameters and one set of tests.\n\n"
         f"**{total_native:,} of {total:,} sequences are native.** Each family is split into batches of "
-        f"{BATCH_SIZE}, in A-number order. A batch is the unit of work. Its box is ticked when all of its "
+        f"{BATCH_SIZE}, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its "
         "sequences have passed the checks of `check_native`; native sequences are in bold.\n\n"
-        "| # | Family | Native | Sequences | Batches | Checklist |\n|---|---|---|---|---|---|\n" + "".join(table) +
+        "| ID | Family | Native | Sequences | Batches | Checklist |\n|---|---|---|---|---|---|\n" + "".join(table) +
         "\nNot on the checklist:\n\n| Group | Sequences | Why |\n|---|---|---|\n" +
         "".join(f"| {title} | {left_out[group]:,} | {why} |\n" for group, (title, why) in LEFT_OUT.items()) +
         "\n## How a sequence gets its family\n\nThe rules are in `scripts/families.py`. They look at the keywords, index "
         "links, recurrence and name of the OEIS entry, and the first rule that applies decides. Many sequences would fit "
         "several families, so the order matters: a method that works from a table alone comes first.\n\nThe rules mostly "
         "read names, so some sequences are in the wrong family. Correct one when you come across it:\n\n```powershell\n"
-        "python scripts/families.py move A000123 partitions\npython scripts/families.py pages\n```\n\n"
+        "python scripts/families.py move A000123 PT\npython scripts/families.py pages\n```\n\n"
         "Topics, such as primes or digits, are labels in the ledger, to search by.\n\n## Definitions\n\n" +
         "".join(definitions).rstrip() + "\n")
     return pages
@@ -468,14 +493,12 @@ def main():
             assign(folder)
         case ["check", tool]:
             check(tool)
-        case ["check", tool, family, batch]:
-            check(tool, family, int(batch))
+        case ["check", tool, batch]:
+            check(tool, *parse_batch(batch))
         case ["move", id, family]:
             move(id, family)
-        case ["list", family]:
-            return print_list(family, None)
-        case ["list", family, batch]:
-            return print_list(family, int(batch))
+        case ["list", id]:
+            return print_list(*(parse_batch(id) if "-" in id else (parse_family(id), None)))
         case ["pages"]:
             pass
         case _:

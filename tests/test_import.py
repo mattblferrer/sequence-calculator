@@ -17,6 +17,10 @@ ENTRIES = {
 
 
 def make_repository(folder, entries):
+    for name in ("b000002.txt", "b000002_1.txt", "a000001.txt"):  # only the first is a b-file
+        file = folder / "files" / "A000" / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("a pointer to the real file")
     for id, text in entries.items():
         file = folder / f"seq/A{id // 1000:03}/A{id:06}.seq"
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -45,11 +49,12 @@ def main():
         result = run_import(root / "oeis", root / "out")
         assert result.returncode == 0, result.stderr
         files = contents(root / "out")
-        assert set(files) == {"terms/000.txt", "terms/001.txt", "names.txt", "snapshot.json"}, set(files)
+        assert set(files) == {"terms/000.txt", "terms/001.txt", "names.txt", "bfiles.txt", "snapshot.json"}, set(files)
         assert files["terms/000.txt"].decode() == "A000001 1 1,-2,3 Name with \u00e9.\nA000002 0 0,-2,-4 Even.\n"
         assert files["terms/001.txt"].decode() == "A001004 -1 7 Later.\n"
         assert files["names.txt"].decode() == (
             "A000001 Name with \u00e9.\nA000002 Even.\nA001003 No terms.\nA001004 Later.\n")
+        assert files["bfiles.txt"].decode() == "A000002\n"
         snapshot = json.loads(files["snapshot.json"])
         assert (snapshot["sequences"], snapshot["sequences_with_terms"]) == (4, 3)
 

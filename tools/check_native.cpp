@@ -1,10 +1,12 @@
-// check_native: checks the native library against the terms published in the OEIS, or times it.
+// check_native: checks the native library against the terms published in the OEIS, or times it. A sequence only passes if
+// it gives every term in its entry and, if it has one, in its b-file, the longer list of terms.
 //
-// usage: check_native [DATA] [--only A000005,A000010]   check all native sequences, or those on the list
-//        check_native --time A000005,A000010            how far each gets in 100 ms, for the ledger; needs no DATA
-//
-// DATA is the folder made by scripts/import_oeis.py (default: reference). Without it, the exit code is 77, which CTest
-// shows as skipped.
+// usage: check_native [options]            check all native sequences
+//   --only A000005,A000010                check just these
+//   --time A000005,A000010                print how far each gets in 100 ms, for the ledger; needs no reference data
+//   --reference DIR                       made by scripts/import_oeis.py (default reference). Without it, the exit code
+//                                         is 77, which CTest shows as skipped
+//   --tables DIR                          has recurrences/ in it (default web/data)
 
 #include <atomic>
 #include <chrono>
@@ -12,6 +14,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <mutex>
+#include <set>
 #include <sstream>
 #include <thread>
 
@@ -29,47 +33,103 @@ static string read_file(const fs::path &path) {
     return text.str();
 }
 
-struct Result {
-    int wrong = 0;
-    string text;
+// One sequence. The threads share its terms, because a single one would take minutes for some of the long lists.
+struct Check {
+    const NativeSequence *native;
+    string text, problem;  // the line to print about it, and why it failed without a wrong term
+    vector<pair<Num, Num>> terms;  // n and a(n)
+    atomic<int> wrong = 0;
 };
 
-static Result check(const Engine &engine, const NativeSequence &native) {
-    const Published *published = engine.published(native.id);
-    if (!published) return {1, a_number(native.id) + ": no published terms\n"};
-    string name = a_number(native.id) + ": " + std::to_string(published->terms.size()) + " published terms, ";
-    if (published->offset != native.offset)
-        return {1, name + "but they start at n = " + std::to_string(published->offset) + "\n"};
-    Result result;
-    try {
-        Limits limits(now_ms, 60000, 1000000);
-        for (size_t i = 0; i < published->terms.size(); i++)
-            result.wrong += compute_native(native, native.offset + (ll)i, limits) != published->terms[i];
-        result.text = name + std::to_string(result.wrong) + " wrong\n";
+struct Piece {
+    Check *check;
+    size_t from, to;
+};
+
+// Lines such as "12 144", with comments after #.
+static vector<pair<Num, Num>> read_bfile(const fs::path &path) {
+    vector<pair<Num, Num>> terms;
+    istringstream lines(read_file(path));
+    for (string line; getline(lines, line);) {
+        istringstream words(line.substr(0, line.find('#')));
+        string n, value;
+        if (words >> n >> value) terms.push_back({Num(n), Num(value)});
     }
-    catch (const exception &error) {
-        return {result.wrong + 1, name + "stopped with an error: " + error.what() + "\n"};
-    }
-    return result;
+    return terms;
 }
 
-static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences) {
-    vector<Result> results(sequences.size());
+static void prepare(Check &check, const Engine &engine, bool has_bfile, const fs::path &reference) {
+    const NativeSequence &native = *check.native;
+    string id = a_number(native.id);
+    check.text = id + ": ";
+    const Published *published = engine.published(native.id);
+    if (!published) {
+        check.problem = "no published terms";
+        return;
+    }
+    check.text += std::to_string(published->terms.size()) + " published terms, ";
+    if (native.given) check.text += std::to_string(native.given) + " of them given, ";
+    if (published->offset != native.offset) check.problem = "they start at n = " + std::to_string(published->offset);
+    if (has_bfile) {
+        check.terms = read_bfile(reference / "bfiles" / ("b" + id.substr(1) + ".txt"));
+        check.text += std::to_string(check.terms.size()) + " in the b-file, ";
+        if (check.terms.empty()) check.problem = "the b-file isn't there: run scripts/fetch_bfiles.py";
+    }
+    for (size_t i = 0; i < published->terms.size(); i++)
+        check.terms.push_back({native.offset + (ll)i, published->terms[i]});
+}
+
+static void run(const Piece &piece, mutex &lock) {
+    Check &check = *piece.check;
+    try {
+        Limits limits(now_ms, 60000, 1000000);
+        for (size_t i = piece.from; i < piece.to; i++) {
+            auto &[n, value] = check.terms[i];
+            check.wrong += compute_native(*check.native, n, limits) != value;
+        }
+    }
+    catch (const exception &error) {
+        lock_guard<mutex> guard(lock);
+        check.problem = string("stopped with an error: ") + error.what();
+    }
+}
+
+static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference) {
+    static constexpr size_t PIECE = 250;
+    set<string> with_bfile;
+    istringstream listed(read_file(reference / "bfiles.txt"));
+    for (string id; listed >> id;) with_bfile.insert(id);
+    if (with_bfile.empty()) {
+        cout << "there is no bfiles.txt in " << reference.string() << ": run scripts/import_oeis.py\n";
+        return 1;
+    }
+
+    vector<Check> checks(sequences.size());
+    vector<Piece> pieces;
+    for (size_t i = 0; i < sequences.size(); i++) {
+        checks[i].native = sequences[i];
+        prepare(checks[i], engine, with_bfile.count(a_number(sequences[i]->id)), reference);
+        for (size_t from = 0; from < checks[i].terms.size(); from += PIECE)
+            pieces.push_back({&checks[i], from, min(from + PIECE, checks[i].terms.size())});
+    }
     atomic<size_t> next = 0;
+    mutex lock;
     vector<thread> workers;
     for (int i = 0; i < max(1, (int)thread::hardware_concurrency() - 2); i++) {
         workers.emplace_back([&] {
-            for (size_t at; (at = next++) < sequences.size();) results[at] = check(engine, *sequences[at]);
+            for (size_t at; (at = next++) < pieces.size();) run(pieces[at], lock);
         });
     }
     for (thread &worker : workers) worker.join();
 
     int failed = 0;
-    for (const Result &result : results) {
-        cout << result.text;
-        failed += result.wrong > 0;
+    size_t terms = 0;
+    for (const Check &check : checks) {
+        cout << check.text << (check.problem.empty() ? std::to_string(check.wrong) + " wrong" : check.problem) << "\n";
+        failed += check.wrong > 0 || !check.problem.empty();
+        terms += check.terms.size();
     }
-    cout << results.size() << " checked, " << failed << " failed\n";
+    cout << terms << " terms compared\n" << checks.size() << " checked, " << failed << " failed\n";
     return failed ? 1 : 0;
 }
 
@@ -105,42 +165,44 @@ static void print_time(const NativeSequence &native) {
     else cout << best_n << " " << fixed << setprecision(4) << best_ms << "\n";
 }
 
-static vector<const NativeSequence *> read_list(const string &text) {
+static vector<const NativeSequence *> read_list(const Engine &engine, const string &text) {
     vector<const NativeSequence *> sequences;
     istringstream list(text);
     for (string name; getline(list, name, ',');) {
-        if (const NativeSequence *native = find_native(stoi(name.substr(1)))) sequences.push_back(native);
+        if (const NativeSequence *native = engine.sequence(stoi(name.substr(1)))) sequences.push_back(native);
         else cout << name << ": not native\n";
     }
     return sequences;
 }
 
 int main(int argc, char **argv) {
-    fs::path data = "reference";
-    string only, timed;
-    for (int i = 1; i < argc; i++) {
-        string argument = argv[i];
-        if (argument == "--only" && i + 1 < argc) only = argv[++i];
-        else if (argument == "--time" && i + 1 < argc) timed = argv[++i];
-        else if (argument.rfind("--", 0) != 0) data = argument;
-        else {
-            cerr << "usage: check_native [DATA] [--only A000005,A000010 | --time A000005,A000010]\n";
+    map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"}};
+    for (int i = 1; i < argc; i += 2) {
+        if (!options.count(argv[i]) || i + 1 == argc) {
+            cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR]\n";
             return 2;
         }
+        options[argv[i]] = argv[i + 1];
     }
-    if (!timed.empty()) {
-        for (const NativeSequence *native : read_list(timed)) print_time(*native);
+    Engine engine;  // filled before the threads start
+    fs::path reference = options["--reference"], tables = options["--tables"];
+    if (fs::exists(tables / "recurrences"))
+        for (const auto &file : fs::directory_iterator(tables / "recurrences"))
+            engine.add_file("recurrences/" + file.path().filename().string(), read_file(file.path()));
+
+    if (!options["--time"].empty()) {
+        for (const NativeSequence *native : read_list(engine, options["--time"])) print_time(*native);
         return 0;
     }
-    if (!fs::exists(data / "snapshot.json")) {
-        cout << "there is no reference data in " << data.string() << "\n";
+    if (!fs::exists(reference / "snapshot.json")) {
+        cout << "there is no reference data in " << reference.string() << "\n";
         return 77;
     }
-    vector<const NativeSequence *> sequences = read_list(only);
-    if (only.empty())
-        for (const NativeSequence &native : native_sequences()) sequences.push_back(&native);
-    Engine engine;  // it only knows the published terms, and is filled before the threads start
+    vector<const NativeSequence *> sequences = read_list(engine, options["--only"]);
+    if (options["--only"].empty())
+        for (int id : engine.available()) sequences.push_back(engine.sequence(id));
     for (const NativeSequence *native : sequences)
-        for (const string &path : engine.missing_files(native->id)) engine.add_file(path, read_file(data / path));
-    return check_all(engine, sequences);
+        for (vector<string> paths; !(paths = engine.missing_files(native->id)).empty();)
+            for (const string &path : paths) engine.add_file(path, read_file(reference / path));
+    return check_all(engine, sequences, reference);
 }

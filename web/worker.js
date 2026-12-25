@@ -9,18 +9,24 @@
 importScripts("calculator.js"); // made by Emscripten; defines createCalculator
 
 const starting = createCalculator();
-starting.then((calculator) => postMessage({ type: "ready", sequences: calculator.sequenceCount() }));
+fetch("data/snapshot.json")
+  .then((response) => response.json())
+  .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences }))
+  .catch(() => {}); // the page then just doesn't say how many there are
 
 // The C++ code decides which data files it needs. This only downloads them.
 async function fetchFile(path) {
   const response = await fetch("data/" + path);
-  if (response.status === 404) return ""; // no published terms: it can still be computed
+  if (response.status === 404) return ""; // nothing about that thousand of A-numbers
   if (!response.ok) throw new Error(`The data file ${path} couldn't be downloaded (error ${response.status}).`);
   return response.text();
 }
 
 async function loadFiles(calculator, id) {
-  for (const path of calculator.missingFiles(id)) calculator.addFile(path, await fetchFile(path));
+  // More than one round, because the terms are only needed if the first file has the sequence.
+  for (let paths; (paths = calculator.missingFiles(id)).length > 0; ) {
+    for (const path of paths) calculator.addFile(path, await fetchFile(path));
+  }
 }
 
 async function handle(request) {

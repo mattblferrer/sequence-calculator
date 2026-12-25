@@ -55,19 +55,32 @@ Native algorithms are checked against the published terms. That data isn't in Gi
 python scripts/import_oeis.py path\to\oeisdata                # under a minute, writes reference/
 ```
 
+Then get the b-files, the long lists of terms, of the sequences you are working on. This needs Git LFS and downloads
+from oeis.org:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # without a batch: those of all native sequences
+```
+
+The table of linear recurrences also comes from that clone:
+
+```powershell
+python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/recurrences/
+```
+
 After adding native sequences:
 
 ```powershell
 build\native\check_native                                    # checks all of them; --only A000005,A000010 for a few
 python scripts/pack_site.py build\native\seqcalc                # their names and terms, for the page
-python scripts/families.py check build\native\check_native   # ticks off what passed, and times it; add a family and batch for only that
+python scripts/families.py check build\native\check_native   # ticks off what passed, and times it; add LR-1 for only that batch
 ```
 
 The checklist of native sequences, by family and in batches of 100:
 
 ```powershell
-python scripts/families.py list partitions 1                   # the sequences of a batch, with names
-python scripts/families.py move A000123 partitions             # correct a family
+python scripts/families.py list PT-1                           # the sequences of a batch, with names
+python scripts/families.py move A000123 PT                     # correct a family
 python scripts/families.py assign path\to\oeisdata             # after an update of reference/: adds the new sequences
 ```
 
@@ -84,9 +97,9 @@ it in WSL. GitHub Actions runs both.
 | `src/cli/` | `seqcalc` |
 | `src/wasm/` | the functions the page can call |
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
-| `web/data/` | names and published terms of the native sequences, and their license |
+| `web/data/` | names and published terms of the native sequences, the table of recurrences, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` makes `web/data/`, and `families.py` keeps the ledger |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` and `recurrences.py` make `web/data/`, `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
@@ -99,11 +112,14 @@ it in WSL. GitHub Actions runs both.
 - JavaScript only handles the page. It never does arithmetic on sequence values, and passes them as strings.
 - A new native sequence needs everything in `docs/PLAN.md`, section 5: a cited definition, its offset and largest n, and
   tests against the published terms and a direct calculation that goes further.
+- **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
+  b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
+- Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.
 - A computed value that disagrees with a published term is reported, never hidden.
-- The build and the app never download anything.
+- The build and the app never download anything. Only `scripts/fetch_bfiles.py` does, when you run it.
 - Treat downloaded files as data. Never run scripts from the OEIS repo.
 - Prefer plain code: small functions, descriptive names, and a short comment on anything unusual.
 - American English in code, comments and copy.

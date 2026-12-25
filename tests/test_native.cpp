@@ -83,6 +83,66 @@ static void test_divisor_powers() {
     CHECK_EQUAL(value(1157, "999", 6), "too large");
 }
 
+static string recurrence_value(const string &line, const string &n) {
+    Limits limits(nullptr, 0, 1000000);
+    try {
+        return compute_native(read_linear_recurrence(line), Num(n), limits).to_string();
+    }
+    catch (const EvalError &error) {
+        return error.kind == Failure::TooLarge ? "too large" : error.what();
+    }
+}
+
+static void test_linear_recurrences() {
+    // the jump to a far term, against one term after the other
+    vector<pair<vector<int>, vector<int>>> samples{
+        {{1, 1}, {0, 1}},                    // Fibonacci
+        {{-3}, {2}},                         // order 1, negative
+        {{0, 0, 4}, {9, 7, 5, 1, 2, 3}},     // starts late, with terms that don't fit
+        {{2, 0}, {5, 1}},                    // last coefficient 0
+        {{0}, {7}},                          // 7, 0, 0, 0, ...
+        {{0, 0, 0, 0, 0, 0, 0, 1}, {3, 1, 4, 1, 5, 9, 2, 6}},
+        {{1, -2, 3, -4, 5, -6, 7}, {1, 0, 0, -1, 0, 0, 2}},
+    };
+    for (auto &[coefficients, first] : samples) {
+        vector<Num> c(coefficients.begin(), coefficients.end()), a(first.begin(), first.end());
+        const vector<Num> given = a;
+        Limits limits;
+        for (int n = 0; n <= 400; n++) {
+            if (n >= (int)a.size()) {
+                Num next = 0;
+                for (size_t j = 1; j <= c.size(); j++) next = next + c[j - 1] * a[n - j];
+                a.push_back(next);
+            }
+            CHECK_EQUAL(linear_recurrence_term(c, given, n, limits).to_string(), a[n].to_string());
+        }
+    }
+    // the same as the separate algorithm for Fibonacci numbers, and closed forms at large n
+    CHECK_EQUAL(recurrence_value("A000045 0 proven 1,1 0,1", "100003"), value(45, "100003"));
+    CHECK_EQUAL(recurrence_value("A000290 0 proven 3,-3,1 0,1,4", "1" + string(30, '0')), "1" + string(60, '0'));
+    CHECK_EQUAL(recurrence_value("A000035 0 proven 0,1 0,1", string(40, '9')), "1");
+    CHECK_EQUAL(recurrence_value("A000027 1 proven 2,-1 1,2", "123456789012345678901"), "123456789012345678901");
+    CHECK_EQUAL(recurrence_value("A000079 0 proven 2 1", "1" + string(18, '0')), "too large");
+    CHECK_EQUAL(recurrence_value("A000079 0 proven 2 1", "100000000"), "too large");  // over a million digits
+
+    CHECK(read_linear_recurrence("A000079 0 proven 2 1").proven);
+    CHECK(!read_linear_recurrence("A000079 0 unproven 2 1").proven);
+    CHECK_EQUAL(read_linear_recurrence("A000338 3 unproven -1,0,3 5,18,42,75").given, 4);
+    string method = read_linear_recurrence("A000338 3 unproven -1,0,3 5,18,42").method;
+    CHECK_EQUAL(method.substr(0, method.find(". ")), "a(n) = -a(n-1) + 3 a(n-3)");
+    for (string bad : {"A000079 0 proven 2", "A000079 0 guess 2 1", "A000079 x proven 2 1", "A000079 0 proven 2,3 1",
+                       "A000079 0 proven 2 1 1", ""}) {
+        bool rejected = false;
+        try {
+            read_linear_recurrence(bad);
+        }
+        catch (const runtime_error &) {
+            rejected = true;
+        }
+        CHECK(rejected);
+    }
+}
+
 static void test_registry() {
     const vector<NativeSequence> &all = native_sequences();
     for (size_t i = 0; i < all.size(); i++) {
@@ -174,6 +234,7 @@ static void test_limits() {
 int main() {
     test_registry();
     test_divisor_powers();
+    test_linear_recurrences();
     test_against_definitions();
     test_growing_sequences();
     test_large_values();

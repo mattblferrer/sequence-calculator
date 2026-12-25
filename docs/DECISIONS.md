@@ -1,6 +1,6 @@
 # Decisions
 
-D1 to D4 and D13 to D17 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+D1 to D4, D11 and D13 to D19 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
 The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
 
@@ -16,16 +16,20 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D8 | What if a sequence has no algorithm? | *Default:* say so plainly and link to its OEIS page. |
 | D9 | What if a computed value disagrees with the OEIS? | Find out which one is wrong with a third calculation, before changing anything. If it ever happens in the app, it shows the published value and says that they differ. |
 | D10 | Which compiler and tools? | *Default:* GCC or Clang (not MSVC, because `BigInt` uses `__int128` and `<bits/stdc++.h>`), CMake, and CTest. Python for the scripts that pack data. |
-| D11 | Which label for a recurrence listed in the OEIS? | **Open, to decide before Phase 7.** The OEIS line doesn't say whether a recurrence is proven, or from which `n` it holds, so **Native** would promise too much where it is only a guess. *Default:* a third label, **Unproven**, for those, saying where the recurrence comes from and how many published terms it matches. **Native** if it follows from the definition, as for Fibonacci numbers. |
+| D11 | Which label for a recurrence listed in the OEIS? | **What the OEIS says**, chosen by the developer. **Native** if it lists the recurrence as a fact. **Unproven** if it calls the recurrence or generating function a conjecture or empirical, and mentions no proof. `scripts/recurrences.py` reads that from the entry. |
 | D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
 | D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
 | D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences and those marked `hard` or `more` are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
 | D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
+| D18 | When does a sequence or batch count as checked or implemented? | **Only when every term matches the OEIS**, chosen by the developer: those in the entry, and those in the b-file. See PLAN.md, section 5. |
+| D19 | How are phases, families and batches named? | **P7.4** for step 4 of phase 7, and **LR-12** for batch 12 of linear recurrences, chosen by the developer. See PLAN.md, "IDs". |
 
 ## Changes
 
 - **2026-12-25, D1:** native algorithms only.
 - **2026-12-25, D11 and D12:** added.
+- **2026-12-25, D11:** decided. The label Unproven is for recurrences that the OEIS only conjectures.
 - **2026-12-25, D13 to D17:** added, after sorting all OEIS sequences into families as a test.
+- **2026-12-25, D18 and D19:** added.

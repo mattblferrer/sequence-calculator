@@ -4,33 +4,33 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**44 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order. A batch is the unit of work. Its box is ticked when all of its sequences have passed the checks of `check_native`; native sequences are in bold.
+**142 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its sequences have passed the checks of `check_native`; native sequences are in bold.
 
-| # | Family | Native | Sequences | Batches | Checklist |
+| ID | Family | Native | Sequences | Batches | Checklist |
 |---|---|---|---|---|---|
-| 1 | Linear recurrences | 2 | 37,174 | 372 | [1](01-linear-recurrences-1.md) [2](01-linear-recurrences-2.md) [3](01-linear-recurrences-3.md) [4](01-linear-recurrences-4.md) |
-| 2 | Other recurrences | 1 | 6,148 | 62 | [page](02-recurrences.md) |
-| 3 | Formulas | 3 | 18,650 | 187 | [1](03-formulas-1.md) [2](03-formulas-2.md) |
-| 4 | Power series | 0 | 25,435 | 255 | [1](04-series-1.md) [2](04-series-2.md) [3](04-series-3.md) |
-| 5 | Multiplicative functions | 29 | 3,169 | 32 | [page](05-multiplicative.md) |
-| 6 | Divisors and factors | 3 | 12,253 | 123 | [1](06-factor-functions-1.md) [2](06-factor-functions-2.md) |
-| 7 | Digit functions | 1 | 15,084 | 151 | [1](07-digit-functions-1.md) [2](07-digit-functions-2.md) |
-| 8 | Primes with a property | 3 | 16,369 | 164 | [1](08-prime-search-1.md) [2](08-prime-search-2.md) |
-| 9 | Numbers with a property | 0 | 35,167 | 352 | [1](09-number-search-1.md) [2](09-number-search-2.md) [3](09-number-search-3.md) [4](09-number-search-4.md) |
-| 10 | Least and largest | 0 | 17,216 | 173 | [1](10-value-search-1.md) [2](10-value-search-2.md) |
-| 11 | Greedy and self-describing | 0 | 2,286 | 23 | [page](11-greedy.md) |
-| 12 | Iterations | 1 | 2,712 | 28 | [page](12-iterations.md) |
-| 13 | Transforms of other sequences | 0 | 29,134 | 292 | [1](13-transforms-1.md) [2](13-transforms-2.md) [3](13-transforms-3.md) |
-| 14 | Triangles and arrays | 0 | 26,754 | 268 | [1](14-triangles-1.md) [2](14-triangles-2.md) [3](14-triangles-3.md) |
-| 15 | Partitions and compositions | 1 | 11,435 | 115 | [1](15-partitions-1.md) [2](15-partitions-2.md) |
-| 16 | Permutations and words | 0 | 5,384 | 54 | [page](16-permutations-words.md) |
-| 17 | Grids and tilings | 0 | 36,893 | 369 | [1](17-grid-counting-1.md) [2](17-grid-counting-2.md) [3](17-grid-counting-3.md) [4](17-grid-counting-4.md) |
-| 18 | Walks and lattices | 0 | 12,850 | 129 | [1](18-lattice-walks-1.md) [2](18-lattice-walks-2.md) |
-| 19 | Graphs, trees and other counts | 0 | 19,109 | 192 | [1](19-counting-1.md) [2](19-counting-2.md) |
-| 20 | Cellular automata | 0 | 4,034 | 41 | [page](20-cellular-automata.md) |
-| 21 | Digits of constants | 0 | 14,803 | 149 | [1](21-constant-digits-1.md) [2](21-constant-digits-2.md) |
-| 22 | Continued fractions | 0 | 2,656 | 27 | [page](22-continued-fractions.md) |
-| 23 | Unsorted | 0 | 10,424 | 105 | [1](23-unsorted-1.md) [2](23-unsorted-2.md) |
+| **LR** | Linear recurrences | 100 | 37,174 | 372 | [1](01-linear-recurrences-1.md) [2](01-linear-recurrences-2.md) [3](01-linear-recurrences-3.md) [4](01-linear-recurrences-4.md) |
+| **RC** | Other recurrences | 1 | 6,148 | 62 | [page](02-recurrences.md) |
+| **FM** | Formulas | 3 | 18,650 | 187 | [1](03-formulas-1.md) [2](03-formulas-2.md) |
+| **SR** | Power series | 0 | 25,435 | 255 | [1](04-series-1.md) [2](04-series-2.md) [3](04-series-3.md) |
+| **MU** | Multiplicative functions | 29 | 3,169 | 32 | [page](05-multiplicative.md) |
+| **FF** | Divisors and factors | 3 | 12,253 | 123 | [1](06-factor-functions-1.md) [2](06-factor-functions-2.md) |
+| **DF** | Digit functions | 1 | 15,084 | 151 | [1](07-digit-functions-1.md) [2](07-digit-functions-2.md) |
+| **PS** | Primes with a property | 3 | 16,369 | 164 | [1](08-prime-search-1.md) [2](08-prime-search-2.md) |
+| **NS** | Numbers with a property | 0 | 35,167 | 352 | [1](09-number-search-1.md) [2](09-number-search-2.md) [3](09-number-search-3.md) [4](09-number-search-4.md) |
+| **VS** | Least and largest | 0 | 17,216 | 173 | [1](10-value-search-1.md) [2](10-value-search-2.md) |
+| **GR** | Greedy and self-describing | 0 | 2,286 | 23 | [page](11-greedy.md) |
+| **IT** | Iterations | 1 | 2,712 | 28 | [page](12-iterations.md) |
+| **TF** | Transforms of other sequences | 0 | 29,134 | 292 | [1](13-transforms-1.md) [2](13-transforms-2.md) [3](13-transforms-3.md) |
+| **TR** | Triangles and arrays | 0 | 26,754 | 268 | [1](14-triangles-1.md) [2](14-triangles-2.md) [3](14-triangles-3.md) |
+| **PT** | Partitions and compositions | 1 | 11,435 | 115 | [1](15-partitions-1.md) [2](15-partitions-2.md) |
+| **PW** | Permutations and words | 0 | 5,384 | 54 | [page](16-permutations-words.md) |
+| **GT** | Grids and tilings | 0 | 36,893 | 369 | [1](17-grid-counting-1.md) [2](17-grid-counting-2.md) [3](17-grid-counting-3.md) [4](17-grid-counting-4.md) |
+| **WL** | Walks and lattices | 0 | 12,850 | 129 | [1](18-lattice-walks-1.md) [2](18-lattice-walks-2.md) |
+| **CT** | Graphs, trees and other counts | 0 | 19,109 | 192 | [1](19-counting-1.md) [2](19-counting-2.md) |
+| **CA** | Cellular automata | 0 | 4,034 | 41 | [page](20-cellular-automata.md) |
+| **CD** | Digits of constants | 0 | 14,803 | 149 | [1](21-constant-digits-1.md) [2](21-constant-digits-2.md) |
+| **CF** | Continued fractions | 0 | 2,656 | 27 | [page](22-continued-fractions.md) |
+| **UN** | Unsorted | 0 | 10,424 | 105 | [1](23-unsorted-1.md) [2](23-unsorted-2.md) |
 
 Not on the checklist:
 
@@ -47,7 +47,7 @@ The rules are in `scripts/families.py`. They look at the keywords, index links, 
 The rules mostly read names, so some sequences are in the wrong family. Correct one when you come across it:
 
 ```powershell
-python scripts/families.py move A000123 partitions
+python scripts/families.py move A000123 PT
 python scripts/families.py pages
 ```
 
@@ -55,7 +55,7 @@ Topics, such as primes or digits, are labels in the ledger, to search by.
 
 ## Definitions
 
-### 1. Linear recurrences
+### LR: Linear recurrences
 
 The OEIS gives a recurrence with constant coefficients that fits the published terms, with at least 5 to spare. Polynomials and periodic sequences are recurrences too.
 
@@ -63,7 +63,7 @@ The OEIS gives a recurrence with constant coefficients that fits the published t
 - **A table row holds:** coefficients, first terms, the n it holds from
 - **Name in the ledger:** `linear-recurrences`
 
-### 2. Other recurrences
+### RC: Other recurrences
 
 a(n) is given by earlier terms, but not as a fixed linear combination: sums over all earlier terms, coefficients that depend on n, products.
 
@@ -71,7 +71,7 @@ a(n) is given by earlier terms, but not as a fixed linear combination: sums over
 - **A table row holds:** the rule, first terms
 - **Name in the ledger:** `recurrences`
 
-### 3. Formulas
+### FM: Formulas
 
 a(n) is a formula in n: powers, binomials, factorials, floors, sums and products.
 
@@ -79,7 +79,7 @@ a(n) is a formula in n: powers, binomials, factorials, floors, sums and products
 - **A table row holds:** the formula
 - **Name in the ledger:** `formulas`
 
-### 4. Power series
+### SR: Power series
 
 Coefficients of a generating function: rational, algebraic, exponential, eta quotients, Euler transforms, theta series, reversions.
 
@@ -87,7 +87,7 @@ Coefficients of a generating function: rational, algebraic, exponential, eta quo
 - **A table row holds:** the function, ordinary or exponential
 - **Name in the ledger:** `series`
 
-### 5. Multiplicative functions
+### MU: Multiplicative functions
 
 a(mn) = a(m) a(n) for coprime m and n.
 
@@ -95,7 +95,7 @@ a(mn) = a(m) a(n) for coprime m and n.
 - **A table row holds:** the value at p^e
 - **Name in the ledger:** `multiplicative`
 
-### 6. Divisors and factors
+### FF: Divisors and factors
 
 Other functions of the divisors or prime factors of n, and of gcds and residues.
 
@@ -103,7 +103,7 @@ Other functions of the divisors or prime factors of n, and of gcds and residues.
 - **A table row holds:** what to combine, and how
 - **Name in the ledger:** `factor-functions`
 
-### 7. Digit functions
+### DF: Digit functions
 
 Functions of the digits of n in some base.
 
@@ -111,7 +111,7 @@ Functions of the digits of n in some base.
 - **A table row holds:** the base, and the rule for the digits
 - **Name in the ledger:** `digit-functions`
 
-### 8. Primes with a property
+### PS: Primes with a property
 
 The n-th prime that passes a test.
 
@@ -119,7 +119,7 @@ The n-th prime that passes a test.
 - **A table row holds:** the test
 - **Name in the ledger:** `prime-search`
 
-### 9. Numbers with a property
+### NS: Numbers with a property
 
 The n-th number that passes a test.
 
@@ -127,7 +127,7 @@ The n-th number that passes a test.
 - **A table row holds:** the test, or how to build them
 - **Name in the ledger:** `number-search`
 
-### 10. Least and largest
+### VS: Least and largest
 
 a(n) is the least, largest or nearest number that fits a condition on n.
 
@@ -135,7 +135,7 @@ a(n) is the least, largest or nearest number that fits a condition on n.
 - **A table row holds:** the condition, and where to start
 - **Name in the ledger:** `value-search`
 
-### 11. Greedy and self-describing
+### GR: Greedy and self-describing
 
 Each term depends on which numbers were used before, or the sequence describes itself.
 
@@ -143,7 +143,7 @@ Each term depends on which numbers were used before, or the sequence describes i
 - **A table row holds:** the rule, first terms
 - **Name in the ledger:** `greedy`
 
-### 12. Iterations
+### IT: Iterations
 
 Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it ends.
 
@@ -151,7 +151,7 @@ Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it
 - **A table row holds:** the step, when to stop, what to read
 - **Name in the ledger:** `iterations`
 
-### 13. Transforms of other sequences
+### TF: Transforms of other sequences
 
 Partial sums, differences, records, positions, and other operations on a sequence that has its own number.
 
@@ -159,7 +159,7 @@ Partial sums, differences, records, positions, and other operations on a sequenc
 - **A table row holds:** the operation, the A-numbers
 - **Name in the ledger:** `transforms`
 
-### 14. Triangles and arrays
+### TR: Triangles and arrays
 
 Tables T(n,k) read by rows or antidiagonals.
 
@@ -167,7 +167,7 @@ Tables T(n,k) read by rows or antidiagonals.
 - **A table row holds:** T(n,k), how it is read
 - **Name in the ledger:** `triangles`
 
-### 15. Partitions and compositions
+### PT: Partitions and compositions
 
 Ways to write n as a sum.
 
@@ -175,7 +175,7 @@ Ways to write n as a sum.
 - **A table row holds:** the allowed parts, order, limits
 - **Name in the ledger:** `partitions`
 
-### 16. Permutations and words
+### PW: Permutations and words
 
 Counts of permutations, words, strings and subsets with a property.
 
@@ -183,7 +183,7 @@ Counts of permutations, words, strings and subsets with a property.
 - **A table row holds:** the property
 - **Name in the ledger:** `permutations-words`
 
-### 17. Grids and tilings
+### GT: Grids and tilings
 
 Counts of arrays, matrices, colorings and tilings of an n by k grid.
 
@@ -191,7 +191,7 @@ Counts of arrays, matrices, colorings and tilings of an n by k grid.
 - **A table row holds:** the size, and the local rule
 - **Name in the ledger:** `grid-counting`
 
-### 18. Walks and lattices
+### WL: Walks and lattices
 
 Walks and paths on a lattice, and coordination sequences.
 
@@ -199,7 +199,7 @@ Walks and paths on a lattice, and coordination sequences.
 - **A table row holds:** the steps, the region, start and end
 - **Name in the ledger:** `lattice-walks`
 
-### 19. Graphs, trees and other counts
+### CT: Graphs, trees and other counts
 
 Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 
@@ -207,7 +207,7 @@ Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 - **A table row holds:** the structure, and its symmetries
 - **Name in the ledger:** `counting`
 
-### 20. Cellular automata
+### CA: Cellular automata
 
 Cells, rows and totals of cellular automata.
 
@@ -215,7 +215,7 @@ Cells, rows and totals of cellular automata.
 - **A table row holds:** the rule, the neighborhood, the start, what to read
 - **Name in the ledger:** `cellular-automata`
 
-### 21. Digits of constants
+### CD: Digits of constants
 
 Decimal and other expansions of a real number.
 
@@ -223,7 +223,7 @@ Decimal and other expansions of a real number.
 - **A table row holds:** an expression for the constant, the base
 - **Name in the ledger:** `constant-digits`
 
-### 22. Continued fractions
+### CF: Continued fractions
 
 Continued fractions of constants, and their convergents.
 
@@ -231,7 +231,7 @@ Continued fractions of constants, and their convergents.
 - **A table row holds:** an expression for the constant, what to read
 - **Name in the ledger:** `continued-fractions`
 
-### 23. Unsorted
+### UN: Unsorted
 
 No rule recognized these from their name.
 

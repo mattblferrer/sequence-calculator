@@ -10,6 +10,7 @@ are ignored). Nothing is downloaded, and nothing in the clone is run. The same c
 Output, split by thousands of A-numbers (045 holds A045000 to A045999):
   terms/045.txt  "A045000 offset term,term,... name" per line
   names.txt      "A045000 name" per line
+  bfiles.txt     the sequences that have a b-file, a longer list of terms. fetch_bfiles.py gets those
   snapshot.json  the commit, its date, and counts
 """
 
@@ -30,9 +31,10 @@ def git(folder, *arguments):
     return subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
-def entries_at_head(folder):
-    """Yields (id, text) for every sequence in the current commit, in the OEIS internal format."""
-    command = ["git", "-c", "core.autocrlf=false", "-C", str(folder), "archive", "--format=tar", "HEAD", "seq"]
+def entries_at_head(folder, parts=("seq",)):
+    """Yields (id, text) for every sequence in the current commit, in the OEIS internal format. For only some of them, parts
+    has their folders, such as seq/A000."""
+    command = ["git", "-c", "core.autocrlf=false", "-C", str(folder), "archive", "--format=tar", "HEAD", *parts]
     with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
         with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
             for file in archive:
@@ -88,11 +90,15 @@ def main():
     with_terms = [(id, entry) for id, entry in entries if "terms" in entry]
     write_blocks(out / "terms", ((id, f"A{id:06} {e['offset']} {e['terms']} {e['name']}\n") for id, e in with_terms))
     write_names(out / "names.txt", ((id, entry["name"]) for id, entry in entries))
+    files = git(oeis, "ls-tree", "-r", "--name-only", "HEAD", "files/")
+    with_bfile = re.findall(r"^files/A\d{3}/b(\d{6})\.txt$", files, flags=re.MULTILINE)
+    (out / "bfiles.txt").write_text("".join(f"A{id}\n" for id in sorted(with_bfile)), encoding="utf-8", newline="\n")
     snapshot = {
         "oeis_commit": git(oeis, "rev-parse", "HEAD"),
         "oeis_date": git(oeis, "log", "-1", "--format=%cs"),
         "sequences": len(entries),
         "sequences_with_terms": len(with_terms),
+        "sequences_with_bfile": len(with_bfile),
     }
     (out / "snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(snapshot, indent=2))

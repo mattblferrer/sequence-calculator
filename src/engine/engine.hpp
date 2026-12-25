@@ -2,10 +2,11 @@
 
 // The calculator itself: takes an A-number and n, computes a(n), and says how far to trust the answer.
 //
-// The engine never reads files. The published terms are split by thousands of A-numbers into small text files, and the
-// caller (the terminal program or the web page) fetches the ones the engine asks for:
+// The engine never reads files. Published terms and tables of parameters are split by thousands of A-numbers into small
+// text files, and the caller (the terminal program or the web page) fetches the ones the engine asks for:
 //
-//     for (path : engine.missing_files(id)) engine.add_file(path, <its text, or "" if there is no such file>);
+//     while (!(paths = engine.missing_files(id)).empty())
+//         for (path : paths) engine.add_file(path, <its text, or "" if there is no such file>);
 
 #include <map>
 #include <set>
@@ -14,7 +15,7 @@
 #include "native/native.hpp"
 #include "num/a_number.hpp"
 
-enum class Trust { Published, Native };
+enum class Trust { Published, Native, Unproven };
 
 struct Answer {
     Num value;
@@ -45,9 +46,14 @@ public:
     vector<string> missing_files(int id) const;
     void add_file(const string &path, const string &text);  // throws std::runtime_error if the text isn't valid
     const Published *published(int id) const;               // nullptr if unknown
+    const NativeSequence *sequence(int id) const;           // nullptr if there is no algorithm, or its file is missing
+    vector<int> available() const;                          // every sequence it can compute with the files so far
 
 private:
+    void add_terms(const string &text);
+
     set<string> files;  // paths added so far
+    map<int, NativeSequence> from_tables;
     map<int, Published> terms;
 };
 
@@ -68,6 +74,7 @@ public:
 
 private:
     Outcome judge(const Num &n);
+    string explain(const Answer &answer, const Num &n) const;
 
     const Engine &engine;
     int id;

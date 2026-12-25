@@ -17,7 +17,7 @@ const EXAMPLES = [
 ];
 
 // What the labels look like. The symbols differ too, so nothing depends on color alone.
-const TRUST_SYMBOLS = { Published: "✓", Native: "◆" };
+const TRUST_SYMBOLS = { Published: "✓", Native: "◆", Unproven: "?" };
 
 const PROBLEM_TITLES = {
   Input: "Check the value of n",

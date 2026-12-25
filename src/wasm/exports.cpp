@@ -40,10 +40,10 @@ static val describe(int id) {
     result.set("aNumber", a_number(id));
     const Published *published = engine.published(id);
     result.set("name", published ? published->name : "");
-    const NativeSequence *native = find_native(id);
+    const NativeSequence *native = engine.sequence(id);
     result.set("known", native != nullptr);
     result.set("firstN", native ? std::to_string(native->offset) : "");
-    result.set("method", string(native ? native->method : ""));
+    result.set("method", native ? native->method : "");
     return result;
 }
 
@@ -88,10 +88,7 @@ static val next_term() {
     return result;
 }
 
-static int sequence_count() { return (int)native_sequences().size(); }
-
 EMSCRIPTEN_BINDINGS(sequence_calculator) {
-    emscripten::function("sequenceCount", &sequence_count);
     emscripten::function("missingFiles", &missing_files);
     emscripten::function("addFile", &add_file);
     emscripten::function("readId", &read_id);

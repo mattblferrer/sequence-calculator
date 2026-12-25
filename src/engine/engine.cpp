@@ -2,7 +2,13 @@
 
 #include <sstream>
 
-const char *name_of(Trust trust) { return trust == Trust::Published ? "Published" : "Native"; }
+const char *name_of(Trust trust) {
+    switch (trust) {
+        case Trust::Published: return "Published";
+        case Trust::Native: return "Native";
+        default: return "Unproven";
+    }
+}
 
 const char *name_of(Failure failure) {
     switch (failure) {
@@ -17,13 +23,44 @@ const char *name_of(Failure failure) {
 // ---- data files ----
 
 vector<string> Engine::missing_files(int id) const {
-    if (!find_native(id)) return {};
-    string path = "terms/" + a_number(id).substr(1, 3) + ".txt";  // A045000 is in terms/045.txt
-    return files.count(path) ? vector<string>() : vector<string>{path};
+    string name = a_number(id).substr(1, 3) + ".txt";  // A045000 is in terms/045.txt
+    if (!find_native(id) && !files.count("recurrences/" + name)) return {"recurrences/" + name};
+    if (sequence(id) && !files.count("terms/" + name)) return {"terms/" + name};
+    return {};
+}
+
+void Engine::add_file(const string &path, const string &text) {
+    try {
+        if (path.rfind("recurrences/", 0) == 0) {
+            istringstream lines(text);
+            for (string line; getline(lines, line);) {
+                NativeSequence sequence = read_linear_recurrence(line);
+                from_tables[sequence.id] = std::move(sequence);
+            }
+        }
+        else add_terms(text);
+    }
+    catch (const exception &error) {
+        throw runtime_error(path + ": " + error.what());
+    }
+    files.insert(path);
+}
+
+const NativeSequence *Engine::sequence(int id) const {
+    if (const NativeSequence *native = find_native(id)) return native;
+    auto found = from_tables.find(id);
+    return found == from_tables.end() ? nullptr : &found->second;
+}
+
+vector<int> Engine::available() const {
+    set<int> ids;
+    for (const NativeSequence &native : native_sequences()) ids.insert(native.id);
+    for (auto &[id, sequence] : from_tables) ids.insert(id);
+    return {ids.begin(), ids.end()};
 }
 
 // A000045 0 0,1,1,2,3,5,... Fibonacci numbers     <- A-number, offset, terms, name
-void Engine::add_file(const string &path, const string &text) {
+void Engine::add_terms(const string &text) {
     istringstream lines(text);
     string word, list;
     Published entry;
@@ -35,8 +72,7 @@ void Engine::add_file(const string &path, const string &text) {
         for (string item; getline(items, item, ',');) entry.terms.push_back(Num(item));
         terms[parse_a_number(word)] = entry;
     }
-    if (!lines.eof()) throw runtime_error("bad line in " + path);
-    files.insert(path);
+    if (!lines.eof()) throw runtime_error("bad line in a file of terms");
 }
 
 const Published *Engine::published(int id) const {
@@ -79,13 +115,23 @@ Range parse_range(const string &text) {
 // ---- calculations ----
 
 Calculation::Calculation(const Engine &engine, int id, Limits limits)
-    : engine(engine), id(id), native(find_native(id)), limits(std::move(limits)) {}
+    : engine(engine), id(id), native(engine.sequence(id)), limits(std::move(limits)) {}
 
-static const char *explain(const Answer &answer) {
+string Calculation::explain(const Answer &answer, const Num &n) const {
     if (answer.disagrees)
         return "The OEIS lists this term, but the algorithm computed something else. This is the published value, not a "
                "computed one.";
+    if (answer.trust == Trust::Published && n - Num(native->offset) < Num(native->given))
+        return "The OEIS lists this term. It is one of the first ones, which the calculation starts from.";
     if (answer.trust == Trust::Published) return "The OEIS lists this term, and the computed value matches it.";
+    if (answer.trust == Trust::Unproven) {
+        const Published *known = engine.published(id);
+        ll matched = known ? (ll)known->terms.size() - native->given : 0;
+        return "Beyond the terms in the OEIS. The OEIS gives this recurrence as a conjecture. It gives " +
+               std::to_string(matched) + " published terms correctly, but it may still be wrong here.";
+    }
+    if (native->from_oeis)
+        return "Beyond the terms in the OEIS. Computed by our algorithm, with a recurrence that the OEIS lists as a fact.";
     return "Beyond the terms in the OEIS. Computed by an algorithm written and tested in this project.";
 }
 
@@ -96,6 +142,7 @@ Outcome Calculation::judge(const Num &n) {
 
     double start = limits.elapsed_ms();
     Answer answer;
+    answer.trust = native->proven ? Trust::Native : Trust::Unproven;
     answer.value = compute_native(*native, n, limits);
     answer.ms = limits.elapsed_ms() - start;
     const Published *known = engine.published(id);
@@ -105,7 +152,7 @@ Outcome Calculation::judge(const Num &n) {
         answer.disagrees = answer.value != term;
         answer.value = term;
     }
-    answer.explanation = explain(answer);
+    answer.explanation = explain(answer, n);
     return answer;
 }
 

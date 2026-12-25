@@ -12,15 +12,19 @@
 constexpr ll ANY_64_BIT = LLONG_MAX;  // for "largest"
 
 struct NativeSequence {
-    int id;
-    ll offset;             // the first n, as in the OEIS
+    int id = 0;
+    ll offset = 0;         // the first n, as in the OEIS
     optional<ll> largest;  // the largest practical n; empty if the digit limit alone decides
     function<Num(const Num &n, Limits &limits)> compute;  // only called for offset <= n <= largest
-    const char *method;    // how it works, for the user
+    string method;         // how it works, for the user
+    bool from_oeis = false;  // is it a recurrence from the OEIS, and not an algorithm written for this sequence?
+    // false for a recurrence that the OEIS calls a conjecture
+    bool proven = true;
+    ll given = 0;          // how many of the first terms aren't computed, because the calculation starts from them
 };
 
 const vector<NativeSequence> &native_sequences();  // sorted by id
-const NativeSequence *find_native(int id);                             // nullptr if there is none
+const NativeSequence *find_native(int id);  // nullptr if there is none; those from data files are in the engine
 Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits);  // checks "largest" first
 
 // primes.cpp
@@ -37,6 +41,10 @@ Num distinct_primes(const Num &n, Limits &limits);
 Num prime_factors(const Num &n, Limits &limits);
 Num carmichael_lambda(const Num &n, Limits &limits);
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
+
+// linear_recurrences.cpp. first: the terms from the offset on, of which the last coefficients.size() start the recurrence
+Num linear_recurrence_term(const vector<Num> &coefficients, const vector<Num> &first, const Num &index, Limits &limits);
+NativeSequence read_linear_recurrence(const string &line);  // a line of a file in web/data/recurrences
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);

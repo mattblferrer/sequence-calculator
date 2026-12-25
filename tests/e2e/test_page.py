@@ -69,6 +69,22 @@ def test_sequence_from_a_table(page):
     assert value(page) == "1383460"  # 1^2 + 2^2 + 4^2 + ... + 500^2 + 1000^2
 
 
+def test_recurrence_from_the_data_files(page):
+    calculate(page, "A000073", "1000")  # Tribonacci numbers, proven
+    expect(page.locator("#trust")).to_contain_text("Native")
+    page.get_by_text("How it was computed").click()
+    expect(page.locator("#method")).to_contain_text("a(n) = a(n-1) + a(n-2) + a(n-3)")
+    # none of the sequences so far has a recurrence that is only conjectured, so change one on its way to the page
+    page.route("**/data/recurrences/000.txt",
+               lambda route: route.fulfill(body="A000126 1 unproven 3,-2,-1,1 1,2,4,8\n"))
+    page.reload()
+    calculate(page, "A000126", "1000")
+    expect(page.locator("#trust")).to_contain_text("Unproven")
+    expect(page.locator("#trust")).to_contain_text("it may still be wrong here")
+    calculate(page, "A000126", "36..37")
+    expect(page.locator("#legend")).to_contain_text("Unproven")
+
+
 def test_native_term(page):
     calculate(page, "A000040", "1000000")
     expect(page.locator("#trust")).to_contain_text("Native")

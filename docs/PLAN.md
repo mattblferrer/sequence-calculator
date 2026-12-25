@@ -8,6 +8,21 @@ Every answer comes from an algorithm written and tested here. The goal is to cov
 
 This file is the design. What was decided, and why, is in [DECISIONS.md](DECISIONS.md). What is done and what comes next is in [CHECKLIST.md](CHECKLIST.md).
 
+## IDs
+
+Use these everywhere, in conversation too, instead of describing what is meant.
+
+| ID | Means | Where |
+|---|---|---|
+| P7 | Phase 7 | [CHECKLIST.md](CHECKLIST.md) |
+| P7.4 | Step 4 of phase 7 | [CHECKLIST.md](CHECKLIST.md) |
+| LR | A family, here linear recurrences | [families/README.md](families/README.md) has all 23 codes |
+| LR-12 | Batch 12 of that family | [families/README.md](families/README.md), and the ledger |
+| D11 | Decision 11 | [DECISIONS.md](DECISIONS.md) |
+| A000045 | A sequence | The OEIS |
+
+IDs never change and are never used again for something else. New steps go at the end of their phase.
+
 ---
 
 ## 1. Product
@@ -30,6 +45,7 @@ This is the main thing that sets the project apart. Every answer shows exactly o
 |---|---|
 | **Published** | `n` is within the terms published in the OEIS, and the computed value matches |
 | **Native** | Beyond the published terms, computed by an algorithm written and tested in this project |
+| **Unproven** | Beyond the published terms, from a recurrence that the OEIS itself calls a conjecture or empirical. It fits every published term, but it could still be wrong |
 
 ### Not in v1
 
@@ -104,8 +120,8 @@ src/engine/     finds the algorithm, applies limits, assigns the trust label
 src/cli/        seqcalc
 src/wasm/       the few functions exported to the page
 web/            index.html, style.css, app.js, worker.js
-web/data/       names and published terms of the native sequences
-scripts/        import_oeis.py, pack_site.py, families.py
+web/data/       names and published terms of the native sequences, and the table of recurrences
+scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, families.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
 tools/          check_native.cpp
 docs/           this plan, decisions, checklist
@@ -126,7 +142,7 @@ Rules to keep:
 ### Result
 
 ```cpp
-enum class Trust { Published, Native };
+enum class Trust { Published, Native, Unproven };
 enum class Failure { BelowOffset, NotAvailable, Time, TooLarge, Internal };
 
 struct Answer {
@@ -154,26 +170,38 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Primes | A000040 primes, A000720 prime counting, A002110 primorials | `sieve`, `segmented_sieve`, `count_primes` |
 | Divisors and factoring | A000005 d(n), A000203 σ(n), 25 sums of k-th powers of divisors from A001157 on, A000010 φ(n), A008683 μ(n), A001221 ω(n), A001222 Ω(n), A002322 λ(n) | `factorize`, `miller_rabin`, `totient` |
 | Recurrences | A000045 Fibonacci, A000032 Lucas | `fib` for the method, using `BigInt` |
+| Linear recurrences | The other 98 of LR-1, from A000004 to A000578 | New: powers of x modulo the characteristic polynomial |
 | Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.
 
-Each entry must:
+### When a sequence counts as implemented
+
+**Only if every term matches the OEIS.** That means all terms in its entry, and all terms in its b-file, the longer list that most entries link to (often 1,000 to 10,000 terms). `check_native` compares them, and `families.py` only ticks off what passed.
+
+- One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
+- A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
+- Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9).
+
+### Each algorithm
+
+Each one written here must:
 
 - cite its definition or algorithm in a comment
 - state its offset and largest practical `n`
-- pass every published term
+- match every term in the OEIS, as above
 - agree with a direct, slow calculation from the definition, further than the published terms go
 - give known values for large `n`, or agree with a second method there, where that is possible
 
-The OEIS often lists only 20 to 100 terms, so matching them proves little. The direct calculation is the real test. If the two differ, find out which one is wrong with a third calculation before changing anything.
+An entry has only 20 to 100 terms, and some sequences have no b-file, so matching them can prove little. The direct calculation covers that. If the two differ, find out which one is wrong with a third calculation before changing anything.
 
 ### Families
 
 - The 23 families are defined in [families/README.md](families/README.md). A family is one function plus a table of parameters. A table row has to pass the same checks as a single sequence, so the checks run over the whole table.
-- Parameters taken from the OEIS are data, not proof. Check them against the published terms and leave out what doesn't fit. Decision D11 is about their label.
-- Work in batches of 100. **Start each family with one batch**, and measure the time it took, the size of the table and how many sequences failed their checks, before doing the rest.
+- Parameters taken from the OEIS are data, not proof. Check them against the published terms and leave out what doesn't fit. Whether a recurrence is proven is what the OEIS says (D11), so these need no definition or direct calculation of their own.
+- Work in batches of 100, named by family: LR-12 is batch 12 of linear recurrences. **Start each family with one batch**, and measure the time it took, the size of the table and how many sequences failed their checks, before doing the rest.
 - A small table is part of the code: see `divisor_power_sums` in `src/native/divisors.cpp`. Large tables are data files, loaded on demand like the others. They are not compiled into the WebAssembly file.
 
 ---

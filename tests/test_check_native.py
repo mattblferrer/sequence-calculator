@@ -1,0 +1,53 @@
+"""Checks that check_native only accepts a sequence if every term matches, also those in the b-file.
+
+usage: python test_check_native.py path/to/check_native
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045\n", bfile=None):
+    (folder / "terms").mkdir(exist_ok=True)
+    (folder / "bfiles").mkdir(exist_ok=True)
+    (folder / "terms" / "000.txt").write_text(entry + "\n")
+    (folder / "bfiles.txt").write_text(listed)
+    (folder / "snapshot.json").write_text("{}")
+    path = folder / "bfiles" / "b000045.txt"
+    path.unlink(missing_ok=True)
+    if bfile:
+        path.write_text(bfile)
+    command = [sys.argv[1], "--only", "A000045", "--reference", str(folder)]
+    result = subprocess.run(command, capture_output=True, text=True)
+    return result.returncode, result.stdout
+
+
+def main():
+    good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        for expected, text, options in (
+            (0, "6 published terms, 4 in the b-file, 0 wrong", {"bfile": good}),
+            (1, "1 wrong", {"bfile": good.replace("2 1 #", "2 5 #")}),
+            (1, "1 wrong", {"bfile": good, "entry": "A000045 0 0,1,1,2,4 Fibonacci numbers"}),
+            (1, "b-file isn't there", {}),
+            (0, "6 published terms, 0 wrong", {"listed": "A000040\n"}),  # the OEIS has no b-file for it
+            (1, "start at n = 1", {"bfile": good, "entry": "A000045 1 0,1,1,2 Fibonacci numbers"}),
+            (1, "no bfiles.txt", {"listed": ""}),
+        ):
+            code, output = run(folder, **options)
+            assert code == expected and text in output, (options, code, output)
+    print("check_native tests passed")
+
+
+if __name__ == "__main__":
+    main()

@@ -33,11 +33,17 @@ add_test(NAME site_data COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}
 add_test(NAME reference COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_reference.py)
 set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
 
+add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_recurrences.py $<TARGET_FILE:seqcalc>)
+
+add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
+         $<TARGET_FILE:check_native>)
+
 add_test(NAME families COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_families.py)
 
 # skipped without a web build, the packed data, or Playwright
 add_test(NAME page COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/e2e/test_page.py)
 set_tests_properties(page PROPERTIES SKIP_RETURN_CODE 77)
 
-add_test(NAME published_terms COMMAND check_native ${CMAKE_SOURCE_DIR}/reference)
+add_test(NAME published_terms COMMAND check_native
+         --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data)
 set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)

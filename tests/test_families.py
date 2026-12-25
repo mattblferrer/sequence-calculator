@@ -74,8 +74,8 @@ def test_ledger_file():
         families.write_ledger({45: Row("linear-recurrences", 1, "native", ["core", "fibonacci"], "999997", "3.250"),
                                1: Row("x-hard")})
         text = families.LEDGER.read_text(encoding="utf-8")
-        check("ledger file", text, "sequence,family,batch,status,topics,n,ms\nA000001,x-hard,0,todo,,,\n"
-              "A000045,linear-recurrences,1,native,core fibonacci,999997,3.250\n")
+        check("ledger file", text, "sequence,family,batch,status,topics,n,ms\nA000001,x-hard,,todo,,,\n"
+              "A000045,linear-recurrences,LR-1,native,core fibonacci,999997,3.250\n")
         families.write_ledger(families.read_ledger())
         check("read and written again", families.LEDGER.read_text(encoding="utf-8"), text)
     families.LEDGER = original
@@ -83,11 +83,23 @@ def test_ledger_file():
     check("times", timed, {id for id, row in families.read_ledger().items() if row.status == "native"})
 
 
+def test_ids():
+    check("a code for each family", len(set(families.CODES.values())), len(families.FAMILIES))
+    check("codes", {code for code in families.CODES.values() if not (len(code) == 2 and code.isupper())}, set())
+    check("LR-12", families.parse_batch("LR-12"), ("linear-recurrences", 12))
+    check("back", families.batch_id(*families.parse_batch("pt-3")), "PT-3")
+    for bad in ("LR", "LR-0", "LR12", "XX-1", "12"):
+        try:
+            check(bad, families.parse_batch(bad), "an error")
+        except SystemExit:
+            pass
+
+
 def test_pages():
     ledger = {id: Row("partitions", 1 + (id > 2), "native" if id < 4 else "todo") for id in range(1, 5)}
     page = next(text for file, text in families.render(ledger).items() if file.endswith("-partitions.md"))
-    check("a finished batch", "- [x] **Batch 1** (2/2): **A000001** **A000002**\n" in page, True)
-    check("an unfinished batch", "- [ ] **Batch 2** (1/2): **A000003** A000004\n" in page, True)
+    check("a finished batch", "- [x] **PT-1** (2/2): **A000001** **A000002**\n" in page, True)
+    check("an unfinished batch", "- [ ] **PT-2** (1/2): **A000003** A000004\n" in page, True)
 
     ledger = families.read_ledger()
     names = {rule[0] for rule in families.RULES} | {"unsorted"}
@@ -101,6 +113,7 @@ def test_pages():
 test_rules()
 test_ledger_file()
 test_batches()
+test_ids()
 test_pages()
 print(f"{failures} failures")
 sys.exit(1 if failures else 0)

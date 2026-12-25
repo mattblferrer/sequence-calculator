@@ -15,7 +15,7 @@ static const char *const USAGE =
     "       seqcalc A000045 FROM..TO [options]       several terms, as \"n value\" lines\n"
     "       seqcalc --list                           the A-numbers it can compute\n"
     "options:\n"
-    "  --data DIR       the published terms (default: web/data, here or next to the build folder)\n"
+    "  --data DIR       published terms and tables (default: web/data, here or next to the build folder)\n"
     "  --time SECONDS   time limit (default 10)\n"
     "  --digits COUNT   limit on the length of any number (default 1000000)\n";
 
@@ -45,8 +45,8 @@ static void explain(const Answer &answer) {
 
 static int run_sequence(const fs::path &data, int id, const Range &range, Limits limits) {
     Engine engine;
-    for (const string &path : engine.missing_files(id))
-        engine.add_file(path, fs::exists(data / path) ? read_file(data / path) : "");
+    for (vector<string> paths; !(paths = engine.missing_files(id)).empty();)
+        for (const string &path : paths) engine.add_file(path, fs::exists(data / path) ? read_file(data / path) : "");
 
     Calculation calculation(engine, id, limits);
     for (Num n = range.from; n <= range.to; n = n + 1) {
@@ -63,6 +63,14 @@ static int run_sequence(const fs::path &data, int id, const Range &range, Limits
     return 0;
 }
 
+static void print_list(const fs::path &data) {
+    Engine engine;
+    if (fs::exists(data / "recurrences"))
+        for (const auto &file : fs::directory_iterator(data / "recurrences"))
+            engine.add_file("recurrences/" + file.path().filename().string(), read_file(file.path()));
+    for (int id : engine.available()) cout << a_number(id) << "\n";
+}
+
 int main(int argc, char **argv) {
     vector<string> plain;
     map<string, string> options{{"--data", ""}, {"--time", "10"}, {"--digits", "1000000"}};
@@ -73,17 +81,18 @@ int main(int argc, char **argv) {
         }
         else plain.push_back(argv[i]);
     }
-    if (plain == vector<string>{"--list"}) {
-        for (const NativeSequence &sequence : native_sequences()) cout << a_number(sequence.id) << "\n";
-        return 0;
-    }
-    if (plain.size() != 2) {
+    bool is_list = plain == vector<string>{"--list"};
+    if (!is_list && plain.size() != 2) {
         cerr << USAGE;
         return 2;
     }
     try {
         Limits limits(now_ms, stod(options["--time"]) * 1000, stoll(options["--digits"]));
         fs::path data = options["--data"].empty() ? find_data(argv[0]) : fs::path(options["--data"]);
+        if (is_list) {
+            print_list(data);
+            return 0;
+        }
         return run_sequence(data, parse_a_number(plain[0]), parse_range(plain[1]), limits);
     }
     catch (const exception &error) {
