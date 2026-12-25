@@ -31,21 +31,27 @@ def enough(given, terms):
 
 DOUBT = re.compile(r"\b(conjectur|empiric|apparent|appears|seems|suggest)", re.IGNORECASE)
 CONFIRMED = re.compile(r"\b(correct|correctly|verified|proof|proofs|prove|proved|proven|proves|confirms?|confirmed|true"
-                       r"|follows? from)\b", re.IGNORECASE)
+                       r"|follows?( \w+)? from)\b", re.IGNORECASE)
 DENIED = re.compile(r"\b(wrong|incorrect|false|disproved|unproven|not (yet )?(\w+ )?"
                     r"(correct|true|proven|proved|verified)|if (correct|true)|no proof|counterexample"
                     r"|appears? to (be|hold) (correct|true))\b", re.IGNORECASE)
 # Checking many terms isn't a proof, and neither is what follows from the conjecture.
-ONLY_EVIDENCE = re.compile(r"probably|at least (until|up to|for)|up to n|b-file|by extension|comput|first [\d,]+ terms"
-                           r"|checked|(derived|deduced|follows?) from (the )?(above |conjectured |empirical )*"
+ONLY_EVIDENCE = re.compile(r"probably|more terms|at least (until|up to|for)|up to n|b-file|by extension|comput"
+                           r"|first [\d,]+ terms|checked"
+                           r"|(derived|deduced|follows?) from (the )?(above |conjectured |empirical )*"
                            r"(o?\.?g\.f|conjecture|recurrence|formula)", re.IGNORECASE)
 KINDS = {
     "recurrence": re.compile(r"a\(n\) *= *[^;.]*a\(n *- *\d+\)|recurrence|signature", re.IGNORECASE),
     "series": re.compile(r"\bg\. ?f\.|generating function", re.IGNORECASE),
 }
-HAVE_PROOF = re.compile(r"\b(I|we) (now )?have a proof\b", re.IGNORECASE)
+HAVE_PROOF = re.compile(r"\b(I|we) (now )?have a proof\b|[\[(]proved\b", re.IGNORECASE)
+# These say which conjecture they mean only if the entry has no other one.
+THE_CONJECTURE = re.compile(r"\bthe conjectures? (is|are|was|were) (all |both |indeed )?(correct|true|proven|proved)\b"
+                            r"|\bconfirms? (the|\S+'s?) conjectures?\b", re.IGNORECASE)
 # As in "it would not be difficult to prove that ...". Lowercase only, because May is also a month.
-HYPOTHETICAL = re.compile(r"\b(would|should|could|might|may|presumably|hopefully|to prove that|remains to)\b")
+HYPOTHETICAL = re.compile(r"\b(would|should|could|might|may|presumably|hopefully|to prove that|remains to"
+                          r"|[Ii]f the (conjectured|empirical)|[Cc]an (any|some)one)\b")
+AS_A_TOOL = re.compile(r"\b(from|using|via) the g\. ?f\.", re.IGNORECASE)  # "[Proved from the g.f.]"
 ABOUT_ANY_FORMULA = re.compile(r"above|empirical|formula", re.IGNORECASE)
 
 
@@ -79,22 +85,27 @@ def conjectured_kinds(doubts):
     return {kind for kind, pattern in KINDS.items() if any(pattern.search(line) for line in doubts)}
 
 
-def is_confirmed(notes):
+def is_confirmed(doubts, notes):
     """Does a line say that the conjecture is right? One that denies it counts more."""
     confirmed = False
+    said = {line[11:] for line in notes}
+    only_formulas = all(any(pattern.search(line) for pattern in KINDS.values()) or line in said
+                        or "(Start)" in line or line.strip() == "(End)" for line in doubts)
     for line in notes:
-        body = line[11:]
+        body = AS_A_TOOL.sub("", line[11:])
         about = any(pattern.search(body) for pattern in KINDS.values())
         if line[1] != "H":
             about = about or ABOUT_ANY_FORMULA.search(body)
         if about and DENIED.search(body):
             return False
-        if about and HAVE_PROOF.search(body):
+        # "[Proved ...]" is about what comes before it
+        if (proof := HAVE_PROOF.search(body)) and any(p.search(body[:proof.start()]) for p in KINDS.values()):
             confirmed = True
         if ONLY_EVIDENCE.search(body):
             continue
         body = ". ".join(sentence for sentence in body.split(". ") if not HYPOTHETICAL.search(sentence))
         confirmed = confirmed or bool(about and DOUBT.search(body) and CONFIRMED.search(body))
+        confirmed = confirmed or bool(only_formulas and THE_CONJECTURE.search(body))
         confirmed = confirmed or bool(re.search(r"\babove\b[^.:;]{0,60}\b(is|are|was|were)\b[^.]{0,20}"
                                                 r"\b(correct|true|proven|proved|verified|confirmed)\b", body))
     return confirmed
@@ -362,7 +373,7 @@ def best_row(text, coefficients, terms, offset):
     conjectured = conjectured_kinds(doubts)
     if not conjectured:
         return "listed as a fact", listed
-    if is_confirmed(notes):
+    if is_confirmed(doubts, notes):
         return "conjecture confirmed", listed
     if found := find_formula(facts, terms, offset):
         start, formula = found

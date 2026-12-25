@@ -12,6 +12,7 @@ import hashlib
 import re
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 
 import families
@@ -20,20 +21,28 @@ REFERENCE = Path(__file__).parent.parent / "reference"
 OUTPUT = REFERENCE / "bfiles"
 
 
+@cache
 def listed():
     """The sequences that have a b-file."""
     return {int(line[1:]) for line in (REFERENCE / "bfiles.txt").read_text().split()}
 
 
-def read_bfile(id):
-    """[(n, a(n))] from the b-file of a sequence, or None if it has none."""
+def read_bfile(id, most):
+    """[(n, a(n))] from the b-file of a sequence, only the first ones, or None if it has none."""
     path = OUTPUT / f"b{id:06}.txt"
     if not path.exists():
         if id in listed():
             sys.exit(f"the b-file of A{id:06} isn't there: run scripts/fetch_bfiles.py")
         return None
-    lines = (line.split("#")[0].split() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
-    return [(int(words[0]), int(words[1])) for words in lines if len(words) >= 2]
+    terms = []
+    with path.open(encoding="utf-8", errors="replace") as lines:
+        for line in lines:
+            words = line.split("#")[0].split()
+            if len(words) >= 2:
+                terms.append((int(words[0]), int(words[1])))
+            if len(terms) == most:
+                break
+    return terms
 
 
 def git(folder, *arguments, input=None):

@@ -20,7 +20,7 @@ from pathlib import Path
 import families
 from import_oeis import entries_at_head, read_entry, write_blocks
 from fetch_bfiles import read_bfile
-from oeis_formulas import best_row, enough, evaluator, terms_needed
+from oeis_formulas import best_row, enough, evaluator, recurrence_row, terms_needed
 
 ROOT = Path(__file__).parent.parent
 OUTPUT = ROOT / "web" / "data" / "tables"
@@ -34,6 +34,11 @@ BY_HAND = {
     11369: ([0, 0], "F(n-1)+1|F(n)+1|1"),  # from David W. Wilson
 }
 
+# Conjectures that the entry confirms, but not in words that oeis_formulas.py knows.
+CONFIRMED_BY_HAND = {
+    31149,  # Robert Israel solves it in the comments: "From this follow my formulas below and the G.f."
+}
+
 
 def by_hand(id, terms, offset):
     first, formula = BY_HAND[id]
@@ -45,11 +50,11 @@ def by_hand(id, terms, offset):
 
 def longer_list(id, offset, terms):
     """The terms from the b-file, or None if there is none, or if it isn't a longer list of the same terms."""
-    numbered = read_bfile(id)
+    numbered = read_bfile(id, MOST_TERMS)
     if numbered is None:
         return None
-    longer = [value for n, value in numbered if n >= offset][:MOST_TERMS]
-    in_order = [n for n, _ in numbered if n >= offset][:MOST_TERMS] == list(range(offset, offset + len(longer)))
+    longer = [value for n, value in numbered if n >= offset]
+    in_order = [n for n, _ in numbered if n >= offset] == list(range(offset, offset + len(longer)))
     return longer if in_order and len(longer) > len(terms) and longer[:len(terms)] == terms else None
 
 
@@ -73,14 +78,20 @@ def main():
         if not enough(terms_needed(coefficients, terms), terms):
             reasons["left out, because it doesn't fit the published terms"].append(id)
             continue
-        why, row = by_hand(id, terms, offset) if id in BY_HAND else best_row(text, coefficients, terms, offset)
+        if id in BY_HAND:
+            why, row = by_hand(id, terms, offset)
+        elif id in CONFIRMED_BY_HAND:
+            why = "conjecture confirmed"
+            row = recurrence_row("proven", coefficients, terms[:terms_needed(coefficients, terms)])
+        else:
+            why, row = best_row(text, coefficients, terms, offset)
         reasons[why].append(id)
         lines.append((id, f"A{id:06} {offset} {row}\n"))
 
     write_blocks(OUTPUT, lines)
     print(f"{len(lines)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for why, found in sorted(reasons.items(), key=lambda item: -len(item[1])):
-        examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[:20])
+        examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[-20:])
         print(f"{why}: {len(found)} {examples}")
 
 
