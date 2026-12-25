@@ -56,6 +56,7 @@ add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DI
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
 
+add_test(NAME finish COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_finish.py)
 add_test(NAME families COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_families.py)
 
 # skipped without a web build, the packed data, or Playwright

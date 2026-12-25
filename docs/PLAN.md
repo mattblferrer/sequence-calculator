@@ -121,7 +121,8 @@ src/cli/        seqcalc
 src/wasm/       the few functions exported to the page
 web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
-scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, families.py
+scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, families.py,
+                finish.py, ready.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
 tools/          check_native.cpp
 docs/           this plan, decisions, checklist
