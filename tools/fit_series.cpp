@@ -5,8 +5,9 @@
 //
 // Each line is about one sequence, with tabs in between: its A-number, the offset, the terms with spaces in between, and
 // one or more suggestions. A suggestion is "factorials step shift text": the text says that
-// a(n) = c(m) m!^factorials for m = step n + shift, as for "1 1 0 exp(x)". If that doesn't fit, others are tried, such as every second
-// coefficient. Of those that give all terms, it takes the one with the least work. The answer has the same order:
+// a(n) = c(m) m!^factorials for m = step n + shift, as for "1 1 0 exp(x)". If that doesn't fit, others are tried, such
+// as every second coefficient. Of those that give all terms, it takes the one with the least work. The answer has the
+// same order:
 //     A009006<tab>fits<tab>0<tab>1 1 0 1000<tab>1+tan(x)     which suggestion, and the row for web/data/tables
 //     A000001<tab>none<tab>the reason for each suggestion, with tabs in between
 

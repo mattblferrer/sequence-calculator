@@ -9,13 +9,14 @@ import subprocess
 import sys
 import tempfile
 from fractions import Fraction
+from itertools import accumulate
 from math import comb, factorial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from oeis_series import suggestions  # noqa: E402
-from power_series import fit, rows_for  # noqa: E402
+from power_series import as_series, fit, from_recurrence, put_in, rows_for  # noqa: E402
 from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
 
 CATALAN = [comb(2 * n, n) // (n + 1) for n in range(20)]
@@ -129,8 +130,21 @@ def test_coefficients():
     }.items():
         assert first(name) == expected, (name, first(name), expected)
     # these say something about an unknown series, not what a(n) is
-    for name in ("G.f. A(x) satisfies: [x^n] (1+x)^(n^4) / A(x) = 0 for n > 0.", "Numerators of primes."):
+    for name in ("G.f. A(x) satisfies: [x^n] (1+x)^(n^4) / A(x) < 5 for n > 0.", "Numerators of primes."):
         assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
+
+
+def test_conditions():
+    """[x^n] of something with A(x) in it is known for every n, which gives A one coefficient after the other"""
+    for name, expected in {
+        "G.f. A(x) satisfies: [x^n] A(x)^((n+1)^2) = 0 for n>1 with a(0)=a(1)=1.": "0 1 0 zero(A^((N+1)^2),2*x+1)",
+        "G.f. satisfies: [x^n] A(x)^(n+1) = (n+1)^n for n>=0.": "0 1 0 zero(A^(N+1)-(N+1)^N*x^N,1)",
+        "G.f. A(x) satisfies: 0 = [x^n] (1+x)^(n^2) / A(x) for n > 0.": "0 1 0 zero((1+x)^(N^2)/A,1)",
+        "E.g.f. A(x) satisfies: [x^n] exp(n^2*x)/A(x) = 0 for n > 1.": "1 1 0 zero(exp(N^2*x)/A,2*x+1)",
+    }.items():
+        assert first(name, terms=[1, 2, 14]) == expected, (name, first(name, terms=[1, 2, 14]), expected)
+    assert found("%F [x^n] A(x)^(n+1) = [x^n] (1 + x*A(x)^2)^(n+1) for n >= 0.", terms=[1, 1, 2])[0] == (
+        "0 1 0 zero(A^(N+1)-(1+x*A^2)^(N+1),1)")
 
 
 def test_modular_forms():
@@ -242,6 +256,33 @@ def test_fit_other_kinds():
     assert rows == ["0 1 0", "0 1 0", "1 1 0", "doesn't give the terms", "0 2 1", "0 1 0", "0 1 0", "0 2 1",
                     "1 2 0"], rows
     assert results[0][1] == "1"
+
+
+def test_sequences_in_formulas():
+    """Sequences that the calculator doesn't have are replaced by their generating functions."""
+    assert as_series("0 1 0 500", "1/(1-x)") == ("(1/(1-x))", "scaled((1/(1-x)),1/n!)")
+    assert as_series("1 1 0 500", "exp(x)") == ("scaled(exp(x),n!)", "(exp(x))")
+    assert as_series("0 1 2 500", "x^2/(1-x)") == ("((x^2/(1-x))/x^2)", "scaled(((x^2/(1-x))/x^2),1/n!)")
+    for numbers, formula in (("0 2 0 500", "cos(x)"), ("0 1 0 500", "(1+x)^N"), ("0 1 0 9", "numerator(exp(x))")):
+        assert as_series(numbers, formula) is None
+    assert from_recurrence(0, [1, 1], [0, 1]) == "((1)*x^1)/((1)*x^0+(-1)*x^1+(-1)*x^2)"
+    series = {999001: ("(1+x)", "(exp(x))")}
+    assert put_in("0 1 0 A999001^2*A999002", series) == "0 1 0 (1+x)^2*A999002"
+    assert put_in("0 1 0 log(sum(n=0,A999001(n)*x^n/n!))", series) == "0 1 0 log((exp(x)))"
+    assert put_in("0 1 0 sum(n=1,A999001(n)*x^(2*n))", series) == "0 1 0 sum(n=1,A999001(n)*x^(2*n))"  # its terms
+
+    squares = [n * n for n in range(1, 16)]
+    once, twice = list(accumulate(squares)), list(accumulate(accumulate(squares)))
+    def text(name, terms, *more):
+        return entry(f"%N {name}", "%O 1,2", f"%S {','.join(map(str, terms))}", *more)
+
+    others = {999001: text("Squares.", squares, "%F G.f.: x*(1+x)/(1-x)^3."),
+              999002: text("Partial sums of A999001.", once)}
+    entries = [(999003, text("Partial sums of A999002.", twice)), (999004, text("Partial sums of A999005.", squares))]
+    lines, left_out = rows_for(sys.argv[1], entries,
+                               lambda ids: [(id, others[id]) for id in sorted(ids & others.keys())])
+    assert [id for id, _ in lines] == [999003] and lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines
+    assert left_out == {999004: "a sequence in the formula isn't there"}
 
 
 def test_script():

@@ -9,6 +9,7 @@ Here are the words around the formulas. What none of them knows is left out.
 
 import re
 from fractions import Fraction
+from math import factorial
 
 from formula_trees import END, Unreadable, constant, polynomial, read, read_whole, tree_of
 from oeis_formulas import split_lines
@@ -209,6 +210,49 @@ def coefficient(line):
         return None
 
 
+CONDITION = re.compile(r"(?:\([\w.]+\) *)?(?:0 *= *)?(?=\[[a-z]\^n\])")
+ONE_SIDE = re.compile(r"\s*(?:[\[(](?P<x>[a-z])\^n[\])] *)?")  # read() makes round brackets of the others
+FROM_N = re.compile(r"\bn *(>=|>) *(\d)\b")
+
+
+def condition(line, formula, terms, offset, factorials):
+    """For "[x^n] A(x)^(n+1) = (n+1)^n for n >= 0", as [zero(...)]. A is found one coefficient after the other,
+    after those that the condition isn't about."""
+    match = CONDITION.match(formula)
+    if not match or offset not in (0, 1):
+        return []
+    variable = ONE_SIDE.match(formula, match.end())["x"]
+    unknown = re.search(rf"\b([A-Z])\({variable}\)", formula)
+    if not unknown:
+        return []
+    sides, rest = [], formula[match.end():match.end() + TOO_MUCH]
+    try:
+        writer = Writer(variable, False, unknown[1], definitions_in(line, unknown[1]), "1", "n")
+        while len(sides) < 2:
+            side = ONE_SIDE.match(rest)
+            tree, rest = read(rest[side.end():])
+            if tree != ("number", 0):
+                text = bracketed(writer.text(tree), PRODUCT)
+                sides.append(text if side["x"] else f"{text}*x^N")
+            if not re.match(r"\s*=", rest):
+                break
+            rest = rest.lstrip()[1:]
+        if not sides or not END.match(rest):
+            return []
+    except (Unreadable, RecursionError):
+        return []
+    first = [Fraction(0)] * offset + [Fraction(term, factorial(n) if factorials else 1)
+                                      for n, term in enumerate(terms[:4], offset)]
+    counts = [1, 2]
+    if known := FROM_N.search(rest):
+        counts.insert(0, int(known[2]) + (known[1] == ">"))
+    made = []
+    for count in dict.fromkeys(count for count in counts if 0 < count <= len(first)):
+        start = Writer().text(tree_of(first[:count], "x"))
+        made.append(f"zero({'-'.join(sides)},{start})")
+    return made
+
+
 # ---- sequences made from another one, in words ----
 
 INVERSE_EULER = "sum(n=1,A008683(n)/n*log(compose({},x^n)))"
@@ -239,7 +283,8 @@ IN_WORDS = [(re.compile(rf"(?:a\(n\) is (?:the )?|the )?(?:{words}){OF_SEQUENCE}
 CONVOLUTION = re.compile(r"(?:the )?convolution (?:product )?of (?:[A-Za-z ,'-]*)\(?(A\d{6})\)? (?:and|with) "
                          r"(?:[A-Za-z ,'-]*)\(?(A\d{6})\)?(?P<rest>.*)", re.IGNORECASE)
 REVERSION_OF = re.compile(r"(?:a\(n\) is (?:the )?|the )?(?:power )?(?:series )?"
-                          r"(?:reversion|revert transform|inverse) of (?:the )?(?:function )?(?=[^A-Za-z]|[a-z]\b|[a-z]+\()",
+                          r"(?:reversion|revert transform|inverse) of (?:the )?(?:function )?"
+                          r"(?=[^A-Za-z]|[a-z]\b|[a-z]+\()",
                           re.IGNORECASE)
 PERIODIC = re.compile(r"euler transform of (?:the )?period[ -](\d+)(?: sequence)?:? *"
                       r"\[([-\d, ]+),? *(?:\.\.\.)?\]", re.IGNORECASE)
@@ -377,9 +422,13 @@ def of_line(line, exponential_name, terms, offset):
         yield made
     for factorials, text in in_words(line) + reversion(line):
         yield f"{factorials} 1 0 {text}"
+    for text in condition(line, line, terms, offset, exponential_name):  # with no "G.f." before it
+        yield f"{int(exponential_name)} 1 0 {text}"
     for kind, formula in readings(line):
         factorials = 1 if kind.startswith(("e", "n!")) or not kind and (
             exponential_name or re.search(r"\d!", line)) else 0
+        for text in condition(line, formula, terms, offset, factorials):
+            yield f"{factorials} 1 0 {text}"
         for exponent, text in written(line, formula, terms, offset):
             try:
                 yield suggestion(kind, exponent, text, factorials)
