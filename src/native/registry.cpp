@@ -28,7 +28,7 @@ static vector<NativeSequence> single_sequences() {
 
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
-    for (auto table : {divisor_power_sums})
+    for (auto table : {divisor_power_sums, multiplicative_functions})
         for (NativeSequence &sequence : table()) all.push_back(std::move(sequence));
     sort(all.begin(), all.end(), [](const auto &x, const auto &y) { return x.id < y.id; });
     return all;

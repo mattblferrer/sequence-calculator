@@ -32,6 +32,12 @@ Num prime_count(const Num &n, Limits &limits);
 Num primorial(const Num &n, Limits &limits);
 
 // divisors.cpp
+struct Factor {
+    ll prime;
+    int exponent;
+};
+bool is_prime(ll n);                                // Miller-Rabin, certain for every long long
+vector<Factor> factorize(ll n, Limits &limits);     // n >= 1, primes in increasing order
 Num divisor_count(const Num &n, Limits &limits);
 Num divisor_sum(const Num &n, Limits &limits);
 Num euler_phi(const Num &n, Limits &limits);
@@ -40,6 +46,11 @@ Num distinct_primes(const Num &n, Limits &limits);
 Num prime_factors(const Num &n, Limits &limits);
 Num carmichael_lambda(const Num &n, Limits &limits);
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
+
+// multiplicative.cpp, the family MU: a(n) is the product of a(p^e) over the prime powers p^e of n
+using PrimePowerValue = Num (*)(ll p, int e, Limits &limits);
+Num multiplicative(ll n, PrimePowerValue value, Limits &limits);  // n >= 1
+vector<NativeSequence> multiplicative_functions();
 
 // tables.cpp, for the files in web/data/tables
 inline const string TABLE_COLUMNS = "sequence,offset,kind,status,coefficients,first_terms,formula";
