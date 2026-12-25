@@ -5,9 +5,9 @@ way to compute the sequence, in this order:
 
 1. The entry confirms the conjecture, as in "conjectured (correctly) by ...". Then the recurrence is fine after all.
 2. A formula for a(n) that is stated as a fact. src/native/formulas.cpp evaluates it.
-3. A generating function or recurrence that is stated as a fact, but only if the conjecture is of the other kind. A claim
-   that one line calls a conjecture isn't a fact because another line leaves that out. In the name of the sequence it is
-   the definition, so there it always counts.
+3. A generating function or recurrence that is stated as a fact, but only if the conjecture is of the other kind. A
+   claim that one line calls a conjecture isn't a fact because another line leaves that out. In the name of the
+   sequence it is the definition, so there it always counts.
 
 Whatever is chosen has to give all known terms: those in the entry and in the b-file. If there is nothing, the
 recurrence is used as "unproven".
@@ -32,8 +32,9 @@ def enough(given, terms):
 DOUBT = re.compile(r"\b(conjectur|empiric|apparent|appears|seems|suggest)", re.IGNORECASE)
 CONFIRMED = re.compile(r"\b(correct|correctly|verified|proof|proofs|prove|proved|proven|proves|confirms?|confirmed|true"
                        r"|follows? from)\b", re.IGNORECASE)
-DENIED = re.compile(r"\b(wrong|incorrect|false|disproved|unproven|not (yet )?(\w+ )?(correct|true|proven|proved|verified)"
-                    r"|if (correct|true)|no proof|counterexample|appears? to (be|hold) (correct|true))\b", re.IGNORECASE)
+DENIED = re.compile(r"\b(wrong|incorrect|false|disproved|unproven|not (yet )?(\w+ )?"
+                    r"(correct|true|proven|proved|verified)|if (correct|true)|no proof|counterexample"
+                    r"|appears? to (be|hold) (correct|true))\b", re.IGNORECASE)
 # Checking many terms isn't a proof, and neither is what follows from the conjecture.
 ONLY_EVIDENCE = re.compile(r"probably|at least (until|up to|for)|up to n|b-file|by extension|comput|first [\d,]+ terms"
                            r"|checked|(derived|deduced|follows?) from (the )?(above |conjectured |empirical )*"
@@ -42,6 +43,9 @@ KINDS = {
     "recurrence": re.compile(r"a\(n\) *= *[^;.]*a\(n *- *\d+\)|recurrence|signature", re.IGNORECASE),
     "series": re.compile(r"\bg\. ?f\.|generating function", re.IGNORECASE),
 }
+HAVE_PROOF = re.compile(r"\b(I|we) (now )?have a proof\b", re.IGNORECASE)
+# As in "it would not be difficult to prove that ...". Lowercase only, because May is also a month.
+HYPOTHETICAL = re.compile(r"\b(would|should|could|might|may|presumably|hopefully|to prove that|remains to)\b")
 ABOUT_ANY_FORMULA = re.compile(r"above|empirical|formula", re.IGNORECASE)
 
 
@@ -85,8 +89,11 @@ def is_confirmed(notes):
             about = about or ABOUT_ANY_FORMULA.search(body)
         if about and DENIED.search(body):
             return False
+        if about and HAVE_PROOF.search(body):
+            confirmed = True
         if ONLY_EVIDENCE.search(body):
             continue
+        body = ". ".join(sentence for sentence in body.split(". ") if not HYPOTHETICAL.search(sentence))
         confirmed = confirmed or bool(about and DOUBT.search(body) and CONFIRMED.search(body))
         confirmed = confirmed or bool(re.search(r"\babove\b[^.:;]{0,60}\b(is|are|was|were)\b[^.]{0,20}"
                                                 r"\b(correct|true|proven|proved|verified|confirmed)\b", body))

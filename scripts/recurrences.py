@@ -31,6 +31,7 @@ OWN_ALGORITHM = {32, 45}  # Lucas and Fibonacci numbers, in src/native/recurrenc
 # with | has one part for each n mod 2, 3, ... = 0, 1, ...
 BY_HAND = {
     5517: ([1, 2], "3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)"),  # the first formula in the entry, from Gutman and Ivic
+    11369: ([0, 0], "F(n-1)+1|F(n)+1|1"),  # from David W. Wilson
 }
 
 

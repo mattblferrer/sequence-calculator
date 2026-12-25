@@ -36,7 +36,9 @@ def test_doubt():
 
 
 def test_confirmed():
-    for note in ("%F The above formula is correct.", "%C The conjectured recurrence is true, see the link.",
+    for note in ("%F The above formula is correct.", "%C The conjectured recurrence is true, see the link. - _Someone_, May 07 2016",
+                 "%C The above g.f. was an empirical observation, but I now have a proof. This justifies the b-file.",
+                 "%C The above conjectures are correct. The formula may be derived from another one.",
                  "%F Empirical formula verified: see link.", "%F The above conjectures are all correct.",
                  '%H Someone, <a href="/x">Proofs of the conjectured recurrences</a>, 2026.'):
         check(LISTED, CONJECTURE, note)
@@ -47,6 +49,7 @@ def test_confirmed():
                  "%F Empirical formula confirmed by extension of first ten columns.",
                  "%C It follows from the above conjecture that a(n) is a square.",
                  "%C The conjecture about primes is true.",
+                 "%C It would not be difficult to prove that the above conjectures are correct.",
                  '%H Someone, <a href="/x">Proof of a conjecture</a>, 2026.'):
         check(UNPROVEN, CONJECTURE, note)
     # one that denies it counts more
