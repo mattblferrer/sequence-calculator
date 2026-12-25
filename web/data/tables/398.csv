@@ -23,6 +23,7 @@ A398105,0,recurrence,proven,-2 4 16 88 192 -48 192 192 -1408 2816 -1536 -6144 61
 A398137,1,recurrence,proven,6 -7 -6 -1,1 6 29 126,
 A398146,1,recurrence,proven,10 -23 -10 -1,1 10 77 530,
 A398147,1,recurrence,proven,10 -27 10 -1,1 10 73 470,
+A398148,1,multiplicative,,,,p-1 if e=1; (2*p-1)*p^(e-1) if e>=2
 A398152,0,recurrence,proven,2 -1 0 1 -2 1,1 3 6 8 12 16,
 A398157,1,recurrence,proven,0 0 2 0 0 -1,5 3 1 17 9 2,
 A398182,0,recurrence,proven,4 4 -16,0 2 2 8 28 128,
@@ -48,11 +49,14 @@ A398310,0,recurrence,proven,4 5 -10,1 0 5 10 40,
 A398392,1,recurrence,proven,5 -6 -10 29 -9 -36 36 9 -29 10 6 -5 1,0 0 0 9 153 1371 7371 29478 95334 264810 653610 1470615 3067815,
 A398393,1,recurrence,proven,5 -6 -10 29 -9 -36 36 9 -29 10 6 -5 1,0 0 0 7 89 723 3773 14914 47982 132930 327630 736545 1535695,
 A398448,3,recurrence,proven,6 -12 20 -36 0 0 0 144 160 192 192 64,43 168 620 2220 7736 26208 86824 282976 909712 2888832 9076736 28261568,
+A398463,1,multiplicative,,,,e^2*p^e
 A398517,0,recurrence,proven,4 -6 4 -1,1 2 6 17,
 A398538,2,recurrence,proven,2 0 6 9,1 1 2 10,
 A398559,0,recurrence,proven,5 -10 10 -5 1,247889 201973 162359 128489 99829,
 A398567,1,recurrence,proven,4 16 -6 -16 4 1,16 82 504 3178 20072 126872,
+A398576,1,multiplicative,,,,-A008836(e)
 A398598,0,recurrence,proven,1 6 2 -2,3 6 22 64,
+A398637,1,multiplicative,,,,2^(2*e) if p=2; p^(2*e-2)*(p^2-3) if p>2
 A398651,0,recurrence,proven,4 -7 8 -7 4 -1,0 1 5 13 25 42,
 A398652,0,recurrence,proven,4 -7 8 -7 4 -1,0 2 6 13 25 43,
 A398653,0,recurrence,proven,4 -6 3 3 -6 3 3 -6 4 -1,0 1 4 10 20 33 51 74 104 140,
@@ -116,3 +120,4 @@ A398879,0,recurrence,proven,10 -10 10 -5 1,1 6 56 506 4556,
 A398906,0,recurrence,proven,2 -1 1 -2 1,1 3 7 13 21 30 43 57,
 A398924,1,recurrence,proven,2 0 -2 1,0 4 14 31 53,
 A398929,1,recurrence,proven,0 1 1 0 -1,2 2 5 5 7,
+A398964,1,multiplicative,,,,"coeff((1+4*x^2-1024*x^6)/((1-4*x)*(1-2048*x^6))) if p=2; coeff((1+54*x^2-59049*x^6)/((1-9*x)*(1-177147*x^6))) if p=3; p^2 if e=1; p^(2*e-2)*(p^2-1)+(p^(2*e-1) if e<=3; p^5*(gcd(3,p-1)*(p-1)*p^(2*e-7)+(p^(2*e-7) if e<=5; p^6 if e=6; p^6*a(p^(e-6)))))"

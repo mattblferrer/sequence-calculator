@@ -1,5 +1,9 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A389073,1,multiplicative,,,,"((3 if p=2; (prime(primepi(p,1,4)+1,3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^(e+1)-1)/((3 if p=2; (prime(primepi(p,1,4)+1,3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))-1)"
+A389081,1,multiplicative,,,,"p^e*((3 if p=2; (prime(primepi(p,1,4)+1,3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^(e+1)-1)/((3 if p=2; (prime(primepi(p,1,4)+1,3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))-1)"
+A389082,1,multiplicative,,,,"A000203(p^e)*(3 if p=2; (prime(primepi(p,1,4)+1,3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^e"
 A389090,0,recurrence,proven,5 -10 10 -5 1,0 1 8 49 176,
+A389092,1,multiplicative,,,,"(3 if p=2; nextprime(p,p%4,4))^e"
 A389120,0,recurrence,proven,2 2 2 -1,0 1 2 7,
 A389121,0,recurrence,proven,1 1 0 0 0 0 0 1 -1 -1,1 1 2 4 6 10 17 28 45 73,
 A389122,0,recurrence,proven,1 1 0 0 0 0 0 1 -1 -1,2 2 3 4 7 11 18 28 46 74,
@@ -31,6 +35,12 @@ A389363,1,recurrence,proven,4 -5 0 5 -4 1,0 3 18 57 138 282,
 A389413,1,recurrence,proven,0 2 0 0 0 -2 0 1,1 0 2 1 5 2 10 5,
 A389430,0,recurrence,proven,2 -2 2 0 -2 2 -2 1,0 1 2 3 4 7 10 12,
 A389432,0,recurrence,proven,0 3 0 4,0 2 5 15 15 65,
+A389450,1,multiplicative,,,,p^e+1 if e<p; 1
+A389451,1,multiplicative,,,,A000203(p^e if e<p; 1)
+A389452,1,multiplicative,,,,A000203(1 if e<p; p^e if e>=p)
+A389455,1,multiplicative,,,,p^e if e<p; 1
+A389456,1,multiplicative,,,,"min(p-1,e)+1"
+A389457,1,multiplicative,,,,"(p^(1+min(p-1,e))-1)/(p-1)"
 A389545,0,recurrence,proven,5 -10 10 -5 1,1 3 9 27 81,
 A389571,4,recurrence,proven,2 0 -2 2 -2 0 2 -1,2 4 10 17 30 44 66 90,
 A389582,0,recurrence,proven,3 -3 1 0 0 1 -3 3 -1,0 0 4 13 29 54 90 138 202,
@@ -42,16 +52,22 @@ A389615,0,recurrence,proven,3 -3 1,1 6 18,
 A389625,0,recurrence,proven,3 -3 1,1 3 15 38,
 A389626,0,recurrence,proven,5 -10 10 -5 1,1 3 17 85 285,
 A389642,1,recurrence,proven,1 0 0 0 4 -4,1 1 2 3 4 5 7 10 13 17 22 31 41 53 69 94 125 165 213 283 377,
+A389698,1,multiplicative,,,,4*e^2+2
 A389699,0,recurrence,proven,5 -7 5 -1,1 2 6 20,
 A389717,0,recurrence,proven,0 0 4 0 0 -6 0 0 4 0 1 -1,1 0 0 1 0 0 1 0 0 1 0 1,
 A389718,0,recurrence,proven,0 0 5 0 0 -10 0 0 10 0 0 -5 0 1 1,1 0 0 1 0 0 1 0 0 1 0 0 1 0 1,
 A389773,6,recurrence,proven,1 1 0 0 -1 0 -2 0 1 1 1 1 0 -2 0 -1 0 0 1 1 -1,16 16 53 99 184 291 484 717 1092 1540 2180 2957 4022 5271 6914 8847 11278 14113 17618 21637 26515,
 A389774,7,recurrence,proven,1 1 0 0 -1 0 -1 -1 0 1 1 2 0 0 0 -2 -1 -1 0 1 1 0 1 0 0 -1 -1 1,86 86 299 593 1156 1933 3340 5214 8249 12245 18023 25519 35967 49137 66716 88645 116781 151356 194831 247336 312066 389357 482854 593373 725324 879514 1061412 1272329,
+A389775,1,multiplicative,,,,p^2-p-1
 A389797,1,recurrence,proven,3 -3 1,1 28 82,
 A389798,1,recurrence,proven,3 -3 1,1 30 88,
 A389799,1,recurrence,proven,3 -3 1,1 31 91,
+A389831,1,multiplicative,,,,2+e^2
+A389832,1,multiplicative,,,,abs(2-(e%4))
 A389886,3,recurrence,proven,3 -1 -2,0 1 4,
+A389887,1,multiplicative,,,,(3+(-1)^e*(2*e+1))/4 if e>=0
 A389928,1,recurrence,proven,3 -3 1,1 21 69,
 A389933,0,recurrence,proven,5 -7 5 -1,1 3 9 29,
 A389976,0,recurrence,proven,7 -16 12,1 2 5,
+A389977,1,multiplicative,,,,p^2+p-1
 A389989,0,recurrence,proven,7 -17 17 -6,0 0 0 12 56 200,

@@ -19,12 +19,20 @@ A293169,0,recurrence,proven,6 -15 20 -15 6 -1 1,1 1 1 1 1 1 1,
 A293263,1,recurrence,proven,10 -34 49 -29 2 10 -5 -2,1 15 106 582 2952 14488 69982 335356 1600624,
 A293292,1,recurrence,proven,1 0 0 0 1 -1,0 1 2 3 4 10,
 A293296,0,recurrence,proven,2 -1 0 1 -2 1,0 2 8 18 31 49,
+A293303,1,multiplicative,,,,"sum(k,1,e,(A008683(e/k)*p^k if e%k=0; 0))"
 A293309,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 123 3281 39175 286555 1508401 6271378 21836366 66220705 179784715 445824731,
 A293344,1,recurrence,proven,1 0 1 0 2 0 0 -1 0 -1,1 1 4 5 16 22 29 45 76 126,
 A293411,0,recurrence,proven,1 0 1 1,1 2 3 4,
+A293442,1,multiplicative,,,,A019565(e)
+A293443,1,multiplicative,,,,"A019565(sum(k,0,log(e,2),2^k*(sum(j,k,log(e,2),(bitand(e,2^j)!=0)*binomial(j,k))%2)))"
+A293449,1,multiplicative,,,,A010051(e)
 A293475,0,recurrence,proven,6 -15 20 -15 6 -1,0 7 50 195 560 1330,
 A293476,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 15 180 1050 4200 13230 35280 83160,
 A293481,1,recurrence,proven,1 0 0 0 1 -1,5 6 7 8 9 15,
+A293482,1,multiplicative,,,,"(p^(e-1)*(p-1)/gcd(5,p^(e-1)*(p-1)) if p>2; 1 if e=1; 2^(e-1)/(gcd(5,2)*gcd(5,2^(e-2))))"
+A293483,1,multiplicative,,,,"(p^(e-1)*(p-1)/gcd(6,p^(e-1)*(p-1)) if p>2; 1 if e=1; 2^(e-1)/(gcd(6,2)*gcd(6,2^(e-2))))"
+A293484,1,multiplicative,,,,"(p^(e-1)*(p-1)/gcd(7,p^(e-1)*(p-1)) if p>2; 1 if e=1; 2^(e-1)/(gcd(7,2)*gcd(7,2^(e-2))))"
+A293485,1,multiplicative,,,,"1 if p=2 and e<=4; 2^(e-5) if p=2 and e>=5; (p-1)*p^(e-1)/8 if p%8=1; (p-1)*p^(e-1)/4 if p%8=5; (p-1)*p^(e-1)/2 if p%8 in {3,7}"
 A293498,1,recurrence,proven,12 -61 172 -294 311 -197 66 -7,1 2 5 14 42 132 426 1390,
 A293499,1,recurrence,proven,8 -23 29 -14 1,1 2 5 14 42,
 A293505,0,recurrence,proven,1 1 0 0 0 1 -1 -1,0 0 0 1 2 2 4 6,

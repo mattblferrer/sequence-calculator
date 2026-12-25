@@ -1,6 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A038040,1,multiplicative,,,,(e+1)*p^e
 A038122,1,recurrence,proven,0 0 1 0 0 -1 0 0 1,1 3 0 16 15 63 8 0 3 1 0 0 1 3 0 4,
 A038138,0,recurrence,proven,0 0 0 0 0 0 1,0 1 3 6 3 6 2,
+A038148,1,multiplicative,,,,"product(k,0,log(e,3),((floor(e/3^k)%3)+1))"
 A038163,0,recurrence,proven,3 0 -8 6 6 -8 0 3 -1,1 3 9 19 39 69 119 189 294,
 A038164,0,recurrence,proven,4 -2 -12 17 8 -28 8 17 -12 -2 4 -1,1 4 14 36 85 176 344 624 1086 1800 2892 4488,
 A038165,0,recurrence,proven,5 -5 -15 35 1 -65 45 45 -65 1 35 -15 -5 5 -1,1 5 20 60 160 376 820 1660 3190 5830 10252 17380 28600 45760 71500,
@@ -21,8 +23,12 @@ A038339,0,recurrence,proven,15 -35 28 -9 1,1 15 190 2353 29056,
 A038340,0,recurrence,proven,0 15 0 -35 0 28 0 -9 0 1,1 4 9 50 105 616 1287 7601 15873 93819,
 A038342,0,recurrence,proven,3 3 -4 -1 1,1 3 12 41 146,
 A038376,0,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 0 0 0 1 5 12 28,
+A038387,1,multiplicative,,,,p if e%2=1; 4 if p=2 and e%2=0; 1 if p>2 and e%2=0
+A038388,1,multiplicative,,,,p^((e+1)/2) if e%2=1; 2^(e/2+1) if p=2 and e%2=0; p^(e/2) if p>2 and e%2=0
 A038390,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 2 5 11 17 27 42 57,
 A038391,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 4 7 13 23 33 48 69,
+A038500,1,multiplicative,,,,p^e if p=3; 1
+A038502,1,multiplicative,,,,1 if p=3; p^e
 A038503,0,recurrence,proven,4 -6 4,1 1 1 1,
 A038504,0,recurrence,proven,4 -6 4,0 1 2 3,
 A038505,0,recurrence,proven,4 -6 4,0 0 1 3,
@@ -32,6 +38,9 @@ A038519,0,recurrence,proven,0 2 4,1 0 1 3,
 A038520,0,recurrence,proven,0 2 4,0 1 0 3,
 A038521,0,recurrence,proven,0 2 4,0 0 2 1,
 A038522,0,recurrence,proven,1 1 -1,1 1 8 20 32 52 68 76 96 96 120 120 148,
+A038538,1,multiplicative,,,,"coeff(1/product(i,1,e,product(j,1,root(floor(e/i),2),1-x^(i*j^2))))"
+A038540,1,multiplicative,,,,"coeff(1/product(k,1,e,(1-x^k)*(1-kronecker(40,p)*x^k)))"
+A038541,1,multiplicative,,,,"coeff(1/product(k,1,e,(1-x^k)*(1-kronecker(-20,p)*x^k)))"
 A038544,0,recurrence,proven,11100 -11100000 1000000000,1 3025 25502500,
 A038577,0,recurrence,proven,1 3 -2 -3 1 1,1 3 6 12 20 36 58 100,
 A038578,0,recurrence,proven,2 1 0 -3 -2 -1,1 8 16 40 88 184 388,
@@ -42,6 +51,8 @@ A038620,0,recurrence,proven,1 0 2 -2 0 -1 1,1 3 6 12 24 35 48 69 86 108,
 A038621,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 4 10 22 46 81 129 198 284 392,
 A038707,0,recurrence,proven,2 -1 0 1 -2 1,0 0 2 5 9 13,
 A038709,0,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,0 0 1 2 4 6 9 13 17 21,
+A038712,1,multiplicative,,,,2^(e+1)-1 if p=2; 1 if p>2
+A038713,1,multiplicative,,,,(10^(e+1)-1)/9 if p=2; 1 if p%2=1
 A038714,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 0 0 0 2 2 2 2 6,
 A038715,0,recurrence,proven,2 -2 2 0 -2 2 -2 1,0 0 0 0 2 2 2 3,
 A038716,0,recurrence,proven,1 1 -1 1 -1 -1 1,0 0 0 0 2 2 3,
@@ -67,3 +78,12 @@ A038866,1,recurrence,proven,3 -3 1,124 208 316,
 A038867,0,recurrence,proven,3 -3 1,125 215 335,
 A038989,0,recurrence,proven,2 2 2 -1,1 2 5 14,
 A038990,0,recurrence,proven,3 0 -3 1,1 2 5 14,
+A038991,1,multiplicative,,,,"product(k,1,3,(p^(e+k)-1)/(p^k-1))"
+A038992,1,multiplicative,,,,"product(k,1,4,(p^(e+k)-1)/(p^k-1))"
+A038993,1,multiplicative,,,,"product(k,1,5,(p^(e+k)-1)/(p^k-1))"
+A038994,1,multiplicative,,,,"product(k,1,6,(p^(e+k)-1)/(p^k-1))"
+A038995,1,multiplicative,,,,"product(k,1,7,(p^(e+k)-1)/(p^k-1))"
+A038996,1,multiplicative,,,,"product(k,1,8,(p^(e+k)-1)/(p^k-1))"
+A038997,1,multiplicative,,,,"product(k,1,9,(p^(e+k)-1)/(p^k-1))"
+A038998,1,multiplicative,,,,"product(k,1,10,(p^(e+k)-1)/(p^k-1))"
+A038999,1,multiplicative,,,,"product(k,1,11,(p^(e+k)-1)/(p^k-1))"

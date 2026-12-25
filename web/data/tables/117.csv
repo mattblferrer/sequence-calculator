@@ -1,4 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A117000,1,multiplicative,,,,"1 if p=2; (p^(e+1)-1)/(p-1) if p%8 in {1,7}; ((-p)^(e+1)-1)/(-p-1) if p%8 in {3,5}"
 A117058,1,recurrence,proven,1 0 0 110 -110 0 0 -1000 1000,2 3 5 7 121 131 151 171 11211,
 A117066,1,recurrence,proven,5 -10 10 -5 1,1 11 48 140 325,
 A117080,1,recurrence,proven,3 -2 1 -1,1 3 8 18,
@@ -10,6 +11,7 @@ A117188,0,recurrence,proven,0 -1 0 -1,1 0 -2 0,
 A117189,0,recurrence,proven,4 -4 2,1 2 5,
 A117199,0,recurrence,proven,-1 -1 0 1 1 1,1 1 2 0 2 0,
 A117202,0,recurrence,proven,6 -11 6 -1,0 1 4 15,
+A117212,1,multiplicative,,,,-3 if p=2 and e=1; 1 if p=2 and e>=2; 1-p if p>2
 A117216,0,recurrence,proven,4 -6 4 -1,1 40 272 888 2080,
 A117230,1,recurrence,proven,0 0 0 0 0 0 0 0 1,1 2 3 4 5 6 7 8 9 10,
 A117302,1,recurrence,proven,2 0 0 0 0 0 1 -2,1 2 4 8 16 32 64 129,
@@ -36,6 +38,7 @@ A117473,1,recurrence,proven,1 6 -6 -1 1,7 28 88 207 555,
 A117474,1,recurrence,proven,1 6 -6 -1 1,5 8 48 65 297,
 A117475,1,recurrence,proven,0 6 0 -1,37 65 205 373,
 A117476,1,recurrence,proven,1 6 -6 -1 1,12 33 133 252 832,
+A117484,1,multiplicative,,,,2^e if p=2; floor(p^(e+1)/(2*p+2))+1 if p>2
 A117485,9,recurrence,proven,2 1 -2 -3 0 6 0 -3 -2 1 2 -1,1 2 5 10 18 30 49 74 110 158 221 302,
 A117486,0,recurrence,proven,2 1 -2 -1 -4 4 4 2 0 -10 0 2 4 4 -4 -1 -2 1 2 -1,1 2 5 10 20 34 59 94 149 224 334 480 685 950 1307 1762 2357 3100 4050 5220,
 A117487,1,recurrence,proven,2 1 -2 -1 -2 0 2 6 2 -3 -6 -5 -2 3 12 3 -2 -5 -6 -3 2 6 2 0 -2 -1 -2 1 2 -1,1 2 5 10 20 36 63 104 169 264 405 604 888 1278 1815 2536 3502 4772 6437 8586 11352 14866 19315 24890 31851 40466 51089 64092 79952 99172,
@@ -62,6 +65,11 @@ A117644,1,recurrence,proven,9 -8,4 45 369,
 A117647,0,recurrence,proven,0 4 0 1,0 1 2 5,
 A117651,0,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,1 0 2 1 0 6 10 20 35 50 84 105,
 A117652,0,recurrence,proven,4 -5 0 4 0 -4 0 4 0 -4 0 4 0 -4 0 5 -4 1,0 -1 -1 -2 -2 -2 0 3 10 20 35 55 84 120 168 227 300 388,
+A117656,1,multiplicative,,,,p^(floor(e/2))+(p-1)*p^(e-1)
+A117657,1,multiplicative,,,,p^(floor(2*e/3))+(p-1)*p^(e-1)
+A117658,1,multiplicative,,,,1+p^(e-1)
+A117659,1,multiplicative,,,,2^e if p=2 and e<3; 2^(e-1)+4 if p=2 and e>=3; p^(e-1)+2 if p>2
+A117660,1,multiplicative,,,,2 if p=3 and e=1; 3^(e-1)+3 if p=3; p^(e-1)+3 if p%3=1; p^(e-1)+1 if p%3=2
 A117662,0,recurrence,proven,5 -10 10 -5 1,0 0 0 3 14,
 A117663,1,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 1 7 34 55 235 286 403 469 874,
 A117665,0,recurrence,proven,5 -10 10 -5 1,0 2 6 24 80,
@@ -104,3 +112,4 @@ A117910,0,recurrence,proven,0 0 1 0 0 1 0 0 -1,1 1 1 1 2 1 2 3 2,
 A117917,0,recurrence,proven,5 -6 1 1,1 4 15 52,
 A117950,0,recurrence,proven,3 -3 1,3 4 7,
 A117951,0,recurrence,proven,3 -3 1,5 6 9,
+A117997,1,multiplicative,,,,coeff((1-x)/(1-3*x)) if p=3; -1 if e=1; 0

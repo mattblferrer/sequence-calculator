@@ -22,6 +22,7 @@ A383200,1,recurrence,proven,8 3 -9 -1 2,9 74 610 5020 41317,
 A383201,1,recurrence,proven,8 9 -5 -4,9 81 724 6472,
 A383202,1,recurrence,proven,9 5 -6,9 86 813,
 A383225,0,recurrence,proven,5 5 -1,1 11 59,
+A383292,1,multiplicative,,,,e if e<4; 3
 A383324,0,recurrence,proven,3 -1 3,0 1 2,
 A383343,0,recurrence,proven,7 -18 22 -13 3,0 0 1 8 42,
 A383415,0,recurrence,proven,6 -9 4,7 43 195,
@@ -39,6 +40,10 @@ A383635,0,recurrence,proven,55 -1085 9185 -30330 22176,1 55 1940 56210 1461495,
 A383637,0,recurrence,proven,3 13 -15,1 3 22,
 A383648,0,recurrence,proven,5 70 -230 -789 945,1 5 95 595 7686,
 A383651,0,recurrence,proven,3 22 -24,1 3 31,
+A383657,1,multiplicative,,,,numerator(coeff((1-x)^(-3/2)))
+A383658,1,multiplicative,,,,denominator(coeff((1-x)^(-3/2)))
+A383705,1,multiplicative,,,,numerator(coeff((1-x)^(-2/3)))
+A383717,1,multiplicative,,,,coeff((1+p*x+p*x^2))
 A383719,5,recurrence,proven,70 1015 -2436 -1015 70 1,1 70 5915 482664 39618670 3248730940,
 A383720,0,recurrence,proven,5 5 -1,3 5 35,
 A383734,1,recurrence,proven,35 -35 1,2 98 3362,
@@ -48,7 +53,13 @@ A383741,0,recurrence,proven,29 174 -174 -29 1,5 29 1189 39005 1332869,
 A383754,0,recurrence,proven,65 -1482 14040 -46656,1 65 2743 96005,
 A383756,0,recurrence,proven,37 -444 1728,1 37 925,
 A383757,0,recurrence,proven,175 -11100 302400 -2985984,1 175 19525 1776775,
+A383762,1,multiplicative,,,,2 if A008683(e)!=0; 1
+A383763,1,multiplicative,,,,p^e+1 if A008683(e)!=0; 1
+A383764,1,multiplicative,,,,p^e if A008683(e)!=0; 1
 A383778,0,recurrence,proven,8 -24 32 -16,0 1 4 15,
+A383793,1,multiplicative,,,,numerator(coeff((1-p*x)^(-1/3)))
+A383794,1,multiplicative,,,,denominator(coeff((1-p*x)^(-1/3)))
+A383795,1,multiplicative,,,,"sum(k,0,(e-1)/2,(e+1-2*k)*p^(2*k)) if e%2=1; sum(k,0,e/2,(e+1-2*k)*p^(2*k)) if e%2=0"
 A383797,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 2 7 20 55,
 A383833,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 6 84 546 2310 7440 19866,
 A383834,0,recurrence,proven,5 -10 10 -5 1,1 7 31 97 241,
@@ -57,6 +68,11 @@ A383840,0,recurrence,proven,55 -1023 7645 -21076 14400,1 55 2002 61490 1733303,
 A383841,0,recurrence,proven,12 -58 144 -193 132 -36,1 12 86 480 2307 10044,
 A383842,0,recurrence,proven,20 -170 800 -2273 3980 -4180 2400 -576,1 20 230 2000 14627 95060 567240 3174400,
 A383854,1,recurrence,proven,4 -6 4 -1,8 41 122 275,
+A383863,1,multiplicative,,,,1+2^(A001221(e))
+A383864,1,multiplicative,,,,"1+sum(k,1,e,(p^k if e%k=0 and gcd(k,e/k)=1; 0))"
+A383865,1,multiplicative,,,,"1+sum(k,1,e,e%k=0 and product(i,2,e,(bitand(valuation(k,i),valuation(e,i))=valuation(k,i) if A010051(i)=1; 1))=1)"
+A383866,1,multiplicative,,,,"1+sum(k,1,e,(p^k if e%k=0 and product(i,2,e,(bitand(valuation(k,i),valuation(e,i))=valuation(k,i) if A010051(i)=1; 1))=1; 0))"
+A383867,1,multiplicative,,,,"1+sum(k,1,e,(p^k if e%k=0 and A008683(k)!=0; 0))"
 A383868,0,recurrence,proven,10 -40 80 -80 32,1 2 6 20 70,
 A383873,0,recurrence,proven,3 -2 5,1 2 3,
 A383892,0,recurrence,proven,25 -270 1650 -6273 15345 -24080 23300 -12576 2880,1 25 355 3775 33502 262570 1880090 12574850 79778303,
@@ -67,4 +83,5 @@ A383912,0,recurrence,proven,6 -11 6,1 9 45,
 A383913,0,recurrence,proven,10 -35 50 -24,1 16 136 856,
 A383942,1,recurrence,proven,111 -1110 1000,78 8778 887778,
 A383953,0,recurrence,proven,1 2,4 7,
+A383954,1,multiplicative,,,,(p-1)*p^(e-1)-1
 A383980,0,recurrence,proven,2 -1 1 -2 1,0 0 0 3 6 10 14 20 25 31,

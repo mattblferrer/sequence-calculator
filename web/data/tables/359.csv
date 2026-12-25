@@ -1,32 +1,76 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A359019,0,recurrence,proven,1 3 0 0 -3 -3 -3 -2 -1,1 1 2 3 6 10 21 39 82,
 A359020,0,recurrence,proven,3 5 -13 -9 3 3 27 18 6 0 -12 -6 -12 -6 0 1 3 1 1,1 1 4 6 13 39 115 295 861 2403 7048 20377 60008 175978 519589 1532455 4531277 13395656 39639758 117301153 347248981 1028011708 3043852214 9012879842,
+A359037,1,multiplicative,,,,3*e^2+4*e+1
+A359038,1,multiplicative,,,,7*e^2/2+9*e/2+1
 A359096,1,recurrence,proven,4 -6 4 -1,1 11 46 121 252,
+A359099,1,multiplicative,,,,coeff(((1)/(1-x) if p=7; 1)/(1-p*x))
+A359100,1,multiplicative,,,,coeff(((1)/(1-x) if p=5; 1)/(1-p*x))
+A359101,1,multiplicative,,,,5^e if p=5; (p-1)*p^(e-1) if p!=5
+A359102,1,multiplicative,,,,7^e if p=7; (p-1)*p^(e-1) if p!=7
+A359154,1,multiplicative,,,,(-1)^(p*e)
+A359155,1,multiplicative,,,,(-1)^(1+p) if e=1; 0 if e>1
+A359166,1,multiplicative,,,,A008836(p^e)*A008836(A000203(p^e))
 A359271,1,recurrence,proven,20 -100,5 95,
+A359302,1,multiplicative,,,,2 if e=1; 3-(e-2)*(p^2-1) if e>=2
 A359329,3,recurrence,proven,1 2 -2 -1 1,0 0 5 6 14,
 A359366,0,recurrence,proven,0 3 0 -3 0 1,0 1 3 4 10 9,
 A359374,1,recurrence,proven,0 -1 0 0 0 1 0 1,1 1 0 0 1 1 1 0,
 A359375,1,recurrence,proven,1 0 0 0 0 0 1 -1,1 2 5 6 7 10 11 13,
 A359376,1,recurrence,proven,1 0 0 0 1 -1,0 3 4 8 9 12,
+A359377,1,multiplicative,,,,0 if p=3; 1 if p!=3 and e=1; 0 if e>1
+A359378,1,multiplicative,,,,0 if p=3; (-1)^e if p!=3
 A359379,0,recurrence,proven,0 -1 0 0 0 1 0 1,1 0 0 1 1 0 0 0,
 A359380,1,recurrence,proven,2 -1 -1 2 -1,1 4 5 7 8,
 A359404,1,recurrence,proven,48 -1040 13440 -115296 691200 -2967296 9185280 -20336896 31395840 -32071680 19464192 -5308416,0 0 0 0 0 15 315 4200 45360 433440 3825360 31944000 256164480 1991877888 15117822720,
 A359405,1,recurrence,proven,18 -132 504 -1056 1152 -512,0 1 3 15 70 330 1596 7840,
+A359411,1,multiplicative,,,,"sum(k,1,e,(e%k=0 and bitand(k,e)=k))"
+A359422,1,multiplicative,,,,"coeff(1/sum(k,0,e,at(p^k,coeff(((1-x) if p=3; 1)*((1-x+x^2) if p=2; 1)/(1-x)))*x^k))"
+A359432,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; p if k>=p; 1)*x^k))"
+A359433,1,multiplicative,,,,(-1)^e*(1-p)^(floor(e/2))
 A359452,0,recurrence,proven,16 80,1 8,
 A359453,0,recurrence,proven,16 80,0 12,
+A359473,1,multiplicative,,,,"((e+1)=2^valuation(e+1,2))"
+A359484,1,multiplicative,,,,-3 if p=2 and e=1; 2 if p=2 and e=2; 0 if p=2 and e>2; -p if e=1; 0 if e>1 and p>2
+A359485,1,multiplicative,,,,-5 if p=2 and e=1; 4 if p=2 and e=2; 0 if p=2 and e>2; -p^2 if e=1; 0 if e>1 and p>2
 A359498,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 205 12207 180150 1345210 6698715 25491585 80090332 217992420,
+A359530,1,multiplicative,,,,(p+4)^e
+A359531,1,multiplicative,,,,-9 if p=2 and e=1; 8 if p=2 and e=2; 0 if p=2 and e>2; -p^3 if e=1; 0 if e>1 and p>2
+A359548,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 1 if p=2; 1 if k%2=0; 0)*x^k))"
+A359549,1,multiplicative,,,,"(sum(k,0,e,(p^k)*A008683(p^k)*A008683((p^e)/(p^k))))%2"
+A359550,0,multiplicative,,,0,(p if e>=p; 1)=1
+A359551,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; (p if k>=p; 1)=1)*x^k))"
+A359552,1,multiplicative,,,,e%p=0
 A359559,0,recurrence,unproven,6 -18 32 -36 24 -8,1 1 -3 -16 -36 -40,
+A359577,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; p^k if k%p=0; p^(k-1))*x^k))"
+A359578,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 1 if p=2; ((p-1)=2^valuation(p-1,2)) if p>2 and k=1; 0 if k>1)*x^k))"
+A359579,1,multiplicative,,,,"-1 if p=2 and e=1; 0 if p=2 and e>1 and p>2; (-((p)+1=2^valuation((p)+1,2)))^e"
+A359581,1,multiplicative,,,,(1 if p=2; -a(p-1))^e
+A359586,1,multiplicative,,,,"sum(k,0,e,at(p^k,(1 if p=2; -a(p-1))^e))"
+A359588,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 1 if k%p=0; p)*x^k))"
+A359590,1,multiplicative,,,,"1 if p=2 and (e%3) in {0,2}; 0 if p=2; 1 if p>2 and e=1; 0"
+A359591,1,multiplicative,,,,-1 if p=2 and e=2; 0 if p=2; -1 if p>2 and e=1; 0
+A359592,1,multiplicative,,,,1 if p=2 and e=2; 0 if p=2; 1 if p>2 and e=1; 0
+A359593,1,multiplicative,,,,1 if e%p=0; p^e
+A359594,1,multiplicative,,,,p^e if e%p=0; 1
 A359620,0,recurrence,proven,42 -617 3640 -7144 5888 -2064 256,1 4 62 1440 30346 589556 10858046,
 A359621,0,recurrence,proven,20 -146 488 -777 612 -228 32,1 4 31 314 3013 27060 232671,
 A359622,1,recurrence,proven,20 -146 488 -777 612 -228 32,1 26 307 3004 27049 232658 1947103,
 A359626,1,recurrence,proven,4 -7 7 -4 1,1 4 9 15 21,
 A359632,1,recurrence,proven,0 0 0 0 0 0 0 1,12 7 4 7 4 7 12 3,
 A359738,0,recurrence,proven,0 -1,1 1 1 1 1,
+A359818,1,multiplicative,,,,(-1)^e if p=2; 0 if p>2 and e%2=1; (-1)^(e/2) if e%2=0
+A359819,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 1 if p=2 and (k%3) in {0,2}; 0 if p=2; 1 if p>2 and k=1; 0)*x^k))"
+A359832,1,multiplicative,,,,((p^e)+A048675(p^e))%2
+A359833,1,multiplicative,,,,(-1)^e*A000045(e) if p=2; -1 if p>2 and e=1; 0
+A359834,1,multiplicative,,,,1 if p=2 and e%3!=0; 0 if p=2; 1 if p>2 and e=1; 0
 A359841,1,recurrence,proven,2 -1,10 11 12 13 14 15 16 17 18 19 20 22 24 26 28 30 33 36 39 40 44 48 50 55 60 66 70 77 80 88 90 99 100 110,
 A359844,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 3281 195313 2882401 21523361 107179441 407865361 1281445313 3487878721,
 A359884,0,recurrence,proven,5 9 -14,1 3 24,
 A359885,0,recurrence,proven,60 -128,1 44,
 A359886,0,recurrence,proven,2 1 58 72 32 -128,1 1 3 49 231 789,
+A359949,1,multiplicative,,,,3*p-1 if e=1; (3*e*(p-1)+3)*p^(e-1) if e>1
+A359954,1,multiplicative,,,,2*p-3 if e=1; (e*p+p-e)*(p-1)*p^(e-2) if e>1
 A359987,1,recurrence,proven,13 -42 16,1 11 105,
 A359988,1,recurrence,proven,54 -777 2390 -1736 256,3 105 3665 123215 4051679,
 A359991,1,recurrence,proven,105 -2907 33255 -183316 519800 -778624 610800 -237312 39680 -2048,1 105 7857 555195 38757695 2698167665 187715481077 13057666054455 908271228919067 63177423571626685,

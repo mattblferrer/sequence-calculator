@@ -1,6 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A307000,1,multiplicative,,,,3 if p=2 and e=1; 4*e-2 if p=2 and e>=2; 2*e+1
 A307018,0,recurrence,proven,0 1 2 0 -2 -1 0 1,0 0 0 1 0 1 2 1,
 A307028,1,recurrence,proven,2 0 -2 1,1 5 10 17 24,
+A307037,1,multiplicative,,,,p^e+(-1)^e
 A307040,0,recurrence,proven,6 -15 20 -15 6 -2,1 1 1 1 1 1,
 A307041,0,recurrence,proven,7 -21 35 -35 21 -7,1 1 1 1 1 1 1,
 A307044,0,recurrence,proven,8 -28 56 -70 56 -28 8 -2,1 1 1 1 1 1 1 1,
@@ -26,7 +28,19 @@ A307274,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,1 4 10 16 28 46 70 100 130 163 2
 A307275,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,1 5 13 27 46 70 99 135 179 227 281 339 408 476 553,
 A307276,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,1 4 10 19 32 50 77 108 142 183 233 291 352 416 491 572 654 739,
 A307370,0,recurrence,proven,-1 0 1 2 1 0 -1 -1,0 0 0 1 2 4 4 6 7,
+A307380,1,multiplicative,,,,4 if p^e=25 or p%5=1 and e=1; 0
+A307381,1,multiplicative,,,,1 if p=2 and e=2; 2 if p=2 and e=3; 1 if p=3 and e=1; 4 if p=3 and e=2; 0 if p=2 and (e=1 or e>=4); 0 if p=3 and e>=3; 5 if e=1 and p%6=1; 1 if e=1 and p%6=5; 0 if p>3 and e>=2
+A307382,1,multiplicative,,,,6 if p^e=49 or p%7=1 and e=1; 0
 A307395,0,recurrence,proven,4 -6 3,1 4 10,
+A307420,1,multiplicative,,,,"1 if e%6 in {0,2}; -1 if e%6=1; 0"
+A307421,1,multiplicative,,,,0 if e%3=2; 1
+A307423,1,multiplicative,,,,0 if e=1; (-1)^e if e>=2
+A307424,1,multiplicative,,,,1 if e%3=0; 0 if e%3=1; -1 if e%3=2
+A307425,1,multiplicative,,,,"1 if e=1; -1 if e in {3,4}; 0"
+A307427,1,multiplicative,,,,2 if e%3=0; -1
+A307428,1,multiplicative,,,,-1 if e=1; 1 if e=2; 2*(-1)^e if e>=3
+A307430,1,multiplicative,,,,1 if e<=3; 0
+A307445,1,multiplicative,,,,-1 if e=1; -1 if e=2; 1 if e=3; 0 if e>=4
 A307457,1,recurrence,proven,3 -2,3 6 14,
 A307464,0,recurrence,proven,1 3 -1,1 1 2,
 A307465,0,recurrence,proven,4 -4 0 1,1 1 2 5,
@@ -34,6 +48,7 @@ A307466,0,recurrence,proven,6 -11 5 2,1 1 2 5 14,
 A307469,0,recurrence,proven,2 6,1 5,
 A307559,1,recurrence,proven,2 -1 2 -4 2 -1 2 -1,0 0 2 6 12 24 40 60,
 A307621,1,recurrence,proven,5 -10 10 -5 1,1 6 22 63 151,
+A307654,1,multiplicative,,,,1-p^p
 A307677,0,recurrence,proven,1 1 0 1,1 1 1 1,
 A307681,3,recurrence,proven,3 -3 1,-3 -2 0,
 A307685,1,recurrence,proven,3 1 -3,1 3 6 17,
@@ -41,6 +56,7 @@ A307688,0,recurrence,proven,2 -2 1 2,0 0 2 3,
 A307702,1,recurrence,proven,5 -4,1 4 11 41,
 A307717,1,recurrence,proven,0 0 0 4 0 0 0 -6 0 0 0 4 0 0 0 -1,4 0 2 0 5 0 3 0 8 0 5 0 13 0 9 0 22,
 A307813,3,recurrence,proven,8 -16 -16 80 -64,0 8 56 352 1760,
+A307848,1,multiplicative,,,,"sum(k,1,e,e%k=0 and product(i,2,e,(bitand(valuation(k,i),valuation(e,i))=valuation(k,i) if A010051(i)=1; 1))=1)"
 A307849,0,recurrence,proven,4 -5 0 5 -4 1,1 30 128 362 813 1588,
 A307918,1,recurrence,proven,7 -21 35 -35 21 -7 1,3 26 111 396 1235 3414 8463,
 A307921,1,recurrence,proven,4 -6 4 -1,12 49 136 297,

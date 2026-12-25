@@ -1,10 +1,12 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A087003,1,multiplicative,,,,(p^e)%2*A008683(p^e)
 A087009,0,recurrence,proven,2,1 0 2 4 6,
 A087035,0,recurrence,proven,3 -2 -2 3 -1,0 1 4 13 28,
 A087076,0,recurrence,proven,8 -24 32 -16,0 1 10 56,
 A087098,0,recurrence,proven,1 4 -4 -5 5 2 -2,0 1 12 15 37 44 77,
 A087099,1,recurrence,proven,1 2 -2 -1 1,1 3 6 11 16,
 A087100,0,recurrence,proven,0 4 0 -5 0 2,0 1 11 3 22 7,
+A087122,1,multiplicative,,,,p^(e+floor(e/2)-1)*((p-1)*ceiling(e/2)+p)
 A087123,0,recurrence,proven,0 3 0 -1,1 2 1 5,
 A087124,0,recurrence,proven,4 -3 -2 1,1 3 6 15,
 A087125,0,recurrence,proven,11 -11 1,0 5 54,
@@ -40,6 +42,7 @@ A087330,0,recurrence,proven,22 -141 220 -100,0 15 370 6150,
 A087348,1,recurrence,proven,3 -3 1,5 29 73,
 A087404,0,recurrence,proven,4 5,2 4,
 A087405,0,recurrence,proven,4 5,2 2 22,
+A087412,1,multiplicative,,,,"(3 if e=1; 2*3^e) if p=3; p^e if p%3=2; p^(e-1)*(p-2+(cornacchia(4,27) if cornacchia(4,27)%3=1; -cornacchia(4,27)))"
 A087420,1,recurrence,proven,0 3 0 -3 0 1,2 4 14 14 34 28,
 A087423,1,recurrence,proven,32 -128 64,32 768 20672,
 A087424,1,recurrence,proven,567 -40824 413343 -531441,567 239841 114082668 55125843489,
@@ -70,6 +73,7 @@ A087504,0,recurrence,proven,1 0 -1 2 -1 0 1 -1,1 1 1 1 2 2 3 3,
 A087507,0,recurrence,proven,0 0 2 0 0 -1,1 1 1 4 2 2,
 A087508,0,recurrence,proven,0 0 2 0 0 -1,0 1 1 0 2 2,
 A087509,0,recurrence,proven,0 0 2 0 0 -1,0 0 1 0 1 2,
+A087561,1,multiplicative,,,,"2^e if p=2; p^(2*floor(e/2)) if (p-2)%8 in {3,5}; ((p-1)*e+p)*p^(e-1) if (p-2)%8 in {1,7}"
 A087567,0,recurrence,proven,7 19,1 7,
 A087579,0,recurrence,proven,8 29,1 8,
 A087584,0,recurrence,proven,9 41,1 9,
@@ -83,11 +87,22 @@ A087629,0,recurrence,proven,0 0 7 0 0 8,1 1 3 2 11 21,
 A087635,0,recurrence,proven,6 -4,0 2,
 A087640,0,recurrence,proven,1 3 -1,1 1 2 5,
 A087645,2,recurrence,proven,5 -10 10 -5 1,2 6 24 72 172,
+A087687,1,multiplicative,,,,2^(e+ceiling(e/2)) if p=2; p^(3*((e+1)/2)-2)*(p^((e+1)/2)+p^(((e+1)/2)-1)-1) if e%2=1 and p>2; p^(3*((e-0)/2)-1)*(p^(((e-0)/2)+1)+p^((e-0)/2)-1) if e%2=0
+A087688,1,multiplicative,,,,2 if p=2 and e=1; 3 if p=2 and e=2; 5 if p=2 and e>=3; 3 if p>2
+A087692,1,multiplicative,,,,2 if p=3 and e=1; 2*3^(e-2) if p=3; (p-1)*p^(e-1)/3 if p%6=1; (p-1)*p^(e-1)
+A087694,1,multiplicative,,,,3^e if p=3; ((p-1)*e+p)*p^(e-1) if (p%3)=1; p^(2*floor(e/2)) if (p%3)=2
 A087719,1,recurrence,proven,6 -11 6,15 27 57,
 A087752,0,recurrence,proven,49,1,
+A087780,1,multiplicative,,,,"1 if p=2 and e=1; 0 if p=2 and e>1; 2 if p%8 in {1,7}; 0 if p%8 in {3,5}"
+A087781,1,multiplicative,,,,"2 if p%5 in {1,4}; 0 if p%5 in {2,3} or p=5 and e>1; 1"
+A087782,1,multiplicative,,,,2 if p=2 and e=1; 1 if p=2 and e>1; 3 if (p%4)=1; 1 if (p%4)=3
+A087784,1,multiplicative,,,,"4^e*(1 if e=1; 3/2) if p=2; p^(2*e)*(1+kronecker(-4,p)/p)"
+A087785,1,multiplicative,,,,"(4 if e=1; 3*4^(e-1)) if p=2; p^(2*e-1)*(p+kronecker(-4,p))+1+kronecker(-4,p)"
+A087786,1,multiplicative,,,,"p^(2*floor(2*e/3))+sum(i,0,floor((e-1)/3),(3 if p=3 and 3*i+1<e or p%3=1; 1)*(p-1)*p^(e+i-1))"
 A087798,0,recurrence,proven,9 1,2 9,
 A087799,0,recurrence,proven,10 -1,2 10,
 A087800,0,recurrence,proven,12 -1,2 12,
+A087810,1,multiplicative,,,,1-(e-1)*((e-1)+1)/2 if p=2; 1
 A087811,1,recurrence,proven,2 0 -2 1,1 2 4 6,
 A087863,0,recurrence,proven,4 -6 4 -1,6 21 45 79,
 A087866,0,recurrence,proven,1 0 0 0 0 1 -1 0 0 1 -1 0 0 0 0 -1 1,1 1 1 1 1 1 2 2 2 2 3 3 4 4 4 3 4,
