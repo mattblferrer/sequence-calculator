@@ -58,7 +58,36 @@ PrimeCounts::PrimeCounts(ll n, Limits &limits): n(n), r(isqrt(n)), low(r + 1), h
     }
 }
 
+i128 prime_sum(ll n, i128 (*f)(ll p), i128 (*total)(ll v), Limits &limits) {  // the same method
+    if (n < 2) return 0;
+    const ll r = isqrt(n);
+    vector<i128> low(r + 1), high(r + 1);
+    for (ll i = 1; i <= r; i++) {
+        low[i] = total(i);
+        high[i] = total(n / i);
+    }
+    for (ll p : primes_up_to(r, limits)) {
+        const i128 before = low[p - 1], factor = f(p);
+        const ll square = p * p, top = min(r, n / square);
+        limits.tick(2 * (top + max(r - square, 0LL)));
+        for (ll i = 1; i <= top; i++) high[i] -= factor * ((i * p <= r ? high[i * p] : low[n / (i * p)]) - before);
+        for (ll i = r; i >= square; i--) low[i] -= factor * (low[i / p] - before);
+    }
+    return high[1];
+}
+
 ll count_primes(ll n, Limits &limits) { return n < 2 ? 0 : PrimeCounts(n, limits)(n); }
+
+static ll bound_for_primes(ll count) {  // at least the count-th prime (Rosser)
+    double k = max((double)count, 6.0);
+    return (ll)(k * (log(k) + log(log(k)))) + 1;
+}
+
+vector<ll> first_primes(ll count, Limits &limits) {
+    vector<ll> primes = primes_up_to(bound_for_primes(count), limits);
+    primes.resize(count);
+    return primes;
+}
 
 // Riemann's R(x), an excellent approximation of the number of primes up to x, by the Gram series
 static double riemann_r(double x) {
@@ -76,10 +105,7 @@ static double riemann_r(double x) {
 // A000040: https://oeis.org/A000040
 Num nth_prime(const Num &n, Limits &limits) {
     ll index = n.small();
-    if (index <= 100000) {
-        double k = max((double)index, 6.0);
-        return primes_up_to((ll)(k * (log(k) + log(log(k)))) + 1, limits)[index - 1];  // Rosser's upper bound
-    }
+    if (index <= 100000) return first_primes(index, limits).back();
     // solve R(x) = n; R grows by about 1 / log(x)
     double x = (double)index * log((double)index);
     for (int i = 0; i < 30; i++) x += ((double)index - riemann_r(x)) * log(x);
@@ -108,9 +134,83 @@ Num prime_count(const Num &n, Limits &limits) { return count_primes(n.small(), l
 Num primorial(const Num &n, Limits &limits) {
     ll count = n.small();
     if (count == 0) return 1;
-    double k = max((double)count, 6.0);
-    limits.check_digits((double)count * log10(k / exp(1.0)));  // it is larger than n!, which is larger than (n/e)^n
-    vector<ll> primes = primes_up_to((ll)(k * (log(k) + log(log(k)))) + 1, limits);
-    primes.resize(count);
-    return product_of(primes, limits);
+    // it is larger than n!, which is larger than (n/e)^n
+    limits.check_digits((double)count * log10(max((double)count, 6.0) / exp(1.0)));
+    return product_of(first_primes(count, limits), limits);
+}
+
+// ---- functions of the n-th prime ----
+
+// a(n) = f(prime(n)), and the list of the first n
+static NativeSequence of_nth_prime(int id, Num (*f)(ll p), const string &method) {
+    auto compute = [f](const Num &n, Limits &limits) { return f(nth_prime(n, limits).small()); };
+    auto list = [f](ll n, Limits &limits) {
+        vector<Num> terms;
+        for (ll p : first_primes(n, limits)) terms.push_back(f(p));
+        return terms;
+    };
+    return {.id = id, .offset = 1, .largest = 100000000000, .compute = compute,
+            .method = "Finds the n-th prime p by counting primes" + method, .list = list};
+}
+
+// A008578, 1 and the primes: https://oeis.org/A008578
+static Num one_or_prime(const Num &n, Limits &limits) { return n == Num(1) ? 1 : nth_prime(n - 1, limits); }
+
+static vector<Num> ones_and_primes(ll n, Limits &limits) {
+    vector<ll> primes = first_primes(n - 1, limits);
+    primes.insert(primes.begin(), 1);
+    return {primes.begin(), primes.end()};
+}
+
+// A007504, sum of the first n primes: https://oeis.org/A007504
+static Num sum_of_primes(const Num &n, Limits &limits) {
+    if (n.is_zero()) return 0;
+    auto total = [](ll v) { return (i128)v * (v + 1) / 2 - 1; };
+    return to_num(prime_sum(nth_prime(n, limits).small(), [](ll p) { return (i128)p; }, total, limits));
+}
+
+static vector<Num> sums_of_primes(ll n, Limits &limits) {
+    vector<Num> sums{0};
+    for (ll p : first_primes(n, limits)) sums.push_back(sums.back() + p);
+    sums.resize(n + 1);
+    return sums;
+}
+
+// A151800, the least prime above n: https://oeis.org/A151800
+static Num prime_after(const Num &n, Limits &) { return next_prime(n.small()); }
+
+// A010051, 1 for a prime and 0 for other numbers: https://oeis.org/A010051
+static Num is_it_prime(const Num &n, Limits &) { return is_prime(n.small()); }
+
+// A049084, k for the k-th prime and 0 for other numbers: https://oeis.org/A049084
+static Num index_if_prime(const Num &n, Limits &limits) {
+    return is_prime(n.small()) ? count_primes(n.small(), limits) : 0;
+}
+
+// A034386, product of the primes up to n: https://oeis.org/A034386
+static Num primorial_up_to(const Num &n, Limits &limits) {
+    limits.check_digits(0.3 * (double)n.small() - 10);  // far below its length
+    return product_of(primes_up_to(n.small(), limits), limits);
+}
+
+vector<NativeSequence> prime_functions() {
+    return {
+        // A001223, prime gaps: https://oeis.org/A001223
+        of_nth_prime(1223, [](ll p) -> Num { return next_prime(p) - p; }, ", and the next one, with the Miller-Rabin test."),
+        // A001248: https://oeis.org/A001248
+        of_nth_prime(1248, [](ll p) { return Num(p) * p; }, ", and squares it."),
+        // A006093: https://oeis.org/A006093
+        of_nth_prime(6093, [](ll p) -> Num { return p - 1; }, ", and subtracts 1."),
+        {.id = 8578, .offset = 1, .largest = 100000000001, .compute = one_or_prime,
+         .method = "1, and then the prime number n - 1, found by counting primes.", .list = ones_and_primes},
+        {.id = 7504, .offset = 0, .largest = 10000000000, .compute = sum_of_primes,
+         .method = "Finds the n-th prime, then adds up the primes to there without listing them, with the Lucy_Hedgehog "
+                   "sieve.",
+         .list = sums_of_primes},
+        {151800, 0, 1000000000000000000, prime_after, "Tests the numbers after n with the Miller-Rabin test."},
+        {10051, 1, ANY_64_BIT, is_it_prime, "The Miller-Rabin test, with bases that make it certain for 64 bits."},
+        {49084, 1, 10000000000000, index_if_prime,
+         "Tests n with the Miller-Rabin test. If it is prime, counts the primes up to n without listing them."},
+        {34386, 0, 20000000, primorial_up_to, "Sieves the primes up to n and multiplies them in halves of similar size."},
+    };
 }

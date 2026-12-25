@@ -37,6 +37,18 @@ bool is_prime(ll n) {
     return true;
 }
 
+ll next_prime(ll n) {
+    ll q = max(n + 1, 2LL);
+    while (!is_prime(q)) q++;
+    return q;
+}
+
+ll previous_prime(ll n) {
+    ll q = n - 1;
+    while (!is_prime(q)) q--;
+    return q;
+}
+
 // a factor of a composite n, not 1 or n (Pollard's rho, Brent's variant), about n^(1/4) steps
 static ll pollard_rho(ll n, Limits &limits) {
     if (n % 2 == 0) return 2;
