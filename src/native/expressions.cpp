@@ -91,10 +91,33 @@ private:
             return node;
         }
         if (series && accept("x")) return {'x', 0, {}, true};
-        if (series && accept("k")) return {'k', 0, {}};
+        if (series && accept("sum(")) return large_operator("&u|");
+        if (series && accept("product(")) return large_operator("$p:");
         if (series && accept("A")) return sequence_or_unknown();
-        expect("n");
-        return {'n', 0, {}};
+        return {'v', index(), {}};
+    }
+    ll index() {
+        const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
+        if (which == string::npos || (which > 0 && !series)) fail();
+        at++;
+        return (ll)which;
+    }
+    // after "sum(" or "product(": n=1,y or n=1,5,y or d|n,y. These are the three kinds
+    Node large_operator(const string &kinds) {
+        const ll which = index();
+        const bool divisors = accept("|");
+        if (!divisors) expect("=");
+        vector<Node> parts{sum()};
+        expect(",");
+        parts.push_back(sum());
+        const bool ends = !divisors && accept(",");
+        if (ends) parts.push_back(sum());
+        expect(")");
+        for (size_t i = 0; i + 1 < parts.size(); i++)
+            if (parts[i].has_x) fail();
+        Node node = combine(kinds[divisors ? 2 : ends ? 1 : 0], std::move(parts));
+        node.number = which;
+        return node;
     }
 };
 

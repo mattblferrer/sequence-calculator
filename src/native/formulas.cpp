@@ -45,14 +45,13 @@ static Num power(const Num &base, const Num &exponent, Limits &limits) {  // exp
     return big_pow(base.to_big(), small_whole({exponent}), limits);
 }
 
-Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k) {
+Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
     limits.tick();
     vector<Fraction> x;
-    for (const Node &part : node.parts) x.push_back(calculate(part, n, limits, k));
+    for (const Node &part : node.parts) x.push_back(calculate(part, indices, limits));
     switch (node.kind) {
         case '0': return {node.number};
-        case 'n': return {n};
-        case 'k': return {k};
+        case 'v': return {indices[node.number.small()]};
         case '!': return {factorial(whole(x[0]), limits)};
         case '~': return {-x[0].top, x[0].bottom};
         case '+':
@@ -120,7 +119,7 @@ NativeSequence read_formula(const TableRow &row) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
         Num which = n % Num((ll)formulas.size());
         if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(calculate(formulas[which.small()], n, limits));
+        Num value = whole(calculate(formulas[which.small()], {n}, limits));
         limits.check_digits((double)value.digits());
         return value;
     };

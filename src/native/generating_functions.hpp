@@ -19,6 +19,8 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 //   sum(n=1,y)          a sum over n = 1, 2, 3, ... where y has an n in it and starts with a higher and higher power of x
 //   product(n=1,y)      the same as a product, where y starts with 1
 //   sum(k=0,n,y)        a sum over k from 0 to n, and product(k=1,n,y). The bounds can be other numbers
+//   sum(d|n,y)          a sum over the divisors of n, and product(d|n,y)
+//                       An index can be n, k, m, j, i or d, and sums and products can be inside each other
 //   A001160             the sum of a(n) x^n over the terms of a sequence that is native itself, or A000084
 //   A001160(n)          one of its terms, in a sum or product
 //   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something else

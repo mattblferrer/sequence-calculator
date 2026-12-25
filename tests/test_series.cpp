@@ -710,13 +710,21 @@ static void test_more_functions() {
                         "sqrt(x^2+x^3)-x*sqrt(1+x)",
                         // the inner sum starts at the k of the outer one
                         "sum(k=1,5,sum(k=k,5,x^k))-x-2*x^2-3*x^3-4*x^4-5*x^5",
-                        "sum(n=0,x^n*sum(k=1,3,sum(k=k,3,x^k)))-(x+2*x^2+3*x^3)/(1-x)", "sum(n=0,n!*x^n)-A000142"})
+                        "sum(n=0,x^n*sum(k=1,3,sum(k=k,3,x^k)))-(x+2*x^2+3*x^3)/(1-x)", "sum(n=0,n!*x^n)-A000142",
+                        "sum(n=1,sum(m=1,x^(m*n)))-sum(n=1,sum(d|n,1)*x^n)", "sum(m=1,sum(d|m,d^3)*x^m)-sum(k=1,k^3*x^k/(1-x^k))",
+                        "exp(sum(n=1,sum(d|n,d*x^n)/n))-1/eta(x)", "product(j=1,product(d|2*j,1-x^j)/(1-x^j)^A000005(2*j))-1",
+                        "sum(i=0,x^i*sum(j=0,i,sum(k=0,j,k)))-x/(1-x)^4", "sum(n=1,product(d|n,d)*x^n)-A007955",
+                        // an inner sum that starts again for each n, because the n of an outer one is in it
+                        "sum(n=1,sum(k=1,n,n*x^n))-sum(n=1,n^2*x^n)"})
         for (ll n : {0, 1, 2, 3, 30, 200}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
     CHECK_EQUAL(solved("arcsin(1+x)", 3), "an inverse function needs a series that starts with 0");
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
     CHECK_EQUAL(solved("sum(n=0,1/(1-x))", 3), "the sum doesn't end");
+    CHECK_EQUAL(solved("sum(n=0,sum(d|n,1)*x^n)", 3), "divisors of something else than 1, 2, 3, ...");
+    for (string bad : {"sum(e=1,x^e)", "sum(x=1,x)", "sum(n=x,x^n)", "sum(d|n,1,x)", "sum(d|x,x)", "sum(n=1,2,3,x)"})
+        CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
 }
 
 // usage: test_series [part]. Without a part, it runs them all.
