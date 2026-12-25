@@ -15,9 +15,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import power_series  # noqa: E402
 from oeis_series import suggestions  # noqa: E402
 from power_series import as_series, fit, from_recurrence, put_in, rows_for  # noqa: E402
 from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
+
+# The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
+power_series.longer_list = lambda *_: None
 
 CATALAN = [comb(2 * n, n) // (n + 1) for n in range(20)]
 ONES = [1] * 20
