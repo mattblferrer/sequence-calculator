@@ -88,6 +88,78 @@ static vector<Num> lucky_list(ll n, Limits &limits) {
     return {luckies.begin(), luckies.end()};
 }
 
+// A005132, Recaman's sequence: https://oeis.org/A005132
+// Each step goes n down if that is a new number above 0, and n up otherwise.
+static vector<Num> recaman_list(ll n, Limits &limits) {
+    vector<bool> used(1, true);
+    vector<Num> terms{0};
+    ll at = 0;
+    for (ll i = 1; i <= n; i++) {
+        at = at - i > 0 && !used[at - i] ? at - i : at + i;
+        if (at >= (ll)used.size()) used.resize(2 * at + 1);
+        used[at] = true;
+        terms.push_back(at);
+        limits.tick(4);
+    }
+    return terms;
+}
+
+static Num recaman(const Num &n, Limits &limits) {  // the same, without keeping the terms
+    vector<bool> used(1, true);
+    ll at = 0;
+    for (ll i = 1; i <= n.small(); i++) {
+        at = at - i > 0 && !used[at - i] ? at - i : at + i;
+        if (at >= (ll)used.size()) used.resize(at + at / 2 + 1);
+        used[at] = true;
+        limits.tick(4);
+    }
+    return at;
+}
+
+// A064413, EKG sequence: 1, 2, and then always the smallest new number that has a common factor with the last one:
+// https://oeis.org/A064413
+// For each prime, it keeps the smallest multiple that is still unused. The next term is the smallest of those for the
+// primes of the last term.
+static vector<int> ekg_terms(ll n, Limits &limits) {
+    for (ll bound = 2 * n + 100;; bound *= 2) {  // starts again if a number above the bound comes up
+        vector<int> prime_of(bound + 1), multiple(bound + 1);  // a prime factor of each number; the multiples
+        for (ll p = 2; p <= bound; p++) {
+            if (prime_of[p]) continue;
+            multiple[p] = (int)p;
+            limits.tick(bound / p);
+            for (ll m = p; m <= bound; m += p) prime_of[m] = (int)p;
+        }
+        vector<char> used(bound + 1);
+        used[1] = used[2] = 1;
+        vector<int> terms{1, 2};
+        while ((ll)terms.size() < n) {
+            ll next = bound + 1;
+            for (int rest = terms.back(); rest > 1;) {
+                const int p = prime_of[rest];
+                while (rest % p == 0) rest /= p;
+                ll m = multiple[p];
+                while (m <= bound && used[m]) m += p;
+                multiple[p] = (int)m;
+                next = min(next, m);
+                limits.tick(8);
+            }
+            if (next > bound) break;
+            used[next] = 1;
+            terms.push_back((int)next);
+        }
+        if ((ll)terms.size() < n) continue;
+        terms.resize(n);
+        return terms;
+    }
+}
+
+static Num ekg(const Num &n, Limits &limits) { return ekg_terms(n.small(), limits).back(); }
+
+static vector<Num> ekg_list(ll n, Limits &limits) {
+    vector<int> terms = ekg_terms(n, limits);
+    return {terms.begin(), terms.end()};
+}
+
 vector<NativeSequence> greedy_sequences() {
     return {
         {2, 1, 2000000000, kolakoski,
@@ -97,5 +169,12 @@ vector<NativeSequence> greedy_sequences() {
         {.id = 959, .offset = 1, .largest = 10000000, .compute = lucky,
          .method = "Lists the lucky numbers up to n, then follows place n backward through each round of the sieve.",
          .list = lucky_list},
+        {.id = 5132, .offset = 0, .largest = 100000000, .compute = recaman,
+         .method = "Goes n down if that number is new, and n up otherwise, and remembers which numbers were used.",
+         .list = recaman_list},
+        {.id = 64413, .offset = 1, .largest = 10000000, .compute = ekg,
+         .method = "Keeps the smallest unused multiple of every prime, and takes the smallest one for the primes of the last "
+                   "term.",
+         .list = ekg_list},
     };
 }

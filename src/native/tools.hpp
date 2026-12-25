@@ -14,6 +14,10 @@ ll power(ll base, int exponent);  // only where the result fits, such as p^e tha
 vector<ll> primes_up_to(ll n, Limits &limits);
 vector<ll> primes_between(ll low, ll high, Limits &limits);  // in [low, high]
 ll count_primes(ll n, Limits &limits);                       // pi(n)
+vector<ll> first_primes(ll count, Limits &limits);
+
+// The sum of f(p) over the primes p up to n, where f(a b) = f(a) f(b) for all a and b, and total(v) = f(2) + ... + f(v).
+i128 prime_sum(ll n, i128 (*f)(ll p), i128 (*total)(ll v), Limits &limits);
 
 // pi(v) for every v of the form floor(n / k), from one calculation
 class PrimeCounts {
@@ -33,5 +37,6 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 // The n-th number of a set, by going through all numbers from "first" on: in_block(low, high) says for each number in
 // [low, high) if it belongs to the set.
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
+vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
 Num to_num(i128 value);

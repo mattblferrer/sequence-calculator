@@ -174,6 +174,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Combinatorics | A000041 partitions, A000108 Catalan, A000110 Bell, A000142 factorials, A000984 central binomials | New, using `BigInt`: the templates mostly work modulo a prime |
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
+| Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.
 

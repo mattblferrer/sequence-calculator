@@ -63,13 +63,13 @@ static Num hecke(const Num &at_prime, const Num &c, int e) {
 
 // --- Primes ---
 
-static ll next_prime(ll p) {  // the least prime above p, for p < 10^18
-    ll q = p + 1;
-    while (!is_prime(q)) q++;
-    return q;
-}
-
 static ll prime_index(ll p, Limits &limits) { return prime_count(p, limits).small(); }  // k, if p is the k-th prime
+
+// p#, the product of the primes up to p
+static Num primorial_up_to(ll p, Limits &limits) {
+    limits.check_digits(0.3 * (double)p - 10);  // far below its length, so that a huge p is refused before the count
+    return primorial(prime_index(p, limits), limits);
+}
 
 static ll mul_mod(ll a, ll b, ll m) { return (ll)((i128)a * b % m); }
 
@@ -445,6 +445,8 @@ static const Row ROWS[] = {
          if (p == 2) return e <= 2 ? e : power(2, e - 2, limits) + 2;
          return (Num(p) - 1) * power(p, e - 1, limits) / 2 + 1;
      }},
+    // from the name: what is left after dividing by the largest square
+    {7913, "p for odd e, 1 for even e", AT_PRIME_POWER { return e % 2 ? p : 1; }},
     {7947, "p", AT_PRIME_POWER { return p; }},
     {7948, "p^min(e, 2)", AT_PRIME_POWER { return power(p, min(e, 2), limits); }},
     // Michael Somos
@@ -456,6 +458,18 @@ static const Row ROWS[] = {
          return p == 2 ? (power(8, e + 1, limits) - 15) / 7 : geometric(power(p, 3, limits), e, limits);
      }},
     {8473, "p + e", AT_PRIME_POWER { return Num(p) + e; }},
+    {8836, "(-1)^e", AT_PRIME_POWER { return e % 2 ? -1 : 1; }},
+    {8966, "1 for e = 1, 0 for e > 1", AT_PRIME_POWER { return e == 1 ? 1 : 0; }},
+    {23900, "1 - p", AT_PRIME_POWER { return 1 - p; }},
+    {34444, "2", AT_PRIME_POWER { return 2; }},
+    {34448, "p^e + 1", AT_PRIME_POWER { return power(p, e, limits) + 1; }},
+    {47994, "p^e - 1", AT_PRIME_POWER { return power(p, e, limits) - 1; }},
+    {48250, "p + 1", AT_PRIME_POWER { return Num(p) + 1; }},
+    // from the name
+    {64989, "1 for 2^e, q^e for odd p, where q is the prime before p",
+     AT_PRIME_POWER { return p == 2 ? 1 : power(previous_prime(p), e, limits); }},
+    // from the name
+    {108951, "(2 * 3 * 5 * ... * p)^e", AT_PRIME_POWER { return power(primorial_up_to(p, limits), e, limits); }},
 };
 
 vector<NativeSequence> multiplicative_functions() {

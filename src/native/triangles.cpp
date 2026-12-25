@@ -46,14 +46,26 @@ static BigInt sum_of(const vector<BigInt> &entries) {
     return sum;
 }
 
-// A008275, Stirling numbers of the first kind, with signs: https://oeis.org/A008275
-static Num stirling_1(const Num &n, Limits &limits) {
-    return entry_from_1(n, [](ll i, ll) { return 1 - i; }, [](ll, ll) { return 1LL; }, limits);
+// and for one with a row and a column 0, at n = 0
+static Num entry_from_0(const Num &n, Factor2 a, Factor2 b, Limits &limits) {
+    auto [row, column] = place_of(n.small());
+    return row_of(row, column, column, a, b, limits).back();
 }
 
-// A008277, Stirling numbers of the second kind: https://oeis.org/A008277
-static Num stirling_2(const Num &n, Limits &limits) {
-    return entry_from_1(n, [](ll, ll j) { return j; }, [](ll, ll) { return 1LL; }, limits);
+static ll always_1(ll, ll) { return 1; }
+static ll stirling_1_factor(ll i, ll) { return 1 - i; }
+static ll stirling_2_factor(ll, ll j) { return j; }
+
+// A008275 and A048994, Stirling numbers of the first kind, with signs: https://oeis.org/A008275
+static Num stirling_1(const Num &n, Limits &limits) { return entry_from_1(n, stirling_1_factor, always_1, limits); }
+static Num stirling_1_from_0(const Num &n, Limits &limits) {
+    return entry_from_0(n, stirling_1_factor, always_1, limits);
+}
+
+// A008277 and A048993, Stirling numbers of the second kind: https://oeis.org/A008277
+static Num stirling_2(const Num &n, Limits &limits) { return entry_from_1(n, stirling_2_factor, always_1, limits); }
+static Num stirling_2_from_0(const Num &n, Limits &limits) {
+    return entry_from_0(n, stirling_2_factor, always_1, limits);
 }
 
 // A008292, Eulerian numbers: https://oeis.org/A008292
@@ -107,6 +119,130 @@ static Num chebyshev_s(const Num &n, Limits &limits) {
 static Num euclid(const Num &n, Limits &) {
     auto [row, column] = place_of(n.small());
     return gcd(row, column) == 1;
+}
+
+// T(row, column) = binomial(row, column) binomial(row + 1, column) / (column + 1), if both count from 0
+// A001263, Narayana numbers: https://oeis.org/A001263
+static Num narayana(const Num &n, Limits &limits) {
+    auto [row, column] = place_of(n.small() - 1);
+    return Num(big_mul(binomial(row, column, limits), binomial(row + 1, column, limits), limits)) / (column + 1);
+}
+
+// A053120, coefficients of Chebyshev's T polynomials: https://oeis.org/A053120, "Formula"
+// 0 if row and column aren't both even or both odd. Otherwise 2^(column - 1) row binomial((row + column) / 2 - 1, column -
+// 1) / column, with alternating signs.
+static Num chebyshev_t(const Num &n, Limits &limits) {
+    auto [row, column] = place_of(n.small());
+    if ((row - column) % 2) return 0;
+    Num value = 1;
+    if (column > 0) {
+        BigInt choices = binomial((row + column) / 2 - 1, column - 1, limits);
+        value = Num(big_mul(big_mul(big_pow(2, column - 1, limits), choices, limits), row, limits)) / column;
+    }
+    return (row - column) / 2 % 2 ? -value : value;
+}
+
+// A002260, 1; 1, 2; 1, 2, 3; ...: https://oeis.org/A002260
+static Num counting_up(const Num &n, Limits &) { return place_of(n.small() - 1).column + 1; }
+
+// A004736, 1; 2, 1; 3, 2, 1; ...: https://oeis.org/A004736
+static Num counting_down(const Num &n, Limits &) {
+    auto [row, column] = place_of(n.small() - 1);
+    return row - column + 1;
+}
+
+// A051731, 1 where the column divides the row: https://oeis.org/A051731
+static Num does_divide(const Num &n, Limits &) {
+    auto [row, column] = place_of(n.small() - 1);
+    return (row + 1) % (column + 1) == 0;
+}
+
+// A048720, products in binary without carries, by antidiagonals: https://oeis.org/A048720
+static Num product_without_carries(const Num &n, Limits &) {
+    auto [row, column] = place_of(n.small());
+    ll x = column, y = row - column, product = 0;  // both are below 2^31, so the product is below 2^62
+    for (; y > 0; y /= 2, x *= 2)
+        if (y % 2) product ^= x;
+    return product;
+}
+
+// A027907, trinomial coefficients, of x^column in (1 + x + x^2)^row: https://oeis.org/A027907
+// Row n has 2n + 1 entries. With x^2 from j of the factors and x from column - 2j of the others, there are row! / (j! (column
+// - 2j)! (row - column + j)!) ways, and each of these numbers comes from the one before.
+static Num trinomial(const Num &n, Limits &limits) {
+    const ll row = isqrt(n.small()), place = n.small() - row * row, column = min(place, 2 * row - place);  // symmetric
+    BigInt ways = binomial(row, column, limits), sum = ways;
+    for (ll j = 0; 2 * j + 2 <= column; j++) {
+        ways *= (column - 2 * j) * (column - 2 * j - 1);
+        ways /= (j + 1) * (row - column + j + 1);
+        sum += ways;
+        limits.tick(4 * (1 + (ll)ways.a.size()));
+    }
+    return sum;
+}
+
+// A008284, partitions of n into k parts: https://oeis.org/A008284
+// One less in each part leaves a partition of n - k into at most k parts. Those are as many as with parts up to k, and that
+// is like counting change with the coins 1 to k.
+static Num partitions_into_parts(const Num &n, Limits &limits) {
+    auto [row, column] = place_of(n.small() - 1);
+    const ll rest = row - column;
+    vector<Num> ways(rest + 1);
+    ways[0] = 1;
+    for (ll coin = 1; coin <= min(column + 1, rest); coin++) {
+        limits.tick(4 * rest);
+        for (ll sum = coin; sum <= rest; sum++) ways[sum] = ways[sum] + ways[sum - coin];
+    }
+    return ways[rest];
+}
+
+// A084938: https://oeis.org/A084938, "Formula"
+// Column k has the coefficients of g(x)^k, where g(x) is the sum of j! x^j. If p is that power, then g p' = k g' p, so m p(m)
+// is the sum of (j k - (m - j)) j! p(m - j) for j from 1 to m.
+static Num factorial_convolution(const Num &n, Limits &limits) {
+    auto [row, column] = place_of(n.small());
+    vector<BigInt> factorials{1}, power{1};
+    for (ll m = 1; m <= row - column; m++) {
+        factorials.push_back(factorials.back() * m);
+        SumOfProducts sum;
+        for (ll j = 1; j <= m; j++) sum.add(factorials[j], power[m - j] * (j * column - (m - j)), limits);
+        power.push_back(sum.value() / m);
+    }
+    return power.back();
+}
+
+// ---- the binary digits of 0, 1, 2, 3, ... one after the other ----
+
+// A030308, the lowest digit first: https://oeis.org/A030308
+static Num binary_digits(const Num &n, Limits &) {
+    ll place = n.small();
+    if (place == 0) return 0;  // the number 0 has one digit
+    place--;
+    int length = 1;
+    for (; place >= length * (1LL << (length - 1)); length++) place -= length * (1LL << (length - 1));
+    const ll number = (1LL << (length - 1)) + place / length;
+    return number >> (place % length) & 1;
+}
+
+// A066099, compositions: https://oeis.org/A066099
+// The m-th composition, for m = 1, 2, 3, ..., is m in binary, where each part is a 1 with the zeros after it: 6 is 110, so
+// 1 + 2. So the n-th part belongs to the n-th 1 in all these numbers together, from left to right.
+static Num composition_parts(const Num &n, Limits &) {
+    ll place = n.small() - 1, number = 0, ones = 0;  // place: how many ones to skip, from "number" on
+    for (int k = 57; k >= 0; k--) {  // finds the binary digits of the number from left to right
+        // the next 2^k numbers have the ones found so far, and k / 2 more on average
+        const ll here = (ones << k) + (k ? k * (1LL << (k - 1)) : 0);
+        if (place < here) continue;
+        place -= here;
+        number += 1LL << k;
+        ones++;
+    }
+    int here = 64 - __builtin_clzll(number), next = here;
+    for (; place >= 0; place--) {  // from one 1 to the next, or to the end
+        here = next;
+        for (next = here - 1; next > 0 && !(number >> (next - 1) & 1);) next--;
+    }
+    return here - next;
 }
 
 // ---- fractions ----
@@ -182,6 +318,28 @@ vector<NativeSequence> triangles() {
         {670, 0, 2000, fubini, "The sum of k! S(n, k) over k, with Stirling numbers of the second kind."},
         {311, 0, 2000, schroeder_4,
          "Counts the trees by their number of inner nodes, one row of the Ward numbers after the other."},
+        {48994, 0, 2001000, stirling_1_from_0,
+         "Finds the row and column, then goes down to that row: s(i, j) = s(i-1, j-1) - (i-1) s(i-1, j)."},
+        {48993, 0, 2001000, stirling_2_from_0,
+         "Finds the row and column, then goes down to that row: S(i, j) = S(i-1, j-1) + j S(i-1, j)."},
+        {1263, 1, HUGE_ROWS, narayana, "Finds the row and column, then multiplies two binomial coefficients."},
+        {53120, 0, HUGE_ROWS, chebyshev_t,
+         "Finds the row and column, then computes one binomial coefficient, a power of 2 and the sign."},
+        {2260, 1, HUGE_ROWS, counting_up, "Finds the row and column. The entry is the column."},
+        {4736, 1, HUGE_ROWS, counting_down, "Finds the row and column, and counts the columns from there to the end."},
+        {51731, 1, HUGE_ROWS, does_divide, "Finds the row and column, then divides one by the other."},
+        {48720, 0, HUGE_ROWS, product_without_carries,
+         "Finds the row and column, then multiplies them in binary with xor in place of +."},
+        {27907, 0, 10000000000, trinomial,
+         "Finds the row and column, then adds up multinomial coefficients, each from the one before."},
+        {8284, 1, 12502500, partitions_into_parts,
+         "Finds the row and column, then counts the partitions of the row minus the column into parts up to the column."},
+        {84938, 0, 125250, factorial_convolution,
+         "Finds the row and column, then computes a power of the series 1! x + 2! x^2 + ... up to that place."},
+        {30308, 0, HUGE_ROWS, binary_digits, "Counts the digits of all numbers of each length to find the right number."},
+        {66099, 1, HUGE_ROWS, composition_parts,
+         "Counts ones in binary to find the composition, which is a number in binary: each part is a 1 with the zeros "
+         "after it."},
         {38566, 1, 100000000000000, numerators, FRACTIONS},
         {38567, 0, 99999999999999, denominators, FRACTIONS},
         {38568, 0, 100000000000000, positive_numerators, FRACTIONS},

@@ -166,6 +166,24 @@ static Num stern_sequence(const Num &n, Limits &limits) {
     return a;
 }
 
+// A004001, Hofstadter-Conway sequence, a(n) = a(a(n - 1)) + a(n - a(n - 1)): https://oeis.org/A004001
+static vector<int> hofstadter_conway_terms(ll n, Limits &limits) {
+    vector<int> a{0, 1, 1};  // a[0] isn't used
+    for (ll i = 3; i <= n; i++) {
+        a.push_back(a[a[i - 1]] + a[i - a[i - 1]]);
+        limits.tick(3);
+    }
+    a.resize(n + 1);
+    return a;
+}
+
+static Num hofstadter_conway(const Num &n, Limits &limits) { return hofstadter_conway_terms(n.small(), limits).back(); }
+
+static vector<Num> hofstadter_conway_list(ll n, Limits &limits) {
+    vector<int> a = hofstadter_conway_terms(n, limits);
+    return {a.begin() + 1, a.end()};
+}
+
 vector<NativeSequence> other_recurrences() {
     vector<NativeSequence> sequences{
         {58, 0, nullopt, sylvester, "a(n+1) = a(n)^2 - a(n) + 1, step by step."},
@@ -177,6 +195,8 @@ vector<NativeSequence> other_recurrences() {
          "Dijkstra's method: goes through the binary digits of n once, with two numbers."},
         {5230, 1, 200000, stern_sequence,
          "Each term is a sum of the ones before it, found as the difference of two running totals."},
+        {.id = 4001, .offset = 1, .largest = 50000000, .compute = hofstadter_conway,
+         .method = "a(n) = a(a(n-1)) + a(n-a(n-1)), step by step, with all terms kept.", .list = hofstadter_conway_list},
     };
     for (const TwoTerms &rule : TWO_TERMS) {
         auto compute = [&rule](const Num &n, Limits &limits) { return two_terms(rule, n.small(), limits); };

@@ -111,6 +111,27 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   A001190 (CT), A001285 (DF) and A003415 (FF).
 - **`calculator.wasm`** grew from 333 KB to 584 KB, and to 626 KB with MU-1.
 
+## Building blocks
+
+- **P8.2 is 102 sequences:** those that at least 100 other OEIS entries use in their name or in a formula, and that weren't
+  native yet. The number 100 is a choice, so more can follow. All of their terms match the OEIS, b-files included.
+- **2 are left out.** A000043, the Mersenne exponents, is under "Core sequences". A000668, the Mersenne primes themselves,
+  has the same problem.
+- **Searches count instead of sieving where they can.** The n-th squarefree, cubefree, powerful or 3-smooth number, or
+  perfect power, comes from a formula for how many there are up to x. So A004709 gets to n = 10^18.
+- **A007504, the sum of the first n primes,** adds them up the way Lucy_Hedgehog counts primes, without listing them.
+  A002144, the primes 4k + 1, uses the same function.
+- **The slow ones** are A001223, A001359, A002182 and the constants. Their largest n takes 3 to 8 seconds here, below the 10
+  seconds that a calculation gets by default. A005132 and A064413 are fast, but need over 200 MB at theirs.
+- **A001620, Euler's constant,** stops at 28,400 digits. Its method works with a power of 2, and the next one takes 10
+  seconds instead of 4.
+- **A001008 and A002805, harmonic numbers,** stop at n = 180,000. The answers are short, but a number on the way there
+  passes the limit of 1,000,000 digits soon after.
+- **Direct calculations** are in `tests/test_building_blocks.cpp`, in 13 parts. For the constants, they use other series,
+  to 1,200 digits. A074962, Glaisher's constant, gets 150 that way, because the only other way here is its definition.
+- **`tests/native_checks.hpp`** has what `test_core.cpp` and `test_building_blocks.cpp` share.
+- **`calculator.wasm`** grew from 626 KB to 762 KB.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
