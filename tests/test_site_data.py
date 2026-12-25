@@ -24,13 +24,16 @@ def main():
         sys.exit(77)
 
     native = seqcalc("--list").stdout.split()
-    names = [line[:7] for line in (DATA / "names.txt").read_text(encoding="utf-8").splitlines()]
+    snapshot = json.loads((DATA / "snapshot.json").read_text())
+    assert snapshot["name_files"] == sorted(file.stem for file in (DATA / "names").glob("*.txt"))
+    names = [line[:7] for file in snapshot["name_files"]
+             for line in (DATA / "names" / f"{file}.txt").read_text(encoding="utf-8").splitlines()]
     files = sorted((DATA / "terms").glob("*.txt"))
     terms = [line[:7] for file in files for line in file.read_text(encoding="utf-8").splitlines()]
     advice = "run: python scripts/pack_site.py path/to/seqcalc"
-    assert names == native, f"names.txt is out of date, {advice}"
+    assert names == native, f"names/ is out of date, {advice}"
     assert terms == native, f"terms/ is out of date, {advice}"
-    assert json.loads((DATA / "snapshot.json").read_text())["sequences"] == len(native)
+    assert snapshot["sequences"] == len(native)
 
     result = seqcalc("A000045", "100")
     assert result.stdout.strip() == "354224848179261915075" and "Native" in result.stderr, result

@@ -6,7 +6,7 @@
 //   --time A000005,A000010                print how far each gets in 100 ms, for the ledger; needs no reference data
 //   --reference DIR                       made by scripts/import_oeis.py (default reference). Without it, the exit code
 //                                         is 77, which CTest shows as skipped
-//   --tables DIR                          has recurrences/ in it (default web/data)
+//   --tables DIR                          has tables/ in it (default web/data)
 
 #include <atomic>
 #include <chrono>
@@ -94,24 +94,13 @@ static void run(const Piece &piece, mutex &lock) {
     }
 }
 
-static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference) {
-    static constexpr size_t PIECE = 250;
-    set<string> with_bfile;
-    istringstream listed(read_file(reference / "bfiles.txt"));
-    for (string id; listed >> id;) with_bfile.insert(id);
-    if (with_bfile.empty()) {
-        cout << "there is no bfiles.txt in " << reference.string() << ": run scripts/import_oeis.py\n";
-        return 1;
-    }
-
-    vector<Check> checks(sequences.size());
+// Compares all terms of these sequences, on all cores but two.
+static void run_all(vector<Check> &checks) {
+    static constexpr size_t PIECE = 50;  // each has a time limit, also in the slow sanitizer build
     vector<Piece> pieces;
-    for (size_t i = 0; i < sequences.size(); i++) {
-        checks[i].native = sequences[i];
-        prepare(checks[i], engine, with_bfile.count(a_number(sequences[i]->id)), reference);
-        for (size_t from = 0; from < checks[i].terms.size(); from += PIECE)
-            pieces.push_back({&checks[i], from, min(from + PIECE, checks[i].terms.size())});
-    }
+    for (Check &check : checks)
+        for (size_t from = 0; from < check.terms.size(); from += PIECE)
+            pieces.push_back({&check, from, min(from + PIECE, check.terms.size())});
     atomic<size_t> next = 0;
     mutex lock;
     vector<thread> workers;
@@ -121,15 +110,34 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
         });
     }
     for (thread &worker : workers) worker.join();
+}
+
+static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference) {
+    static constexpr size_t GROUP = 50;  // the b-files of all sequences together don't fit in memory
+    set<string> with_bfile;
+    istringstream listed(read_file(reference / "bfiles.txt"));
+    for (string id; listed >> id;) with_bfile.insert(id);
+    if (with_bfile.empty()) {
+        cout << "there is no bfiles.txt in " << reference.string() << ": run scripts/import_oeis.py\n";
+        return 1;
+    }
 
     int failed = 0;
     size_t terms = 0;
-    for (const Check &check : checks) {
-        cout << check.text << (check.problem.empty() ? std::to_string(check.wrong) + " wrong" : check.problem) << "\n";
-        failed += check.wrong > 0 || !check.problem.empty();
-        terms += check.terms.size();
+    for (size_t start = 0; start < sequences.size(); start += GROUP) {
+        vector<Check> checks(min(GROUP, sequences.size() - start));
+        for (size_t i = 0; i < checks.size(); i++) {
+            checks[i].native = sequences[start + i];
+            prepare(checks[i], engine, with_bfile.count(a_number(checks[i].native->id)), reference);
+        }
+        run_all(checks);
+        for (const Check &check : checks) {
+            cout << check.text << (check.problem.empty() ? std::to_string(check.wrong) + " wrong" : check.problem) << "\n";
+            failed += check.wrong > 0 || !check.problem.empty();
+            terms += check.terms.size();
+        }
     }
-    cout << terms << " terms compared\n" << checks.size() << " checked, " << failed << " failed\n";
+    cout << terms << " terms compared\n" << sequences.size() << " checked, " << failed << " failed\n";
     return failed ? 1 : 0;
 }
 
@@ -186,9 +194,9 @@ int main(int argc, char **argv) {
     }
     Engine engine;  // filled before the threads start
     fs::path reference = options["--reference"], tables = options["--tables"];
-    if (fs::exists(tables / "recurrences"))
-        for (const auto &file : fs::directory_iterator(tables / "recurrences"))
-            engine.add_file("recurrences/" + file.path().filename().string(), read_file(file.path()));
+    if (fs::exists(tables / "tables"))
+        for (const auto &file : fs::directory_iterator(tables / "tables"))
+            engine.add_file("tables/" + file.path().filename().string(), read_file(file.path()));
 
     if (!options["--time"].empty()) {
         for (const NativeSequence *native : read_list(engine, options["--time"])) print_time(*native);

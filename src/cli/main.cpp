@@ -65,9 +65,9 @@ static int run_sequence(const fs::path &data, int id, const Range &range, Limits
 
 static void print_list(const fs::path &data) {
     Engine engine;
-    if (fs::exists(data / "recurrences"))
-        for (const auto &file : fs::directory_iterator(data / "recurrences"))
-            engine.add_file("recurrences/" + file.path().filename().string(), read_file(file.path()));
+    if (fs::exists(data / "tables"))
+        for (const auto &file : fs::directory_iterator(data / "tables"))
+            engine.add_file("tables/" + file.path().filename().string(), read_file(file.path()));
     for (int id : engine.available()) cout << a_number(id) << "\n";
 }
 

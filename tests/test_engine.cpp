@@ -11,7 +11,9 @@ static Engine sample() {
                     "A000045 0 0,1,1,2,4 Fibonacci numbers, with a wrong term at the end.\n"
                     "A000040 1 2,3,5\n"
                     "A000126 1 1,2,4,8,15,27\n");
-    engine.add_file("recurrences/000.txt", "A000079 0 proven 2 1\nA000126 1 unproven 3,-2,-1,1 1,2,4,8\n");
+    engine.add_file("tables/000.txt", "A000079 0 recurrence proven 2 1\n"
+                                          "A000126 1 recurrence unproven 3,-2,-1,1 1,2,4,8\n"
+                                          "A004830 1 recurrence proven 2,-1 0,1,2,4,5\n");
     return engine;
 }
 
@@ -36,6 +38,8 @@ static void test_labels() {
     CHECK_EQUAL(ask(40, 4), "7 Native");
     CHECK_EQUAL(ask(10, 9), "6 Native");  // no published terms at all
     CHECK_EQUAL(ask(79, 10), "1024 Native");  // from a table, and proven
+    CHECK_EQUAL(ask(4830, 5), "5 Published");  // given in the table, though the engine has no published terms of it
+    CHECK_EQUAL(ask(4830, 6), "6 Native");
     CHECK_EQUAL(ask(126, 6), "27 Published");
     CHECK_EQUAL(ask(126, 7), "47 Unproven");
 }
@@ -51,8 +55,8 @@ static void test_failures() {
 
 static void test_files() {
     Engine engine;
-    CHECK(engine.missing_files(1) == vector<string>{"recurrences/000.txt"});  // it may be in the table
-    engine.add_file("recurrences/000.txt", "A000079 0 proven 2 1\n");
+    CHECK(engine.missing_files(1) == vector<string>{"tables/000.txt"});  // it may be in the table
+    engine.add_file("tables/000.txt", "A000079 0 recurrence proven 2 1\n");
     CHECK(engine.missing_files(1).empty());  // it isn't, so its terms aren't needed
     CHECK(engine.missing_files(79) == vector<string>{"terms/000.txt"});
     CHECK(engine.sequence(79) && engine.sequence(45) && !engine.sequence(1));

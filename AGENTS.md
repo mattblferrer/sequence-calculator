@@ -62,10 +62,11 @@ from oeis.org:
 python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # without a batch: those of all native sequences
 ```
 
-The table of linear recurrences also comes from that clone:
+The tables of linear recurrences also come from that clone. Get the b-files of all these batches first, because they
+show where a recurrence starts to hold:
 
 ```powershell
-python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/recurrences/
+python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/tables/
 ```
 
 After adding native sequences:
@@ -97,9 +98,9 @@ it in WSL. GitHub Actions runs both.
 | `src/cli/` | `seqcalc` |
 | `src/wasm/` | the functions the page can call |
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
-| `web/data/` | names and published terms of the native sequences, the table of recurrences, and their license |
+| `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` and `recurrences.py` make `web/data/`, `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` and `recurrences.py` make `web/data/`, `oeis_formulas.py` reads formulas from OEIS entries, `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
@@ -114,6 +115,8 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
+- If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
+  instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.

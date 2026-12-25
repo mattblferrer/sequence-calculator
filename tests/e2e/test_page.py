@@ -6,6 +6,7 @@ Needs a web build, the packed data, and "playwright install chromium". Exits wit
 one of them isn't there.
 """
 
+import json
 import sys
 import threading
 import time
@@ -48,9 +49,9 @@ def value(page):
 def test_opens_ready_to_use(page):
     expect(page.locator("#sequence-about")).to_contain_text("Fibonacci numbers")
     expect(page.locator("#sequence-about")).to_contain_text("Starts at n = 0")
-    names = (WEB / "data" / "names.txt").read_text(encoding="utf-8").splitlines()
-    expect(page.locator("#sequence-count")).to_have_text(f"{len(names):,}")
-    assert not any("names.txt" in url for url in page.requested), "the names were downloaded before a search"
+    snapshot = json.loads((WEB / "data" / "snapshot.json").read_text())
+    expect(page.locator("#sequence-count")).to_have_text(f"{snapshot['sequences']:,}")
+    assert not any("/names/" in url for url in page.requested), "the names were downloaded before a search"
     expect(page.get_by_role("link", name="A000045 in the OEIS")).to_have_attribute("href", "https://oeis.org/A000045")
 
 
@@ -75,8 +76,8 @@ def test_recurrence_from_the_data_files(page):
     page.get_by_text("How it was computed").click()
     expect(page.locator("#method")).to_contain_text("a(n) = a(n-1) + a(n-2) + a(n-3)")
     # none of the sequences so far has a recurrence that is only conjectured, so change one on its way to the page
-    page.route("**/data/recurrences/000.txt",
-               lambda route: route.fulfill(body="A000126 1 unproven 3,-2,-1,1 1,2,4,8\n"))
+    page.route("**/data/tables/000.txt",
+               lambda route: route.fulfill(body="A000126 1 recurrence unproven 3,-2,-1,1 1,2,4,8\n"))
     page.reload()
     calculate(page, "A000126", "1000")
     expect(page.locator("#trust")).to_contain_text("Unproven")
@@ -115,6 +116,11 @@ def test_range(page):
 
 def test_search(page):
     field = page.get_by_label("Sequence", exact=True)
+    files = json.loads((WEB / "data" / "snapshot.json").read_text())["name_files"]
+    downloaded = lambda: [url for url in page.requested if "/names/" in url]
+    field.fill("numbers")  # plenty of these in the first file, so it doesn't need another one
+    expect(page.get_by_role("option")).to_have_count(20)
+    assert len(downloaded()) == 1, downloaded()
     field.fill("partition numbers")
     expect(page.get_by_role("option").first).to_contain_text("A000041")
     field.press("ArrowDown")
@@ -125,6 +131,7 @@ def test_search(page):
     expect(page.get_by_label("n", exact=True)).to_be_focused()
     field.fill("zzzz qqqq")
     expect(page.get_by_role("listbox")).to_contain_text("No available sequence")
+    assert len(downloaded()) == len(files), downloaded()  # each one once
 
 
 def test_cancel(page):

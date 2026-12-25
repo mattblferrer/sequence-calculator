@@ -20,6 +20,22 @@ REFERENCE = Path(__file__).parent.parent / "reference"
 OUTPUT = REFERENCE / "bfiles"
 
 
+def listed():
+    """The sequences that have a b-file."""
+    return {int(line[1:]) for line in (REFERENCE / "bfiles.txt").read_text().split()}
+
+
+def read_bfile(id):
+    """[(n, a(n))] from the b-file of a sequence, or None if it has none."""
+    path = OUTPUT / f"b{id:06}.txt"
+    if not path.exists():
+        if id in listed():
+            sys.exit(f"the b-file of A{id:06} isn't there: run scripts/fetch_bfiles.py")
+        return None
+    lines = (line.split("#")[0].split() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
+    return [(int(words[0]), int(words[1])) for words in lines if len(words) >= 2]
+
+
 def git(folder, *arguments, input=None):
     command = ["git", "-C", str(folder), *arguments]
     return subprocess.run(command, check=True, capture_output=True, input=input).stdout
@@ -43,8 +59,8 @@ def main():
         wanted = {id for id, row in ledger.items() if (row.family, row.batch) == batch}
     else:
         wanted = {id for id, row in ledger.items() if row.status == "native"}
-    listed = {int(line[1:]) for line in (REFERENCE / "bfiles.txt").read_text().split()}
-    paths = [f"files/A{id // 1000:03}/b{id:06}.txt" for id in sorted(wanted & listed)]
+    with_bfile = wanted & listed()
+    paths = [f"files/A{id // 1000:03}/b{id:06}.txt" for id in sorted(with_bfile)]
 
     sums = checksums(folder, paths)
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -68,7 +84,7 @@ def main():
     wrong = [path for path in missing if not is_there(path)]
     if wrong:
         sys.exit(f"these don't have the right checksum: {' '.join(wrong)}")
-    print(f"{len(paths)} b-files, {len(missing)} of them new. {len(wanted - listed)} sequences have none")
+    print(f"{len(paths)} b-files, {len(missing)} of them new. {len(wanted - with_bfile)} sequences have none")
 
 
 if __name__ == "__main__":

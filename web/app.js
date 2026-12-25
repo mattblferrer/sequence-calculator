@@ -295,17 +295,30 @@ function showProblem(problem) {
 
 // ---- searching by name ----
 
-let names = null; // [{ id, name, lower }], downloaded at the first search
+const MAX_MATCHES = 20;
+
+let names = []; // [{ id, name, lower }], from the files downloaded so far
+let nameFiles = null; // the ones that are left, in A-number order
+let loading = null; // the download that is running
 let options = []; // the matches in the list
 let active = -1; // the highlighted one
 
+async function download(path) {
+  const response = await fetch("data/" + path);
+  if (!response.ok) throw new Error(`no ${path}`);
+  return response;
+}
+
+// Downloads the next names: one file at first, then four at a time. Returns false if there are none left.
 async function loadNames() {
-  if (names) return names;
-  const response = await fetch("data/names.txt");
-  if (!response.ok) throw new Error("no names");
-  const lines = (await response.text()).trimEnd().split("\n");
-  names = lines.map((line) => ({ id: line.slice(0, 7), name: line.slice(8), lower: line.slice(8).toLowerCase() }));
-  return names;
+  nameFiles ??= (await (await download("snapshot.json")).json()).name_files;
+  const files = nameFiles.slice(0, names.length === 0 ? 1 : 4);
+  const texts = await Promise.all(files.map(async (file) => (await download(`names/${file}.txt`)).text()));
+  for (const line of texts.flatMap((text) => text.trimEnd().split("\n"))) {
+    names.push({ id: line.slice(0, 7), name: line.slice(8), lower: line.slice(8).toLowerCase() });
+  }
+  nameFiles = nameFiles.slice(files.length);
+  return files.length > 0;
 }
 
 // Every word must appear in the name. Names that have the words side by side come first, then lower A-numbers, which
@@ -316,10 +329,10 @@ function findNames(all, text) {
   const together = [], apart = [];
   for (const entry of all) {
     if (entry.lower.includes(phrase)) together.push(entry);
-    else if (apart.length < 20 && words.every((word) => entry.lower.includes(word))) apart.push(entry);
-    if (together.length === 20) break;
+    else if (apart.length < MAX_MATCHES && words.every((word) => entry.lower.includes(word))) apart.push(entry);
+    if (together.length === MAX_MATCHES) break;
   }
-  return together.concat(apart).slice(0, 20);
+  return together.concat(apart).slice(0, MAX_MATCHES);
 }
 
 async function search() {
@@ -328,15 +341,22 @@ async function search() {
     hideMatches();
     return;
   }
-  if (!names) showMessage("Loading the names…");
-  let found;
+  const typedOn = () => $("sequence").value.trim() !== text;
+  let found = findNames(names, text);
   try {
-    found = findNames(await loadNames(), text);
+    // The best known sequences have low numbers, so most searches never need the other files.
+    while (found.length < MAX_MATCHES) {
+      if (found.length === 0) showMessage("Searching…");
+      loading ??= loadNames().finally(() => (loading = null)); // two searches share one download
+      const more = await loading;
+      if (typedOn()) return;
+      if (!more) break;
+      found = findNames(names, text);
+    }
   } catch {
     showMessage("The names couldn't be downloaded. Check your connection, or enter an A-number.");
     return;
   }
-  if ($("sequence").value.trim() !== text) return; // the user typed on in the meantime
   if (found.length === 0) {
     showMessage("No available sequence has these words in its name.");
     return;
@@ -419,7 +439,7 @@ async function copy(button, text) {
   setTimeout(() => (button.textContent = label), 1500);
 }
 
-function download(name, text) {
+function save(name, text) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
   link.download = name;
@@ -459,8 +479,8 @@ function setUp() {
   $("copy-link").onclick = () => copy($("copy-link"), fullLink());
   $("copy-table").onclick = () => copy($("copy-table"), tableText());
   $("copy-table-link").onclick = () => copy($("copy-table-link"), fullLink());
-  $("download").onclick = () => download(`${request.id}(${terms[0].n}).txt`, terms[0].value + "\n");
-  $("download-table").onclick = () => download(`${request.id}.txt`, tableText());
+  $("download").onclick = () => save(`${request.id}(${terms[0].n}).txt`, terms[0].value + "\n");
+  $("download-table").onclick = () => save(`${request.id}.txt`, tableText());
 
   for (const [id, n, text] of EXAMPLES) {
     const link = document.createElement("a");

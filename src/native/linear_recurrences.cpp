@@ -1,10 +1,7 @@
-// Sequences with a(n) = c1 a(n-1) + c2 a(n-2) + ... + ck a(n-k), where the coefficients never change. The table of them
-// is in web/data/recurrences, made by scripts/recurrences.py, because it is too large to be part of the program.
-
-#include <sstream>
+// Sequences with a(n) = c1 a(n-1) + c2 a(n-2) + ... + ck a(n-k), where the coefficients never change. They are in
+// web/data/tables, made by scripts/recurrences.py, because they are too many to be part of the program.
 
 #include "native/native.hpp"
-#include "num/a_number.hpp"
 
 using Polynomial = vector<Num>;  // the coefficient of x^i is at i; always k of them here
 
@@ -85,13 +82,6 @@ Num linear_recurrence_term(const vector<Num> &coefficients, const vector<Num> &f
     return result;
 }
 
-static vector<Num> read_list(const string &text) {
-    vector<Num> numbers;
-    istringstream items(text);
-    for (string item; getline(items, item, ',');) numbers.push_back(Num(item));
-    return numbers;
-}
-
 static string describe(const vector<Num> &coefficients) {
     if (coefficients.size() > 12) return "A linear recurrence of order " + std::to_string(coefficients.size());
     string text = "a(n) =";
@@ -106,23 +96,22 @@ static string describe(const vector<Num> &coefficients) {
     return text.back() == '=' ? "a(n) = 0" : text;
 }
 
-// A000073 0 proven 1,1,1 0,0,1     <- A-number, offset, proven or unproven, coefficients, first terms
-NativeSequence read_linear_recurrence(const string &line) {
-    istringstream words(line);
-    string id, basis, coefficient_list, term_list, rest;
+// The words after the kind, as in: A000073 0 recurrence proven 1,1,1 0,0,1
+// First whether it is proven, then the coefficients and the first terms.
+NativeSequence read_linear_recurrence(istream &words, ll offset) {
+    string basis, coefficient_list, term_list, rest;
+    if (!(words >> basis >> coefficient_list >> term_list) || words >> rest)
+        throw runtime_error("a word is missing, or too many");
+    vector<Num> coefficients = read_numbers(coefficient_list), first = read_numbers(term_list);
+    if (basis != "proven" && basis != "unproven") throw runtime_error("it isn't proven or unproven, but " + basis);
+    if (first.size() < coefficients.size()) throw runtime_error("too few first terms");
+
     NativeSequence sequence;
-    words >> id >> sequence.offset >> basis >> coefficient_list >> term_list;
-    vector<Num> coefficients = read_list(coefficient_list), first = read_list(term_list);
-    if (!words || words >> rest || id.size() != 7 || coefficients.empty() || first.size() < coefficients.size() ||
-        (basis != "proven" && basis != "unproven"))
-        throw runtime_error("bad line in a file of recurrences: " + line.substr(0, 80));
-    sequence.id = stoi(id.substr(1));
-    sequence.from_oeis = true;
     sequence.proven = basis == "proven";
     sequence.given = (ll)first.size();
     sequence.method = describe(coefficients) + ". Repeated squaring of x modulo its characteristic polynomial gets to n "
                                                "without computing every term before it.";
-    sequence.compute = [=, offset = sequence.offset](const Num &n, Limits &limits) {
+    sequence.compute = [=](const Num &n, Limits &limits) {
         return linear_recurrence_term(coefficients, first, n - Num(offset), limits);
     };
     return sequence;

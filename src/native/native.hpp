@@ -17,9 +17,8 @@ struct NativeSequence {
     optional<ll> largest;  // the largest practical n; empty if the digit limit alone decides
     function<Num(const Num &n, Limits &limits)> compute;  // only called for offset <= n <= largest
     string method;         // how it works, for the user
-    bool from_oeis = false;  // is it a recurrence from the OEIS, and not an algorithm written for this sequence?
-    // false for a recurrence that the OEIS calls a conjecture
-    bool proven = true;
+    bool from_oeis = false;  // does it use a recurrence or formula from the OEIS, instead of its own algorithm?
+    bool proven = true;      // false for a recurrence that the OEIS calls a conjecture
     ll given = 0;          // how many of the first terms aren't computed, because the calculation starts from them
 };
 
@@ -42,9 +41,16 @@ Num prime_factors(const Num &n, Limits &limits);
 Num carmichael_lambda(const Num &n, Limits &limits);
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
 
+// tables.cpp, for the files in web/data/tables
+NativeSequence read_table_row(const string &line);
+vector<Num> read_numbers(const string &text);  // "1,2,3"
+
 // linear_recurrences.cpp. first: the terms from the offset on, of which the last coefficients.size() start the recurrence
 Num linear_recurrence_term(const vector<Num> &coefficients, const vector<Num> &first, const Num &index, Limits &limits);
-NativeSequence read_linear_recurrence(const string &line);  // a line of a file in web/data/recurrences
+NativeSequence read_linear_recurrence(istream &words, ll offset);
+
+// formulas.cpp
+NativeSequence read_formula(istream &words, ll offset);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);

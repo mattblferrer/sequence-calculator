@@ -4,11 +4,11 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**142 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its sequences have passed the checks of `check_native`; native sequences are in bold.
+**1,042 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: **LR-12** is batch 12 of the family LR. A batch is the unit of work. Its box is ticked when all of its sequences have passed the checks of `check_native`; native sequences are in bold.
 
 | ID | Family | Native | Sequences | Batches | Checklist |
 |---|---|---|---|---|---|
-| **LR** | Linear recurrences | 100 | 37,174 | 372 | [1](01-linear-recurrences-1.md) [2](01-linear-recurrences-2.md) [3](01-linear-recurrences-3.md) [4](01-linear-recurrences-4.md) |
+| **LR** | Linear recurrences | 1,000 | 37,174 | 372 | [1](01-linear-recurrences-1.md) [2](01-linear-recurrences-2.md) [3](01-linear-recurrences-3.md) [4](01-linear-recurrences-4.md) |
 | **RC** | Other recurrences | 1 | 6,148 | 62 | [page](02-recurrences.md) |
 | **FM** | Formulas | 3 | 18,650 | 187 | [1](03-formulas-1.md) [2](03-formulas-2.md) |
 | **SR** | Power series | 0 | 25,435 | 255 | [1](04-series-1.md) [2](04-series-2.md) [3](04-series-3.md) |

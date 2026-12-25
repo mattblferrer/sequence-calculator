@@ -24,17 +24,17 @@ const char *name_of(Failure failure) {
 
 vector<string> Engine::missing_files(int id) const {
     string name = a_number(id).substr(1, 3) + ".txt";  // A045000 is in terms/045.txt
-    if (!find_native(id) && !files.count("recurrences/" + name)) return {"recurrences/" + name};
+    if (!find_native(id) && !files.count("tables/" + name)) return {"tables/" + name};
     if (sequence(id) && !files.count("terms/" + name)) return {"terms/" + name};
     return {};
 }
 
 void Engine::add_file(const string &path, const string &text) {
     try {
-        if (path.rfind("recurrences/", 0) == 0) {
+        if (path.rfind("tables/", 0) == 0) {
             istringstream lines(text);
             for (string line; getline(lines, line);) {
-                NativeSequence sequence = read_linear_recurrence(line);
+                NativeSequence sequence = read_table_row(line);
                 from_tables[sequence.id] = std::move(sequence);
             }
         }
@@ -126,12 +126,12 @@ string Calculation::explain(const Answer &answer, const Num &n) const {
     if (answer.trust == Trust::Published) return "The OEIS lists this term, and the computed value matches it.";
     if (answer.trust == Trust::Unproven) {
         const Published *known = engine.published(id);
-        ll matched = known ? (ll)known->terms.size() - native->given : 0;
+        ll matched = known ? max(0LL, (ll)known->terms.size() - native->given) : 0;
         return "Beyond the terms in the OEIS. The OEIS gives this recurrence as a conjecture. It gives " +
                std::to_string(matched) + " published terms correctly, but it may still be wrong here.";
     }
     if (native->from_oeis)
-        return "Beyond the terms in the OEIS. Computed by our algorithm, with a recurrence that the OEIS lists as a fact.";
+        return "Beyond the terms in the OEIS. Computed by our algorithm, with a formula that the OEIS lists as a fact.";
     return "Beyond the terms in the OEIS. Computed by an algorithm written and tested in this project.";
 }
 
@@ -145,6 +145,8 @@ Outcome Calculation::judge(const Num &n) {
     answer.trust = native->proven ? Trust::Native : Trust::Unproven;
     answer.value = compute_native(*native, n, limits);
     answer.ms = limits.elapsed_ms() - start;
+    // The first terms in a table are from the OEIS, sometimes from the longer list that the engine doesn't have.
+    if (native->from_oeis && n - Num(first) < Num(native->given)) answer.trust = Trust::Published;
     const Published *known = engine.published(id);
     if (known && n - Num(first) < Num((ll)known->terms.size())) {
         const Num &term = known->terms[(n - Num(first)).small()];

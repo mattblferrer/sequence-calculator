@@ -48,18 +48,33 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Linear recurrences
 
-- **LR-1:** all 100 match the OEIS, b-files included: 98 from the table, and Fibonacci and Lucas from their own algorithm.
-  The table is 4.8 KB. The OEIS lists all 98 as facts, so none is Unproven.
+- **LR-1 to LR-10:** all 1,000 match the OEIS, b-files included. 998 come from the tables, and Fibonacci and Lucas from
+  their own algorithm. 970 recurrences are listed as facts, 17 are conjectures that the entry confirms, 9 use another
+  formula (A001224, A001658, A002413, A002414, A003477, A005517, A005522, A005943, A006172), and 2 are Unproven:
+  A004484 and A004485.
+- **The b-files caught two:** A004829 and A004830, the sums of at most 7 and 8 cubes. Their recurrence fits every term
+  in the entry, but only holds after the last exceptions, 454 and 239. So `recurrences.py` now reads the b-files too,
+  up to 3,000 terms, to see where each recurrence starts. Terms before that are stored, and labeled Published.
+- **Without a b-file, that can't be seen.** 70 of the 1,000 have none, so for those a late start could go unnoticed.
 - **Conjectures** are found by words such as "Conjecture", "Empirical" and "Apparently" in the entry. Over the whole
-  family, that is 416 of the 37,174. The rule prefers Unproven if in doubt.
-- **Speed in 100 ms:** 50 of the 100 get to n = 10^18 (polynomials, periodic sequences), 46 to 10^5 or 10^6, and 4 to 10^4.
-- **All 372 batches** would need about 2 MB of recurrences, 10.5 MB of terms and 2.5 MB of names. The page downloads one
-  file per thousand sequences (at most about 210 KB of terms), but all the names at the first search (P7.8).
+  family, that is 416 of the 37,174. With D20, checked on the terms in the entries, 108 of them are confirmed, 96 have
+  another formula, and 212 stay Unproven. The rule prefers Unproven if in doubt.
+- **By hand:** the formula of A005517 has three parts, which the script can't read. It is in `BY_HAND` in
+  `recurrences.py`.
+- **Speed in 100 ms, in LR-1:** 50 of the 100 get to n = 10^18 (polynomials, periodic sequences), 46 to 10^5 or 10^6,
+  and 4 to 10^4.
+- **All 372 batches** would need about 2 MB of recurrences, 10.5 MB of terms and 2.5 MB of names. The page downloads
+  one file per thousand sequences (at most about 210 KB of terms), and names in files of ten thousand A-numbers, only
+  as many as a search needs (P7.8).
 
 ## b-files
 
-- 221,284 sequences have one, 25,648 of them in LR. Those of the 142 native sequences have 1.65 million terms (45 MB).
-  All match, in about 9 seconds. Most of that is A000041, where each of the 10,001 terms is computed from scratch.
-- The clone only has their checksums. `fetch_bfiles.py` gets them with Git LFS, from oeis.org, and checks the checksums.
-- 6 native sequences have none, all in LR-1, so only the terms in their entries were compared: A000439,
-  A000507, A000562, A000563, A000564 and A000565.
+- 221,284 sequences have one, 25,648 of them in LR. Those of the 1,042 native sequences take 199 MB. With the entries,
+  that is 4,088,995 terms. All match, in about 15 seconds. Most of that is A000041, where each of the 10,001 terms is
+  computed from scratch.
+- `check_native` loads the lists of 50 sequences at a time, so memory doesn't grow with every batch (117 MB).
+- The sanitizer build still needs over 3 GB to check all of them in one run. With `--only` and 100 sequences at a time,
+  it fits.
+- The clone only has their checksums. `fetch_bfiles.py` gets them with Git LFS, from oeis.org, and checks the
+  checksums.
+- 70 sequences in LR-1 to LR-10 have none, so only the terms in their entries were compared.

@@ -61,18 +61,20 @@ def read_entry(text):
     return entry
 
 
-def write_blocks(folder, lines):
-    """Writes (id, line) pairs to one file per thousand ids, and removes files left over from an earlier run."""
+def write_blocks(folder, lines, size=1000):
+    """Writes (id, line) pairs to one file for each 1,000 ids (000.txt, ...) or 10,000 ids (00.txt, ...), and
+    removes files left over from an earlier run."""
     blocks = defaultdict(list)
     for id, line in lines:
-        blocks[id // 1000].append(line)
+        blocks[id // size].append(line)
     folder.mkdir(parents=True, exist_ok=True)
-    names = {f"{block:03}.txt" for block in blocks}
-    for old in folder.glob("[0-9][0-9][0-9].txt"):
+    width = 3 if size == 1000 else 2
+    names = {f"{block:0{width}}.txt" for block in blocks}
+    for old in folder.glob("[0-9]*.txt"):
         if old.name not in names:
             old.unlink()
     for block, texts in blocks.items():
-        (folder / f"{block:03}.txt").write_text("".join(texts), encoding="utf-8", newline="\n")
+        (folder / f"{block:0{width}}.txt").write_text("".join(texts), encoding="utf-8", newline="\n")
 
 
 def write_names(path, names):

@@ -83,13 +83,23 @@ static void test_divisor_powers() {
     CHECK_EQUAL(value(1157, "999", 6), "too large");
 }
 
-static string recurrence_value(const string &line, const string &n) {
+static string row_value(const string &line, const string &n) {
     Limits limits(nullptr, 0, 1000000);
     try {
-        return compute_native(read_linear_recurrence(line), Num(n), limits).to_string();
+        return compute_native(read_table_row(line), Num(n), limits).to_string();
     }
     catch (const EvalError &error) {
         return error.kind == Failure::TooLarge ? "too large" : error.what();
+    }
+}
+
+static bool reads(const string &line) {
+    try {
+        read_table_row(line);
+        return true;
+    }
+    catch (const runtime_error &) {
+        return false;
     }
 }
 
@@ -118,29 +128,50 @@ static void test_linear_recurrences() {
         }
     }
     // the same as the separate algorithm for Fibonacci numbers, and closed forms at large n
-    CHECK_EQUAL(recurrence_value("A000045 0 proven 1,1 0,1", "100003"), value(45, "100003"));
-    CHECK_EQUAL(recurrence_value("A000290 0 proven 3,-3,1 0,1,4", "1" + string(30, '0')), "1" + string(60, '0'));
-    CHECK_EQUAL(recurrence_value("A000035 0 proven 0,1 0,1", string(40, '9')), "1");
-    CHECK_EQUAL(recurrence_value("A000027 1 proven 2,-1 1,2", "123456789012345678901"), "123456789012345678901");
-    CHECK_EQUAL(recurrence_value("A000079 0 proven 2 1", "1" + string(18, '0')), "too large");
-    CHECK_EQUAL(recurrence_value("A000079 0 proven 2 1", "100000000"), "too large");  // over a million digits
+    CHECK_EQUAL(row_value("A000045 0 recurrence proven 1,1 0,1", "100003"), value(45, "100003"));
+    CHECK_EQUAL(row_value("A000290 0 recurrence proven 3,-3,1 0,1,4", "1" + string(30, '0')), "1" + string(60, '0'));
+    CHECK_EQUAL(row_value("A000035 0 recurrence proven 0,1 0,1", string(40, '9')), "1");
+    CHECK_EQUAL(row_value("A000027 1 recurrence proven 2,-1 1,2", "123456789012345678901"), "123456789012345678901");
+    CHECK_EQUAL(row_value("A000079 0 recurrence proven 2 1", "1" + string(18, '0')), "too large");
+    CHECK_EQUAL(row_value("A000079 0 recurrence proven 2 1", "100000000"), "too large");  // over a million digits
 
-    CHECK(read_linear_recurrence("A000079 0 proven 2 1").proven);
-    CHECK(!read_linear_recurrence("A000079 0 unproven 2 1").proven);
-    CHECK_EQUAL(read_linear_recurrence("A000338 3 unproven -1,0,3 5,18,42,75").given, 4);
-    string method = read_linear_recurrence("A000338 3 unproven -1,0,3 5,18,42").method;
+    CHECK(read_table_row("A000079 0 recurrence proven 2 1").proven);
+    CHECK(!read_table_row("A000079 0 recurrence unproven 2 1").proven);
+    CHECK_EQUAL(read_table_row("A000338 3 recurrence unproven -1,0,3 5,18,42,75").given, 4);
+    string method = read_table_row("A000338 3 recurrence unproven -1,0,3 5,18,42").method;
     CHECK_EQUAL(method.substr(0, method.find(". ")), "a(n) = -a(n-1) + 3 a(n-3)");
-    for (string bad : {"A000079 0 proven 2", "A000079 0 guess 2 1", "A000079 x proven 2 1", "A000079 0 proven 2,3 1",
-                       "A000079 0 proven 2 1 1", ""}) {
-        bool rejected = false;
-        try {
-            read_linear_recurrence(bad);
-        }
-        catch (const runtime_error &) {
-            rejected = true;
-        }
-        CHECK(rejected);
-    }
+    for (string bad : {"A000079 0 recurrence proven 2", "A000079 0 recurrence guess 2 1",
+                       "A000079 x recurrence proven 2 1", "A000079 0 recurrence proven 2,3 1",
+                       "A000079 0 recurrence proven 2 1 1", ""}) CHECK(!reads(bad));
+}
+
+static void test_formulas() {
+    vector<tuple<string, string, string>> samples{  // formula, n, value
+        {"2+3*4^2^1-n", "5", "45"},     // 4^(2^1), then *, then + and -
+        {"-2^2+n-1-1", "10", "4"},      // -(2^2)
+        {"2^-1*n", "6", "3"},
+        {"n*(n+1)/2", "100000000000000000000", "5000000000000000000050000000000000000000"},
+        {"(1/2)*(5*F(2*n+2)+L(2*n+1)-L(n+3))", "3", "58"},
+        {"floor(-n/2)", "7", "-4"},     // down, not toward zero
+        {"-7%n", "3", "2"},
+        {"2^((3-(-1)^n)/2)", "1000000000000000000001", "4"},
+        {"binomial(n,n-2)", "1000000", "499999500000"},
+        {"binomial(n,7)", "5", "0"},
+        {"F(-n)", "8", "-21"}, {"F(-n)", "7", "13"}, {"L(-n)", "7", "-29"}, {"L(-n)", "4", "7"},
+        {"1|10*n|n^2", "7", "70"}, {"1|10*n|n^2", "8", "64"},  // by n mod 3
+        {"2^n", "100000000", "too large"},
+        {"2^(10^n)", "30", "too large"},
+        {"n/2", "3", "the formula doesn't give a whole number here"},
+        {"1/(n-3)", "3", "the formula divides by 0 here"},
+    };
+    for (auto &[formula, n, expected] : samples) CHECK_EQUAL(row_value("A000001 0 formula - " + formula, n), expected);
+    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "-1"), "5");
+    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "0"), "6");
+    CHECK_EQUAL(row_value("A000001 -1 formula 5,6 n", "1"), "1");
+    CHECK_EQUAL(row_value("A000001 -5 formula - n|n+100", "-3"), "97");  // -3 mod 2 = 1
+    for (string bad : {"2*", "(n", "n)", "x+1", "2n", "F n", "binomial(n)", "|n", "n**2", "+n"})
+        CHECK(!reads("A000001 0 formula - " + bad));
+    CHECK(!reads("A000001 0 formula n") && !reads("A000001 0 magic 1 2"));
 }
 
 static void test_registry() {
@@ -235,6 +266,7 @@ int main() {
     test_registry();
     test_divisor_powers();
     test_linear_recurrences();
+    test_formulas();
     test_against_definitions();
     test_growing_sequences();
     test_large_values();

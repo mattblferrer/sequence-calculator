@@ -25,9 +25,11 @@ The first full family, and the test of the whole approach.
 
 **Gate.** Look at those numbers before doing more.
 
-- [ ] **P7.7** LR-2 to LR-372
-- [ ] **P7.8** Split `names.txt`, so that a search doesn't download the names of all sequences
+- [ ] **P7.7** LR-11 to LR-372
+- [x] **P7.8** Split `names.txt`, so that a search doesn't download the names of all sequences
 - [ ] **P7.9** Times in the ledger, for short and long recurrences
+- [x] **P7.10** For a conjectured recurrence, use another formula that the OEIS states as a fact (D20)
+- [x] **P7.11** LR-2 to LR-10
 
 **Gate.** Review the size of the new data before committing it.
 
