@@ -7,7 +7,7 @@ import re
 
 import families
 
-AREAS = "num", "engine", "cli", "web", "scripts", "tools", "tests", "build", "docs", "process", "finish"
+AREAS = "native", "num", "engine", "cli", "web", "scripts", "tools", "tests", "build", "docs", "process", "finish"
 MOST_CHARACTERS = 72
 FAMILY = "|".join(sorted(families.CODES.values()))
 FORMAT = re.compile(rf"(?:(?P<family>{FAMILY})(?:-\d+)?|{'|'.join(AREAS)}): [A-Z].*[^.\s]")

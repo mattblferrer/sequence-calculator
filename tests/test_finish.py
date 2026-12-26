@@ -154,7 +154,7 @@ def test_steps():
 def test_titles():
     long = "num: Add " + "x" * 63
     for good in ("CD: Add 7,428 constants from OEIS expressions", "LR-12: Fix A000045",
-                 "num: Speed up x", "web: Add an About screen (P10.1)", 'Revert "anything at all."', long):
+                 "num: Speed up x", "native: Add x (P8.1)", "web: Add x (P10.1)", 'Revert "anything at all."', long):
         assert titles.mistake(good) is None, good
     for bad in ("Add 7,428 constants", "Formulas: sign(x)", "XY: Add a family", "cd: Add a constant",
                 "CD: add a constant", "CD:Add a constant", "CD-1, CD-2: Add constants", "num: Add x.",

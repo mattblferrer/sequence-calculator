@@ -79,6 +79,7 @@ description.
 | Area | For |
 |---|---|
 | `CD`, `LR` and the other family codes, or a batch such as `CD-1` | sequences: their algorithms, tables, scripts, tests and notes |
+| `native` | several families at once, and what they share in `src/native/` |
 | `num`, `engine`, `cli`, `web`, `scripts`, `tools`, `tests`, `docs` | the other changes in that part of the repo. `web` includes `src/wasm/` |
 | `build` | CMake and GitHub Actions |
 | `process` | how we work: this file, titles, pull requests |
