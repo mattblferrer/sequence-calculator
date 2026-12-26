@@ -350,6 +350,28 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **What is left,** by words in the names: about 960 infinite sums and 180 products, 540 sums and products over primes and
   other sets, 310 values of zeta and similar functions, 230 integrals, 180 continued fractions, and 3,100 others.
 
+### Constants that are infinite sums or products
+
+- **543 more constants are sums or products,** such as `sum(1/(2^k+1),1)` and `product(1+1/factorial(k),0)`, where the
+  last number is the first k.
+- **When it ends is proven.** `growth.cpp` follows bounds through the term: how large and how small each part of it is for every
+  k from some K on. These show that all terms from K on, added up, are less than 1 / 10^places. If they can't, the sum is
+  refused. 1/k^2 is too slow for this, and so are most sums over primes.
+- **Three ways to calculate a term,** the fastest that works, see `terms.hpp`:
+  1. From the one before, by multiplying and dividing by short numbers, if it only has factorials, powers and polynomials
+     in it. 1/k!: 43,000 places in 0.4 seconds.
+  2. As an exact fraction, if it only has whole numbers in it, divided once. 1/(2^k+1): 3,700 places in 3 seconds. The
+     division leaves out digits that can't matter, which made it 4 times faster.
+  3. With rounded numbers. These go up to 250 places, because a number above 10^308 would make the error infinite.
+- **The largest n** depends on how many terms it takes, so that a list takes about 5 seconds.
+- **Two identities make 20,000 terms into 150:** `constants.py` writes sum 1/(c^k-1) as Clausen did, and product 1-1/c^k with
+  the pentagonal number theorem. All digits in the b-files match, up to 20,000.
+- **A closed form comes first.** `constants.py` only tries sums once it finds no more expressions without them.
+- **Mistakes in the OEIS,** where exact fractions give other digits: A261114 from digit 43 on, and the b-files of A248678 from
+  digit 439 on and of A073009 from digit 9,997 on, the last 5.
+- **What is left:** about 530 that converge too slowly, and 43 that have more digits in their b-file than these limits, such as
+  1/Fibonacci(k), sigma(k)/2^k and zeta(k)/k!.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
