@@ -2,9 +2,12 @@
 
 #include "native/constants.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
 
+#include "native/growth.hpp"
 #include "native/tools.hpp"
 
 static BigInt power_of_10(ll exponent, Limits &limits) {
@@ -447,7 +450,11 @@ static Real cosh(const Real &x) { return (exp(x) + exp(-x)) / 2; }
 // ---- powers, and the functions Gamma and zeta ----
 
 static Real power(const Real &x, const Real &exponent) {
-    if (optional<ll> n = exponent.whole()) return *n >= 0 ? power(x, *n) : Real(1, x.precision) / power(x, -*n);
+    if (optional<ll> n = exponent.whole()) {
+        if (*n < 0) return Real(1, x.precision) / power(x, -*n);
+        if (optional<ll> base = x.whole()) return {big_pow(*base, *n, *x.precision.limits).shift(x.precision.limbs), 0, x.precision};
+        return power(x, *n);
+    }
     return exp(exponent * log(x));
 }
 
@@ -477,8 +484,16 @@ static Real gamma_function(ll top, ll bottom, const Precision &result_precision)
 // zeta(s) for whole s >= 2, from 1 - 1/2^s + 1/3^s - ... = (1 - 2^(1 - s)) zeta(s). As in alternating_log_sum, N terms with
 // the weights of Cohen, Rodriguez Villegas and Zagier are off by about 5.8^-N.
 static Real zeta(ll s, const Precision &precision) {
-    if (s < 2 || s > 100) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 to 100");
+    if (s < 2 || s > 1000000) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 to 1000000");
     Limits &limits = *precision.limits;
+    // For a large s, a few terms are enough: those above N add up to less than N^(1 - s) / (s - 1).
+    if (const double last = pow(10, (double)precision.places() / (double)(s - 1)) + 1; last < 0.1 * (double)precision.places()) {
+        Real sum(1, precision);
+        for (ll n = 2; n <= (ll)last; n++)
+            sum = sum + Real(1, precision) / Real(big_pow(n, s, limits).shift(precision.limbs), 0, precision);
+        sum.error += 1;
+        return sum;
+    }
     const ll terms = (ll)((double)(precision.places() + 5) / log10(3 + sqrt(8.0))) + 5;
     BigInt d = 1, next = 3;
     for (ll i = 0; i < terms; i++) {
@@ -584,20 +599,142 @@ static Sloped power(const Sloped &x, const Sloped &exponent) {
     return {value, value * (exponent.slope * logarithm + exponent.value * x.slope / x.value)};
 }
 
-static Real call(const Function &function, const Real &x) { return function.value(x); }
-static Sloped call(const Function &function, const Sloped &x) {
+static Real call(const string &, const Function &function, const Real &x) { return function.value(x); }
+static Sloped call(const string &, const Function &function, const Sloped &x) {
     const Real value = function.value(x.value);
     return x.is_constant() ? Sloped(value) : Sloped(value, function.slope(x.value, value) * x.slope);
 }
 
-static Real solve(const string &equation, const string &start, const Precision &precision);
+// Growth is what bounds the terms of an infinite sum, see growth.hpp.
+static Growth call(const string &name, const Function &function, const Growth &x) {
+    return x.constant ? Growth(function.value(*x.constant)) : call(name, x);
+}
+static Growth power_of(const Growth &x, const Growth &exponent) {
+    return x.constant && exponent.constant ? Growth(power(*x.constant, *exponent.constant)) : power(x, exponent);
+}
+static Real power_of(const Real &x, const Real &exponent) { return power(x, exponent); }
+static Sloped power_of(const Sloped &x, const Sloped &exponent) { return power(x, exponent); }
 
-// Calculates while it reads, with one function for each rank of operators. Number is Real or Sloped.
+// An exact number, for the terms of a sum that only have whole numbers in them. Anything else, such as sqrt(2), is
+// Inexact.
+struct Inexact {};
+struct Quotient {
+    BigInt top, bottom;
+    Limits *limits;
+
+    Quotient(BigInt top, BigInt bottom, Limits *limits): top(std::move(top)), bottom(std::move(bottom)), limits(limits) {
+        if (this->bottom.is_zero()) throw EvalError(Failure::Internal, "a term of a sum divides by 0");
+    }
+    Quotient(const Real &x): bottom(1), limits(x.precision.limits) {
+        const optional<ll> whole = x.whole();
+        if (!whole) throw Inexact();
+        top = *whole;
+    }
+    ll whole() const {
+        const optional<ll> n = Real(top / bottom, 0, {0, limits}).whole();
+        if (!n || BigInt(*n) * bottom != top) throw Inexact();
+        return *n;
+    }
+};
+
+static Quotient operator+(const Quotient &a, const Quotient &b) {
+    Limits &limits = *a.limits;
+    return {multiply(a.top, b.bottom, limits) + multiply(b.top, a.bottom, limits), multiply(a.bottom, b.bottom, limits), a.limits};
+}
+static Quotient operator-(const Quotient &a) { return {-a.top, a.bottom, a.limits}; }
+static Quotient operator-(const Quotient &a, const Quotient &b) { return a + -b; }
+static Quotient operator*(const Quotient &a, const Quotient &b) {
+    return {multiply(a.top, b.top, *a.limits), multiply(a.bottom, b.bottom, *a.limits), a.limits};
+}
+static Quotient operator/(const Quotient &a, const Quotient &b) { return a * Quotient(b.bottom, b.top, b.limits); }
+static Quotient root(const Quotient &, ll) { throw Inexact(); }
+static Quotient call(const string &, const Function &, const Quotient &) { throw Inexact(); }
+static Quotient power_of(const Quotient &x, const Quotient &exponent) {
+    const ll n = exponent.whole();
+    const Quotient result{big_pow(x.top, abs(n), *x.limits), big_pow(x.bottom, abs(n), *x.limits), x.limits};
+    return n < 0 ? Quotient(result.bottom, result.top, x.limits) : result;
+}
+
+static Real solve(const string &equation, const string &start, const Precision &precision);
+static Real series(const string &kind, const string &term, const string &start, const Precision &precision);
+
+// What the terms of a sum have in common, so that it is only calculated once
+struct Memory {
+    map<string, Real> constants;
+    map<size_t, pair<size_t, Real>> without_k;  // {where a function starts: (where it ends, its value)}
+    map<size_t, pair<ll, BigInt>> factorials;    // the last n and n!, for each place in the expression
+    map<size_t, pair<ll, Real>> harmonic;        // the same for harmonic(n,s)
+    vector<ll> primes;
+
+    ll prime(ll n, Limits &limits) {
+        if ((ll)primes.size() < n) primes = first_primes(2 * n + 10, limits);
+        return primes[n - 1];
+    }
+    ll prime_count(ll n, Limits &limits) {
+        while (primes.empty() || primes.back() < n) prime(2 * (ll)primes.size() + 1, limits);
+        return upper_bound(primes.begin(), primes.end(), n) - primes.begin();
+    }
+};
+
+// ---- functions of whole numbers ----
+
+static BigInt factorial(ll n, pair<ll, BigInt> &last, Limits &limits) {
+    if (last.first > n || last.second.is_zero()) last = {0, 1};
+    for (ll k = last.first + 1; k <= n; k++) {
+        last.second *= k;
+        limits.tick(1 + (ll)last.second.a.size());
+    }
+    last.first = n;
+    return last.second;
+}
+
+// 1 + 1/2^s + ... + 1/n^s
+static Real harmonic(ll n, ll s, pair<ll, Real> &last) {
+    const Precision precision = last.second.precision;
+    if (last.first > n) last = {0, Real(0, precision)};
+    for (ll k = last.first + 1; k <= n; k++) {
+        Real part(1, precision);
+        for (ll i = 0; i < s; i++) part = part / k;
+        last.second = last.second + part;
+    }
+    last.first = n;
+    return last.second;
+}
+
+static BigInt function_of_whole(const string &name, ll n, ll s, Memory &memory, Limits &limits) {
+    if (name == "Fibonacci") return fibonacci(n, limits).to_big();
+    if (name == "Lucas") return (fibonacci(n + 1, limits) * Num(2) - fibonacci(n, limits)).to_big();  // L(n) = 2 F(n+1) - F(n)
+    if (name == "prime") return memory.prime(n, limits);
+    if (name == "primepi") return memory.prime_count(n, limits);
+    BigInt value = 1;
+    for (ll left = n, p = 2; left > 1; p += 1 + (p > 2)) {  // n is small enough here to try all divisors
+        if (p * p > left) p = left;
+        ll exponent = 0;
+        for (; left % p == 0; left /= p) exponent++;
+        if (exponent == 0) continue;
+        if (name == "lambda") value *= exponent % 2 ? -1 : 1;
+        if (name == "mu") value *= exponent > 1 ? 0 : -1;
+        if (name == "totient") value *= power(p, (int)exponent - 1) * (p - 1);
+        if (name == "tau") value *= exponent + 1;
+        if (name == "sigma") {
+            BigInt sum = 1;
+            for (ll i = 0; i < exponent; i++) sum = sum * big_pow(p, s, limits) + 1;
+            value *= sum;
+        }
+    }
+    return value;
+}
+static const set<string> OF_WHOLE{"factorial", "zeta", "Fibonacci", "Lucas", "prime", "primepi", "mu", "lambda", "totient", "tau",
+                                  "sigma", "harmonic"};
+
+// Calculates while it reads, with one function for each rank of operators. Number is Real, Sloped, Growth or Quotient.
 template <class Number>
 class ExpressionReader {
 public:
-    ExpressionReader(const string &text, const Precision &precision, optional<Number> x = {})
-        : text(text), precision(precision), x(std::move(x)) {}
+    ExpressionReader(const string &text, const Precision &precision, const string &letter = "", optional<Number> x = {})
+        : text(text), precision(precision), letter(letter), x(std::move(x)) {}
+    ExpressionReader(const string &text, const Precision &precision, const string &letter, const Number &x, Memory &memory)
+        : text(text), precision(precision), letter(letter), x(x), memory(memory) {}
 
     Number read_all() {
         const Number result = sum();
@@ -608,9 +745,12 @@ public:
 private:
     const string &text;
     const Precision &precision;
-    optional<Number> x;  // only in an equation
+    string letter;       // x in an equation, k in a sum
+    optional<Number> x;  // and what it stands for
     size_t at = 0;
-    map<string, Real> known;
+    bool letter_used = false;
+    Memory own;
+    Memory &memory = own;
 
     [[noreturn]] void fail() { throw EvalError(Failure::Internal, "cannot read the expression " + text); }
     bool accept(char c) {
@@ -648,19 +788,38 @@ private:
     Number sign() {
         if (accept('-')) return -sign();
         const Number base = single();
-        return accept('^') ? power(base, sign()) : base;
+        return accept('^') ? power_of(base, sign()) : base;
     }
     Number single() {
         if (at < text.size() && isdigit((unsigned char)text[at])) return Real(whole_number(), precision);
         if (accept('(')) return rest_of_brackets();
+        const size_t start = at;
         const string name = word(isalnum);
-        if (name == "x" && x) return *x;
+        if (x && name == letter) return letter_used = true, *x;
         if (auto constant = CONSTANTS.find(name); constant != CONSTANTS.end()) {
-            auto found = known.find(name);  // each constant is only calculated once
-            if (found == known.end()) found = known.emplace(name, constant->second(precision)).first;
+            auto found = memory.constants.find(name);  // each constant is only calculated once
+            if (found == memory.constants.end()) found = memory.constants.emplace(name, constant->second(precision)).first;
             return found->second;
         }
         if (!accept('(')) fail();
+        if (auto found = memory.without_k.find(start); found != memory.without_k.end()) {
+            at = found->second.first;
+            return found->second.second;
+        }
+        const bool used_before = letter_used;
+        letter_used = false;
+        const Number value = function_called(name, start);
+        if (!letter_used) remember(start, value);
+        letter_used = letter_used || used_before;
+        return value;
+    }
+    void remember(size_t start, const Real &value) { memory.without_k.emplace(start, make_pair(at, value)); }
+    void remember(size_t, const Sloped &) {}
+    void remember(size_t, const Quotient &) {}
+    void remember(size_t start, const Growth &value) {
+        if (value.constant) remember(start, *value.constant);
+    }
+    Number function_called(const string &name, size_t start) {  // after its first bracket
         if (name == "root") {
             const Number inside = sum();
             if (!accept(',')) fail();
@@ -672,14 +831,58 @@ private:
             const string equation = up_to(','), start = up_to(')');
             return solve(equation, start, precision);
         }
-        if (name == "zeta" || name == "Gamma") {
+        if (name == "sum" || name == "product") {
+            const string term = up_to(','), start = up_to(')');
+            return series(name, term, start, precision);
+        }
+        if (name == "Gamma") {
             const ll top = whole_number(), bottom = accept('/') ? whole_number() : 1;
-            if (!accept(')') || (name == "zeta" && bottom != 1)) fail();
-            return name == "zeta" ? zeta(top, precision) : gamma_function(top, bottom, precision);
+            if (!accept(')')) fail();
+            return gamma_function(top, bottom, precision);
+        }
+        if (OF_WHOLE.count(name)) {
+            const Number n = sum();
+            const ll s = (name == "sigma" || name == "harmonic") && accept(',') ? whole_number() : 1;
+            if (s < 1 || s > 100 || !accept(')')) fail();
+            return of_whole(name, start, n, s);
         }
         auto called = FUNCTIONS.find(name);
         if (called == FUNCTIONS.end()) fail();
-        return call(called->second, rest_of_brackets());
+        return call(name, called->second, rest_of_brackets());
+    }
+    Real of_whole(const string &name, size_t place, const Real &x, ll s) {
+        const optional<ll> n = x.whole();
+        if (name == "zeta") {
+            if (!n || *n < 2) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 on");
+            return zeta(*n, precision);
+        }
+        if (name == "harmonic" && n && *n > 0)
+            return harmonic(*n, s, memory.harmonic.try_emplace(place, 0, Real(0, precision)).first->second);
+        return {whole_function(name, place, n, s).shift(precision.limbs), 0, precision};
+    }
+    BigInt whole_function(const string &name, size_t place, const optional<ll> &n, ll s) {
+        const ll least = name == "factorial" || name == "Fibonacci" || name == "Lucas" ? 0 : 1;
+        if (!n || *n < least || *n > 1000000000) throw EvalError(Failure::Internal, name + " needs a small whole number");
+        return name == "factorial" ? factorial(*n, memory.factorials[place], *precision.limits)
+                                   : function_of_whole(name, *n, s, memory, *precision.limits);
+    }
+    Quotient of_whole(const string &name, size_t place, const Quotient &x, ll s) {
+        if (name == "zeta" || name == "harmonic") throw Inexact();
+        return {whole_function(name, place, x.whole(), s), 1, x.limits};
+    }
+    Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
+        if (!x.is_constant()) fail();
+        return of_whole(name, place, x.value, s);
+    }
+    Growth of_whole(const string &name, size_t place, const Growth &x, ll s) {
+        if (x.constant) return of_whole(name, place, *x.constant, s);
+        Growth f = call(name, x, s);
+        // Every prime after 3 is at least 2 more than the one before, so the prime at the start is a good bound.
+        if (name == "prime" && x.low && x.low->at >= 2 && x.low->at < 100000 && x.low->slope >= 0) {
+            f.low = Line{(double)memory.prime((ll)x.low->at, *precision.limits), 2 * floor(x.low->slope)};
+            f.complete();
+        }
+        return f;
     }
     string up_to(char end) {  // not counting those inside of brackets
         const size_t start = at;
@@ -724,11 +927,11 @@ static double in_units(const Real &x) {
 // but the slope only half of them, because f(y) starts with that many zeros.
 static Real newton_step(const string &f, const Real &y, double slope) {
     const Precision &precision = y.precision, half{precision.limbs / 2 + 2, precision.limits};
-    const Real exact(y.value, 0, precision), value = ExpressionReader<Real>(f, precision, exact).read_all();
+    const Real exact(y.value, 0, precision), value = ExpressionReader<Real>(f, precision, "x", exact).read_all();
     const double reach = 2 * in_units(value.to(half)) / slope + 2;
     Real near = exact.to(half);
     near.error += reach;
-    const Real slopes = ExpressionReader<Sloped>(f, half, Sloped(near, one(near))).read_all().slope;
+    const Real slopes = ExpressionReader<Sloped>(f, half, "x", Sloped(near, one(near))).read_all().slope;
     // The same whole numbers stand for a number that is larger by the places in between. That undoes itself here.
     const Real step = Real(value.value, value.error, half) / slopes;
     const Real full_step(step.value, step.error, precision);
@@ -743,7 +946,7 @@ static Real solve(const string &f, const string &start, const Precision &precisi
     Real y = decimal(start, first);
     double slope = 0;
     for (int steps = 0;; steps++) {
-        const Sloped at_y = ExpressionReader<Sloped>(f, first, Sloped(y, one(y))).read_all();
+        const Sloped at_y = ExpressionReader<Sloped>(f, first, "x", Sloped(y, one(y))).read_all();
         const Real step = at_y.value / at_y.slope;
         if (!(step.error < 1e30) || steps == 100) throw EvalError(Failure::Internal, "no solution of " + f + " = 0 near " + start);
         y = Real(y.value - step.value, 0, first);
@@ -754,6 +957,65 @@ static Real solve(const string &f, const string &start, const Precision &precisi
     while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
     for (; !limbs.empty(); limbs.pop_back()) y = newton_step(f, y.to({limbs.back(), precision.limits}), slope);
     return y.to(precision);
+}
+
+// ---- infinite sums and products ----
+
+static Real term_of_series(const string &term, ll k, bool exact, const Precision &precision, Memory &memory) {
+    const Real index(k, precision);
+    if (!exact) return ExpressionReader<Real>(term, precision, "k", index, memory).read_all();
+    const Quotient value = ExpressionReader<Quotient>(term, precision, "k", index, memory).read_all();
+    return {value.top.shift(precision.limbs) / value.bottom, 1, precision};
+}
+
+bool is_exact(const string &term, ll start, Limits &limits) {
+    const Precision precision{1, &limits};
+    Memory memory;
+    try {
+        for (ll k = start + 5; k < start + 7; k++)  // an odd and an even one, for 2^(k/2)
+            ExpressionReader<Quotient>(term, precision, "k", Real(k, precision), memory).read_all();
+        return true;
+    }
+    catch (const Inexact &) {
+        return false;
+    }
+}
+
+// The sum of term(k) for k = start, start + 1, ..., or the product.
+//
+// It ends at the first K for which growth.cpp proves that all terms from K on, without their signs, add up to less than
+// 1 / 10^places. For a product, that is about term(k) - 1: with S for the sum of their sizes, the product of the rest is
+// between e^-2S and e^S for S < 1/2, so it is less than 2.1 S away from 1.
+static Real series(const string &kind, const string &term, const string &start, const Precision &precision) {
+    const bool product = kind == "product";
+    if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
+        throw EvalError(Failure::Internal, "a sum needs a number to start at");
+    const ll first = stoll(start), most_terms = 10000000;
+    const Precision rough{4, precision.limits};
+    Memory for_bounds, memory;
+    auto small_after = [&](ll k) {
+        const Growth growth = ExpressionReader<Growth>(term, rough, "k", Growth::index(k), for_bounds).read_all();
+        // 2^12 times smaller than it has to be, because these bounds are doubles
+        return log2_of_sum(product ? growth.off_one : growth.most, (double)k) < -(double)precision.places() * log2(10) - 12;
+    };
+    ll too_early = max(first, 1LL) - 1, end = too_early + 1;
+    for (ll step = 1; !small_after(end); step *= 2) {
+        if (end > most_terms) throw EvalError(Failure::Internal, "the " + kind + " of " + term + " doesn't converge fast enough");
+        too_early = end;
+        end += step;
+    }
+    while (end - too_early > 1) {
+        const ll middle = (too_early + end) / 2;
+        (small_after(middle) ? end : too_early) = middle;
+    }
+    const bool exact = is_exact(term, first, *precision.limits);
+    Real total(product ? 1 : 0, precision);
+    for (ll k = first; k < end; k++) {
+        const Real value = term_of_series(term, k, exact, precision, memory);
+        total = product ? total * value : total + value;
+    }
+    total.error += product ? total.size() + 1 : 1;
+    return total;
 }
 
 Real evaluate(const string &expression, const Precision &precision) {

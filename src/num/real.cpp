@@ -47,10 +47,25 @@ Real operator-(const Real &a, const Real &b) { return {a.value - b.value, (a.err
 Real operator-(const Real &a) { return {-a.value, a.error, a.precision}; }
 
 // a b - a' b' = a (b - b') + (a - a') b', and + 1 for rounding
+static int zeros_at_end(const BigInt &value) {
+    int zeros = 0;
+    while (zeros < (int)value.a.size() && value.a[zeros] == 0) zeros++;
+    return zeros;
+}
+
+// The size can be infinity, but an exact number stays exact.
+static double error_times(double error, const Real &x) { return error == 0 ? 0 : error * x.size(); }
+
 Real operator*(const Real &a, const Real &b) {
     if (optional<ll> n = b.whole(); n && BigInt::is_short(*n)) return a * *n;
     if (optional<ll> n = a.whole(); n && BigInt::is_short(*n)) return b * *n;
-    const double error = (a.size() * b.error + b.size() * a.error) * UP + 1;
+    // whole numbers and other short ones have zeros at the end
+    if (const int zeros_a = zeros_at_end(a.value), zeros_b = zeros_at_end(b.value); zeros_a + zeros_b >= a.precision.limbs) {
+        const BigInt product = multiply(a.value.shift(-zeros_a), b.value.shift(-zeros_b), *a.precision.limits);
+        return {product.shift(zeros_a + zeros_b - a.precision.limbs), error_times(b.error, a) + error_times(a.error, b),
+                a.precision};
+    }
+    const double error = (error_times(b.error, a) + error_times(a.error, b)) * UP + 1;
     return {multiply(a.value, b.value, *a.precision.limits).shift(-a.precision.limbs), error, a.precision};
 }
 
@@ -59,9 +74,11 @@ Real operator/(const Real &a, const Real &b) {
     if (optional<ll> n = b.whole(); n && *n != 0 && BigInt::is_short(*n)) return a / *n;
     const double least = b.least_size();
     if (!(least > 0)) return {BigInt(), INFINITY, a.precision};
-    const double error = (a.error + a.size() / least * b.error) / least * UP + 1;
+    const double from_b = error_times(b.error, a) / least;
+    const double error = (a.error + from_b) / least * UP + 1;
     a.precision.limits->tick(20 * (1 + (ll)a.value.a.size() + (ll)b.value.a.size()));
-    return {a.value.shift(a.precision.limbs) / b.value, error, a.precision};
+    const int zeros = min(a.precision.limbs, zeros_at_end(b.value));  // as in 1 / 2^70, where both sides end with them
+    return {a.value.shift(a.precision.limbs - zeros) / (zeros ? b.value.shift(-zeros) : b.value), error, a.precision};
 }
 
 Real operator*(const Real &a, ll b) {

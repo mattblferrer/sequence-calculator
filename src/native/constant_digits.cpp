@@ -62,7 +62,27 @@ static const vector<Ingredient> INGREDIENTS{
      "Zagier."},
     {"solve", 500000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
      "there is exactly one."},
+    {"series", 2000, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on, and it ends when a bound for "
+     "their size proves that the rest doesn't matter."},
 };
+
+static const ll PLACES_IF_NOT_EXACT = 250;  // for a series, see is_exact
+
+static size_t end_of_brackets(const string &expression, size_t start) {  // start is after the first one
+    for (int depth = 1; depth > 0 && start < expression.size(); start++)
+        depth += (expression[start] == '(') - (expression[start] == ')');
+    return start;
+}
+
+static Ingredient series_with(const string &inside) {  // such as 1/2^k,0
+    Ingredient series = INGREDIENTS.back();
+    Limits limits(nullptr, 0, 100000);
+    const size_t comma = inside.rfind(',');
+    if (comma == string::npos || inside.size() - comma > 6 || inside.find_first_not_of("0123456789", comma + 1) != string::npos)
+        throw runtime_error("a sum needs a term and a start");
+    if (!is_exact(inside.substr(0, comma), atoll(inside.c_str() + comma + 1), limits)) series.places = PLACES_IF_NOT_EXACT;
+    return series;
+}
 
 // Those that take time, each as often as it is calculated. Newton's method calculates an equation many times, but mostly
 // with few places, so that takes about 2.7 times as long as once: 0.55^-1.7.
@@ -85,12 +105,14 @@ static vector<Ingredient> ingredients_of(const string &expression) {
             const size_t after = expression.find_first_not_of("0123456789", end + 1);
             if (after > end + 1 && expression[after] == ')') word = "log(n)";
         }
-        add(word, called, start);
-        if (word == "solve" && start >= equation_end) {
-            equation_end = end + 1;
-            for (int depth = 1; depth > 0 && equation_end < expression.size(); equation_end++)
-                depth += (expression[equation_end] == '(') - (expression[equation_end] == ')');
+        if (called && (word == "sum" || word == "product")) {
+            const size_t after = end_of_brackets(expression, end + 1);
+            used.push_back(series_with(expression.substr(end + 1, after - end - 2)));
+            end = after - 1;
+            continue;
         }
+        add(word, called, start);
+        if (word == "solve" && start >= equation_end) equation_end = end_of_brackets(expression, end + 1);
         if (end + 1 < expression.size() && expression[end] == '^') {
             const size_t exponent = expression[end + 1] == '-' ? end + 2 : end + 1;
             if (!isdigit((unsigned char)expression[exponent])) add("power", true, end);
