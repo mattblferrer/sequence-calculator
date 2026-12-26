@@ -61,15 +61,34 @@ the commits as "Unverified".
 
 ## Pull requests
 
-- **A draft** isn't ready: steps are left. The status "ready to merge" at the bottom of its page says which.
-- **Ready for review** means that nothing is left. All sequences passed the full check with exactly the code and site data
-  that `main` will have after the merge.
+- **A draft** isn't ready: something is left. The status "ready to merge" at the bottom of its page says what.
+- **Ready for review** means that the quick check passed: every sequence that it adds or changes matches the OEIS, and so
+  does a sample of the others if it changes the code.
 - **The tests** only say whether the code works. If they are red, something is broken.
 
-**Merge it when it isn't a draft and everything is green.** GitHub Actions switches between draft and ready by itself, so
-don't do that by hand. To keep one a draft for another reason, leave a step for it, see below. After a merge, others that
-change the code or the site data become drafts again, because they have to include it first. So finish one pull request at
-a time, just before merging it.
+**Merge it when it isn't a draft and everything is green,** in any order. GitHub Actions switches between draft and ready
+by itself, so don't do that by hand. To keep one a draft for another reason, leave a step for it, see below. Merging one
+doesn't make the others drafts, unless both changed the same lines.
+
+All sequences are checked later, together for everything that was merged. That is the full check, see below. Until then,
+`main` can have a mistake that the quick check didn't find, so the site is made from the branch `prod`, see
+below. See D26.
+
+### The branches `main` and `prod`
+
+- **`main`** is where all pull requests go. It is the default branch.
+- **`prod`** is the newest commit that passed the full check and the tests. The site is made from it. Never push to it or
+  open a pull request for it: GitHub Actions moves it forward by itself, with `scripts/prod.py`.
+
+After the pull request of a full check is merged, `prod` moves to the commit that was checked, without what was merged in
+the meantime. Changes that need no full check, such as to the page or the docs, get there right after the merge if nothing
+else is waiting for one.
+
+**Merge with "Create a merge commit".** With "Squash and merge", the commit that was checked wouldn't be in `main`, and
+`prod` couldn't move to it.
+
+`python scripts/prod.py` says where `prod` should be. `git log --oneline origin/prod..origin/main` lists what isn't checked
+yet.
 
 ### Titles
 
@@ -83,7 +102,7 @@ description.
 | `num`, `engine`, `cli`, `web`, `scripts`, `tools`, `tests`, `docs` | the other changes in that part of the repo. `web` includes `src/wasm/` |
 | `build` | CMake and GitHub Actions |
 | `process` | how we work: this file, titles, pull requests |
-| `finish` | only the commits of `finish.py` |
+| `finish` | only the commits of `finish.py` and `full_check.py`, and the pull requests of full checks |
 
 - After the area comes a verb with a capital, such as Add, Fix, Remove or Speed up. There is no period at the end.
 - **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`. If none fits, it is
@@ -94,12 +113,12 @@ description.
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
 it also checks that there is an ID. Commits from before this rule stay as they are.
 
-### Leaving steps for later
+### Files that only the full check writes
 
-Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/` and `web/data/`, so they leave those
-alone while they work. What still has to run, such as a script that makes tables, goes into a file with the name of the
-branch, such as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and the full
-check don't have to be in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off when finishing it.
+`docs/ledger/`, `docs/families/` and `web/data/` are made by scripts, and all pull requests would conflict in them. So
+leave them alone. What has to run, such as a script that makes tables, goes into a file with the name of the branch, such
+as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and checking don't have to be
+in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off in it.
 
 ### Finishing a pull request
 
@@ -110,10 +129,27 @@ python scripts/finish.py path\to\oeisdata     # /opt/oeisdata in a cloud session
 git push
 ```
 
-It merges `main`, runs the steps that were left, gets the b-files, packs the site data, runs the tests and the full
-check, updates the ledger, and commits. If there are conflicts that it can't resolve, it says so: resolve them, `git
-add` the files, and run it again. In a cloud session, it takes about an hour, and longer the first time, to download 5 GB
-of b-files. There, run it in the background, and push only if it says "Finished".
+It merges `main`, runs the tests, tries the steps, checks the sequences of the branch and the sample, and records that in
+`docs/to_finish/`. What the steps wrote is undone, because the full check runs them again. It takes 10 to 20 minutes, and
+longer for thousands of sequences. Push only if it says "Finished". If there are conflicts, it says so: resolve them, `git
+add` the files, and run it again.
+
+### The full check
+
+To do this in a cloud session, tell it "Run the full check", for example once a day. Or, on any branch:
+
+```powershell
+python scripts/full_check.py path\to\oeisdata
+git push -u origin HEAD
+```
+
+It makes the branch `full-check-...` from `main`, runs the steps of everything that was merged, gets the b-files, packs the
+site data, runs the tests, checks all native sequences, updates the ledger, and commits. In a cloud session, it takes
+about an hour, and longer the first time, to download 5 GB of b-files. There, run it in the background, and push only if
+it says "Finished". Its pull request has the title `finish: Record the full check`. You can merge others while it runs or
+waits. The next one covers them.
+
+If it fails, find the pull request that caused it among those that it lists, fix that in a new one, and run it again.
 
 `python scripts/ready.py` says what is left without changing anything.
 
@@ -193,7 +229,7 @@ python scripts/fetch_bfiles.py path\to\oeisdata CD
 python scripts/constants.py path\to\oeisdata build\native\fit_constants    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
-After adding native sequences, `finish.py` does these three. To run them alone:
+After adding native sequences, `full_check.py` does these three. To run them alone:
 
 ```powershell
 build\native\check_native                                    # checks all of them; --only A000005,A000010 for a few
@@ -224,10 +260,10 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, and `finish.py` and `ready.py` get a pull request ready to merge |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, and `prod.py` moves the branch `prod` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py`, and `fit_formula` the formula for a(n), for `formulas.py` |
-| `docs/to_finish/` | steps that a branch still needs before it can be merged. Empty on `main` |
+| `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
@@ -257,6 +293,7 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
+- Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
   such as `claude/quirky-planck-jl8jr3`, rename it before the first push.
