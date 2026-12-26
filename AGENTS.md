@@ -59,10 +59,40 @@ git config commit.gpgsign false
 The last line turns off signing. These sessions sign with a key that isn't on that person's account, so GitHub would show
 the commits as "Unverified".
 
-Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/`, `docs/CHECKLIST.md` and `web/data/`,
-so they leave those alone, and the test `site_data` fails on their pull requests. Before merging one, check out its branch
-on your computer, bring it up to date with `main`, run `check_native`, `pack_site.py` and `families.py check` as below, and
-push the result to the same pull request. Do this for one pull request at a time.
+## Pull requests
+
+- **A draft** isn't ready: steps are left. The status "ready to merge" at the bottom of its page says which.
+- **Ready for review** means that nothing is left. All sequences passed the full check with exactly the code and site data
+  that `main` will have after the merge.
+- **The tests** only say whether the code works. If they are red, something is broken.
+
+**Merge it when it isn't a draft and everything is green.** GitHub Actions switches between draft and ready by itself, so
+don't do that by hand. To keep one a draft for another reason, leave a step for it, see below. After a merge, others that
+change the code or the site data become drafts again, because they have to include it first. So finish one pull request at
+a time, just before merging it.
+
+### Leaving steps for later
+
+Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/` and `web/data/`, so they leave those
+alone while they work. What still has to run, such as a script that makes tables, goes into a file with the name of the
+branch, such as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and the full
+check don't have to be in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off when finishing it.
+
+### Finishing a pull request
+
+To do this in a cloud session, tell it "Finish PR 8". On your computer or in the session, on the branch of the pull request:
+
+```powershell
+python scripts/finish.py path\to\oeisdata     # /opt/oeisdata in a cloud session
+git push
+```
+
+It merges `main`, runs the steps that were left, gets the b-files, packs the site data, runs the tests and the full
+check, updates the ledger, and commits. If there are conflicts that it can't resolve, it says so: resolve them, `git
+add` the files, and run it again. In a cloud session, it takes about 20 minutes, and 45 the first time, to download 5 GB
+of b-files. There, run it in the background, and push only if it says "Finished".
+
+`python scripts/ready.py` says what is left without changing anything.
 
 ## Commands
 
@@ -95,7 +125,7 @@ Then get the b-files, the long lists of terms, of the sequences you are working 
 from oeis.org:
 
 ```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # or a list, A000009,A000031. Without either: all native ones
+python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # or a family, MU, or a list, A000009,A000031. Without any: all native ones
 ```
 
 The tables of linear recurrences also come from that clone. Get the b-files of all these batches first, because they
@@ -113,7 +143,7 @@ python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 bui
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
 
-After adding native sequences:
+After adding native sequences, `finish.py` does these three. To run them alone:
 
 ```powershell
 build\native\check_native                                    # checks all of them; --only A000005,A000010 for a few
@@ -144,9 +174,10 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py` and `power_series.py` make `web/data/`, `oeis_formulas.py` and `oeis_series.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py` and `power_series.py` make `web/data/`, `oeis_formulas.py` and `oeis_series.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, and `finish.py` and `ready.py` get a pull request ready to merge |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py` |
+| `docs/to_finish/` | steps that a branch still needs before it can be merged. Empty on `main` |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
