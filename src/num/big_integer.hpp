@@ -479,13 +479,12 @@ struct BigIntBase {
         while (r >= y) { q += 1; r -= y; }
     }
 
-    // q = a1 / b1 (truncated), r = a1 % b1 (sign of a1), b1 != 0: Knuth D if min(m, n - m + 1) <= 1000, else Newton,
-    // which only gets faster at about 1200 limbs
+    // q = a1 / b1 (truncated), r = a1 % b1 (sign of a1), b1 != 0: Knuth D or Newton, whichever is faster for these lengths
     static void divmod(const BigIntBase &a1, const BigIntBase &b1, BigIntBase &q, BigIntBase &r) {
         BigIntBase x = a1.abs_val(), y = b1.abs_val();
         if (abs_less(x, y)) { q = BigIntBase(); r = a1; return; }
         int n = (int)x.a.size(), m = (int)y.a.size();
-        if (min(m, n - m + 1) <= 1000) divmod_simple(x.a, y.a, q.a, r.a);
+        if (m <= 1000 || n - m + 1 <= 400) divmod_simple(x.a, y.a, q.a, r.a);
         else divmod_newton(x, y, q, r);
         q.sign = a1.sign * b1.sign;
         r.sign = a1.sign;
