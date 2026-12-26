@@ -206,6 +206,11 @@ static void test_formulas() {
         {"floor(log(n))", "0", "the formula takes the logarithm of a number that isn't positive"},
         {"A000001(n)", "1", "the formula needs a sequence that isn't native"},
         {"digitsum(n,1)", "5", "digitsum needs n >= 0, b >= 2"},
+        {"abs(3-n)", "10", "7"}, {"abs(n/4-3)", "6", "the formula doesn't give a whole number here"},
+        {"sumdiv(k,n,k)", "12", "28"}, {"sumdiv(k,n,A008683(k)*2^(n/k))/n", "6", "9"},  // irreducible polynomials over GF(2)
+        {"proddiv(k,n,k)", "12", "1728"}, {"sum(j=1,n,sumdiv(k,j,1))", "10", "27"},
+        {"sum(k=1,n,sumdiv(j,k,j))", "6", "33"}, {"sumdiv(k,1,k)", "1", "1"},
+        {"sumdiv(k,n-5,k)", "5", "the formula needs the divisors of a number below 1"},
     };
     for (auto &[formula, n, expected] : samples) CHECK_EQUAL(row_value(formula_row(formula), n), expected);
     CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "-1"), "5");
@@ -216,9 +221,13 @@ static void test_formulas() {
                        "sum(i=1,n,i)", "exp(x)"})
         CHECK(!reads(formula_row(bad)));
     for (string bad : {"A000001,0,formula,,,,", "A000001,0,formula,,,n", "A000001,0,formula,proven,,,n",
-                       "A000001,0,formula,,1,,n", "A000001,0,magic,,1,2,", "A000001,0,formula,,,,binomial(n,2)"})
+                       "A000001,5,formula,,1,,n", "A000001,0,formula,,1 2,,n", "A000001,0,formula,,x,,n",
+                       "A000001,0,magic,,1,2,", "A000001,0,formula,,,,binomial(n,2)"})
         CHECK(!reads(bad));
     CHECK_EQUAL(row_value("A000001,0,formula,,,,n^2", "7"), "49");  // it only needs quotation marks if it has commas
+    CHECK_EQUAL(row_value("A000001,0,formula,,10,,n^2", "10"), "100");  // with the largest n
+    CHECK_EQUAL(row_value("A000001,0,formula,,10,,n^2", "11"), "too large");
+    CHECK(read_table_row("A000001,0,formula,,10,,n^2").largest == 10);
 }
 
 static void test_registry() {

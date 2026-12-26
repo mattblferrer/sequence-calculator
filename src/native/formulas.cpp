@@ -8,12 +8,15 @@
 //   associated2(n,k)                    ways to split n things into k groups of at least 2
 //   digitsum(n,b)                       the sum of the digits of n >= 0 in base b
 //   sum(k=1,n,y), product(k=1,n,y)      y for k from 1 to n; also with j instead of k, for a sum inside a sum
+//   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
+//   abs(x)
 //   A000040(n)                          a term of a sequence that is native itself
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, exp, log, sin, cos, tan, sinh, cosh and pi.
 // They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
 
+#include <algorithm>
 #include <map>
 #include <sstream>
 
@@ -30,7 +33,8 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sum(k=", 'u', ",,"},  {"product(k=", 'p', ",,"},
         {"sum(j=", 'v', ",,"},   {"product(j=", 'w', ",,"}, {"sqrt(", 'q'},         {"exp(", 'e'},
         {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
-        {"cos(", 'c'},           {"tan(", 't'}};
+        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sumdiv(k,", 'd', ","},
+        {"proddiv(k,", 'm', ","}, {"sumdiv(j,", 'y', ","}, {"proddiv(j,", 'o', ","}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -163,6 +167,10 @@ struct Evaluation {
             case 'p':
             case 'v':
             case 'w': return sum_or_product(node);
+            case 'd':
+            case 'm':
+            case 'y':
+            case 'o': return over_divisors(node);
             case 'f':
             case 'R':
             case 'U': return {floor_of(node)};
@@ -178,6 +186,7 @@ struct Evaluation {
             case 'j': return {j};
             case '!': return {factorial(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
+            case 'B': return {x[0].top.abs(), x[0].bottom};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
             case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits));
@@ -239,6 +248,35 @@ struct Evaluation {
         Fraction total{is_sum ? 0 : 1};
         for (variable = first; variable <= last; variable = variable + 1) {
             const Fraction next = exact(node.parts[2]);
+            if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
+            else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
+                                                       times(total.bottom, next.bottom, limits)), limits);
+        }
+        variable = saved;
+        return total;
+    }
+
+    // a sum or product of parts[1] over the divisors k (or j) of parts[0]
+    Fraction over_divisors(const Node &node) {
+        const bool is_sum = node.kind == 'd' || node.kind == 'y';
+        Num &variable = node.kind == 'd' || node.kind == 'm' ? k : j;
+        const Num saved = variable;
+        const ll number = small_whole(exact(node.parts[0]));
+        if (number < 1) throw EvalError(Failure::Internal, "the formula needs the divisors of a number below 1");
+        vector<ll> divisors{1};
+        for (const Factor &factor : factorize(number, limits)) {
+            const size_t before = divisors.size();
+            ll power = 1;
+            for (int e = 1; e <= factor.exponent; e++) {
+                power *= factor.prime;
+                for (size_t i = 0; i < before; i++) divisors.push_back(divisors[i] * power);
+            }
+        }
+        sort(divisors.begin(), divisors.end());
+        Fraction total{is_sum ? 0 : 1};
+        for (ll divisor : divisors) {
+            variable = divisor;
+            const Fraction next = exact(node.parts[1]);
             if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
             else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
                                                        times(total.bottom, next.bottom, limits)), limits);
@@ -371,8 +409,15 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
 
 // A row such as A005517,1,formula,,,1 2,3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
 // The first terms are those before the formula starts. With | there are several, for n mod 2, 3, ... = 0, 1, ...
+// The column of coefficients can have the largest n, as in A001146,0,formula,,30,,2^(2^n)
 NativeSequence read_formula(const TableRow &row) {
-    if (!row.status.empty() || !row.coefficients.empty())
-        throw runtime_error("a formula has no status and no coefficients");
-    return formula_sequence(row.formula, row.offset, read_numbers(row.first_terms));
+    if (!row.status.empty()) throw runtime_error("a formula has no status");
+    const string &text = row.coefficients;
+    if (text.find_first_not_of("0123456789") != string::npos) throw runtime_error("the largest n isn't a number");
+    const vector<Num> largest = read_numbers(text);
+    if (!largest.empty() && (!largest[0].is_small() || largest[0] < Num(row.offset)))
+        throw runtime_error("the largest n of a formula is too small or too large");
+    NativeSequence sequence = formula_sequence(row.formula, row.offset, read_numbers(row.first_terms));
+    if (!largest.empty()) sequence.largest = largest[0].small();
+    return sequence;
 }
