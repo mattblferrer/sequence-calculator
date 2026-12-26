@@ -9,7 +9,9 @@ A197133,0,constant,,,,arcsin(2*sin(arcsin(3*sqrt(3)/8)/3)/sqrt(3))
 A197134,0,constant,,,,"solve(sin(x)-sin(3*x)^2,0.11)"
 A197135,-1,constant,,,,"solve(sin(x)-sin(4*x)^2,0.063)"
 A197189,0,recurrence,proven,3 5,1 2,
+A197192,0,formula,,1000000,,"binomial(n+9,9)*7^n"
 A197193,0,recurrence,proven,77 -2695 56595 -792330 7764834 -54353838 271769190 -951192165 2219448385 -3107227739 1977326743,1 77 3234 98098 2403401 50471421 942133192 16016264264 252256162158 3727785507446 52188997104244,
+A197194,0,formula,,1000000,,"binomial(n+9,9)*9^n"
 A197251,-1,constant,,,,"solve(sin(x)-sin(5*x)^2,0.040)"
 A197252,0,constant,,,,"solve(sin(x)-sin(6*x)^2,0.028)"
 A197253,-1,constant,,,,"solve(sin(x)-sin(7*x)^2,0.020)"
@@ -30,6 +32,8 @@ A197267,0,constant,,,,"solve(sin(4*x)-sin(x)^2,0.68)"
 A197268,0,constant,,,,"solve(sin(4*x)-sin(3*x)^2,0.45)"
 A197269,0,constant,,,,"solve(sin(4*x)-sin(5*x)^2,0.34)"
 A197270,0,constant,,,,"solve(sin(4*x)-sin(6*x)^2,0.30)"
+A197271,0,formula,,1000000,,"10/((3*n+1)*(3*n+2))*binomial(4*n,n)"
+A197272,0,formula,,500000,,"6/((4*n+1)*(4*n+2))*binomial(5*n,n)"
 A197281,0,constant,,,,"solve(sin(4*x)-sin(7*x)^2,0.27)"
 A197282,0,constant,,,,"solve(sin(4*x)-sin(8*x)^2,0.24)"
 A197283,0,constant,,,,"solve(sin(5*x)-sin(x)^2,0.56)"
@@ -46,7 +50,12 @@ A197293,0,constant,,,,"solve(sin(6*x)-sin(4*x)^2,0.32)"
 A197294,0,constant,,,,"solve(sin(6*x)-sin(5*x)^2,0.29)"
 A197295,0,constant,,,,"solve(sin(6*x)-sin(7*x)^2,0.16)"
 A197296,0,constant,,,,"solve(sin(6*x)-sin(8*x)^2,0.11)"
+A197320,0,formula,,200,,"2^(n^2)*sum(k=0,floor(n/2),binomial(n,2*k)*(1-1/4^n)^k)"
 A197321,0,recurrence,proven,88 -3520 84480 -1351680 15138816 -121110528 692060160 -2768240640 7381975040 -11811160064 8589934592,1 88 4224 146432 4100096 98402304 2099249152 40785412096 734137417728 12398765277184 198380244434944,
+A197322,1,formula,,50000,,floor((2*n+1/n)^n)
+A197323,1,formula,,50000,,floor((3*n+1/n)^n)
+A197324,1,formula,,50000,,floor((4*n+1/n)^n)
+A197325,1,formula,,50000,,floor((5*n+1/n)^n)
 A197326,1,constant,,,,"solve(sin(x)-sin(pi*x/3)^2,1.3)"
 A197327,1,constant,,,,"solve(sin(x)-sin(pi*x/4)^2,1.7)"
 A197328,1,constant,,,,"solve(sin(x)-sin(pi*x/6)^2,2.1)"
@@ -138,6 +147,12 @@ A197586,0,constant,,,,"solve(sin(3*pi*x)-sin(x)^2,0.32)"
 A197587,0,constant,,,,"solve(sin(4*pi*x)-sin(x)^2,0.24)"
 A197588,1,constant,,,,"solve(27*x^2-54*x+11,1.7)"
 A197592,1,constant,,,,"solve(cos(x)^2+sin(2*x)^2-1/2,1.2)"
+A197595,1,formula,,50000,,floor((6*n+1/n)^n)
+A197596,1,formula,,50000,,floor((7*n+1/n)^n)
+A197597,1,formula,,50000,,floor((8*n+1/n)^n)
+A197598,1,formula,,50000,,floor((9*n+1/n)^n)
+A197599,1,formula,,50000,,floor((10*n+1/n)^n)
+A197600,1,formula,,50000,,floor((11*n+1/n)^n)
 A197602,1,recurrence,proven,4 -6 4 -1,8 15 37 76 140 234 364,
 A197603,1,recurrence,proven,5 -10 10 -5 1,16 39 123 326 731 1446 2603,
 A197604,1,recurrence,proven,6 -15 20 -15 6 -1,32 97 411 1386 3802 8917 18593 35409 62785 105101 167816 257592 382408 551684 776400 1069216,
@@ -164,6 +179,16 @@ A197698,0,constant,,,,pi^2/(4+6*pi)
 A197699,0,constant,,,,pi/(6+pi)
 A197700,0,constant,,,,pi/(1+2*pi)
 A197701,0,constant,,,,pi/(1+4*pi)
+A197708,1,formula,,,,floor((n+1/n)^7)
+A197709,1,formula,,,,floor((n+1/n)^8)
+A197710,1,formula,,,,floor((n+1/n)^9)
+A197711,1,formula,,,,floor((n+1/n)^10)
+A197712,1,formula,,100000,,floor((n+1/2)^n)
+A197713,1,formula,,100000,,floor((n+1/3)^n)
+A197714,1,formula,,100000,,floor((n+1/4)^n)
+A197715,1,formula,,100000,,floor((n+1/5)^n)
+A197716,1,formula,,50000,,ceiling((2*n+1/n)^n)
+A197717,1,formula,,50000,,ceiling((3*n+1/n)^n)
 A197723,1,constant,,,,3/2*pi
 A197724,1,constant,,,,pi^2/(2+pi)
 A197725,1,constant,,,,pi^2/(4+pi)
@@ -182,6 +207,15 @@ A197738,0,constant,,,,"solve(x^2+x-cos(x),0.55)"
 A197739,0,constant,,,,"solve(sin(2*x)-3*sin(6*x),0.47)"
 A197758,0,constant,,,,"solve(sin(2*x)-4*sin(8*x),0.37)"
 A197762,0,constant,,,,sqrt(1/((1+sqrt(5))/2))
+A197764,1,formula,,50000,,ceiling((4*n+1/n)^n)
+A197765,1,formula,,50000,,ceiling((5*n+1/n)^n)
+A197766,1,formula,,50000,,ceiling((6*n+1/n)^n)
+A197767,1,formula,,50000,,ceiling((7*n+1/n)^n)
+A197768,1,formula,,50000,,ceiling((8*n+1/n)^n)
+A197769,1,formula,,50000,,ceiling((9*n+1/n)^n)
+A197770,1,formula,,50000,,ceiling((10*n+1/n)^n)
+A197771,1,formula,,50000,,ceiling((11*n+1/n)^n)
+A197773,1,formula,,,,ceiling((n+1/n)^3)
 A197774,1,multiplicative,,,,"(-1)^root(e,2) if root(e,2)^2=e; 0"
 A197806,1,constant,,,,"solve(x^2-2*cos(x),1.0)"
 A197807,1,constant,,,,"solve(x^2-3*cos(x),1.1)"
@@ -216,10 +250,24 @@ A197848,0,constant,,,,"solve(x^2+2*x-4*cos(x),0.88)"
 A197849,1,constant,,,,"solve(x^2-2*x-(-2*cos(x)),1.0)"
 A197850,1,constant,,,,"solve(x^2-2*x-(-2*cos(x)),2.6)"
 A197863,1,multiplicative,,,,"p^(max(e,2))"
+A197878,1,formula,,,,floor(2*(1+sqrt(2))*n)
 A197881,1,multiplicative,,,,0 if e=1; 2 if e=2; 1
 A197903,1,recurrence,proven,5 -10 10 -5 1,16 40 124 327 732 1447 2604,
 A197904,1,recurrence,proven,6 -15 20 -15 6 -1,32 98 412 1387 3803 8918 18594 35410 62786 105102 167817 257593 382409 551685 776401 1069217,
+A197905,1,formula,,,,ceiling((n+1/n)^6)
+A197906,1,formula,,,,ceiling((n+1/n)^7)
 A197907,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,256 1526 15242 106442 534598 2091240 6776037 18992711 47486564 108285671 228948164 454458311 855154436 1537112039 2655445796 4431034439,
+A197908,1,formula,,,,ceiling((n+1/n)^9)
+A197909,1,formula,,,,ceiling((n+1/n)^10)
+A197910,1,formula,,100000,,ceiling((n+1/2)^n)
 A197916,0,recurrence,proven,1 0 0 1 -1,0 1 6 7 2,
+A197972,1,formula,,100000,,ceiling((n+1/3)^n)
+A197973,1,formula,,100000,,ceiling((n+1/4)^n)
+A197974,1,formula,,100000,,ceiling((n+1/5)^n)
+A197978,1,formula,,50000,,round((5*n+1/n)^n)
+A197979,1,formula,,50000,,round((6*n+1/n)^n)
+A197980,1,formula,,50000,,round((7*n+1/n)^n)
+A197982,1,formula,,50000,,round((9*n+1/n)^n)
 A197985,1,recurrence,proven,3 -3 1,4 6 11 18,
 A197986,1,recurrence,proven,4 -6 4 -1,8 16 37 77 141 235 364 536 756 1030,
+A197987,1,formula,,100000,,A000040(n)^(n+1)

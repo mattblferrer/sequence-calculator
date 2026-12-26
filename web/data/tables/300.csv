@@ -9,8 +9,10 @@ A300073,2,constant,,,,"solve(x^4-10*x^3-500*x+2500,12)"
 A300074,0,constant,,,,1/(2*sin(pi/5))
 A300075,0,recurrence,proven,0 0 0 0 0 1,0 1 1 2 2 2,
 A300076,0,recurrence,proven,1 0 0 0 0 1 -1,0 1 1 2 2 2 3,
+A300116,0,formula,,2000,,"sum(k=0,n,binomial(2*k,k)^3*binomial(2*n-2*k,n-k)*2^(4*(n-k)))"
 A300254,0,recurrence,proven,4 -6 4 -1,100 1050 3850 9500,
 A300284,0,constant,,,,(4*sqrt(2)*arctan(1/sqrt(2))+log(4/3)-pi)/pi
+A300287,1,formula,,,,floor(2/3*sqrt(n+1)*(1+1/(4*n)))
 A300290,0,recurrence,proven,0 0 0 0 0 1,0 1 2 2 3 3,
 A300293,0,recurrence,proven,1 0 0 0 0 1 -1,0 0 1 1 1 2 3,
 A300295,0,recurrence,proven,0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 -3 0 0 0 0 0 0 0 0 1,1 15 105 63 99 429 195 85 969 133 483 1725 675 783 2697 1023 385 3885 481 1599 5289 1935 2115 6909 2499 901 8745,
@@ -18,8 +20,10 @@ A300304,0,constant,,,,"solve(2*(1-x)^x-x^x,0.72)"
 A300382,1,multiplicative,,,,"coeff((1+4*x^2)/(1-4*x^2)) if p=2; coeff((1+x)^2/(1-p*x)^2) if kronecker(5,p)=1; coeff((1+x^2)/(1-p^2*x^2)) if kronecker(5,p)=-1; coeff((1+x)/(1-p*x))"
 A300438,0,recurrence,proven,1 2 1 -1,1 4 9 19,
 A300451,0,recurrence,proven,6 -12 8,1 2 7,
+A300484,0,formula,,2000,2,"2*n*sum(k=0,n,binomial(2*n-k,k)*(n-k)!/(2*n-k))"
 A300522,0,recurrence,proven,4 -6 4 -1,10 120 455 1140,
 A300523,0,recurrence,proven,4 -6 4 -1,35 220 680 1540,
+A300559,0,formula,,200000,,n*(n+1)!/2+1
 A300576,1,recurrence,proven,2 -1,1 2 2 4,
 A300624,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,0 1 22 243 1804 10165 46530 180775 614680 1871145 5188590 13286043,
 A300659,0,recurrence,proven,1,1 1 2 6 8 0,
@@ -43,6 +47,7 @@ A300846,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 24 324 1728 6000,
 A300847,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 0 0 0 12,
 A300853,1,multiplicative,,,,(1-(-2)^(e+1))/3 if p=2; (p^(2*floor(e/2+1))-1)/(p^2-1) if p>2
 A300894,1,multiplicative,,,,1 if p=2 and e=1; -3 if p=2; p+1 if p>2
+A300902,0,formula,,200000,1,A000142(n)/A034386(n-1)
 A300904,1,constant,,,,"solve(pi^x-(pi+x),1.3)"
 A300909,1,multiplicative,,,,(p^(4*(1+floor(e/4)))-1)/(p^4-1)
 A300915,1,multiplicative,,,,6 if p=2 and e=1; 24 if p=2 and e=2; 3*2^(3*e-4) if p=2 and e>2; (p^2-1)*p^(3*e-2)/2 if p>2

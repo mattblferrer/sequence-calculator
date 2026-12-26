@@ -9,6 +9,7 @@ A355067,3,recurrence,proven,1 0 0 1 -1,0 1 3 3 4 4 6 5 6 7,
 A355118,9,recurrence,proven,0 0 3,23 33 47,
 A355141,0,recurrence,proven,0 0 0 -1 0 -1,1 0 0 1 0 1,
 A355142,0,recurrence,proven,4 -3,33647 100943,
+A355171,0,formula,,500,,"sum(k=0,n,binomial(n,k+1)*k!*(n+1)!/(k+2)!)"
 A355175,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 1 0 -9 45 931 6392 29205 104497 315469,
 A355183,0,constant,,,,(4*sqrt(2)-5)/3
 A355184,1,constant,,,,2*log(sqrt(4-2*sqrt(2))+sqrt(2)-1)-sqrt(16-8*sqrt(2))+sqrt(32-16*sqrt(2))
@@ -19,10 +20,16 @@ A355261,1,multiplicative,,,,p^(1+floor(e/2))
 A355263,1,multiplicative,,,,p^(1+floor(e/3))
 A355264,1,multiplicative,,,,p^(e+floor(e/2))
 A355288,0,recurrence,proven,2 0 -1,1 3 7 11,
+A355290,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*stirling2(n,k)*A000108(k))"
+A355292,1,formula,,200,,"sum(k=1,n,abs((-1)^(n-k)*stirling1(n,k))*A000108(k-1))"
 A355324,0,recurrence,proven,1 1 1 -1 -1,1 2 3 6 9,
 A355325,0,recurrence,proven,1 1 1 -1 -1,1 3 4 6 10,
 A355326,0,recurrence,proven,17 -136 680 -2380 6188 -12376 19448 -24310 24310 -19448 12376 -6188 2380 -680 136 -17 1,1 1 2 67 2157 96471 2312410 32099453 302049265 2134677349 12111035146 57724828943 238763085133 877863236043 2922096754578 8932649551321 25364746314689,
 A355327,0,recurrence,proven,0 9 0 -7 0 1,1 1 5 10 39 83,
+A355347,0,formula,,1000000,,"binomial(3*n+3,n)+binomial(3*n+2,n-1)"
+A355373,0,formula,,200,,"sum(k=0,n,k!*(-1)^k*n^(n-k)*stirling2(n,k))"
+A355375,0,formula,,200,,"sum(k=0,n,(-k)^(n-k)*stirling2(n,k))"
+A355376,0,formula,,200,,"sum(k=0,n,k!*(-k)^(n-k)*stirling2(n,k))"
 A355399,3,recurrence,proven,1 0 1 -1,0 1 2 4 3 4 6 5 6 8 6 8,
 A355417,1,constant,,,,pi+gamma
 A355448,1,multiplicative,,,,coeff((1-x^4)/((1-x^2)*(1-x^3)))
@@ -33,10 +40,13 @@ A355509,1,recurrence,proven,2 0 -2 1,0 2 3 6 10 14 18 24 32 40,
 A355510,0,recurrence,proven,7,0 0 21 112 819 5712 39991 279936,
 A355551,1,recurrence,proven,4 -4 -2 5 -2,1 2 8 23 61,
 A355552,1,recurrence,proven,2 1 -1 -2 -1 2,5 10 23 54 117 240,
+A355575,0,formula,,1000,,"n!*sum(k=0,floor(n/3),k^(n-3*k)/k!)"
 A355582,1,multiplicative,,,,p^e if p<=5; 1
 A355583,1,multiplicative,,,,e+1 if p<=5; 1
 A355584,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if p<=5; 1
+A355590,0,formula,,100000,,A002110(n)-A007504(n)
 A355645,1,recurrence,proven,7 -17 17 -6,1 3 16 61 206,
+A355669,1,formula,,500,,"n!*sumdiv(k,n,(k!)^(k-n/k))"
 A355673,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 7 3 2 0 2 6 1 4 3 7 9 0 8 4 9 6,
 A355674,1,recurrence,proven,1 -1 1 -1 1,1 7 3 2 0 5 1 2,
 A355683,1,multiplicative,,,,0 if e=1; -1 if e>1
@@ -45,6 +55,7 @@ A355688,1,multiplicative,,,,0 if p<=3 or e>=2; -1
 A355689,1,multiplicative,,,,(-1)^e if p=2; -1 if p>2 and e=1; 0
 A355690,1,multiplicative,,,,"(1 if (1+e)%6 in {0,1}; -1 if (1+e)%6 in {3,4}; 0) if p=2; -1 if p>2 and e=1; 0"
 A355691,1,multiplicative,,,,"(1 if (e+2)%6 in {0,1}; -1 if (e+2)%6 in {3,4}; 0) if p=2; -2 if e=1 and p>2; 1 if e=2; 0 if e>2"
+A355703,1,formula,,,,"binomial(n,floor(log(n)))"
 A355713,1,recurrence,unproven,1 0 0 0 0 0 0 1 -1,175 2224 2575 4975 7024 9424 9775 11824 12175,
 A355731,1,multiplicative,,,,(A000005(primepi(p)))^e
 A355741,1,multiplicative,,,,(A001221(primepi(p)))^e
@@ -61,8 +72,16 @@ A355826,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; A010060(k))*x^k))"
 A355837,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 2*k)*x^k))"
 A355882,1,recurrence,proven,18 -27,3 49,
 A355883,1,recurrence,proven,45 -116,4 169,
+A355887,1,formula,,2000,,"sum(k=1,n,k^k*floor(n/k))"
+A355888,1,formula,,2000,,"sum(k=1,n,k!*floor(n/k))"
 A355923,-1,constant,,,,1-gamma-log(2)/2
 A355936,1,multiplicative,,,,(-1)^e*A000045(e)
+A355950,1,formula,,2000,,"sum(k=1,n,k^(k-1)*floor(n/k))"
 A355953,0,constant,,,,(gamma+log(8)/2)/pi
 A355954,0,constant,,,,(log(12)/2+gamma)/(pi*sqrt(3))
 A355976,1,constant,,,,1+log(2*pi)-2*gamma
+A355986,1,formula,,20000,,"sum(k=1,n,floor(n/k)!)"
+A355987,1,formula,,1000,,"n!*sum(k=1,n,1/floor(n/k)!)"
+A355988,0,formula,,200000,,n!/floor(n/3)!
+A355989,2,formula,,200000,,n!/(2*floor(n/2)!)
+A355990,3,formula,,200000,,n!/(6*floor(n/3)!)

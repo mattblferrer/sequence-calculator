@@ -2,19 +2,34 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A181045,17,constant,,,,exp(pi*sqrt(163))/24
 A181048,0,constant,,,,(log(1+sqrt(2))+pi/2)/(2*sqrt(2))
 A181049,0,constant,,,,(pi/2-log(1+sqrt(2)))/(2*sqrt(2))
+A181059,0,formula,,,,floor(sin(n)-cos(n))
+A181067,1,formula,,5000,,"sum(k=0,n-1,binomial(n-1,k)^2*binomial(n,k))"
+A181071,1,formula,,500,,"sum(k=0,floor(n/2),binomial(n-k,k)^(k+1)*n/(n-k))"
+A181075,1,formula,,200,,"sum(k=0,n-1,binomial(n-1,k)^(k+1)*n/(n-k))"
+A181077,1,formula,,200,,"sum(k=0,n-1,binomial(n-1,k)^(n-k)*n/(n-k))"
+A181079,1,formula,,200,,"sum(k=0,n-1,binomial(n-1,k)^(n-1)*n/(n-k))"
+A181083,1,formula,,500,,"sum(k=0,floor(n/2),binomial(n-k,k)^n*n/(n-k))"
+A181085,1,formula,,500,,"sum(k=0,floor(n/2),binomial(n-k,k)^(n+1)*n/(n-k))"
 A181099,0,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,0 3 6 1 4 7 2 5 8 9,
 A181104,1,multiplicative,,,,"coeff(1/sum(k,0,e,A000594(p^k)*x^k))"
 A181106,1,recurrence,proven,2 0 -2 1,-1 3 7 15,
 A181110,0,constant,,,,1/(1/6*pi^2)-1/exp(gamma)
 A181120,0,recurrence,proven,2 0 -1 -1 0 2 -1,0 0 0 1 2 4 7,
 A181122,0,constant,,,,"pi*sqrt((1+sqrt(5))/2)/root(5,4)^5+log((1+sqrt(5))/2)/sqrt(5)+log(2)/5"
+A181134,0,formula,,,,(n*(n+1))^2*(30*n^10+150*n^9+125*n^8-400*n^7-326*n^6+1052*n^5+367*n^4-1786*n^3+202*n^2+1382*n-691)/420
 A181137,0,recurrence,proven,2 2 2,1 3 9 27,
 A181140,1,recurrence,proven,2 2 2 2,3 9 27 81,
+A181149,1,formula,,20000000000,,A000040(n)^3+A000040(n)^2+A000040(n)
+A181150,1,formula,,20000000000,,A000040(n)^3+A000040(n)+1
+A181151,1,formula,,20000000000,,A000040(n)^3+A000040(n)^2+1
 A181163,10,constant,,,,exp(pi*sqrt(58))/8
 A181164,6,constant,,,,exp(5*pi)/8
 A181165,8,constant,,,,exp(pi*sqrt(43))/24
 A181166,10,constant,,,,exp(pi*sqrt(67))/24
 A181180,1,constant,,,,exp(1/sqrt(e))
+A181201,1,formula,,50000,,0!*1!*2!*(3*n)!*3*n*(n-1)/(n!*(n+1)!*(n+2)!)
+A181202,1,formula,,50000,,0!*1!*2!*3!*(4*n)!*6*n*(n-1)/(n!*(n+1)!*(n+2)!*(n+3)!)
+A181203,1,formula,,20000,,0!*1!*2!*3!*4!*(5*n)!*10*n*(n-1)/(n!*(n+1)!*(n+2)!*(n+3)!*(n+4)!)
 A181208,1,recurrence,proven,6 8 -48 24 32 -16,16 64 484 2704 17424 104976,
 A181209,1,recurrence,proven,12 0 -283 516 600 -1415 0 600 -125,32 169 2117 17424 177073 1630729 15786848 149352841 1429585373,
 A181214,1,recurrence,proven,6 0 16 21 -78 -32 0 -12 8,8 64 400 2500 16100 103684 665252 4268356 27399292,
@@ -64,6 +79,8 @@ A181509,1,recurrence,proven,3 -3 1,2 6 56 152 296,
 A181510,1,recurrence,proven,3 -3 1,6 18 34,
 A181527,0,recurrence,proven,6 -13 12 -4,1 4 13 38,
 A181532,0,recurrence,proven,1 1 0 1,0 1 1 2,
+A181546,0,formula,,5000,,"sum(k=0,floor(n/2),binomial(n-k,k)^4)"
+A181547,0,formula,,5000,,"sum(k=0,floor(n/2),binomial(n-k,k)^5)"
 A181549,0,multiplicative,,,0,p+1 if e=1; p^e+p^(e-1)-p^(e-2) if e>1
 A181560,0,recurrence,proven,0 1 2 0 -1,1 0 0 0 0,
 A181565,0,recurrence,proven,3 -2,4 7,
@@ -96,6 +113,7 @@ A181880,0,recurrence,proven,4 3 1,1 4 19,
 A181888,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 9 64 259 784 1974,
 A181889,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 64 784 4368 16368 48048 119392,
 A181890,0,recurrence,proven,3 -3 1,5 27 65,
+A181892,4,formula,,100000,,(n!/4-1)^2
 A181900,0,recurrence,proven,0 3 0 -3 0 1,0 1 8 9 32 25,
 A181961,0,recurrence,proven,12 -3 -25 -2 1,1 18 199 2309 26660,
 A181963,0,recurrence,proven,3 -3 1,14083 12923 11813,

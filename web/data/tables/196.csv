@@ -1,5 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A196081,0,recurrence,proven,0 1 0 1 0 -1,10 0 11 0 12 1,
+A196152,1,formula,,2000,,"sum(k=1,n,A002808(k)^A002808(n+1-k))"
+A196221,0,formula,,1000000,,"binomial(n+10,10)*9^n"
+A196258,0,formula,,100000,,11^n*n!
 A196279,0,recurrence,proven,1 0 0 0 0 0 0 0 0 1 -1,0 -2 -1 0 -2 -1 0 -2 -1 0 1,
 A196280,0,recurrence,proven,80 -2880 61440 -860160 8257536 -55050240 251658240 -754974720 1342177280 -1073741824,1 80 3520 112640 2928640 65601536 1312030720 23991418880 407854120960 6525665935360,
 A196288,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 2 258 6564 65540 390630 1679622 5764808 16777224,
@@ -25,6 +28,10 @@ A196407,0,constant,,,,"solve(exp(-x)-2*sin(x),0.35)"
 A196408,0,constant,,,,"solve(exp(-x)-3*sin(x),0.25)"
 A196409,0,constant,,,,"solve(exp(-x)-4*sin(x),0.20)"
 A196410,5,recurrence,proven,4 -4,5 12,
+A196411,0,formula,,200000,,n!-n^4
+A196412,0,formula,,200000,,n!-n^5
+A196413,0,formula,,200000,,n!-n^6
+A196414,0,formula,,200000,,n!-n^7
 A196462,0,constant,,,,"solve(exp(-x)-5*sin(x),0.16)"
 A196463,0,constant,,,,"solve(exp(-x)-6*sin(x),0.14)"
 A196468,1,recurrence,proven,5 0 -4,11 53 255,
@@ -50,6 +57,7 @@ A196522,0,constant,,,,pi*(1+sqrt(2))/8
 A196524,1,multiplicative,,,,(2*e+1)*(p-1)*p^(e-1)
 A196525,0,constant,,,,log(1+sqrt(2))/sqrt(2)
 A196530,0,constant,,,,log(2+sqrt(3))/sqrt(3)
+A196532,0,formula,,20000,1,(n+1)!*((A001008(n)/A002805(n))+(A001008(n+1)/A002805(n+1)))
 A196533,2,constant,,,,15*e
 A196535,0,constant,,,,"(root(2,4)-1)*Gamma(1/4)/(root(2,4)^11*root(pi,4)^3)"
 A196548,0,constant,,,,(pi/sqrt(3)-log(2))/9
@@ -93,8 +101,11 @@ A196664,0,recurrence,proven,16,1 11,
 A196665,0,recurrence,proven,19,1 13,
 A196666,0,recurrence,proven,22,1 15,
 A196676,0,recurrence,proven,25,1 17,
+A196678,0,formula,,1000000,,"5*binomial(4*n+5,n)/(4*n+5)"
 A196731,0,recurrence,proven,12,1 11,
 A196737,1,constant,,,,4*pi^2/sqrt(35)
+A196738,0,formula,,200000,,n!-n^8
+A196739,0,formula,,200000,,n!-n^10
 A196751,1,constant,,,,8*pi^4/729
 A196754,0,constant,,,,"solve(1-3*x*sin(x),0.59)"
 A196755,0,constant,,,,"solve(1-4*x*sin(x),0.51)"
@@ -112,8 +123,12 @@ A196770,1,constant,,,,"solve(1-x*sin(x-pi/5),1.4)"
 A196771,1,constant,,,,"solve(1-x*sin(x-pi/6),1.3)"
 A196773,1,constant,,,,"solve(-1-x^2*cos(x),1.8)"
 A196787,1,recurrence,proven,3 -2 0 -1 1,1 1 1 3 6,
+A196789,0,formula,,,,"binomial(2*n+10,10)"
+A196790,10,formula,,,,"binomial(2*n-9,10)"
 A196791,0,recurrence,proven,13 -12,1 2,
 A196792,0,recurrence,proven,14 -13,1 2,
+A196794,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*2^k*(k+1)^(n-k))"
+A196795,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*3^k*(k+1)^(n-k))"
 A196816,1,constant,,,,"solve(1/(1+x^2)-cos(x),1.1)"
 A196817,1,constant,,,,"solve(1/(1+x^2)-2*cos(x),1.4)"
 A196818,1,constant,,,,"solve(1/(1+x^2)-3*cos(x),1.4)"
@@ -127,8 +142,10 @@ A196827,0,constant,,,,"solve(1/(1+x^2)-3*sin(x),0.30)"
 A196828,0,constant,,,,"solve(1/(1+x^2)-4*sin(x),0.23)"
 A196829,0,constant,,,,"solve(1/(1+x^2)-5*sin(x),0.19)"
 A196830,0,constant,,,,"solve(1/(1+x^2)-6*sin(x),0.16)"
+A196836,0,formula,,1000000,,(1^n+2^n+3^n+4^n)/2
 A196875,1,recurrence,proven,3 -2 0 0 -1 1,1 1 1 1 4 8,
 A196876,1,recurrence,proven,3 -2 0 0 0 0 0 -1 1,1 1 1 1 1 1 1 7 14,
 A196877,1,constant,,,,pi/2*(pi^2/12+log(2)^2)
 A196878,1,constant,,,,pi/8*(6*zeta3+pi^2*log(2)+4*log(2)^3)
 A196932,1,constant,,,,sinh(1)*cosh(1)
+A196995,1,formula,,500,0,"(-1)^binomial(n,2)*2^(n^2-1)*n^(n^2)"

@@ -1,4 +1,11 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A353009,0,formula,,2000,,"sum(k=0,floor(n/2),(n-2*k)^(n-2*k))"
+A353013,0,formula,,2000,,"sum(k=0,floor(n/2),(n-2*k)^(n-k))"
+A353014,0,formula,,2000,,"sum(k=0,floor(n/3),(n-3*k)^(n-2*k))"
+A353015,0,formula,,2000,,"sum(k=0,floor(n/3),(n-3*k)^n)"
+A353016,0,formula,,2000,,"sum(k=0,floor(n/2),(n-2*k)^(2*k))"
+A353017,0,formula,,5000,,"sum(k=0,floor(n/3),(n-3*k)^(3*k))"
+A353018,0,formula,,2000,,"sum(k=0,floor(n/3),(n-3*k)^(n-3*k))"
 A353021,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 1 341 13013 196053 1733303 10787231 52253971 209609235 725520510 2230238010 6217887390 15973440990,
 A353029,1,recurrence,proven,14 -84 280 -560 672 -448 128,0 0 16 1152 16640 140800 887040,
 A353047,5,recurrence,proven,9 -31 51 -40 12,12 108 600 2664 10404,
@@ -16,6 +23,10 @@ A353151,1,multiplicative,,,,"(p^(e+1)-1)/(p-1) if p%4=3; (p^(e+1)+1-coeff((2*1-2
 A353207,0,recurrence,proven,13 -46 50 -16,1 6 54 474,
 A353212,1,recurrence,proven,1 0 0 1 -1,1 1 2 2 3 4 5 6 7 7,
 A353232,1,recurrence,proven,6 -15 20 -15 6 -1,0 2 6 13 26 51,
+A353287,0,formula,,500,,"sum(k=0,floor(n/2),k^k*stirling2(n-k,k))"
+A353288,0,formula,,500,,"sum(k=0,floor(n/2),k^(n-2*k)*stirling2(n-k,k))"
+A353289,0,formula,,500,,"sum(k=0,floor(n/2),(n-k)^k*abs((-1)^(n-k-k)*stirling1(n-k,k)))"
+A353290,0,formula,,500,,"sum(k=0,floor(n/2),(n-k)^(n-2*k)*abs((-1)^(n-k-k)*stirling1(n-k,k)))"
 A353314,0,recurrence,proven,0 0 2 0 0 -1,0 4 5 3 9 10,
 A353322,1,recurrence,proven,0 0 0 0 0 0 0 1,0 0 1 0 2 0 2 2 1 0 4 0 2 8 0 0 1 8 4 8 2 8 2 2,
 A353327,0,recurrence,proven,0 0 2 0 0 -1,0 3 3 0 5 5,
@@ -31,6 +42,7 @@ A353581,0,recurrence,proven,2 0 2 1,0 0 2 1,
 A353582,0,recurrence,proven,3 -2 2 -1 -1,0 0 2 3 5,
 A353627,1,multiplicative,,,,1 if p=2; 1 if p>2 and e=1; 0 if e>1
 A353628,1,multiplicative,,,,(((p^(e+1)-1)*(p^(e+2)-1))/((p-1)*(p^2-1)))%2
+A353670,1,formula,,,,A010051(A000265(n))
 A353749,1,multiplicative,,,,A000010(p^e)*A064989(p^e)
 A353752,1,multiplicative,,,,A000010(A000203(p^e))
 A353769,0,constant,,,,pi/2+log((sqrt(2)+1)*(sqrt(6)-1)/sqrt(5))-2*arcsin(sqrt(2/5))
@@ -38,6 +50,7 @@ A353770,0,constant,,,,sqrt(3)/2*(pi/12+log(sqrt(2)+1)-log(sqrt(3)+2)/2)
 A353771,1,constant,,,,2*pi/(3*sqrt(3))+sqrt(6)*log(sqrt(3)+2)-2*sqrt(6)*log(sqrt(3)+sqrt(2))/3
 A353772,0,constant,,,,6*sqrt(3)*(pi/3-arctan(sqrt(2)))
 A353773,0,constant,,,,sqrt(2)*log(3*(sqrt(2)-1))+arctan(sqrt(2)/4)
+A353776,1,formula,,,,"sumdiv(k,n,(n/k)%k)"
 A353789,1,multiplicative,,,,((nextprime(p))-1)*(nextprime(p))^(e-1)*p^e
 A353791,1,multiplicative,,,,1 if p=2; ((p-1)*(prevprime(p)))^e
 A353792,1,multiplicative,,,,A003958(A000203(p^e))*A064989(A000203(p^e))
@@ -57,3 +70,4 @@ A353957,1,recurrence,proven,5 -4,113 453,
 A353964,0,recurrence,proven,1 5 2,1 1 6,
 A353965,0,recurrence,proven,3 9 -1 2,1 1 13 47,
 A353974,0,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,0 1 5 14 21 28 37 41 42 51,
+A353992,1,formula,,2000,,"n!*sum(k=1,n,sumdiv(j,k,(k/j)^j/j))"

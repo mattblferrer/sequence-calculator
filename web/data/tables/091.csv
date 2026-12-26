@@ -21,6 +21,7 @@ A091074,1,recurrence,proven,1 1,12 67,
 A091084,0,recurrence,proven,0 0 0 1,0 1 1 3 5,
 A091085,0,recurrence,proven,0 0 0 1,1 0 2 2 6,
 A091086,0,recurrence,proven,0 0 0 1,0 1 2 5,
+A091087,0,formula,,,0,floor(sqrt(2)*n)+floor(n/sqrt(2))
 A091095,0,recurrence,proven,0 16,1 4 -8,
 A091096,0,recurrence,proven,0 25,1 5 -15,
 A091097,0,recurrence,proven,0 36,1 6 -24,
@@ -35,16 +36,21 @@ A091140,1,recurrence,proven,2 4 -2,1 3 9,
 A091141,1,recurrence,proven,2 4 -2,1 4 13,
 A091142,1,recurrence,proven,2 4 -2,1 2 6,
 A091143,0,recurrence,proven,4 8 -32,1 4 24,
+A091144,0,formula,,100000,,"binomial(n^2,n)/(1+(n-1)*n)"
+A091146,0,formula,,20000,,ceiling((n-sqrt(n))^n)
 A091270,0,recurrence,proven,3 -2,0 2 5 13,
 A091281,0,recurrence,proven,15 24 -360,1 5 91,
 A091306,1,multiplicative,,,,p^2+1 if e=1; 1 if e>1
 A091307,1,recurrence,proven,3 -2,6 28 52,
+A091324,0,formula,,10,,(2^n)^(2^n)-(2^n-1)^(2^n)
 A091337,0,recurrence,proven,0 0 0 -1,0 1 0 -1,
 A091338,1,multiplicative,,,,"kronecker(3,p)^e"
 A091343,0,constant,,,,"Gamma(1/4)/(2*root(pi,4)^3)"
 A091344,0,recurrence,proven,6 -11 6,0 1 7,
 A091347,0,recurrence,proven,10 -35 50 -24,0 1 15 115,
 A091348,0,recurrence,proven,15 -85 225 -274 120,0 1 31 391 3451,
+A091363,0,formula,,200000,,n!*n^3
+A091364,0,formula,,200000,,n!*n^4
 A091379,1,multiplicative,,,,0 if p%4=3; 2
 A091392,1,multiplicative,,,,"1+kronecker(-2,p)"
 A091393,1,multiplicative,,,,"1+kronecker(-3,p)"
@@ -63,11 +69,16 @@ A091474,0,constant,,,,pi^2*(2-sqrt(2))/32
 A091475,0,constant,,,,catalan-pi^2/16+pi*log(2)/4
 A091476,1,constant,,,,pi^2/4
 A091477,0,constant,,,,3*catalan*pi/4-pi^3/64+pi^2*log(64)/64-105*zeta3/64
+A091482,0,formula,,100000,,(3*n)^n
+A091483,0,formula,,100000,,(4*n)^n
+A091496,0,formula,,2000,1,"sum(k=0,n,binomial(6*n,2*n-2*k)*binomial(n+k-1,k))"
 A091498,0,recurrence,proven,1 1 0 0 -1 0 -2 0 1 1 1 1 0 -2 0 -1 0 0 1 1 -1,1 2 3 5 8 11 17 23 31 41 54 68 88 109 135 165 202 241 291 344 407,
 A091505,0,constant,,,,(2+sqrt(2)+5*arcsinh(1))/15
 A091506,0,constant,,,,(2+sqrt(2)+5*arcsinh(1))/9
 A091512,1,multiplicative,,,,coeff(((1)/(1-2*x) if p=2; 1)/(1-p*x))
 A091519,1,multiplicative,,,,2^e*(2^(e+1)-1) if p=2; p^(2*e) if p>=3
+A091527,0,formula,,5000,1,"sum(k=0,floor(n/2),binomial(4*n,n-2*k)*binomial(n+k-1,k))"
+A091530,1,formula,,1000,,"sum(k=1,n,(A001008(k)/A002805(k))*k!*(n-k)!)"
 A091556,1,constant,,,,1/(1-gamma)
 A091573,0,recurrence,proven,2 -2 2 -1,7 12 17 24,
 A091574,0,recurrence,proven,0 2 0 -1,5 8 15 16,
@@ -80,6 +91,7 @@ A091650,1,recurrence,proven,2 3 -1 -1,1 3 7 21,
 A091651,0,constant,,,,(5-pi)/4
 A091667,0,constant,,,,((-1-sqrt(5))/2+sqrt((5+sqrt(5))/2))*exp(2*pi/5)
 A091668,0,constant,,,,"exp(2*pi/sqrt(5))*(sqrt(5)/(1+root(root(5,4)^3/sqrt((1+sqrt(5))/2)^5-1,5))-(1+sqrt(5))/2)"
+A091669,1,formula,,1000,,"2^(n-1)/n!*product(k=1,n-1,2^k-1)"
 A091670,1,constant,,,,Gamma(1/4)^4/(4*pi^3)
 A091671,0,constant,,,,3*Gamma(1/3)^6/(16*cbrt(2)^2*pi^4)
 A091672,0,constant,,,,"(sqrt(11-4*sqrt(6))-1)*Gamma(1/24)^4/(root(2,6)^29*root(3,4)^7*pi*Gamma(1/4)^2*Gamma(1/3)^2)"
@@ -93,20 +105,25 @@ A091693,0,recurrence,proven,22 -141 220 -100,1 2 23 334,
 A091701,0,recurrence,proven,4 3 -2 -1,1 3 14 63,
 A091702,0,recurrence,proven,3 2 -2 -1,1 2 7 23,
 A091703,0,recurrence,proven,0 0 0 0 2 0 0 0 0 -1,0 1 2 3 4 0 6 7 8 9,
+A091712,0,formula,,100000,1 2 2,6*(2*n-4)!/((n-2)!*n!)
 A091720,0,recurrence,proven,0 0 1,8 34 17,
 A091721,0,recurrence,proven,0 0 0 0 1,5 27 16 21 49,
 A091722,0,recurrence,proven,1 -1 1,4 36 55,
 A091724,1,constant,,,,exp(2*gamma)
 A091732,1,multiplicative,,,,"product(k,0,log(e,2),(p^(2^k)-1 if bitand(e,2^k)!=0; 1))"
+A091759,0,formula,,100000,,0^n+2*((n+1)^n-(-1)^n)/(n+2)
+A091760,0,formula,,100000,,0^n+3*((n+2)^n/(n+3)-(-1)^n/(n+3))
 A091761,0,recurrence,proven,34 -1,0 1,
 A091773,0,recurrence,proven,3 -3 2 -3 4 -4 3 -2 3 -3 1,1 2 4 8 14 23 36 54 78 110 151,
 A091774,0,recurrence,proven,3 -3 3 -6 7 -6 6 -6 7 -6 3 -3 3 -1,1 2 4 8 14 24 39 60 90 132 188 262 359 482,
 A091775,1,recurrence,proven,30 -273 820 -576,30 354 4890 72354,
+A091777,1,formula,,200,,(n^2)!/((n-1)^2)!
 A091778,0,recurrence,proven,3 -3 3 -6 7 -6 7 -9 10 -9 9 -10 9 -7 6 -7 6 -3 3 -3 1,1 2 4 8 14 24 40 63 96 144 210 300 422 582 791 1062 1406 1840 2384 3056 3882,
 A091779,0,recurrence,proven,4 -6 6 -9 13 -13 13 -16 19 -19 18 -19 19 -16 13 -13 13 -9 6 -6 4 -1,1 2 4 8 14 24 40 64 99 150 222 322 460 646 894 1222 1649 2200 2906 3800 4924 6328,
 A091812,0,constant,,,,gamma*log(2)-log(2)^2/2
 A091823,1,recurrence,proven,3 -3 1,4 13 26,
 A091848,1,recurrence,proven,1 1 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -1 -1 1,0 0 0 0 0 0 1 1 2 3 3 4 5 6 7 8 9 11 12 14 15 17 18 21 22 25 26,
+A091868,0,formula,,500,,(n!)^(n+1)
 A091870,0,recurrence,proven,8 -11,0 1,
 A091881,0,recurrence,proven,17 -16,1 6,
 A091882,0,recurrence,proven,15,1 5,
@@ -125,6 +142,7 @@ A091928,0,recurrence,proven,6 5,1 5,
 A091929,0,recurrence,proven,6 11,1 0,
 A091933,2,constant,,,,e^3
 A091940,1,recurrence,proven,5 -10 10 -5 1,0 2 18 84 260,
+A091946,0,formula,,500000,,floor(11^n/10^n)
 A091962,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 1 42 594 4719 26026 111384 395352 1215126 3331251 8321170,
 A091971,0,recurrence,proven,1 0 1 -1 1 -1 0 -1 1,1 0 0 1 1 2 2 1 3,
 A091972,0,recurrence,proven,1 -1 2 -1 1 -1,1 0 0 1 1 1,

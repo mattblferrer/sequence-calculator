@@ -67,6 +67,8 @@ A398286,1,constant,,,,2*catalan^2+37*1/90*pi^4/64
 A398309,0,recurrence,proven,2 2,1 0 3 0,
 A398310,0,recurrence,proven,4 5 -10,1 0 5 10 40,
 A398363,1,constant,,,,log(2)*1/6*pi^2+zeta3/4-log(2)^3/3
+A398364,0,formula,,20000,,"sum(k=0,floor(n/7),binomial(2*k,k)*binomial(n-5*k,2*k))"
+A398365,0,formula,,20000,,"sum(k=0,floor(n/8),binomial(2*k,k)*binomial(n-6*k,2*k))"
 A398385,0,constant,,,,9*zeta3/2-4*log(2)*1/6*pi^2
 A398386,1,constant,,,,2*pi*catalan-25*zeta3/8
 A398387,2,constant,,,,21*zeta3/2
@@ -82,8 +84,11 @@ A398448,3,recurrence,proven,6 -12 20 -36 0 0 0 144 160 192 192 64,43 168 620 222
 A398455,1,constant,,,,101*zeta(5)/16-5*1/6*pi^2*zeta3/4
 A398463,1,multiplicative,,,,e^2*p^e
 A398517,0,recurrence,proven,4 -6 4 -1,1 2 6 17,
+A398536,1,formula,,50000,1,(1-n^(2*n+2))/(1-n^2)-1
+A398537,0,formula,,2000,,"sum(k=0,floor(n/2),binomial(n-k,k)*(n^2+1)^(n-2*k)*n^(2*k))"
 A398538,2,recurrence,proven,2 0 6 9,1 1 2 10,
 A398559,0,recurrence,proven,5 -10 10 -5 1,247889 201973 162359 128489 99829,
+A398565,0,formula,,20,,3^(2^n-1)
 A398567,1,recurrence,proven,4 16 -6 -16 4 1,16 82 504 3178 20072 126872,
 A398576,1,multiplicative,,,,-A008836(e)
 A398585,0,constant,,,,35*zeta3/64+3*log(2)*1/6*pi^2/16
@@ -123,6 +128,8 @@ A398682,1,constant,,,,pi*log(2)/4+((4*catalan)/4)/2
 A398696,0,recurrence,proven,11 1 -11,0 8 90,
 A398697,0,recurrence,proven,11 1 -11,0 2 30,
 A398709,1,recurrence,proven,6 -7 2,4 20 94,
+A398721,1,formula,,,,((floor(n/2)^2+ceiling(n/2)^2)^4-n^4)/2
+A398725,1,formula,,,,((floor(n/2)^2+ceiling(n/2)^2)^6-n^6)/2
 A398727,0,recurrence,proven,4 -7 8 -7 4 -1,0 3 16 45 95 172,
 A398728,0,recurrence,proven,4 -7 8 -7 4 -1,0 4 17 45 95 173,
 A398729,0,recurrence,proven,4 -7 8 -7 4 -1,0 -1 -1 1 5 12,
@@ -163,6 +170,7 @@ A398870,0,recurrence,proven,7 -10 10 -5 1,1 3 17 95 521,
 A398879,0,recurrence,proven,10 -10 10 -5 1,1 6 56 506 4556,
 A398906,0,recurrence,proven,2 -1 1 -2 1,1 3 7 13 21 30 43 57,
 A398907,0,constant,,,,17*zeta(5)/8-1/6*pi^2*zeta3/2+2*log(2)^3*1/6*pi^2-log(2)^2*zeta3-9*log(2)*1/90*pi^4/4
+A398914,0,formula,,1000000,,"n*(n+2)*binomial(2*n+1,n+1)"
 A398924,1,recurrence,proven,2 0 -2 1,0 4 14 31 53,
 A398929,1,recurrence,proven,0 1 1 0 -1,2 2 5 5 7,
 A398938,3,constant,,,,"solve(6561*x^8-163806300*x^6+3846436875*x^4-156375000*x^2+390625,157)"
@@ -175,3 +183,4 @@ A398944,0,constant,,,,arccos(2-3*(cos(pi/10)-cos(pi/5))-cos(3*pi/10))
 A398945,1,constant,,,,arccos(1/2-cos(pi/10))
 A398946,1,constant,,,,arccos((2-3*sqrt(5)-2*sqrt(125+38*sqrt(5)))/41)
 A398964,1,multiplicative,derived,,,"coeff((1+4*x^2-1024*x^6)/((1-4*x)*(1-2048*x^6))) if p=2; coeff((1+54*x^2-59049*x^6)/((1-9*x)*(1-177147*x^6))) if p=3; p^2 if e=1; p^(2*e-2)*(p^2-1)+(p^(2*e-1) if e<=3; p^5*(gcd(3,p-1)*(p-1)*p^(2*e-7)+(p^(2*e-7) if e<=5; p^6 if e=6; p^6*a(p^(e-6)))))"
+A398985,1,formula,,50000,,"n*binomial(n*(n+1),n)/(2*(n^2+n-1))"

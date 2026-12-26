@@ -1,9 +1,11 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A227006,1,recurrence,proven,2 -1,5 6 9 10 11 12 13 14 16 17 18 19 20 21 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 45 46,
 A227026,1,recurrence,proven,7 -7 1,3 5 6 7 11 14 15 58 85 493 638 2871 16731 97513,
+A227035,0,formula,,10000,,"sum(k=0,floor(n/4),binomial(n,4*k)*binomial(5*k,k)/(4*k+1))"
 A227036,0,recurrence,proven,2 -1 2 -2,2 4 8 16,
 A227039,0,recurrence,proven,4562498 -1,1 4562499,
 A227040,0,recurrence,proven,4562498 -1,1 4562497,
+A227044,0,formula,,100,,"sum(k=0,2*n,(-2)^k*k!*stirling2(2*n,k))"
 A227047,0,recurrence,proven,1 0 1 0 1 1,0 0 1 1 2 3,
 A227091,1,multiplicative,,,,"2^(min(e,3)) if p=2; 4 if p%4=1; 2 if p%4=3"
 A227093,0,constant,,,,1/9899
@@ -22,6 +24,7 @@ A227150,0,recurrence,proven,125619266 -1,1 62809633,
 A227151,0,recurrence,proven,125619266 -1,0 1,
 A227152,0,recurrence,proven,402 -1,1 201,
 A227168,1,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,1 1 36 4 25 9 196 16 81 25 484 36,
+A227169,0,formula,,50000,,3*((2*n+2)!)^2/(n!*(n+1)!*(n+2)!*(n+3)!)
 A227200,0,recurrence,proven,3 -1 -2,0 1 0,
 A227209,0,recurrence,proven,8 -21 22 -8,1 8 43 198,
 A227239,1,series,,0 1 0 50000,,x*(eta(x^2)^12+x*8*eta(x^4)^12)
@@ -40,11 +43,16 @@ A227356,1,recurrence,proven,2 1 -3 1 -1 0 1,1 2 5 10 20 36 65,
 A227375,0,recurrence,unproven,1 1 1 0 0 -2 -2 -1 0 1 1 1,1 1 1 2 3 5 9 14 24 41 69 118,
 A227376,0,recurrence,proven,1 1 1 0 -1 -1 -1,1 1 2 4 7 12 21,
 A227380,0,recurrence,proven,2 -3 4 -3 2 -1,0 2 2 3 8 10,
+A227391,0,formula,,1000000,,round(3*(4/3)^n)
 A227400,0,constant,,,,5/(3*phi^2)
+A227402,0,formula,,110,1,"sum(k=0,n^2-1,binomial(n+2*k-1,2*k))"
+A227403,0,formula,,200,,"sum(k=0,n,binomial(n^2,n*k)*binomial(n*k,k^2))"
+A227415,0,formula,,200000,,A006882(n+1)%A006882(n)
 A227417,1,recurrence,proven,1 0 1 -1,1 5 8 2,
 A227430,0,recurrence,proven,6 -15 20 -15 6,0 0 1 3 6 10,
 A227438,1,recurrence,proven,4 -2 6,4 16 62,
 A227451,0,recurrence,proven,4 1 -4,0 1 5 18 77,
+A227469,0,formula,,50000,,"binomial((n+1)^2,n)*(2*n+1)/(n+1)^2"
 A227482,0,recurrence,proven,11 -42 64 -32,4644 101007 945783 6458535,
 A227483,0,recurrence,proven,15 -86 232 -288 128,23529 1111869 16608702 159373080 1213425084,
 A227485,0,recurrence,proven,19 -150 636 -1560 2208 -1664 512,1165 795061 19190411 222761135 1865766759 13037931735 81350611063,
@@ -61,6 +69,7 @@ A227501,1,multiplicative,,,,2*3^e if p=3; (p+1)*p^(e-1) if p%3=2; (p-1)*p^(e-1) 
 A227524,0,recurrence,proven,39 -351 729,1 39 1170,
 A227541,0,recurrence,proven,2 0 -2 1,0 3 13 29,
 A227542,0,recurrence,proven,1 0 0 1 -1,0 0 1 0 2 3 1 2,
+A227546,0,formula,,200000,,n!+n^2+1
 A227553,1,multiplicative,derived,,,"(4 if e=1; 2^(2*e-1)) if p=2; p^(2*e-1)*(p+kronecker(-4,p))"
 A227582,1,recurrence,proven,2 -1 0 0 1 -2 1,2 7 14 23 35 50 67,
 A227628,1,multiplicative,derived,,,2 if p=2; 2+p^(2*e-1)*(p+1)

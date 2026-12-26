@@ -7,6 +7,8 @@ A073006,1,constant,,,,Gamma(2/3)
 A073010,0,constant,,,,pi/sqrt(27)
 A073011,1,constant,,,,"solve(x^10+x^9-x^7-x^6-x^5-x^4-x^3+x+1,1.1)"
 A073012,0,constant,,,,4/105+17/105*sqrt(2)-2/35*sqrt(3)+1/5*log(1+sqrt(2))+2/5*log(2+sqrt(3))-1/15*pi
+A073013,1,formula,,500,,"1/2*sum(k=1,n,(n+k)!/(k!)^2)"
+A073014,1,formula,,500,,"n!/2*sum(k=1,n,(n+k)!/(k!)^3)"
 A073016,0,constant,,,,(9+2*sqrt(3)*pi)/27
 A073017,1,constant,,,,cosh(sqrt(3)*pi/2)/pi
 A073018,0,constant,,,,gamma^e
@@ -14,11 +16,16 @@ A073031,0,recurrence,proven,1 1 0 0 1 0 0 0 0 1,1 1 2 3 5 9 15 26 44 75,
 A073032,1,recurrence,proven,0 0 0 1,18048976 20100368 18914992 19252208,
 A073033,1,recurrence,proven,0 0 0 1,18656380 20522060 28630036 24289964,
 A073052,0,constant,,,,cos(pi/7)
+A073065,1,formula,,1000000000,,A000040(n)*A000040(A000040(n))
 A073084,0,constant,,,,"-solve(2^x-x^2,-0.76)"
 A073103,1,multiplicative,,,,"p^(min(e-1,3)) if p=2; 4 if p%4=1; 2 if p%4=3"
+A073113,0,formula,,20,,2^(2^n+n)
 A073145,0,recurrence,proven,-1 -1 1,3 -1 -1,
+A073170,1,formula,,20000000000,0 0,A000040(n-1)-n+1
 A073184,1,multiplicative,,,,2 if e=1; 3 if e>1
 A073185,1,multiplicative,,,,1+p if e=1; 1+p+p^2 if e>1
+A073188,0,formula,,,,floor(sqrt(6*n+6)-3/2)
+A073225,0,formula,,100000,,ceiling(n^n/n!)
 A073226,2,constant,,,,exp(e)
 A073227,7,constant,,,,exp(exp(e))
 A073228,4,constant,,,,exp(e)^e
@@ -36,6 +43,8 @@ A073241,0,constant,,,,(1/pi)^((1/pi)^(1/pi))
 A073242,0,constant,,,,((1/pi)^(1/pi))^(1/pi)
 A073243,0,constant,,,,"solve(x-1/pi^x,0.53)"
 A073244,0,constant,,,,pi-e
+A073271,1,formula,,10000000000,,floor(A000040(n)*A000040(n+2)/A000040(n+1))
+A073273,1,formula,,10000000000,,floor(sqrt(A000040(n)*A000040(n+2)))
 A073301,1,recurrence,proven,0 0 2 0 0 1,1 2 3 5 7 8 12 17,
 A073313,0,recurrence,proven,4 -4 2,3 4 8,
 A073314,0,recurrence,proven,2 0 -2,3 2 4,
@@ -63,12 +72,16 @@ A073392,0,recurrence,proven,12 -48 40 180 -288 -384 576 720 -320 -768 -384 -64,1
 A073393,0,recurrence,proven,14 -70 112 196 -728 -168 1920 336 -2912 -1568 1792 2240 896 128,1 14 126 896 5488 30240 153888 735744 3344544 14581952 61378240 250693632 997593856 3880249856,
 A073394,0,recurrence,proven,16 -96 224 112 -1344 896 3712 -3168 -7424 3584 10752 1792 -7168 -6144 -2048 -256,1 16 160 1248 8304 49344 269184 1372800 6628512 30584576 135804416 583471616 2436145920 9919484928 39503038464 154230921216,
 A073397,0,recurrence,proven,18 -126 384 -144 -2016 3360 4608 -12384 -8512 24768 18432 -26880 -32256 4608 24576 16128 4608 512,1 18 198 1680 12060 76824 446952 2420352 12363120 60151520 280833696 1265442048 5528697408 23507763840 97575960960 396398370816 1579498956288 6184543546368,
+A073425,0,formula,,50000000000,0,A000720(A002808(n))
 A073446,0,recurrence,proven,1 4 5 2 -1 1,6 1 9 28 77 231,
 A073447,1,constant,,,,1/sin(1)
 A073448,1,constant,,,,1/cos(1)
 A073449,0,constant,,,,1/tan(1)
+A073458,1,formula,,20000000000,,floor(A000040(n)/A002808(n))
 A073496,0,recurrence,proven,-1 -3 1,3 -1 -5,
+A073497,1,formula,,20000000000,,n^2-A000040(n)
 A073498,0,recurrence,proven,4 -6 2,3 4 4,
+A073530,0,formula,,2000,1,"1/n*sum(k=0,n,binomial(n,k)*binomial(n+k,k+1)*binomial(n+k,k))"
 A073548,1,recurrence,proven,11 -10,1 6 66,
 A073549,1,recurrence,proven,11 -10,0 6,
 A073550,1,recurrence,proven,11 -10,3 14 134,
@@ -81,6 +94,8 @@ A073577,1,recurrence,proven,3 -3 1,7 23 47,
 A073583,1,recurrence,proven,1 0 0 0 0 0 0 0 -1 1,1 2 1 0 5 2 6 3 1 5 7,
 A073636,1,recurrence,proven,0 0 1,1 8 9,
 A073702,0,recurrence,proven,0 -1 6 3 2 -1,9 1 1 25 25 1,
+A073705,1,formula,,2000000,,"sumdiv(k,n,(n/k)^(2*k))"
+A073706,1,formula,,2000000,,"sumdiv(k,n,(n/k)^(3*k))"
 A073717,0,recurrence,proven,3 1 1,0 1 4,
 A073724,0,recurrence,proven,6 -9 4,1 3 9,
 A073728,0,recurrence,proven,1 1 1,3 4 7,
@@ -93,9 +108,11 @@ A073747,1,constant,,,,1/tanh(1)
 A073748,0,recurrence,proven,2 3 6 -1 0 -1,-3 3 3 21 77 231,
 A073760,1,recurrence,proven,2 -1,6 10,
 A073762,1,recurrence,proven,2 -1,12 36,
+A073775,0,formula,,,,1/3*n^3+9/2*n^2+85/6*n-2
 A073778,0,recurrence,proven,2 1 0 -3 -2 -1,0 0 0 0 1 2,
 A073782,0,recurrence,proven,2 1 0 -3 -2 -1,9 6 19 48 89 190,
 A073817,0,recurrence,proven,1 1 1 1,4 1 3 7,
+A073829,1,formula,,200000,,4*((n-1)!+1)+n
 A073845,1,recurrence,proven,-1 3 2,1 1 0,
 A073937,0,recurrence,proven,1 -1 1 1,4 1 -1 1,
 A073947,1,recurrence,proven,6 -15 27 -36 27,1 1 3 9 21,

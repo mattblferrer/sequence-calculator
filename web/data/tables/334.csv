@@ -1,9 +1,13 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A334000,0,formula,,5000,,"product(k=0,floor(((2*n+1)-1)/2),(2*n+1)-2*k)*sum(k=0,n,k/(2*k+1))"
+A334066,1,formula,,5000,,"product(k=0,floor(((2*n-1)-1)/2),(2*n-1)-2*k)*sum(k=1,n,k/(2*k-1))"
 A334135,0,recurrence,proven,14 -34 14 -1,1 7 71 769,
 A334179,0,recurrence,proven,52 -673 2548 -3856 2548 -673 52 -1,1 18 539 17753 603126 20721019 714790675 24693540102,
 A334244,1,recurrence,proven,0 64 0 1 0 -64,1 15 81 959 5185 61391,
+A334258,1,formula,,200,,"sum(k=1,n,(-1)^(n-k)*stirling2(n,k)*n^(k-1))"
 A334277,1,recurrence,proven,4 -1,12 42,
 A334281,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 0 0 24 600 7560 61320 351120,
+A334289,1,formula,,500000,,"sum(k=1,n-1,(2*n-k)*(1-ceiling(k*(2*n-k)/(2*n-2*k))+floor(k*(2*n-k)/(2*n-2*k))))"
 A334293,0,recurrence,proven,2 3 1,1 0 2,
 A334320,0,recurrence,proven,1 2 -2 -1 1,0 0 1 1 5 6,
 A334340,1,recurrence,proven,8 16 -128 1 -8 -16 128,1 11 81 699 5441 43723 349201,
@@ -33,6 +37,7 @@ A334656,0,recurrence,proven,0 6 9,1 0 4,
 A334657,1,multiplicative,,,,-p^2 if e=1; 0
 A334659,1,multiplicative,,,,-p^3 if e=1; 0
 A334660,1,multiplicative,,,,-p^4 if e=1; 0
+A334670,0,formula,,5000,,"product(k=0,floor(((2*n+1)-1)/2),(2*n+1)-2*k)*sum(k=1,n,1/(2*k+1))"
 A334673,0,recurrence,proven,24 -24 1,0 1 24,
 A334694,0,recurrence,proven,5 -10 10 -5 1,0 4 17 51 124,
 A334697,1,recurrence,proven,5 -10 10 -5 1,1 50 363 1360 3665,
@@ -44,4 +49,6 @@ A334908,0,recurrence,proven,10 120 -320 -1024,1 10 220 3080,
 A334909,0,recurrence,proven,30 -280 960 -1024,1 35 770 14260,
 A334931,1,recurrence,proven,0 0 0 0 0 0 0 2097153 0 0 0 0 0 0 0 -2097152,151 233 1483 1693 10707 13029 644007 941241 317049751 490370281 3111314891 3550957213 22455577043 27325461221 1350581212071 1973926386873,
 A334932,1,recurrence,proven,0 65 0 -64,2535 3705 162279 237177,
+A334935,0,formula,,5000,,"(n!)^2/8*(n*(7*n+13)-2*(n+1)*sum(k=1,n,1/k)-4*(n+1)^2*sum(k=1,n,1/k^2))"
+A334986,1,formula,,200,,"sum(k=0,n-1,(-1)^k*stirling2(n-1,k)*n^(k-1))"
 A334991,0,recurrence,proven,22 -72,4 58,

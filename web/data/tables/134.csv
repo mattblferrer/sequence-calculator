@@ -25,14 +25,18 @@ A134153,0,recurrence,proven,3 -3 1,1 25 79,
 A134154,0,recurrence,proven,3 -3 1,1 7 43,
 A134155,0,recurrence,proven,5 -10 10 -5 1,1 1807 21883 100801 303829,
 A134158,0,recurrence,proven,5 -10 10 -5 1,1 2191 24583 109513 324013,
+A134159,0,formula,,,,13+165*n+756*n^2+1470*n^3+1029*n^4
 A134160,0,recurrence,proven,5 -10 10 -5 1,163 7411 49981 180793 477463,
 A134161,0,recurrence,proven,5 -10 10 -5 1,373 10363 61723 210901 539041,
 A134163,0,recurrence,proven,5 -10 10 -5 1,1 187 1531 5977 16441,
+A134164,4,formula,,50000,,8*(6*n^2-37*n+60)*n^(n-7)*(2*n-7)!/(n-4)!
 A134165,0,recurrence,proven,10 -35 50 -24,1 3 8 24,
 A134168,0,recurrence,proven,10 -35 50 -24,1 3 9 30,
 A134169,0,recurrence,proven,7 -14 8,1 2 7,
 A134171,1,recurrence,proven,4 -6 4 -1,0 0 0 27,
 A134172,0,recurrence,proven,2 -3 4 -3 2 -1,0 0 1 2 1 1,
+A134173,0,formula,,200,,"sum(k=0,n,binomial(n,k)*binomial(2^k,n))"
+A134174,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*binomial(n,k)*binomial(2^k,n))"
 A134175,1,recurrence,proven,5 -10 10 -5 1,0 0 0 0 384,
 A134176,1,recurrence,proven,5 -10 10 -5 1,0 0 9 144 765,
 A134186,1,recurrence,proven,-1 2 2 0 -1,4 3 5 4 7,
@@ -49,6 +53,7 @@ A134271,0,recurrence,proven,0 1 2,0 1 2 0,
 A134287,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 30 315 1960 8820 31752 97020 261360 637065 1431430,
 A134288,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 28 336 2520 13860 60984 226512 736164 2147145 5725720 14158144 32821152 71954064,
 A134289,0,recurrence,proven,15 -105 455 -1365 3003 -5005 6435 -6435 5005 -3003 1365 -455 105 -15 1,1 36 540 4950 32670 169884 736164 2760615 9202050 27810640 77364144 200443464 488259720 1126753200 2478857040,
+A134295,1,formula,,2000,,"sum(k=1,n,(n-k)!*(k-1)!-(-1)^k)"
 A134297,0,recurrence,proven,2 -1,0 107,
 A134298,0,recurrence,proven,6 -15 20 -15 6 -1,0 14025517307 448816553824 3408200705601 14362129722368 43829741584375,
 A134300,0,recurrence,proven,-1 0 0 -1 -1,6 -4 2 -1 2,
@@ -61,6 +66,18 @@ A134327,0,recurrence,proven,6 -15 20 -15 6 -1,-1 -1 5 47 203 623,
 A134350,0,recurrence,proven,6 -11 6,1 7 23,
 A134351,0,recurrence,proven,3 -2,1 6 10,
 A134353,0,recurrence,proven,2 4 -8,1 2 8,
+A134354,1,formula,,20000,,round(2*pi*n^(2*n+1)*exp((-2)*n))
+A134356,1,formula,,200,,"product(k=1,n-1,(3*k+1)!/(n+k)!)"
+A134366,0,formula,,500,,(n!)^(n-1)
+A134367,0,formula,,500,,(n!)^(n-2)
+A134368,0,formula,,200,,((2*n)!)^(n+1)
+A134369,0,formula,,200,,((2*n+1)!)^(n+1)
+A134370,0,formula,,200,,((2*n+1)!)^(n+2)
+A134371,0,formula,,200,,((2*n)!)^n
+A134372,0,formula,,50000,,((2*n)!)^2
+A134373,0,formula,,20000,,((2*n)!)^3
+A134374,0,formula,,50000,,((2*n+1)!)^2
+A134375,0,formula,,50000,,(n!)^4
 A134393,1,recurrence,proven,5 -10 10 -5 1,1 3 8 20 45,
 A134396,0,recurrence,proven,8 -24 32 -16,1 3 9 27,
 A134401,0,recurrence,proven,4 -4,1 2 8,
@@ -69,6 +86,7 @@ A134410,0,recurrence,proven,2 1 -2 -1,6 3 19 27,
 A134418,0,recurrence,proven,2 4,1 5,
 A134429,0,recurrence,proven,-2 -2 -2 -1,3 -5 3 -5,
 A134430,0,recurrence,proven,1 -1 1,1 -2 -2,
+A134432,0,formula,,2000,,"(n+1)/2*sum(k=0,n,k*k!*binomial(n,k))"
 A134438,0,recurrence,proven,1 2 6 1 0 -1,1 1 3 10 23 62,
 A134449,1,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,0 2 5 29 39 129 150 374 410,
 A134450,1,recurrence,proven,6 -15 20 -15 6 -1,43175 1382000 10495575 44230400 134984375 335890800,
@@ -110,9 +128,14 @@ A134638,1,recurrence,proven,5 -9 7 -2,1 8 28 76,
 A134667,0,recurrence,proven,0 -1 0 -1,0 1 0 0,
 A134668,0,recurrence,proven,0 -1 0 -1,1 -1 0 0,
 A134683,0,recurrence,proven,0 4,1 2 3,
+A134684,0,formula,,100000,,n^(n+9)
 A134704,1,recurrence,proven,0 3 4 -5 -4,3 3 10 9 17,
+A134705,1,formula,,10,,A000396(n)/2^n
+A134706,1,formula,,10,,A000396(n)/2^n-1
 A134720,1,recurrence,proven,0 0 7 0 0 1 0 0 1,0 0 0 2 2 4 12 16 28,
 A134752,1,recurrence,proven,10 -9,5 29,
+A134772,0,formula,,200,,"4^(-n)*sum(k=0,n,(-1)^k*(2*n)!*n!*(4*n-2*k)!/(k!*(2*n-k)!*(n-k)!*6^(n-k)))"
+A134799,0,formula,,10,,3^((3^n-1)/2)
 A134804,0,recurrence,proven,0 0 0 0 0 0 0 0 1,0 1 3 6 1 6 3 1 0,
 A134812,0,recurrence,proven,0 2 4,0 1 -1 1,
 A134813,0,recurrence,proven,-2 -2,1 -3 3,
@@ -121,9 +144,26 @@ A134816,1,recurrence,proven,0 1 1,1 1 1,
 A134823,1,recurrence,proven,8 -6 -7 3 -3 -3,4 11 63 409 2818 19669,
 A134824,0,recurrence,proven,1,0 1 -1,
 A134869,1,recurrence,proven,3 -3 1,1 4 7 11,
+A134871,1,formula,,,1,A000005(n)+n-2
 A134874,1,recurrence,proven,137 0 0 133,1 137 18769 2571353,
 A134884,1,recurrence,proven,70 9112 9313 8978 8978,3 1 27269 1954390 385327519,
 A134888,0,recurrence,proven,453060,1,
+A134890,1,formula,,,,ceiling(n*exp(cos(n)))
+A134891,1,formula,,,,floor(n*exp(cos(n)))
+A134892,1,formula,,,,ceiling(n*exp(sin(n)))
+A134893,1,formula,,,,floor(n*exp(sin(n)))
+A134894,1,formula,,,,ceiling(n*exp(tan(n)))
+A134895,1,formula,,,,floor(n*exp(tan(n)))
+A134902,1,formula,,,,ceiling(n*exp(-cos(n)))
+A134903,1,formula,,,,floor(n*exp(-cos(n)))
+A134904,1,formula,,,,ceiling(n*exp(-sin(n)))
+A134905,1,formula,,,,floor(n*exp(-sin(n)))
+A134906,1,formula,,,,ceiling(n*exp(-tan(n)))
+A134907,1,formula,,,,floor(n*exp(-tan(n)))
+A134914,1,formula,,,,"ceiling(root(n,3))"
+A134917,1,formula,,,,"ceiling(root(n,3)^4)"
+A134918,1,formula,,,,"ceiling(root(n,3)^5)"
+A134919,1,formula,,,,"floor(root(n,3)^5)"
 A134927,0,recurrence,proven,3 3,1 1,
 A134931,0,recurrence,proven,4 -3,1 6,
 A134934,0,recurrence,proven,3 -3 1,1 225 841,

@@ -6,12 +6,18 @@ A191010,0,recurrence,proven,7 -8 -16,1 7 41,
 A191012,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 22 183 820 2605,
 A191014,0,recurrence,proven,10 2,0 1,
 A191102,0,constant,,,,1/3*arccos(6/pi^2-1)
+A191152,1,formula,,,,floor(4*n*exp(1))-2*floor(2*n*exp(1))
+A191153,1,formula,,,,floor(2*n*pi)-2*floor(n*pi)
+A191156,1,formula,,,,floor(6*n*pi)-2*floor(3*n*pi)
+A191162,1,formula,,,,floor(4*n*pi)-2*floor(2*n*pi)
+A191188,1,formula,,,,floor(8*n*pi)-2*floor(4*n*pi)
 A191272,0,recurrence,proven,3 3 4,0 4 17,
 A191275,1,recurrence,proven,1 0 0 0 0 0 1 -1,0 1 3 5 7 9 11 12,
 A191276,1,recurrence,proven,1 0 0 0 0 0 1 -1,0 1 4 5 7 8 11 12,
 A191296,2,recurrence,proven,7 -14 8,11 36 140 540,
 A191303,1,recurrence,proven,5 -10 10 -5 1,52029 316725 1093345 2811129 6031029,
 A191341,1,recurrence,proven,7 -14 8,3 11 51,
+A191349,0,formula,,5000,,"sum(k=0,floor(n/3),binomial(n-k,2*k)^2)"
 A191370,0,recurrence,proven,2 0 -1 2,1 2 4 2,
 A191413,0,recurrence,proven,3 -3 1,7 8 15,
 A191414,1,multiplicative,,,,p^(2*e)-1
@@ -19,20 +25,43 @@ A191465,0,recurrence,proven,11 -18,0 7,
 A191466,0,recurrence,proven,14 -45,0 4,
 A191467,0,recurrence,proven,16 -63,0 2,
 A191468,0,recurrence,proven,13 -40,0 3,
+A191472,1,formula,,10000000000,,2*A000040(n+2)-A000040(n+1)-A000040(n)
 A191484,0,recurrence,proven,5 -9 5 5 -9 5 -1,1 16 122 512 1563 3888 8404,
 A191489,0,recurrence,proven,6 -14 14 0 -14 14 -6 1,1 32 365 2048 7813 23328 58825 131072,
 A191494,0,recurrence,proven,7 -20 28 -14 -14 28 -20 7 -1,1 64 1094 8192 39063 139968 411772 1048576 2391485,
 A191495,0,recurrence,proven,8 -27 48 -42 0 42 -48 27 -8 1,1 128 3281 32768 195313 839808 2882401 8388608 21523361 50000000,
 A191497,0,recurrence,proven,2 0 0 -1 2,0 0 0 0 1,
+A191554,1,formula,,10,,"product(k=1,n,A000040(k)^(2^(k-1)))"
+A191555,0,formula,,20,,"product(k=1,n,A000040(k)^(2^(n-k)))"
 A191559,0,recurrence,proven,390625,25,
 A191560,0,recurrence,proven,390625,15625,
+A191561,1,formula,,2000000,,2^n%(3*n)
+A191562,1,formula,,1000000,,7^n%(3*n)
 A191566,0,recurrence,proven,5 14,1 1,
 A191567,0,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,0 6 4 30 3 70 24 126 10 198 60 286,
 A191584,0,recurrence,proven,1 4 -3 -3,1 0 4 1,
 A191593,0,recurrence,proven,4 -6 4 -1,1 34 169 478,
 A191596,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 11 62 242 743 1925 4396,
 A191597,0,recurrence,proven,3 3 4,0 1 6,
+A191621,1,formula,,100000,,((n+1)^n-(n-1)^n)/2+1
+A191627,1,formula,,2000000,,floor(3^n/(3*n-1))
+A191628,1,formula,,2000000,,floor(3^n/(3*n-2))
+A191629,1,formula,,2000000,,floor(2^n/(3*n-1))
+A191630,1,formula,,2000000,,floor((-1+2^n)/(1+2*n))
+A191631,1,formula,,2000000,,floor(2^n/(2*n-1))
+A191632,1,formula,,2000000,,floor(3^n/(2*n-1))
+A191633,1,formula,,2000000,,floor((1+2^n)/(1+2*n))
+A191634,1,formula,,2000000,,floor((1+3^n)/(1+3*n))
+A191636,1,formula,,1000000,,floor((-1+4^n)/(-1+2*n))
+A191637,1,formula,,1000000,,floor((1+4^n)/(1+2*n))
+A191638,1,formula,,1000000,,floor((-1+4^n)/(-1+3*n))
+A191639,1,formula,,1000000,,floor((1+4^n)/(1+3*n))
+A191640,1,formula,,1000000,,floor((-1+4^n)/(-1+4*n))
+A191641,1,formula,,1000000,,floor((1+4^n)/(1+4*n))
 A191681,0,recurrence,proven,10 -9,0 4,
+A191694,1,formula,,2000000,,floor((3^n-2^n)/n)
+A191695,1,formula,,1000000,,floor(5^n/(3^n-2^n))
+A191696,1,formula,,1000000,,floor(5^n/(3^n+2^n))
 A191697,1,recurrence,proven,0 2 2,0 4 6,
 A191698,0,recurrence,proven,2 1 -4 1 2 -1,0 38 204 585 1280 2370,
 A191721,0,recurrence,proven,5 -3 -2 1,1 1 2 6,
@@ -52,5 +81,7 @@ A191900,0,recurrence,proven,7 -20 28 -14 -14 28 -20 7 -1,0 64 1093 8192 39062 13
 A191901,0,recurrence,proven,6 -14 14 0 -14 14 -6 1,0 32 364 2048 7812 23328 58824 131072,
 A191902,0,recurrence,proven,5 -9 5 5 -9 5 -1,0 16 121 512 1562 3888 8403,
 A191903,0,recurrence,proven,4 -5 0 5 -4 1,0 8 40 128 312 648,
+A191908,0,formula,,200,,"sum(k=0,n,(k+1)^(n-1)*sum(j=0,k,(-1)^j*binomial(k,j)*(k-j)^n))"
 A191967,0,recurrence,proven,1 2 -2 -1 1,0 1 4 12 20,
 A191968,1,recurrence,proven,47 -1,29 1364,
+A191993,1,formula,,1000000,,"3^(n-1)+binomial(2*n,n)/2"

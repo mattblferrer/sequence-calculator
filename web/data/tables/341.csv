@@ -5,18 +5,34 @@ A341042,1,multiplicative,,,,1 if p=2; e*p if p>2
 A341043,1,recurrence,proven,4 -6 4 -1,1 35 189 559,
 A341090,1,multiplicative,,,,(A004086(p) if A010051(A004086(p))=1; p)^e
 A341092,1,recurrence,proven,1 2 -2 -1 1,7 12 14 21 23,
+A341185,0,formula,,1000,,"sum(k=0,n,k^n*k!*binomial(n,k)^2)"
+A341196,0,formula,,2000,,"sum(k=0,n,k^4*(n-k)!*binomial(n,k)^2)"
+A341197,0,formula,,1000,,"sum(k=0,n,k^n*(n-k)!*binomial(n,k)^2)"
 A341208,1,recurrence,proven,2 2 -1,9 12 43,
 A341209,0,recurrence,proven,4 -6 4 -1,1 5 12 23,
+A341239,1,formula,,,,floor((1+sqrt(2))*floor(sqrt(2)*n))
 A341240,1,recurrence,proven,4 -2 1 -4 2,1 2 4 12 38 127,
 A341248,1,recurrence,proven,5 0 -4,1 4 18,
+A341249,1,formula,,,,floor((2+sqrt(2))*floor(sqrt(2)*n))
 A341250,1,recurrence,proven,5 0 -4,1 3 13,
+A341254,1,formula,,,,floor(((2+sqrt(5))/2)*floor(((2+sqrt(5))/2)*n))
+A341275,1,formula,,200,,"2^(n*(n-1)/2)*product(k=0,n-1,(4*k+2)!/(n+2*k+1)!)"
 A341277,0,recurrence,proven,2 -1 0 2 -4 2 0 -1 2 -1,1 2 4 8 14 24 32 42 54 68 82 98 118 140 162,
+A341300,3,formula,,200000,,(n-3)!*(n^2*(n-2)+1)+n-3
+A341301,1,formula,,,,ceiling(n^2-7*n/3+19/3)
+A341302,1,formula,,200000,,n!+(n-1)!+n-2
+A341303,3,formula,,200000,,"n!-6*A000108(n)+5*2^n+4*binomial(n,2)-2*F(n)-14*n+20"
 A341307,0,recurrence,proven,1 0 0 0 0 1 -1,1 0 1 1 2 2 3,
+A341330,1,formula,,2000,,"sum(k=1,n,(-k)^(k+1))"
 A341332,0,constant,,,,pi/(2*phi)
 A341343,1,multiplicative,,,,coeff((1-x^3)^2/(1-x)^3)
+A341409,1,formula,,2000000,,"sum(k=1,3,k^n)%n"
+A341410,1,formula,,1000000,,"sum(k=1,4,k^n)%n"
+A341411,1,formula,,1000000,,"sum(k=1,5,k^n)%n"
 A341414,0,recurrence,proven,0 0 1 0 0 -1 0 0 1 0 0 -1 0 0 1 0 0 -1 0 0 1 0 0 -1 0 0 1,0 1 3 8 1 5 4 7 7 4 5 1 8 3 1 0 9 7 2 9 5 6 3 3 6 5 9,
 A341441,1,recurrence,proven,7 -21 35 -35 21 -7 1,1 35 287 1302 4257 11297 25935,
 A341463,0,recurrence,proven,-4 -3,-1 2,
+A341491,0,formula,,2000,,"sum(k=0,n,2^k*binomial(n,k)*binomial(5*n,k))"
 A341528,1,multiplicative,,,,(p^e)*((nextprime(p))^(e+1)-1)/((nextprime(p))-1)
 A341529,1,multiplicative,,,,(nextprime(p))^e*(p^(e+1)-1)/(p-1)
 A341543,1,recurrence,proven,7 -7 1,8 36 200,
@@ -45,6 +61,7 @@ A341740,3,recurrence,proven,3 -3 1,12 23 37,
 A341744,0,recurrence,proven,2 -2 2 -1,1 2 4 5,
 A341768,0,recurrence,proven,4 -6 4 -1,0 -2 -2 3,
 A341772,1,multiplicative,,,,p^(e-3)*(p-1)*(p^e*(p+1)^2-p)
+A341815,0,formula,,1000,,"sum(k=0,n,binomial(n,k)^3*k^n)"
 A341831,1,multiplicative,,,,"(-1)^e*binomial(5,e)"
 A341832,1,multiplicative,,,,"(-1)^e*binomial(6,e)"
 A341833,1,multiplicative,,,,"(-1)^e*binomial(7,e)"
