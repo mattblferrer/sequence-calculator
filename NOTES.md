@@ -306,7 +306,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ### Constants that are infinite sums or products
 
-- **517 more constants are sums or products,** such as `sum(1/(2^k+1),1)` and `product(1+1/factorial(k),0)`, where the
+- **543 more constants are sums or products,** such as `sum(1/(2^k+1),1)` and `product(1+1/factorial(k),0)`, where the
   last number is the first k.
 - **When it ends is proven.** `growth.cpp` follows bounds through the term: how large and how small each part of it is for every
   k from some K on. These show that all terms from K on, added up, are less than 1 / 10^places. If they can't, the sum is
