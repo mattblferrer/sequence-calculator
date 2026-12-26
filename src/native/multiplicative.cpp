@@ -4,6 +4,8 @@
 // docs/families/05-multiplicative.md.
 
 #include <cmath>
+#include <functional>
+#include <numeric>
 
 #include "native/native.hpp"
 
@@ -197,6 +199,120 @@ static Num curve_value(ll p, int e, const Curve &curve, ll bad, Limits &limits) 
     return hecke(at_prime, p, e);
 }
 
+// --- Solutions of diagonal equations mod p^e ---
+
+// s_1 x_1^k + ... + s_v x_v^k = t, where each sign s_i is 1 or -1, and t is 0 or 1
+struct Diagonal {
+    int k;
+    vector<int> signs;
+    int t;
+};
+
+static Num from_128(i128 v) {
+    if (v < 0) return Num(0) - from_128(-v);
+    string digits;
+    do digits += char('0' + (int)(v % 10)); while ((v /= 10) > 0);
+    return Num(string(digits.rbegin(), digits.rend()));
+}
+
+static i128 power_128(ll base, ll exponent) {
+    i128 result = 1;
+    for (ll i = 0; i < exponent; i++) result *= base;
+    return result;
+}
+
+// By listing them: how often each value of x^k mod q comes up, and then one variable after the other. For small q.
+static i128 count_directly(ll q, const Diagonal &equation, Limits &limits) {
+    vector<ll> often(q);
+    for (ll x = 0; x < q; x++) often[pow_mod(x, equation.k, q)]++;
+    vector<pair<ll, ll>> powers;  // (value, how often)
+    for (ll v = 0; v < q; v++)
+        if (often[v]) powers.push_back({v, often[v]});
+    vector<i128> ways(q);  // how many choices of the variables so far give each value of the sum
+    ways[0] = 1;
+    for (int sign : equation.signs) {
+        vector<i128> next(q);
+        for (ll u = 0; u < q; u++) {
+            if (!ways[u]) continue;
+            for (auto [v, count] : powers) next[(u + (sign > 0 ? v : q - v)) % q] += ways[u] * count;
+            limits.tick((ll)powers.size());
+        }
+        ways = std::move(next);
+    }
+    return ways[equation.t % q];
+}
+
+static ll primitive_root(ll p, Limits &limits) {
+    vector<Factor> factors = factorize(p - 1, limits);
+    for (ll g = 2;; g++) {
+        bool generates = true;
+        for (auto [q, e] : factors) generates = generates && pow_mod(g, (p - 1) / q, p) != 1;
+        if (generates) return g;
+    }
+}
+
+// Mod a prime p that doesn't divide k. The nonzero k-th powers are the d-th powers for d = gcd(k, p - 1), and each comes
+// from d values of x. So the number of ways to reach a sum u only depends on the class of u: 0, or u times the d-th
+// powers. With g a primitive root, g^i is in class i mod d. Each variable takes one pass over the d-th powers per class.
+static i128 count_mod_prime(ll p, const Diagonal &equation, Limits &limits) {
+    const ll d = std::gcd((ll)equation.k, p - 1), v = (ll)equation.signs.size();
+    if (d == 1) return power_128(p, v - 1);  // x^k takes each value once, so the last variable is fixed by the others
+    const ll g = primitive_root(p, limits);
+    vector<unsigned char> class_of(p, (unsigned char)d);  // d for 0
+    vector<ll> powers;  // the nonzero d-th powers
+    for (ll i = 0, u = 1; i < p - 1; i++, u = mul_mod(u, g, p)) {
+        class_of[u] = (unsigned char)(i % d);
+        if (i % d == 0) powers.push_back(u);
+        limits.tick();
+    }
+    vector<ll> representative(d + 1, 0);  // of each class, and 0 for the class of 0
+    for (ll i = 0, u = 1; i < d; i++, u = mul_mod(u, g, p)) representative[i] = u;
+    vector<i128> ways(d + 1, 0);  // for each class: with no variables yet, only 0 can be reached
+    ways[d] = 1;
+    for (int sign : equation.signs) {
+        vector<i128> next(d + 1, 0);
+        for (ll j = 0; j <= d; j++) {
+            const ll u = representative[j];
+            i128 sum = ways[class_of[u]];  // x = 0
+            for (ll h : powers) sum += ways[class_of[(u + (sign > 0 ? p - h : h)) % p]] * d;  // the sum before was u - s h
+            next[j] = sum;
+            limits.tick((ll)powers.size());
+        }
+        ways = next;
+    }
+    return ways[equation.t == 0 ? d : 0];
+}
+
+// The solutions with some x_i not divisible by p have a gradient k s_i x_i^(k-1) with exactly c = valuation(k, p)
+// factors p. From p^(2c+1) on, each step to the next power of p multiplies their number by p^(v-1) (Hensel). In the
+// others, each x_i is p times a number mod p^(m-1), so they are p^(v(k-1)) times the solutions mod p^(m-k).
+static Num count_diagonal(ll p, int e, const Diagonal &equation, Limits &limits) {
+    const ll v = (ll)equation.signs.size();
+    int c = 0;
+    for (int k = equation.k; k % p == 0; k /= (int)p) c++;
+    const int start = 2 * c + 1;
+    function<Num(int)> count, all_divisible;
+    all_divisible = [&](int m) -> Num {  // solutions mod p^m with every x_i divisible by p
+        if (equation.t != 0) return 0;
+        if (m <= equation.k) return power(p, v * (m - 1), limits);
+        return power(p, v * (equation.k - 1), limits) * count(m - equation.k);
+    };
+    count = [&](int m) -> Num {
+        if (m == 0) return 1;
+        if (c == 0 && m == 1) return from_128(count_mod_prime(p, equation, limits));
+        if (m <= start) return from_128(count_directly(power(p, m, limits).small(), equation, limits));
+        return (count(start) - all_divisible(start)) * power(p, (v - 1) * (m - start), limits) + all_divisible(m);
+    };
+    return count(e);
+}
+
+static const Diagonal FERMAT_3 = {3, {1, 1, -1}, 0}, FERMAT_4 = {4, {1, 1, -1}, 0}, FERMAT_5 = {5, {1, 1, -1}, 0},
+                      FERMAT_6 = {6, {1, 1, -1}, 0}, FERMAT_7 = {7, {1, 1, -1}, 0}, FERMAT_8 = {8, {1, 1, -1}, 0},
+                      FERMAT_9 = {9, {1, 1, -1}, 0}, FERMAT_10 = {10, {1, 1, -1}, 0},
+                      THREE_CUBES_1 = {3, {1, 1, 1}, 1}, FOUR_CUBES_1 = {3, {1, 1, 1, 1}, 1},
+                      FOUR_CUBES_0 = {3, {1, 1, 1, 1}, 0}, FIVE_SQUARES = {2, {1, 1, 1, 1, -1}, 0};
+constexpr ll WITH_DIAGONAL = 10000000;  // so that the counts at primes fit in 128 bits
+
 // --- The table ---
 
 // Each row is one sequence: its A-number, a(p^e) as text for the method, and a(p^e) as a function of the prime p, the
@@ -208,6 +324,7 @@ struct Row {
     ll largest = ANY_64_BIT;
     optional<ll> at_zero = nullopt;  // a(0), for the sequences that start at n = 0
     bool odd = false;  // a(n) = f(2n - 1) for a multiplicative f: the entry leaves out the terms f(2n), which are 0
+    bool counted = false;  // counted here from the definition, instead of with a formula from the OEIS
 };
 
 #define AT_PRIME_POWER []([[maybe_unused]] ll p, [[maybe_unused]] int e, [[maybe_unused]] Limits &limits) -> Num
@@ -493,6 +610,31 @@ static const Row ROWS[] = {
      AT_PRIME_POWER { return p == 2 ? 1 : power(previous_prime(p), e, limits); }},
     // from the name
     {108951, "(2 * 3 * 5 * ... * p)^e", AT_PRIME_POWER { return power(primorial_up_to(p, limits), e, limits); }},
+    // Counted here, from the name: the number of solutions mod p^e, which the comment of count_diagonal explains
+    {63454, "the number of solutions of x^3 + y^3 = z^3 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_3, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {96020, "the number of solutions of v^2 + w^2 + x^2 + y^2 = z^2 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FIVE_SQUARES, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {254073, "the number of solutions of x^3 + y^3 + z^3 = 1 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, THREE_CUBES_1, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {276919, "the number of solutions of x^3 + y^3 + z^3 + t^3 = 1 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FOUR_CUBES_1, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {276920, "the number of solutions of x^3 + y^3 + z^3 + t^3 = 0 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FOUR_CUBES_0, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288099, "the number of solutions of x^4 + y^4 = z^4 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_4, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288100, "the number of solutions of x^5 + y^5 = z^5 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_5, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288101, "the number of solutions of x^6 + y^6 = z^6 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_6, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288102, "the number of solutions of x^7 + y^7 = z^7 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_7, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288103, "the number of solutions of x^8 + y^8 = z^8 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_8, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288104, "the number of solutions of x^9 + y^9 = z^9 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_9, limits); }, WITH_DIAGONAL, nullopt, false, true},
+    {288105, "the number of solutions of x^10 + y^10 = z^10 mod p^e",
+     AT_PRIME_POWER { return count_diagonal(p, e, FERMAT_10, limits); }, WITH_DIAGONAL, nullopt, false, true},
 };
 
 vector<NativeSequence> multiplicative_functions() {
@@ -508,7 +650,7 @@ vector<NativeSequence> multiplicative_functions() {
                                 : "Factors n with Pollard's rho, then multiplies a(p^e) = ";
         NativeSequence sequence{row.id, row.at_zero ? 0 : 1, row.largest, compute,
                                 method + row.text + " over its prime powers p^e."};
-        sequence.from_oeis = true;
+        sequence.from_oeis = !row.counted;
         sequences.push_back(std::move(sequence));
     }
     return sequences;

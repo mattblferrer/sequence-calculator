@@ -172,7 +172,7 @@ command, and check it with `check_native --tables trial --only ...`.
 The tables of power series too. Get the b-files of the batch first:
 
 ```powershell
-python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, writes web/data/tables/
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, or A002288,A007332; writes web/data/tables/
 python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
@@ -232,6 +232,7 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
+  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".

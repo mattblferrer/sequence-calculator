@@ -4,7 +4,7 @@
 
 Functions of the digits of n in some base.
 
-18 of 15,091 are native. [All families](README.md)
+18 of 15,093 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -160,3 +160,4 @@ Functions of the digits of n in some base.
 | [ ] DF-150 | A394798 to A399787 | 0/100 |  |
 | [ ] DF-151 | A001285 to A403018 | 1/85 | A001285 |
 | [x] DF-152 | A003188 to A055642 | 8/8 | all |
+| [ ] DF-153 | A060147 to A212200 | 0/2 |  |

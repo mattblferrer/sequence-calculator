@@ -16,7 +16,7 @@ def fibonacci(n):
     return a
 
 
-def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045\n", bfile=None):
+def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045\n", bfile=None, known=""):
     (folder / "terms").mkdir(exist_ok=True)
     (folder / "bfiles").mkdir(exist_ok=True)
     (folder / "terms" / "000.txt").write_text(entry + "\n")
@@ -26,13 +26,16 @@ def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045
     path.unlink(missing_ok=True)
     if bfile:
         path.write_text(bfile)
-    command = [sys.argv[1], "--only", "A000045", "--reference", str(folder)]
+    (folder / "wrong.csv").write_text("sequence,from,wrong,why\n" + known)
+    command = [sys.argv[1], "--only", "A000045", "--reference", str(folder),
+               "--wrong-bfiles", str(folder / "wrong.csv")]
     result = subprocess.run(command, capture_output=True, text=True)
     return result.returncode, result.stdout
 
 
 def main():
     good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
+    bad, known = good.replace("2 1 #", "2 5 #"), 'A000045,2,1,"why, in words"\n'
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         for expected, text, options in (
@@ -43,6 +46,12 @@ def main():
             (0, "6 published terms, 0 wrong", {"listed": "A000040\n"}),  # the OEIS has no b-file for it
             (1, "start at n = 1", {"bfile": good, "entry": "A000045 1 0,1,1,2 Fibonacci numbers"}),
             (1, "no bfiles.txt", {"listed": ""}),
+            # a b-file that is known to be wrong: only with exactly these terms, and never for a term in the entry
+            (0, "4 in the b-file, 1 of them known to be wrong there, 0 wrong", {"bfile": bad, "known": known}),
+            (1, "0 wrong in the b-file, which isn't", {"bfile": good, "known": known}),
+            (1, "2 wrong in the b-file, which isn't", {"bfile": bad.replace("1 1\n", "1 7\n"), "known": known}),
+            (1, "1 wrong in the b-file, which isn't", {"bfile": good.replace("1 1\n", "1 7\n"), "known": known}),
+            (1, "there, 1 wrong", {"bfile": bad, "known": known, "entry": "A000045 0 0,1,1,2,4 Fibonacci numbers"}),
         ):
             code, output = run(folder, **options)
             assert code == expected and text in output, (options, code, output)
