@@ -340,8 +340,23 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **A closed form comes first.** `constants.py` only tries sums once it finds no more expressions without them.
 - **Mistakes in the OEIS,** where exact fractions give other digits: A261114 from digit 43 on, and the b-files of A248678 from
   digit 439 on and of A073009 from digit 9,997 on, the last 5.
-- **What is left:** about 530 that converge too slowly, and 43 that have more digits in their b-file than these limits, such as
+- **What is left:** those that converge too slowly, see below, and 43 that have more digits in their b-file than these limits, such as
   1/Fibonacci(k), sigma(k)/2^k and zeta(k)/k!.
+
+### Sums and products that converge slowly
+
+- **81 more constants,** such as the sum of 1/(k^2+1) or the product of cos(pi/k). Adding up the terms would take forever.
+- **Power series in 1/k:** `expansion.cpp` reads the term as a power series in m/k for a whole m, and keeps a bound for the
+  sizes of all coefficients that it leaves out. So the rest of the sum, from some k on, is a sum of c / k^s. The
+  Euler-Maclaurin formula gives each of those, and its error is smaller than the next part.
+- **With (-1)^k in it,** the even k and the odd k each have their own series. Each half can have a multiple of 1/k, which only
+  cancel together, as in 1 - 1/2 + 1/3 - ...
+- **The coefficients of 1 and 1/k have to be 0,** or the sum wouldn't converge. The calculator only knows them up to a tiny
+  error, so it refuses the sum if they can't be 0. That they are exactly 0 follows from the OEIS giving a value.
+- **The largest n** is 3,000 if the terms are fractions and 500 otherwise.
+- **Mistakes in the OEIS:** the entries of A372837, the sum of sin(pi/k^2), and A372838, that of 1 - cos(pi/k^2), from digit
+  27 on. Series with zeta values give the same digits as the calculator.
+- **What is left:** those over primes, about 190, and those with log(k) or roots of k in them, about 70.
 
 ## b-files
 
