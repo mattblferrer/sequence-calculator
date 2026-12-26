@@ -43,7 +43,10 @@ add_library(engine STATIC
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
+  src/native/reals.cpp
   src/native/formulas.cpp
+  src/native/formula_table.cpp
+  src/native/formula_functions.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
   src/native/simple_formulas.cpp
@@ -85,6 +88,8 @@ else()
   target_link_libraries(fit_constants engine Threads::Threads)
   add_executable(fit_series tools/fit_series.cpp)
   target_link_libraries(fit_series engine Threads::Threads)
+  add_executable(fit_formula tools/fit_formula.cpp)
+  target_link_libraries(fit_formula engine Threads::Threads)
 endif()
 
 enable_testing()
