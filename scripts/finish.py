@@ -1,17 +1,17 @@
-"""Gets the current branch ready to merge: everything that the tests on GitHub can't do.
+"""Gets the current branch ready to merge: checks its own sequences, and a sample of the others if the code changed.
 
 usage: python scripts/finish.py path/to/oeisdata
 
-It takes about an hour in a cloud session, and longer the first time, to download the b-files. Finish one pull request
-at a time, just before it is merged, because the next one then has to include it. The steps are
-  1. merge origin/main. It resolves conflicts in the ledger, the tables and generated files. If there are others, it
-     stops: resolve them, "git add" the files, and run it again
-  2. build, and run the steps in docs/to_finish/, which it then deletes
-  3. get the b-files, pack the site data, and run the tests
-  4. run check_native on all native sequences, and record what passed in the ledger
+It takes 10 to 20 minutes, and longer if the branch adds thousands of sequences. Merging other pull requests doesn't
+undo it. The steps are
+  1. merge origin/main. If there are conflicts, it stops: resolve them, "git add" the files, and run it again
+  2. build, and run the tests
+  3. try the steps in docs/to_finish/, get the b-files, and run check_native on the sequences that they changed, on new
+     ones, and on the sample
+  4. undo what the steps wrote, and record in docs/to_finish/ that these changes were checked
   5. commit. It never pushes
-If anything fails, it stops and says why. Run it again after fixing that. It does the full check only if the code or
-the site data changed since the last one.
+If anything fails, it stops and says why. Run it again after fixing that. The files that the steps make, the site data
+and the ledger only change in the next full check, see full_check.py. Otherwise, all branches would conflict in them.
 
 A file in docs/to_finish/ has the name of its branch, such as mu-2.txt, and a step on each line: a script in scripts/
 and its arguments, where {oeisdata} and {native} stand for the clone and the native build. Text after # is a comment.
@@ -27,12 +27,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import families
 import ready
-from ready import RECORD, ROOT, TO_FINISH, git
+from ready import MADE, ROOT, TO_FINISH, git
 
 NATIVE = ROOT / "build" / "native"
-MADE_AGAIN = "docs/families/", "web/data/names/", "web/data/terms/", "web/data/snapshot.json", RECORD
-WITH_ROWS = "docs/ledger/ledger.csv", "web/data/tables/"
+TABLES = "web/data/tables"
+WRONG_BFILES = "tools/wrong_bfiles.csv"
+AT_ONCE = 2000  # sequences for one command, because Windows limits its length
 
 
 def run(*command):
@@ -56,62 +58,25 @@ def commit(change, *details):
 
 # ---- merging main ----
 
-def merge_rows(before, ours, theirs):
-    """Merges three versions of a table where the first column says which row it is, or None if both changed a row in
-    different ways."""
-    header = next(csv.reader(io.StringIO(ours)))
-    versions = []
-    for text in (before, ours, theirs):
-        first, *rows = csv.reader(io.StringIO(text)) if text else [header]
-        if first != header:
-            return None
-        versions.append({row[0]: row for row in rows})
-    old, mine, other = versions
-    merged = {}
-    for key in sorted(old.keys() | mine.keys() | other.keys()):
-        a, b, c = old.get(key), mine.get(key), other.get(key)
-        if b != c and a != b and a != c:
-            return None
-        row = c if a == b else b
-        if row:
-            merged[key] = row
-    output = io.StringIO()
-    csv.writer(output, lineterminator="\n").writerows([header, *merged.values()])
-    return output.getvalue()
-
-
-def resolve(path, folder=ROOT):
-    """Resolves the conflicts in a file, if that is possible without a person"""
-    if path.startswith(MADE_AGAIN):  # what is in it doesn't matter
-        if git("checkout", "--theirs", "--", path, folder=folder, fine=(0, 1))[0]:
-            git("rm", "--quiet", "--", path, folder=folder)
-        else:
-            git("add", "--", path, folder=folder)
-        return True
-    if not path.startswith(WITH_ROWS):
-        return False
-    versions = []
-    for stage in (1, 2, 3):  # the common ancestor, this branch, and main
-        code, text = git("show", f":{stage}:{path}", folder=folder, fine=(0, 128))
-        if code and stage != 1:
-            return False
-        versions.append(text)
-    merged = merge_rows(*versions)
-    if merged is None:
-        return False
-    (folder / path).write_text(merged, encoding="utf-8", newline="\n")
-    git("add", "--", path, folder=folder)
-    return True
+def take_from_main(path, main="origin/main", folder=ROOT):
+    if git("cat-file", "-e", f"{main}:{path}", folder=folder, fine=(0, 128))[0]:
+        git("rm", "--quiet", "--force", "--", path, folder=folder)
+    else:
+        git("checkout", main, "--", path, folder=folder)
 
 
 def merge(main="origin/main", folder=ROOT):
-    """Merges main, and returns the files with conflicts that are left"""
+    """Merges main, and returns the files with conflicts that are left. It takes the files that scripts make from main."""
     going_on = git("rev-parse", "--quiet", "--verify", "MERGE_HEAD", folder=folder, fine=(0, 1))[0] == 0
     if not going_on:
         if git("merge", "--no-edit", main, folder=folder, fine=(0, 1))[0] == 0:
             return []
-    in_conflict = git("diff", "--name-only", "--diff-filter=U", folder=folder)[1].splitlines()
-    left = [path for path in in_conflict if not resolve(path, folder)]
+    left = []
+    for path in git("diff", "--name-only", "--diff-filter=U", folder=folder)[1].splitlines():
+        if path.startswith(MADE):
+            take_from_main(path, main, folder)
+        else:
+            left.append(path)
     if not left:
         git("commit", "--quiet", "--no-edit", folder=folder)
     return left
@@ -133,20 +98,25 @@ def read_steps(text, oeisdata):
         places = {"{oeisdata}": str(oeisdata), "{native}": str(NATIVE)}
         for place, folder in places.items():
             words = [word.replace(place, folder) for word in words]
-        steps.append((words[0], words[1:]))
+        steps.append((words[0], tuple(words[1:])))
     return steps
 
 
 def run_steps(files, oeisdata):
+    """Runs the steps in these files, the same one only once, and returns the names of the scripts."""
     steps = [step for file in files for step in read_steps(file.read_text(encoding="utf-8"), oeisdata)]
-    for name, arguments in steps:
+    for name, arguments in dict.fromkeys(steps):
         script(name, *arguments)
-    for file in files:
-        file.unlink()
-    commit("Run the steps that were left", "\n".join(dict.fromkeys(name for name, _ in steps)))
+    return list(dict.fromkeys(name for name, _ in steps))
 
 
-# ---- the full check ----
+def own_steps():
+    """The files with steps that this branch adds or changes"""
+    files = ready.changed_files([f":(glob){TO_FINISH}/*.txt"])
+    return [ROOT / file for file in files if (ROOT / file).exists()]
+
+
+# ---- the quick check ----
 
 def make_reference(oeisdata):
     """reference/ has to be from the commit of the OEIS that web/data/ is from."""
@@ -158,55 +128,122 @@ def make_reference(oeisdata):
         script("import_oeis.py", oeisdata)
 
 
-def new_sequences():
-    """Those that are native, but not in the ledger yet"""
-    import families
+def build(oeisdata):
+    make_reference(oeisdata)
+    run("cmake", "--preset", "native")
+    run("cmake", "--build", "--preset", "native")
 
-    ledger = families.read_ledger()
+
+def native_sequences():
     result = subprocess.run([str(NATIVE / "seqcalc"), "--list"], cwd=ROOT, check=True, capture_output=True, text=True)
-    return [id for id in result.stdout.split() if ledger[int(id[1:])].status != "native"]
+    return result.stdout.split()
 
 
-def full_check(oeisdata):
-    new = new_sequences()
-    script("fetch_bfiles.py", oeisdata)
-    for start in range(0, len(new), 2000):  # Windows limits the length of a command
-        script("fetch_bfiles.py", oeisdata, ",".join(new[start:start + 2000]))
-    script("pack_site.py", NATIVE / "seqcalc")
-    commit("Pack the site data")  # already now, because this script can't be run again with changes left
-    # The next step does the same as published_terms, and more.
+def fetch_bfiles(oeisdata, sequences):
+    for start in range(0, len(sequences), AT_ONCE):
+        script("fetch_bfiles.py", oeisdata, ",".join(sequences[start:start + AT_ONCE]))
+
+
+def read_rows(text):
+    """{sequence: its rows} of a table"""
+    rows = {}
+    for row in list(csv.reader(io.StringIO(text)))[1:]:
+        rows.setdefault(row[0], []).append(row)
+    return rows
+
+
+def table_rows():
+    return {sequence: rows for file in sorted((ROOT / TABLES).glob("*.csv"))
+            for sequence, rows in read_rows(file.read_text(encoding="utf-8")).items()}
+
+
+def different(before, after):
+    return {sequence for sequence in before.keys() | after.keys() if before.get(sequence) != after.get(sequence)}
+
+
+def sample(ledger):
+    """The same ones every time: every 25th native sequence of a family, but at least 20, or all if it has fewer"""
+    of_family = {}
+    for id, row in sorted(ledger.items()):
+        if row.status == "native":
+            of_family.setdefault(row.family, []).append(f"A{id:06}")
+    return {sequence for ids in of_family.values() for sequence in ids[::max(1, min(25, len(ids) // 20))]}
+
+
+def check_native(sequences):
+    """Prints only what failed, because there can be thousands."""
+    for start in range(0, len(sequences), AT_ONCE):
+        some = sequences[start:start + AT_ONCE]
+        print(f"\n> check_native, {start + len(some):,} of {len(sequences):,} sequences", flush=True)
+        result = subprocess.run([str(NATIVE / "check_native"), "--only", ",".join(some)], cwd=ROOT, capture_output=True,
+                                text=True)
+        *lines, last = result.stdout.splitlines() or [""]
+        if result.returncode:
+            wrong = [line for line in lines if line.startswith("A") and not line.endswith(" 0 wrong")]
+            sys.exit("\n".join([*wrong, last, result.stderr, "check_native failed, so the branch isn't finished"]))
+        print(last)
+
+
+def quick_check(oeisdata):
+    """Returns how many sequences it checked."""
+    build(oeisdata)
     run("ctest", "--preset", "native", "--exclude-regex", "published_terms")
-    script("families.py", "check", NATIVE / "check_native")
-    run(sys.executable, ROOT / "tests" / "test_families.py")
-    run(sys.executable, ROOT / "tests" / "test_site_data.py", NATIVE / "seqcalc", "--finishing")
-    commit(f"Record {len(new):,} new native sequences" if new else "Update the ledger")
-    (ROOT / RECORD).write_text(json.dumps(ready.checksums("HEAD"), indent=2) + "\n", encoding="utf-8", newline="\n")
-    commit("Record the full check")
+    ledger, before = families.read_ledger(), table_rows()
+    known = {f"A{id:06}" for id, row in ledger.items() if row.status == "native"}
+    chosen = sample(ledger) if ready.changed_files(["src", "tools"]) else set()
+    try:
+        run_steps(own_steps(), oeisdata)
+        native = native_sequences()
+        if gone := sorted(known - set(native)):
+            print(f"\n{len(gone):,} sequences aren't native anymore: {', '.join(gone[:20])}{', ...' * (len(gone) > 20)}")
+        wrong_before = read_rows(git("show", f"origin/main:{WRONG_BFILES}")[1])
+        wrong_after = read_rows((ROOT / WRONG_BFILES).read_text(encoding="utf-8"))
+        own = different(before, table_rows()) | different(wrong_before, wrong_after) | (set(native) - known)
+        sequences = [sequence for sequence in native if sequence in own | chosen]
+        print(f"\n{len(own & set(native)):,} sequences of this branch, and {len(sequences):,} with the sample")
+        fetch_bfiles(oeisdata, sequences)
+        check_native(sequences)
+    finally:  # there were no other changes before, so this only undoes what the steps wrote
+        git("restore", "--staged", "--worktree", "--source=HEAD", "--", *MADE)
+        git("clean", "--force", "--quiet", "-d", "--", *MADE)
+    return len(sequences)
 
 
-def main():
+def leave_made_files():
+    """Takes the files that scripts make from main, if an older version of this script committed them."""
+    if made := ready.changed_files(MADE):
+        for path in made:
+            take_from_main(path)
+        commit("Leave the files that scripts make to the full check")
+
+
+def start():
+    """The clone and the branch, after checking that everything is committed"""
     if len(sys.argv) != 2 or not Path(sys.argv[1]).is_dir():
-        sys.exit(__doc__)
-    oeisdata = Path(sys.argv[1]).resolve()
-    if git("branch", "--show-current")[1] in ("", "main"):
-        sys.exit("switch to the branch of the pull request first")
+        sys.exit(sys.modules["__main__"].__doc__)
     merging = git("rev-parse", "--quiet", "--verify", "MERGE_HEAD", fine=(0, 1))[0] == 0
     if not merging and git("status", "--porcelain")[1]:
         sys.exit("There are changes that aren't committed. Commit them, or undo them with \"git restore .\"")
-
     git("fetch", "--quiet", "origin", "main")
+    return Path(sys.argv[1]).resolve(), git("branch", "--show-current")[1]
+
+
+def main():
+    oeisdata, branch = start()
+    if branch in ("", "main") or branch.startswith("full-check"):
+        sys.exit("switch to the branch of the pull request first. The full check is scripts/full_check.py")
+    if ready.changed_files([TABLES]) and not own_steps():
+        sys.exit(f"This branch changes {TABLES}/. Put the scripts that do that in {TO_FINISH}/{branch}.txt instead")
     if left := merge():
         sys.exit("Resolve the conflicts in these files, \"git add\" them, and run this again:\n  " + "\n  ".join(left))
-    files = sorted((ROOT / TO_FINISH).glob("*.txt"))
-    if files or not ready.passed_full_check():
-        make_reference(oeisdata)
-        run("cmake", "--preset", "native")
-        run("cmake", "--build", "--preset", "native")
-        run_steps(files, oeisdata)
-    script("families.py", "pages")  # the merge took those of main, and a test compares them with the ledger
-    commit("Write the family pages again")
-    if not ready.passed_full_check():
-        full_check(oeisdata)
+    leave_made_files()
+    if not ready.passed_quick_check():
+        checked = quick_check(oeisdata)
+        record = ROOT / TO_FINISH / f"{branch.replace('/', '-')}.json"
+        record.parent.mkdir(exist_ok=True)
+        text = json.dumps({"changes": ready.changes(), "sequences_checked": checked}, indent=2)
+        record.write_text(text + "\n", encoding="utf-8", newline="\n")
+        commit("Record the quick check")
     if left := ready.whats_left():
         sys.exit("\nStill not finished: " + "; ".join(left))
     print("\nFinished. Push it, and merge the pull request when all its checks are green.")
