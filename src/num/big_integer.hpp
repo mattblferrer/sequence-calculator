@@ -12,7 +12,7 @@
 //   - explicit includes, because Emscripten has no <bits/stdc++.h>
 //   - long long operands of any size are safe (they used to overflow silently from about 9.2e9 on)
 //   - LLONG_MIN converts correctly
-//   - the NTT is faster: Montgomery multiplication, and no reordering
+//   - the NTT is faster: Montgomery multiplication, no reordering, and one transform less for squares
 //   - its tables are built once and shared by all threads, so the checks can run on all cores
 //   - += adds in place when the signs agree
 //   - is_odd(), fits_ll() and to_ll() are new
@@ -40,6 +40,7 @@ using u128 = unsigned __int128;
 // Results are below 2P, not P, which saves a comparison in most places.
 template <unsigned P>
 struct Montgomery {
+    static_assert(P % 2 == 1 && P < (1u << 30), "4P must fit in 32 bits");
     static constexpr unsigned NEG_INV = [] {  // -1 / P mod 2^32, by Newton's method
         unsigned inv = P;
         for (int i = 0; i < 4; i++) inv *= 2 - P * inv;
@@ -142,7 +143,9 @@ struct NTT {
             return f;
         };
         vector<unsigned> f = transformed(x);
-        const vector<unsigned> g = transformed(y);
+        const bool square = x == y;  // needs only one transform, not two
+        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y);
+        const vector<unsigned> &g = square ? f : other;
         // 1 / n, without the factor 2^32, so that the results don't have it either
         const unsigned inverse_n = Mod::reduce_once(Mod::multiply(Mod::inverse(Mod::from((unsigned)n)), 1));
         for (size_t i = 0; i < n; i++) f[i] = Mod::multiply(Mod::multiply(f[i], g[i]), inverse_n);
@@ -157,8 +160,8 @@ struct NTT {
 // case), stored in limbs of DIGITS digits, so BASE = RADIX^DIGITS (at most 2^30); use the aliases below
 // n, m below = number of limbs; M(n) = cost of an n-limb multiply = O(n log n)
 // products go through a 3-prime NTT, exact up to about 7.9e25 / BASE^2 limbs (7.9e7 for BigInt)
-// verified on yosupo: addition / multiplication / division_of_big_integers (|x| up to 1e2000000) and
-// _of_hex_big_integers (|x| up to 16^1600000)
+// the original, with another NTT, was verified on yosupo: addition / multiplication / division_of_big_integers
+// (|x| up to 1e2000000) and _of_hex_big_integers (|x| up to 16^1600000)
 //   BigInt x                    0; also from ll, or from a string with an optional sign, O(len)
 //   cin >> x, cout << x         read / write in base RADIX (uppercase letters), O(len)
 //   to_string()                 the digits in base RADIX, O(n)
