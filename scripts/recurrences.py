@@ -24,7 +24,7 @@ from pathlib import Path
 
 import families
 from import_oeis import entries_at_head, read_entry, write_blocks
-from fetch_bfiles import read_bfile
+from fetch_bfiles import read_bfile, wrong_bfiles
 from oeis_formulas import best_row, enough, evaluator, formula_row, recurrence_row, terms_needed
 
 ROOT = Path(__file__).parent.parent
@@ -104,8 +104,9 @@ def csv_line(values):
 
 
 def longer_list(id, offset, terms, most=MOST_TERMS):
-    """The terms from the b-file, or None if there is none, or if it isn't a longer list of the same terms."""
-    numbered = read_bfile(id, most)
+    """The terms from the b-file, or None if there is none, if it is known to be wrong, or if it isn't a longer list of
+    the same terms."""
+    numbered = None if id in wrong_bfiles() else read_bfile(id, most)
     if numbered is None:
         return None
     longer = [value for n, value in numbered if n >= offset]

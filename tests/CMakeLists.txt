@@ -82,5 +82,6 @@ add_test(NAME page COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/e2e/
 set_tests_properties(page PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME published_terms COMMAND check_native
-         --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data)
+         --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data
+         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv)
 set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)

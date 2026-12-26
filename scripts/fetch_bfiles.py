@@ -8,6 +8,7 @@ that downloads something: it runs "git lfs fetch" for the files that are missing
 first, which lists the sequences that have a b-file.
 """
 
+import csv
 import hashlib
 import re
 import subprocess
@@ -19,7 +20,8 @@ import families
 
 sys.set_int_max_str_digits(0)  # some terms have more than the 4,300 digits that Python allows by default
 
-REFERENCE = Path(__file__).parent.parent / "reference"
+ROOT = Path(__file__).parent.parent
+REFERENCE = ROOT / "reference"
 OUTPUT = REFERENCE / "bfiles"
 
 
@@ -27,6 +29,13 @@ OUTPUT = REFERENCE / "bfiles"
 def listed():
     """The sequences that have a b-file."""
     return {int(line[1:]) for line in (REFERENCE / "bfiles.txt").read_text().split()}
+
+
+@cache
+def wrong_bfiles():
+    """The sequences whose b-file is known to be wrong (D23). check_native reads the same file."""
+    with (ROOT / "tools" / "wrong_bfiles.csv").open(encoding="utf-8", newline="") as lines:
+        return {int(row["sequence"][1:]) for row in csv.DictReader(lines)}
 
 
 def read_bfile(id, most):
