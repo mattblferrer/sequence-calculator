@@ -79,6 +79,8 @@ else()
   target_link_libraries(check_native engine Threads::Threads)
   add_executable(fit_series tools/fit_series.cpp)
   target_link_libraries(fit_series engine Threads::Threads)
+  add_executable(fit_formula tools/fit_formula.cpp)
+  target_link_libraries(fit_formula engine Threads::Threads)
 endif()
 
 enable_testing()
