@@ -309,10 +309,20 @@ def test_sequences_in_formulas():
 
 
 def test_groups():
-    """A long run is split into groups, and the answers stay in order."""
+    """A long run is split into groups, the answers stay in order, and those of an earlier run are used again."""
     power_series.GROUP = 2
-    results = answers(*((999990 + i, 0, [(i + 1) ** n for n in range(20)], [f"0 1 0 1/(1-{i + 1}*x)"]) for i in range(5)))
-    assert [row[3] for row in results] == [f"1/(1-{i + 1}*x)" for i in range(5)], results
+    questions = [(999990 + i, 0, [(i + 1) ** n for n in range(20)], [f"0 1 0 1/(1-{i + 1}*x)"]) for i in range(5)]
+    with tempfile.TemporaryDirectory() as name:
+        power_series.FITTED = Path(name)
+        results = answers(*questions)
+        assert [row[3] for row in results] == [f"1/(1-{i + 1}*x)" for i in range(5)], results
+        kept = list(Path(name).iterdir())
+        assert len(kept) == 3 and answers(*questions) == results
+        for file in kept:
+            file.write_text(file.read_text().replace("fits", "none"))
+        assert [row[0] for row in answers(*questions)] == ["none"] * 5  # they came from the files
+        questions[0][2].append(1)
+        assert [row[0] for row in answers(*questions)] == ["fits"] * 2 + ["none"] * 3  # other questions, so not here
     power_series.GROUP = 500
 
 

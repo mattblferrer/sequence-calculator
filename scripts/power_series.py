@@ -9,6 +9,9 @@ they state as a fact, and the program fit_series (made by the native build) keep
 term. Those are the terms in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without
 such a generating function is left out, and the script says why. Lines of other sequences stay as they are.
 
+All batches together take about 3 hours. The answers of fit_series are kept in reference/fitted, so if the run is
+interrupted, the next one goes on from there. They only count for exactly the same program and the same questions.
+
 Some generating functions use another sequence that the calculator has no algorithm for. If that one has a generating
 function itself, it is put in instead of the A-number. That comes from the same run, from its line in web/data/tables, or from its
 entry.
@@ -21,6 +24,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 """
 
 import csv
+import hashlib
 import re
 import subprocess
 import sys
@@ -36,6 +40,7 @@ MOST_TERMS = 20000  # of a b-file. check_native compares all of them
 MOST_CHARACTERS = 1500  # of a formula with others put into it
 DEEPEST = 2  # sequences that are used by those that are used
 GROUP = 500  # sequences for one run of fit_series, so that a long run shows how far it is
+FITTED = Path(__file__).parent.parent / "reference" / "fitted"  # the answers for the groups of long runs
 NOT_THERE = "a sequence in the formula isn't there"
 USED = re.compile(r"A(\d{6})")
 # The exponential generating function of a sequence, as series_writer.py writes it
@@ -57,17 +62,31 @@ def known_terms(id, text, used_by_another=False):
     return entry["offset"], longer or terms
 
 
+def run_or_reuse(command, text, reuse):
+    """What the program prints. With reuse, it is kept in a file for the next time."""
+    program = Path(command[0]).read_bytes() if reuse else b""
+    checksum = hashlib.sha256(b"\0".join([program, *map(str.encode, command[1:]), text.encode()])).hexdigest()
+    kept = FITTED / f"{checksum}.txt"
+    if reuse and kept.exists():
+        return kept.read_text(encoding="utf-8")
+    output = subprocess.run(command, input=text, check=True, capture_output=True, text=True, encoding="utf-8").stdout
+    if reuse:
+        FITTED.mkdir(parents=True, exist_ok=True)
+        unfinished = kept.with_suffix(".new")
+        unfinished.write_text(output, encoding="utf-8")
+        unfinished.replace(kept)
+    return output
+
+
 def fit(tool, questions, quick=False):
     """The answers of fit_series, as lists of its columns after the A-number. quick: without looking for the largest n"""
     command = [str(Path(tool).resolve())] + ["--quick"] * quick
-    answers = []
+    long, answers = len(questions) > GROUP, []
     for start in range(0, len(questions), GROUP):
-        lines = ("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
-                 for id, offset, terms, found in questions[start:start + GROUP])
-        result = subprocess.run(command, input="".join(lines), check=True, capture_output=True, text=True,
-                                encoding="utf-8")
-        answers += [line.split("\t")[1:] for line in result.stdout.splitlines()]
-        if len(questions) > GROUP:
+        lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
+                 for id, offset, terms, found in questions[start:start + GROUP]]
+        answers += [line.split("\t")[1:] for line in run_or_reuse(command, "".join(lines), long).splitlines()]
+        if long:
             print(f"{len(answers):,} of {len(questions):,} sequences tried", flush=True)
     return answers
 
