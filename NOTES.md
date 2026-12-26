@@ -247,13 +247,40 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **Largest n** comes from the slowest part of an expression (`INGREDIENTS` in `constant_digits.cpp`), so a new row needs no
   measuring. Each takes at most 9 seconds here.
 - **Speed in 100 ms:** 47 of the 94 get to n = 10^5, 38 to 10^4, 7 to 10^3, A002210 to 10^2, and A003137 to 10^18.
-- **How far this goes:** a quick script found an expression for 3,580 of the 14,803 sequences in their names. 3,248 of them
-  gave the published terms, 317 had something that can't be read yet, mostly powers such as pi^e, and 15 need a closer
-  look. The largest groups in the rest are equations (2,077), sums and products (1,835), sines and other functions of
-  angles (1,232), and k-th roots (1,111). Only the entries were compared, not the b-files.
-- **Direct calculations** are in `tests/test_constant_digits.cpp`, in 9 parts, and go further than the b-files. For roots,
+- **Direct calculations** are in `tests/test_constant_digits.cpp`, in 11 parts, and go further than the b-files. For roots,
   r^k <= n < (r + 1)^k proves the digits. The others use another series.
 - **`calculator.wasm`** grew from 762 KB to 822 KB.
+
+### The table of constants
+
+- **7,428 more constants come from their OEIS entries,** half of the family. `oeis_constants.py` reads expressions such as
+  "Decimal expansion of 2*Pi/sqrt(3)." from the name, or "Equals ..." from the formulas. Lines that the entry calls a
+  conjecture are left alone. `fit_constants` keeps an expression only if it gives every known digit, 25.6 million in all.
+- **They don't go batch by batch,** because an expression can use the constant of another sequence, in any batch.
+- **At least 15 known digits** are needed, so that a wrong expression can't fit by accident.
+- **Offsets that don't say where the point is:** 41 entries give the digits of 10 x or x / 10, for example. Their
+  expressions get a factor, such as `Gamma(1/4)^4/pi^3/10`, so that a(n) is what the OEIS has.
+- **New in expressions:** any power, k-th roots, angles, hyperbolic functions, Gamma of a fraction, and zeta(s). Every
+  one has a bound for its error. Over 5,000 random expressions were compared with mpmath, and none was off by more than
+  its bound.
+- **Whole numbers can't be told apart from numbers just below them,** so A104112 = 42^42 and A248622 = 2^-50 are left out.
+  They belong to another family.
+- **A k-th root with few places never ended** for some large k, such as 64, because Newton's method waited for an error that
+  rounding alone kept too large. It uses at least 2 k places now.
+- **`check_native` compares every digit with one calculation,** and computes some alone, halfway, a quarter of the way, and
+  so on. With 40 of them, as for other sequences, checking this table would have taken hours. Now it takes 12 minutes on 4
+  cores, so the full check takes longer than before.
+- **These entries seem to be wrong,** so the sequences aren't native. Two programs, ours and mpmath, agree on other digits:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A193087 | The end is rounded up: digits 99 and 100 are 3, 0 instead of 2, 9 |
+  | A298813, A343308 | The last digit of the b-file is rounded up |
+  | A352484, A352485 | The b-file is wrong from digit 5,086 or 5,087 on, of 10,001 |
+
+- **What is left,** by words in the names: about 2,200 equations such as "greatest x satisfying 3*x^2 - cos(x) = 3*sin(x)",
+  1,400 sums, 370 products, 340 with functions such as Bessel's, 220 integrals, 180 continued fractions, and 2,500 others.
+- **`calculator.wasm`** grew by 26 KB, and the tables by 340 KB.
 
 ## b-files
 
