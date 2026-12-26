@@ -140,7 +140,8 @@ static NativeSequence digits_of(const Constant &constant) {
             .largest = (ll)(most_places(ingredients) / log10(constant.base)),
             .compute = [constant](const Num &n, Limits &limits) { return Num(digit_of(constant, n.small(), limits)); },
             .method = method,
-            .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); }};
+            .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); },
+            .slow_alone = true};
 }
 
 // A line of web/data/tables: the base, if it isn't 10, is in the column "coefficients", and the expression in "formula"

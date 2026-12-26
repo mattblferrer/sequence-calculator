@@ -25,6 +25,7 @@ struct NativeSequence {
     bool proven = true;      // false for a recurrence that the OEIS calls a conjecture
     ll given = 0;          // how many of the first terms aren't computed, because the calculation starts from them
     ComputeAll list = {};  // all terms from the offset to n at once, if that is much faster than one at a time; or empty
+    bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
 };
 
 // for a sequence where a term needs all the ones before it anyway
