@@ -24,17 +24,17 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 Measured for P11.1 on 2026-12-26, in a cloud session with GCC 13, by timing each operation in a copy of the source. The
 sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU, and 300 random ones from each of those.
 
-- **Multiplication takes 75% of the time:** 95% in LR and 96% in CD, but nothing in MU. Nearly all of that is in products
-  where both numbers have more than 60 limbs, so that it uses the NTT. Division by a `BigInt` takes 0.1%, apart from the
-  multiplications in it, and all other operations together 6%.
-- **`-O3` makes the NTT 2 to 3 times slower** than `-O2`, from about 140 limbs on. With `-O2` for everything, the sample
-  took 11.3 s instead of 20.1 s: LR was 2.7 times faster and CD 2.5 times. But SR and MU got slower, by about a quarter. So
-  only the NTT should change, not the whole build. Other versions of GCC, such as the one from MSYS2, weren't tried.
-- **An NTT with Montgomery multiplication** gave the same products in a trial. Compared with the NTT as it is now, with
-  `-O3`, it was 5 to 6 times faster from 4,500 digits on, and 1.3 to 1.7 times in WebAssembly. Squares, about a fifth of
-  the long products, need one transform less for each prime: that was 7 times faster, and 1.7 to 2.4 times in WebAssembly.
-- **The switch to the NTT at 60 limbs should stay.** Natively, 200 would be better for now (the sample took 1.14 times less
-  time), but in WebAssembly the NTT already wins from about 64. With the faster NTT, 60 is about right natively too.
+- **Multiplication took 75% of the time:** 95% in LR and 96% in CD, but nothing in MU. Nearly all of that was in
+  products where both numbers have more than 60 limbs, so that it uses the NTT. Division by a `BigInt` took 0.1%,
+  apart from the multiplications in it, and all other operations together 6%.
+- **The NTT now uses Montgomery multiplication**, instead of `%`, and squares need one transform less. The sample
+  takes 7.7 s instead of 19.4 s: LR is 5.1 times faster, CD 4.4 times, and CT and FM about 2 times. MU, primes and
+  searches don't multiply long numbers, so they stay the same. The times in the ledger are from before this.
+- **The old NTT was 2 to 3 times slower with `-O3`** than with `-O2`, from about 140 limbs on. `-O2` for everything
+  would have made SR and MU slower, by about a quarter. The new one doesn't have this problem.
+- **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
+  about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
+- **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
 
 ## Data
 
