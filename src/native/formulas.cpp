@@ -47,26 +47,40 @@ static Num times(const Num &a, const Num &b, Limits &limits) {
     return big_mul(a.to_big(), b.to_big(), limits);
 }
 
-static Num floor_divide(const Num &a, const Num &b) {  // b > 0
+static void tick_divide(const Num &a, const Num &b, Limits &limits) {
+    if (!a.is_small() || !b.is_small()) tick_division(a.to_big(), b.to_big(), limits);
+}
+
+static Num floor_divide(const Num &a, const Num &b, Limits &limits) {  // b > 0
+    tick_divide(a, b, limits);
     Num result = a / b;
     return (a % b).sign() < 0 ? result - 1 : result;
 }
 
-static Fraction make_fraction(Num top, Num bottom) {
+static Fraction make_fraction(Num top, Num bottom, Limits &limits) {
     if (bottom.is_zero()) throw EvalError(Failure::Internal, "the formula divides by 0 here");
     if (bottom.sign() < 0) top = -top, bottom = -bottom;
-    if (bottom != Num(1) && (top % bottom).is_zero()) return {top / bottom, 1};
+    if (bottom == Num(1)) return {top, bottom};
+    if (top.is_small() && bottom.is_small()) return (top % bottom).is_zero() ? Fraction{top / bottom, 1} : Fraction{top, bottom};
+    // one division for both the quotient and the rest
+    const BigInt big_top = top.to_big(), big_bottom = bottom.to_big();
+    tick_division(big_top, big_bottom, limits);
+    BigInt quotient, rest;
+    BigInt::divmod(big_top, big_bottom, quotient, rest);
+    if (rest.is_zero()) return {Num(std::move(quotient)), 1};
     return {top, bottom};
 }
 
 static Fraction add(const Fraction &a, const Fraction &b, Limits &limits) {
-    if (a.bottom == b.bottom) return make_fraction(a.top + b.top, a.bottom);
-    return make_fraction(times(a.top, b.bottom, limits) + times(b.top, a.bottom, limits), times(a.bottom, b.bottom, limits));
+    if (a.bottom == b.bottom) return make_fraction(a.top + b.top, a.bottom, limits);
+    return make_fraction(times(a.top, b.bottom, limits) + times(b.top, a.bottom, limits), times(a.bottom, b.bottom, limits), limits);
 }
 
 static Fraction in_lowest_terms(const Fraction &x, Limits &limits) {
     if (x.bottom == Num(1)) return x;
     const Num common = big_gcd(x.top.to_big(), x.bottom.to_big(), limits);
+    tick_divide(x.top, common, limits);
+    tick_divide(x.bottom, common, limits);
     return {x.top / common, x.bottom / common};
 }
 
@@ -155,13 +169,16 @@ bool has_real(const Node &node) {  // anywhere
     return false;
 }
 
+// The work of evaluating one node, besides its arithmetic: about 20 ns, as one unit of work is about 1 ns
+constexpr ll NODE_WORK = 20, REAL_NODE_WORK = 100;
+
 struct Evaluation {
     Num n, k = 0, j = 0;
     Limits &limits;
     map<pair<int, ll>, Num> terms = {};  // of other sequences, as a formula often needs the same one many times
 
     Fraction exact(const Node &node) {
-        limits.tick();
+        limits.tick(NODE_WORK);
         const vector<Node> &parts = node.parts;
         switch (node.kind) {
             case 'u':
@@ -190,20 +207,20 @@ struct Evaluation {
             case 'B': return {x[0].top.abs(), x[0].bottom};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
-            case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits));
-            case '/': return make_fraction(times(x[0].top, x[1].bottom, limits), times(x[0].bottom, x[1].top, limits));
+            case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits), limits);
+            case '/': return make_fraction(times(x[0].top, x[1].bottom, limits), times(x[0].bottom, x[1].top, limits), limits);
             case '^': {
                 Num exponent = whole(x[1]);
                 if (exponent.sign() < 0) {
                     exponent = -exponent;
                     swap(x[0].top, x[0].bottom);
                 }
-                return make_fraction(power(x[0].top, exponent, limits), power(x[0].bottom, exponent, limits));
+                return make_fraction(power(x[0].top, exponent, limits), power(x[0].bottom, exponent, limits), limits);
             }
             case '%': {
                 Num value = whole(x[0]), divisor = whole(x[1]);
                 if (divisor.sign() <= 0) throw EvalError(Failure::Internal, "the formula divides by 0 here");
-                return {value - floor_divide(value, divisor) * divisor};
+                return {value - floor_divide(value, divisor, limits) * divisor};
             }
             case 'b': {
                 Num upper = whole(x[0]);
@@ -251,7 +268,7 @@ struct Evaluation {
             const Fraction next = exact(node.parts[2]);
             if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
             else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
-                                                       times(total.bottom, next.bottom, limits)), limits);
+                                                       times(total.bottom, next.bottom, limits), limits), limits);
         }
         variable = saved;
         return total;
@@ -280,7 +297,7 @@ struct Evaluation {
             const Fraction next = exact(node.parts[1]);
             if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
             else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
-                                                       times(total.bottom, next.bottom, limits)), limits);
+                                                       times(total.bottom, next.bottom, limits), limits), limits);
         }
         variable = saved;
         return total;
@@ -291,9 +308,9 @@ struct Evaluation {
         const Node &inside = node.parts[0];
         if (is_real(inside)) return real_floor(node);
         const Fraction x = exact(inside);
-        if (node.kind == 'f') return floor_divide(x.top, x.bottom);
-        if (node.kind == 'U') return -floor_divide(-x.top, x.bottom);
-        return floor_divide(x.top * 2 + x.bottom, x.bottom * 2);  // x + 1/2
+        if (node.kind == 'f') return floor_divide(x.top, x.bottom, limits);
+        if (node.kind == 'U') return -floor_divide(-x.top, x.bottom, limits);
+        return floor_divide(x.top * 2 + x.bottom, x.bottom * 2, limits);  // x + 1/2
     }
 
     // the same with real numbers, with more and more limbs until it is certain
@@ -330,7 +347,7 @@ struct Evaluation {
     }
 
     Ball approximate(const Node &node, const Reals &reals) {
-        limits.tick();
+        limits.tick(REAL_NODE_WORK);
         if (!is_real(node)) {
             const Fraction x = exact(node);
             return reals.fraction(x.top.to_big(), x.bottom.to_big());

@@ -4,10 +4,20 @@
 
 BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
     limits.check_digits((double)a.size() + b.size() - 1);
-    // what the multiplication in big_integer.hpp costs: limb by limb if one factor is short, otherwise by NTT
+    // what the multiplication in big_integer.hpp costs: limb by limb if one factor is short, otherwise by NTT, which
+    // takes about 14 times as long for each unit of (x + y) log2(x + y) as one product of two limbs
     const ll x = (ll)a.a.size(), y = (ll)b.a.size();
-    limits.tick(1 + (min(x, y) <= 60 ? x * y : (x + y) * (ll)std::log2((double)(x + y))));
+    limits.tick(1 + (min(x, y) <= 60 ? x * y : 14 * (x + y) * (ll)std::log2((double)(x + y))));
     return a * b;
+}
+
+
+void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {
+    // limb by limb if the divisor or the quotient is short, otherwise by Newton's method. That takes about 50 times as
+    // long as a limb product for each unit of (3x - 2y) log2(x + y): a long quotient costs more.
+    const ll x = (ll)a.a.size(), y = (ll)b.a.size();
+    if (x < y) return limits.tick();
+    limits.tick(1 + (min(y, x - y + 1) <= 64 ? y * (x - y + 1) : 50 * (3 * x - 2 * y) * (ll)std::log2((double)(x + y))));
 }
 
 BigInt big_pow(BigInt base, ll exponent, Limits &limits) {
@@ -24,7 +34,7 @@ BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
     a = a.abs_val();
     b = b.abs_val();
     while (!b.is_zero()) {
-        limits.tick(1 + (ll)a.a.size());
+        tick_division(a, b, limits);
         BigInt rest = a % b;
         a = std::move(b);
         b = std::move(rest);
