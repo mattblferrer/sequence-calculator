@@ -1,5 +1,5 @@
 """Tests in small Git repositories when a branch counts as ready to merge, and which conflicts finish.py resolves. Also
-which sequences it checks, and the format of titles."""
+which sequences it checks, where the branch prod goes, and the format of titles."""
 
 import json
 import sys
@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import families  # noqa: E402
 import finish  # noqa: E402
+import prod  # noqa: E402
 import ready  # noqa: E402
 import titles  # noqa: E402
 
@@ -126,6 +127,50 @@ def test_ready_after_full_check(repo):
 
 
 @in_repository
+def test_prod(repo):
+    def merge(branch):
+        repo.git("switch", "--quiet", "main")
+        repo.git("merge", "--quiet", "--no-ff", "--no-edit", branch)
+        return repo.git("rev-parse", "main")
+
+    def candidates():
+        return list(prod.candidates("main", "prod", repo.folder))
+
+    checked = repo.git("rev-parse", "main")
+    assert candidates() == [checked]  # there is no prod yet
+    repo.git("branch", "prod", checked)
+    assert candidates() == []
+
+    # the page doesn't need a full check
+    repo.git("switch", "--quiet", "--create", "page")
+    repo.save({"web/app.js": "1\n"})
+    assert candidates() == []  # it isn't merged yet
+    with_page = merge("page")
+    assert candidates() == [with_page]
+    repo.git("branch", "--force", "prod", with_page)
+
+    # code does, and so do steps
+    repo.git("switch", "--quiet", "--create", "code")
+    repo.save({"src/b.cpp": "1\n", "docs/to_finish/code.txt": "pack_site.py x\n"})
+    repo.record()
+    merge("code")
+    assert candidates() == []
+
+    # others are merged while the full check runs, so main isn't what was checked
+    repo.git("switch", "--quiet", "--create", "full-check-1")
+    repo.save({"docs/to_finish/code.txt": None, "web/data/terms/000.txt": "A000001 1\n"})
+    repo.record()
+    full_check = repo.git("rev-parse", "HEAD")
+    repo.git("switch", "--quiet", "--create", "later", "main")
+    repo.save({"src/c.cpp": "1\n"})
+    merge("later")
+    assert candidates() == []
+    merge("full-check-1")
+    assert candidates() == [full_check]
+    repo.git("merge-base", "--is-ancestor", "prod", full_check)  # fails if it isn't a step forward
+
+
+@in_repository
 def test_merge(repo):
     repo.git("switch", "--quiet", "--create", "branch")
     repo.save({LEDGER: HEADER + "A000001,native,\n", "docs/families/README.md": "2 native\n",
@@ -210,6 +255,7 @@ def test_titles_of_commits(repo):
 
 
 if __name__ == "__main__":
-    for test in (test_ready, test_ready_after_full_check, test_merge, test_chosen_sequences, test_steps, test_titles, test_titles_of_commits):
+    for test in (test_ready, test_ready_after_full_check, test_prod, test_merge, test_chosen_sequences, test_steps,
+                 test_titles, test_titles_of_commits):
         test()
     print("finish tests passed")
