@@ -15,6 +15,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   (n = 1,000).
 - **`using namespace std`** stays in the `BigInt` header, as in the developer's templates, so the whole project uses it.
 - **Sanitizers** don't exist for MinGW, so that build runs in WSL or on GitHub Actions. It passes in WSL.
+  At most 4 of its tests run at once. Each needs up to 2 GB, and 33 at once used up the memory of the computers at GitHub.
 - Some functions in `src/num/big_math.hpp`, such as `big_gcd`, `big_root` and `bitwise`, have no caller yet. They are
   tested, and meant for later families.
 
@@ -227,6 +228,32 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   old entries often describe theirs in words. Those need another family or a row by hand.
 - **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
   are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
+
+## Digits of constants
+
+- **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files
+  included.
+- **6 are left out:**
+
+  | Sequences | Why |
+  |---|---|
+  | A003671 Bohr radius, A003672 electron mass, A003673 fine-structure constant, A003675 neutron mass | They are measured, not calculated, so there is no algorithm. New measurements change their last digits |
+  | A004748 and A004751, "Binary expansion contains 101" and "001" | They aren't constants. They are numbers with a property (NS), found by the word "expansion" in the name |
+
+- **A row in the table is an expression and a base,** such as `22/7-pi` and 10. `src/native/constants.cpp` calculates it.
+  The offset needs no special cases: it is always the number of digits before the point.
+- **Roots don't use `big_root`,** which divides. Newton's method for 1 / a^(1/k) only multiplies, so sqrt(2) to 1,000,000
+  digits takes 0.7 seconds instead of 2.8. It works for every k, which the k-th roots in CD-2 to CD-8 need.
+- **Largest n** comes from the slowest part of an expression (`INGREDIENTS` in `constant_digits.cpp`), so a new row needs no
+  measuring. Each takes at most 9 seconds here.
+- **Speed in 100 ms:** 47 of the 94 get to n = 10^5, 38 to 10^4, 7 to 10^3, A002210 to 10^2, and A003137 to 10^18.
+- **How far this goes:** a quick script found an expression for 3,580 of the 14,803 sequences in their names. 3,248 of them
+  gave the published terms, 317 had something that can't be read yet, mostly powers such as pi^e, and 15 need a closer
+  look. The largest groups in the rest are equations (2,077), sums and products (1,835), sines and other functions of
+  angles (1,232), and k-th roots (1,111). Only the entries were compared, not the b-files.
+- **Direct calculations** are in `tests/test_constant_digits.cpp`, in 9 parts, and go further than the b-files. For roots,
+  r^k <= n < (r + 1)^k proves the digits. The others use another series.
+- **`calculator.wasm`** grew from 762 KB to 822 KB.
 
 ## b-files
 

@@ -4,7 +4,7 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**40,442 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
+**40,528 of 365,139 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
 | ID | Family | Native | Sequences | Batches |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [FF](06-factor-functions.md) | Divisors and factors | 27 | 12,263 | 124 |
 | [DF](07-digit-functions.md) | Digit functions | 18 | 15,091 | 152 |
 | [PS](08-prime-search.md) | Primes with a property | 14 | 16,370 | 164 |
-| [NS](09-number-search.md) | Numbers with a property | 17 | 35,170 | 352 |
+| [NS](09-number-search.md) | Numbers with a property | 17 | 35,172 | 353 |
 | [VS](10-value-search.md) | Least and largest | 3 | 17,209 | 173 |
 | [GR](11-greedy.md) | Greedy and self-describing | 5 | 2,290 | 24 |
 | [IT](12-iterations.md) | Iterations | 2 | 2,712 | 28 |
@@ -28,7 +28,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
 | [CT](19-counting.md) | Graphs, trees and other counts | 23 | 19,108 | 192 |
 | [CA](20-cellular-automata.md) | Cellular automata | 0 | 4,033 | 41 |
-| [CD](21-constant-digits.md) | Digits of constants | 11 | 14,803 | 149 |
+| [CD](21-constant-digits.md) | Digits of constants | 97 | 14,801 | 149 |
 | [CF](22-continued-fractions.md) | Continued fractions | 0 | 2,656 | 27 |
 | [UN](23-unsorted.md) | Unsorted | 0 | 10,412 | 105 |
 

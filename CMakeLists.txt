@@ -34,6 +34,7 @@ endif()
 add_library(engine STATIC
   src/num/limits.cpp
   src/num/big_math.cpp
+  src/num/real.cpp
   src/native/registry.cpp
   src/native/primes.cpp
   src/native/divisors.cpp
@@ -57,6 +58,7 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
+  src/native/constants.cpp
   src/native/constant_digits.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
