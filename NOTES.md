@@ -304,6 +304,21 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **What is left,** by words in the names: about 960 infinite sums and 180 products, 540 sums and products over primes and
   other sets, 310 values of zeta and similar functions, 230 integrals, 180 continued fractions, and 3,100 others.
 
+### Constants that are infinite sums or products
+
+- **434 more constants are sums or products,** such as `sum(1/(2^k-1),1)` and `product(1-1/2^k,1)`, where the last number
+  is the first k.
+- **When it ends is proven.** `growth.cpp` follows bounds through the term: how large and how small each part of it is for every
+  k from some K on. These show that all terms from K on, added up, are less than 1 / 10^places. If they can't, the sum is
+  refused. 1/k^2 is too slow for this, and so are most sums over primes.
+- **Exact fractions:** if a term only has whole numbers in it, it is calculated as a fraction and divided once. Otherwise a
+  rounded number above 10^308 would make the error infinite. Those with anything else, such as `exp(k)`, go up to 250
+  places, and the others up to 2,000.
+- **A closed form comes first.** `constants.py` only tries sums once it finds no more expressions without them.
+- **Mistakes in the OEIS,** where exact fractions give other digits: A261114 from digit 43 on, and the b-file of A248678 from
+  digit 439 on.
+- **What is left:** 127 that have more digits in their b-file than these limits, and about 540 that converge too slowly.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
