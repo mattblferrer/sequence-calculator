@@ -72,7 +72,7 @@ def test_names():
         "Decimal expansion of 1/(1+k*Pi), where k = 7.": "1/(1+7*pi)",
         "Decimal expansion of the constant sqrt(2)*Catalan.": "sqrt(2)*catalan",
         "Decimal expansion of | log(gamma) |.": None,
-        "Decimal expansion of x satisfying x^2 = cos(x).": None,
+        "Decimal expansion of x satisfying x^2 = cos(x).": "solve(x^2-cos(x),?)",
         "Decimal expansion of Sum_{k>=1} 1/k^k.": None,
         "Decimal expansion of zeta(Pi).": None,
         "Decimal expansion of A123456/2.": None,
@@ -103,6 +103,32 @@ def test_formulas():
     assert found(name, "Equals 2*A000796.", known={796: "pi+1"}) == ["2*(pi+1)"]
 
 
+def test_equations():
+    for name, expected in {
+        "least x > 0 satisfying 2*x^2 - 3*x = 4*sin(x).": "2*x^2-3*x-4*sin(x)",
+        "greatest x having 4*x^2+3x=2*cos(x), negated.": "4*x^2+3*x-2*cos(x)",
+        "least x satisfying x^2 - 2*cos(x) = 2*sin(x) (negated).": "x^2-2*cos(x)-2*sin(x)",
+        "x satisfying x^2 = csc(x) and 0 < x < Pi.": "x^2-1/sin(x)",
+        "least x>0 having sin(4x)=(sin 3x)^2.": "sin(4*x)-sin(3*x)^2",
+        "the number x satisfying x+3=exp(-x).": "x+3-exp(-x)",
+        "real root of x^3 - x - 1.": "x^3-x-1",
+        "the positive root of the equation 1 = t*e^t.": "1-x*exp(x)",
+        "solution to x*2^x = 1.": "x*2^x-1",
+        "the solution of k*x = cot(x). Case k=4.": "4*x-1/tan(x)",
+        "the fixed point of cos(x).": "cos(x)-x",
+        "the root of x^3 = phi, where phi = (1+sqrt(5))/2.": "x^3-(1+sqrt(5))/2",
+        "x satisfying x + y = 3.": None,
+        "the root of the function.": None,
+        "x satisfying Gamma(x) = 3.": None,
+    }.items():
+        equation = next((text for text in found(f"Decimal expansion of {name}") if "solve" in text), None)
+        assert equation == (expected and f"solve({expected},?)"), (name, equation)
+    side = "Decimal expansion of the side of something."
+    assert found(side, "The minimal polynomial is x^4 - 10*x^2 + 1.") == ["solve(x^4-10*x^2+1,?)"]
+    assert found(side, "Conjecture: this is the root of x^2 - 7.") == []
+    assert found("Binary expansion of the root of x^2 - 7.") == []  # the start is only known in decimal
+
+
 def test_fit(tool):
     def answer(digits, base, *expressions, offset=1):
         return fit(tool, [(1, offset, [int(digit) for digit in digits], base, list(expressions))])[0]
@@ -118,6 +144,14 @@ def test_fit(tool):
     big = isqrt(2 * 7**500)  # with 212 digits
     assert answer(str(big), 10, "7^250*sqrt(2)", offset=212) == ["fits", "0", "7^250*sqrt(2)"]
     assert answer(str(big + 1), 10, "7^250*sqrt(2)", offset=212) == ["wrong", "different from digit 212 of 212"]
+    root_2 = "14142135623730950488"
+    assert answer(root_2, 10, "solve(x^2-2,?)") == ["fits", "0", "solve(x^2-2,1.4)"]
+    assert answer(root_2, 10, "solve(x+x^3-3*x^2-3*x+4,?)")[0] == "wrong"
+    assert answer(root_2, 10, "solve(exp(x)-exp(-sqrt(2)),?)") == ["fits", "0", "-solve(exp(x)-exp(-sqrt(2)),-1.4)"]
+    assert answer(root_2, 10, "solve(x-100*sqrt(2),?)", offset=3) == ["fits", "0", "solve(x-100*sqrt(2),141)"]
+    assert answer("00" + root_2, 10, "solve(1000*x-sqrt(2),?)", offset=0) == ["fits", "0", "solve(1000*x-sqrt(2),0.0014)"]
+    assert answer(root_2, 10, "solve(100000*x-sqrt(2),?)", offset=-4) == ["fits", "0", "solve(100000*x-sqrt(2),0.000014)"]
+    assert answer("1" + "0" * 20, 10, "solve(x^2-1,?)")[0] == "wrong"  # it can't be told apart from 0.999...
     assert answer(PI, 10, "sqrt(-1)") == ["wrong", "the root of a negative number"]
     assert answer(PI, 10, "pie")[0] == "wrong"
     assert answer(PI, 10, "e-e")[0] == "wrong"
@@ -157,6 +191,7 @@ def main():
     test_names()
     test_bases()
     test_formulas()
+    test_equations()
     test_fit(tool)
     test_rows(tool, seqcalc)
     print("constants tests passed")
