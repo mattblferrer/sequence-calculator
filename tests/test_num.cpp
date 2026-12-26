@@ -1,6 +1,8 @@
 // BigInt's traps and Num at the edges of 64 bits. The bulk of the big number tests is big_numbers_vs_python.py.
 
+#include <array>
 #include <atomic>
+#include <random>
 #include <thread>
 
 #include "check.hpp"
@@ -135,6 +137,32 @@ static void test_real_numbers() {
     CHECK(two.whole() == 2 && !third.whole() && !root(two, 2).whole());
 }
 
+static BigInt random_number(mt19937 &random, int limbs) {
+    BigInt x = 1;
+    x.a.resize(limbs);
+    for (int &limb : x.a) limb = (int)(random() % BigInt::BASE);
+    x.a.back() = max(x.a.back(), 1);
+    return x;
+}
+
+static void test_long_division() {
+    Limits no_limits;
+    mt19937 random(1);
+    // on both sides of the length from which on it uses Newton's method
+    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1500, 700}, {2100, 1000}, {2100, 1001}, {1500, 1101}, {1501, 1101}, {2600, 1100}}) {
+        const BigInt a = random_number(random, top), b = random_number(random, bottom), q = a / b, r = a % b;
+        CHECK(q * b + r == a && r.sign >= 0 && r < b);
+    }
+    // "quotient" leaves out digits of b that can't matter
+    for (auto [top, bottom, limbs] : vector<array<int, 3>>{{1, 5, 40}, {1, 38, 40}, {1, 45, 40}, {30, 60, 40}, {2, 300, 300}, {50, 3, 10},
+                                                           {3, 90, 2}, {40, 40, 40}, {200, 230, 40}}) {
+        const BigInt a = random_number(random, top), b = random_number(random, bottom);
+        const BigInt difference = quotient(a, b, limbs, no_limits) - a.shift(limbs) / b;
+        CHECK(difference.abs_val() <= 1);
+        CHECK((quotient(-a, b, limbs, no_limits) + quotient(a, b, limbs, no_limits)).is_zero());
+    }
+}
+
 int main() {
     test_big_int_traps();
     test_adding_in_place();
@@ -146,5 +174,6 @@ int main() {
     test_shrinking_back();
     test_comparing();
     test_real_numbers();
+    test_long_division();
     return test_result();
 }

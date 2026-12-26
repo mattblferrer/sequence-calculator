@@ -23,6 +23,8 @@ A100068,0,formula,,5000,,"sum(k=0,floor(n/2),binomial(n,k)*3^(n-2*k))"
 A100069,0,formula,,5000,,"sum(k=0,floor(n/2),binomial(n,k)*4^(n-2*k))"
 A100071,0,formula,,2000000,,"n*binomial(n-1,floor((n-1)/2))"
 A100074,0,constant,,,,pi^2/(12*e^3)
+A100084,1,constant,,,,"sum(1/k^factorial(k),1)"
+A100085,1,constant,,,,"sum(1/factorial(k)^factorial(k),1)"
 A100086,1,constant,,,,"solve(x^x-(x-1)^(x+1),4.1)"
 A100088,0,recurrence,proven,2 -1 2,1 2 2,
 A100089,0,formula,,50000,,(3*n+1)!
@@ -32,6 +34,11 @@ A100104,0,recurrence,proven,4 -6 4 -1,1 1 5 19,
 A100105,1,formula,,200000,,2^A000040(n)-A000040(n)
 A100109,1,recurrence,proven,4 -6 4 -1,1 2 11 34,
 A100119,0,recurrence,proven,4 -6 4 -1,1 2 7 19,
+A100124,0,constant,,,,"sum(1/factorial(prime(k)),1)"
+A100125,0,constant,,,,"sum(k/2^(k^2),1)"
+A100126,0,constant,,,,"sum(k/factorial(prime(k)),1)"
+A100127,1,constant,,,,"sum(prime(k)/factorial(k),1)"
+A100128,0,constant,,,,"sum(1/(k*prime(k)^k),1)"
 A100131,0,recurrence,proven,4 -4 0 1,1 2 4 8,
 A100132,0,recurrence,proven,4 -4 0 2,1 2 4 8,
 A100133,0,recurrence,proven,4 -4 0 3,1 2 4 8,
@@ -98,6 +105,9 @@ A100214,0,recurrence,proven,4 -6 4 -1,4 8 36 112,
 A100215,0,recurrence,proven,4 -6 4,4 9 14,
 A100216,0,recurrence,proven,4 -6 4,1 4 9,
 A100219,0,recurrence,proven,2 -2 1,1 0 -2,
+A100220,0,constant,,,,"(1+sum((-1)^k*(3^k+1)/3^(k*(3*k+1)/2),1))"
+A100221,0,constant,,,,"(1+sum((-1)^k*(4^k+1)/4^(k*(3*k+1)/2),1))"
+A100222,0,constant,,,,"(1+sum((-1)^k*(5^k+1)/5^(k*(3*k+1)/2),1))"
 A100227,0,recurrence,proven,3 -1 -1,1 1 5,
 A100230,0,recurrence,proven,4 -2 -1,1 2 10,
 A100233,0,recurrence,proven,5 -3 -1,1 3 17,

@@ -65,6 +65,7 @@ A396315,0,formula,,200,,"sum(k=0,n,2^(k*(n-k))*sum(j=0,k,2^(j*(k-j))))"
 A396317,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 0 0 246 4150 31500 155820 586040,
 A396321,1,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 0 0 96 12840 239040 2163840 12888960 58042656 213615360 674570160,
 A396322,0,recurrence,proven,8 -22 20 11 -28 12,0 0 0 0 0 10 60 266,
+A396325,0,constant,,,,"sum(zeta(2*k+1)/((k+2)*4^k),1)"
 A396326,1,constant,,,,cosh(pi)/pi
 A396328,0,constant,,,,4/5*exp(-2*gamma)*sinh(pi/2)/(pi/2)
 A396329,0,constant,,,,log(2*sqrt(pi))-1+gamma/2
@@ -79,6 +80,7 @@ A396370,1,constant,,,,pi*exp(zeta3/(2*pi^2))
 A396372,1,constant,,,,1/4*exp(log(2*pi)+23*zeta3/(24*pi^2)-zeta(5)/(8*pi^4))
 A396374,1,constant,,,,pi/3*exp(949*zeta3/(720*pi^2)-13*zeta(5)/(24*pi^4)+zeta(7)/(32*pi^6))
 A396376,0,constant,,,,pi/4*exp(16399*zeta3/(10080*pi^2)-2087*zeta(5)/(1920*pi^4)+31*zeta(7)/(128*pi^6)-zeta(9)/(128*pi^8))
+A396384,0,constant,,,,"sum(1/(2*factorial(k)+1),0)"
 A396436,0,constant,,,,log(2*sqrt(2)*pi/(5*sqrt(5-sqrt(5))))
 A396437,0,constant,,,,log(4*sqrt(2)*pi/(5*sqrt(5+sqrt(5))))
 A396438,0,constant,,,,log(6*sqrt(2)*pi/(5*sqrt(5+sqrt(5))))
@@ -89,6 +91,10 @@ A396442,0,constant,,,,log(7*(sqrt(5)-1)*pi/10)
 A396443,1,constant,,,,log(9*(sqrt(5)+1)*pi/10)
 A396444,0,constant,,,,log(pi/3)
 A396445,1,constant,,,,log(5*pi/3)
+A396449,1,constant,,,,"sum(1/factorial(k)^4,0)"
+A396450,1,constant,,,,"sum(1/factorial(k)^5,0)"
+A396451,1,constant,,,,"sum(1/factorial(k)^6,0)"
+A396452,1,constant,,,,"sum(1/factorial(k)^7,0)"
 A396473,0,recurrence,proven,2 4 -2,1 2 4,
 A396474,0,recurrence,proven,2 7 0 2 -2,1 2 4 22 72,
 A396475,0,recurrence,proven,2 11 8 20 -10,1 2 4 38 136,
@@ -125,9 +131,12 @@ A396691,0,formula,,2000,,"sum(k=0,n,binomial(4*n+2*k,k))"
 A396699,2,recurrence,proven,2 1 -4 1 2 -1,1 2 5 10 18 28 43,
 A396701,1,multiplicative,,,,"sum(k,0,e,binomial(e-k+3,e-k)*p^k)"
 A396702,1,multiplicative,,,,"sum(k,0,e,binomial(e-k+4,e-k)*p^k)"
+A396705,0,constant,,,,"1/2+sum(factorial(2*(k+0))/(2^(k+0)*factorial(k+0))/(2^(k+1)*factorial(k+1))*(zeta(2*k+1)-1),1)"
 A396709,1,recurrence,proven,5 -10 10 -5 1,2 10 42 170 602 1626 3626,
 A396719,1,recurrence,proven,17 -30 -162 59 5,1 14 142 1774 23694 327406,
 A396733,0,constant,,,,(1/90*pi^4-log(2)*zeta3+log(2)^4/3)/4
+A396734,0,constant,,,,"sum(harmonic(k)/(k^3*2^k),1)"
+A396735,0,constant,,,,"sum(harmonic(k)/((k+1)^4*2^k),1)"
 A396737,0,constant,,,,59*zeta(5)/32-1/6*pi^2*zeta3/2
 A396738,0,constant,,,,5*1/6*pi^2*zeta3/8-11*zeta(5)/32
 A396739,0,constant,,,,3*1/6*pi^2*zeta3/4-21*zeta(5)/32

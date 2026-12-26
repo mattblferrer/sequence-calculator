@@ -1,6 +1,19 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A132001,1,multiplicative,,,,"2+((-4)^(e+1)-1)/5 if p=2; 1 if p=3; ((p^2*kronecker(-3,p))^(e+1)-1)/((p^2*kronecker(-3,p))-1) if p>3"
 A132004,1,multiplicative,,,,2*0^e-1 if p=2; 1 if p=3; e+1 if p%4=1; (1+(-1)^e)/2 if p%4=3
+A132019,0,constant,,,,"product(1-1/(2*3^k),0)"
+A132020,0,constant,,,,"product(1-1/(2*4^k),0)"
+A132021,0,constant,,,,"product(1-1/(2*5^k),0)"
+A132022,0,constant,,,,"product(1-1/(2*6^k),0)"
+A132023,0,constant,,,,"product(1-1/(2*7^k),0)"
+A132024,0,constant,,,,"product(1-1/(2*8^k),0)"
+A132025,0,constant,,,,"product(1-1/(2*9^k),0)"
+A132026,0,constant,,,,"product(1-1/(2*10^k),0)"
+A132034,0,constant,,,,"(1+sum((-1)^k*(6^k+1)/6^(k*(3*k+1)/2),1))"
+A132035,0,constant,,,,"(1+sum((-1)^k*(7^k+1)/7^(k*(3*k+1)/2),1))"
+A132036,0,constant,,,,"(1+sum((-1)^k*(8^k+1)/8^(k*(3*k+1)/2),1))"
+A132037,0,constant,,,,"(1+sum((-1)^k*(9^k+1)/9^(k*(3*k+1)/2),1))"
+A132038,0,constant,,,,"(1+sum((-1)^k*(10^k+1)/10^(k*(3*k+1)/2),1))"
 A132045,0,recurrence,proven,4 -5 2,1 2 3 6,
 A132072,0,recurrence,proven,5 -9 7 -2,1 4 11 22 39,
 A132074,0,recurrence,proven,4 -5 2,1 4 9 16,
@@ -22,6 +35,10 @@ A132208,0,recurrence,proven,3 -3 1,11 41 101,
 A132209,0,recurrence,proven,3 -3 1,0 3 11 23,
 A132222,0,formula,,,1,1+2*floor(n*pi/2)
 A132227,1,formula,,20000000000,,3*A000040(n)-5
+A132265,0,constant,,,,"product(1-1/(2*11^k),0)"
+A132266,0,constant,,,,"product(1-1/(2*12^k),0)"
+A132267,0,constant,,,,"(1+sum((-1)^k*(11^k+1)/11^(k*(3*k+1)/2),1))"
+A132268,0,constant,,,,"(1+sum((-1)^k*(12^k+1)/12^(k*(3*k+1)/2),1))"
 A132270,1,recurrence,proven,1 0 0 0 0 0 1 -1,0 0 0 0 0 0 0 1,
 A132292,1,formula,,,,floor((n-1)/8)
 A132295,1,formula,,,,n*(n+1)/2-floor(sqrt(n))*(floor(sqrt(n))+1)*(2*floor(sqrt(n))+1)/6
@@ -29,6 +46,10 @@ A132296,1,formula,,,,"n*(n+1)/2-(floor(root(n,3))*(floor(root(n,3))+1)/2)^2"
 A132308,0,recurrence,proven,5 -7 3,1 4 15,
 A132310,0,formula,,2000,,"3^n*sum(k=0,n,binomial(2*k,k)/3^k)"
 A132314,0,recurrence,proven,0 4 0 -4,0 2 4 12,
+A132323,1,constant,,,,"(2*(1+sum((-1)^k*(9^k+1)/9^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(3^k+1)/3^(k*(3*k+1)/2),1)))"
+A132324,1,constant,,,,"(1*(1+sum((-1)^k*(9^k+1)/9^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(3^k+1)/3^(k*(3*k+1)/2),1)))"
+A132325,1,constant,,,,"(2*(1+sum((-1)^k*(100^k+1)/100^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(10^k+1)/10^(k*(3*k+1)/2),1)))"
+A132326,1,constant,,,,"(1*(1+sum((-1)^k*(100^k+1)/100^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(10^k+1)/10^(k*(3*k+1)/2),1)))"
 A132337,1,formula,,,,"n*(n+1)/2-(floor(root(n,6))^7/7+floor(root(n,6))^6/2+floor(root(n,6))^5/2-floor(root(n,6))^3/6+floor(root(n,6))/42)"
 A132338,0,constant,,,,1-1/phi
 A132342,1,recurrence,proven,-1 -1 -1 -1,1 1 1 1 0 -1 -1 -1 -1 0 -1 1 -1 1 0 1,
@@ -147,9 +168,16 @@ A132771,0,recurrence,proven,3 -3 1,0 30 62,
 A132772,0,recurrence,proven,3 -3 1,0 31 64,
 A132773,0,recurrence,proven,3 -3 1,0 32 66,
 A132788,1,formula,,1000000,,2*A000108(n)-n
+A132797,0,constant,,,,"sum(1/5^prime(k),1)"
 A132798,0,recurrence,proven,0 0 -1,0 2 1,
+A132799,0,constant,,,,"7*sum(primepi(k)/8^(k+1),1)"
+A132800,0,constant,,,,"sum(1/3^prime(k),1)"
 A132804,0,recurrence,proven,7 8,0 6,
 A132805,0,recurrence,proven,7 8,0 3,
+A132806,0,constant,,,,"sum(1/4^prime(k),1)"
+A132817,0,constant,,,,"sum(1/6^prime(k),1)"
+A132821,0,constant,,,,"8*sum(primepi(k)/9^(k+1),1)"
+A132822,0,constant,,,,"sum(1/7^prime(k),1)"
 A132824,0,recurrence,proven,4 -5 2,1 2 2 4,
 A132868,0,recurrence,proven,3 0 -1 3,1 3 7 20,
 A132889,1,formula,,5000,,"sum(k=floor((n+1)/2),n,k*(2*k-n+1)^2*binomial(n+1,n-k)^2/(n+1)^2)"

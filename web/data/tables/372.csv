@@ -54,8 +54,11 @@ A372386,1,constant,,,,1/2-pi*sinh(sqrt(2)*pi)/(sqrt(2)*(cos(sqrt(2)*pi)-cosh(sqr
 A372387,0,constant,,,,1/2+sqrt(2)*pi*cos(pi/sqrt(2))*sinh(pi/sqrt(2))/(cosh(sqrt(2)*pi)-cos(sqrt(2)*pi))
 A372388,1,constant,,,,(1/e+4*sinh(1))/2
 A372389,1,constant,,,,(cos(1)+3*sin(1))/2
+A372392,1,constant,,,,"sum(1/(factorial(k)+k),0)"
+A372393,0,constant,,,,"sum((-1)^k/(factorial(k)+k),0)"
 A372426,1,constant,,,,2-(log(pi)-gamma)/log(2)
 A372470,1,multiplicative,,,,"e+1 if (e+1)=2^valuation(e+1,2); 0"
+A372479,1,constant,,,,"sum(sqrt(k)*exp(-k/2),1)"
 A372504,1,multiplicative,,,,"e if (e)=2^valuation(e,2); 0"
 A372544,1,formula,,,,floor(n*exp(1))%2
 A372574,1,multiplicative,,,,(e%2=0) if p<=3; 1
@@ -78,6 +81,10 @@ A372712,1,recurrence,proven,4 -3 -4 -1 14 -6 -5 -3 7 -4 3 0 0 -2 1,1 16 36 36 10
 A372718,1,recurrence,proven,1 2 -2 -1 1,3 5 33 39 95,
 A372751,1,recurrence,proven,6 -15 20 -15 6 -1,1 21 139 554 1645 4031,
 A372760,-5,recurrence,proven,1 0 1,0 2 1,
+A372773,1,constant,,,,"sum(factorial(2*k+1)/factorial(3*k+1),0)"
+A372774,0,constant,,,,"sum((-1)^k*factorial(2*k+1)/factorial(3*k+1),0)"
+A372775,1,constant,,,,"sum(factorial(2*k+1)/factorial(3*k),0)"
+A372776,1,constant,,,,"sum(factorial(2*k)/factorial(3*k+1),0)"
 A372777,0,constant,,,,(4+5*sqrt(2))/17
 A372778,0,constant,,,,(4+5*sqrt(2))/15
 A372782,1,recurrence,proven,1 3 -3,2 4 7,
@@ -99,6 +106,11 @@ A372881,1,multiplicative,,,,"sum(j,0,e,sum(k,0,e,(p-1 if j<e; p)*(p-1 if k<e; p)
 A372882,1,multiplicative,,,,"p^e*(1+((p-1)/p)*sum(i,1,e,p^(floor(2*i/3))))"
 A372884,3,recurrence,proven,9 -30 46 -33 9,1 5 19 67 230,
 A372906,1,multiplicative,,,,"sum(j,0,e,sum(k,0,e,(p-1 if j<e; p)*(p-1 if k<e; p)*p^(2*e-2-min(j+k,e))))"
+A372907,1,constant,,,,"sum((2^k-1)/(3^k-1),1)"
+A372908,1,constant,,,,"sum((2^k+1)/(3^k+1),0)"
+A372909,1,constant,,,,"sum((2^k+1)/(4^k+1),0)"
+A372910,1,constant,,,,"sum((3^k+1)/(6^k+1),0)"
+A372911,1,constant,,,,"sum((4^k+1)/(8^k+1),0)"
 A372912,0,constant,,,,2/7*sqrt(3)
 A372913,0,constant,,,,1/31*(14*sqrt(5-2*sqrt(5))+4*sqrt(5+2*sqrt(5)))
 A372914,0,constant,,,,3/13*sqrt(3)

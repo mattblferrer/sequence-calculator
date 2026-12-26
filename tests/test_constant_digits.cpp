@@ -1,8 +1,11 @@
 // The digits of constants, compared with other series and formulas, further than the terms in the OEIS go.
 
 #include <cmath>
+#include <map>
 
 #include "native/constants.hpp"
+#include "native/growth.hpp"
+#include "native/tools.hpp"
 #include "native_checks.hpp"
 
 // The digits a(offset), a(offset + 1), ..., read as one whole number
@@ -403,8 +406,171 @@ static void test_certain_digits() {
     }
 }
 
+// ---- infinite sums ----
+
+static double call(const string &name, double x) {
+    static const map<string, double (*)(double)> functions{
+        {"exp", exp}, {"log", log}, {"sin", sin}, {"cos", cos}, {"tan", tan}, {"sinh", sinh}, {"cosh", cosh}, {"tanh", tanh},
+        {"arctan", atan}, {"arcsin", asin}, {"arctanh", atanh}, {"arcsinh", asinh}, {"factorial", [](double n) { return tgamma(n + 1); }}};
+    if (auto found = functions.find(name); found != functions.end()) return found->second(x);
+    const ll n = (ll)x;
+    double a = name == "Lucas" ? 2 : 0, b = 1;
+    if (name == "Fibonacci" || name == "Lucas") {
+        for (ll i = 0; i < n; i++) tie(a, b) = pair{b, a + b};
+        return a;
+    }
+    if (name == "prime") return (double)first_primes(n, no_limits).back();
+    double count = 0, sum = 0, coprime = 0, primes = 0;
+    for (ll d = 1; d <= n; d++) {
+        if (n % d == 0) count++, sum += (double)d;
+        coprime += gcd(d, n) == 1;
+        primes += d > 1 && first_primes(d, no_limits)[primes] == d;
+    }
+    if (name == "zeta") return 1 + pow(2, -x) + pow(3, -x) + pow(4, -x) + pow(5, -x);  // the start of it
+    return name == "tau" ? count : name == "sigma" ? sum : name == "totient" ? coprime : name == "primepi" ? primes : NAN;
+}
+static double power(double x, double y) { return pow(x, y); }
+static double root(double x, ll k) { return pow(x, 1 / (double)k); }
+
+// Compares what growth.cpp says about a term with the term itself, for many k. A term is f(k, c), where c(2) is the number 2.
+template <class Term>
+static void check_growth(const char *name, const Term &f, bool gets_small, bool gets_near_one = false) {
+    const Precision precision = Precision::at_least(40, no_limits);
+    auto constant = [&](ll n) { return Growth(Real(n, precision)); };
+    auto number = [](ll n) { return (double)n; };
+    bool small = false, near_one = false;
+    for (ll start : {1, 2, 3, 5, 8, 13, 40}) {
+        const Growth growth = f(Growth::index(start), constant);
+        small = small || log2_of_sum(growth.most, (double)start) < INFINITY;
+        near_one = near_one || log2_of_sum(growth.off_one, (double)start) < INFINITY;
+        double factorials = 0;
+        for (ll j = 0; j < 60; j++) {
+            const double value = f((double)(start + j), number), size = log2(fabs(value));
+            if (!(fabs(value) < 1e300) || fabs(value) < 1e-300) break;
+            if (j > 0) factorials += log2((double)(start + j));
+            auto at = [&](const Bound &bound) { return bound.at + bound.slope * (double)j + bound.factorials * factorials; };
+            const double room = 1e-9 * (1 + fabs(size)), room_here = 1e-9 * (1 + fabs(value));
+            const bool right = (!growth.most || size <= at(*growth.most) + room) && (!growth.least || size >= at(*growth.least) - room) &&
+                               (!growth.off_one || fabs(value - 1) <= exp2(at(*growth.off_one)) * (1 + 1e-9) + 1e-12) &&
+                               (!growth.low || value >= growth.low->at + growth.low->slope * (double)j - room_here) &&
+                               (!growth.high || value <= growth.high->at + growth.high->slope * (double)j + room_here) &&
+                               (growth.sign == 0 || value * growth.sign > 0);
+            if (!right) cerr << name << " for k from " << start << ", at k = " << start + j << "\n";
+            CHECK(right);
+        }
+    }
+    if (small != gets_small || near_one != gets_near_one) cerr << name << ": " << small << " " << near_one << "\n";
+    CHECK(small == gets_small && near_one == gets_near_one);
+}
+
+static void test_growth() {
+#define TERM(expression) #expression, []([[maybe_unused]] auto k, [[maybe_unused]] auto c) { return expression; }
+    check_growth(TERM(k), false);
+    check_growth(TERM(c(1) / k), false);
+    check_growth(TERM(c(1) / (k * k)), false);
+    check_growth(TERM(c(1) / power(c(2), k)), true);
+    check_growth(TERM(power(c(2), k) - c(7)), false);
+    check_growth(TERM(c(1) / (power(c(2), k) - c(7))), true);
+    check_growth(TERM(c(1) / (c(7) - power(c(2), k))), true);
+    check_growth(TERM(c(1) / (power(c(3), k) - power(c(2), k))), true);
+    check_growth(TERM(power(k, c(3)) / power(c(3), k)), true);
+    check_growth(TERM((k - c(20)) * (c(30) - k) / power(c(3), k)), true);
+    check_growth(TERM(power(-c(1) / c(3), k)), true);
+    check_growth(TERM(c(1) - c(1) / power(c(2), k)), false, true);
+    check_growth(TERM((c(1) + c(1) / power(c(2), k)) / (c(1) - c(1) / power(c(3), k))), false, true);
+    check_growth(TERM(root(c(1) + c(5) / power(c(3), k), 2) - c(1)), true);
+    check_growth(TERM(power(c(2), c(1) / power(c(2), k)) - c(1)), true);
+    check_growth(TERM(power(k, c(1) / power(k, k))), false, true);
+    check_growth(TERM(c(1) / power(c(2), k * (k + c(1)) / c(2))), true);
+    check_growth(TERM(c(1) / power(c(2), power(c(2), k))), true);
+    check_growth(TERM(c(1) / power(k, k)), true);
+    check_growth(TERM(power(k, k)), false);
+    check_growth(TERM(call("factorial", k) / power(k, k)), true);
+    check_growth(TERM(power(c(1) / c(2) - c(1) / power(c(2), k), k)), true);
+    check_growth(TERM(power(c(10), k) / call("factorial", k)), true);
+    check_growth(TERM(call("factorial", c(2) * k - c(1))), false);
+    check_growth(TERM(power(call("factorial", k), c(2)) / call("factorial", c(2) * k)), true);
+    check_growth(TERM(call("factorial", c(2) * k) / power(call("factorial", k), c(2))), false);
+    check_growth(TERM(call("factorial", c(3) * k + c(2)) / call("factorial", c(4) * k)), true);
+    check_growth(TERM(c(1) / call("factorial", k * k)), true);
+    check_growth(TERM(call("factorial", c(3))), false);
+    check_growth(TERM(call("exp", -k) * call("sin", k)), true);
+    check_growth(TERM(call("exp", -k * k) + power(c(2), -k)), true);
+    check_growth(TERM(call("exp", c(1) / power(c(3), k))), false, true);
+    check_growth(TERM(call("log", c(1) + c(1) / power(c(2), k))), true);
+    check_growth(TERM(call("log", k) / power(c(2), k)), true);
+    check_growth(TERM(c(1) / call("log", k + c(1))), false);
+    check_growth(TERM(call("cos", c(1) / power(c(2), k))), false, true);
+    check_growth(TERM(call("arctan", c(1) / power(c(2), k)) * call("arctan", k)), true);
+    check_growth(TERM(call("tan", c(1) / power(c(3), k)) + call("arcsin", c(1) / power(c(3), k))), true);
+    check_growth(TERM(call("arctanh", c(1) / power(c(3), k)) - call("arcsinh", c(1) / power(c(3), k))), true);
+    check_growth(TERM(call("sinh", c(1) / power(c(3), k)) * call("tanh", k)), true);
+    check_growth(TERM(c(1) / call("sinh", k)), true);
+    check_growth(TERM(k / call("cosh", k)), true);
+    check_growth(TERM(c(1) / call("Fibonacci", k)), true);
+    check_growth(TERM(call("Fibonacci", k) / call("Lucas", c(2) * k)), true);
+    check_growth(TERM(call("tau", k) * call("sigma", k) / power(c(2), k)), true);
+    check_growth(TERM(call("primepi", k) / call("totient", k) / power(c(2), k)), true);
+    check_growth(TERM(c(1) / power(c(2), call("prime", k))), true);
+    check_growth(TERM(c(1) / power(c(2), call("sigma", k))), true);
+    check_growth(TERM(call("zeta", k + c(1)) - c(1)), true);
+    check_growth(TERM(call("zeta", c(2) * k)), false, true);
+#undef TERM
+}
+
+static void test_series() {
+    for (ll places : {40, 100, 200}) {
+        for (auto [series, value] : vector<pair<const char *, const char *>>{
+                 {"sum(1/factorial(k),0)", "e"}, {"sum(1/2^k,0)", "2"}, {"sum((-1/3)^k,1)", "-1/4"}, {"sum(k^2/2^k,1)", "6"},
+                 {"sum(k/2^k,7)", "1/8"}, {"sum((-1)^k*pi^(2*k)/factorial(2*k),0)", "-1"}, {"sum(1/(k*2^k),1)", "log(2)"},
+                 {"sum(2^(k+1)*factorial(k)^2/factorial(2*k+1),0)", "pi"}, {"sum(5^k/factorial(k)+1/2^k,0)", "exp(5)+2"},
+                 {"sum(factorial(k)^2/(factorial(2*k)*k^2),1)", "pi^2/18"}, {"sum(1/Fibonacci(2^k),0)", "(7-sqrt(5))/2"},
+                 {"sum(Fibonacci(k)/2^k,1)", "2"}, {"sum(Lucas(k)/3^k,0)", "3"}, {"sum(zeta(k)-1,2)", "1"},
+                 {"sum((-1)^k*(zeta(k)-1),2)", "1/2"}, {"sum((zeta(2*k)-1)/k,1)", "log(2)"}, {"sum((zeta(k)-1)/k,2)", "1-gamma"},
+                 {"sum(mu(k)/(2^k-1),1)", "1/2"}, {"sum(totient(k)/(2^k-1),1)", "2"}, {"sum(tau(k)/2^k-1/(2^k-1),1)", "0"},
+                 {"sum(sigma(k)/3^k-k/(3^k-1),1)", "0"}, {"sum(sigma(k,3)/3^k-k^3/(3^k-1),1)", "0"},
+                 {"sum(lambda(k)/(2^k-1),1)", "sum(1/2^(k^2),1)"}, {"sum(primepi(k)/2^k,1)", "2*sum(1/2^prime(k),1)"},
+                 {"sum(harmonic(k)/2^k,1)", "2*log(2)"}, {"sum(harmonic(k,2)/2^k,1)", "pi^2/6-log(2)^2"},
+                 {"sum(log(1+1/2^(2^k)),0)", "log(2)"}, {"sum(arctan(1/Fibonacci(2*k+1)),1)", "pi/4"},
+                 {"sum(exp(-k),0)", "1/(1-1/e)"}, {"sum(cos(k)/2^k,0)", "(4-2*cos(1))/(5-4*cos(1))"},
+                 {"sum(exp(-pi*k^2),1)", "(root(pi,4)/Gamma(3/4)-1)/2"}, {"sum(1/2^k*sum(1/3^k,0),0)", "3"},
+                 // each term from the one before, also with 0 in the way or an irrational factor
+                 {"sum((k-3)^2/2^k,0)", "12"}, {"sum((k-3)/factorial(k),0)", "-2*e"}, {"sum((-1)^(k*(k+1)/2)/2^k,0)", "2/5"},
+                 {"sum(k*exp(-k),1)", "e/(e-1)^2"}, {"sum((-1)^k*k*log(2)^k/factorial(k),0)", "-log(2)/2"},
+                 {"sum(1/(2*3^(2*k-1)),1)", "3/16"}, {"sum(4^k*5/(-5)^k,2)", "16/9"}, {"sum((5-2*k)*k/3^k,0)", "3/4"},
+                 {"product(1+1/2^(2^k),0)", "2"}, {"product(1-1/2^k,1)", "sum((-1)^k*(1/2^(k*(3*k-1)/2)+1/2^(k*(3*k+1)/2)),1)+1"},
+                 {"product((1+1/3^k)*(1-1/3^(2*k-1)),1)", "1"}, {"product(cos(1/2^k),1)", "sin(1)"}, {"product(root(2,2)^(1/2^k),0)", "2"},
+                 {"product(k^3/2^k-k^3/2^k+1,1)", "1"}, {"product(1-2*k/2^k,1)", "0"}})
+            check_same(series, value, places);
+    }
+    check_same("sum(1/(2^k-1),1)", "sum((1+1/2^k)/((1-1/2^k)*2^(k^2)),1)", 1000);  // Clausen
+    for (const char *series : {"sum(1/k,1)", "sum(1/k^2,1)", "sum((-1)^k/k,1)", "sum(1,1)", "sum(2^k,1)", "product(1/2,1)", "product(1/2^k,1)",
+                               "product(1+1/k^2,1)", "sum(1/k^log(k),1)", "sum(1/prime(k)^2,1)", "sum(1/2^k)", "sum(1/2^k,)", "sum(1/2^k,-1)",
+                               "sum(1/2^x,1)", "sum(k,1)", "k", "sum(1/2^k,1)+k", "sum(1/factorial(k-3),1)", "sum(1/factorial(k/2),1)",
+                               "sum(mu(k)/2^k,0)", "sum(harmonic(k,0)/2^k,1)", "sum(tau(k,2)/2^k,1)", "sum(log(k-9)/2^k,1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(100, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    // the digits after place 59,049 are certain only with 118,097 more, which are all 0
+    const NativeSequence powers = read_table_row("A999999,0,constant,,,,\"sum(1/10^(3^k),0)\"");
+    CHECK(compute_native(powers, 59048, no_limits) == 1);
+    CHECK(compute_native(powers, 59999, no_limits) == 0);
+    // the largest n is smaller if there is more than whole numbers in it
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/k^k,1)\"").largest > 10000);  // few terms
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/(2^k+1),1)\"").largest < 5000);  // many
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/exp(k),1)\"").largest == 250);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
-                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions};
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
+                                   test_series};
     return run_part(tests, argc, argv);
 }
