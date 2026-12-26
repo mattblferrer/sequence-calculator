@@ -1,4 +1,4 @@
-# Notes on Phases 1 to 8
+# Notes on Phases 1 to 9
 
 Decisions made while building that aren't in `docs/PLAN.md`, problems, and things worth a look.
 
@@ -131,6 +131,41 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   to 1,200 digits. A074962, Glaisher's constant, gets 150 that way, because the only other way here is its definition.
 - **`tests/native_checks.hpp`** has what `test_core.cpp` and `test_building_blocks.cpp` share.
 - **`calculator.wasm`** grew from 626 KB to 762 KB.
+
+## Multiplicative functions
+
+- **P9.2 covers 2,968 of the 3,170 sequences:** 123 were in the code before, and 2,845 are lines of a table with a formula
+  for a(p^e). All of their terms match the OEIS, b-files included: 43,801,583 terms. Ten of the new ones have no b-file.
+- **Size:** the table takes 195 KB for the whole family. P9.2 stays open until the sequences below are done or moved.
+- **Where the formulas come from:** `oeis_multiplicative.py` reads 2,403 of them from the entries. It only uses a
+  sentence that it understood completely, and none that the entry calls a conjecture. If two of them give every known
+  term but differ after those, neither is used. That didn't happen.
+- **By hand:** `multiplicative_by_hand.py` has the other 442, each with its source. Most are stated in the entry in words
+  that the reader doesn't know, or are the definition itself. 50 are derived by counting, such as the solutions of an
+  equation mod n. They have the status `derived` in the table, so that the page doesn't say that the OEIS lists the
+  formula. `tests/test_multiplicative_by_hand.py` compares those with a direct count.
+- **A language of its own:** `multiplicative_formulas.cpp` has its own reader and fractions, instead of those in
+  `formulas.cpp`, because P9.1 changes that file. They could be merged later.
+- **What is left:** 202 sequences.
+  - 111 aren't multiplicative functions. They got into the family because their name starts with "Multiplicative" or
+    "Additive", or because it mentions such a function: orders mod n, persistences, digital roots, encodings, and
+    functions that add up over the prime powers of n. They have to move to other families, which changes the ledger.
+  - Cusp forms without a formula for a(p), such as A002288 and A030210. They need the product of power series from P9.1.
+  - Counts of solutions, residues, groups or lattices without a formula, such as A063454, A066060 and A331143.
+  - Permutations of the primes that need a sequence from another family, such as A332212 and A354202.
+  - Too slow or too large for their b-files: A325709, A353397 and A357979, which need the prime number k for a huge k.
+- **Probably wrong in the OEIS:**
+  - A357975: the b-file has 1 at n = 233, 239, 241, 251 and so on. By the definition, a(233) = 97, because 233 is
+    prime(51) and 97 is prime(25). So it is left out (D9).
+  - A398964: "for primes p >= 5 and k >= 2, a(p^k) = p^(2k-2) (p^2+p-1)" is wrong for p = 1 mod 3 and k >= 4. A direct
+    count for 7^4 gives 7,882,483, not 6,470,695. The table has a formula that agrees with the count. No published term
+    is that far.
+  - A098513: the "multiplicative rule" is wrong for powers of 31. The b-file is right: a(961) = 961, not 992.
+  - Misprints in formulas, where the terms show what is meant: A045771 (a(2^p) for a(2^e)), A053381, A113261, A258260 and
+    A386470 (A048760 for A000196).
+- **Slow ones:** counting the points of an elliptic curve takes p steps, so those stop at 10^7, and so do the formulas
+  that list the primes 4k + 1.
+- **`calculator.wasm`** grew from 762 KB to 837 KB.
 
 ## Power series
 

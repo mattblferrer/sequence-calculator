@@ -5,15 +5,35 @@ A400059,0,recurrence,proven,5 -8 6 -4 0 3 -1,11 16 31 76 191 476 1211,
 A400076,3,recurrence,proven,1 0 3 -1 0 -2,4 9 11 22 43 65,
 A400077,1,recurrence,proven,2 7 -4 -20 16,1 9 25 97 313,
 A400126,1,recurrence,proven,1 0 0 0 0 0 0 0 9 -9 0 0 0 0 0 0 0 10 -10,0 1 2 3 4 5 6 7 8 9 18 27 36 45 54 63 72 81 90,
+A400138,1,multiplicative,,,,"sum(k,0,e,bitand(k,e-k)<=1)"
+A400139,1,multiplicative,,,,e+1 if e%2=1; e+1-2^(A000120((e-2)/2)) if e%2=0
+A400140,1,multiplicative,,,,coeff((1+2*x)/(1-x^2)^2)
+A400141,1,multiplicative,,,,2^A000120(e) if e%2=1; 2^A000120(e)+e/2 if e%2=0
+A400142,1,multiplicative,,,,2^(A000120(e)) if p=2; e+1 if p>2
+A400143,1,multiplicative,,,,e+1 if p=2; 2^(A000120(e)) if p>2
+A400144,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e%2=1; (p^(e+1)-1)/(p-1)-p*(p^e-1)/(p^2-1) if e%2=0
+A400145,1,multiplicative,,,,"sum(k,0,e,(2^k if bitand(k,e-k)=0; 0)) if p=2; (p^(e+1)-1)/(p-1)"
+A400146,1,multiplicative,,,,"2^(e+1)-1 if p=2; sum(i,0,e,(binomial(e,i)%2)*p^i) if p>2"
 A400197,0,recurrence,proven,3 -3 1,0 1 2 4 9 16,
 A400221,0,recurrence,proven,5 -10 10 -5 1,1 48 297 1024 2625,
 A400232,1,recurrence,proven,4 -6 4 -1,8 25 48 71,
 A400233,1,recurrence,proven,5 -10 10 -5 1,16 79 224 463 784,
 A400234,1,recurrence,proven,48 -624 1154 -624 48 -1,7 350 12096 370300 10626035 292723200,
 A400235,1,recurrence,proven,4 -6 4 -1,6 18 36 57,
+A400248,1,multiplicative,,,,"sum(k,0,e,(1 if k=0; p^k if k%p=0; p^(k-1))*(1 if e-k=0; -p*0^((e-k)-1)))"
+A400249,1,multiplicative,,,,(p^e if e%p=0; p^(e-1))-(1 if e-1=0; p^(e-1) if (e-1)%p=0; p^((e-1)-1))
+A400392,1,multiplicative,,,,e+1 if e%2=1; p^(e/2)+e if e%2=0
+A400393,1,multiplicative,,,,"sum(k,0,e,p^bitand(k,e-k))"
+A400394,1,multiplicative,,,,coeff((1+p*x+p^2*x^2-2*p*x^2-2*p^2*x^3+p*x^3)/((1-x)*(1-p^2*x^2)*(1-p*x^2)))
+A400395,1,multiplicative,,,,(e+1)*p^e if e%2=1; e*p^e+p^(e/2) if e%2=0
+A400396,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e%2=1; (p^(e+1)-1)/(p-1)-p^(e/2)+1 if e%2=0
+A400397,1,multiplicative,,,,(p^(e+1)-1)/(p-1)+e*(e+1)
+A400398,1,multiplicative,,,,2*(p^((e+1)/2)-1)/(p-1) if e%2=1; 2*(p^(e/2)-1)/(p-1)+1 if e%2=0
+A400453,1,multiplicative,,,,p+1 if e=1; p^2+1 if e=2; (p^2-p+1)*(p^(e-1)-1)/(p-1) if e>=3
 A400481,0,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,0 1 107 120 892 947 3505 3652 9676,
 A400512,0,recurrence,proven,9 -15 -20,0 1 8,
 A400515,0,recurrence,proven,27 -204 448,0 0 9,
+A400531,1,multiplicative,,,,1 if p=2 and e=1; -1 if p=2 and e>=2; 1 if p%4=1; -1 if p%4=3
 A400537,0,recurrence,proven,5 -10 10 -5 1,1 33 257 1025 2881,
 A400538,0,recurrence,proven,4 -6 4 -1,1 99 621 1935,
 A400539,0,recurrence,proven,4 -6 4 -1,1 131 885 2839,
@@ -34,6 +54,11 @@ A400811,1,recurrence,proven,3 15 1,2 10 60,
 A400813,0,recurrence,unproven,13 -44 28 5 -1,0 0 0 18 236,
 A400814,0,recurrence,unproven,13 -44 28 5 -1,0 0 0 10 136,
 A400851,0,recurrence,proven,4 10,1 2,
+A400870,1,multiplicative,,,,"sum(j,0,e,sum(k,0,e-j,(bitand(j,e)=j and bitand(k,e)=k and bitand(j+k,e)=j+k)))"
+A400871,1,multiplicative,,,,"sum(j,1,2*e,sum(k,1,2*e-j,((2*e)%j=0 and (2*e)%k=0 and (2*e)%(j+k)=0)))"
+A400872,1,multiplicative,,,,A007425(e)
+A400873,1,multiplicative,,,,"sum(k,1,e,(A000005(k)*p^(e/k) if e%k=0; 0))"
+A400874,1,multiplicative,,,,"product(k,0,log(e,2),(p^(2^k)+2 if bitand(e,2^k)!=0; 1))"
 A400937,1,recurrence,proven,2 0 -2 1,1 9 25 51,
 A400967,1,recurrence,proven,4 -6 4 -1,4 9 16 23,
 A400968,1,recurrence,proven,4 -6 4 -1,5 11 13 3,

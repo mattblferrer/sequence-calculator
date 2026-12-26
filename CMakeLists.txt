@@ -38,6 +38,7 @@ add_library(engine STATIC
   src/native/primes.cpp
   src/native/divisors.cpp
   src/native/multiplicative.cpp
+  src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
@@ -74,6 +75,8 @@ else()
   find_package(Threads REQUIRED)
   add_executable(check_native tools/check_native.cpp)
   target_link_libraries(check_native engine Threads::Threads)
+  add_executable(fit_multiplicative tools/fit_multiplicative.cpp)
+  target_link_libraries(fit_multiplicative engine Threads::Threads)
   add_executable(fit_series tools/fit_series.cpp)
   target_link_libraries(fit_series engine Threads::Threads)
 endif()

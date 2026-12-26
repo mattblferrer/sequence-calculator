@@ -1,6 +1,7 @@
 // The family MU, multiplicative functions: a(mn) = a(m) a(n) whenever m and n are coprime, so a(n) is the product of
 // the values a(p^e) at the prime powers p^e of n. One method, multiplicative(), and one table: each row is a sequence,
-// with what a(p^e) is. See docs/families/05-multiplicative.md.
+// with what a(p^e) is. multiplicative_formulas.cpp has those from the tables in web/data. See
+// docs/families/05-multiplicative.md.
 
 #include <cmath>
 
@@ -87,7 +88,7 @@ static ll isqrt(ll n) {  // floor(sqrt(n)), n >= 0
     return r;
 }
 
-static int jacobi(ll a, ll n) {  // the Jacobi symbol (a / n), for odd n > 0
+int jacobi(ll a, ll n) {
     a %= n;
     if (a < 0) a += n;
     int result = 1;
@@ -99,6 +100,16 @@ static int jacobi(ll a, ll n) {  // the Jacobi symbol (a / n), for odd n > 0
         a %= n;
     }
     return n == 1 ? result : 0;
+}
+
+int kronecker(ll a, ll n) {
+    int result = 1;
+    for (; n % 2 == 0; n /= 2) {
+        if (a % 2 == 0) return 0;
+        ll r = (a % 8 + 8) % 8;
+        if (r == 3 || r == 5) result = -result;
+    }
+    return result * jacobi(a, n);
 }
 
 // a square root of a modulo an odd prime p, if a is a square there (Tonelli and Shanks)
@@ -125,16 +136,27 @@ static ll sqrt_mod(ll a, ll p) {
     return root;
 }
 
-// {x, y} with x^2 + d y^2 = p, for a prime p > 2 that has them (Cornacchia's algorithm)
-static pair<ll, ll> cornacchia(ll d, ll p) {
+pair<ll, ll> cornacchia(ll d, ll p, int m) {
+    const ll size = m * p;
+    const pair<ll, ll> none = {0, 0};
+    if (p == 2 || d % p == 0) {  // too small for the algorithm
+        for (ll y = 0; (i128)d * y * y <= size; y++)
+            if (ll x = isqrt(size - d * y * y); x * x + d * y * y == size) return {x, y};
+        return none;
+    }
+    if (jacobi(-d % p, p) != 1) return none;
     ll a = p, b = sqrt_mod(-d, p);
-    while ((i128)b * b > p) {
+    if (m == 4) {
+        a = 2 * p;
+        if (b % 2 != d % 2) b = p - b;
+    }
+    while ((i128)b * b > size) {
         ll rest = a % b;
         a = b;
         b = rest;
     }
-    ll rest = p - b * b, y = rest % d == 0 ? isqrt(rest / d) : 0;
-    if ((i128)d * y * y != rest) throw EvalError(Failure::Internal, "no solution of x^2 + d y^2 = p was found");
+    ll rest = size - b * b, y = rest % d == 0 ? isqrt(rest / d) : 0;
+    if ((i128)d * y * y != rest) return none;
     return {b, y};
 }
 
@@ -150,26 +172,27 @@ static Num two_squares_eighth_power(ll p) {
     return re * 2;
 }
 
-// The trace of Frobenius of the elliptic curve y^2 + y = x^3 + a2 x^2 + a4 x at p: a(p) = p - (the number of
-// solutions mod p). For odd p, y^2 + y = f is (2y + 1)^2 = 4f + 1, which has 1 + (4f + 1 | p) solutions y.
-static ll curve_trace(ll p, ll a2, ll a4, Limits &limits) {
+// For odd p, y^2 + (a1 x + a3) y = f is (2y + a1 x + a3)^2 = 4f + (a1 x + a3)^2 = g, which has 1 + (g | p) solutions y.
+ll curve_trace(ll p, const Curve &curve, Limits &limits) {
+    const auto [a1, a2, a3, a4, a6] = curve;
     ll solutions = 0;
     if (p == 2) {
         for (ll x = 0; x < 2; x++)
-            for (ll y = 0; y < 2; y++) solutions += (y * y + y - x * x * x - a2 * x * x - a4 * x) % 2 == 0;
+            for (ll y = 0; y < 2; y++)
+                solutions += (y * y + a1 * x * y + a3 * y - x * x * x - a2 * x * x - a4 * x - a6) % 2 == 0;
         return p - solutions;
     }
-    for (ll x = 0; x < p; x++) {
-        ll square = x * x % p, f = ((square * x + a2 * square + a4 * x) % p + p) % p;  // p < 2^31, so this fits
-        solutions += 1 + jacobi(4 * f + 1, p);
+    for (ll x = 0; x < p; x++) {  // p and the coefficients are small, so this fits
+        ll f = (((x + a2) % p * x + a4) % p * x + a6) % p, side = (a1 * x + a3) % p;
+        solutions += 1 + jacobi((4 * f + side * side) % p, p);
         limits.tick(20);
     }
     return p - solutions;
 }
 
 // a(p^e) for the L-series of such a curve, with one prime of bad reduction
-static Num curve_value(ll p, int e, ll a2, ll a4, ll bad, Limits &limits) {
-    Num at_prime = curve_trace(p, a2, a4, limits);
+static Num curve_value(ll p, int e, const Curve &curve, ll bad, Limits &limits) {
+    Num at_prime = curve_trace(p, curve, limits);
     if (p == bad) return power(at_prime, e, limits);
     return hecke(at_prime, p, e);
 }
@@ -192,7 +215,7 @@ struct Row {
 constexpr ll WITH_PRIME_COUNT = 10000000000000;  // as for A000720
 constexpr ll WITH_NEXT_PRIME = 1000000000000000000;
 constexpr ll WITH_PARTITIONS = 2000000;  // pi(2000000) + 1 = 148934, and partitions go up to 150000
-constexpr ll WITH_CURVE = 10000000;  // counting the points mod p takes p steps
+constexpr ll WITH_CURVE = LARGEST_FOR_CURVE;
 
 // The values at prime powers are from the entry of each sequence, https://oeis.org/A000026 and so on: from its name if
 // that defines it as multiplicative, and otherwise from its Formula section ("Multiplicative with a(p^e) = ...", most
@@ -355,7 +378,7 @@ static const Row ROWS[] = {
     // Michael Somos, with a(p) of the elliptic curve "11a3" by its definition
     {6571, "1 for 11^e, and a(p^e) = a(p) a(p^(e-1)) - p a(p^(e-2)) for p != 11, where a(p) is p minus the number of "
            "solutions of y^2 + y = x^3 - x^2 mod p",
-     AT_PRIME_POWER { return curve_value(p, e, -1, 0, 11, limits); }, WITH_CURVE},
+     AT_PRIME_POWER { return curve_value(p, e, {0, -1, 1, 0, 0}, 11, limits); }, WITH_CURVE},
     // Mitch Harris
     {7331, "8^e for 2^e, 1 + p^3 + ... + p^(3e) for odd p",
      AT_PRIME_POWER { return p == 2 ? power(8, e, limits) : geometric(power(p, 3, limits), e, limits); }, ANY_64_BIT,
@@ -398,7 +421,7 @@ static const Row ROWS[] = {
     // Michael Somos, with a(p) of the elliptic curve "37a1" by its definition
     {7653, "a(37)^e for 37^e, and a(p^e) = a(p) a(p^(e-1)) - p a(p^(e-2)) for p != 37, where a(p) is p minus the "
            "number of solutions of y^2 + y = x^3 - x mod p",
-     AT_PRIME_POWER { return curve_value(p, e, 0, -1, 37, limits); }, WITH_CURVE},
+     AT_PRIME_POWER { return curve_value(p, e, {0, 0, 1, -1, 0}, 37, limits); }, WITH_CURVE},
     // Zoltan Reti
     {7789, "0 for 3, 3^(e+1) for 3^e with e > 1, p^(e-1) ((e + 1) p - e) if p = 1 mod 3, "
            "p^(2 floor(e/2)) if p = 2 mod 3",

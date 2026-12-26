@@ -1,6 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A209041,1,recurrence,proven,11 -5 -3,12 124 1300,
 A209084,0,recurrence,proven,2 4,0 4,
+A209198,1,multiplicative,,,,coeff(((1-x+x^2) if p=2; 1)*((1-x^2) if p=3; 1)*((1-x) if p=7; 1)/(1-x))
+A209229,0,multiplicative,,,0,1 if p=2; 0 if p>2
 A209230,0,recurrence,proven,4 -4 0 2,1 1 2 5 13,
 A209231,0,recurrence,proven,3 -3 1 0 1 -1,0 0 0 0 1 3,
 A209239,0,recurrence,proven,2 2 2 2,1 3 9 27,
@@ -22,7 +24,12 @@ A209409,0,recurrence,proven,3 -2 2 -4 2 -2 -4 -1 1 2,0 0 0 0 0 4 15 37 87 200,
 A209410,0,recurrence,proven,1 0 2 0 2 2 0 -1 -1,1 2 4 8 16 28 49 91 169,
 A209466,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 0 2 4 2 0 0 6 8 0 0 0 4 0 2 0 0 0 6 0 0,
 A209528,0,recurrence,proven,10 -40 82 -91 52 -12,1 0 3 3 21 63 243 969 3657 12987,
+A209613,1,multiplicative,,,,"(-1)^e if p=2; (-3)^e if p=3; (-1)^(e*(p%12>6))*(p^(e+1)-kronecker(3,p)^(e+1))/(p-kronecker(3,p))"
+A209615,1,multiplicative,,,,1 if p%4=1; (-1)^e
+A209635,1,multiplicative,,,,1 if p=2; -1 if p>2 and e=1; 0 if p>2 and e>1
 A209646,1,recurrence,proven,4 -6 4 -1,9 81 270 630,
+A209661,1,multiplicative,,,,(-1)^e if (p%4)=1; 1
+A209662,1,multiplicative,,,,(p^e)*((-1)^e if (p%4)=1; 1)
 A209685,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,0 1 2 3 4 5 6 7 8 9 1 2 3 4 5 6 7 8 9 10 2 3 4 5 6 7 8 9 10 11 3 4 5 6 7 8 9 10 11 12 4 5 6 7 8 9 10 11 12 13 5 6 7 8 9 10 11 12 13 14 6 7 8 9 10 11 12 13 14 15 7 8 9 10 11 12 13 14 15 16 8 9 10 11 12 13 14 15 16 17 9 10 11 12 13 14 15 16 17 18,
 A209876,1,recurrence,proven,2 -1,30 66,
 A209878,1,recurrence,proven,0 0 1,20169 111267 337788 1122255 4446666 1111113 2222244,

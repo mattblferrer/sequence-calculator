@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative engine)
+foreach(name num native multiplicative multiplicative_formulas engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -59,6 +59,11 @@ add_test(NAME reference COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}
 set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME oeis_formulas COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_formulas.py)
+
+add_test(NAME oeis_multiplicative
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_multiplicative.py)
+add_test(NAME multiplicative_by_hand COMMAND Python3::Interpreter
+         ${CMAKE_CURRENT_SOURCE_DIR}/test_multiplicative_by_hand.py $<TARGET_FILE:fit_multiplicative>)
 
 add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_recurrences.py $<TARGET_FILE:seqcalc>)
 

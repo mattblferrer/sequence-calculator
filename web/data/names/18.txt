@@ -105,6 +105,7 @@ A180964 a(0)=1; for n>0, a(n) = 1 + 3*A117571(n-1).
 A180965 Number of tatami tilings of a 2 X n grid (with monomers allowed).
 A180970 Number of tatami tilings of a 3 X n grid (with monomers allowed).
 A181099 Exchange rightmost two ternary digits of n > 1; a(0)=0, a(1)=3.
+A181104 Dirichlet inverse of Ramanujan's L-series (A000594).
 A181106 Largest odd number strictly less than a square.
 A181120 Partial sums of round(n^2/12) (A069905).
 A181137 The number of ways to color n balls in a row with 3 colors with no color runs having lengths greater than 3.
@@ -131,6 +132,7 @@ A181331 Number of 0's in the top rows of all 2-compositions of n.
 A181337 Number of even entries in the top rows of all 2-compositions of n. A 2-composition of n is a nonnegative matrix with two rows, such that each column has at least one nonzero entry and whose entries sum up to n.
 A181342 a(n) = (35*n^4 - 105*n^3 + 160*n^2 - 120*n + 36)/6.
 A181343 a(n) = (35*n^4 - 35*n^3 + 55*n^2 - 25*n + 6)/6.
+A181351 Exchange 2 and 5 in the prime factorization of n.
 A181353 a(n) = 9*a(n-1) + 3*a(n-2); a(0) = 0, a(1) = 1.
 A181358 Number of twiddle factors in the first stage of a Pease Radix 4 Fast Fourier Transform.
 A181367 Number of 2-compositions of n containing at least one 0 entry. A 2-composition of n is a nonnegative matrix with two rows, such that each column has at least one nonzero entry and whose entries sum up to n.
@@ -154,6 +156,7 @@ A181509 a(1) = 2, a(n) = (n-th-even n^3) - (sum of previous terms).
 A181510 Number of permutations of the multiset {1,1,2,2,3,3,...,n+1,n+1} avoiding the permutation patterns {132, 231, 2134}.
 A181527 Binomial transform of A113127; (1, 1, 3, 7, 15, 31, ...) convolved with (1, 3, 7, 15, 31, 63, ...).
 A181532 a(0) = 0, a(1) = 1, a(2) = 1, a(3) = 2; a(n) = a(n-1) + a(n-2) + a(n-4).
+A181549 a(n) = Sum_{k|n} k*mu_2(n/k).
 A181560 a(n+1) = a(n-1) + 2 a(n-2) - a(n-4) ; a(0)=1, a(n)=0 for 0 < n < 5.
 A181565 a(n) = 3*2^n + 1.
 A181586 a(0)=0; a(n+1) = 2*a(n) + period 4:repeat 0,1,-2,1.
@@ -175,6 +178,8 @@ A181719 a(n) = A133473(n+1)^2.
 A181753 Universal sequence of period 56 which contains every 3-subset of {1,2,...,8} exactly once.
 A181762 a(n) = n/2 if n is even, otherwise 3n+5.
 A181773 Molecular topological indices of the cocktail party graphs.
+A181797 a(n) = n multiplied by the sum of its squarefree divisors (A048250(n)).
+A181811 a(n) = smallest integer that, upon multiplying any divisor of n, produces a member of A025487.
 A181829 a(n) = 4*A060819(n-2)*A060819(n+2).
 A181879 Expansion of x*(1+x)/(1-3*x-4*x^2-x^3).
 A181880 Expansion of 1/(1-4*x-3*x^2-x^3).
@@ -205,7 +210,9 @@ A182079 a(n) = floor(n*floor((n-1)/2)/3).
 A182089 Numbers of the form (330*k+7)*(660*k+13)*(990*k+19)*(1980*k+37).
 A182097 Expansion of 1/(1-x^2-x^3).
 A182130 Number of independent sets of nodes in the armchair (3,3) carbon nanotube graph of breadth n (n>=1).
+A182139 Inverse Moebius transform of A061142.
 A182143 Number of independent vertex sets in the Moebius ladder graph with 2n nodes (n >= 0).
+A182158 Number of solutions to x^2 + x + y + y^2 == 1 mod n.
 A182188 A sequence of row differences for table A182119.
 A182189 a(n) = 6*a(n-1) - a(n-2) - 4 with n > 1, a(0)=1, a(1)=3.
 A182190 a(n) = 6*a(n-1) - a(n-2) + 4 with n > 1, a(0)=0, a(1)=4.
@@ -251,9 +258,12 @@ A182866 Number of edges in the n^2 X n^2 Sudoku graph.
 A182868 a(n) = -1 + n + 4*n^2.
 A182890 Number of (1,0)-steps of weight 1 at level 0 in all weighted lattice paths in L_n.
 A182895 Number of (1,0)-steps at level 0 in all weighted lattice paths in L_n.
+A182938 If n = Product (p_j^e_j) then a(n) = Product (binomial(p_j, e_j)).
 A182990 Powers of c, the exact speed of light in vacuum (m/s).
 A183010 a(n) = 24*n - 1.
 A183066 G.f.: A(x) = (1 + 21*x + 3*x^2 - x^3)/(1-x)^5.
+A183091 a(n) is the product of the divisors p^k of n where p is prime and k >= 1.
+A183097 a(n) = sum of powerful divisors d (including 1) of n.
 A183111 Magnetic Tower of Hanoi, number of moves of disk number k, optimally solving the [RED ; BLUE ; NEUTRAL] or [NEUTRAL ; RED ; BLUE] pre-colored puzzle.
 A183112 Magnetic Tower of Hanoi, total number of moves, optimally solving the [RED ; BLUE ; NEUTRAL] or [NEUTRAL ; RED ; BLUE] pre-colored puzzle.
 A183113 Magnetic Tower of Hanoi, number of moves of disk number k, optimally solving the [RED ; NEUTRAL ; BLUE] pre-colored puzzle.
@@ -344,6 +354,7 @@ A184105 n-1+ceiling((n/5)^2); complement of A184104.
 A184107 n-1+ceiling((n/6)^2); complement of A184106.
 A184109 a(n) = n + ceiling(n^2/9); complement of A184108.
 A184112 a(n) = n + ceiling(n^2/16); complement of A184111.
+A184160 Number of root subtrees in the rooted tree with Matula-Goebel number n.
 A184218 a(n) = largest k such that A000217(n+1) = A000217(n) + (A000217(n) mod k), or 0 if no such k exists.
 A184220 a(n) = largest k such that A000290(n+1) = A000290(n) + (A000290(n) mod k), or 0 if no such k exists.
 A184327 a(1)=1, a(2)=17; thereafter a(n) = 6*a(n-1)-a(n-2)+c, where c=-4 if n is odd, c=12 if n is even.
@@ -376,6 +387,7 @@ A184882 a(n) = 1 - 4*n - 4*n^2.
 A184884 Diagonal sums of number triangle A184883.
 A184959 Fibonacci sequence beginning 10, 9.
 A184985 Nonnegative integers excluding 2.
+A184997 Number of distinct remainders that are possible when a safe prime p is divided by n (for p > 2*n+1).
 A185000 Trajectory of x+1 under the map (see A185544) defined in the Comments.
 A185012 Characteristic function of two.
 A185013 Characteristic function of {3}.
@@ -401,6 +413,7 @@ A185119 Number of connected 2-regular simple graphs on n vertices with girth at 
 A185123 a(n) = n 9's sandwiched between two 1's.
 A185127 a(n) = n 3's sandwiched between two 1's.
 A185138 a(4*n) = n*(4*n-1); a(2*n+1) = n*(n+1)/2; a(4*n+2) = (2*n+1)*(4*n+1).
+A185152 Expansion of (q/2) * phi(q)^3 (d/dq) phi(q) in powers of q.
 A185170 a(n) = floor( (2*n^2 - 6*n + 9) / 5).
 A185212 a(n) = 12*n^2 - 8*n + 1.
 A185265 a(0)=1, a(1)=2; thereafter a(n) = f(n-1) + f(n-2) where f() = A164387().
@@ -438,6 +451,7 @@ A186029 a(n) = n*(7*n+3)/2.
 A186030 a(n) = n*(13*n-3)/2.
 A186041 Numbers of the form 3*k + 2, 5*k + 3, or 7*k + 4.
 A186042 Numbers of the form 2*k + 1, 3*k + 2, or 5*k + 3.
+A186099 Sum of divisors of n congruent to 1 or 5 mod 6.
 A186101 a(n) = 2*n / 3 if n divisible by 3, a(n) = n otherwise.
 A186111 a(n) = -n if n odd, a(2n) = 3n if n odd, a(4n) = 2n.
 A186113 a(n) = 13*n + 6.
@@ -468,6 +482,7 @@ A186682 Total number of positive integers below 10^n requiring 18 positive biqua
 A186683 Total number of n-digit numbers requiring 18 positive biquadrates in their representation as sum of biquadrates.
 A186684 Total number of positive integers below 10^n requiring 19 positive biquadrates in their representation as sum of biquadrates.
 A186685 Total number of n-digit numbers requiring 19 positive biquadrates in their representation as sum of biquadrates.
+A186690 Expansion of - (1/8) theta_3''(0, q) / theta_3(0, q) in powers of q.
 A186707 Partial sums of A007202 (crystal ball sequence for hexagonal close-packing).
 A186723 a(n) = n^n! (mod 10).
 A186731 a(3n) = 2n, a(3n+1) = n, a(3n+2) = n+1.
@@ -498,8 +513,10 @@ A187067 Let i be in {1,2,3} and let r >= 0 be an integer. Let p = {p_1, p_2, p_3
 A187068 Let i be in {1,2,3}, let r >= 0 be an integer and n=2*r+i-1. Then a(n)=a(2*r+i-1) gives the quantity of H_(7,1,0) tiles in a subdivided H_(7,i,r) tile after linear scaling by the factor x^r, where x=sqrt((2*cos(Pi/7))^2-1).
 A187069 Let i be in {1,2,3}, let r >= 0 be an integer and n=2*r+i-1. Then a(n)=a(2*r+i-1) gives the quantity of H_(7,2,0) tiles in a subdivided H_(7,i,r) tile after linear scaling by the factor x^r, where x=sqrt((2*cos(Pi/7))^2-1).
 A187070 Let i be in {1,2,3}, let r >= 0 be an integer and n=2*r+i-1. Then a(n)=a(2*r+i-1) gives the quantity of H_(7,3,0) tiles in a subdivided H_(7,i,r) tile after linear scaling by the factor x^r, where x=sqrt((2*cos(Pi/7))^2-1).
+A187074 a(n) = 0 if and only if n is of the form 3*k or 4*k + 2, otherwise a(n) = 1.
 A187078 38 followed by n ones.
 A187093 a(0)=0, a(1)=a(2)=1; thereafter, a(n+1) = n^2 - a(n-1).
+A187096 Coefficients of L-series for elliptic curve "19a3": y^2 + y = x^3 + x^2 + x.
 A187107 Number of nontrivial compositions of differential operations and directional derivative of the n-th order on the space R^9.
 A187163 Number of 2-step self-avoiding walks on an n X n X n cube summed over all starting positions.
 A187179 Number of nontrivial compositions of differential operations and directional derivative of the n-th order on the space R^10.
@@ -556,6 +573,7 @@ A187715 a(n) = 5*n - (9 + (-1)^n)/2.
 A187732 Expansion of x/(x^4 - 13x^3 + 36x^2 - 13x + 1).
 A187734 a(n) is the number of n-walks between the vertices 1 and 3 of the Graph on the chalkboard in 'Good Will Hunting', (1997).
 A187756 a(n) = n^2 * (4*n^2 - 1) / 3.
+A187846 Coefficients of L-series for elliptic curve "21a4": y^2 + x * y = x^3 + x.
 A187890 a(1) = 0, a(2) = 4, a(n) = a(n-1) + a(n-2) - 1.
 A187891 a(0)=0, a(1)=5, a(n)=a(n-1)+a(n-2)-1.
 A187892 a(0)=0, a(1)=6, a(n)=a(n-1)+a(n-2)-1.
@@ -609,6 +627,8 @@ A188572 a(n) = coefficient of sqrt(3) in the expansion of (1 + sqrt(2) + sqrt(3)
 A188573 a(n) = coefficient of the sqrt(6) term in (1 + sqrt(2) + sqrt(3))^n.
 A188578 Expansion of (1 - x^3) * (1 - x^5) * (1 - x^6) / (1 - x^15) in powers of x.
 A188580 Number of words of length n over an alphabet of size 5 which do not contain a run of 5 identical letters.
+A188581 Inverse Moebius transform of A000688, the number of factorizations of n into prime powers greater than 1.
+A188585 Moebius inversion of sequence A000688, the number of factorizations of n into prime powers greater than 1.
 A188589 Expansion of (1-3*x+6*x^2-3*x^3)/((1-x)^2*(1-2*x)).
 A188599 Expansion of x/(1-6*x+25*x^2).
 A188623 Number of reachable configurations in a chip-firing game on a triangle starting with n chips on one vertex.
@@ -627,8 +647,12 @@ A188793 Start with 1 and 5, then repeatedly adjoin the smallest number that is g
 A188802 Expansion of (x^2+1)/(x^4+2*x^3-2*x+1).
 A188899 Third row of array in A187617.
 A188947 a(n) = n^3 - 2*n^2 + 2*n + 1.
+A188999 Bi-unitary sigma: sum of the bi-unitary divisors of n.
 A189003 Number of domino tilings of the 5 X n grid with upper left corner removed iff n is odd.
 A189004 Number of domino tilings of the 7 X n grid with upper left corner removed iff n is odd.
+A189021 Apostol's second order Möbius (or Moebius) function mu_2(n).
+A189022 Apostol's third-order Möbius function mu_3(n).
+A189023 Apostol's fourth-order Mobius (Moebius) function mu_4(n).
 A189050 a(n) = if n even then P((n-2)/2)+P(n/2) otherwise 3*P((n+1)/2)+P((n-1)/2) where P(i) are the Pell numbers (A000129).
 A189052 a(n) is the number of inversions in all compositions of n.
 A189071 The n-th derivative of x^10 evaluated at x=2.
@@ -649,6 +673,7 @@ A189356 a(n) gives y-values solving the Diophantine equation 2*x^2 + (x-1)^2 = y
 A189374 Expansion of 1/((1-x)^5*(x^2+x+1)^3).
 A189375 Expansion of 1/((1-x)^5*(x^3+x^2+x+1)^3).
 A189376 Expansion of 1/((1-x)^5*(x^3+x^2+x+1)^2).
+A189393 a(n) = phi(n^4).
 A189426 Expansion of (x^2)/(1-2*x-x^2+x^3)^2.
 A189442 a(n) = A140230(n) / A016116(n-1).
 A189510 Digital root of n^n.
@@ -679,6 +704,8 @@ A189836 a(n) = n^2 + 11.
 A189887 Dimension of homogeneous component of degree n in x in the Malcev-Poisson superalgebra S^tilde(M).
 A189889 Maximum number of nonattacking kings on an n X n toroidal board.
 A189890 a(n) = (n^3 - 2*n^2 + 3*n + 2)/2.
+A189922 Jordan function J_{-4} multiplied by n^4.
+A189923 Jordan function J_{-5}(n) multiplied by n^5.
 A189976 a(n) is the number of incongruent two-color bracelets of n beads, 8 of them black (A005514), having a diameter of symmetry.
 A189980 a(n) is the number of incongruent two-color bracelets of n beads, 10 from them are black (A005515), having a diameter of symmetry.
 A189996 Bott periodicity: the homotopy groups of the stable orthogonal group are periodic with period 8 and repeat like [2, 2, 1, 0, 1, 1, 1, 0].

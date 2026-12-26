@@ -8,9 +8,32 @@ A318267,0,recurrence,proven,5 -7 -2 10 -2 -5 1 1,0 0 1 8 39 138 414 1104,
 A318268,0,recurrence,proven,7 -17 11 19 -29 -3 21 -3 -7 1 1,0 0 0 2 34 250 1234 4830 16174 48444 133416,
 A318269,0,recurrence,proven,9 -31 44 4 -84 66 46 -74 -4 36 -4 -9 1 1,0 0 0 0 21 347 2919 17050 78815 309075 1072617 3386970 9921030 27338000,
 A318270,0,recurrence,proven,11 -49 105 -75 -123 278 -82 -250 210 90 -150 -5 55 -5 -11 1 1,0 0 0 0 0 186 3666 36714 253386 1369260 6209700 24668742 88338174 290968686 894709790 2597386330 7181246394,
+A318307,1,multiplicative,,,,2^(A002487(e))
+A318312,1,multiplicative,,,,2^(A000041(e))
+A318313,1,multiplicative,,,,"(binomial(2*(e),e)/2^A000120(e)) if p=2; (binomial(2*(floor(e/2)),floor(e/2))/2^A000120(floor(e/2))) if p>2"
+A318314,1,multiplicative,,,,2^(2*(e)-A000120(e)) if p=2; 2^((e)-A000120(e)) if p>2
+A318316,1,multiplicative,,,,2^A002487(2*e-1)
+A318319,1,multiplicative,,,,"binomial(2*e,e)/2^A000120(e) if p=2; binomial(2*e,e)/2^A000120(e) if p=3; binomial(2*e,e)*prevprime(p)^e/2^A000120(e) if p>=5"
+A318321,1,multiplicative,,,,"binomial(2*e,e)*nextprime(p)^e/2^A000120(e)"
+A318363,1,multiplicative,,,,A000040(e)^(2^(primepi(p)-1))
 A318376,0,recurrence,proven,3 6 -3 -1,1 1 5 15,
 A318404,0,recurrence,proven,5 15 -15 -5 1,1 1 12 49 409,
 A318406,0,recurrence,proven,0 4 0 -2 0 -2,0 1 1 2 3 7,
+A318443,1,multiplicative,,,,"numerator(coeff(sum(k,0,e,(1 if k=0; p^(k-1)*((p-1)*k+p))*x^k)^(1/2)))"
+A318444,1,multiplicative,,,,"numerator(coeff(sum(k,0,e,(1 if k=0; (p^(2*k+1)+1)/(p+1))*x^k)^(1/2)))"
+A318449,1,multiplicative,,,,"1 if p=2; (binomial(2*(e),e)/2^A000120(e)) if p>2"
+A318450,1,multiplicative,,,,1 if p=2; 2^(2*(e)-A000120(e)) if p>2
+A318453,1,multiplicative,,,,"(binomial(2*(e),e)/2^A000120(e)) if p=2; 1 if p>2"
+A318454,1,multiplicative,,,,2^(2*(e)-A000120(e)) if p=2; 1 if p>2
+A318465,1,multiplicative,,,,2^A000120(zeckendorf(e))
+A318469,1,multiplicative,,,,A019565(zeckendorf(e))
+A318472,1,multiplicative,,,,2^(A000045(e))
+A318474,1,multiplicative,,,,2^(A000045(e+1))
+A318476,1,multiplicative,,,,"2^(binomial(2*(e),e)/((e)+1))"
+A318509,1,multiplicative,,,,(A002487(p))^e
+A318510,1,multiplicative,,,,(A002487(A000040(primepi(p)+1)))^e
+A318519,1,multiplicative,,,,(e+1)*(p^(e-1))
+A318608,1,multiplicative,,,,1 if e=1 and p%4=1; -1 if e=1 and p%4=3; 0 if p=2 or e>1
 A318609,1,recurrence,proven,3 -3 9,2 4 6,
 A318610,1,recurrence,proven,3 -3 9,0 4 12,
 A318624,0,recurrence,proven,2 -1 1 -2 1,0 1 10 30 55 91,
@@ -18,11 +41,24 @@ A318625,0,recurrence,proven,2 0 -2 2 -2 0 2 -1,0 1 38 165 460 969 1782 2925 4508
 A318626,0,recurrence,proven,4 -6 4 -1 1 -4 6 -4 1,0 1 126 1001 3876 10630 23751 46376 82251 135751,
 A318627,0,recurrence,proven,2 1 -3 -1 1 4 -3 -3 4 1 -1 -3 1 2 -1,0 1 452 6198 33594 118755 324516 749398 1533686 2869719 5005980 8259888 13019358 19757815 29033576 41507700,
 A318628,0,recurrence,proven,6 -15 20 -15 6 -1 1 -6 15 -20 15 -6 1,0 1 1716 38760 296010 1344904 4496388 12271518 28989675 61474519 119877472 218618940 377447148 622614630,
+A318650,1,multiplicative,,,,"numerator(coeff(sum(k,0,e,(1 if k=0; 1 if k=1; p^k if k>1)*x^k)^(1/2)))"
+A318653,1,multiplicative,,,,"numerator(coeff(sum(k,0,e,A007947(p^k)*x^k)^(1/2)))"
+A318657,1,multiplicative,,,,"0 if p=2; at(p^e,numerator(coeff((1-x)^(1/2)))) if p>2"
+A318666,1,multiplicative,,,,2^e if p=3; 1
+A318667,1,multiplicative,,,,"numerator(coeff(sum(k,0,e,(1 if k=0; 2^(A002487(k)))*x^k)^(1/2)))"
+A318669,1,multiplicative,,,,"numerator(coeff((1+sum(k,1,e,prevprime(p)*p^(k-1)*x^k))^(1/2)))"
+A318680,1,multiplicative,,,,"(p^e)*at(p^e,numerator(coeff(sum(k,0,e,A007947(p^k)*x^k)^(1/2))))"
+A318681,1,multiplicative,,,,"binomial(2*e,e)*2^e/2^A000120(e) if p=2; binomial(2*e,e)*p^(2*e)/2^A000120(e) if p>2"
 A318765,0,recurrence,proven,4 -6 4 -1,-2 3 20 55,
+A318768,1,multiplicative,,,,"1+(7-e^2)*e/6 if p=2; binomial(e+3,3) if p>2"
 A318774,0,recurrence,proven,1 0 0 3,1 1 1 1,
 A318777,0,recurrence,proven,1 0 0 0 2,1 1 1 1 1,
 A318791,1,recurrence,proven,3 -3 1,1523 1301 1097,
+A318845,1,multiplicative,,,,(e+1)*(e+2)/2 if p=2; (2*p^(e+3)-(e^2+5*e+6)*p^2+(2*e^2+8*e+6)*p-e^2-3*e-2)/(2*(p-1)^3) if p>2
+A318935,1,multiplicative,,,,(8^(e+1)-1)/7 if p=2; 1 if p>2
 A318941,0,recurrence,proven,5 -7 2,0 0 1 4 12 35,
 A318943,0,recurrence,proven,7 -17 16 -4,0 0 0 1 6 21 68 208,
 A318944,0,recurrence,proven,9 -31 50 -36 8,0 0 0 0 1 8 32 114 376 1177,
 A318972,0,recurrence,proven,0 1 0 1 0 -1,0 2 1 5 2 9,
+A318982,1,multiplicative,,,,"1 if p=67; (1+(-1)^e)/2 if kronecker(-67,p)=-1; e+1 if kronecker(-67,p)=1"
+A318983,1,multiplicative,,,,"1 if p=163; (1+(-1)^e)/2 if kronecker(-163,p)=-1; e+1 if kronecker(-163,p)=1"
