@@ -59,11 +59,14 @@ static string adjusted(const string &expression, const Known &known) {
     if (!wanted) throw runtime_error("only zeros are known");
     if (*wanted < -200) throw runtime_error("too small");
     Limits limits(now_ms, 5000, 1000000);
-    const Real x = evaluate(expression, Precision::at_least(280, limits));
-    const BigInt size = x.value.abs_val();
+    Real x = evaluate(expression, Precision::at_least(100, limits));
     // At least 20 digits have to be certain.
-    if ((int)size.a.size() < 12 || !(log10(x.error + 1) < 9.0 * (double)(size.a.size() - 1) - 20))
-        throw runtime_error("it could be 0, or nothing is known about it");
+    auto is_known = [&x] {
+        return x.value.a.size() >= 12 && log10(x.error + 1) < 9.0 * (double)(x.value.a.size() - 1) - 20;
+    };
+    if (!is_known()) x = evaluate(expression, Precision::at_least(280, limits));
+    if (!is_known()) throw runtime_error("it could be 0, or nothing is known about it");
+    const BigInt size = x.value.abs_val();
     double first = 0;
     for (size_t i = 0; i < 4; i++) first = first * BigInt::BASE + size.a[size.a.size() - 1 - i];
     const double found = log10(first) + 9.0 * (double)((ll)size.a.size() - 4 - x.precision.limbs);

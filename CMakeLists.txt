@@ -59,6 +59,8 @@ add_library(engine STATIC
   src/native/structure_counts.cpp
   src/native/triangles.cpp
   src/native/constants.cpp
+  src/native/growth.cpp
+  src/native/terms.cpp
   src/native/constant_digits.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
