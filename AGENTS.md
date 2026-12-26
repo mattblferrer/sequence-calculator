@@ -172,10 +172,13 @@ command, and check it with `check_native --tables trial --only ...`.
 The tables of power series too. Get the b-files of the batch first:
 
 ```powershell
-python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, or A002288,A007332; writes web/data/tables/
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, A002288,A007332, or SR for all; writes web/data/tables/
 python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
+
+The whole family takes about 3 hours. If that is interrupted, the same command goes on where it stopped: long runs keep
+their results in `reference/fitted/`. A `fit_series` that was built from other code starts over.
 
 The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
 almost all of it to compare digits:
