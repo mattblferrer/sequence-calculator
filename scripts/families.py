@@ -3,7 +3,8 @@
 usage: python scripts/families.py assign path/to/oeisdata      give new sequences a family and a batch
        python scripts/families.py check path/to/check_native [LR-1 or A000009,A000031]
                                                                run it, for all, a batch or a list, and record what passed
-       python scripts/families.py move A000123 PT              correct the family of a sequence
+       python scripts/families.py move A000123 PT              correct the family of a sequence or a list, or leave
+                                                               them out, such as with x-physical
        python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt)
        python scripts/families.py pages                        write docs/families again from the ledger
 
@@ -145,6 +146,8 @@ LEFT_OUT = {
     "x-dead": ("Dead entries", "The OEIS marks them as mistakes or duplicates."),
     "x-complete": ("Complete", "Finite, and the OEIS already lists every term."),
     "x-hard": ("Hard", "The OEIS marks them `hard` or `more`: even the listed terms were difficult to compute."),
+    "x-physical": ("Physical constants", "They come from experiments, such as the electron mass, or from the definitions of "
+                   "units, such as the magnetic flux quantum, and not from mathematics."),
 }
 
 
@@ -189,6 +192,9 @@ RULES = [
     ("x-complete", keyword("full")),
     ("linear-recurrences", fits_signature),
     ("x-hard", keyword("hard", "more")),
+    ("x-physical", name(
+        r"^decimal expansion of (the )?(bohr radius|(reciprocal of )?fine-structure constant"
+        r"|(electron|muon|proton|neutron|deuteron|triton|alpha particle)( magnetic moment|-to-\w+ mass ratio| mass\b(?! func)))")),
     ("cellular-automata", either(index("Ce#cell"), name(r'cellular automat|"Rule \d+'))),
     ("constant-digits", either(keyword("cons"), name(
         r"^(decimal|binary|base[- ]\d+|hexadecimal|octal|ternary|engel|pierce|egyptian fraction) expansion"))),
@@ -377,12 +383,13 @@ def assign(folder):
     print(f"{added} new sequences, {len(ledger)} in total")
 
 
-def move(id, family):
+def move(ids, family):
     if family not in LEFT_OUT:
         family = parse_family(family)
     ledger = read_ledger()
-    row = ledger[int(id[1:])]
-    row.family, row.batch = family, 0
+    for id in ids:
+        row = ledger[int(id[1:])]
+        row.family, row.batch = family, 0
     fill_batches(ledger)
     write_ledger(ledger)
 
@@ -510,8 +517,8 @@ def main():
             check(tool)
         case ["check", tool, which]:
             check(tool, which)
-        case ["move", id, family]:
-            move(id, family)
+        case ["move", which, family]:
+            move(which.split(","), family)
         case ["list", id]:
             return print_list(*(parse_batch(id) if "-" in id else (parse_family(id), None)))
         case ["pages"]:

@@ -113,7 +113,10 @@ static void run_all(vector<Check> &checks) {
         if (check.native->list && count) {
             // One calculation gives every term. Some are computed alone too, as for a single n on the page.
             pieces.push_back({&check, 0, count, true});
-            for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
+            if (check.native->slow_alone) {  // halfway, a quarter of the way, ..., so together they take less than the list
+                for (size_t i = count; i > 0;) i /= 2, pieces.push_back({&check, i, i + 1});
+            }
+            else for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
             continue;
         }
         for (size_t from = 0; from < count; from += PIECE) pieces.push_back({&check, from, min(from + PIECE, count)});

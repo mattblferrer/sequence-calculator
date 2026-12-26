@@ -130,9 +130,9 @@ web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
 scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, power_series.py, oeis_series.py,
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
-                families.py, finish.py, ready.py
+                constants.py, oeis_constants.py, families.py, finish.py, ready.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
-tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp
+tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp
 docs/           this plan, decisions, checklist
 docs/families/  what each family is, and its checklist
 docs/ledger/    ledger.csv: the family, batch, status and speed of every sequence

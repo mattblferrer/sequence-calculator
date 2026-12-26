@@ -1,10 +1,14 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A365062,0,recurrence,proven,2,1 1 2 4 7,
+A365066,0,constant,,,,e-2*((e+2*1/sqrt(e)*cos(sqrt(3)/2-2*pi/3))/3)
 A365083,0,recurrence,proven,-3 -6 -4 -1,1 1 -3 3 5,
 A365084,0,recurrence,proven,-4 -10 -10 -5 -1,1 1 -4 6 6 -49,
 A365103,0,recurrence,proven,4 1 -4,1 2 2,
 A365104,0,recurrence,proven,5 0 0 0 1 -5,1 5 5 21 101 501,
 A365137,0,recurrence,proven,19 -81 -90,0 0 1 18,
+A365163,1,constant,,,,7*(2*sin(pi/7))
+A365164,1,constant,,,,8*(sqrt(2-sqrt(2)))
+A365165,1,constant,,,,9*(2*sin(pi/9))
 A365170,1,multiplicative,,,,1+p if e=1; 1+p+p^2 if e=2; (1+p)*(1+p^(e-1)) if e>=3
 A365171,1,multiplicative,,,,coeff((1-x^2)/((1-x)^2*(1-x^4)))
 A365172,1,multiplicative,,,,(p^(e+2)-1)/(p^2-1) if e%2=0; (1+p^(2*floor((e+1)/4)+1))*(p^(2*floor(e/4)+2)-1)/(p^2-1) if e%2=1
@@ -18,11 +22,14 @@ A365208,1,multiplicative,,,,"e+1 if p in {2,3}; 2 if p>=5"
 A365209,1,multiplicative,,,,"(p^(e+1)-1)/(p-1) if p in {2,3}; 1+p^e if p>=5"
 A365210,1,multiplicative,,,,"2 if p in {2,3}; e+1 if p>=5"
 A365211,1,multiplicative,,,,"1+p^e if p in {2,3}; (p^(e+1)-1)/(p-1) if p>=5"
+A365251,2,constant,,,,24*zeta(5)
 A365273,1,recurrence,proven,7 -6,6 30,
 A365274,0,recurrence,proven,0 1 0 4 0 0 0 -2 0 -1,1 1 1 2 3 5 7 13 18 31,
 A365296,1,multiplicative,,,,p^(A006519(e))
 A365297,1,multiplicative,,,,"p^(2^(log(2*(e)-1,2))-e)"
 A365298,1,multiplicative,,,,coeff((1+x^3-p^2*x^3-x^2+p*x^2+p^2*x)/(1-x^2))
+A365307,1,constant,,,,1/(2*e-5)
+A365319,0,constant,,,,sqrt(pi/cosh(pi*sqrt(3)/2))
 A365331,1,multiplicative,,,,e+1-(e%2)
 A365332,1,multiplicative,,,,(p^(e+1-(e%2))-1)/(p-1)
 A365333,1,multiplicative,,,,"max(1,floor(e/2))"
@@ -35,6 +42,7 @@ A365346,1,multiplicative,,,,(p^(e+1+(e%2))-1)/(p-1)
 A365347,1,multiplicative,,,,A000203(p^(ceiling(e/2)))
 A365348,1,multiplicative,,,,e+2-(e%2)
 A365349,1,multiplicative,,,,(p^(e+2-(e%2))-1)/(p-1)
+A365350,1,constant,,,,1/(pi-3)
 A365352,0,recurrence,proven,0 0 0 7 0 0 0 1 0 0 0 3 0 0 0 -3 0 0 0 3 0 0 0 -1,1 1 1 2 3 4 10 16 23 29 70 113 166 211 505 813 1191 1515 3631 5846 8566 10894 26105 42032,
 A365373,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 7 40 136 356,
 A365401,1,multiplicative,,,,1 if e%2=1; e+1 if e%2=0
@@ -56,6 +64,9 @@ A365491,1,multiplicative,,,,ceiling(e/4)+1
 A365492,1,multiplicative,,,,4*ceiling(e/4)+1
 A365498,1,multiplicative,,,,2 if e<=2; 1
 A365499,1,multiplicative,,,,2 if e<=3; 1
+A365522,0,constant,,,,(pi*sqrt(3)+9*log(3))/24
+A365523,0,constant,,,,6*log(2)-4
+A365524,0,constant,,,,4*log(2)-5/2
 A365544,0,recurrence,proven,2 3 -6,0 0 0 2,
 A365549,1,multiplicative,,,,2+floor((e-2)/4)
 A365550,1,multiplicative,,,,floor(e/2)
@@ -80,8 +91,11 @@ A365683,1,multiplicative,,,,"p^last(k,e,A008683(k)!=0)"
 A365684,1,multiplicative,,,,"p^first(k,e,A008683(k)!=0)"
 A365685,1,multiplicative,,,,"p^(first(k,e,A008683(k)!=0)-e)"
 A365689,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,0 1 2 1 4 5 6 1 8 1,
+A365750,1,constant,,,,1/3+2/3*sqrt(10)*cos(1/3*arccos(1/sqrt(10)^3))
+A365823,1,constant,,,,2*(2+sqrt(2))
 A365824,0,recurrence,proven,1 5,1 0,
 A365907,0,recurrence,proven,5 -3 -1,0 1 5 16 63,
+A365927,1,constant,,,,arccosh(e)
 A365929,0,recurrence,proven,5 -10 10 -5 1,0 0 15 108 396,
 A365934,1,recurrence,proven,12 -35 24,0 16 192,
 A365935,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,0 1 8 1 4 5 6 1 8 1 0 1 2 9 4 5 6 9 2 1,

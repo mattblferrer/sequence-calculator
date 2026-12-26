@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 13)
-add_test_in_parts(constant_digits 9)
+add_test_in_parts(constant_digits 11)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -70,6 +70,9 @@ add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DI
 
 add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_power_series.py
          $<TARGET_FILE:fit_series> $<TARGET_FILE:seqcalc>)
+
+add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
+         $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
