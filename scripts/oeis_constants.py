@@ -472,6 +472,29 @@ def lines_of(text):
     return base, lines, all_lines
 
 
+def euler_product(c):
+    """product(1-1/c^k,1), from the pentagonal number theorem"""
+    return f"(1+sum((-1)^k*({c}^k+1)/{c}^(k*(3*k+1)/2),1))"
+
+
+# Infinite sums and products whose terms get as small as 1/c^k, with others that are equal, but whose terms get as small as
+# 1/c^(k^2). So 10,000 digits need about 150 terms instead of 20,000. The first is by Clausen: both count the divisors of n.
+FASTER = [(re.compile(pattern), written) for pattern, written in [
+    (r"sum\((\d+)/\((\d+)\^k-1\),1\)", lambda m: f"sum({m[1]}*({m[2]}^k+1)/(({m[2]}^k-1)*{m[2]}^(k^2)),1)"),
+    (r"sum\((tau)\(k\)/(\d+)\^k,1\)", lambda m: f"sum(({m[2]}^k+1)/(({m[2]}^k-1)*{m[2]}^(k^2)),1)"),
+    (r"product\(1-1/(\d+)\^k,1\)", lambda m: euler_product(m[1])),
+    (r"product\(1/\(1-1/(\d+)\^k\),1\)", lambda m: f"(1/{euler_product(m[1])})"),
+    # 1 + x = (1 - x^2) / (1 - x), and for k = 0 it is 2
+    (r"product\(1\+1/(\d+)\^k,([01])\)", lambda m: f"({2 - int(m[2])}*{euler_product(int(m[1]) ** 2)}/{euler_product(m[1])})"),
+]]
+
+
+def faster(expression):
+    for pattern, written in FASTER:
+        expression = pattern.sub(written, expression)
+    return expression
+
+
 def has_series(expression):
     return re.search(r"\b(sum|product)\(", expression) is not None
 
@@ -496,7 +519,7 @@ def suggestions(text, known):
                 if tree[0] == "call" and tree[1] in ("abs", "Abs") and len(tree[2]) == 1:  # the digits have no sign
                     tree = tree[2][0]
                 try:
-                    expression, _ = Writer(names, known).write(tree)
+                    expression = faster(Writer(names, known).write(tree)[0])
                     if len(expression) > TOO_LONG:
                         raise Unreadable("a long expression")
                     if expression not in found and not re.fullmatch(r"-?\d+", expression):

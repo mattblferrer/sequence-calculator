@@ -105,7 +105,8 @@ def test_formulas():
 
 def test_series():
     for name, expected in {
-        "Sum_{k>=1} 1/(2^k-1).": "sum(1/(2^k-1),1)",
+        "Sum_{k>=1} 1/(2^k+1).": "sum(1/(2^k+1),1)",
+        "Sum_{k>=1} 1/(2^k-1).": "sum(1*(2^k+1)/((2^k-1)*2^(k^2)),1)",
         "Sum_{n>=0} 1/n!^2.": "sum(1/factorial(k)^2,0)",
         "Sum_{n>=1} 1/binomial(2n,n).": "sum(1/(factorial(2*k)/(factorial(k)*factorial(2*k-k))),1)",
         "Sum_{k>=0} 1/(2k+1)!!.": "sum(1/(factorial(2*(k+1))/(2^(k+1)*factorial(k+1))),0)",
@@ -116,7 +117,7 @@ def test_series():
         "Sum_{k>=1} sigma_2(k)*H(k)/k!.": "sum(sigma(k,2)*harmonic(k)/factorial(k),1)",
         "Sum_{n>=0} r^n/n!, where r = golden ratio.": "sum(phi^k/factorial(k),0)",
         "Sum_{n>=1} 1/Gamma(n+1)^n.": "sum(1/factorial(k+1-1)^k,1)",
-        "Product_{k>=1} (1 - 1/2^k).": "product(1-1/2^k,1)",
+        "Product_{k>=1} (1 - 1/2^k).": "(1+sum((-1)^k*(2^k+1)/2^(k*(3*k+1)/2),1))",
         "Product_{k>=0} 1-1/(2*3^k).": "product(1-1/(2*3^k),0)",
         "1 + 2*Sum_{k>=1} exp(-Pi*k^2).": "1+2*sum(exp(-pi*k^2),1)",
         "Sum_{k=1..10} 1/2^k.": None,
