@@ -2,8 +2,8 @@
 
 usage: python scripts/finish.py path/to/oeisdata
 
-It can take 40 minutes the first time, mostly to download b-files, and about 10 after that. Finish one pull request at a
-time, just before it is merged, because the next one then has to include it. The steps are
+It takes about 20 minutes in a cloud session, and 45 the first time, to download the b-files. Finish one pull request
+at a time, just before it is merged, because the next one then has to include it. The steps are
   1. merge origin/main. It resolves conflicts in the ledger, the tables and generated files. If there are others, it
      stops: resolve them, "git add" the files, and run it again
   2. build, and run the steps in docs/to_finish/, which it then deletes

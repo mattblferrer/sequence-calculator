@@ -87,10 +87,10 @@ python scripts/finish.py path\to\oeisdata     # /opt/oeisdata in a cloud session
 git push
 ```
 
-It merges `main`, runs the steps that were left, gets the b-files, packs the site data, runs the tests and the full check,
-updates the ledger, and commits. If there are conflicts that it can't resolve, it says so: resolve them, `git add` the
-files, and run it again. The first time in a new clone or session takes about 40 minutes, mostly for 5 GB of b-files. In a
-cloud session, run it in the background, and push only if it says "Finished".
+It merges `main`, runs the steps that were left, gets the b-files, packs the site data, runs the tests and the full
+check, updates the ledger, and commits. If there are conflicts that it can't resolve, it says so: resolve them, `git
+add` the files, and run it again. In a cloud session, it takes about 20 minutes, and 45 the first time, to download 5 GB
+of b-files. There, run it in the background, and push only if it says "Finished".
 
 `python scripts/ready.py` says what is left without changing anything.
 
