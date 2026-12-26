@@ -211,6 +211,7 @@ static void test_formulas() {
         {"proddiv(k,n,k)", "12", "1728"}, {"sum(j=1,n,sumdiv(k,j,1))", "10", "27"},
         {"sum(k=1,n,sumdiv(j,k,j))", "6", "33"}, {"sumdiv(k,1,k)", "1", "1"},
         {"sumdiv(k,n-5,k)", "5", "the formula needs the divisors of a number below 1"},
+        {"sign(n-5)", "3", "-1"}, {"sign(n-5)", "5", "0"}, {"sign(n/7)", "6", "1"},
         {"floor(root(n,3))", "1000000000000000000000000000000", "10000000000"},
         {"floor(root(n,3))", "999999999999999999999999999999", "9999999999"},
         {"floor(root(n,3)*1000)", "2", "1259"}, {"floor(n*root(2,3)^2)", "100", "158"},  // 2^(2/3)

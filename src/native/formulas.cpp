@@ -9,7 +9,7 @@
 //   digitsum(n,b)                       the sum of the digits of n >= 0 in base b
 //   sum(k=1,n,y), product(k=1,n,y)      y for k from 1 to n; also with j instead of k, for a sum inside a sum
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
-//   abs(x)
+//   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   A000040(n)                          a term of a sequence that is native itself
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
@@ -34,7 +34,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sum(k=", 'u', ",,"},  {"product(k=", 'p', ",,"},
         {"sum(j=", 'v', ",,"},   {"product(j=", 'w', ",,"}, {"sqrt(", 'q'},         {"exp(", 'e'},
         {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
-        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"root(", 'r', ","},     {"sumdiv(k,", 'd', ","},
+        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sign(", 'g'},         {"root(", 'r', ","},     {"sumdiv(k,", 'd', ","},
         {"proddiv(k,", 'm', ","}, {"sumdiv(j,", 'y', ","}, {"proddiv(j,", 'o', ","}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
@@ -205,6 +205,7 @@ struct Evaluation {
             case '!': return {factorial(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
+            case 'g': return {x[0].top.sign(), 1};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
             case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits), limits);
