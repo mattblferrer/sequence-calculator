@@ -178,7 +178,7 @@ build\native\check_native --tables build\trial --only A001908,A001934           
 ```
 
 The table of formulas for a(n), such as `binomial(2*n,n)/(n+1)`, for one batch or with `FM` for all of them. All of them take
-3.5 hours:
+2.5 hours:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata FM-2
