@@ -25,7 +25,7 @@ from pathlib import Path
 import families
 from import_oeis import entries_at_head
 from multiplicative import known_terms, run
-from oeis_constants import suggestions
+from oeis_constants import has_series, suggestions
 from recurrences import OUTPUT, csv_line, write_table
 
 FEWEST_DIGITS = 15  # decimal ones. With fewer, a wrong expression could fit by accident
@@ -49,10 +49,13 @@ def rows_for(tool, entries):
     native = {int(line[1:]) for line in run(tool, "--list")}  # these need no line, but others can use them
     known, lines, left_out, tried = {}, [], {}, {}
     open_entries = dict(entries)
+    with_series = False  # only when nothing else is left to find, because a closed form is a lot faster than a sum
     while True:  # another round for those that use a sequence that has an expression since the last one
         questions = []
         for id, text in open_entries.items():
             base, found, problems = suggestions(text, known)
+            if not with_series and any(map(has_series, found)):
+                found, problems = [expression for expression in found if not has_series(expression)], ["a sum"]
             if not found:
                 left_out[id] = f"no expression that can be read ({problems[0]})" if problems else "no expression"
             elif found != tried.get(id):
@@ -73,7 +76,9 @@ def rows_for(tool, entries):
             del open_entries[id]
             left_out.pop(id, None)
             some_new = True
-        if not some_new:
+        if not some_new and not with_series:
+            with_series = True
+        elif not some_new:
             return lines, {id: why for id, why in left_out.items() if id not in native}
 
 

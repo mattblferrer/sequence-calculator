@@ -73,7 +73,7 @@ def test_names():
         "Decimal expansion of the constant sqrt(2)*Catalan.": "sqrt(2)*catalan",
         "Decimal expansion of | log(gamma) |.": None,
         "Decimal expansion of x satisfying x^2 = cos(x).": "solve(x^2-cos(x),?)",
-        "Decimal expansion of Sum_{k>=1} 1/k^k.": None,
+        "Decimal expansion of Sum_{k>=1} 1/k^k.": "sum(1/k^k,1)",
         "Decimal expansion of zeta(Pi).": None,
         "Decimal expansion of A123456/2.": None,
         "Decimal expansion of 123456789012345678901/Pi.": None,
@@ -94,13 +94,37 @@ def test_formulas():
     name = "Decimal expansion of the area of something."
     assert found(name) == []
     assert found(name, "Equals 2*Pi/3. - _Some One_, Jan 01 2020") == ["2*pi/3"]
-    assert found(name, "Equals Sum_{k>=0} 1/k! = e.") == ["e"]
+    assert found(name, "Equals Sum_{k>=0} 1/k! = e.") == ["e", "sum(1/factorial(k),0)"]
     assert found(name, "This constant is equal to Pi^2.", "Equals e + 1.") == ["pi^2", "e+1"]
     assert found(name, "Conjecture: Equals Pi^2.", "It seems that this equals Pi^2.") == []
     assert found(name, "Conjectures from _Some One_: (Start)", "Equals Pi^2.", "(End)") == []
     assert found("Decimal expansion of Pi (conjectured).") == []
     assert found(name, "Equals 2*A000796.") == []
     assert found(name, "Equals 2*A000796.", known={796: "pi+1"}) == ["2*(pi+1)"]
+
+
+def test_series():
+    for name, expected in {
+        "Sum_{k>=1} 1/(2^k-1).": "sum(1/(2^k-1),1)",
+        "Sum_{n>=0} 1/n!^2.": "sum(1/factorial(k)^2,0)",
+        "Sum_{n>=1} 1/binomial(2n,n).": "sum(1/(factorial(2*k)/(factorial(k)*factorial(2*k-k))),1)",
+        "Sum_{k>=0} 1/(2k+1)!!.": "sum(1/(factorial(2*(k+1))/(2^(k+1)*factorial(k+1))),0)",
+        "Sum_{k>=1} (-1)^(k+1)*k/Fibonacci(2*k).": "sum((-1)^(k+1)*k/Fibonacci(2*k),1)",
+        "Sum_{k>=1} 1/A000045(k).": "sum(1/Fibonacci(k),1)",
+        "Sum_{p prime} 1/2^p.": "sum(1/2^prime(k),1)",
+        "Sum_{k>=1} mu(k)/2^k, where mu is the Moebius function (A008683).": "sum(mu(k)/2^k,1)",
+        "Sum_{k>=1} sigma_2(k)*H(k)/k!.": "sum(sigma(k,2)*harmonic(k)/factorial(k),1)",
+        "Sum_{n>=0} r^n/n!, where r = golden ratio.": "sum(phi^k/factorial(k),0)",
+        "Sum_{n>=1} 1/Gamma(n+1)^n.": "sum(1/factorial(k+1-1)^k,1)",
+        "Product_{k>=1} (1 - 1/2^k).": "product(1-1/2^k,1)",
+        "Product_{k>=0} 1-1/(2*3^k).": "product(1-1/(2*3^k),0)",
+        "1 + 2*Sum_{k>=1} exp(-Pi*k^2).": "1+2*sum(exp(-pi*k^2),1)",
+        "Sum_{k=1..10} 1/2^k.": None,
+        "Sum_{k>=1} 1/A092143(k).": None,
+        "Sum_{k>=1} Sum_{j>=1} 1/2^(j*k).": None,
+    }.items():
+        series = next((text for text in found(f"Decimal expansion of {name}") if text.count("sum(") + text.count("product(")), None)
+        assert series == expected, (name, series)
 
 
 def test_equations():
@@ -160,6 +184,8 @@ def test_fit(tool):
 def test_rows(tool, seqcalc):
     entries = [
         (1, entry("Decimal expansion of A000004*e.", id=1, digits=PI_E)),  # needs a later one
+        (999002, entry("Decimal expansion of A000004*e.", "Equals Sum_{k>=1} Pi*e/2^k.", id=999002, digits=PI_E)),  # not the sum
+        (3, entry("Decimal expansion of Sum_{k>=1} A000004/2^k.", id=3)),
         (4, entry("Decimal expansion of Pi.", id=4)),
         (999005, entry("Decimal expansion of Pi.", id=999005, digits=PI[:10])),
         (999006, entry("Decimal expansion of Pi.", id=999006, digits=E)),
@@ -168,7 +194,8 @@ def test_rows(tool, seqcalc):
         (8, entry("Decimal expansion of A000796.", id=8)),
     ]
     lines, left_out = rows_for(tool, entries)
-    assert dict(lines) == {1: "A000001,1,constant,,,,pi*e\n", 4: "A000004,1,constant,,,,pi\n",
+    assert dict(lines) == {1: "A000001,1,constant,,,,pi*e\n", 999002: "A999002,1,constant,,,,pi*e\n",
+                           3: 'A000003,1,constant,,,,"sum(pi/2^k,1)"\n', 4: "A000004,1,constant,,,,pi\n",
                            8: "A000008,1,constant,,,,pi\n"}, lines
     assert left_out[999005] == "too few known digits" and "doesn't fit" in left_out[999006], left_out
     assert left_out.keys() == {999005, 999006, 999007}, left_out
@@ -177,11 +204,11 @@ def test_rows(tool, seqcalc):
         tables = Path(folder) / "tables"
         tables.mkdir()
         other = "A000009,0,formula,,,,2*n\n"
-        old = "A000002,1,constant,,,,e\n"
+        old = "A000005,1,constant,,,,e\n"
         (tables / "000.csv").write_text(csv_line(COLUMNS) + old + other, encoding="utf-8", newline="\n")
         write_table(tables, lines, stays=lambda row: row["kind"] != "constant")
         written = (tables / "000.csv").read_text(encoding="utf-8").splitlines(True)[1:]
-        assert written == [line for _, line in sorted(lines)] + [other], written
+        assert written == [line for id, line in sorted(lines) if id < 1000] + [other], written
         result = subprocess.run([seqcalc, "--data", folder, "A000001", "1..40"], capture_output=True, text=True)
         assert "".join(result.stdout.split()[1::2]) == PI_E, result
 
@@ -191,6 +218,7 @@ def main():
     test_names()
     test_bases()
     test_formulas()
+    test_series()
     test_equations()
     test_fit(tool)
     test_rows(tool, seqcalc)

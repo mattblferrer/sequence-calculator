@@ -2,7 +2,7 @@
 
 suggestions(text, known) gives those that an entry states as a fact: in its name, such as "Decimal expansion of
 2*Pi/sqrt(3).", or in a formula, such as "Equals 1 + Gamma(1/4)/Pi." An equation such as "least x > 0 satisfying x^2 =
-2*cos(x)" becomes solve(x^2-2*cos(x),?). The program fit_constants then checks which of them gives the digits, and puts a
+2*cos(x)" becomes solve(x^2-2*cos(x),?), and "Sum_{k>=1} 1/k!" becomes sum(1/factorial(k),1). The program fit_constants then checks which of them gives the digits, and puts a
 number near the solution where the question mark is.
 
 formula_trees.py reads a formula. Here are the names of constants and functions, and the words that entries use for them.
@@ -13,7 +13,7 @@ import re
 from fractions import Fraction
 from math import comb, factorial, prod
 
-from formula_trees import CONSTANTS, Unreadable, constant, names_in, read_whole, replaced
+from formula_trees import CONSTANTS, Unreadable, constant, names_in, polynomial, read_whole, replaced
 from oeis_formulas import split_lines
 
 MOST_SUGGESTIONS = 8  # for one sequence
@@ -156,7 +156,30 @@ def zeta_slope_at(s):
     raise Unreadable("the slope of zeta")
 
 
+# Functions of the index of a sum, with the names in the calculator. Some names have several meanings, and fit_constants finds
+# out if this is the right one.
+OF_INDEX = {"Fibonacci": "Fibonacci", "fibonacci": "Fibonacci", "F": "Fibonacci", "Fib": "Fibonacci", "fib": "Fibonacci",
+            "A000045": "Fibonacci", "Lucas": "Lucas", "LucasL": "Lucas", "L": "Lucas", "A000032": "Lucas", "prime": "prime",
+            "Prime": "prime", "p": "prime", "A000040": "prime", "mu": "mu", "MoebiusMu": "mu", "moebius": "mu", "A008683": "mu",
+            "phi": "totient", "EulerPhi": "totient", "eulerphi": "totient", "A000010": "totient", "tau": "tau", "d": "tau",
+            "A000005": "tau", "sigma": "sigma", "A000203": "sigma", "A000142": "factorial", "zeta": "zeta", "Zeta": "zeta",
+            "pi": "primepi", "Pi": "primepi", "PrimePi": "primepi", "primepi": "primepi", "A000720": "primepi",
+            "lambda": "lambda", "A008836": "lambda", "H": "harmonic", "HarmonicNumber": "harmonic", "harmonic": "harmonic"}
+
+
+def double_factorial(tree, index):
+    """n!! for n = 2 k + b"""
+    b, a = polynomial(tree, index) if len(polynomial(tree, index) or ()) == 2 else (0, 0)
+    if a != 2 or b.denominator != 1:
+        raise Unreadable("a double factorial")
+    half = "+", ("name", index), ("number", (b + 1) // 2)  # m, for (2 m)!! or (2 m - 1)!!
+    even = "*", ("^", ("number", 2), half), ("factorial", half)
+    return even if b % 2 == 0 else ("/", ("factorial", ("*", ("number", 2), half)), even)
+
+
 class Writer:
+    index = None  # of the sum that this is in
+
     def __init__(self, names, known, unknown=None):
         self.names, self.known = names, known  # what letters stand for, as trees, and {A-number: expression}
         self.unknown = unknown  # the letter that an equation is for
@@ -181,10 +204,44 @@ class Writer:
         if kind == "^":
             return self.power(tree[1], tree[2])
         if kind == "factorial":
-            return gamma_at(self.number(tree[1]) + 1)
+            return call("factorial", self.write(tree[1])) if self.has_index(tree[1]) else gamma_at(self.number(tree[1]) + 1)
         if kind == "call":
             return self.call(tree[1], tree[2])
-        raise Unreadable({"sum": "a sum", "product": "a product"}.get(kind, "something else"))
+        if kind in ("sum", "product"):
+            return self.series(*tree)
+        raise Unreadable("something else")
+
+    def has_index(self, tree):
+        return self.index is not None and self.index in names_in(tree)
+
+    def series(self, kind, index, first, last, term):
+        """An infinite sum or product"""
+        start = first and constant(first)
+        if last is not None or start is None or start.denominator != 1 or not 0 <= start < 1000:
+            raise Unreadable(f"a {kind} with other bounds")
+        if self.has_index(term):
+            raise Unreadable("a sum in a sum")
+        inside = Writer({name: tree for name, tree in self.names.items() if name != index}, self.known, self.unknown)
+        inside.index = index
+        text, _ = inside.write(term)
+        return f"{kind}({text},{start})", 3
+
+    def of_index(self, name, arguments):
+        """A function of the index of a sum, or None"""
+        if name in ("binomial", "Binomial", "C") and len(arguments) == 2:
+            n, k = arguments
+            return self.write(("/", ("factorial", n), ("*", ("factorial", k), ("factorial", ("-", n, k)))))
+        if len(arguments) == 2 and name in ("H", "HarmonicNumber", "sigma"):
+            return call(OF_INDEX[name], self.write(arguments[0]), self.write(arguments[1]))
+        if match := re.fullmatch(r"sigma_(\d+)", name):
+            return call("sigma", self.write(arguments[0]), whole(int(match[1])))
+        if len(arguments) != 1:
+            return None
+        if name == "double_factorial":
+            return self.write(double_factorial(arguments[0], self.index))
+        if name in ("Gamma", "GAMMA"):
+            return self.write(("factorial", ("-", arguments[0], ("number", 1))))
+        return call(OF_INDEX[name], self.write(arguments[0])) if name in OF_INDEX else None
 
     def number(self, tree):
         value = constant(tree)
@@ -193,6 +250,8 @@ class Writer:
         return value
 
     def name(self, name):
+        if name == self.index:
+            return "k", 3
         if name == self.unknown:
             return "x", 3
         if name in self.names:
@@ -215,7 +274,9 @@ class Writer:
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
     def call(self, name, arguments):
-        if name == self.unknown or name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
+        if name not in self.names and any(map(self.has_index, arguments)) and (of_index := self.of_index(name, arguments)):
+            return of_index
+        if name == self.index or name == self.unknown or name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
             if len(arguments) == 1:
                 return times(self.name(name), (bracketed(self.write(arguments[0]), 2), 3))
         name = SAME.get(name, name)
@@ -304,8 +365,11 @@ EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:co
                     r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +")
 
 
+NO_BRACKETS = re.compile(r"(Product_\{[^{}]*\}) *(1 ?[-+][^=]*?)[ .]*")  # Product_{k>=0} 1-1/2^k, for all of it
+
+
 def in_symbols(text):
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r",? *[(\[]negated[)\]]|, negated", "", re.sub(r"\s+", " ", text))  # the digits have no sign
     for _ in range(3):  # square root of the golden ratio
         before = text
         for pattern, written in WORDS:
@@ -364,7 +428,6 @@ def unknown_in(tree, names):
 
 def equations(line, names, known):
     """Expressions such as solve(x^2-2,?), or what is wrong"""
-    line = re.sub(r",? *[(\[]negated[)\]]|, negated", "", line)
     for match in EQUATION.finditer(line):
         try:
             tree, rest = read_whole(line[match.end():])
@@ -409,6 +472,10 @@ def lines_of(text):
     return base, lines, all_lines
 
 
+def has_series(expression):
+    return re.search(r"\b(sum|product)\(", expression) is not None
+
+
 def suggestions(text, known):
     """(base, [expressions], why there are no more)"""
     found, problems = [], []
@@ -419,6 +486,8 @@ def suggestions(text, known):
         starts = [line]
         if FILLER.match(line):
             starts.append(FILLER.sub("", line))
+        if match := NO_BRACKETS.fullmatch(line):
+            starts = [f"{match[1]} ({match[2]})"]
         for start in starts:
             for tree in sides(start.strip()):
                 if isinstance(tree, str):
@@ -441,4 +510,5 @@ def suggestions(text, known):
                 problems.append(problem)
             elif expression not in found and len(expression) <= TOO_LONG:
                 found.append(expression)
+    found.sort(key=has_series)  # the slowest ones last
     return base, found[:MOST_SUGGESTIONS], problems
