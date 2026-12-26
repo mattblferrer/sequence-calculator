@@ -26,7 +26,7 @@ from oeis_closed_forms import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
-GROUP = 500  # sequences for one run of fit_formula, so that a long run shows how far it is
+GROUP = 2000  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
 
 def known_terms(id, text):

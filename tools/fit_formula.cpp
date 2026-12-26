@@ -185,7 +185,7 @@ int main(int argc, char **argv) {
     for (string line; getline(cin, line);) sequences.push_back(read_line(line));
     atomic<size_t> next = 0;
     vector<thread> workers;
-    for (int i = 0; i < max(1, (int)thread::hardware_concurrency() - 1); i++) {
+    for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++) {
         workers.emplace_back([&] {
             for (size_t at; (at = next++) < sequences.size();) sequences[at].answer = answer_for(sequences[at], quick);
         });
