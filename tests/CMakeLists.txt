@@ -23,6 +23,15 @@ endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 13)
 
+add_executable(test_series test_series.cpp)  # also in parts
+target_link_libraries(test_series engine)
+if(EMSCRIPTEN)
+  target_link_options(test_series PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 7)
+  add_test(NAME series_${part} COMMAND test_series ${part})
+endforeach()
+
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
 endif()
@@ -52,6 +61,9 @@ set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
 add_test(NAME oeis_formulas COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_formulas.py)
 
 add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_recurrences.py $<TARGET_FILE:seqcalc>)
+
+add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_power_series.py
+         $<TARGET_FILE:fit_series> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)

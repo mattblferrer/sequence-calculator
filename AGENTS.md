@@ -105,6 +105,14 @@ show where a recurrence starts to hold:
 python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/tables/
 ```
 
+The tables of power series too. Get the b-files of the batch first:
+
+```powershell
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, writes web/data/tables/
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
+build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
+```
+
 After adding native sequences:
 
 ```powershell
@@ -136,9 +144,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py` and `recurrences.py` make `web/data/`, `oeis_formulas.py` reads formulas from OEIS entries, `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py` and `power_series.py` make `web/data/`, `oeis_formulas.py` and `oeis_series.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `fetch_bfiles.py` gets the long lists of terms, and `families.py` keeps the ledger |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py` |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |

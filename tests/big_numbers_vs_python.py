@@ -90,6 +90,7 @@ def make_cases(rng):
                 yield "div", a * b + rng.randrange(-1, 2), b
             if digits <= 5000:
                 yield "gcd", a * c, b * c
+                yield "gcd", a * c, a // 7 * c + 1  # nearly a small fraction
                 yield "digit_sum", abs(a), c
                 yield "log", abs(a) + 1, c
                 if a:

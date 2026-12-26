@@ -9,6 +9,7 @@ Limits::Limits(Clock clock, double max_ms, long long max_digits)
 }
 
 void Limits::check_time() {
+    spent += TICKS_PER_CHECK - budget;
     budget = TICKS_PER_CHECK;
     if (elapsed_ms() <= max_ms) return;
     std::ostringstream text;

@@ -31,11 +31,13 @@ public:
     }
     void check_time();                       // throws EvalError(Time)
     void check_digits(double digits) const;  // throws EvalError(TooLarge); a double, so estimates can be huge
+    // The costs so far. Unlike the time, this is the same on every computer.
+    long long work() const { return spent + TICKS_PER_CHECK - budget; }
     double elapsed_ms() const { return clock ? clock() - start : 0; }
 
 private:
     static constexpr long long TICKS_PER_CHECK = 5000;
     Clock clock;
     double start, max_ms;
-    long long max_digits, budget = TICKS_PER_CHECK;
+    long long max_digits, budget = TICKS_PER_CHECK, spent = 0;
 };
