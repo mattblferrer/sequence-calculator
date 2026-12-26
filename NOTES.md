@@ -167,6 +167,67 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   that list the primes 4k + 1.
 - **`calculator.wasm`** grew from 762 KB to 837 KB.
 
+## Power series
+
+- **SR-1:** 95 of the 100 are native, 91 of them new. All of their terms match the OEIS, b-files included.
+- **One method and a table:** a row has the generating function as text, such as `exp(x*exp(x))`, and 64 of the 91 are
+  such rows. Three more need a few lines for their series, and one is a fraction. The other 23 have a formula for a(n).
+- **How it calculates:** modulo primes just below 2^30, one after the other, so no coefficient is ever long. Then it puts
+  the whole number back together (`whole_numbers` in `src/native/modular_series.cpp`). It stops when three more primes
+  change nothing. By chance, that would happen too early about once in 2^90 numbers, so it isn't a proof.
+- **Time:** at the largest n of each row, 0.1 to 8 seconds on a cloud machine. That is n = 1,500 to
+  6,000 for most exponential ones, and 1,000,000 for powers of eta.
+- **Left out, because they aren't power series:**
+
+  | Sequence | Suggested family |
+  |---|---|
+  | A000425, A000426 coefficients of ménage hit polynomials | FM: sums of factorials and binomials |
+  | A001171 swap moves for traveling salesman tours | FM: a double sum of factorials |
+  | A001466 greedy Egyptian fraction of Pi - 3 | TF, where A001467 and A006487 are, or GR |
+  | A001664 coefficients of converging polynomials | RC: a recurrence in two variables |
+
+### Equations, and reading the entries
+
+- **The language** of a row can now have equations, such as `solve(A=1+x*A^3,1)`: the series A for which this holds, and
+  what it starts with. It also has more functions, products, sums over k, theta functions and terms of other native
+  sequences. `src/native/generating_functions.hpp` lists all of it.
+- **How `solve` works:** Newton's method, which doubles the number of coefficients each round. That needs the slope: how
+  the equation changes with A. A(A(x)), derivatives and integrals have none here, so those equations are solved one
+  coefficient after the other. The result is put into the equation again at the end. An equation that doesn't determine
+  A is an error.
+- **`scripts/power_series.py`** makes the rows for a batch. `oeis_series.py` translates the generating functions that an
+  entry states as a fact, from its name and formulas. `tools/fit_series.cpp` keeps those that give every known term, and
+  of those the one with the least work. It also finds out which coefficient a(n) is, and the largest n. That limit counts
+  the work, not the time, so it is the same on every computer.
+- **When it leaves a sequence out:** fewer than 8 terms, a polynomial that only lists the terms, or several choices of
+  coefficients that differ after the known terms.
+- **Formulas that depend on n:** a row with an `N` in it, such as `product(k=1,N,1/(1-k*x))`, has another series for each
+  term. `[x^n] f(x)^n g(x)` doesn't need that, because Lagrange's formula gives one series for all terms.
+- **Conditions such as** `[x^n] A(x)^(n+1) = (n+1)^n` are written `zero(...)`, which finds A one coefficient after the other.
+- **Sequences in formulas** that aren't native are replaced by their own generating function, from the tables or from
+  their entry. That one only has to give the terms in its entry, because the terms of the final row are all compared.
+- **Where a sum ends:** after 16 terms that are 0 because the powers of x are too high. It used to count all terms that are
+  0, so `sum(n=1,A010051(n)*x^n)` ended at the gap between the primes 523 and 541, and gave 0 for 541. No row in
+  `web/data/` had such a sum.
+- **How much of SR it covers:** about 6 in 10. Of 200 random sequences, 123 got a row that gives all terms, b-files
+  included. Before the reader knew sums inside sums, `N`, numerators, conditions and transforms in words, it was 111 of
+  the same 200. If only the terms in the entries counted, it would be 19,000 of the 25,435.
+- **Trial with the b-files,** not in `web/data/` yet:
+
+  | Batch | Rows | Left out: can't be read | Too much work | Other |
+  |---|---|---|---|---|
+  | SR-2 | 48 | 50 | 0 | 2 |
+  | SR-120 | 64 | 17 | 14 | 5 |
+
+  `check_native` compared all published terms of these 112 and of the 123 above, 306,785 in total, and none was wrong. As
+  another test, one term was changed in each of 698 sequences, and then none of them got a row.
+- **Too much work:** all known terms together may take about 25 seconds. About 1 in 8 sequences need more, half of them up
+  to 3 times as much. Most have an equation or a sum with 200 to 10,000 terms in the b-file.
+- **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
+  old entries often describe theirs in words. Those need another family or a row by hand.
+- **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
+  are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,

@@ -155,7 +155,8 @@ def main():
         reasons[why].append(id)
         lines.append((id, csv_line([f"A{id:06}", offset, *row])))
 
-    write_table(OUTPUT, lines, stays=lambda row: row["kind"] == "multiplicative")  # those are from multiplicative.py
+    # those are from power_series.py and multiplicative.py
+    write_table(OUTPUT, lines, stays=lambda row: row["kind"] in ("series", "multiplicative"))
     print(f"{len(lines)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for why, found in sorted(reasons.items(), key=lambda item: -len(item[1])):
         examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[-20:])

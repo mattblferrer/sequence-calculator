@@ -153,6 +153,20 @@ static void test_linear_recurrences() {
                        "A000079,0,recurrence,proven,\"2,1,", "A000079,,recurrence,proven,2,1,", ""}) CHECK(!reads(bad));
 }
 
+static void test_generating_functions() {  // the method is tested in test_series.cpp
+    CHECK_EQUAL(row_value("A009006,0,series,,1 1 0 500,,1+tan(x)", "9"), "7936");
+    CHECK_EQUAL(row_value("A000182,1,series,,1 2 -1 200,,tan(x)", "5"), "7936");  // odd powers only
+    CHECK_EQUAL(row_value("A000108,0,series,,0 1 0 99,,\"solve(A=1+x*A^2,1)\"", "10"), "16796");
+    CHECK_EQUAL(row_value("A000108,0,series,,0 1 0 99,,\"solve(A=1+x*A^2,1)\"", "100").substr(0, 1), "t");  // too large
+    CHECK(read_table_row("A009006,0,series,,1 1 0 500,,1+tan(x)").from_oeis);
+    for (string bad : {"A009006,0,series,proven,1 1 0 500,,1+tan(x)", "A009006,0,series,,1 1 0 500,1,1+tan(x)",
+                       "A009006,0,series,,1 1 0,,1+tan(x)", "A009006,0,series,,1 0 0 500,,1+tan(x)",
+                       "A009006,0,series,,-1 1 0 500,,1+tan(x)", "A009006,0,series,,3 1 0 500,,1+tan(x)",
+                       "A009006,0,series,,1 1 -1 500,,1+tan(x)", "A009006,9,series,,1 1 0 5,,1+tan(x)",
+                       "A009006,0,series,,1 1 0 99999999999999999999,,x", "A009006,0,series,,1 1 0 500,,1+tan(x",
+                       "A009006,0,series,,1 1 0 500,,", "A009006,0,series,,1 1 0 500,,1+tan(y)"}) CHECK(!reads(bad));
+}
+
 static string formula_row(const string &formula) { return "A000001,0,formula,,,,\"" + formula + "\""; }
 
 static void test_formulas() {
@@ -279,6 +293,7 @@ int main() {
     test_registry();
     test_divisor_powers();
     test_linear_recurrences();
+    test_generating_functions();
     test_formulas();
     test_against_definitions();
     test_growing_sequences();
