@@ -2,8 +2,9 @@
 
 usage: python test_site_data.py path/to/seqcalc [--finishing]
 
-Exits with 77, which CTest shows as skipped, if web/data hasn't been made, or if the branch isn't finished: until
-scripts/finish.py has run, web/data doesn't have the new sequences. finish.py uses --finishing to check it anyway.
+Exits with 77, which CTest shows as skipped, if web/data hasn't been made, or if something was
+merged since the last full check: until the next one, web/data doesn't have the new sequences. scripts/full_check.py uses
+--finishing to check it anyway.
 """
 
 import json
@@ -37,7 +38,7 @@ def main():
     assert "no algorithm" in seqcalc("A000001", "5").stderr
 
     if "--finishing" not in sys.argv and not ready.passed_full_check():
-        print("the branch isn't finished, so web/data may not have all native sequences: run scripts/finish.py")
+        print("web/data may not have all native sequences until the next full check, see scripts/full_check.py")
         sys.exit(77)
     native = seqcalc("--list").stdout.split()
     snapshot = json.loads((DATA / "snapshot.json").read_text())

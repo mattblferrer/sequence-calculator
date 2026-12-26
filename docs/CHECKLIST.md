@@ -106,7 +106,7 @@ It doesn't depend on P6 to P9, so it can move up (decision D12).
 - [ ] **P10.2** Works offline for sequences already opened
 - [ ] **P10.3** Accessibility check, and tests in Chromium, WebKit and Firefox
 - [ ] **P10.4** README with a screenshot, and a code license
-- [ ] **P10.5** GitHub Actions workflow that builds and deploys to Pages
+- [ ] **P10.5** GitHub Actions workflow that builds and deploys to Pages, but only a commit that passed the full check (D26)
 
 **Gate.** The developer makes the repo public and turns on Pages. Before that, check the whole history for anything that shouldn't be public.
 
