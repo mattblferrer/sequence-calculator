@@ -13,7 +13,8 @@
 //   A000040(n)                          a term of a sequence that is native itself
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
-// Inside floor, round and ceiling, there can also be real numbers: sqrt, exp, log, sin, cos, tan, sinh, cosh and pi.
+// Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
+// cos, tan, sinh, cosh and pi.
 // They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
 
 #include <algorithm>
@@ -33,7 +34,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sum(k=", 'u', ",,"},  {"product(k=", 'p', ",,"},
         {"sum(j=", 'v', ",,"},   {"product(j=", 'w', ",,"}, {"sqrt(", 'q'},         {"exp(", 'e'},
         {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
-        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sumdiv(k,", 'd', ","},
+        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"root(", 'r', ","},     {"sumdiv(k,", 'd', ","},
         {"proddiv(k,", 'm', ","}, {"sumdiv(j,", 'y', ","}, {"proddiv(j,", 'o', ","}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
@@ -140,7 +141,7 @@ namespace {
 
 // does it have a real number in it, outside a floor, round or ceiling?
 bool is_real(const Node &node) {
-    if (string("qelsctSCP").find(node.kind) != string::npos) return true;
+    if (string("qrelsctSCP").find(node.kind) != string::npos) return true;
     if (string("fRU").find(node.kind) != string::npos) return false;
     for (const Node &part : node.parts)
         if (is_real(part)) return true;
@@ -148,7 +149,7 @@ bool is_real(const Node &node) {
 }
 
 bool has_real(const Node &node) {  // anywhere
-    if (string("qelsctSCP").find(node.kind) != string::npos) return true;
+    if (string("qrelsctSCP").find(node.kind) != string::npos) return true;
     for (const Node &part : node.parts)
         if (has_real(part)) return true;
     return false;
@@ -298,12 +299,17 @@ struct Evaluation {
     // the same with real numbers, with more and more limbs until it is certain
     Num real_floor(const Node &node) {
         const Node &inside = node.parts[0];
-        if (node.kind == 'f' && inside.kind == 'q' && !is_real(inside.parts[0])) {
-            // floor(sqrt(x)) = floor(sqrt(floor(x)))
+        const bool is_root = inside.kind == 'q' || inside.kind == 'r' && !is_real(inside.parts[1]);
+        if (node.kind == 'f' && is_root && !is_real(inside.parts[0])) {
+            // floor(x^(1/m)) = floor(floor(x)^(1/m))
             const Num whole_part = floor_of({'f', 0, {inside.parts[0]}});
+            const ll m = inside.kind == 'q' ? 2 : small_whole(exact(inside.parts[1]));
+            if (m < 1 || m > 1000) throw EvalError(Failure::Internal, "the formula takes a root that isn't from 1 to 1000");
             if (whole_part.sign() < 0)
-                throw EvalError(Failure::Internal, "the formula takes the square root of a negative number");
-            return big_root(whole_part.to_big(), 2, limits);
+                throw EvalError(Failure::Internal, inside.kind == 'q'
+                                                       ? "the formula takes the square root of a negative number"
+                                                       : "the formula takes a root of a negative number");
+            return big_root(whole_part.to_big(), m, limits);
         }
         for (int limbs = 2;;) {
             int next = 2 * limbs;
@@ -352,6 +358,7 @@ struct Evaluation {
             case '*': return reals.times(x[0], x[1]);
             case '/': return reals.divided(x[0], x[1]);
             case 'q': return reals.sqrt(x[0]);
+            case 'r': return reals.root(x[0], small_whole(exact(parts[1])));
             case 'e': return reals.exp(x[0]);
             case 'l': return reals.log(x[0]);
             case 's': return reals.sin(x[0]);

@@ -30,6 +30,7 @@ public:
     Ball power(const Ball &a, ll exponent) const;  // exponent >= 0
 
     Ball sqrt(const Ball &x) const;
+    Ball root(const Ball &x, ll m) const;  // the m-th root of x >= 0, for m >= 1
     Ball exp(const Ball &x) const;
     Ball log(const Ball &x) const;
     Ball sin(const Ball &x) const;

@@ -85,6 +85,29 @@ Ball Reals::sqrt(const Ball &x) const {
     return {root, x.radius.shift(limbs) / (low + root) + BigInt(2)};
 }
 
+Ball Reals::root(const Ball &x, ll m) const {
+    if (m < 1 || m > 1000) throw EvalError(Failure::Internal, "the formula takes a root that isn't from 1 to 1000");
+    if (m == 1) return x;
+    const BigInt scaled = x.center.shift(limbs * (int)(m - 1));  // x^(1/m) one = (x one^m)^(1/m)
+    if (x.radius.is_zero()) {
+        if (x.center.sign < 0) throw EvalError(Failure::Internal, "the formula takes a root of a negative number");
+        const BigInt root = big_root(scaled, m, limits);
+        return {root, big_pow(root, m, limits) == scaled ? 0 : 1};
+    }
+    if (x.center <= x.radius) {
+        if (x.center + x.radius < BigInt(0))
+            throw EvalError(Failure::Internal, "the formula takes a root of a negative number");
+        throw NeedsMorePrecision();
+    }
+    const BigInt root = big_root(scaled, m, limits);
+    const BigInt low = big_root((x.center - x.radius).shift(limbs * (int)(m - 1)), m, limits);
+    if (low.is_zero()) throw NeedsMorePrecision();
+    // |a^(1/m) - b^(1/m)| = |a - b| / (the sum of a^(i/m) b^((m-1-i)/m)) <= |a - b| / (m low^(m-1)), with low the
+    // root of the smallest number in the ball. In units: radius one^(m-1) / (m low^(m-1)).
+    const BigInt spread = x.radius.shift(limbs * (int)(m - 1)) / (big_pow(low, m - 1, limits) * m);
+    return {root, spread + BigInt(2)};
+}
+
 // e^m for m >= 0, with m and the result at w limbs after the point. It halves m s times, so that the series needs few
 // terms, and then squares the result s times. Each step errs by at most 1 unit, and squaring doubles the relative
 // error, so the relative error is below 2^s (2 terms + s + 8) units.

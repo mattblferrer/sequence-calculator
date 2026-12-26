@@ -128,6 +128,11 @@ static void test_reals() {
     CHECK_EQUAL(digits_of(reals.exp(one)), "271828182845904523536028747135266249775724709369995");
     CHECK_EQUAL(digits_of(reals.log(two)), "69314718055994530941723212145817656807550013436025");
     CHECK_EQUAL(digits_of(reals.sqrt(two)), "141421356237309504880168872420969807856967187537694");
+    // from integer roots of 2 10^150 and 7 10^250 in Python
+    CHECK_EQUAL(digits_of(reals.root(two, 3)), "125992104989487316476721060727822835057025146470150");
+    CHECK_EQUAL(digits_of(reals.root(reals.fraction(7, 1), 5)), "147577316159455206927691669563224410654409361374020");
+    CHECK_EQUAL(digits_of(reals.root(reals.sqrt(two), 3)), digits_of(reals.root(two, 6)));  // with a radius
+    CHECK(reals.root(reals.fraction(27, 8), 3).radius.is_zero());
     CHECK_EQUAL(digits_of(reals.sin(one)), "84147098480789650665250232163029899962256306079837");
     CHECK_EQUAL(digits_of(reals.cos(one)), "54030230586813971740093660744297660373231042061792");
     CHECK_EQUAL(digits_of(reals.euler_constant()), "57721566490153286060651209008240243104215933593992");
