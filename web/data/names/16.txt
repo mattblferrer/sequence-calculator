@@ -7,6 +7,7 @@ A160080 Lodumo_4 of Fibonacci numbers.
 A160081 Lodumo_5 of Fibonacci numbers.
 A160090 Positive numbers y such that y^2 is of the form x^2 + (x + 569)^2 with integer x.
 A160098 Positive numbers y such that y^2 is of the form x^2+(x+601)^2 with integer x.
+A160102 Multiplicative function, one-to-one and onto the squarefree numbers.
 A160117 Number of "ON" cells after n-th stage in simple 2-dimensional cellular automaton (see Comments for precise definition).
 A160128 a(n) = number of grid points that are covered after (2^n)th stage of A139250.
 A160136 Lodumo_9 of Fibonacci numbers.
@@ -30,8 +31,11 @@ A160450 Expansion of (1-34*x+276*x^2-584*x^3)/((1-3*x)*(1-4*x)*(1-8*x)*(1-24*x))
 A160451 a(n) = (4/3)*u*(u^3+6*u^2+8*u-3) where u=floor((3*n+5)/2).
 A160454 Number of isomorphism classes of 5-fold coverings of a connected graph with Betti number n.
 A160457 a(n) = n^2 - 2*n + 2.
+A160467 a(n) = 1 if n is odd; otherwise, a(n) = 2^(k-1) where 2^k is the largest power of 2 that divides n.
 A160483 Second right hand column of the Beta triangle A160480.
 A160484 Third right hand column of the Beta triangle A160480.
+A160498 Number of cubic primitive Dirichlet characters modulo n.
+A160499 Number of quartic primitive Dirichlet characters modulo n.
 A160529 a(1) = 1; for n>1, a(n) = a(n-1) + d1 + d2 where d1 = 4 if n is even. d1 = 1 if n is odd, d2 = 15 if n mod 4 = 0, d2 = 0 if n mod 4 != 0.
 A160536 a(n) = Fibonacci(n) + n^2.
 A160538 a(n) = 4*(n^4-n^3).
@@ -98,17 +102,32 @@ A160864 64*P_9(n), 64 times the Legendre polynomial of order 9 at n.
 A160865 128*P_11(n), 128 times the Legendre polynomial of order 11 at n.
 A160869 a(n) = sigma(6^(n-1)).
 A160873 Number of isomorphism classes of connected (D_4)-fold coverings of a connected graph with circuit rank n.
+A160889 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 4.
+A160891 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 5.
+A160893 a(n) = Sum_{d|n} Möbius(n/d)*d^5/phi(n).
+A160895 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 7.
+A160897 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 8.
+A160908 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 9.
 A160912 [1, 3, 5, 7, ...] convolved with [1, 4, 0, 0, 0, ...].
+A160953 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 10.
+A160957 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 11.
 A160958 a(n) = (9^n - (-7)^n)/(9 - (-7)).
+A160960 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 12.
 A160967 Numbers of the form (4^k - 1)/3 or 2^k.
 A160970 Indices of square numbers that are also 18-gonal numbers.
+A160972 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 13.
 A160993 The number of ordered ways to achieve a score of n in American football.
 A161007 a(n+1) = 2*a(n) + 16*a(n-1), a(0)=0, a(1)=1.
+A161010 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 14.
+A161025 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 15.
+A161139 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 16.
 A161158 a(n) = A003696(n+1)/A001353(n+1).
 A161159 a(n) = A003739(n)/(5*A001906(n)*A006238(n)).
+A161167 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 17.
 A161168 a(n) = 2^n + 4^n.
 A161176 a(n) = 4n^2 - 10n + 107.
 A161204 a(0)=2. a(n+1) = 2*a(n) + period 4: repeat -5,1,3,1.
+A161213 a(n) = Sum_{d|n} Moebius(n/d)*d^(b-1)/phi(n) for b = 18.
 A161365 a(n) = 3/2 + 5*n - 5*(-1)^n/2.
 A161372 In Ulam's spiral starting at 101, take the elements not used so far from the two spokes SW, NE, SW, NE, SW, NE ...
 A161374 "Punctual" binary numbers. Complement of A161373.
@@ -167,7 +186,9 @@ A161938 a(n) = ((3+sqrt(2))*(2+sqrt(2))^n + (3-sqrt(2))*(2-sqrt(2))^n)/2.
 A161939 a(n) = ((3+sqrt(2))*(4+sqrt(2))^n + (3-sqrt(2))*(4-sqrt(2))^n)/2.
 A161940 a(n) = ((3+sqrt(2))*(5+sqrt(2))^n + (3-sqrt(2))*(5-sqrt(2))^n)/2.
 A161941 a(n) = ((4+sqrt(2))*(2+sqrt(2))^n + (4-sqrt(2))*(2-sqrt(2))^n)/4.
+A161942 Odd part of sum of divisors of n.
 A161944 a(n) = ((4+sqrt(2))*(3+sqrt(2))^n + (4-sqrt(2))*(3-sqrt(2))^n)/4.
+A161946 Odd part of sum of unitary divisors of n.
 A161947 a(n) = ((4+sqrt(2))*(5+sqrt(2))^n + (4-sqrt(2))*(5-sqrt(2))^n)/4.
 A161999 For n even a(n) = a(n-1) + 10*a(n-2), for n odd a(n) = a(n-3) + 10 a(n-2); with a(1) = 0, a(2) = 1.
 A162008 Third right hand column of the EG1 triangle A162005.
@@ -197,17 +218,23 @@ A162273 a(n) = ((2+sqrt(3))*(3+sqrt(3))^n + (2-sqrt(3))*(3-sqrt(3))^n)/2.
 A162274 a(n) = ((2+sqrt(3))*(4+sqrt(3))^n + (2-sqrt(3))*(4-sqrt(3))^n)/2.
 A162275 a(n) = 10*a(n-1) - 22*a(n-2) for n > 1; a(0) = 2, a(1) = 13.
 A162285 Period 8, repeat: [1, -1, -1, 1, -1, 1, 1, -1].
+A162289 a(n) = 1 if n is relatively prime to 30 else 0.
 A162316 a(n) = 5*n^2 + 20*n + 1.
 A162330 Blocks of 4 numbers of the form 2k, 2k-1, 2k, 2k+1, k=1,2,3,4,...
 A162356 a(n) = 8*a(n-1)-14*a(n-2) for n>1; a(0) = 2; a(1) = 9.
 A162395 a(n) = -(-1)^n * n^2.
 A162396 a(n) = 2*a(n-2) for n > 2; a(1) = 5, a(2) = 2.
+A162397 a(n) = n * Kronecker(-3, n).
+A162419 a(n) = sigma(n)*|A002129(n)| where sigma(n) = A000203(n).
 A162436 a(n) = 3*a(n-2) for n > 2; a(1) = 1, a(2) = 3.
 A162460 First differences of A161762.
 A162466 a(n) = 12*a(n-2) for n > 2; a(1) = 1, a(2) = 8.
 A162483 a(n) is the number of perfect matchings of an edge-labeled 2 X (2n+1) Mobius grid graph.
 A162484 a(1) = 2, a(2) = 8; a(n) = 2 a(n - 1) + a(n - 2) - 4*(n mod 2).
 A162485 a(1)=4, a(2)=6; for n > 2, a(n) = 2*a(n-1) + a(n-2) - 4*((n-1) mod 2).
+A162510 Dirichlet inverse of A076479.
+A162511 Multiplicative function with a(p^e) = (-1)^(e-1).
+A162512 Dirichlet inverse of A162511.
 A162540 a(n) = (2*n+1)*(2*n+3)*(2*n+5)/3.
 A162557 a(n) = ((3+sqrt(3))*(4+sqrt(3))^n+(3-sqrt(3))*(4-sqrt(3))^n)/6.
 A162558 a(n) = ((3+sqrt(3))*(5+sqrt(3))^n + (3-sqrt(3))*(5-sqrt(3))^n)/6.
@@ -229,8 +256,10 @@ A162675 Number of different fixed (possibly) disconnected pentominoes bounded (n
 A162698 Numbers n such that the incidence matrix of the grid n X n has -1 as eigenvalue.
 A162699 Odd numbers not divisible by 7.
 A162725 a(n) = 8*a(n-1) - 19*a(n-2) + 12*a(n-3) (n >= 3) with a(0) = a(1) = 1, a(2) = 2.
+A162728 G.f.: x/(1-x) = Sum_{n>=1} a(n)*log(1+x^n)/n.
 A162729 a(n) = 5^n*(5^n-1)/2.
 A162740 Number of reduced words of length n in Coxeter group on 4 generators S_i with relations (S_i)^2 = (S_i S_j)^3 = I.
+A162742 Reverse digits in the binary representation of each prime base in the prime factorization of n.
 A162743 Number of reduced words of length n in Coxeter group on 6 generators S_i with relations (S_i)^2 = (S_i S_j)^3 = I.
 A162744 Number of reduced words of length n in Coxeter group on 7 generators S_i with relations (S_i)^2 = (S_i S_j)^3 = I.
 A162746 Row sums of Fibonacci-Pascal triangle A162745.
@@ -490,6 +519,7 @@ A163615 a(n) = ((1 + 3*sqrt(2))*(4 + sqrt(2))^n + (1 - 3*sqrt(2))*(4 - sqrt(2))^
 A163616 a(n) = ((1 + 3*sqrt(2))*(5 + sqrt(2))^n + (1 - 3*sqrt(2))*(5 - sqrt(2))^n)/2.
 A163645 Number of reduced words of length n in Coxeter group on 37 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163655 a(n) = n*(2*n^2 + 5*n + 13)/2.
+A163659 L.g.f.: Sum_{n>=1} a(n)*x^n/n = log(S(x)/x) where S(x) is the g.f. of Stern's diatomic series (A002487).
 A163660 Number of reduced words of length n in Coxeter group on 38 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163661 a(n) = n*(2*n^2 + 5*n + 17)/2.
 A163662 A020988 written in base 2.
@@ -518,6 +548,7 @@ A163734 Number of n X 3 binary arrays with all 1s connected, all corners 1, and 
 A163735 Number of n X 4 binary arrays with all 1s connected, all corners 1, and no 1 having more than two 1s adjacent.
 A163743 Number of reduced words of length n in Coxeter group on 42 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163745 Number of reduced words of length n in Coxeter group on 43 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
+A163746 Expansion of (theta_3(q)^2 + 3 * theta_3(q^3)^2) / 4 - 1 in powers of q.
 A163748 Number of reduced words of length n in Coxeter group on 44 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163749 Number of reduced words of length n in Coxeter group on 45 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163756 14 times triangular numbers.
@@ -534,6 +565,7 @@ A163812 Expansion of (1 - x^5) * (1 - x^6) / ((1 - x) * (1 - x^10)) in powers of
 A163815 a(n) = n*(2*n^2 + 5*n + 3).
 A163817 Expansion of (1 - x^2) * (1 - x^5) / ((1 - x) * (1 - x^6)) in powers of x.
 A163818 Expansion of (1 - x) * (1 - x^6) / ((1 - x^2) * (1 - x^5)) in powers of x.
+A163819 Expansion of (phi(q) * phi(q^10) - phi(q^2) * phi(q^5)) / 2 in powers of q where phi() is a Ramanujan theta function.
 A163827 a(n) = 6n^3 + 1, solution z in Diophantine equation x^3 + y^3 = z^3 - 2. It may be considered a Fermat near miss by 2.
 A163829 Number of reduced words of length n in Coxeter group on 48 generators S_i with relations (S_i)^2 = (S_i S_j)^5 = I.
 A163832 a(n) = n*(2*n^2 + 5*n + 1).
@@ -890,6 +922,7 @@ A164672 Number of reduced words of length n in Coxeter group on 36 generators S_
 A164673 Number of reduced words of length n in Coxeter group on 37 generators S_i with relations (S_i)^2 = (S_i S_j)^7 = I.
 A164674 Number of reduced words of length n in Coxeter group on 38 generators S_i with relations (S_i)^2 = (S_i S_j)^7 = I.
 A164675 a(n) = 8*a(n-2) for n > 2; a(1) = 1, a(2) = 12.
+A164677 For a binary reflected Gray code, the (Hamming/Euclidean) distance between 2 subsequent points x and y is 1, say in coordinate k. If y has a 1 in coordinate k and x has a 0, than (x,y) is indicated by k, if it is the other way around, (x,y) is indicated by -k. The sequence has a fractal character such that G(d+1) = G(d) d+1 R(G(d)) where R(G(d)) alters d --> -d and leaves all other numbers invariant.
 A164680 Expansion of x/((1-x)^3*(1-x^2)^3*(1-x^3)).
 A164681 Number of reduced words of length n in Coxeter group on 39 generators S_i with relations (S_i)^2 = (S_i S_j)^7 = I.
 A164682 a(n) = 2*a(n-2) for n > 2; a(1) = 5, a(2) = 8.
@@ -929,6 +962,7 @@ A164827 Generalized Lucas numbers: a(n) = a(n-1) + 10*a(n-2); with a(1)=2 a(2)=1
 A164828 Generalized Fibonacci numbers.
 A164835 Number of reduced words of length n in Coxeter group on 14 generators S_i with relations (S_i)^2 = (S_i S_j)^8 = I.
 A164845 a(n) = (6 + 10*n + 5*n^2 + n^3)/2.
+A164848 a(n) = A026741(n)/A051712(n+1).
 A164849 Diagonal sum of (100^n,1) Pascal triangle.
 A164852 Diagonal sum of generalized Lucas-Pascal triangle;(11*10^n,1).
 A164854 Diagonal sum of generalized Pascal triangle; (10^n,1).
@@ -1057,6 +1091,9 @@ A165445 Number of reduced words of length n in Coxeter group on 27 generators S_
 A165456 Number of reduced words of length n in Coxeter group on 28 generators S_i with relations (S_i)^2 = (S_i S_j)^9 = I.
 A165458 a(0)=1, a(1)=4, a(n) = 12*a(n-2) - a(n-1).
 A165470 a(0)=1, a(1)=5, a(n) = 20*a(n-2) - a(n-1).
+A165471 Legendre symbol (n,65537).
+A165476 Legendre symbol (n,131071).
+A165481 Legendre symbol (n,28657).
 A165491 a(0)=1, a(1)=6, a(n) = 30*a(n-2) - a(n-1).
 A165505 a(0)=1, a(1)=7, a(n) = 42*a(n-2) - a(n-1).
 A165506 a(0) = 1, a(1) = 8, a(n) = 56*a(n-2) - a(n-1).
@@ -1081,6 +1118,12 @@ A165548 Number of reduced words of length n in Coxeter group on 32 generators S_
 A165553 a(n) = (3/2)*(1+(-3)^(n-1)).
 A165563 a(n) = 1 + 2*n + n^2 + 2*n^3 + n^4.
 A165568 a(n) = -1 - 2*n + n^2 + 2*n^3 + n^4.
+A165573 Legendre symbol (n,257).
+A165574 Legendre symbol (n,263).
+A165581 Legendre symbol (n,524287).
+A165586 Legendre symbol (n,514229).
+A165591 Jacobi symbol (n,59701).
+A165596 Jacobi symbol (n,59881).
 A165618 a(n) = binomial(n+8,8) - 1.
 A165625 a(n)=(5/3)*(1+2*(-5)^(n-1)).
 A165638 a(n)=(6/7)*(2+5*(-6)^(n-1)).
@@ -1116,8 +1159,10 @@ A165718 Integers of the form k*(k+7)/6.
 A165719 Integers of the form k*(k+9)/8.
 A165720 Integers of the form k*(k+11)/10.
 A165721 Integers of the form k*(k+13)/12.
+A165725 Largest divisor of n coprime to 30. I.e., a(n) = max { k | gcd(n, k) = k and gcd(k, 30) = 1 }.
 A165726 Number of reduced words of length n in Coxeter group on 50 generators S_i with relations (S_i)^2 = (S_i S_j)^9 = I.
 A165734 Period 2: repeat (6,30).
+A165743 The greatest common divisor of n and 210.
 A165745 Number of reduced words of length n in Coxeter group on 3 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
 A165746 a(n) = 3 - 2*3^n.
 A165747 a(n) = 1-2n.
@@ -1148,6 +1193,55 @@ A165806 a(n) = 15n^2 + 3n + 1.
 A165807 Number of reduced words of length n in Coxeter group on 12 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
 A165808 Expansion of x*(403+2967*x+1047*x^2-x^3)/(1-x)^4.
 A165809 a(n) = 3*n*(310*n^2 + 63*n - 12).
+A165824 Totally multiplicative sequence with a(p) = 3.
+A165825 Totally multiplicative sequence with a(p) = 4.
+A165826 Totally multiplicative sequence with a(p) = 5.
+A165827 Totally multiplicative sequence with a(p) = 6.
+A165828 Totally multiplicative sequence with a(p) = 7.
+A165829 Totally multiplicative sequence with a(p) = 8.
+A165830 Totally multiplicative sequence with a(p) = 9.
+A165831 Totally multiplicative sequence with a(p) = 10.
+A165832 Totally multiplicative sequence with a(p) = 11.
+A165833 Totally multiplicative sequence with a(p) = 12.
+A165834 Totally multiplicative sequence with a(p) = 13.
+A165835 Totally multiplicative sequence with a(p) = 14.
+A165836 Totally multiplicative sequence with a(p) = 15.
+A165837 Totally multiplicative sequence with a(p) = 16.
+A165838 Totally multiplicative sequence with a(p) = 17.
+A165839 Totally multiplicative sequence with a(p) = 18.
+A165840 Totally multiplicative sequence with a(p) = 19.
+A165841 Totally multiplicative sequence with a(p) = 20.
+A165842 Totally multiplicative sequence with a(p) = 21.
+A165843 Totally multiplicative sequence with a(p) = 22.
+A165844 Totally multiplicative sequence with a(p) = 23.
+A165845 Totally multiplicative sequence with a(p) = 24.
+A165846 Totally multiplicative sequence with a(p) = 25.
+A165847 Totally multiplicative sequence with a(p) = 26.
+A165848 Totally multiplicative sequence with a(p) = 27.
+A165849 Totally multiplicative sequence with a(p) = 28.
+A165850 Totally multiplicative sequence with a(p) = 29.
+A165851 Totally multiplicative sequence with a(p) = 30.
+A165852 Totally multiplicative sequence with a(p) = 31.
+A165853 Totally multiplicative sequence with a(p) = 32.
+A165854 Totally multiplicative sequence with a(p) = 33.
+A165855 Totally multiplicative sequence with a(p) = 34.
+A165856 Totally multiplicative sequence with a(p) = 35.
+A165857 Totally multiplicative sequence with a(p) = 36.
+A165858 Totally multiplicative sequence with a(p) = 37.
+A165859 Totally multiplicative sequence with a(p) = 38.
+A165860 Totally multiplicative sequence with a(p) = 39.
+A165861 Totally multiplicative sequence with a(p) = 40.
+A165862 Totally multiplicative sequence with a(p) = 41.
+A165863 Totally multiplicative sequence with a(p) = 42.
+A165864 Totally multiplicative sequence with a(p) = 43.
+A165865 Totally multiplicative sequence with a(p) = 44.
+A165866 Totally multiplicative sequence with a(p) = 45.
+A165867 Totally multiplicative sequence with a(p) = 46.
+A165868 Totally multiplicative sequence with a(p) = 47.
+A165869 Totally multiplicative sequence with a(p) = 48.
+A165870 Totally multiplicative sequence with a(p) = 49.
+A165871 Totally multiplicative sequence with a(p) = 50.
+A165872 Totally multiplicative sequence with a(p^e) = (-2)^e.
 A165873 Number of reduced words of length n in Coxeter group on 13 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
 A165874 Number of reduced words of length n in Coxeter group on 14 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
 A165875 Number of reduced words of length n in Coxeter group on 15 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
@@ -1217,6 +1311,7 @@ A166154 a(n) = 7*n*(n+1)/2 - 5.
 A166157 a(n) = (8^n+16*(-9)^n)/17.
 A166165 Number of reduced words of length n in Coxeter group on 36 generators S_i with relations (S_i)^2 = (S_i S_j)^10 = I.
 A166189 Number of 3 X 3 X 3 triangular nonnegative integer arrays with all sums of an element and its neighbors <= n.
+A166234 The inverse of the constant 1 function under the exponential convolution (also called the exponential Möbius function).
 A166249 a(n) = 2*a(n-1) - a(n-3) + 2*a(n-4) for n>3, a(0)=a(1)=1, a(2)=0, a(3)=2.
 A166304 Third trisection of A022998.
 A166327 Number of reduced words of length n in Coxeter group on 3 generators S_i with relations (S_i)^2 = (S_i S_j)^11 = I.
@@ -1278,12 +1373,78 @@ A166557 Number of reduced words of length n in Coxeter group on 12 generators S_
 A166558 Number of reduced words of length n in Coxeter group on 13 generators S_i with relations (S_i)^2 = (S_i S_j)^12 = I.
 A166577 Inverse binomial transform of A166517.
 A166578 a(n) = a(n-3) + 2^(n-4) with a(1) = 1, a(2) = 2, a(3) = 1.
+A166586 Totally multiplicative sequence with a(p) = p - 2 for prime p.
+A166589 Totally multiplicative sequence with a(p) = p-3 for prime p.
+A166590 Totally multiplicative sequence with a(p) = p+2 for prime p.
+A166591 Totally multiplicative sequence with a(p) = p+3 for prime p.
 A166592 Hankel transform of A166588(n-1).
 A166593 Partial sums of A166592.
 A166598 a(n) = 5*n - a(n-1), with n>1, a(1)=5.
 A166611 Number of reduced words of length n in Coxeter group on 24 generators S_i with relations (S_i)^2 = (S_i S_j)^12 = I.
 A166621 a(n) = 10*n - a(n-1), with n>1, a(1)=5.
+A166624 Totally multiplicative sequence with a(p) = 3p for prime p.
+A166625 Totally multiplicative sequence with a(p) = 4p for prime p.
+A166626 Totally multiplicative sequence with a(p) = 5p for prime p.
+A166627 Totally multiplicative sequence with a(p) = 6p for prime p.
+A166628 Totally multiplicative sequence with a(p) = 7p for prime p.
+A166629 Totally multiplicative sequence with a(p) = 8p for prime p.
+A166630 Totally multiplicative sequence with a(p) = 9p for prime p.
+A166631 Totally multiplicative sequence with a(p) = 10p for prime p.
+A166632 Totally multiplicative sequence with a(p) = 2*(p-1) for prime p.
+A166633 Totally multiplicative sequence with a(p) = 3*(p-1) for prime p.
+A166634 Totally multiplicative sequence with a(p) = 4*(p-1) for prime p.
+A166635 Totally multiplicative sequence with a(p) = 5*(p-1) for prime p.
+A166636 Totally multiplicative sequence with a(p) = 6*(p-1) for prime p.
+A166637 Totally multiplicative sequence with a(p) = 7*(p-1) for prime p.
+A166638 Totally multiplicative sequence with a(p) = 8*(p-1) for prime p.
 A166639 a(n) = 6*n + 3 + 4*(-1)^n.
+A166640 Totally multiplicative sequence with a(p) = 9*(p-1) for prime p.
+A166641 Totally multiplicative sequence with a(p) = 10*(p-1) for prime p.
+A166642 Totally multiplicative sequence with a(p) = 2*(p+1) for prime p.
+A166643 Totally multiplicative sequence with a(p) = 3*(p+1) for prime p.
+A166644 Totally multiplicative sequence with a(p) = 4*(p+1) for prime p.
+A166645 Totally multiplicative sequence with a(p) = 5*(p+1) for prime p.
+A166646 Totally multiplicative sequence with a(p) = 6*(p+1) for prime p.
+A166647 Totally multiplicative sequence with a(p) = 7*(p+1) for prime p.
+A166648 Totally multiplicative sequence with a(p) = 8*(p+1) for prime p.
+A166649 Totally multiplicative sequence with a(p) = 9*(p+1) for prime p.
+A166650 Totally multiplicative sequence with a(p) = 10*(p+1) for prime p.
+A166651 Totally multiplicative sequence with a(p) = 2p-1 for prime p.
+A166652 Totally multiplicative sequence with a(p) = 3p-1 for prime p.
+A166653 Totally multiplicative sequence with a(p) = 4p-1 for prime p.
+A166654 Totally multiplicative sequence with a(p) = 5p-1 for prime p.
+A166655 Totally multiplicative sequence with a(p) = 6p-1 for prime p.
+A166656 Totally multiplicative sequence with a(p) = 7p-1 for prime p.
+A166657 Totally multiplicative sequence with a(p) = 8p-1 for prime p.
+A166658 Totally multiplicative sequence with a(p) = 9p-1 for prime p.
+A166659 Totally multiplicative sequence with a(p) = 10p-1 for prime p.
+A166660 Totally multiplicative sequence with a(p) = 2p+1 for prime p.
+A166661 Totally multiplicative sequence with a(p) = 3p+1 for prime p.
+A166662 Totally multiplicative sequence with a(p) = 4p+1 for prime p.
+A166663 Totally multiplicative sequence with a(p) = 5p+1 for prime p.
+A166664 Totally multiplicative sequence with a(p) = 6p+1 for prime p.
+A166665 Totally multiplicative sequence with a(p) = 7p+1 for prime p.
+A166666 Totally multiplicative sequence with a(p) = 8p+1 for prime p.
+A166667 Totally multiplicative sequence with a(p) = 9p+1 for prime p.
+A166668 Totally multiplicative sequence with a(p) = 10p+1 for prime p.
+A166669 Totally multiplicative sequence with a(p) = 3p-2 for prime p.
+A166670 Totally multiplicative sequence with a(p) = 5p-2 for prime p.
+A166671 Totally multiplicative sequence with a(p) = 7p-2 for prime p.
+A166672 Totally multiplicative sequence with a(p) = 9p-2 for prime p.
+A166673 Totally multiplicative sequence with a(p) = 3p+2 for prime p.
+A166674 Totally multiplicative sequence with a(p) = 5p+2 for prime p.
+A166675 Totally multiplicative sequence with a(p) = 7p+2 for prime p.
+A166676 Totally multiplicative sequence with a(p) = 9p+2 for prime p.
+A166698 Totally multiplicative sequence with a(p) = a(p-1) - 1 for prime p.
+A166699 Totally multiplicative sequence with a(p) = a(p-1) + 2 for prime p.
+A166700 Totally multiplicative sequence with a(p) = a(p-1) + 3 for prime p.
+A166701 Totally multiplicative sequence with a(p) = a(p-1) + 4 for prime p.
+A166702 Totally multiplicative sequence with a(p) = a(p-1) + 5 for prime p.
+A166703 Totally multiplicative sequence with a(p) = a(p-1) + 6 for prime p.
+A166704 Totally multiplicative sequence with a(p) = a(p-1) + 7 for prime p.
+A166705 Totally multiplicative sequence with a(p) = a(p-1) + 8 for prime p.
+A166706 Totally multiplicative sequence with a(p) = a(p-1) + 9 for prime p.
+A166707 Totally multiplicative sequence with a(p) = a(p-1) + 10 for prime p.
 A166711 Permutation of the integers: two positives, one negative.
 A166725 a(n) = (2*n+1)*25^n.
 A166728 Positive integers with English names ending in "x".
@@ -1371,6 +1532,75 @@ A167231 Append three digits, each increasing by one modulo 10 from the last digi
 A167270 a(n) = Fibonacci(n + 2) + floor(n/2).
 A167280 Period 12: repeat [0, 0, 1, 2, 4, 7, 4, 8, 7, 4, 8, 5].
 A167291 a(n) = A137505(2n) + A137505(2n+1).
+A167294 Totally multiplicative sequence with a(p) = 2*(p-2) for prime p.
+A167295 Totally multiplicative sequence with a(p) = 3*(p-2) for prime p.
+A167296 Totally multiplicative sequence with a(p) = 4*(p-2) for prime p.
+A167297 Totally multiplicative sequence with a(p) = 5*(p-2) for prime p.
+A167298 Totally multiplicative sequence with a(p) = 6*(p-2) for prime p.
+A167299 Totally multiplicative sequence with a(p) = 7*(p-2) for prime p.
+A167300 Totally multiplicative sequence with a(p) = 8*(p-2) for prime p.
+A167301 Totally multiplicative sequence with a(p) = 9*(p-2) for prime p.
+A167302 Totally multiplicative sequence with a(p) = 10*(p-2) for prime p.
+A167303 Totally multiplicative sequence with a(p) = 2*(p+2) for prime p.
+A167304 Totally multiplicative sequence with a(p) = 3*(p+2) for prime p.
+A167305 Totally multiplicative sequence with a(p) = 4*(p+2) for prime p.
+A167306 Totally multiplicative sequence with a(p) = 5*(p+2) for prime p.
+A167307 Totally multiplicative sequence with a(p) = 6*(p+2) for prime p.
+A167308 Totally multiplicative sequence with a(p) = 7*(p+2) for prime p.
+A167309 Totally multiplicative sequence with a(p) = 8*(p+2) for prime p.
+A167310 Totally multiplicative sequence with a(p) = 9*(p+2) for prime p.
+A167311 Totally multiplicative sequence with a(p) = 10*(p+2) for prime p.
+A167312 Totally multiplicative sequence with a(p) = 2*(p-3) for prime p.
+A167313 Totally multiplicative sequence with a(p) = 3*(p-3) for prime p.
+A167314 Totally multiplicative sequence with a(p) = 4*(p-3) for prime p.
+A167315 Totally multiplicative sequence with a(p) = 5*(p-3) for prime p.
+A167316 Totally multiplicative sequence with a(p) = 6*(p-3) for prime p.
+A167317 Totally multiplicative sequence with a(p) = 7*(p-3) for prime p.
+A167318 Totally multiplicative sequence with a(p) = 8*(p-3) for prime p.
+A167319 Totally multiplicative sequence with a(p) = 9*(p-3) for prime p.
+A167320 Totally multiplicative sequence with a(p) = 10*(p-3) for prime p.
+A167321 Totally multiplicative sequence with a(p) = 2*(p+3) for prime p.
+A167322 Totally multiplicative sequence with a(p) = 3*(p+3) for prime p.
+A167323 Totally multiplicative sequence with a(p) = 4*(p+3) for prime p.
+A167324 Totally multiplicative sequence with a(p) = 5*(p+3) for prime p.
+A167325 Totally multiplicative sequence with a(p) = 6*(p+3) for prime p.
+A167326 Totally multiplicative sequence with a(p) = 7*(p+3) for prime p.
+A167327 Totally multiplicative sequence with a(p) = 8*(p+3) for prime p.
+A167328 Totally multiplicative sequence with a(p) = 9*(p+3) for prime p.
+A167329 Totally multiplicative sequence with a(p) = 10*(p+3) for prime p.
+A167330 Totally multiplicative sequence with a(p) = 2*(2p-1) = 4p-2 for prime p.
+A167331 Totally multiplicative sequence with a(p) = 2*(3p-1) = 6p-2 for prime p.
+A167332 Totally multiplicative sequence with a(p) = 2*(4*p-1) = 8*p-2 for prime p.
+A167333 Totally multiplicative sequence with a(p) = 2*(5p-1) = 10p-2 for prime p.
+A167334 Totally multiplicative sequence with a(p) = 2*(2p+1) = 4p+2 for prime p.
+A167335 Totally multiplicative sequence with a(p) = 2*(3p+1) = 6p+2 for prime p.
+A167336 Totally multiplicative sequence with a(p) = 2*(4p+1) = 8p+2 for prime p.
+A167337 Totally multiplicative sequence with a(p) = 2*(5p+1) = 10p+2 for prime p.
+A167338 Totally multiplicative sequence with a(p) = p*(p+1) = p^2+p for prime p.
+A167339 Totally multiplicative sequence with a(p) = p*(p-2) = p^2-2p for prime p.
+A167340 Totally multiplicative sequence with a(p) = p*(p+2) = p^2+2p for prime p.
+A167341 Totally multiplicative sequence with a(p) = p*(p-3) = p^2-3p for prime p.
+A167342 Totally multiplicative sequence with a(p) = p*(p+3) = p^2+3p for prime p.
+A167343 Totally multiplicative sequence with a(p) = (p-1)^2 = p^2-2p+1 for prime p.
+A167344 Totally multiplicative sequence with a(p) = (p-1)*(p+1) = p^2-1 for prime p.
+A167345 Totally multiplicative sequence with a(p) = (p-1)*(p-2) = p^2-3p+2 for prime p.
+A167346 Totally multiplicative sequence with a(p) = (p-1)*(p+2) = p^2+p-2 for prime p.
+A167347 Totally multiplicative sequence with a(p) = (p-1)*(p-3) = p^2-4p+3 for prime p.
+A167349 Totally multiplicative sequence with a(p) = (p+1)^2 = p^2+2p+1 for prime p.
+A167350 Totally multiplicative sequence with a(p) = (p+1)*(p-2) = p^2-p-2 for prime p.
+A167351 Totally multiplicative sequence with a(p) = (p+1)*(p+2) = p^2+3p+2 for prime p.
+A167352 Totally multiplicative sequence with a(p) = (p+1)*(p-3) = p^2-2p-3 for prime p.
+A167353 Totally multiplicative sequence with a(p) = (p+1)*(p+3) = p^2+4p+3 for prime p.
+A167354 Totally multiplicative sequence with a(p) = (p-2)^2 = p^2-4p+4 for prime p.
+A167355 Totally multiplicative sequence with a(p) = (p-2)*(p+2) = p^2-4 for prime p.
+A167356 Totally multiplicative sequence with a(p) = (p-2)*(p-3) = p^2-5p+6 for prime p.
+A167357 Totally multiplicative sequence with a(p) = (p-2)*(p+3) = p^2+p-6 for prime p.
+A167358 Totally multiplicative sequence with a(p) = (p+2)^2 = p^2+4p+4 for prime p.
+A167359 Totally multiplicative sequence with a(p) = (p+2)*(p-3) = p^2-p-6 for prime p.
+A167360 Totally multiplicative sequence with a(p) = (p+2)*(p+3) = p^2+5p+6 for prime p.
+A167361 Totally multiplicative sequence with a(p) = (p-3)^2 = p^2-6p+9 for prime p.
+A167362 Totally multiplicative sequence with a(p) = (p-3)*(p+3) = p^2-9 for prime p.
+A167363 Totally multiplicative sequence with a(p) = (p+3)^2 = p^2+6p+9 for prime p.
 A167373 Expansion of (1+x)*(3*x+1)/(1+x+x^2).
 A167375 a(n)=3*a(n-1)-a(n-2) with a(0)=1, a(1)=3, a(2)=11.
 A167380 a(1)=1, a(2)=2, and continued periodically with 4, 5, 1, -4, -5, -1 .

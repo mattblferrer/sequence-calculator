@@ -49,6 +49,7 @@ A210773 Number of partitions of 2^n into powers of 2 less than or equal to 16.
 A210774 Number of partitions of 2^n into powers of 2 less than or equal to 32.
 A210775 Number of partitions of 2^n into powers of 2 less than or equal to 64.
 A210776 Number of partitions of 2^n into powers of 2 less than or equal to 128.
+A210826 G.f.: Sum_{n>=1} a(n)*x^n/(1 - x^n) = Sum_{n>=1} x^(n^3).
 A210887 Number of days after Mar 01 00 such that the date written in the format DD.MM.YY is palindromic.
 A210888 Dates after Jan 01 00 in chronological order which are palindromic when they are written in the format DD.MM.YY. The terms are listed as numbers (without the dots). Leading zeros of the terms are suppressed.
 A210977 A005475 and positive terms of A000566 interleaved.
@@ -141,6 +142,7 @@ A212135 Number of (w,x,y,z) with all terms in {1,...,n} and median<mean.
 A212145 Number of (w,x,y,z) with all terms in {1,...,n} and w<2x+y+z.
 A212160 Numbers that are congruent to {2, 10} mod 13.
 A212161 Numbers congruent to 6 or 10 mod 17.
+A212181 Largest odd divisor of tau(n): a(n) = A000265(A000005(n)).
 A212242 Number of (u,v,w,x,y,z) with all terms in {0,1,...,n} and 5u=v+w+x+y+z.
 A212246 Number of (w,x,y,z) with all terms in {1,...,n} and w <= x > y <= z.
 A212247 Number of (w,x,y,z) with all terms in {1,...,n} and 3w=x+y+z+n.
@@ -278,6 +280,7 @@ A212765 Number of (w,x,y,z) with all terms in {0,...,n}, w even and x, y, and z 
 A212766 Number of (w,x,y,z) with all terms in {0,...,n}, w even and x odd.
 A212767 Number of (w,x,y,z) with all terms in {0,...,n}, w even, x even, and w+x=y+z.
 A212772 a(n) = floor((n+1)*(n-3)*(n-4)/12).
+A212793 Characteristic function of cubefree numbers, A004709.
 A212797 Number of spanning trees in C_2 X C_n.
 A212798 Row 3 of array in A212796.
 A212804 Expansion of (1 - x)/(1 - x - x^2).
@@ -497,9 +500,14 @@ A214091 a(n) = 3^n - 2^(n+2).
 A214092 Principal diagonal of the convolution array A213773.
 A214156 Dual to A214094: a(0)=0, a(1)=1; a(n) = a(n-1) + a(n-2) if a(n-1) + a(n-2) is not semiprime; a(n) is minimal prime divisor of a(n-1) + a(n-2) if a(n-1) + a(n-2) is semiprime.
 A214260 First differences of A052980.
+A214262 Expansion of eta(q)^5 * eta(q^3) * eta(q^6)^4 / eta(q^2)^4 in powers of q.
+A214284 Characteristic function of squares or five times squares.
 A214286 a(n) = floor(Fibonacci(n)/7).
+A214293 a(n) = 1 if n is a square, -1 if n is five times a square.
+A214295 a(n) = 1 if n is a square, -1 if n is three times a square, 0 otherwise.
 A214297 a(0)=-1, a(1)=0, a(2)=-3; thereafter a(n+2) - 2*a(n+1) + a(n) has period 4: repeat -4, 8, -4, 2.
 A214345 Interleaved reading of A073577 and A053755.
+A214361 Expansion of c(q^2) * (c(q) + 2 * c(q^4)) / 9 in powers of q where c() is a cubic AGM theta function.
 A214392 If n mod 4 = 0 then a(n) = n/4, otherwise a(n) = n.
 A214393 Numbers of the form (4k+3)^2+4 or (4k+5)^2-8.
 A214394 If n mod 6 = 0 then n/6 else n.
@@ -509,6 +517,7 @@ A214438 Numerator of correlation kernels arising in adding a list of numbers in 
 A214439 Denominators of correlation kernels arising in adding a list of numbers in base 3 considering the distribution of number of carries.
 A214446 a(n) = n*(n^2-2*n-1).
 A214493 Numbers of the form ((6k+5)^2+9)/2 or 2(3k+4)^2-9.
+A214509 a(n) = 1 if n is an odd square or twice a nonzero even square, -1 if a nonzero even square or twice an odd square else 0.
 A214525 a(n) = 7*a(n-1) - 23*a(n-2) + 49*a(n-3) - 49*a(n-4) with a(0)=0, a(1)=1, a(2)=7, a(3)=19.
 A214555 Subsequence of fixed points A099009 of the Kaprekar mapping, with numbers of the form 5{n}49{n+1}4{n}5, where d{n} means n-fold repetition of digit d.
 A214556 Fixed points of the Kaprekar map A151949, of the form 63{n}176{n}4, where d{n} is digit d repeated n times, n >= 0.
@@ -519,6 +528,7 @@ A214659 a(n) = n*(7*n^2 - 3*n - 1)/3.
 A214660 a(n) = 9*n^2 - 11*n + 3.
 A214663 Number of permutations of 1..n for which the partial sums of signed displacements do not exceed 2.
 A214675 a(n) = 9*n^2 - 13*n + 5.
+A214682 Remove 2's that do not contribute to a factor of 4 from the prime factorization of n.
 A214683 a(n+3) = -a(n+2) + 2a(n+1) + a(n) with a(0)=-1, a(1)=0, a(2)=-3.
 A214684 a(1)=1, a(2)=1, and, for n>2, a(n)=(a(n-1)+a(n-2))/5^k, where 5^k is the highest power of 5 dividing a(n-1)+a(n-2).
 A214699 a(n) = 3*a(n-2) - a(n-3) with a(0)=0, a(1)=3, a(2)=0.
@@ -651,6 +661,7 @@ A215919 a(n) = -3*a(n-1) + a(n-3), with a(0)=0, a(1)=-3, a(2)=12.
 A215928 a(n) = 2*a(n-1) + a(n-2) for n > 2, a(0) = a(1) = 1, a(2) = 2.
 A215936 a(n) = -2*a(n-1) + a(n-2) for n > 2, with a(0) = a(1) = 1, a(2) = 0.
 A215945 a(n) = - 3^n*A(2*n+1), where A(n) = 3*A(n-1) + A(n-2) - A(n-3)/3, with A(0)=A(1)=3, A(2)=11.
+A215947 Difference between the sum of the even divisors and the sum of the odd divisors of 2n.
 A215948 a(n) = 3^n*A(2*n), where A(n) = 3*A(n-1) + A(n-2) - A(n-3)/3 with A(0)=A(1)=3, A(2)=11.
 A215960 First differences of A016759.
 A216034 a(n) = 3^(-1+floor((n+1)/3))*A(n), where A(n) = 3*A(n-1) + A(n-2) - A(n-3)/3 with A(0)=A(1)=3, A(2)=11.
@@ -713,6 +724,7 @@ A216865 16k^2-32k+8 interleaved with 16k^2-16k+8 for k>=0.
 A216871 16k^2-16k-4 interleaved with 16k^2+4 for k>=0.
 A216875 20k^2-40k+10 interleaved with 20k^2-20k+10 for k>=0.
 A216876 20k^2-20k-5 interleaved with 20k^2+5 for k=>0.
+A216913 a(n) = Gauss_primorial(3*n, 3) / Gauss_primorial(3*n, 3*n).
 A216949 Expansion of g.f. (1-6*x+7*x^2)/(1-7*x+11*x^2-x^3).
 A216972 a(4n+2) = 2, otherwise a(n) = n.
 A217052 a(n) = 3*a(n-1) + 24*a(n-2) + a(n-3), with a(0)=a(1)=1, and a(2)=19.
@@ -850,6 +862,7 @@ A218989 Power ceiling sequence of 2+sqrt(8).
 A218990 Power ceiling-floor sequence of 3+sqrt(8).
 A218991 Power floor sequence of 3+sqrt(10).
 A218992 Power ceiling sequence of 3+sqrt(10).
+A219009 Coefficients of the Dirichlet series for zeta(4s)/zeta(s).
 A219021 Sum of cubes of first n terms of Lucas sequence U(4,1) (A001353) divided by sum of their first powers.
 A219054 a(n) = (8*n^3 + 3*n^2 + n) / 6.
 A219056 a(n) = 3*n^4.

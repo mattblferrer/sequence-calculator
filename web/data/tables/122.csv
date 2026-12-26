@@ -39,6 +39,8 @@ A122192,0,recurrence,proven,0 -759 -2576 -759 0 -1,6 0 -1518 -7728 1149126 97759
 A122194,1,recurrence,proven,1 1 -1 1 -1,3 5 6 9 10,
 A122195,1,recurrence,proven,1 0 0 1 -1 0 0 1 -1,8 11 13 14 18 19 22 23 30 31,
 A122219,0,recurrence,proven,0 0 0 0 0 0 0 0 1,5 4 5 4 3 4 5 4 5,
+A122255,1,multiplicative,,,,1 if e=1 and A006530(p-1)<=3 or p<=3; 0
+A122261,1,multiplicative,,,,"((p-1)=2^valuation(p-1,2)*3^valuation(p-1,3))^e"
 A122265,0,recurrence,proven,1 1 1 1 1 1 1 1 1 1,0 0 0 0 0 0 0 0 0 1,
 A122299,1,recurrence,proven,2 3 -1,0 1 1,
 A122365,0,recurrence,proven,2 4 -1,0 1 1,
@@ -48,6 +50,7 @@ A122369,0,recurrence,proven,10 -32 37 -11,1 4 19 93,
 A122370,0,recurrence,proven,15 -81 192 -189 53,1 5 29 172 1026,
 A122371,0,recurrence,proven,21 -170 669 -1314 1157 -309,1 6 41 285 1989 13901,
 A122372,0,recurrence,proven,28 -316 1845 -5925 10190 -8249 2119,1 7 55 438 3498 27962 223604,
+A122373,1,multiplicative,,,,"4^e if p=2; 9^e if p=3; (p^(2*e+2)-kronecker(-3,p)^(e+1))/(p^2-kronecker(-3,p))"
 A122391,0,recurrence,proven,2,1 1 1 3,
 A122434,0,recurrence,proven,-1 -1,1 2 0 -1,
 A122439,0,recurrence,proven,2 1 0 -4,1 2 5 12,
@@ -103,6 +106,7 @@ A122679,1,recurrence,proven,4 -4 1,0 5 25,
 A122690,0,recurrence,proven,5 4,1 4,
 A122694,1,recurrence,proven,1 0 6 -6 0 -1 1,0 583 820 2283 5440 6783 15220,
 A122695,0,recurrence,proven,6 -11 6,0 0 1 5 20,
+A122698,1,multiplicative,,,,A000108(e-1) if p=2; 0
 A122709,0,recurrence,proven,2 -1,1 6 15,
 A122742,4,recurrence,proven,4 -2 -8 8,0 0 1 3 6 16 34,
 A122744,3,recurrence,proven,6 -10 -2 12 4 8 -48 32,0 0 1 4 10 27 67 166 396 934 2168 4984,
@@ -114,10 +118,15 @@ A122762,0,recurrence,proven,0 1 0 1 1 0 1 1 0 1,1 1 1 1 1 1 1 1 1 1,
 A122767,0,recurrence,proven,6 120 -300,0 2 12,
 A122769,1,recurrence,proven,14 -1,1 11,
 A122770,0,recurrence,proven,15 -15 1,0 6 88,
+A122776,1,multiplicative,,,,"-at(2*(p^e),coeff(1/(1-(curve(1,1,1,0,0))*x+(0 if p in {3,5}; p)*x^2)))"
+A122777,1,multiplicative,,,,"coeff(1/(1-(curve(1,0,1,1,2))*x+(0 if p in {2,3,5}; p)*x^2))"
 A122788,0,recurrence,proven,2 -2 2,0 1 1,
 A122789,0,recurrence,proven,1 0 0 1,0 1 1 0,
 A122803,0,recurrence,proven,-2,1,
 A122822,0,recurrence,proven,2 0 1 -3,0 0 -1 0,
+A122855,0,multiplicative,,,1,"abs(e-1) if p=2; 1 if p=3; 1 if p=5; e+1 if p%15 in {1,2,4,8}; (1+(-1)^e)/2 if p%15 in {7,11,13,14}"
+A122860,1,multiplicative,,,,(3*(-1)^e-1)/2 if p=2; 1 if p=3; e+1 if p%6=1; (1+(-1)^e)/2 if p%6=5
+A122864,1,multiplicative,,,,1 if p=2; 2*(-1)^(e+1) if p=3; e+1 if p%4=1; (1+(-1)^e)/2 if p%4=3
 A122874,0,recurrence,proven,-1 1 1,7 13 8,
 A122876,0,recurrence,proven,1 -1,1 1 2,
 A122878,1,recurrence,proven,1 0 0 0 0 0 -1 1 0 0 0 0 0 -1 1,12 12 12 12 13 13 13 23 23 23 23 12 12 12 13,
@@ -133,6 +142,10 @@ A122931,1,recurrence,proven,3 1 -5 -1 1,1 2 7 18 50,
 A122946,0,recurrence,proven,1 0 4,0 0 2,
 A122958,0,recurrence,proven,3 -2,1 1 0,
 A122959,0,recurrence,proven,-3 -2,1 -1 0,
+A122968,0,multiplicative,,,0,(p^27)^e
+A122969,0,multiplicative,,,0,(p^28)^e
+A122970,0,multiplicative,,,0,(p^29)^e
+A122971,0,multiplicative,,,0,(p^30)^e
 A122973,0,recurrence,proven,5 -4,1 12 42,
 A122983,0,recurrence,proven,3 1 -3,1 1 3,
 A122994,0,recurrence,proven,1 9,1 3,

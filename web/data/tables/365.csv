@@ -5,23 +5,80 @@ A365084,0,recurrence,proven,-4 -10 -10 -5 -1,1 1 -4 6 6 -49,
 A365103,0,recurrence,proven,4 1 -4,1 2 2,
 A365104,0,recurrence,proven,5 0 0 0 1 -5,1 5 5 21 101 501,
 A365137,0,recurrence,proven,19 -81 -90,0 0 1 18,
+A365170,1,multiplicative,,,,1+p if e=1; 1+p+p^2 if e=2; (1+p)*(1+p^(e-1)) if e>=3
+A365171,1,multiplicative,,,,coeff((1-x^2)/((1-x)^2*(1-x^4)))
+A365172,1,multiplicative,,,,(p^(e+2)-1)/(p^2-1) if e%2=0; (1+p^(2*floor((e+1)/4)+1))*(p^(2*floor(e/4)+2)-1)/(p^2-1) if e%2=1
+A365173,1,multiplicative,,,,floor((e+5)/4)+floor((e+6)/4)
+A365174,1,multiplicative,,,,1+p^e+((p^(e+1)-p)/(p^2-1) if e%2=0; (1+p^(2*floor(e/4)+1))*(p^(2*floor((e+1)/4)+1)-p)/(p^2-1))
 A365204,1,recurrence,proven,5 -10 10 -5 1,1 145 1009 3745 10081,
 A365205,1,recurrence,proven,5 -10 10 -5 1,1 21 121 421 1101,
 A365206,1,recurrence,proven,5 -10 10 -5 1,1 49 337 1249 3361,
+A365207,1,multiplicative,,,,e+1 if p=2; 2 if p>2
+A365208,1,multiplicative,,,,"e+1 if p in {2,3}; 2 if p>=5"
+A365209,1,multiplicative,,,,"(p^(e+1)-1)/(p-1) if p in {2,3}; 1+p^e if p>=5"
+A365210,1,multiplicative,,,,"2 if p in {2,3}; e+1 if p>=5"
+A365211,1,multiplicative,,,,"1+p^e if p in {2,3}; (p^(e+1)-1)/(p-1) if p>=5"
 A365273,1,recurrence,proven,7 -6,6 30,
 A365274,0,recurrence,proven,0 1 0 4 0 0 0 -2 0 -1,1 1 1 2 3 5 7 13 18 31,
+A365296,1,multiplicative,,,,p^(A006519(e))
+A365297,1,multiplicative,,,,"p^(2^(log(2*(e)-1,2))-e)"
+A365298,1,multiplicative,,,,coeff((1+x^3-p^2*x^3-x^2+p*x^2+p^2*x)/(1-x^2))
+A365331,1,multiplicative,,,,e+1-(e%2)
+A365332,1,multiplicative,,,,(p^(e+1-(e%2))-1)/(p-1)
+A365333,1,multiplicative,,,,"max(1,floor(e/2))"
+A365334,1,multiplicative,,,,coeff((1-p^2*x^2+p*x^2)/((1-x)*(1-p^2*x^2)))
+A365335,1,multiplicative,,,,coeff((1-x^4+x^6)/((1-x)*(1-x^4)))
+A365336,1,multiplicative,,,,(p^(2*floor((e+2)/4)+1)-p)/(p^2-1)+1
+A365337,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e%2=1; (p^e-1)/(p-1) if e%2=0
+A365345,1,multiplicative,,,,e+1+(e%2)
+A365346,1,multiplicative,,,,(p^(e+1+(e%2))-1)/(p-1)
+A365347,1,multiplicative,,,,A000203(p^(ceiling(e/2)))
+A365348,1,multiplicative,,,,e+2-(e%2)
+A365349,1,multiplicative,,,,(p^(e+2-(e%2))-1)/(p-1)
 A365352,0,recurrence,proven,0 0 0 7 0 0 0 1 0 0 0 3 0 0 0 -3 0 0 0 3 0 0 0 -1,1 1 1 2 3 4 10 16 23 29 70 113 166 211 505 813 1191 1515 3631 5846 8566 10894 26105 42032,
 A365373,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 7 40 136 356,
+A365401,1,multiplicative,,,,1 if e%2=1; e+1 if e%2=0
+A365402,1,multiplicative,,,,1 if e%2=0; e+1 if e%2=1
+A365403,1,multiplicative,,,,1 if e=1; p^(2*floor(e/2))+1 if e>=2
+A365404,1,multiplicative,,,,1 if e=1; p^(floor(e/2))+1 if e>=2
 A365417,0,recurrence,proven,5 -12 18 -18 12 -5 1,1 5 11 18 28 42 62 86 110 133,
 A365418,0,recurrence,proven,2 -1 1 -2 1,1 6 15 29 48,
+A365428,1,multiplicative,,,,"-kronecker(-3,p) if e=1; 0 if e>=2"
+A365479,1,multiplicative,,,,p^(e+(e%2))+1
+A365480,1,multiplicative,,,,p^(e+1-(e%2))+1
+A365481,1,multiplicative,,,,p^(ceiling(e/2))+1
 A365486,1,recurrence,proven,2 0 -2 2 -2 0 2 -1,1 8 7 32 57 112 159 256,
+A365487,1,multiplicative,,,,3*floor(e/3)+1
+A365488,1,multiplicative,,,,ceiling(e/3)+1
+A365489,1,multiplicative,,,,3*ceiling(e/3)+1
+A365490,1,multiplicative,,,,4*floor(e/4)+1
+A365491,1,multiplicative,,,,ceiling(e/4)+1
+A365492,1,multiplicative,,,,4*ceiling(e/4)+1
+A365498,1,multiplicative,,,,2 if e<=2; 1
+A365499,1,multiplicative,,,,2 if e<=3; 1
 A365544,0,recurrence,proven,2 3 -6,0 0 0 2,
+A365549,1,multiplicative,,,,2+floor((e-2)/4)
+A365550,1,multiplicative,,,,floor(e/2)
+A365551,1,multiplicative,,,,ceiling((e+3)/2)
+A365552,1,multiplicative,,,,1 if e=1; floor((e+3)/2) if e>=2
 A365581,1,recurrence,proven,6 -5 -6 -25 4 -1 4,5 25 113 377 1465 5617 21425,
 A365606,1,recurrence,proven,12 -35 24,8 20 84,
 A365607,1,recurrence,proven,12 -35 24,0 40 328,
 A365608,1,recurrence,proven,12 -35 24,0 4 100,
+A365632,1,multiplicative,,,,1+floor(e/p)
+A365633,1,multiplicative,,,,(p^(floor(e/p)+1)-1)/(p-1)
+A365634,1,multiplicative,,,,1+(e=p)
+A365635,1,multiplicative,,,,1 if e<p; p^p
+A365636,1,multiplicative,,,,p^(p*ceiling(e/p))
+A365637,1,multiplicative,,,,p^(p*ceiling(e/p)-e)
 A365645,0,recurrence,proven,33 -393 1991 -3930 3300 -1000,0 1 33 666 11110 166665,
+A365649,1,multiplicative,,,,(2+((e+1)*p^2-2*p-e-1)*p^e)/(p-1)^2
 A365679,2,recurrence,proven,0 4 0 -4,4 10 14 32,
+A365680,1,multiplicative,,,,"1+sum(k,1,e,A008683(k)^2)"
+A365682,1,multiplicative,,,,"1+sum(k,1,e,(p^k if A008683(k)!=0; 0))"
+A365683,1,multiplicative,,,,"p^last(k,e,A008683(k)!=0)"
+A365684,1,multiplicative,,,,"p^first(k,e,A008683(k)!=0)"
+A365685,1,multiplicative,,,,"p^(first(k,e,A008683(k)!=0)-e)"
 A365689,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,0 1 2 1 4 5 6 1 8 1,
 A365824,0,recurrence,proven,1 5,1 0,
 A365907,0,recurrence,proven,5 -3 -1,0 1 5 16 63,

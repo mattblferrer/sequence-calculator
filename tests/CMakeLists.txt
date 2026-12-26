@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative engine)
+foreach(name num native multiplicative multiplicative_formulas engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -23,6 +23,15 @@ endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 13)
 add_test_in_parts(constant_digits 9)
+
+add_executable(test_series test_series.cpp)  # also in parts
+target_link_libraries(test_series engine)
+if(EMSCRIPTEN)
+  target_link_options(test_series PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 7)
+  add_test(NAME series_${part} COMMAND test_series ${part})
+endforeach()
 
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
@@ -52,11 +61,20 @@ set_tests_properties(site_data reference PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME oeis_formulas COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_formulas.py)
 
+add_test(NAME oeis_multiplicative
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_multiplicative.py)
+add_test(NAME multiplicative_by_hand COMMAND Python3::Interpreter
+         ${CMAKE_CURRENT_SOURCE_DIR}/test_multiplicative_by_hand.py $<TARGET_FILE:fit_multiplicative>)
+
 add_test(NAME recurrences COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_recurrences.py $<TARGET_FILE:seqcalc>)
+
+add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_power_series.py
+         $<TARGET_FILE:fit_series> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
 
+add_test(NAME finish COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_finish.py)
 add_test(NAME families COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_families.py)
 
 # skipped without a web build, the packed data, or Playwright

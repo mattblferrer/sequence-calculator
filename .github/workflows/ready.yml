@@ -1,0 +1,23 @@
+# Makes open pull requests drafts while steps are left, also after another one was merged. See scripts/ready.py.
+name: ready
+on:
+  pull_request_target:  # unlike pull_request, this also runs if there are conflicts. It uses the files of main
+  push:
+    branches: [main]
+
+permissions:
+  contents: write  # GitHub wants this too for switching between draft and ready
+  pull-requests: write
+  statuses: write
+
+jobs:
+  update:
+    name: look for what is left
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/ready.py --github
+        env:
+          GH_TOKEN: ${{ github.token }}

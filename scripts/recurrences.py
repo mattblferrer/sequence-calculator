@@ -103,14 +103,26 @@ def csv_line(values):
     return line.getvalue()
 
 
-def longer_list(id, offset, terms):
+def longer_list(id, offset, terms, most=MOST_TERMS):
     """The terms from the b-file, or None if there is none, or if it isn't a longer list of the same terms."""
-    numbered = read_bfile(id, MOST_TERMS)
+    numbered = read_bfile(id, most)
     if numbered is None:
         return None
     longer = [value for n, value in numbered if n >= offset]
     in_order = [n for n, _ in numbered if n >= offset] == list(range(offset, offset + len(longer)))
     return longer if in_order and len(longer) > len(terms) and longer[:len(terms)] == terms else None
+
+
+def write_table(folder, lines, stays):
+    """Writes (id, line) pairs, and keeps the lines in the folder for which stays({column: value}) is true."""
+    kept = []
+    for path in folder.glob("*.csv"):
+        with path.open(encoding="utf-8", newline="") as file:
+            kept += [(int(row["sequence"][1:]), csv_line([row[column] for column in COLUMNS]))
+                     for row in csv.DictReader(file) if stays(row)]
+    if both := {id for id, _ in kept} & {id for id, _ in lines}:
+        sys.exit(f"these would be in the table twice: {' '.join(f'A{id:06}' for id in sorted(both))}")
+    write_blocks(folder, sorted(kept + lines), suffix=".csv", header=csv_line(COLUMNS))
 
 
 def main():
@@ -143,7 +155,8 @@ def main():
         reasons[why].append(id)
         lines.append((id, csv_line([f"A{id:06}", offset, *row])))
 
-    write_blocks(OUTPUT, lines, suffix=".csv", header=csv_line(COLUMNS))
+    # those are from power_series.py and multiplicative.py
+    write_table(OUTPUT, lines, stays=lambda row: row["kind"] in ("series", "multiplicative"))
     print(f"{len(lines)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for why, found in sorted(reasons.items(), key=lambda item: -len(item[1])):
         examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[-20:])

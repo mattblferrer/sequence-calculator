@@ -132,6 +132,102 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **`tests/native_checks.hpp`** has what `test_core.cpp` and `test_building_blocks.cpp` share.
 - **`calculator.wasm`** grew from 626 KB to 762 KB.
 
+## Multiplicative functions
+
+- **P9.2 covers 2,968 of the 3,170 sequences:** 123 were in the code before, and 2,845 are lines of a table with a formula
+  for a(p^e). All of their terms match the OEIS, b-files included: 43,801,583 terms. Ten of the new ones have no b-file.
+- **Size:** the table takes 195 KB for the whole family. P9.2 stays open until the sequences below are done or moved.
+- **Where the formulas come from:** `oeis_multiplicative.py` reads 2,403 of them from the entries. It only uses a
+  sentence that it understood completely, and none that the entry calls a conjecture. If two of them give every known
+  term but differ after those, neither is used. That didn't happen.
+- **By hand:** `multiplicative_by_hand.py` has the other 442, each with its source. Most are stated in the entry in words
+  that the reader doesn't know, or are the definition itself. 50 are derived by counting, such as the solutions of an
+  equation mod n. They have the status `derived` in the table, so that the page doesn't say that the OEIS lists the
+  formula. `tests/test_multiplicative_by_hand.py` compares those with a direct count.
+- **A language of its own:** `multiplicative_formulas.cpp` has its own reader and fractions, instead of those in
+  `formulas.cpp`, because P9.1 changes that file. They could be merged later.
+- **What is left:** 202 sequences.
+  - 111 aren't multiplicative functions. They got into the family because their name starts with "Multiplicative" or
+    "Additive", or because it mentions such a function: orders mod n, persistences, digital roots, encodings, and
+    functions that add up over the prime powers of n. They have to move to other families, which changes the ledger.
+  - Cusp forms without a formula for a(p), such as A002288 and A030210. They need the product of power series from P9.1.
+  - Counts of solutions, residues, groups or lattices without a formula, such as A063454, A066060 and A331143.
+  - Permutations of the primes that need a sequence from another family, such as A332212 and A354202.
+  - Too slow or too large for their b-files: A325709, A353397 and A357979, which need the prime number k for a huge k.
+- **Probably wrong in the OEIS:**
+  - A357975: the b-file has 1 at n = 233, 239, 241, 251 and so on. By the definition, a(233) = 97, because 233 is
+    prime(51) and 97 is prime(25). So it is left out (D9).
+  - A398964: "for primes p >= 5 and k >= 2, a(p^k) = p^(2k-2) (p^2+p-1)" is wrong for p = 1 mod 3 and k >= 4. A direct
+    count for 7^4 gives 7,882,483, not 6,470,695. The table has a formula that agrees with the count. No published term
+    is that far.
+  - A098513: the "multiplicative rule" is wrong for powers of 31. The b-file is right: a(961) = 961, not 992.
+  - Misprints in formulas, where the terms show what is meant: A045771 (a(2^p) for a(2^e)), A053381, A113261, A258260 and
+    A386470 (A048760 for A000196).
+- **Slow ones:** counting the points of an elliptic curve takes p steps, so those stop at 10^7, and so do the formulas
+  that list the primes 4k + 1.
+- **`calculator.wasm`** grew from 762 KB to 837 KB.
+
+## Power series
+
+- **SR-1:** 95 of the 100 are native, 91 of them new. All of their terms match the OEIS, b-files included.
+- **One method and a table:** a row has the generating function as text, such as `exp(x*exp(x))`, and 64 of the 91 are
+  such rows. Three more need a few lines for their series, and one is a fraction. The other 23 have a formula for a(n).
+- **How it calculates:** modulo primes just below 2^30, one after the other, so no coefficient is ever long. Then it puts
+  the whole number back together (`whole_numbers` in `src/native/modular_series.cpp`). It stops when three more primes
+  change nothing. By chance, that would happen too early about once in 2^90 numbers, so it isn't a proof.
+- **Time:** at the largest n of each row, 0.1 to 8 seconds on a cloud machine. That is n = 1,500 to
+  6,000 for most exponential ones, and 1,000,000 for powers of eta.
+- **Left out, because they aren't power series:**
+
+  | Sequence | Suggested family |
+  |---|---|
+  | A000425, A000426 coefficients of ménage hit polynomials | FM: sums of factorials and binomials |
+  | A001171 swap moves for traveling salesman tours | FM: a double sum of factorials |
+  | A001466 greedy Egyptian fraction of Pi - 3 | TF, where A001467 and A006487 are, or GR |
+  | A001664 coefficients of converging polynomials | RC: a recurrence in two variables |
+
+### Equations, and reading the entries
+
+- **The language** of a row can now have equations, such as `solve(A=1+x*A^3,1)`: the series A for which this holds, and
+  what it starts with. It also has more functions, products, sums over k, theta functions and terms of other native
+  sequences. `src/native/generating_functions.hpp` lists all of it.
+- **How `solve` works:** Newton's method, which doubles the number of coefficients each round. That needs the slope: how
+  the equation changes with A. A(A(x)), derivatives and integrals have none here, so those equations are solved one
+  coefficient after the other. The result is put into the equation again at the end. An equation that doesn't determine
+  A is an error.
+- **`scripts/power_series.py`** makes the rows for a batch. `oeis_series.py` translates the generating functions that an
+  entry states as a fact, from its name and formulas. `tools/fit_series.cpp` keeps those that give every known term, and
+  of those the one with the least work. It also finds out which coefficient a(n) is, and the largest n. That limit counts
+  the work, not the time, so it is the same on every computer.
+- **When it leaves a sequence out:** fewer than 8 terms, a polynomial that only lists the terms, or several choices of
+  coefficients that differ after the known terms.
+- **Formulas that depend on n:** a row with an `N` in it, such as `product(k=1,N,1/(1-k*x))`, has another series for each
+  term. `[x^n] f(x)^n g(x)` doesn't need that, because Lagrange's formula gives one series for all terms.
+- **Conditions such as** `[x^n] A(x)^(n+1) = (n+1)^n` are written `zero(...)`, which finds A one coefficient after the other.
+- **Sequences in formulas** that aren't native are replaced by their own generating function, from the tables or from
+  their entry. That one only has to give the terms in its entry, because the terms of the final row are all compared.
+- **Where a sum ends:** after 16 terms that are 0 because the powers of x are too high. It used to count all terms that are
+  0, so `sum(n=1,A010051(n)*x^n)` ended at the gap between the primes 523 and 541, and gave 0 for 541. No row in
+  `web/data/` had such a sum.
+- **How much of SR it covers:** about 6 in 10. Of 200 random sequences, 123 got a row that gives all terms, b-files
+  included. Before the reader knew sums inside sums, `N`, numerators, conditions and transforms in words, it was 111 of
+  the same 200. If only the terms in the entries counted, it would be 19,000 of the 25,435.
+- **Trial with the b-files,** not in `web/data/` yet:
+
+  | Batch | Rows | Left out: can't be read | Too much work | Other |
+  |---|---|---|---|---|
+  | SR-2 | 48 | 50 | 0 | 2 |
+  | SR-120 | 64 | 17 | 14 | 5 |
+
+  `check_native` compared all published terms of these 112 and of the 123 above, 306,785 in total, and none was wrong. As
+  another test, one term was changed in each of 698 sequences, and then none of them got a row.
+- **Too much work:** all known terms together may take about 25 seconds. About 1 in 8 sequences need more, half of them up
+  to 3 times as much. Most have an equation or a sum with 200 to 10,000 terms in the b-file.
+- **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
+  old entries often describe theirs in words. Those need another family or a row by hand.
+- **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
+  are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
+
 ## Digits of constants
 
 - **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files

@@ -1,11 +1,39 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A344004,1,recurrence,proven,3 -1 -4 3 1 -1,0 0 1 3 8 17,
+A344042,1,multiplicative,,,,coeff((1-p^2*x^2)/((1-x)*(1-p*x)^3*(1-p^2*x)))
+A344043,1,multiplicative,,,,"(p^e)*sum(k,0,e,A000203(p^k)^3/(p^k))"
+A344044,1,multiplicative,,,,"sum(k,0,e,A000203(p^k)^3)"
+A344082,1,multiplicative,,,,(p^(e+2)*(p^2+4*p+1)-p^3*(e+2)^3+p^2*(3*e^3+15*e^2+21*e+5)-p*(3*e^3+12*e^2+12*e+4)+(e+1)^3)/(p-1)^4
 A344109,0,recurrence,proven,1 2,4 1,
 A344121,1,recurrence,proven,1 49 -49,5 47 243,
 A344126,0,recurrence,proven,1 0 2 -2 0 -1 1,1 6 24 48 86 138 192 260 348,
+A344132,1,multiplicative,,,,"sum(k,0,e,A000010((p^e)/(p^k))*A000005(p^k)^3)"
+A344133,1,multiplicative,,,,"sum(i,0,e,sum(j,0,e,sum(k,0,e,p^(i+j+k-min(i,min(j,k))))))"
+A344134,1,multiplicative,,,,"sum(i,0,e,sum(j,0,e,sum(k,0,e,p^max(i,max(j,k)))))"
+A344135,1,multiplicative,,,,"sum(i,0,e,sum(j,0,e,sum(k,0,e,p^(i+j+k-max(i,max(j,k))))))"
+A344138,1,multiplicative,,,,"sum(k,0,e,A000010((p^e)/(p^k))*A000005(p^k)^4)"
+A344139,1,multiplicative,,,,"sum(k,0,e,A000010((p^e)/(p^k))*A000005(p^k)^5)"
 A344215,0,recurrence,proven,10 -37 60 -36,0 0 2 15,
+A344219,1,multiplicative,,,,1+((p^5-1)/(p-1))*((p^(4*e)-1)/(p^4-1))
+A344221,1,multiplicative,,,,(p^e*(p+2)-3)/(p-1)
+A344222,1,multiplicative,,,,(p^e*(p+3)-4)/(p-1)
 A344236,0,recurrence,proven,0 5 4,0 1 2,
 A344261,0,recurrence,proven,0 5 4,1 0 3,
+A344299,1,multiplicative,,,,1-floor(e/2) if p=2; 1+floor(e/2) if p>2
+A344300,1,multiplicative,,,,2-(2^(2*floor(e/2)+2)-1)/3 if p=2; (p^(2*floor(e/2)+2)-1)/(p^2-1) if p>2
+A344302,1,multiplicative,,,,1+((p^6-1)/(p-1))*((p^(5*e)-1)/(p^5-1))
+A344303,1,multiplicative,,,,1+((p^7-1)/(p-1))*((p^(6*e)-1)/(p^6-1))
+A344304,1,multiplicative,,,,1+((p^8-1)/(p-1))*((p^(7*e)-1)/(p^7-1))
+A344305,1,multiplicative,,,,1+((p^9-1)/(p-1))*((p^(8*e)-1)/(p^8-1))
+A344306,1,multiplicative,,,,1+((p^10-1)/(p-1))*((p^(9*e)-1)/(p^9-1))
+A344326,1,multiplicative,,,,2-(e-1)*(p-1)
+A344327,1,multiplicative,,,,4*e+1
+A344328,1,multiplicative,,,,5*e+1
+A344329,1,multiplicative,,,,6*e+1
+A344335,1,multiplicative,,,,8*e+1
+A344336,1,multiplicative,,,,9*e+1
+A344337,1,multiplicative,,,,9
+A344372,1,multiplicative,,,,coeff(((1)/(1-x) if p=2; 1)*(1-x)/(1-p*x)^2)
 A344389,0,recurrence,proven,1,1 10 91 739 5275 32491 168571 712891 2345851 5611771 8877691,
 A344410,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 1 1045 23725 195661 975061 3578401 10680265,
 A344420,0,recurrence,proven,1 0 0 0 0 0 0 0 0 0 1 -1,0 0 0 0 0 0 0 0 0 0 0 1,
@@ -13,10 +41,12 @@ A344423,0,recurrence,proven,111 -1110 1000,212 11111 1011101,
 A344538,0,recurrence,proven,2 -1 0 0 0 0 -1 2 -1 0 0 0 0 -1 2 -1 0 0 0 0 -1 2 -1 0 0 0 0 -1 2 -1,0 8 16 24 32 5 13 21 29 2 10 18 26 34 7 15 23 31 4 12 20 28 1 9 17 25 33 6 14 22,
 A344564,0,recurrence,proven,10 -40 80 -80 32,3 30 180 840 3360,
 A344679,1,recurrence,proven,5 -10 10 -5 1,0 0 86 544 1854 4688,
+A344683,1,multiplicative,,,,(1/2)*(p-1)*p^(e-3)*(e^2*(p-1)^2+3*e*(p^2-1)+2*(p^2+p+1))
 A344684,0,recurrence,proven,2 7 2 -1,1 3 12 46,
 A344747,1,recurrence,proven,2 5 -6,0 2 3,
 A344791,2,recurrence,proven,4 -5 0 5 -4 1,2 10 29 66 129 228,
 A344805,1,recurrence,proven,2 -1,6 9 12 14 15 17 18 20 21,
 A344866,1,recurrence,proven,5 -10 10 -5 1,0 1 16 99 352,
+A344875,1,multiplicative,,,,2^(1+e)-1 if p=2; p^e-1 if p>2
 A344907,1,recurrence,proven,5 -10 10 -5 1,0 3 30 189 684,
 A344920,0,recurrence,proven,-3 -2,0 -1 5,

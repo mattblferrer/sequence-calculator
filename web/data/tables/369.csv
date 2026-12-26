@@ -1,9 +1,19 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A369008,1,multiplicative,,,,p if e%p=0; 1
+A369015,1,multiplicative,,,,A000040(a(e))
+A369100,1,multiplicative,,,,(e^2-5*e+2)/2 if p=2; (e+1)*(e+2)/2 if p>2
+A369101,1,multiplicative,,,,-(7*e-6)*8^(e-1) if p=2; p^(3*e-3)*(1+(e+1)*(p^3-1)) if p>2
 A369113,0,recurrence,proven,1 0 0 1 0 -1 0 0 -1 1,-1 0 0 0 0 0 1 1 1 2,
 A369149,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 1 -1,1 2 3 4 4 4 4 4 5 5 5 6 7 7 8 8 9,
 A369153,0,recurrence,proven,2 -1,435 1598,
 A369304,1,recurrence,proven,1 2 -2 -1 1,3 6 14 19 31,
 A369305,0,recurrence,proven,1,1 10 19 55 91 175 259 385 511 637 763 847 931 967 1003 1012 1021 1022 1023,
+A369306,1,multiplicative,,,,2 if e=1; 3 if e=2; 2 if e=3; 1 if e=4; 0 if e>=5
+A369307,1,multiplicative,,,,2 if e%2=1; e/2
+A369308,1,multiplicative,,,,coeff(1/(1-x^2)^2)
+A369309,1,multiplicative,,,,2 if e=2; e-1 if e!=2
+A369310,1,multiplicative,,,,2 if e<=3; e-1
+A369319,1,multiplicative,,,,"sum(k,1,e,p^(gcd(e,k)))"
 A369328,0,recurrence,proven,5 -8 5,1 2 4,
 A369404,0,recurrence,proven,1 2,8 1,
 A369405,1,recurrence,proven,1100 -100000,100 110000,
@@ -18,6 +28,18 @@ A369562,1,recurrence,proven,11 -10 -1 11 -10,7 14 105 1001 10003,
 A369568,3,recurrence,proven,1 2 -2 -2 2 2 -2 -1 1,3 4 7 9 12 15 19 22 28,
 A369611,0,recurrence,proven,0 1 1 0 0 0 -1 -1 0 1,-1 0 0 0 0 0 0 1 1 1,
 A369626,0,recurrence,proven,7 -16 14 -4,1 1 2 6 21,
+A369716,1,multiplicative,,,,3 if e=1; e+1 if e>=2
+A369717,1,multiplicative,,,,p^2+p+1 if e=1; (p^(e+1)-1)/(p-1) if e>=2
+A369718,1,multiplicative,,,,p^2+1 if e=1; p^e+1 if e>=2
+A369719,1,multiplicative,,,,coeff((1+2*x-3*x^2+x^4)/(1-x)^2)
+A369720,1,multiplicative,,,,coeff((1+p^3*x+p^2*x-p^4*x^2-p^3*x^2-p^2*x^2+p^4*x^4)/((1-p*x)*(1-x)))
+A369721,1,multiplicative,,,,coeff((1+p^3*x-p*x-p^4*x^2+p^4*x^4-p^3*x^4)/((1-p*x)*(1-x)))
+A369757,1,multiplicative,,,,"max(e,3)+1 if e%2=1; e+2 if e%2=0"
+A369758,1,multiplicative,,,,p^3+p^2+p+1 if e=1; (p^(e+1)-1)/(p-1) if e%2=1 and e>=3; (p^(e+2)-1)/(p-1) if e%2=0
+A369759,1,multiplicative,,,,p^3+1 if e=1; p^e+1 if e%2=1 and e>=3; p^(e+1)+1 if e%2=0
+A369760,1,multiplicative,,,,"2^(log(2*(e)-1,2))+1"
+A369761,1,multiplicative,,,,"(p^(2^(log(2*(e)-1,2))+1)-1)/(p-1)"
+A369762,1,multiplicative,,,,"p^(2^(log(2*(e)-1,2)))+1"
 A369794,0,recurrence,proven,6 -15 20 -15 7 -1,1 0 0 0 0 1 6,
 A369801,2,recurrence,proven,1 1 -1,1 3 6 10 15 19 24 27,
 A369803,0,recurrence,proven,5 -9 10 -5 1,1 0 1 5 16 45,
@@ -47,4 +69,5 @@ A369848,1,recurrence,proven,5 -10 11 -5 1,0 1 3 6 11,
 A369849,1,recurrence,proven,5 -10 10 -4 1,1 2 3 4 6,
 A369850,1,recurrence,proven,5 -10 10 -4 1,0 1 3 6 10,
 A369851,1,recurrence,proven,5 -10 10 -4 1,0 0 1 4 10,
+A369890,1,multiplicative,,,,"A000005(p^(2^(log(e,2))))"
 A369922,0,recurrence,proven,4 -6 4 -1,-1 1 51 197,

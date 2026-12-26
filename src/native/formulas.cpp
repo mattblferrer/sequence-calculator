@@ -5,89 +5,10 @@
 
 #include <sstream>
 
-#include "native/native.hpp"
+#include "native/expressions.hpp"
 #include "num/big_math.hpp"
 
-struct Fraction {
-    Num top, bottom = 1;  // bottom > 0
-};
-
-struct Node {
-    char kind;  // '0' number, 'n', one of + - * / ^ %, '~' minus sign, 'f' floor, 'b' binomial, 'F', 'L'
-    Num number;
-    vector<Node> parts;
-};
-
-// ---- reading ----
-
-class Reader {
-public:
-    explicit Reader(const string &text): text(text) {}
-
-    Node read_all() {
-        Node node = sum();
-        if (at < text.size()) fail();
-        return node;
-    }
-
-private:
-    const string &text;
-    size_t at = 0;
-
-    [[noreturn]] void fail() { throw runtime_error("cannot read the formula " + text); }
-    bool accept(const string &word) {
-        if (text.compare(at, word.size(), word) != 0) return false;
-        at += word.size();
-        return true;
-    }
-    void expect(const string &word) {
-        if (!accept(word)) fail();
-    }
-
-    // operators of the same rank, from left to right
-    Node chain(const string &operators, Node (Reader::*operand)()) {
-        Node left = (this->*operand)();
-        while (at < text.size() && operators.find(text[at]) != string::npos) {
-            char kind = text[at++];
-            Node right = (this->*operand)();
-            left = {kind, 0, {left, right}};
-        }
-        return left;
-    }
-    Node sum() { return chain("+-", &Reader::product); }
-    Node product() { return chain("*/%", &Reader::sign); }
-    Node sign() {
-        if (accept("-")) return {'~', 0, {sign()}};
-        return power();
-    }
-    Node power() {  // 2^3^n is 2^(3^n)
-        Node base = single();
-        if (accept("^")) return {'^', 0, {base, sign()}};
-        return base;
-    }
-    Node single() {
-        size_t start = at;
-        while (at < text.size() && isdigit((unsigned char)text[at])) at++;
-        if (at > start) return {'0', Num(text.substr(start, at - start)), {}};
-        if (accept("(")) {
-            Node inside = sum();
-            expect(")");
-            return inside;
-        }
-        for (auto &[name, kind] : {pair<string, char>{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b'}}) {
-            if (!accept(name)) continue;
-            Node node{kind, 0, {sum()}};
-            if (kind == 'b') {
-                expect(",");
-                node.parts.push_back(sum());
-            }
-            expect(")");
-            return node;
-        }
-        expect("n");
-        return {'n', 0, {}};
-    }
-};
+const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b', ","}};
 
 // ---- calculating ----
 
@@ -124,13 +45,14 @@ static Num power(const Num &base, const Num &exponent, Limits &limits) {  // exp
     return big_pow(base.to_big(), small_whole({exponent}), limits);
 }
 
-static Fraction calculate(const Node &node, const Num &n, Limits &limits) {
+Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
     limits.tick();
     vector<Fraction> x;
-    for (const Node &part : node.parts) x.push_back(calculate(part, n, limits));
+    for (const Node &part : node.parts) x.push_back(calculate(part, indices, limits));
     switch (node.kind) {
         case '0': return {node.number};
-        case 'n': return {n};
+        case 'v': return {indices[node.number.small()]};
+        case '!': return {factorial(whole(x[0]), limits)};
         case '~': return {-x[0].top, x[0].bottom};
         case '+':
         case '-': {
@@ -162,11 +84,13 @@ static Fraction calculate(const Node &node, const Num &n, Limits &limits) {
             if (Num(k) > upper - Num(k)) k = (upper - Num(k)).small();
             return {binomial(upper.to_big(), k, limits)};
         }
-        default: {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
+        case 'F':
+        case 'L': {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
             Num index = whole(x[0]);
             Num value = (node.kind == 'F' ? fibonacci : lucas)(index.abs(), limits);
             return {index.sign() < 0 && index.is_odd() == (node.kind == 'L') ? -value : value};
         }
+        default: throw EvalError(Failure::Internal, "the formula has something that isn't a number");
     }
 }
 
@@ -181,7 +105,7 @@ NativeSequence read_formula(const TableRow &row) {
     vector<Num> first = read_numbers(row.first_terms);
     vector<Node> formulas;
     istringstream items(row.formula);
-    for (string item; getline(items, item, '|');) formulas.push_back(Reader(item).read_all());
+    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, NUMBER_FUNCTIONS));
 
     NativeSequence sequence;
     sequence.given = (ll)first.size();
@@ -195,7 +119,7 @@ NativeSequence read_formula(const TableRow &row) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
         Num which = n % Num((ll)formulas.size());
         if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(calculate(formulas[which.small()], n, limits));
+        Num value = whole(calculate(formulas[which.small()], {n}, limits));
         limits.check_digits((double)value.digits());
         return value;
     };

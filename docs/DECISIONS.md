@@ -27,6 +27,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D19 | How are phases, families and batches named? | **P7.4** for step 4 of phase 7, and **LR-12** for batch 12 of linear recurrences, chosen by the developer. See PLAN.md, "IDs". |
 | D20 | What if the OEIS only conjectures a recurrence? | **Use another formula that it states as a fact, if there is one**, chosen by the developer: a formula for a(n), or a generating function or recurrence that isn't the one in doubt. It has to give every published term, in the entry and in the b-file. Having checked many terms, or a formula derived from the conjecture, doesn't count as a fact. Only without any of these, the recurrence is used and labeled Unproven. `scripts/oeis_formulas.py` decides that. |
 | D21 | Which format do the files in `web/data/` have? | **CSV with named columns for `tables/`**, because the meaning of its columns depends on the row. Chosen by the developer. `names/` and `terms/` stay plain text: many names have commas, and a spreadsheet would round long terms. |
+| D22 | When is a pull request ready to merge? | **When it isn't a draft and the tests are green**, chosen by the developer. GitHub Actions makes it a draft while steps are left. For that, `scripts/ready.py` compares the code and site data with those of the last full check, recorded in `docs/ledger/checked.json`. `scripts/finish.py` does what is left, also in a cloud session, one pull request at a time. |
 
 ## Changes
 
@@ -37,3 +38,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-25, D18 and D19:** added.
 - **2026-12-25, D20:** added.
 - **2026-12-25, D21:** added.
+- **2026-12-25, D22:** added.
