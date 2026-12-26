@@ -135,9 +135,9 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Multiplicative functions
 
-- **P9.2 covers 3,008 of the 3,009 sequences that are left in MU:** 135 are in the code, 2,855 are lines of a table with a
-  formula for a(p^e), and 18 are power series. All of their terms match the OEIS, b-files included. A357975 is the one
-  that is left, see below.
+- **P9.2 covers all 3,009 sequences that are left in MU:** 135 are in the code, 2,856 are lines of a table with a formula
+  for a(p^e), and 18 are power series. All of their terms match the OEIS, b-files included, except in the b-file of
+  A357975, which is wrong. See below.
 - **Size:** the table takes 195 KB for the whole family.
 - **Where the formulas come from:** `oeis_multiplicative.py` reads 2,403 of them from the entries. It only uses a
   sentence that it understood completely, and none that the entry calls a conjecture. If two of them give every known
@@ -173,7 +173,8 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
     | A389084 and A389085 | They need A130789, whose order of the primes is only known to be right for primes below 10^18 |
 - **Probably wrong in the OEIS:**
   - A357975: the b-file has 1 at n = 233, 239, 241, 251 and so on. By the definition, a(233) = 97, because 233 is
-    prime(51) and 97 is prime(25). So it is left out (D9).
+    prime(51) and 97 is prime(25). The entry says that a(prime(n)) = A109763(n-1), and A109763(50) is 97 too. All 4,655
+    wrong terms are what comes out if the primes above 229, the 50th, are left out. So the definition is used (D23).
   - A398964: "for primes p >= 5 and k >= 2, a(p^k) = p^(2k-2) (p^2+p-1)" is wrong for p = 1 mod 3 and k >= 4. A direct
     count for 7^4 gives 7,882,483, not 6,470,695. The table has a formula that agrees with the count. No published term
     is that far.

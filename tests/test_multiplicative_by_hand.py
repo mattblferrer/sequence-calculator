@@ -1,5 +1,5 @@
 """Compares the formulas of scripts/multiplicative_by_hand.py that were derived by hand, and aren't in the OEIS entry,
-with a direct count from the definition, for more numbers than the entries have.
+with a direct count from the definition, for more numbers than the entries have. Also A357975, whose b-file is wrong.
 
 usage: test_multiplicative_by_hand.py path/to/fit_multiplicative
 """
@@ -8,7 +8,7 @@ import subprocess
 import sys
 from collections import Counter
 from itertools import product
-from math import gcd
+from math import gcd, isqrt
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -195,6 +195,17 @@ def expected_terms():
     return terms
 
 
+def half_prime_indices(largest):
+    """A357975 from its definition, for n = 1 to largest: each prime(k) that divides n becomes prime(floor(k/2)), or 1"""
+    primes = [n for n in range(2, largest + 1) if all(n % d for d in range(2, isqrt(n) + 1))]
+    terms = [1] * (largest + 1)
+    for k, p in enumerate(primes, 1):
+        for power in (p**e for e in range(1, largest.bit_length()) if p**e <= largest):
+            for n in range(power, largest + 1, power):
+                terms[n] *= primes[k // 2 - 1] if k > 1 else 1
+    return terms[1:]
+
+
 def main():
     lines = []
     terms = expected_terms()
@@ -204,6 +215,7 @@ def main():
     lists += [(398964, n, [cubes_and_square(n)]) for n in (2**10, 3**6, 5**4, 7**4, 11**3)]
     lists += [(id, n, [pairs(n, f, g, total)]) for id, (f, g, total) in CURVES.items()
               for n in (2**13, 3**8, 5**5, 7**4, 11**3, 31**2, 31**3)]
+    lists.append((357975, 1, half_prime_indices(3000)))  # its b-file is wrong from n = 233 on (D23)
     for id, start, found in lists:
         assert len(BY_HAND[id]) == 2, f"A{id:06} has coefficients"
         lines.append(f"A{id:06}\t{start}\t{' '.join(map(str, found))}\t||{BY_HAND[id][0]}\n")
