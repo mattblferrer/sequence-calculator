@@ -13,9 +13,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import formulas  # noqa: E402
 from formulas import fit, rows_for  # noqa: E402
 from oeis_closed_forms import suggestions  # noqa: E402
 from recurrences import csv_line, write_table  # noqa: E402
+
+# The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
+formulas.longer_list = lambda *_: None
 
 SQUARES = [n * n for n in range(30)]
 
