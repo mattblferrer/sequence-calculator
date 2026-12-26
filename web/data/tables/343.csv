@@ -1,6 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A343007,1,recurrence,proven,2 0 -2 1,6 13 26 41,
 A343008,1,recurrence,proven,2 2 -1,28 27 117,
+A343009,1,formula,,50000,1,(n^(2*n)-1)/(n^2-1)
 A343010,1,recurrence,proven,0 17 0 17 0 -1,0 1 3 20 52 357,
 A343028,0,recurrence,proven,1 0 1 -1,0 3 7 11,
 A343034,1,recurrence,proven,0 38 0 -1,1 13 19 487,
@@ -29,11 +30,17 @@ A343143,1,constant,,,,2*arcsin(((28*cos(arctan(12*sqrt(237)/289)/3)+2)/sqrt(196*
 A343175,0,recurrence,proven,7 -14 8,2 5 13 41,
 A343176,0,recurrence,proven,7 -14 8,3 8 23 77,
 A343177,0,recurrence,proven,1 2 -2,4 6 7 9,
+A343191,1,formula,,50000,,round(n^(2*A010051(n)-1)*(A000142(n)/A034386(n)^2)^2)
 A343199,1,constant,,,,6+2*sqrt(3)
 A343202,1,constant,,,,"sum(1/(factorial(k)*Fibonacci(2^k)),0)"
 A343235,-1,constant,,,,sqrt(3)/pi-1/2
 A343236,-1,constant,,,,(sqrt(5)/pi-3*arctan(sqrt(5)/2)/(2*pi)-1/4)/2
+A343259,0,formula,,2000,2,"2*n*sum(k=0,n,(n-2)^k*binomial(n+k,2*k)/(n+k))"
+A343260,0,formula,,2000,2,"2*n*sum(k=0,n,(n-1)^k*binomial(n+k,2*k)/(n+k))"
+A343261,0,formula,,2000,2,"2*n*sum(k=0,n,n^k*binomial(n+k,2*k)/(n+k))"
 A343273,3,recurrence,proven,11 -1 -109 109 1 -11 1,308 3030 29757 294327 2911142 28814940 285214743,
+A343278,0,formula,,2000,,"stirling2(n,ceiling(n/2))"
+A343279,0,formula,,2000,,"stirling2(n,floor(n/2))"
 A343280,1,recurrence,proven,0 0 0 0 0 0 0 0 1,7 6 0 5 2 0 3 4 0,
 A343291,0,recurrence,proven,6 -13 12 -4,1 2 4 9,
 A343314,0,recurrence,proven,0 1 1 1 5 1 1,0 0 1 1 2 7 5 16 19 39 77 103 226 334,
@@ -65,11 +72,23 @@ A343525,1,multiplicative,,,,coeff((1+p*x-2*p*x^2)/((1-p*x)*(1-x)))
 A343526,1,multiplicative,,,,7*e+1
 A343539,0,recurrence,proven,6 -11 6 -1,1 12 55 203,
 A343543,0,recurrence,proven,6 -11 6 -1,0 3 14 54,
+A343544,1,formula,,,,"n*sumdiv(k,n,binomial(k+2,3)/k)"
+A343545,1,formula,,,,"n*sumdiv(k,n,binomial(k+3,4)/k)"
+A343546,1,formula,,,,"n*sumdiv(k,n,binomial(k+4,5)/k)"
+A343547,1,formula,,1000000,,"n*sumdiv(k,n,binomial(k+n-2,n-1)/k)"
+A343548,1,formula,,1000000,,"sumdiv(k,n,binomial(k+n-1,n))"
+A343549,1,formula,,1000000,,"sumdiv(k,n,binomial(k+n-1,k))"
 A343560,1,recurrence,proven,3 -3 1,0 9 26,
 A343561,0,recurrence,proven,6 -12 8,4 12 33,
+A343567,1,formula,,100000,,"sumdiv(k,n,(n/k)^(n/k)*binomial(k+n-2,n-1))"
+A343568,1,formula,,100000,,"sumdiv(k,n,(n/k)^(n/k)*binomial(k+n-1,n))"
 A343569,1,multiplicative,,,,coeff((1+p*x+x-3*p*x^2)/((1-p*x)*(1-x)))
 A343570,1,multiplicative,,,,p^e+3
+A343572,0,formula,,500,,"ceiling(16^n*sum(k=0,n+1,(4/(8*k+1)-2/(8*k+4)-1/(8*k+5)-1/(8*k+6))/16^k))"
+A343573,1,formula,,100000,,"sumdiv(k,n,k^k*binomial(k+n/k-2,k-1))"
+A343574,1,formula,,100000,,"sumdiv(k,n,k^k*binomial(k+n/k-1,k))"
 A343578,1,recurrence,proven,3 -3 1,2 58 178,
+A343581,0,formula,,100000,1,"binomial(n-1,floor(n/2)-1)*n!/floor(n/2)!"
 A343586,1,recurrence,proven,110 -1000,35 3050,
 A343608,0,recurrence,proven,2 -1 0 0 2 -4 2 0 0 -1 2 -1,0 0 0 0 0 0 0 0 0 0 0 1,
 A343609,0,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,0 0 0 0 0 0 0 0 0 1,
@@ -79,12 +98,22 @@ A343784,0,constant,,,,"sum((1+lambda(k))/2^(k+1),1)"
 A343785,1,multiplicative,,,,(-1)^e if p%3=2; 1
 A343800,4,recurrence,proven,120 -4593 69688 -428787 978768 -615195,978064 86336272 6348047008 430432446400 28099268578864 1801251897183472,
 A343808,0,recurrence,proven,13 -66 162 -189 81,0 3 75 804 5988,
+A343832,0,formula,,2000,,"sum(k=0,n,k!*binomial(n,k)*binomial(2*n+1,k))"
+A343848,0,formula,,200,,"sum(k=0,n,(n-k)!*sum(j=0,n-k,binomial(n-k,j)*k^j/j!))"
+A343849,0,formula,,200,,"n!*sum(k=0,n,sum(j=0,n,binomial(n,j)*k^j/j!))"
+A343850,1,formula,,,,floor(2*n^2*cos(pi/10)*(1+sin(pi/10)))
 A343851,0,constant,,,,"solve(152*x^3+12*x^2-14*x+1,0.083)"
 A343864,1,constant,,,,12*sqrt(3)/(3+sqrt(5))
 A343885,1,recurrence,proven,1 -1 1 1,1 1 1 1,
+A343896,0,formula,,2000,,"sum(k=0,n,(-1)^(n-k)*k!*binomial(n,k)*binomial(2*n+1,k))"
+A343898,0,formula,,1000,,"sum(k=0,n,(k!)^3*binomial(n,k))"
+A343899,0,formula,,200,,"sum(k=0,n,(k!)^k*binomial(n,k))"
+A343900,0,formula,,200,,"sum(k=0,n,(k!)^(k+1)*binomial(n,k))"
 A343906,2,constant,,,,6*sqrt(6)
 A343916,3,recurrence,proven,3 -4 4 -3 1,4 5 6 7 8 10 11 14 16 19 23 26 31 36 41 47,
 A343920,0,constant,,,,"3*log(2)/16+(log(2)/2+sum((zeta(2*k)-1)/(2*k-1),1))/4"
+A343928,0,formula,,200,,"sum(k=0,n,(k!)^n*binomial(n,k))"
+A343929,0,formula,,200,,"sum(k=0,n,(k!)^(n+1)*binomial(n,k))"
 A343941,0,recurrence,proven,1 1 0 -1 -1 1,0 0 1 0 1 2 3 3 4 5 7 8 10 11 14,
 A343948,0,constant,,,,-(-(1+cbrt(5/9)*(cbrt(9+4*sqrt(6))-cbrt(4*sqrt(6)-9)))/4)
 A343949,0,recurrence,proven,1 3 -3 -2 2,1 2 4 8 12 18,

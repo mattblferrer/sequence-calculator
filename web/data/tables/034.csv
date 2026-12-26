@@ -2,9 +2,11 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A034007,0,recurrence,proven,4 -4,1 0 2 4 9,
 A034008,0,recurrence,proven,2,1 0 1,
 A034009,0,recurrence,proven,8 -26 44 -41 20 -4,1 8 38 140 443 1268,
+A034015,0,formula,,2000,,"sum(k=0,n,2^k*binomial(n,k)*binomial(2*n+2,k)/(k+1))"
 A034111,1,recurrence,proven,3 -3 1,21 31 43,
 A034115,1,recurrence,proven,2 -1 0 0 1 -2 1,35 48 63 80 99 119 142,
 A034131,1,recurrence,proven,3 -3 1 1 -3 3 -1,4 16 43 92 167 275 422,
+A034172,0,formula,,20000,,round(n!/(2*log(2)^(n+1)))
 A034182,1,recurrence,proven,3 -1 -1,1 5 15,
 A034198,1,recurrence,proven,2 0 -1 -1 0 2 -1,0 1 3 6 10 16 23,
 A034262,0,recurrence,proven,4 -6 4 -1,0 2 10 30,
@@ -54,12 +56,23 @@ A034777,1,multiplicative,,,,"sum(k,0,e,A000594(p^k))"
 A034778,1,multiplicative,,,,"sum(k,0,e,A000594(p^k)*A000594(p^(e-k)))"
 A034779,1,multiplicative,,,,"coeff(sum(k,0,e,A000594(p^k)*x^k)^2/(1-x))"
 A034803,1,recurrence,proven,0 0 3 0 0 1 0 0 1,1 0 0 1 0 1 1 2 2,
+A034806,2,formula,,2000000,,"sum(k=2,n,floor((2*n+n^2%k)/k))"
 A034827,0,recurrence,proven,5 -10 10 -5 1,0 0 0 0 2,
 A034828,0,recurrence,proven,2 1 -4 1 2 -1,0 0 1 3 8 15,
+A034833,1,formula,,20000,,"1/6*product(k=1,n,7*k-1)"
+A034841,0,formula,,200,,"product(k=1,n,binomial(k*n,n))"
 A034856,1,recurrence,proven,3 -3 1,1 4 8,
 A034857,1,recurrence,proven,4 -6 4 -1,-1 6 18 36,
 A034858,2,recurrence,proven,5 -10 10 -5 1,7 38 93 180 308,
 A034859,1,recurrence,proven,5 -10 10 -5 1,1 10 38 93 180 308 487,
+A034860,3,formula,,200000,,n!*(2*n-5)/2
+A034861,4,formula,,200000,,n!*(3*n^2-15*n+10)/6
+A034862,4,formula,,200000,4,n!*(3*n^2-15*n+10)/6
+A034863,4,formula,,200000,,n!*(4*n^3-30*n^2+40*n+3)/24
+A034864,5,formula,,200000,5 1170,n!*(4*n^3-30*n^2+40*n+3)/24
+A034865,4,formula,,200000,,n!*(n-4)/2
+A034866,4,formula,,200000,4,n!*(n-4)/2
+A034910,1,formula,,100000,,(2*n)!/n!*2^(n-2)
 A034943,0,recurrence,proven,3 -2 1,1 1 1,
 A034947,1,multiplicative,,,,1 if p=2; (-1)^(e*(p-1)/2) if p>2
 A034948,0,constant,,,,1/9801

@@ -1,9 +1,23 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A351047,1,formula,,2000,,"sum(k=1,n,n^A007947(k))"
 A351055,0,constant,,,,sqrt(2-pi/2)
 A351103,3,recurrence,proven,0 0 3 0 0 -3 0 0 1,0 0 0 3 7 12 3 10 22 3 13 35,
 A351105,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 1 85 1408 11440 61490 251498 846260 2458676 6369275,
+A351113,1,formula,,,,"A000203(n)-sumdiv(k,n,k*sign(A000203(k)%A000010(k)))"
+A351117,0,formula,,200,,"sum(k=0,n,k!*k^(k*n)*stirling2(n,k))"
+A351133,0,formula,,200,,"sum(k=0,n,k!*k^(2*n)*(-1)^(n-k)*stirling1(n,k))"
+A351134,0,formula,,200,,"sum(k=0,n,k!*k^(3*n)*(-1)^(n-k)*stirling1(n,k))"
+A351135,0,formula,,200,,"sum(k=0,n,k!*k^(k*n)*(-1)^(n-k)*stirling1(n,k))"
+A351136,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*k!*k^(2*n)*(-1)^(n-k)*stirling1(n,k))"
+A351137,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*k!*k^(3*n)*(-1)^(n-k)*stirling1(n,k))"
+A351138,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*k!*k^(k*n)*(-1)^(n-k)*stirling1(n,k))"
 A351164,1,constant,,,,"sum(harmonic(k)/factorial(k)^2,1)"
+A351165,1,formula,,20000,,"n!*sumdiv(k,n,k^(k-n/k))"
 A351169,5,recurrence,proven,1 0 0 0 0 0 1 -1,5 4 3 3 3 3 4 4 4 4 5,
+A351180,0,formula,,200,,"sum(k=0,n,k^(k+n)*(-1)^(n-k)*stirling1(n,k))"
+A351181,0,formula,,213,,"sum(k=0,n,k^(k+n)*stirling2(n,k))"
+A351182,0,formula,,200,,"sum(k=0,n,k^(2*k)*(-1)^(n-k)*stirling1(n,k))"
+A351183,0,formula,,200,,"sum(k=0,n,k^(2*n)*(-1)^(n-k)*stirling1(n,k))"
 A351208,1,constant,,,,"root(3,11)"
 A351209,1,constant,,,,"root(3,12)"
 A351210,1,constant,,,,"root(3,13)"
@@ -28,6 +42,11 @@ A351270,1,multiplicative,,,,1+p^7
 A351271,1,multiplicative,,,,1+p^8
 A351272,1,multiplicative,,,,1+p^9
 A351273,1,multiplicative,,,,1+p^10
+A351274,0,formula,,200,1,"sum(k=1,n,(2*k)^k*(-1)^(n-k)*stirling1(n,k))"
+A351275,0,formula,,200,,"sum(k=0,n,((-2)*k)^k*(-1)^(n-k)*stirling1(n,k))"
+A351279,0,formula,,2000,,"sum(k=0,n,2^k*k^(n-k))"
+A351280,0,formula,,200,,"sum(k=0,n,k!*k^k*(-1)^(n-k)*stirling1(n,k))"
+A351282,0,formula,,2000,,"sum(k=0,n,3^k*k^(n-k))"
 A351300,1,multiplicative,,,,p^(5*e)+p^(5*e-5)
 A351301,1,multiplicative,,,,p^(6*e)+p^(6*e-6)
 A351302,1,multiplicative,,,,p^(7*e)+p^(7*e-7)
@@ -44,6 +63,9 @@ A351314,1,multiplicative,,,,(p^(16*(1+floor(e/2)))-1)/(p^16-1)
 A351315,1,multiplicative,,,,(p^(18*(1+floor(e/2)))-1)/(p^18-1)
 A351316,1,multiplicative,,,,(p^(20*(1+floor(e/2)))-1)/(p^20-1)
 A351323,0,recurrence,proven,2 8 2 -43 -42 36 102 0 -44 -8 -8,1 0 4 8 18 72 162 520 1514 4312 13242,
+A351331,1,formula,,100000,,(n+1)*n^n-n+1
+A351333,0,formula,,200,,"sum(k=0,n,k!*(-k)^k*(-1)^(n-k)*stirling1(n,k))"
+A351340,0,formula,,2000,,"sum(k=0,n,n^k*k^(n-k))"
 A351346,1,multiplicative,,,,coeff((1/(1-2*x-x^2)))
 A351347,1,multiplicative,,,,coeff((1/(1-x-2*x^2)))
 A351348,1,multiplicative,,,,A000032(e+1)
@@ -51,6 +73,7 @@ A351353,1,recurrence,proven,0 18 0 -1,1 11 29 199,
 A351354,1,recurrence,proven,1 18 -18 -1 1,1 3 7 45 117,
 A351400,1,constant,,,,"1/sqrt(pi)*sum(2^k/(factorial(2*(k+0))/(2^(k+0)*factorial(k+0))),1)"
 A351401,0,constant,,,,"-1/sqrt(pi)*sum((-2)^k/(factorial(2*(k+0))/(2^(k+0)*factorial(k+0))),1)"
+A351409,1,formula,,200,,n*(n!)^(2*n-2)
 A351412,1,recurrence,proven,0 1 0 1 0 -1,1 2 3 4 6 5 9,
 A351432,1,constant,,,,sqrt(3)/2+pi*tanh(pi*sqrt(3)/2)/2
 A351434,1,multiplicative,,,,(p-1)^(e+1)
@@ -66,6 +89,7 @@ A351463,1,multiplicative,,,,a(p^e-1)-2
 A351475,1,multiplicative,,,,primepi(p)^2+e^2
 A351480,2,constant,,,,(611+sqrt(73))/36
 A351481,1,constant,,,,log((611+sqrt(73))/36)/log(2)/2
+A351501,1,formula,,50000,,"binomial(n^2+n-1,n)/(n^2+n-1)"
 A351517,1,multiplicative,,,,p^(primepi(p)%2)
 A351518,1,multiplicative,,,,p^((primepi(p)+1)%2)
 A351521,1,multiplicative,,,,4 if e=1; 0 if e>=2
@@ -94,11 +118,19 @@ A351704,0,recurrence,proven,1 3 -3 -3 3 1 -1,1 1 2 3 7 10 20,
 A351724,0,recurrence,proven,1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 1 1 1 2 3 4 5 6 9 13 18 24 31 42 58 80 109 146 197 268 366 499 676,
 A351742,0,recurrence,proven,0 0 0 1 0 0 0 0 1 0 0 0 -1 0 0 0 0 0 0 0 0 0 0 1 0 0 0 -1 0 0 0 0 -1 0 0 0 1,1 0 0 0 1 0 0 0 1 1 0 0 1 1 0 0 1 1 1 0 1 1 1 0 2 1 1 1 2 1 1 1 2 2 1 1 3,
 A351760,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 0 16 1393 26481 247731 1516515 6978790 26131686 83684778 237014778,
+A351765,0,formula,,500,,"n!*sum(k=0,n,n^(n-k)*(n-k)^k/k!)"
 A351766,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 1 273 8211 98835 710710 3659110 14886186 50816298 151416111 404746111,
+A351768,0,formula,,500,,"n!*sum(k=0,n,k^(n-k)*(n-k)^k/k!)"
+A351769,0,formula,,213,,"sum(k=0,n,(-1)^(n-k)*(-1)^(n-k)*stirling1(n,k)*k^(k+n))"
 A351770,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 1 1057 68125 1399325 15227450 110102426 597639882 2621915850 9756511275 31839011275 93340522951 250280856007,
+A351779,0,formula,,500,,"n!*sum(k=0,n,(-n)^(n-k)*(n-k)^k/k!)"
+A351780,0,formula,,500,,"n!*sum(k=0,n,(-k)^(n-k)*(n-k)^k/k!)"
+A351781,1,formula,,500,,(n-1)^n*((n-1)!)^n
 A351782,1,recurrence,proven,1 0 0 1 -1,0 1 2 2 4,
 A351789,1,constant,,,,log(5/4)+6*log(phi)/sqrt(5)
 A351794,1,constant,,,,3*log(5/4)+10*log(phi)/sqrt(5)
+A351795,0,formula,,500,,"n!*sum(k=0,n,(k*(n-k))^k/k!)"
+A351796,0,formula,,500,,"n!*sum(k=0,n,((-k)*(n-k))^k/k!)"
 A351805,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 0 32 8051 290675 4353175 38761975 243824182 1194358326 4842169350 16924669350 52488756425 147511725257,
 A351860,1,recurrence,proven,4 -6 4 -1,0 0 0 0 0 10 35 56 84 120,
 A351873,0,recurrence,proven,1 0 0 0 1 1 2,1 2 4 8 12 16 21,

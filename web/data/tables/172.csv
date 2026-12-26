@@ -2,6 +2,7 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A172011,0,recurrence,proven,2 2,0 12,
 A172012,0,recurrence,proven,3 3,2 3,
 A172020,1,recurrence,proven,2 0 -1 -1 3 -1 0 1 -1,1 1 2 4 8 16 28 49 84,
+A172022,1,formula,,20000000000,,A000040(n)+(-1)^n
 A172043,0,recurrence,proven,3 -3 1,1 5 19,
 A172044,0,recurrence,proven,3 -3 1,1 17 43,
 A172045,0,recurrence,proven,5 -10 10 -5 1,0 1 17 80 240,
@@ -35,11 +36,14 @@ A172158,1,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -1
 A172160,0,recurrence,proven,4 -4,1 2 3,
 A172162,0,recurrence,proven,102 -101 -9900,0 1 101,
 A172163,0,recurrence,proven,102 -101 -9900,0 0 10,
+A172165,1,formula,,100000,,n+A000169(n)
 A172172,0,recurrence,proven,2 0 -1,0 1 10,
 A172173,0,recurrence,proven,1 2 -1 -1,0 1 1 11,
 A172174,1,recurrence,proven,91 -90,1 91,
 A172175,1,recurrence,proven,111 -110,1 111,
 A172178,0,recurrence,proven,2 -1,1 100,
+A172190,1,formula,,20000000000,,2*A000040(n)^3
+A172191,1,formula,,20000000000,,2*A000040(n)^4
 A172193,0,recurrence,proven,3 -3 1,1 37 83,
 A172200,1,recurrence,proven,5 -10 10 -5 1,0 0 0 20 92,
 A172201,1,recurrence,proven,5 -8 0 14 -14 0 8 -5 1,0 0 0 0 48 424 1976 6616 17852 41544 86660 166288,
@@ -61,29 +65,72 @@ A172242,10,recurrence,proven,22 -220 1320 -5280 14784 -29568 42240 -42240 28160 
 A172244,1,recurrence,proven,0 15550 0 -1,1 599 14951 9314449,
 A172252,1,recurrence,proven,3 -2,-1 7,
 A172254,1,recurrence,proven,0 0 0 1,1 -1 3 -2 -1,
+A172264,0,formula,,,0,floor(n*(sqrt(3)-sqrt(2)))
+A172266,0,formula,,,0,floor(n*(sqrt(5)-sqrt(2)))
+A172267,0,formula,,,0,floor(n*(sqrt(7)-sqrt(5)))
+A172268,0,formula,,,0,floor(n*(sqrt(7)-sqrt(3)))
+A172269,0,formula,,,0,floor(n*(sqrt(7)-sqrt(2)))
+A172270,0,formula,,,0,floor(n*(sqrt(11)-sqrt(5)))
+A172272,0,formula,,,0,floor(n*(sqrt(11)-sqrt(3)))
+A172273,0,formula,,,0,floor(n*(sqrt(11)-sqrt(2)))
+A172274,0,formula,,,0,floor(n*(sqrt(13)-sqrt(11)))
+A172275,0,formula,,,0,floor(n*(sqrt(13)-sqrt(7)))
+A172276,0,formula,,,0,floor(n*(sqrt(13)-sqrt(5)))
+A172277,0,formula,,,0,floor(n*(sqrt(13)-sqrt(3)))
+A172278,0,formula,,,0,floor(n*(sqrt(13)-sqrt(2)))
 A172285,0,recurrence,proven,0 3 2,0 2 1,
 A172316,0,recurrence,proven,2 0 0 0 0 0 -1,1 2 4 8 16 32 64,
 A172317,0,recurrence,proven,2 0 0 0 0 0 0 -1,1 2 4 8 16 32 64 128,
 A172318,0,recurrence,proven,2 0 0 0 0 0 0 0 -1,1 2 4 8 16 32 64 128 256,
 A172319,0,recurrence,proven,2 0 0 0 0 0 0 0 0 -1,1 2 4 8 16 32 64 128 256 512,
 A172320,0,recurrence,proven,2 0 0 0 0 0 0 0 0 0 -1,1 2 4 8 16 32 64 128 256 512 1024,
+A172323,0,formula,,,0,floor(n*(sqrt(5)+sqrt(2)))
+A172324,0,formula,,,0,floor(n*(sqrt(7)+sqrt(5)))
+A172325,0,formula,,,0,floor(n*(sqrt(7)+sqrt(3)))
+A172326,0,formula,,,0,floor(n*(sqrt(7)+sqrt(2)))
+A172327,0,formula,,,0,floor(n*(sqrt(11)+sqrt(5)))
+A172328,0,formula,,,0,floor(n*(sqrt(11)+sqrt(3)))
+A172329,0,formula,,,0,floor(n*(sqrt(11)+sqrt(2)))
+A172330,0,formula,,,0,floor(n*(sqrt(13)+sqrt(11)))
+A172331,0,formula,,,0,floor(n*(sqrt(13)+sqrt(7)))
+A172332,0,formula,,,0,floor(n*(sqrt(13)+sqrt(5)))
+A172334,0,formula,,,0,floor(n*(sqrt(13)+sqrt(3)))
+A172336,0,formula,,,0,floor(n*(sqrt(13)+sqrt(2)))
+A172337,0,formula,,,0,floor(n*(sqrt(11)+sqrt(7)))
+A172338,0,formula,,,0,floor(n*(sqrt(5)+sqrt(3)))
+A172340,1,formula,,1000,,((2^n+1)^n-(2^n-1)^n)/2
+A172341,1,formula,,1000,,((2^n+1)^n+(2^n-1)^n)/2
 A172362,0,recurrence,proven,33 -495 4455 -26730 112266 -336798 721710 -1082565 1082565 -649539 177147,1 33 594 7722 81081 729729 5837832 42532776 287096238 1818276174 10909657044,
+A172388,0,formula,,500,,"sum(k=0,n,(-1)^k*binomial(n,k)*2^(k*(n-k)))"
+A172389,0,formula,,200,,"sum(k=0,n,binomial(n,k)*3^(k*(n-k))/2^n)"
+A172392,0,formula,,500000,,A000108(n+1)*A000984(n)
 A172397,0,recurrence,proven,1 1 -1 0 0 0 0 -1,1 1 2 2 3 3 4 4,
 A172399,7,recurrence,proven,2 2 -1 0 0 0 0 -1,1 2 6 15 40 104 273 714,
 A172416,0,recurrence,proven,1 3 -1 -2,1 1 3 4,
 A172423,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,0 9 2 7 4 5 6 3 8 1,
 A172430,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,2 1 6 7 0 3 4 9 8 5,
 A172447,0,recurrence,proven,6 -9 4,1 4 17,
+A172471,0,formula,,,,floor(sqrt(2*n))
+A172472,0,formula,,,,floor(sqrt(2*n^3))
+A172473,0,formula,,,,floor(sqrt(2*n^5))
+A172474,0,formula,,,0,floor(n*sqrt(2)/4)
+A172475,0,formula,,,0,floor(n*sqrt(3)/2)
+A172476,0,formula,,,0,floor(n/sqrt(6))
 A172481,0,recurrence,proven,3 0 -4,1 2 5,
 A172482,0,recurrence,proven,4 -6 4 -1,3 16 47 104,
 A172485,1,recurrence,proven,-3 -6 -6,1 -1 -1,
+A172492,0,formula,,50000,,(n!)^2*(n+1)!
 A172501,0,recurrence,proven,54 -1296 18144 -163296 979776 -3919104 10077696 -15116544 10077696,1 54 1620 35640 641520 10007712 140107968 1801388160 21616657920,
 A172510,0,recurrence,proven,40 -640 5120 -20480 32768,1 40 960 17920 286720,
 A172511,0,recurrence,proven,11 -33 33 -11 1,1 1 2 7 35,
 A172517,1,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 0 0 32 100 288 588 1152,
 A172518,1,recurrence,proven,2 4 -10 -5 20 0 -20 5 10 -4 -2 1,0 0 0 0 100 576 2156 7168 17496 41600 82280 161280,
 A172525,1,recurrence,proven,2 -1,111111111 222222222,
+A172526,1,formula,,,,floor(3*n^2*(2+sqrt(3)))
 A172529,1,recurrence,proven,5 -10 10 -5 1,0 2 18 88 200 486 980 1760 2916,
+A172603,0,formula,,20000,,(7*n)!/(7!)^n
+A172609,0,formula,,20000,,(8*n)!/(8!)^n
+A172613,0,formula,,20000,,(9*n)!/(9!)^n
 A172964,1,recurrence,proven,5 -10 10 -5 1,0 4 18 92 230 522 1022 1808 2970,
 A172968,0,recurrence,proven,7 -1,1 2,
 A172978,0,recurrence,proven,44 -880 10560 -84480 473088 -1892352 5406720 -10813440 14417920 -11534336 4194304,1 44 1056 18304 256256 3075072 32800768 318636032 2867724288 24216338432 193730707456,

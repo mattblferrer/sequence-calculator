@@ -1,10 +1,18 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A206012,0,recurrence,proven,0 0 0 0 6 0 0 0 0 3 0 0 0 0 -1,1 1 1 1 3 2 3 5 8 16 13 21 34 50 105 84,
+A206152,0,formula,,200,,"sum(k=0,n,binomial(n,k)^(n+k))"
+A206154,0,formula,,200,,"sum(k=0,n,binomial(n,k)^(k+2))"
+A206156,0,formula,,200,,"sum(k=0,n,binomial(n,k)^(2*k))"
+A206158,0,formula,,200,,"sum(k=0,n,binomial(n,k)^(2*k+1))"
 A206160,0,constant,,,,(Gamma(2/3)/6)*sqrt(3)
 A206161,0,constant,,,,(pi/(2*sqrt(2)))*cos(pi/8)/Gamma(3/4)
+A206178,0,formula,,2000,,"sum(k=0,n,binomial(n,k)^3*2^k)"
+A206180,0,formula,,2000,,"sum(k=0,n,binomial(n,k)^3*3^k)"
+A206224,0,formula,,,,floor(1/4*(floor(sqrt(4*n+1))-1)^2)
 A206268,0,recurrence,proven,2 1 -2 -1,1 1 1 3,
 A206278,3,recurrence,proven,8 20 -160 -64 512,0 0 128 1024 6656,
 A206282,1,recurrence,proven,0 0 -2 0 0 2 0 0 1,1 1 -1 -4 -5 1 9 11 -4,
+A206344,1,formula,,100000,,floor(n/2)^n
 A206351,1,recurrence,proven,8 -8 1,1 3 16,
 A206369,1,multiplicative,,,,p^e-a(p^(e-1))
 A206371,0,recurrence,proven,3 -2,32 63,
@@ -36,6 +44,7 @@ A206547,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 1 -1,1 5 11 13 17 19 23 25 29 
 A206548,1,recurrence,proven,2 -2 1 0 0 -1 2 -2 1,1 5 11 13 17 19 19 17 13,
 A206564,1,recurrence,proven,1 1,14 13,
 A206565,0,recurrence,proven,37 -1,1 37,
+A206601,0,formula,,2000,,3^(n*(n+1)/2)-1
 A206605,1,recurrence,proven,1 1,14 11,
 A206607,1,recurrence,proven,1 1,13 11,
 A206608,1,recurrence,proven,1 1,13 10,
@@ -55,10 +64,14 @@ A206808,2,recurrence,proven,5 -10 10 -5 1,7 45 156 400 855,
 A206809,2,recurrence,proven,6 -15 20 -15 6 -1,7 52 208 608 1463 3080,
 A206810,2,recurrence,proven,6 -15 20 -15 6 -1,15 145 670 2146 5501 12131,
 A206811,2,recurrence,proven,7 -21 35 -35 21 -7 1,15 160 830 2976 8477 20608 44604,
+A206816,2,formula,,2000,,"sum(k=1,n-1,k^2*k!)"
 A206839,0,recurrence,proven,4 0 -2 1,1 4 16 62,
 A206840,0,recurrence,proven,16 -7 -120 282 -84 -42 0 7 -4 1,1 16 256 3844 58081 876096 13220496 199487376 3010168225 45421839376,
+A206847,0,formula,,200,,"sum(k=0,n,binomial(n^2,k^2)*binomial(n^2,(n-k)^2))"
+A206849,0,formula,,200,,"sum(k=0,n,binomial(n^2,k^2))"
 A206901,0,recurrence,proven,7 -10 3,1 2 8,
 A206902,0,recurrence,proven,6 -7 3,1 2 8 36,
+A206908,1,formula,,,,4*n+floor(n/sqrt(3))
 A206917,0,recurrence,proven,0 8,0 1 3 12,
 A206918,0,recurrence,proven,1 8 -8,0 1 4 16,
 A206927,1,recurrence,proven,2 0 0 0 0 1 -2,2 4 9 18 37 75 150,

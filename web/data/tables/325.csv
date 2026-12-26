@@ -1,6 +1,12 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A325032,1,multiplicative,,,,(A003963(primepi(p)))^e
+A325048,0,formula,,50,,"product(k=0,n,product(j=0,n,(k!)^2+(j!)^2))"
+A325049,0,formula,,50,,"product(k=0,n,product(j=0,n,k!*j!+1))"
+A325050,0,formula,,200,,"product(k=0,n,(k!)^2+1)"
+A325053,0,formula,,50,,"product(k=0,n,product(j=0,n,k!+j!+1))"
 A325126,1,multiplicative,,,,A008836(p^e)*((p-1)^(e-1))*A007947(p^e)
+A325138,0,formula,,100,,"sum(k=0,n,sum(j=0,n-k,binomial(j+k,k)*abs((-1)^(n-(j+k))*stirling1(n,j+k))*(k+1)^j))"
+A325140,0,formula,,100,,"sum(k=0,n,sum(j=0,n-k,binomial(j+k,k)*abs((-1)^(n-(j+k))*stirling1(n,j+k))*(k+2)^j))"
 A325168,0,recurrence,proven,1 1 -1,0 0 0 1 3 5 8 9,
 A325173,1,recurrence,proven,7 -21 35 -35 21 -7 1,9 144 1089 5184 18225 51984 127449,
 A325246,0,recurrence,proven,1 0 1 0 0 -1 -1 0 0 1 0 1 -1,1 1 2 1 2 2 4 4 6 8 14 15 21 26,
@@ -9,12 +15,17 @@ A325475,0,recurrence,proven,3 -3 1,0 576 2304,
 A325488,0,recurrence,proven,0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 -1,1 0 0 0 0 0 1 0 0 0 1 0 1 0 0 0,
 A325517,0,recurrence,proven,3 -1 -5 5 1 -3 1,0 1 6 24 64 145 282,
 A325596,1,multiplicative,,,,-3 if p=2 and e=1; -2^(e-1) if p=2 and e>1; (p-1)*p^(e-1) if p>2
+A325624,1,formula,,5,,A000040(n)^(n!)
 A325656,0,recurrence,proven,3 -1 -5 5 1 -3 1,0 1 8 36 104 245 492,
 A325657,0,recurrence,proven,1 2 -2 -1 1,0 1 4 7 16,
 A325691,0,recurrence,proven,0 1 1 1 -1 -1 -1 0 1,0 0 0 1 1 1 2 2 3,
 A325837,1,multiplicative,,,,floor((e+1)/2)
 A325905,0,constant,,,,2/e^2
+A325906,1,formula,,20,,"((-1)^n*sum(k=0,n-2,(-1)^k*10^(2^k))+10^(2^(n-1))-((-1)^n+3)/2)/9"
+A325907,1,formula,,20,,"((-1)^n*sum(k=0,n-2,(-1)^k*10^(2^k))+10^(2^(n-1))-((-1)^n+3)/2)/3"
+A325910,0,formula,,20,,"((-1)^(n-1)*sum(k=0,n-1,(-1)^k*10^(2^k))-(1-(-1)^n)/2)/9"
 A325911,1,recurrence,proven,17 -16,10 170,
+A325912,0,formula,,20,,"(-1)^n*sum(k=0,n,(-1)^k*2^(2^k))"
 A325958,1,recurrence,proven,3 -3 1,24 76 160,
 A325988,1,multiplicative,,,,"-sum(j,0,e-1,a(p^j)*coeff(x^j*product(k,1,j+1,1-x^k)))"
 A325989,1,multiplicative,,,,A002033(e)

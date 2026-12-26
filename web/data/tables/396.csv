@@ -12,6 +12,7 @@ A396026,0,constant,,,,1/6+(4-sqrt(3))/(2*pi)
 A396027,0,constant,,,,sqrt(3)/(4*pi)-1/12
 A396028,0,constant,,,,3/2-3*(8-sqrt(3))/(4*pi)
 A396029,0,constant,,,,3*(8-sqrt(3))/(4*pi)-5/4
+A396045,0,formula,,2000,,"sum(k=0,n,(-1)^(n-k)*binomial(n,k)*A000108(2*n+k))"
 A396058,0,recurrence,proven,1 1 0 0 -2 0 0 1 1 -1,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 2 2 4 5 7 9 12 14 19,
 A396078,1,constant,,,,"solve(x^(x^3)-exp(pi/2),1.5)"
 A396089,0,constant,,5,,1/pi
@@ -31,12 +32,17 @@ A396208,0,recurrence,proven,21 -186 942 -3105 7203 -12404 16400 -16998 13963 -91
 A396211,0,constant,,,,(71-40*sqrt(2)-3*pi)*pi/24
 A396212,1,constant,,,,(22-10*sqrt(2)-pi)*pi/4
 A396213,1,constant,,,,sqrt(9+6*sqrt(3))
+A396222,0,formula,,2000,,"sum(k=0,n,(-1)^(n-k)*binomial(n,k)*A000108(n+2+k))"
+A396224,0,formula,,20000,,(n!)^5
+A396225,0,formula,,20000,,(n!)^6
+A396226,0,formula,,20000,,(n!)^7
 A396232,1,recurrence,proven,2 -1,1 3 8 18 38,
 A396238,0,recurrence,proven,15 -83 220 -303 220 -83 15 -1,1 4 22 130 789 4848 29975 185953,
 A396241,0,recurrence,proven,15 -83 220 -303 220 -83 15 -1,1 1 7 46 295 1868 11746 73566 459701,
 A396242,0,recurrence,proven,13 -63 154 -215 189 -108 40 -9 1,1 1 7 43 252 1445 8209 46461 262587 1483354,
 A396244,0,recurrence,proven,21 -186 942 -3105 7203 -12404 16400 -16998 13963 -9114 4698 -1880 565 -120 16 -1,1 1 9 69 497 3471 23913 163843 1120361 7656486 52318487 357514990 2443171893 16696623338 114106843007 779828040814 5329516155813,
 A396247,1,constant,,,,zeta(26)
+A396253,1,formula,,50000000,,A000196(n)*2^A000720(n)
 A396257,0,recurrence,proven,5 -2,1 12 54,
 A396258,1,constant,,,,"solve(64*x^6-672*x^4+1764*x^2-189,2.4)"
 A396259,1,constant,,,,"solve(64*x^6-672*x^4+1764*x^2-1183,1.0)"
@@ -45,6 +51,8 @@ A396261,1,constant,,,,"solve(64*x^6-672*x^4+1764*x^2-1323,1.1)"
 A396273,0,constant,,,,pi/(pi+4)^2*(pi/4+1/96-sqrt(2)/12+log(sqrt(2)-1)/12)
 A396274,0,constant,,,,8/9-2/(sqrt(3)*pi)
 A396280,1,recurrence,proven,4 -6 4 -1,2 8 32 128 432 1024 2000,
+A396285,1,formula,,,,"1/3*(binomial(n^2,3)+2*floor(n^2/3))"
+A396286,0,formula,,2000,,"sum(k=0,n,binomial(n+3*k,4*k)*(binomial(n+4*k,k)-binomial(n+4*k,k-1)))"
 A396288,0,recurrence,proven,3 -3 1,0 11 46,
 A396289,0,recurrence,proven,3 -3 1,0 13 50,
 A396290,0,recurrence,proven,3 -3 1,0 17 58,
@@ -53,6 +61,7 @@ A396310,0,recurrence,proven,5 -10 10 -5 1,0 1 1872 25857 121600,
 A396311,0,recurrence,proven,1 0 3 1 3 0 1,1 1 1 4 8 15 31,
 A396312,0,recurrence,proven,1 0 0 4 3 3 6 2 2 4 0 0 1,1 1 1 1 5 12 22 38 72 148 301 593 1149,
 A396313,0,recurrence,proven,1 0 3 0 1,1 1 1 4 7,
+A396315,0,formula,,200,,"sum(k=0,n,2^(k*(n-k))*sum(j=0,k,2^(j*(k-j))))"
 A396317,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 0 0 246 4150 31500 155820 586040,
 A396321,1,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 0 0 96 12840 239040 2163840 12888960 58042656 213615360 674570160,
 A396322,0,recurrence,proven,8 -22 20 11 -28 12,0 0 0 0 0 10 60 266,
@@ -91,6 +100,7 @@ A396474,0,recurrence,proven,2 7 0 2 -2,1 2 4 22 72,
 A396475,0,recurrence,proven,2 11 8 20 -10,1 2 4 38 136,
 A396485,1,constant,,,,6-4*pi*tanh(sqrt(7)*pi/2)/sqrt(7)
 A396492,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,16 1476 30616 294616 1797600 8101916 29421896 90882416 247563056 609880500,
+A396509,0,formula,,100000,,2*(4*n+2)^(n-1)
 A396516,0,recurrence,proven,2 17 28 88 -26 4 -4,1 2 4 70 264 1980 10708,
 A396517,1,constant,,,,8*(2-sqrt(2))
 A396518,2,constant,,,,24*(2-sqrt(2))
@@ -99,7 +109,10 @@ A396520,1,constant,,,,16*(3+2*sqrt(3)-4*sqrt(2))/3
 A396522,1,constant,,,,8*(1/3*Gamma(1/3))^3
 A396523,1,constant,,,,8*(1/4*Gamma(1/4))^3/(3/4*Gamma(3/4))
 A396524,1,constant,,,,8*(1/5*Gamma(1/5))^3/(3/5*Gamma(3/5))
+A396530,0,formula,,2000,,"sum(k=0,2*n,(-1)^k*binomial(2*n,k)*binomial(2*(n+k),n+k))"
+A396532,0,formula,,2000,,"sum(k=0,n,(-1)^(n-k)*binomial(n,k)*binomial(2*(2*n+k),2*n+k))"
 A396569,0,recurrence,proven,3 4 2,0 1 4,
+A396577,0,formula,,2000,1,"sum(k=0,n,binomial(3*n+2*k-3,k)-binomial(3*n+2*k-3,k-1))"
 A396582,0,recurrence,proven,-2 4,1 6,
 A396584,0,recurrence,proven,0 5,1 7,
 A396610,0,constant,,,,(18*sqrt(3)-pi+15*sqrt(2)*arcsinh(sqrt(2)))/(48*cbrt(3)^2)
@@ -112,7 +125,9 @@ A396660,0,constant,,,,(9+2*sqrt(5))/180
 A396661,0,constant,,,,(97+52*sqrt(2))/2304
 A396662,0,constant,,,,(745+262*sqrt(5))/18000
 A396663,0,constant,,,,9*pi/77
+A396686,1,formula,,2000000000,,A070939(2*n^2)
 A396689,1,recurrence,proven,0 98 0 -1,21 119 2059 11661,
+A396691,0,formula,,2000,,"sum(k=0,n,binomial(4*n+2*k,k))"
 A396699,2,recurrence,proven,2 1 -4 1 2 -1,1 2 5 10 18 28 43,
 A396701,1,multiplicative,,,,"sum(k,0,e,binomial(e-k+3,e-k)*p^k)"
 A396702,1,multiplicative,,,,"sum(k,0,e,binomial(e-k+4,e-k)*p^k)"
@@ -126,9 +141,11 @@ A396737,0,constant,,,,59*zeta(5)/32-1/6*pi^2*zeta3/2
 A396738,0,constant,,,,5*1/6*pi^2*zeta3/8-11*zeta(5)/32
 A396739,0,constant,,,,3*1/6*pi^2*zeta3/4-21*zeta(5)/32
 A396740,0,constant,,,,2*zeta(5)-3*1/6*pi^2*zeta3/8-7*log(2)*1/90*pi^4/8
+A396752,0,formula,,,,n*floor(sqrt(n))
 A396757,1,multiplicative,,,,(p^(4*e)*(p^2+p+1)^2-p^(2*e)*(p^2+1)+1)/((p+1)^2*(p^2+1))
 A396772,0,recurrence,proven,3 -4 3 -1,0 -1 1 4 6,
 A396777,0,constant,,,,log(2)^2/2
+A396791,0,formula,,100,,"sum(k=1,2*n-1,2*k!*stirling2(2*n-1,k)/(k+1))"
 A396811,0,recurrence,proven,1 1 -1 1 -1 -1 1,0 0 1 3 6 8 13,
 A396812,0,recurrence,proven,1 1 -1 1 -1 -1 1,0 1 2 3 6 9 14,
 A396813,0,recurrence,proven,1 1 -1 1 -1 -1 1,0 1 1 4 6 11 13,
@@ -143,6 +160,7 @@ A396835,0,recurrence,proven,1 1 -1 0 0 1 -1 -1 1,0 1 1 2 4 6 9 12 16,
 A396879,1,constant,,,,(e-1)/e+exp(1/(e-1))
 A396880,0,constant,,,,e*(3-e)
 A396881,1,constant,,,,"(exp(cbrt(6))+2*exp(-cbrt(6)/2)*cos(root(3,6)^5/cbrt(2)^2))/3"
+A396895,1,formula,,20000000000,,4*A000040(n)-floor(2*sqrt(A000040(n)))^2
 A396901,1,multiplicative,,,,"p^(2*e)+sum(k,0,e-1,(p^(e-k)-p^(e-k-1))*p^(min(4*k,2*e)))"
 A396903,1,multiplicative,,,,"p^(3*e)+sum(k,0,e-1,(p^(e-k)-p^(e-k-1))*p^(min(4*k,3*e)))"
 A396927,0,recurrence,proven,3 -1 -1,1 6 20 54,

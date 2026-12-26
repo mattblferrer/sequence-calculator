@@ -1,6 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A340065,1,constant,,,,5005/2764
 A340066,1,constant,,,,3465/2764
+A340128,1,formula,,10000000000,,(n*A000040(n))%A000040(n+1)
 A340130,1,recurrence,proven,6 -14 14 0 -14 14 -6 1,1 11 50 157 398 876 1742 3208,
 A340168,1,constant,,,,2*exp(catalan/pi)/(1+sqrt(2))
 A340169,0,recurrence,proven,0 0 4 0 0 -6 0 0 4 0 0 -1,1 2 4 9 8 40 161 14 112 673 20 220,
@@ -16,10 +17,15 @@ A340217,1,recurrence,proven,1 1 0 0 1,1 2 4 7 12,
 A340228,1,recurrence,proven,6 -13 12 -4,4 11 27 64,
 A340257,0,recurrence,proven,6 -12 8,1 4 16,
 A340266,1,recurrence,proven,3 -3 1,4 8 12 17,
+A340301,1,formula,,,,n*A000523(n)
 A340309,1,recurrence,proven,8 -17 6,0 6 48,
 A340323,1,multiplicative,,,,(p+1)*(p-1)^(e-1)
 A340326,0,recurrence,proven,0 3 0 -4 0 3 0 -1,1 1 2 5 7 8 15 7,
+A340342,1,formula,,,,(671*n)%2454+(16*n)%32+(194*n)%199
+A340343,1,formula,,,,(48*n)%604+(70*n)%426+(46*n)%47+(93*n)%1766
+A340344,1,formula,,,,((1723*n)%1657%861%753%95*1602+505)%786%506%488
 A340368,1,multiplicative,,,,(p-1)*(p+1)^(e-1)
+A340373,1,formula,,,,"sumdiv(k,n,A008683(2*k)*A001222(k))"
 A340395,2,recurrence,proven,3 1 -3,5 15 50,
 A340403,4,recurrence,proven,26 -196 486 -315,3740 66914 1084508 16848674,
 A340404,4,recurrence,proven,57 -1002 6562 -15381 9765,66914 2633546 91075250 2972550458 94442228354,
@@ -42,7 +48,9 @@ A340615,0,recurrence,proven,0 0 0 0 2 0 0 0 0 -1,0 2 1 5 8 3 11 4 14 17,
 A340616,0,constant,,,,sqrt(3)-sqrt(2)
 A340627,0,recurrence,proven,1 2,3 8,
 A340631,3,recurrence,proven,1 1 -1,7 23 7 13 9,
+A340646,1,formula,,100000,,A000040(n)^n%A000040(n+1)
 A340648,0,recurrence,proven,3 -4 4 -3 1,0 1 3 6 11,
+A340649,1,formula,,10000000000,,(n*A000040(n+1))%A000040(n)
 A340670,0,recurrence,proven,1 0 2 0 8,1 1 1 3 5,
 A340709,0,recurrence,proven,0 0 0 1 0 1 0 0 0 -1,0 1 2 3 5 4 7 6 10 8,
 A340721,1,constant,,,,Gamma(3/5)
@@ -53,9 +61,16 @@ A340725,1,constant,,,,Gamma(9/10)
 A340760,0,recurrence,proven,0 1 1 2 -1 -2 -2 -1 2 1 1 0 -1,0 0 0 0 1 0 1 1 3 1 4 3 7,
 A340774,1,multiplicative,,,,(p^(e+1)-p^(floor((e+1)/2)))/(p-1)
 A340778,0,constant,,,,(2-e*log(2))/4
+A340781,1,formula,,10000000000,,((n-1)*A000040(n+1))%A000040(n)
+A340789,0,formula,,500,,"(n!)^2*sum(k=1,n,(-1)^(k+1)/(k!)^2)"
+A340837,0,formula,,100,,"sum(k=0,n,(-1)^k*binomial(n,k)*A000670(2*n-k))"
+A340838,0,formula,,100,,"sum(k=0,n,binomial(n,k)*A000670(2*n-k)*n^k)"
 A340841,1,constant,,,,"sum(1/(k*2^k+1),0)"
 A340849,0,recurrence,proven,3 -1 -3 2,0 1 3 5,
 A340850,1,multiplicative,,,,(p^(2*e)-1)*(p-1)/(p+1)
+A340863,0,formula,,1000,,"sum(k=0,n,n^(2*k)*(n-k)!*binomial(n,k)^2)"
 A340897,3,recurrence,proven,120 -4593 69688 -428787 978768 -615195,21043 2338345 190200379 13516195777 902364046723 58476376861465,
 A340898,4,recurrence,proven,11 -31 21,104 1064 8480,
 A340899,4,recurrence,proven,26 -196 486 -315,2426 57152 1014458 16353152,
+A340971,0,formula,,2000,,"sum(k=0,n,n^k*binomial(n,k)*binomial(2*k,k))"
+A340972,0,formula,,2000,,"sum(k=0,n,(-n)^k*binomial(n,k)*binomial(2*k,k))"

@@ -7,17 +7,23 @@ A192023,1,recurrence,proven,4 -6 4 -1,1 10 31 68,
 A192025,1,recurrence,proven,4 -6 4 -1,4 29 84 178,
 A192033,0,recurrence,proven,2 1 -2,0 1 3 10,
 A192066,1,multiplicative,,,,1 if p=2; p^e+1 if p>2
+A192068,1,formula,,2000000,,F(2*n)-n%2
 A192080,0,recurrence,proven,6 -15 20 -15 6,1 6 21 56 126,
 A192106,2,constant,,,,sqrt(102)
 A192107,1,recurrence,proven,55 -250,25 1375,
 A192136,0,recurrence,proven,3 -3 1,1 2 8,
+A192186,0,formula,,1000000,1,"binomial(2*n,floor(n*sqrt(2)))"
+A192222,0,formula,,20,,F(2^n+1)
+A192223,0,formula,,20,,L(2^n+1)
 A192232,1,recurrence,proven,1 3 -1 -1,1 0 2 1,
 A192234,0,recurrence,proven,2 2 2 -1,0 1 0 1,
 A192235,1,recurrence,unproven,2 2 2 -1,0 3 8 21,
 A192236,1,recurrence,proven,2 2 2 -1,2 4 12 36,
 A192237,0,recurrence,proven,2 2 2 -1,0 0 0 1,
 A192243,1,recurrence,proven,3 0 -3 1,1 1 5 12,
+A192251,1,formula,,5000,,"sum(k=0,n-1,A000045(k)*binomial(2*k,k))"
 A192304,1,recurrence,proven,3 -1 -3 1 1,1 1 6 13 31,
+A192327,1,formula,,20000000000,,A000040(n)%(2*n)
 A192328,1,recurrence,proven,1 2 -2 -1 1,27 147 507 867 1587,
 A192333,1,recurrence,proven,1 0 0 0 1 -1,0 2 4 6 8 15,
 A192336,1,recurrence,proven,2 -1,5 10 13 14 17 20 21 25 26 29 30 34 35 37 38 39 40 41 42 45 46 49 50 51 52 53 54 55 56 57 58 59 61 62 63 65 66 68 69 70 71 73 74 75 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 93 94 95 97 98 99 100 101 102 103 104 105 106 107 109 110 111 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 129 130,
@@ -51,9 +57,36 @@ A192447,1,recurrence,proven,3 -4 4 -3 1,0 2 4 6 10,
 A192464,1,recurrence,proven,5 -7 1 3 -1,2 4 7 16 38,
 A192491,1,recurrence,proven,4 -6 4 -1,24 240 864 2112,
 A192544,1,recurrence,proven,2 -1,8 12,
+A192546,0,formula,,200,,"sum(k=0,n,stirling2(n,k)*stirling2(n+1,k+1))"
+A192547,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*stirling1(n,k)*(-1)^(n+1-(k+1))*stirling1(n+1,k+1))"
+A192548,0,formula,,200,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k))*stirling2(n+1,k+1))"
+A192549,0,formula,,200,,"sum(k=0,n,abs((-1)^(n+1-(k+1))*stirling1(n+1,k+1))*stirling2(n,k))"
+A192550,0,formula,,200,,"sum(k=0,n,stirling2(n+1,k+1)*(k!)^2)"
+A192551,0,formula,,200,,"sum(k=0,n,abs((-1)^(n+1-(k+1))*stirling1(n+1,k+1))*(k!)^2)"
+A192552,0,formula,,200,,"sum(k=0,n,stirling2(n,k)*(-1)^(n-k)*(k!)^2)"
+A192555,0,formula,,200,,"sum(k=0,n,stirling2(n+1,k+1)*(-1)^(n-k)*(k!)^2)"
+A192556,0,formula,,200,,"sum(k=0,n,abs((-1)^(n+1-(k+1))*stirling1(n+1,k+1))*(-1)^(n-k)*(k!)^2)"
+A192557,0,formula,,200,,"sum(k=0,n,stirling2(n,k)*stirling2(n+1,k+1)*k!)"
+A192558,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*stirling1(n,k)*(-1)^(n+1-(k+1))*stirling1(n+1,k+1)*k!)"
+A192561,0,formula,,200,,"sum(k=0,n,((-1)^(n+1-(k+1))*stirling1(n+1,k+1))^2*k!)"
+A192562,0,formula,,200,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k))*stirling2(n+1,k+1)*k!)"
+A192564,0,formula,,200,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k))*stirling2(n,k)*(k!)^2)"
+A192565,0,formula,,200,,"sum(k=0,n,abs((-1)^(n+1-(k+1))*stirling1(n+1,k+1))*stirling2(n,k)*(k!)^2)"
+A192566,0,formula,,200,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k))*stirling2(n+1,k+1)*(k!)^2)"
+A192567,0,formula,,200,,"sum(k=0,n,abs((-1)^(n+1-(k+1))*stirling1(n+1,k+1))*stirling2(n+1,k+1)*(k!)^2)"
+A192568,0,formula,,200,,"sum(k=0,n,stirling2(n,k)*stirling2(n+1,k+1)*stirling2(n+2,k+2))"
+A192569,0,formula,,200,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k)*(-1)^(n+1-(k+1))*stirling1(n+1,k+1)*(-1)^(n+2-(k+2))*stirling1(n+2,k+2)))"
+A192570,0,formula,,1000,,floor(sqrt(A000110(n)))
+A192571,0,formula,,200,,"sum(k=0,n,floor(sqrt(A000110(k))))"
+A192572,0,formula,,200,,"sum(k=0,n,(-1)^(n-k)*floor(sqrt(A000110(k))))"
+A192573,0,formula,,200,,"sum(k=0,n,floor(sqrt(A000110(k)))*floor(sqrt(A000110(n-k))))"
+A192574,0,formula,,200,,"sum(k=0,n,binomial(n,k)*floor(sqrt(A000110(k)))*floor(sqrt(A000110(n-k))))"
+A192576,0,formula,,200,,"sum(k=0,n,binomial(n,k)*floor(sqrt(A000110(k))))"
 A192616,1,recurrence,proven,1 4 -1 -4 1 1,1 0 1 1 2 6,
 A192617,1,recurrence,proven,1 4 -1 -4 1 1,0 1 0 3 2 10,
 A192651,1,recurrence,proven,1 4 -1 -4 1 1,0 0 1 1 5 8,
+A192653,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*floor(sqrt(binomial(2*k,k)/(k+1)))*floor(sqrt(binomial(2*n-2*k,n-k)/(n-k+1))))"
+A192658,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*floor(sqrt(binomial(2*k,k)))*floor(sqrt(binomial(2*n-2*k,n-k))))"
 A192727,0,recurrence,proven,1 4 -3 -5 2 2,0 0 0 0 1 1,
 A192735,1,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 2 6 16 30 54 91 136,
 A192736,1,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 4 12 28 50 84 133 192,
@@ -152,6 +185,7 @@ A192922,0,recurrence,proven,2 2 -3 -1,1 0 1 2,
 A192923,0,recurrence,proven,2 2 -3 -1,0 1 2 4,
 A192928,0,recurrence,proven,1 1 -1 1 0 -1 0 1 -1 0 0 -1,1 1 1 1 2 2 3 3 5 6 9 11,
 A192932,0,recurrence,proven,1 1 1 -1 1 -1,9 0 4 9 4 25,
+A192936,0,formula,,200,,"(-1)^n*sum(k=0,n+2,(-1)^(n+2-k)*stirling1(n+2,k)*F(k+1))"
 A192937,1,recurrence,proven,102 -201 100,100 9999 999898,
 A192938,0,constant,,,,"solve(4*x^4+12*x^3+8*x^2-1,0.29)"
 A192951,0,recurrence,proven,3 -2 -1 1,0 1 3 9,

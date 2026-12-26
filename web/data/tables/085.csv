@@ -1,5 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A085001,0,recurrence,proven,3 -3 1,4 28 70,
+A085002,1,formula,,,,A000201(n)%2
+A085010,0,formula,,10,,"2^(2^n)*sum(k=0,n,1/2^(2^k))"
 A085011,0,constant,,,,"4*product(1-1/(2^k+1),0)"
 A085025,0,recurrence,proven,3 -3 1,6 66 176,
 A085026,0,recurrence,proven,3 -3 1,7 91 247,
@@ -18,10 +20,12 @@ A085279,0,recurrence,proven,5 -6,1 3 7,
 A085280,0,recurrence,proven,8 -19 12,1 4 14,
 A085281,0,recurrence,proven,5 -6,1 2 5,
 A085282,0,recurrence,proven,8 -19 12,1 3 10,
+A085283,0,formula,,100000,,n*n^n-(n-1)*(n-1)^n
 A085284,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 20 135 560 1750 4536,
 A085287,0,recurrence,proven,3 1 -3,1 7 22,
 A085292,1,recurrence,proven,2 7 2 -1,1 9 28 119,
 A085293,1,recurrence,proven,2 7 2 -1,2 18 56 238,
+A085296,1,formula,,,,(9*3^A007814(n)-1)/2-1
 A085310,1,multiplicative,derived,,,"1+sum(i,0,floor((e-1)/7),(p^((e-7*i)-1)*(p-1)/gcd(7,p^((e-7*i)-1)*(p-1)) if p>2; 1 if (e-7*i)=1; 2^((e-7*i)-1)/(gcd(7,2)*gcd(7,2^((e-7*i)-2)))))"
 A085311,1,multiplicative,derived,,,"1+sum(i,0,floor((e-1)/8),(p^((e-8*i)-1)*(p-1)/gcd(8,p^((e-8*i)-1)*(p-1)) if p>2; 1 if (e-8*i)=1; 2^((e-8*i)-1)/(gcd(8,2)*gcd(8,2^((e-8*i)-2)))))"
 A085312,1,multiplicative,derived,,,"1+sum(i,0,floor((e-1)/9),(p^((e-9*i)-1)*(p-1)/gcd(9,p^((e-9*i)-1)*(p-1)) if p>2; 1 if (e-9*i)=1; 2^((e-9*i)-1)/(gcd(9,2)*gcd(9,2^((e-9*i)-2)))))"
@@ -33,16 +37,25 @@ A085351,0,recurrence,proven,9 -20,1 6,
 A085352,0,recurrence,proven,11 -30,1 7,
 A085353,0,recurrence,proven,13 -42,1 8,
 A085354,0,recurrence,proven,8 -20 16,1 7 36,
+A085356,0,formula,,100000,,((n+1)!)^2*(n+2)*(n+3)*(n+4)/(2^n*24)
+A085373,0,formula,,1000000,,"binomial(2*n+1,n+1)*binomial(n+2,2)"
+A085374,0,formula,,1000000,,"binomial(2*n+1,n+1)*binomial(n+3,3)"
+A085375,0,formula,,1000000,,"binomial(2*n+1,n+1)*binomial(n+4,4)"
 A085377,0,recurrence,proven,4 -6 4 -1,0 28 164 486,
 A085384,1,multiplicative,,,,1 if p=2 and e=1; 2 if p=2 and e=2; -4 if p=2 and e=3; 0 if p=2 and e>=4 and p>2; -1 if e=1; 0 if e>=2
 A085385,0,recurrence,proven,8 -24 32 -16,0 1 9 46,
+A085389,1,formula,,100000,1,n*(n+1)^(n-1)/(n+1)
 A085409,0,recurrence,proven,4 -6 4 -1,0 12 84 270,
+A085431,1,formula,,2000000,,(2^(n-1)+A000040(n+1)-A000040(n))/2
+A085435,1,formula,,1000000,,4^n-2^n-(-2)^n+(-1)^n
 A085438,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 28 244 1244 4619 13880 35832 82488,
 A085439,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 82 1378 11378 62003 256484 871140 2550756 6651381 15802006,
 A085440,1,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,1 244 8020 108020 867395 4951496 22161864 82628040 267156165 770440540 2022773116 4909947484,
 A085441,1,recurrence,proven,14 -91 364 -1001 2002 -3003 3432 -3003 2002 -1001 364 -91 14 -1,1 730 47386 1047386 12438011 98204132 580094436 2756876772 11060642397 38741283022 121395233038 346594833742 914464085783 2254559726408,
+A085442,1,formula,,,,1/823680*n*(n+1)*(n+2)*(429*n^12+5148*n^11+24123*n^10+52470*n^9+43047*n^8-8856*n^7+4109*n^6+50430*n^5-18796*n^4-44472*n^3+26864*n^2+8352*n-5568)
 A085447,0,recurrence,proven,6 1,2 6,
 A085449,0,recurrence,proven,2 4,0 1,
+A085458,0,formula,,2000,1,"4*sum(k=0,n-1,binomial(2*k+1,k)*binomial(n-1,n-1-k)*(-1)^(n-1-k)*2^k)"
 A085461,1,recurrence,proven,6 -15 20 -15 6 -1,1 13 70 246 671 1547,
 A085462,1,recurrence,proven,6 -15 20 -15 6 -1,1 14 77 273 748 1729,
 A085463,1,recurrence,proven,6 -15 20 -15 6 -1,1 12 63 219 594 1365,
@@ -57,6 +70,22 @@ A085487,1,recurrence,proven,1 5,1 11,
 A085490,0,recurrence,proven,4 -6 4 -1,0 1 10 33,
 A085502,0,recurrence,proven,6 -15 20 -15 6 -1,1 293 2728 12318 38835 98411,
 A085504,0,recurrence,proven,3 9,0 1 18 81,
+A085505,1,formula,,,,ceiling(((1*n^0+1*n^1+2*n^2+4*n^3)/(1*n^0+2*n^1+1*n^2))^2)
+A085521,-1,formula,,500,,"product(k=0,n,2^(2*k+1)+1)"
+A085523,-1,formula,,500,,"product(k=0,n,4^(2*k+1)+1)"
+A085524,0,formula,,100000,0,n^(2*n-1)
+A085525,0,formula,,50000,,n^(2*n+2)
+A085526,0,formula,,50000,,n^(2*n+1)
+A085527,0,formula,,100000,,(2*n+1)^n
+A085528,0,formula,,100000,,(2*n+1)^(n+1)
+A085529,0,formula,,50000,,A000312(2*n+1)
+A085530,0,formula,,50000,,(2*n+1)^(2*n)
+A085531,0,formula,,50000,,(2*n+1)^(2*n-1)
+A085532,0,formula,,100000,,(2*n)^(n+1)
+A085533,0,formula,,50000,,(2*n)^(2*n+1)
+A085534,0,formula,,50000,,A000312(2*n)
+A085535,1,formula,,50000,,(2*n)^(2*n-1)
+A085536,0,formula,,50000,,A000312(3*n)
 A085537,0,recurrence,proven,5 -10 10 -5 1,0 0 8 54 192,
 A085538,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 16 162 768 2500,
 A085539,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 32 486 3072 12500 38880,
@@ -65,9 +94,12 @@ A085550,0,constant,,,,(sqrt(13)-3)/2
 A085551,0,constant,,,,(sqrt(29)-5)/2
 A085565,1,constant,,,,1/4*1/sqrt(2*pi)*Gamma(1/4)^2
 A085577,1,recurrence,proven,2 -1 0 0 1 -2 1,1 1 2 4 6 8 10 13 17 20 25 29,
+A085581,2,formula,,20000000000,,floor(A000040(n)/log(n))
 A085583,1,recurrence,proven,3 -1 -5 5 1 -3 1,1 2 4 8 16 29 51,
 A085600,1,recurrence,proven,1,0 0 1 3 4 5,
 A085601,0,recurrence,proven,7 -14 8,5 13 41,
+A085603,0,formula,,50000,,(2*n)^(2*n)+1
+A085606,0,formula,,100000,,(n-1)^n-1
 A085613,1,recurrence,proven,2 4 -8 -3 6,2 3 5 11 17,
 A085622,0,recurrence,proven,2 0 -2 1,1 4 12 28 56 88,
 A085624,1,recurrence,proven,1 0 0 1 -1,2 4 5 8 8,
@@ -102,13 +134,16 @@ A085742,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 33 372 2070 7860 23415,
 A085743,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 26 333 1944 7550 22770,
 A085744,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 28 351 2016 7750 23220,
 A085750,1,recurrence,proven,-4 -4,0 -1,
+A085781,0,formula,,1000000,,"2*binomial(2*n+1,n+1)-2^n"
 A085786,1,recurrence,proven,4 -6 4 -1,2 11 33 74,
 A085787,0,recurrence,proven,1 2 -2 -1 1,0 1 4 7 13,
 A085788,1,recurrence,proven,4 -6 4 -1,6 27 72 150,
 A085789,1,recurrence,proven,4 -6 4 -1,3 18 54 120,
 A085801,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 1 -1,1 1 1 2 5 4 7 6 7 9 11 10 13,
 A085810,1,recurrence,proven,4 -3 -1,1 2 5,
+A085812,0,formula,,1000000,,"4^n-2^n+binomial(2*n+2,n+1)/2"
 A085846,1,constant,,,,"solve(x-(1+1/x)^x,2.2)"
+A085899,1,formula,,,,floor(2*(1+n+2*n^2+4*n^3)/(1+2*n+n^2))
 A085903,1,recurrence,proven,1 4 -2 -4,1 1 7 9,
 A085906,1,multiplicative,,,,1 if p=2 and e=1; -2 if p=2 and e=2; 2 if p=3 and e=1; -3 if p=3 and e=2; 0 if p=2 and e>=3; 0 if p=3 and e>=3 and p>=5; -1 if e=1; 0 if e>=2
 A085939,0,recurrence,proven,4 6,0 1,
