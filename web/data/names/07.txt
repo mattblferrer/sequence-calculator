@@ -333,6 +333,7 @@ A070875 Binary expansion is 1x100...0 where x = 0 or 1.
 A070876 Binary expansion is 1xx100...0 where xx = 00 or 11.
 A070884 7 + x where x is congruent to {0, 4, 6, 10, 12, 16, 22, 24} mod 30.
 A070893 Let r, s, t be three permutations of the set {1,2,3,..,n}; a(n) = value of Sum_{i=1..n} r(i)*s(i)*t(i), with r={1,2,3,..,n}; s={n,n-1,..,1} and t={n,n-2,n-4,...,1,...,n-3,n-1}.
+A070910 Decimal expansion of BesselI(0,2).
 A070919 a(n) = Card{ (x,y,z) | lcm(x,y,z)=n }.
 A070920 a(n) = Card{ (x,y,z,u) | lcm(x,y,z,u)=n }.
 A070921 a(n) = Card{ (x,y,z,u,v) | lcm(x,y,z,u,v)=n }.
@@ -417,6 +418,7 @@ A072079 Sum of 3-smooth divisors of n.
 A072084 In prime factorization of n replace all primes with their numbers of 1's in binary representation.
 A072085 a(n) = A072084(A072084(n)).
 A072097 Decimal expansion of 180/Pi.
+A072102 Decimal expansion of the sum of the reciprocal of the perfect powers (excluding 1).
 A072110 a(n) = 4*a(n-1) - a(n-2) - 2, with a(0)=1, a(1)=2.
 A072130 a(n+1) - 3*a(n) + a(n-1) = (2/3)*(1+w^(n+1)+w^(2*n+2)); a(1) = 0, a(2) = 1; where w is the cubic root of unity.
 A072154 Coordination sequence for the planar net 4.6.12.
@@ -573,10 +575,12 @@ A073556 Number of Fibonacci numbers F(k), k <= 10^n, which end in 9.
 A073577 a(n) = 4*n^2 + 4*n - 1.
 A073583 Decimal expansion of 23/19.
 A073636 Period 3: repeat [1, 8, 9] ; Digital root of A000578(n) = n^3 for n >= 1.
+A073668 Decimal expansion of Sum_{k>=1} 1/(10^k - 1).
 A073702 a(n) = A073145(n)^2.
 A073717 a(n) = T(2n+1), where T(n) are the tribonacci numbers A000073.
 A073724 a(n) = (4^(n+1) + 6n + 5)/9.
 A073728 a(n) = Sum_{k=0..n} S(k), where S(n) are the tribonacci generalized numbers A001644.
+A073732 Decimal expansion of lim_{n -> infinity} n*phi - Sum_{k=1..n} F(k+1)/F(k), where phi is the golden ratio and F(k) denotes the k-th Fibonacci number.
 A073742 Decimal expansion of sinh(1).
 A073743 Decimal expansion of cosh(1).
 A073744 Decimal expansion of tanh(1).
@@ -868,6 +872,8 @@ A076118 a(n) = Sum_{k=n/2..n} k * (-1)^(n-k) * C(k,n-k).
 A076119 Every second sector of a dartboard, starting at the top (20) and working around clockwise.
 A076139 Triangular numbers that are one-third of another triangular number: T(m) such that 3*T(m) = T(k) for some k.
 A076140 Triangular numbers T(k) that are three times another triangular number: T(k) such that T(k) = 3*T(m) for some m.
+A076187 Decimal expansion of Sum_{k>=0} 1/2^(k!).
+A076214 Decimal expansion of C = Sum_{k>=0} 1/2^(2^k-1).
 A076218 Numbers n such that 2*n^2 - 3*n + 1 is a square.
 A076264 Number of ternary (0,1,2) sequences without a consecutive '012'.
 A076293 Numbers k where the root mean square (RMS) of k and 7 is an integer, i.e., sqrt((k^2 + 7^2)/2) is an integer.
@@ -929,6 +935,7 @@ A076752 a(n) = Sum_{d is a square divisor of n} n/d.
 A076758 a(n) = n*(n+1)^2*(2+n)*(3+2*n)*(19+8*n)/180.
 A076765 Partial sums of Chebyshev sequence S(n,8) = U(n,4) = A001090(n+1).
 A076767 Triangular numbers with square pyramidal indices.
+A076788 Decimal expansion of Sum_{m>=1} (1/(2^m*m^2)).
 A076792 Sum_{d divides n} d^2*(-1)^bigomega(d), where bigomega(n) = A001222(n).
 A076808 a(n) = 82n^3 - 1228n^2 + 6130n - 5861.
 A076809 a(n) = n^4 + 853n^3 + 2636n^2 + 3536n + 1753.
@@ -1299,6 +1306,7 @@ A078485 Number of irreducible indecomposable permutations of degree n.
 A078486 Expansion of (x-7*x^2+19*x^3-21*x^4+10*x^5-6*x^6) / (1-9*x+31*x^2-53*x^3+44*x^4-16*x^5+6*x^6).
 A078522 Numbers k such that (k+1)*(2*k+1) is a perfect square.
 A078529 Exponent sequence for a bilinear recursive sequence.
+A078585 Decimal expansion of Sum_{n>=0} 1/4^(2^n).
 A078615 a(n) = rad(n)^2, where rad is the squarefree kernel of n (A007947).
 A078617 Floor(average of first n squares).
 A078618 a(n) = floor(average of first n cubes).
@@ -1318,6 +1326,11 @@ A078787 a(n) = 101*n + 1.
 A078789 Expansion of (1-4*x+2*x^2)/(1-7*x+13*x^2-4*x^3).
 A078836 a(n) = n*2^(n-6).
 A078876 a(n) = n^4*(n^4-1)/240.
+A078886 Decimal expansion of Sum {n>=0} 1/5^(2^n).
+A078887 Decimal expansion of Sum {n>=0} 1/6^(2^n).
+A078888 Decimal expansion of Sum {n>=0} 1/7^(2^n).
+A078889 Decimal expansion of Sum {n>=0} 1/8^(2^n).
+A078890 Decimal expansion of Sum {n>=0} 1/9^(2^n).
 A078907 Expansion of modular function j/256 in powers of m=k^2=lambda(t).
 A078922 a(n) = 11*a(n-1) - a(n-2) with a(1)=1, a(2) = 10.
 A078986 Chebyshev T(n,19) polynomial.
@@ -1365,6 +1378,7 @@ A079504 a(n) = 8*n^3*((2*n-1)^2 - 4*n + 4).
 A079505 The last number for which a determinant of base-n numbers is nonzero.
 A079524 Expansion of (x + b*x^2 - b*x^3)/((1 - x^2)*(1 - x)^2) with b=2.
 A079547 a(n) = ((n^6 - (n-1)^6) - (n^2 - (n-1)^2))/60.
+A079555 Decimal expansion of Product_{k>=1} (1 + 1/2^k) = 2.384231029031371...
 A079579 Totally multiplicative with p -> (p-1)*p, p prime.
 A079583 a(n) = 3*2^n - n - 2.
 A079585 Decimal expansion of c = (7-sqrt(5))/2.
