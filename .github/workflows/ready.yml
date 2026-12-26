@@ -2,6 +2,7 @@
 name: ready
 on:
   pull_request_target:  # unlike pull_request, this also runs if there are conflicts. It uses the files of main
+    types: [opened, reopened, synchronize, edited]  # edited, because the title is checked too
   push:
     branches: [main]
 
