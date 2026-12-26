@@ -172,13 +172,13 @@ def full_check(oeisdata):
     for start in range(0, len(new), 2000):  # Windows limits the length of a command
         script("fetch_bfiles.py", oeisdata, ",".join(new[start:start + 2000]))
     script("pack_site.py", NATIVE / "seqcalc")
+    commit("Pack the site data")  # already now, because this script can't be run again with changes left
     # The next step does the same as published_terms, and more.
     run("ctest", "--preset", "native", "--exclude-regex", "published_terms")
     script("families.py", "check", NATIVE / "check_native")
     run(sys.executable, ROOT / "tests" / "test_families.py")
     run(sys.executable, ROOT / "tests" / "test_site_data.py", NATIVE / "seqcalc", "--finishing")
-    message = f"Record {len(new)} new native sequences" if new else "Record the full check"
-    commit(message + ", with the site data")
+    commit(f"Record {len(new)} new native sequences" if new else "Update the ledger")
     (ROOT / RECORD).write_text(json.dumps(ready.checksums("HEAD"), indent=2) + "\n", encoding="utf-8", newline="\n")
     commit("Record which code and site data passed the full check")
 
@@ -191,7 +191,7 @@ def main():
         sys.exit("switch to the branch of the pull request first")
     merging = git("rev-parse", "--quiet", "--verify", "MERGE_HEAD", fine=(0, 1))[0] == 0
     if not merging and git("status", "--porcelain")[1]:
-        sys.exit("there are changes that aren't committed")
+        sys.exit("There are changes that aren't committed. Commit them, or undo them with \"git restore .\"")
 
     git("fetch", "--quiet", "origin", "main")
     if left := merge():
@@ -202,10 +202,10 @@ def main():
         run("cmake", "--preset", "native")
         run("cmake", "--build", "--preset", "native")
         run_steps(files, oeisdata)
+    script("families.py", "pages")  # the merge took those of main, and a test compares them with the ledger
+    commit("Write the pages of the families again")
     if not ready.passed_full_check():
         full_check(oeisdata)
-    script("families.py", "pages")
-    commit("Write the pages of the families again")
     if left := ready.whats_left():
         sys.exit("\nStill not finished: " + "; ".join(left))
     print("\nFinished. Push it, and merge the pull request when all its checks are green.")
