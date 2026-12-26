@@ -15,6 +15,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   (n = 1,000).
 - **`using namespace std`** stays in the `BigInt` header, as in the developer's templates, so the whole project uses it.
 - **Sanitizers** don't exist for MinGW, so that build runs in WSL or on GitHub Actions. It passes in WSL.
+  At most 4 of its tests run at once. Each needs up to 2 GB, and 33 at once used up the memory of the computers at GitHub.
 - Some functions in `src/num/big_math.hpp`, such as `big_gcd`, `big_root` and `bitwise`, have no caller yet. They are
   tested, and meant for later families.
 
