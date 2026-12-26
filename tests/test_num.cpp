@@ -48,6 +48,28 @@ static void test_adding_in_place() {
     CHECK_EQUAL(x.to_string(), "-10000000006");
 }
 
+// The NTT against schoolbook multiplication, on random limbs and on the largest ones, where the sums are the largest.
+template <typename Integer>
+static void test_ntt() {
+    unsigned random = 1;
+    auto limbs = [&](int count, bool largest) {
+        vector<int> result(count, Integer::BASE - 1);
+        for (int &limb : result)
+            if (!largest) limb = (int)((random = random * 1103515245u + 12345u) % Integer::BASE);
+        result.back() = max(result.back(), 1);
+        return result;
+    };
+    for (int n : {1, 2, 3, 31, 32, 33, 61, 64, 65, 200, 513})  // with 1 and 64 more, on both sides of a power of 2
+        for (int m : {n, n + 1, n + 64, 5 * n})
+            for (bool largest : {false, true}) {
+                const vector<int> x = limbs(n, largest), y = limbs(m, largest);
+                CHECK(Integer::mul_ntt(x, y) == Integer::mul_simple(x, y));
+                CHECK(Integer::mul_ntt(y, x) == Integer::mul_simple(y, x));
+                CHECK(Integer::mul_ntt(x, x) == Integer::mul_simple(x, x));
+            }
+    CHECK(Integer::mul_ntt({5}, {0, 0, 7}) == Integer::mul_simple({5}, {0, 0, 7}));
+}
+
 #ifndef __EMSCRIPTEN__  // the web build has no threads
 static void test_threads() {
     // Large products in many short threads. MinGW destroys thread_local objects after freeing their memory, so a table
@@ -138,6 +160,8 @@ static void test_real_numbers() {
 int main() {
     test_big_int_traps();
     test_adding_in_place();
+    test_ntt<BigInt>();
+    test_ntt<HexBigInt>();
 #ifndef __EMSCRIPTEN__
     test_threads();
 #endif
