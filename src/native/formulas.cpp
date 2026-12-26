@@ -48,7 +48,13 @@ static Num times(const Num &a, const Num &b, Limits &limits) {
 }
 
 static void tick_divide(const Num &a, const Num &b, Limits &limits) {
-    if (!a.is_small() || !b.is_small()) tick_division(a.to_big(), b.to_big(), limits);
+    if (!a.is_small() || !b.is_small()) tick_division(a.limbs(), b.limbs(), limits);
+}
+
+static Num add_whole(const Num &a, const Num &b, Limits &limits) {
+    // a pass over the limbs, which is quicker than a product of two limbs
+    if (!a.is_small() || !b.is_small()) limits.tick(a.limbs() + b.limbs());
+    return a + b;
 }
 
 static Num floor_divide(const Num &a, const Num &b, Limits &limits) {  // b > 0
@@ -72,8 +78,9 @@ static Fraction make_fraction(Num top, Num bottom, Limits &limits) {
 }
 
 static Fraction add(const Fraction &a, const Fraction &b, Limits &limits) {
-    if (a.bottom == b.bottom) return make_fraction(a.top + b.top, a.bottom, limits);
-    return make_fraction(times(a.top, b.bottom, limits) + times(b.top, a.bottom, limits), times(a.bottom, b.bottom, limits), limits);
+    if (a.bottom == b.bottom) return make_fraction(add_whole(a.top, b.top, limits), a.bottom, limits);
+    return make_fraction(add_whole(times(a.top, b.bottom, limits), times(b.top, a.bottom, limits), limits),
+                         times(a.bottom, b.bottom, limits), limits);
 }
 
 static Fraction in_lowest_terms(const Fraction &x, Limits &limits) {

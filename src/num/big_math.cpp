@@ -13,9 +13,12 @@ BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
 
 
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {
+    tick_division((ll)a.a.size(), (ll)b.a.size(), limits);
+}
+
+void tick_division(ll x, ll y, Limits &limits) {
     // limb by limb if the divisor or the quotient is short, otherwise by Newton's method. That takes about 50 times as
     // long as a limb product for each unit of (3x - 2y) log2(x + y): a long quotient costs more.
-    const ll x = (ll)a.a.size(), y = (ll)b.a.size();
     if (x < y) return limits.tick();
     limits.tick(1 + (min(y, x - y + 1) <= 64 ? y * (x - y + 1) : 50 * (3 * x - 2 * y) * (ll)std::log2((double)(x + y))));
 }
