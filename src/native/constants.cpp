@@ -228,6 +228,11 @@ static BigInt alternating_log_sum(ll places, Limits &limits) {
     return logs / multiply(d, scale, limits);
 }
 
+// for reals.cpp
+BigInt pi_digits(ll places, Limits &limits) { return pi(places, limits); }
+BigInt log_2_digits(ll places, Limits &limits) { return log_2(places, limits); }
+BigInt euler_constant_digits(ll places, Limits &limits) { return euler_constant(places, limits); }
+
 // The algorithms above give 10^places times a constant, off by less than 100.
 static Real from(BigInt (*constant)(ll places, Limits &limits), const Precision &precision) {
     return {constant(precision.places(), *precision.limits), 100, precision};

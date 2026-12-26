@@ -71,8 +71,24 @@ by itself, so don't do that by hand. To keep one a draft for another reason, lea
 doesn't make the others drafts, unless both changed the same lines.
 
 All sequences are checked later, together for everything that was merged. That is the full check, see below. Until then,
-`main` can have a mistake that the quick check didn't find, so the site is only published from a commit that passed the
-full check. See D26.
+`main` can have a mistake that the quick check didn't find, so the site is made from the branch `prod`, see
+below. See D26.
+
+### The branches `main` and `prod`
+
+- **`main`** is where all pull requests go. It is the default branch.
+- **`prod`** is the newest commit that passed the full check and the tests. The site is made from it. Never push to it or
+  open a pull request for it: GitHub Actions moves it forward by itself, with `scripts/prod.py`.
+
+After the pull request of a full check is merged, `prod` moves to the commit that was checked, without what was merged in
+the meantime. Changes that need no full check, such as to the page or the docs, get there right after the merge if nothing
+else is waiting for one.
+
+**Merge with "Create a merge commit".** With "Squash and merge", the commit that was checked wouldn't be in `main`, and
+`prod` couldn't move to it.
+
+`python scripts/prod.py` says where `prod` should be. `git log --oneline origin/prod..origin/main` lists what isn't checked
+yet.
 
 ### Titles
 
@@ -197,6 +213,14 @@ python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 bui
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
 
+The table of formulas for a(n), such as `binomial(2*n,n)/(n+1)`, for one batch or with `FM` for all of them. All of them take
+2.5 hours:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata FM-2
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula FM-2    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
 The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
 almost all of it to compare digits:
 
@@ -236,9 +260,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py` and `constants.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py` and `oeis_constants.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, and `full_check.py` checks everything that was merged |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, and `prod.py` moves the branch `prod` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, and `fit_constants` the expression for a constant, for `constants.py` |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py`, and `fit_formula` the formula for a(n), for `formulas.py` |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
@@ -252,7 +276,7 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
-  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24.
+  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24 and D25.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
@@ -269,6 +293,7 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
+- Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
   such as `claude/quirky-planck-jl8jr3`, rename it before the first push.

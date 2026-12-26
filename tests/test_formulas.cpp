@@ -1,0 +1,679 @@
+// The sequences of FM-1, formulas in n, against direct calculations from their definitions, further than the OEIS entries
+// go, or against a second method. The comparison with the published terms is in tools/check_native.cpp.
+//
+// usage: test_formulas [part] [parts]    runs every test, or only part 0, 1, ... of them
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+
+#include "native/reals.hpp"
+#include "native/tools.hpp"
+#include "native_checks.hpp"
+
+// ---- slow but plain whole numbers ----
+
+static BigInt fact(ll n) {
+    BigInt result = 1;
+    for (ll k = 2; k <= n; k++) result *= k;
+    return result;
+}
+
+static BigInt choose(ll n, ll k) {
+    if (k < 0 || n < 0 || k > n) return 0;
+    BigInt result = 1;
+    for (ll i = 0; i < k; i++) result = result * (n - i) / (i + 1);  // C(n, i + 1) = C(n, i) (n - i) / (i + 1)
+    return result;
+}
+
+static BigInt power_of(ll base, ll exponent) {
+    BigInt result = 1;
+    for (ll i = 0; i < exponent; i++) result *= base;
+    return result;
+}
+
+static ll isqrt_slow(ll n) {
+    ll r = 0;
+    while ((r + 1) * (r + 1) <= n) r++;
+    return r;
+}
+
+static ll floor_div(const BigInt &a, const BigInt &b) {  // b > 0, small result
+    BigInt q = a / b;
+    if (a.sign < 0 && q * b != a) q -= BigInt(1);
+    return q.to_ll();
+}
+
+// ---- real numbers by plain series, with a bound on the error ----
+
+// x 10^digits with an error of at most "error" units
+struct Fixed {
+    BigInt value;
+    ll error;
+};
+
+static const ll DIGITS = 80;
+static BigInt scale() { return power_of(10, DIGITS); }
+
+// e^m for a whole m >= 0: the sum of m^k / k!. Each term is rounded down, and the rest is below the last term.
+static Fixed exp_of(ll m, ll extra = 0) {
+    const BigInt one = power_of(10, DIGITS + extra);
+    BigInt sum, term = one;
+    ll k = 0;
+    for (; !term.is_zero() || k <= 2 * m; k++) {
+        sum += term;
+        term = term * m / (k + 1);
+    }
+    return {sum, k + 2};
+}
+
+// sin(m) and cos(m) for a whole m >= 0, by their Taylor series without reducing m. The terms grow to about e^m first, so
+// it works with that many more digits.
+static pair<Fixed, Fixed> sin_cos_of(ll m) {
+    const ll extra = (ll)(m * 0.4343) + 10;
+    const BigInt one = power_of(10, DIGITS + extra), drop = power_of(10, extra);
+    BigInt sine, cosine, term = one;  // m^k / k!
+    ll k = 0;
+    for (; !term.is_zero() || k <= 2 * m; k++) {
+        if (k % 4 == 0) cosine += term;
+        if (k % 4 == 1) sine += term;
+        if (k % 4 == 2) cosine -= term;
+        if (k % 4 == 3) sine -= term;
+        term = term * m / (k + 1);
+    }
+    return {{sine / drop, 2}, {cosine / drop, 2}};
+}
+
+// the floor of x / y for x and y with errors, if it is certain; y > 0
+static optional<ll> certain_floor(const Fixed &x, const Fixed &y) {
+    if (y.value <= BigInt(y.error)) return nullopt;
+    const BigInt low_x = x.value - BigInt(x.error), high_x = x.value + BigInt(x.error);
+    const BigInt low_y = y.value - BigInt(y.error), high_y = y.value + BigInt(y.error);
+    // the quotient is between the four quotients of the ends
+    ll low = LLONG_MAX, high = LLONG_MIN;
+    for (const BigInt &a : {low_x, high_x})
+        for (const BigInt &b : {low_y, high_y}) {
+            low = min(low, floor_div(a, b));
+            high = max(high, floor_div(a, b));
+        }
+    if (low != high) return nullopt;
+    return low;
+}
+
+static Fixed exactly(ll v) { return {scale() * v, 0}; }
+static Fixed add_fixed(const Fixed &a, const Fixed &b) { return {a.value + b.value, a.error + b.error}; }
+static Fixed subtract_fixed(const Fixed &a, const Fixed &b) { return {a.value - b.value, a.error + b.error}; }
+static Fixed half() { return {scale() / 2, 0}; }
+
+static void check_real(int id, ll last, const function<optional<ll>(ll n)> &definition) {
+    for (ll n = find_native(id)->offset; n <= last; n++) {
+        const optional<ll> expected = definition(n);
+        CHECK(expected.has_value());
+        if (!expected) continue;
+        if (term(id, n) != Num(*expected)) cerr << a_number(id) << " at n = " << n << "\n";
+        CHECK_EQUAL(term(id, n).to_string(), std::to_string(*expected));
+    }
+}
+
+static void test_reals() {
+    Limits limits;
+    const Reals reals(6, limits);
+    auto digits_of = [&](const Ball &x) {  // the 50 digits after the point, if they are certain
+        const BigInt low = (x.center - x.radius) / BigInt(10000), high = (x.center + x.radius) / BigInt(10000);
+        return low == high ? low.to_string() : string("not certain");
+    };
+    const Ball one = reals.fraction(1, 1), two = reals.fraction(2, 1);
+    CHECK_EQUAL(digits_of(reals.pi()), "314159265358979323846264338327950288419716939937510");
+    CHECK_EQUAL(digits_of(reals.exp(one)), "271828182845904523536028747135266249775724709369995");
+    CHECK_EQUAL(digits_of(reals.log(two)), "69314718055994530941723212145817656807550013436025");
+    CHECK_EQUAL(digits_of(reals.sqrt(two)), "141421356237309504880168872420969807856967187537694");
+    // from integer roots of 2 10^150 and 7 10^250 in Python
+    CHECK_EQUAL(digits_of(reals.root(two, 3)), "125992104989487316476721060727822835057025146470150");
+    CHECK_EQUAL(digits_of(reals.root(reals.fraction(7, 1), 5)), "147577316159455206927691669563224410654409361374020");
+    CHECK_EQUAL(digits_of(reals.root(reals.sqrt(two), 3)), digits_of(reals.root(two, 6)));  // with a radius
+    CHECK(reals.root(reals.fraction(27, 8), 3).radius.is_zero());
+    CHECK_EQUAL(digits_of(reals.sin(one)), "84147098480789650665250232163029899962256306079837");
+    CHECK_EQUAL(digits_of(reals.cos(one)), "54030230586813971740093660744297660373231042061792");
+    CHECK_EQUAL(digits_of(reals.euler_constant()), "57721566490153286060651209008240243104215933593992");
+    CHECK_EQUAL(digits_of(reals.exp(reals.negative(one))), "36787944117144232159552377016146086744581113103176");
+    CHECK_EQUAL(digits_of(reals.log(reals.fraction(1, 3))), "-109861228866810969139524523692252570464749055782274");
+    CHECK_EQUAL(digits_of(reals.cos(reals.fraction(1000000, 1))), "93675212753314478693853253507491877570809780421236");
+    // exact where the value is
+    CHECK(reals.sqrt(reals.fraction(9, 4)).radius.is_zero());
+    CHECK(reals.exp(reals.fraction(0, 1)).radius.is_zero());
+    CHECK(reals.log(one).radius.is_zero());
+    CHECK(reals.cos(reals.fraction(0, 1)).center == one.center);
+    CHECK(reals.floor(reals.times(reals.sqrt(two), reals.sqrt(two))) == nullopt);  // 2, but it can't know that
+    CHECK(*reals.floor(reals.negative(reals.fraction(1, 3))) == BigInt(-1));
+    bool wider = false;
+    try {
+        reals.divided(one, {0, 5});
+    }
+    catch (const NeedsMorePrecision &) {
+        wider = true;
+    }
+    CHECK(wider);
+}
+
+static void test_powers_and_factorials() {
+    const ll LAST = 150;
+    check_function(139, LAST, [](ll n) -> Num { return fact(3 * n) * 2 / (fact(2 * n + 1) * fact(n + 1)); });
+    check_function(168, LAST, [](ll n) -> Num { return power_of(3, n) * 2 * fact(2 * n) / (fact(n) * fact(n + 2)); });
+    check_function(245, LAST, [](ll n) -> Num { return n ? fact(2 * n) * 3 / (fact(n + 2) * fact(n - 1)) : BigInt(0); });
+    check_function(344, LAST, [](ll n) -> Num { return choose(2 * n, n - 2) * 5 / (n + 3); });
+    check_function(346, LAST, [](ll n) -> Num { return power_of(2, 2 * n + 1) - choose(2 * n + 1, n + 1); });
+    check_function(356, LAST, [](ll n) -> Num {
+        return fact(2 * n) * fact(2 * n + 1) / (fact(n) * fact(n) * fact(n + 1) * fact(n + 2));
+    });
+    check_function(515, LAST, [](ll n) -> Num { return choose(2 * n, n) * choose(2 * n, n) * (2 * n + 1); });
+    check_function(588, LAST, [](ll n) -> Num { return choose(2 * n, n - 3) * 7 / (n + 4); });
+    check_function(589, LAST, [](ll n) -> Num { return choose(2 * n, n - 5) * 11 / (n + 6); });
+    check_function(590, LAST, [](ll n) -> Num { return choose(2 * n, n - 6) * 13 / (n + 7); });
+    auto catalan_number = [](ll n) { return choose(2 * n, n) / (n + 1); };
+    check_function(777, LAST, [&](ll n) -> Num { return catalan_number(n) * (n + 2) - BigInt(1); });
+    check_function(778, LAST, [&](ll n) -> Num { return catalan_number(n) + catalan_number(n + 1) - BigInt(1); });
+    check_function(780, LAST, [](ll n) -> Num { return fact(n + 1) / 2 + fact(n - 1) * (n - 1); });
+    check_function(781, LAST, [&](ll n) -> Num { return catalan_number(n) * 3 - catalan_number(n - 1) - BigInt(1); });
+    check_function(782, LAST, [&](ll n) -> Num { return catalan_number(n) * 2 - catalan_number(n - 1); });
+    check_function(846, LAST, [](ll n) -> Num { return choose(3 * n, n) - choose(2 * n, n); });
+    check_function(888, LAST, [](ll n) -> Num { return fact(2 * n) * fact(2 * n) / (fact(n + 1) * fact(n) * fact(n) * fact(n)); });
+    check_function(891, LAST, [](ll n) -> Num {
+        return fact(2 * n) * fact(2 * n + 1) / (fact(n) * fact(n) * fact(n + 1) * fact(n + 1));
+    });
+    check_function(894, LAST, [](ll n) -> Num {
+        return fact(2 * n) * fact(2 * n + 1) / (fact(n + 1) * fact(n) * fact(n) * fact(n));
+    });
+    check_function(897, LAST, [](ll n) -> Num { return fact(4 * n) / (fact(2 * n) * fact(n) * fact(n)); });
+    check_function(911, LAST, [](ll n) -> Num { return fact(2 * n + 3) / (fact(n) * fact(n + 1)); });
+    check_function(917, LAST, [](ll n) -> Num { return fact(2 * n + 3) / (fact(n) * fact(n + 2)); });
+    check_function(799, 400, [](ll n) -> Num { return power_of(2, n) / n; });
+    check_function(215, 12, [](ll n) -> Num { return power_of(2, 1LL << n) + BigInt(1); });
+    check_function(722, 7, [](ll n) -> Num { return fact(1LL << n); });
+    check_function(197, 6, [](ll n) -> Num { return fact(fact(n).to_ll()); });
+    // A000356, "Formula", Bala: the product of (i + j + 3) / (i + j - 1) over 1 <= i <= j <= n - 1, another way
+    check_function(356, 60, [](ll n) -> Num {
+        BigInt top = 1, bottom = 1;
+        for (ll i = 1; i < n; i++)
+            for (ll j = i; j < n; j++) top *= i + j + 3, bottom *= i + j - 1;
+        return top / bottom;
+    });
+}
+
+// The arrangements of the word 1..1 2..2 3..3, with n of each, that have exactly "fixed" letters where the word has the
+// same letter: the card matching problem of A000279, A000535 and A000489.
+static vector<ll> card_matches(int n) {
+    string word;
+    for (char letter : {'a', 'b', 'c'}) word += string(n, letter);
+    const string original = word;
+    vector<ll> counts(3 * n + 1);
+    do {
+        int same = 0;
+        for (size_t i = 0; i < word.size(); i++) same += word[i] == original[i];
+        counts[same]++;
+    } while (next_permutation(word.begin(), word.end()));
+    return counts;
+}
+
+static void test_sums() {
+    for (int n = 1; n <= 5; n++) {
+        const vector<ll> counts = card_matches(n);
+        CHECK(term(279, n) == Num(counts[1]));
+        CHECK(term(535, n) == Num(counts[2]));
+        CHECK(term(489, n) == Num(counts[3]));
+    }
+    const ll LAST = 120;
+    check_function(172, LAST, [](ll n) -> Num {
+        BigInt sum;
+        for (ll k = 0; k <= n; k++) sum += choose(n, k) * choose(n, k) * choose(n, k);
+        return sum;
+    });
+    // A000276: permutations without fixed points that have two cycles, (n-1)! times 1/2 + ... + 1/(n-2)
+    check_function(276, LAST, [](ll n) -> Num {
+        BigInt sum;
+        for (ll i = 2; i <= n - 2; i++) sum += fact(n - 1) / i;
+        return sum;
+    });
+    // A000321: Hermite polynomials, H(k+1)(x) = 2x H(k)(x) - 2k H(k-1)(x), at x = -1/2
+    vector<BigInt> hermite{1, -1};
+    for (ll k = 1; k < 300; k++) hermite.push_back(-hermite[k] - hermite[k - 1] * (2 * k));
+    check_function(321, 299, [&](ll n) -> Num { return hermite[n]; });
+    check_function(774, LAST, [](ll n) -> Num {
+        BigInt sum = fact(n);
+        for (ll k = 1; k <= n; k++) sum += fact(n) / k;
+        return sum;
+    });
+    check_function(775, LAST, [](ll n) -> Num {
+        BigInt sum = fact(n) * (n + 1);
+        for (ll k = 1; k <= n; k++) sum += fact(n) / k * 2;
+        return sum;
+    });
+    check_function(776, LAST, [](ll n) -> Num {
+        BigInt sum = fact(n);
+        for (ll k = 1; k <= n; k++) sum += fact(n) / k * 2;
+        return sum;
+    });
+    check_function(801, 300, [](ll n) -> Num {
+        BigInt sum;
+        for (ll k = 1; k <= n; k++) sum += power_of(2, k) / k;
+        return sum;
+    });
+    // A000806, "Formula", Noe: a(n) = -(2n - 1) a(n-1) + a(n-2)
+    vector<BigInt> bessel{1, 0};
+    for (ll k = 2; k <= 300; k++) bessel.push_back(-bessel[k - 1] * (2 * k - 1) + bessel[k - 2]);
+    check_function(806, 300, [&](ll n) -> Num { return bessel[n]; });
+    // A000967 and A000968: rounded sums of the Fermat coefficients binomial(2n - c, c - 1) / c, with a common denominator
+    auto fermat = [](ll n, bool odd_only) -> Num {
+        BigInt top, bottom = 1;
+        for (ll c = 1; c <= n; c++) bottom *= c;
+        for (ll c = 1; c <= n; c += odd_only ? 2 : 1) top += choose(2 * n - c, c - 1) * bottom / c;
+        return (top * 2 + bottom) / (bottom * 2);
+    };
+    check_function(967, LAST, [&](ll n) { return fermat(n, false); });
+    check_function(968, LAST, [&](ll n) { return fermat(n, true); });
+    // A001007, with the primes by trial division
+    check_function(1007, 80, [](ll n) -> Num {
+        ll p = 1;
+        for (ll count = 0; count < n; count += prime(p)) p++;
+        BigInt sum;
+        for (ll i = 1; i <= 2 * p / 3; i++) sum += choose(p, i);
+        return sum / (p * p);
+    });
+    // A000371: twice the covers of an n-set, by trying every set of subsets for small n
+    for (int n = 0; n <= 4; n++) {
+        const int subsets = 1 << n, full = subsets - 1;
+        ll covers = 0;
+        for (ll chosen = 0; chosen < (1LL << subsets); chosen++) {
+            int all = 0;
+            for (int s = 0; s < subsets; s++)
+                if (chosen >> s & 1) all |= s;
+            covers += all == full;
+        }
+        CHECK(term(371, n) == Num(covers));  // a set of subsets with the empty set or without it: twice the covers
+    }
+}
+
+// ---- Bernoulli numbers and Stirling numbers ----
+
+static void test_bernoulli() {
+    // Akiyama and Tanigawa: B(m) from a table of fractions, as numerators over a common denominator
+    const int LAST = 60;
+    vector<pair<BigInt, BigInt>> row;  // fractions in lowest terms
+    vector<pair<BigInt, BigInt>> bernoulli;
+    Limits limits;
+    for (int m = 0; m <= LAST; m++) {
+        row.push_back({1, m + 1});
+        for (int j = m; j >= 1; j--) {
+            // row[j-1] = j (row[j-1] - row[j])
+            auto [a, b] = row[j - 1];
+            auto [c, d] = row[j];
+            BigInt top = (a * d - c * b) * j, bottom = b * d;
+            BigInt common = big_gcd(top, bottom, limits);
+            row[j - 1] = {top / common, bottom / common};
+        }
+        bernoulli.push_back(row[0]);  // B(1) = +1/2 here, but only even ones are used
+    }
+    for (ll n = 1; 2 * n <= LAST; n++) {
+        auto [top, bottom] = bernoulli[2 * n];
+        for (ll p = 2; p <= 2 * n + 1; p++)
+            if (prime(p) && (2 * n) % (p - 1) == 0) {
+                top = top * p + bottom;
+                bottom *= p;
+            }
+        CHECK(top % bottom == BigInt(0));
+        CHECK_EQUAL(term(146, n).to_string(), (top / bottom).to_string());
+    }
+}
+
+static int cycles_of(const vector<int> &permutation) {
+    vector<char> seen(permutation.size());
+    int cycles = 0;
+    for (size_t i = 0; i < permutation.size(); i++) {
+        if (seen[i]) continue;
+        cycles++;
+        for (size_t j = i; !seen[j]; j = permutation[j]) seen[j] = 1;
+    }
+    return cycles;
+}
+
+// the ways to split n things into groups of at least 2, by the number of groups
+static vector<ll> splits_into_groups(int n) {
+    vector<ll> counts(n + 1);
+    vector<int> group(n);  // a set partition as a restricted growth string
+    auto visit = [&](auto &self, int at, int groups) -> void {
+        if (at == n) {
+            vector<int> size(groups);
+            for (int g : group) size[g]++;
+            if (all_of(size.begin(), size.end(), [](int s) { return s >= 2; })) counts[groups]++;
+            return;
+        }
+        for (int g = 0; g <= groups; g++) {
+            group[at] = g;
+            self(self, at + 1, max(groups, g + 1));
+        }
+    };
+    visit(visit, 0, 0);
+    return counts;
+}
+
+static void test_stirling() {
+    // cycles of all permutations of up to 9 things
+    for (int n = 3; n <= 9; n++) {
+        vector<int> permutation(n);
+        for (int i = 0; i < n; i++) permutation[i] = i;
+        vector<ll> with_cycles(n + 1);
+        do with_cycles[cycles_of(permutation)]++;
+        while (next_permutation(permutation.begin(), permutation.end()));
+        CHECK(term(399, n) == Num(with_cycles[3]));
+        if (n >= 4) CHECK(term(454, n) == Num(with_cycles[4]));
+        if (n >= 5) CHECK(term(482, n) == Num(with_cycles[5]));
+    }
+    // further: the coefficients of x (x + 1) ... (x + n - 1)
+    vector<BigInt> rising{1};
+    for (ll n = 1; n <= 250; n++) {
+        rising.push_back(0);
+        for (size_t k = rising.size() - 1; k > 0; k--) rising[k] = rising[k] * (n - 1) + rising[k - 1];
+        rising[0] = rising[0] * (n - 1);
+        for (int k : {3, 4, 5})
+            if (n >= k) CHECK(term(k == 3 ? 399 : k == 4 ? 454 : 482, n) == Num(rising[k]));
+    }
+    // A000497 and A000504: S2(2n + 2, n) and S2(2n + 3, n), by trying every set partition for small n
+    for (int n = 1; n <= 4; n++) {
+        CHECK(term(497, n) == Num(splits_into_groups(2 * n + 2)[n]));
+        CHECK(term(504, n) == Num(splits_into_groups(2 * n + 3)[n]));
+    }
+    // further: n! [x^n] (e^x - 1 - x)^k / k! = the sum over a + b + c = k of
+    // k! / (a! b! c!) (-1)^(b + c) a^(n - c) n! / (n - c)!, divided by k!
+    auto associated = [](ll n, ll k) {
+        BigInt sum;
+        for (ll a = 0; a <= k; a++)
+            for (ll c = 0; a + c <= k && c <= n; c++) {
+                const ll b = k - a - c;
+                // a multinomial coefficient times n! / (n - c)!, both whole numbers
+                BigInt part = fact(k) / (fact(a) * fact(b) * fact(c)) * (fact(n) / fact(n - c)) * power_of(a, n - c);
+                sum += (b + c) % 2 ? -part : part;
+            }
+        return sum / fact(k);
+    };
+    check_function(497, 40, [&](ll n) -> Num { return associated(2 * n + 2, n); });
+    check_function(504, 40, [&](ll n) -> Num { return associated(2 * n + 3, n); });
+    // A000558 and A000559: the sum of Stirling2(n, k) Stirling2(k, 2 or 3), with Stirling2 from its triangle
+    vector<vector<BigInt>> stirling{{1}};
+    for (ll n = 1; n <= 200; n++) {
+        vector<BigInt> row(n + 1);
+        for (ll k = 1; k <= n; k++) row[k] = (k < n ? stirling[n - 1][k] * k : BigInt(0)) + stirling[n - 1][k - 1];
+        stirling.push_back(row);
+    }
+    for (ll inner : {2, 3})
+        check_function(inner == 2 ? 558 : 559, 200, [&](ll n) -> Num {
+            BigInt sum;
+            for (ll k = inner; k <= n; k++) sum += stirling[n][k] * stirling[k][inner];
+            return sum;
+        });
+}
+
+// ---- numbers of points ----
+
+static void test_lattice_points() {
+    const ll LAST = 80;
+    auto count = [](ll n, int dimensions) {  // points with coordinates >= 0 and a square sum of at most n^2
+        ll found = 0;
+        for (ll x = 0; x <= n; x++)
+            for (ll y = 0; y <= n; y++) {
+                if (dimensions == 2) {
+                    found += x * x + y * y <= n * n;
+                    continue;
+                }
+                for (ll z = 0; z <= n; z++) found += x * x + y * y + z * z <= n * n;
+            }
+        return found;
+    };
+    check_function(603, LAST, [&](ll n) { return count(n, 2); });
+    check_function(604, LAST, [&](ll n) { return count(n, 3); });
+    check_function(328, LAST, [](ll n) {
+        ll found = 0;
+        for (ll x = -n; x <= n; x++)
+            for (ll y = -n; y <= n; y++) found += x * x + y * y <= n * n;
+        return found;
+    });
+    // A000099: the records of |A(n) - pi n|, with the points counted one by one
+    const ll TOP = 20000;
+    vector<ll> on_circle(TOP + 1);
+    for (ll x = -200; x <= 200; x++)
+        for (ll y = -200; y <= 200; y++)
+            if (x * x + y * y <= TOP) on_circle[x * x + y * y]++;
+    vector<Num> records;
+    long double best = -1, points = 0;
+    for (ll n = 0; n <= TOP; n++) {
+        points += on_circle[n];
+        const long double difference = fabsl(points - 3.14159265358979323846264338327950288L * n);
+        if (n > 0 && difference > best) best = difference, records.push_back(n);
+    }
+    check_terms(99, records);
+}
+
+static void test_digits_and_roots() {
+    auto valuation = [](BigInt x, ll p) {
+        ll count = 0;
+        for (; x % BigInt(p) == BigInt(0); x /= p) count++;
+        return count;
+    };
+    check_function(989, 400, [&](ll n) { return valuation(choose(2 * n, n), 3); });
+    check_function(999, 400, [&](ll n) { return valuation(choose(2 * n, n), 5); });
+    check_function(6, 2000, [](ll n) {
+        ll p = 1;
+        for (ll count = 0; count < n; count += prime(p)) p++;
+        return isqrt_slow(p);
+    });
+    check_function(93, 3000, [](ll n) { return isqrt_slow(n * n * n); });
+    check_function(194, 3000, [](ll n) {  // the nearest integer to sqrt(n): k with (k - 1/2)^2 < n < (k + 1/2)^2
+        ll k = 0;
+        while ((2 * k + 1) * (2 * k + 1) < 4 * n) k++;
+        return k;
+    });
+    check_function(277, 3000, [](ll n) { return 3 * n - 2 * isqrt_slow(4 * n + 5) + 5; });
+    // the nearest integer to log10(n): k with 10^(2k - 1) <= n^2 < 10^(2k + 1)
+    check_function(520, 3000, [](ll n) {
+        ll k = 0;
+        while (n * n * 10 >= (ll)std::pow(10, 2 * k + 2) - 0.5) k++;
+        return k;
+    });
+}
+
+static void test_real_formulas() {
+    const ll LAST = 120;
+    auto e = exp_of(1);
+    check_real(62, 2000, [&](ll n) { return certain_floor(exactly(n), subtract_fixed(e, exactly(2))); });
+    check_real(210, 2000, [&](ll n) { return certain_floor({e.value * n - scale() * n, e.error * n}, exactly(1)); });
+    check_real(572, 2000, [&](ll n) { return certain_floor({e.value * n + scale() * n, e.error * n}, exactly(1)); });
+    // e^0 = 1 exactly, so the floor below would not be certain there
+    CHECK_EQUAL(term(149, 0).to_string(), "1");
+    CHECK_EQUAL(term(227, 0).to_string(), "1");
+    CHECK_EQUAL(term(501, 0).to_string(), "1");
+    for (ll n = 1; n <= LAST; n++) {  // e^n has too many digits for a long long, so compare as numbers
+        const Fixed up = exp_of(n, (ll)(n * 0.4343) + 5);
+        // e^-n = 1 / e^n, with the same number of digits after the point
+        const BigInt one = power_of(10, DIGITS + (ll)(n * 0.4343) + 5);
+        const Fixed down{one * one / up.value, 2};
+        auto floor_of = [&](const BigInt &x, ll error) {
+            const BigInt low = (x - BigInt(error)) / one, high = (x + BigInt(error)) / one;
+            CHECK(low == high);
+            return low.to_string();
+        };
+        const BigInt half_one = one / 2;
+        CHECK_EQUAL(term(149, n).to_string(), floor_of(up.value, up.error));
+        CHECK_EQUAL(term(227, n).to_string(), floor_of(up.value + half_one, up.error));
+        CHECK_EQUAL(term(501, n).to_string(), floor_of((up.value + down.value) / 2, up.error + down.error));
+        if (n > 0) CHECK_EQUAL(term(471, n).to_string(), floor_of((up.value - down.value) / 2, up.error + down.error));
+        if (n > 0)
+            CHECK_EQUAL(term(495, n).to_string(), floor_of((up.value - down.value) / 2 + half_one, up.error + down.error));
+    }
+    // floor(log(n)) and the nearest integer: e^k <= n, and e^(2k - 1) <= n^2
+    vector<Fixed> powers;
+    for (ll k = 0; k <= 20; k++) powers.push_back(exp_of(k));
+    auto below = [&](ll k, ll x) {  // e^k <= x, certainly one way or the other
+        const BigInt low = powers[k].value - BigInt(powers[k].error), high = powers[k].value + BigInt(powers[k].error);
+        CHECK((high < scale() * x) || (low > scale() * x));
+        return high < scale() * x;
+    };
+    check_function(195, 5000, [&](ll n) {
+        ll k = 0;
+        while (below(k + 1, n)) k++;
+        return k;
+    });
+    check_function(193, 5000, [&](ll n) {
+        ll k = 0;
+        while (below(2 * k + 1, n * n)) k++;
+        return k;
+    });
+    // sine, cosine and tangent
+    for (ll n = 0; n <= 300; n++) {
+        auto [sine, cosine] = sin_cos_of(n);
+        CHECK_EQUAL(term(493, n).to_string(), std::to_string(n ? certain_floor(sine, exactly(1)).value() : 0));
+        CHECK_EQUAL(term(494, n).to_string(), std::to_string(certain_floor(add_fixed(sine, half()), exactly(1)).value()));
+        CHECK_EQUAL(term(480, n).to_string(), std::to_string(n ? certain_floor(cosine, exactly(1)).value() : 1));
+        CHECK_EQUAL(term(484, n).to_string(), std::to_string(certain_floor(add_fixed(cosine, half()), exactly(1)).value()));
+        // floor(sin / cos), with the signs taken care of
+        const bool negative = cosine.value.sign < 0;
+        const Fixed top = negative ? Fixed{-sine.value, sine.error} : sine,
+                    bottom = negative ? Fixed{-cosine.value, cosine.error} : cosine;
+        const Fixed top_half = negative ? Fixed{-sine.value - cosine.value / 2, 4} : Fixed{sine.value + cosine.value / 2, 4};
+        if (n == 0) continue;
+        CHECK_EQUAL(term(503, n).to_string(), std::to_string(certain_floor(top, bottom).value()));
+        CHECK_EQUAL(term(209, n).to_string(), std::to_string(certain_floor(top_half, bottom).value()));
+    }
+}
+
+// A000155, A000167, A000249: Abramowitz and Stegun 9.6.11, the series for K_n(z) at a whole n, in long doubles
+static long double bessel_k(int n, long double z) {
+    const long double GAMMA = 0.57721566490153286060651209008240243L, q = z * z / 4;
+    long double first = 0, term = 1;  // (n - k - 1)! / k! (-q)^k
+    for (int k = 0; k < n; k++) {
+        if (k == 0) {
+            term = 1;
+            for (int i = 1; i < n; i++) term *= i;
+        }
+        first += term;
+        if (k + 1 < n) term = term * -q / ((k + 1) * (long double)(n - k - 1));
+    }
+    first = first / 2 * powl(z / 2, -n);
+    long double bessel_i = 0, psi_sum = 0, t = powl(z / 2, n);
+    for (int k = 1; k <= n; k++) t /= k;  // (z/2)^n / n!
+    long double harmonic_k = 0, harmonic_nk = 0;
+    for (int i = 1; i <= n; i++) harmonic_nk += 1.0L / i;
+    for (int k = 0; k < 200; k++) {
+        bessel_i += t;
+        psi_sum += t * (harmonic_k + harmonic_nk - 2 * GAMMA);  // psi(m + 1) = H_m - gamma
+        t = t * q / ((k + 1) * (long double)(n + k + 1));
+        harmonic_k += 1.0L / (k + 1);
+        harmonic_nk += 1.0L / (n + k + 1);
+    }
+    const long double sign = n % 2 ? 1 : -1;
+    return first + sign * logl(z / 2) * bessel_i - sign * psi_sum / 2;
+}
+
+static void test_bessel() {
+    for (auto [id, z] : {pair{155, 1}, {167, 2}, {249, 5}})
+        for (int n = 0; n <= 16; n++) {
+            const long double value = bessel_k(n, z);
+            if (fabsl(value - floorl(value) - 0.5L) < 1e-6L * (1 + value)) continue;  // too close to tell
+            CHECK_EQUAL(term(id, n).to_string(), std::to_string((ll)llroundl(value)));
+        }
+}
+
+// ---- the others ----
+
+// A000616 for small n: all colorings of the corners, each with the least one of its class under the symmetries
+static ll colorings_by_trying(int n) {
+    const int corners = 1 << n;
+    vector<int> order(n);
+    for (int i = 0; i < n; i++) order[i] = i;
+    vector<vector<int>> symmetries;  // where each corner goes
+    do
+        for (int flips = 0; flips < corners; flips++) {
+            vector<int> to(corners);
+            for (int c = 0; c < corners; c++) {
+                int image = 0;
+                for (int i = 0; i < n; i++) image |= (c >> i & 1) << order[i];
+                to[c] = image ^ flips;
+            }
+            symmetries.push_back(to);
+        }
+    while (next_permutation(order.begin(), order.end()));
+    set<ll> classes;
+    for (ll coloring = 0; coloring < (1LL << corners); coloring++) {
+        ll least = coloring;
+        for (const vector<int> &to : symmetries) {
+            ll image = 0;
+            for (int c = 0; c < corners; c++) image |= (coloring >> c & 1) << to[c];
+            least = min(least, image);
+        }
+        classes.insert(least);
+    }
+    return (ll)classes.size();
+}
+
+// the permanent of the n X n circulant with ones in columns i, i + 1, ..., i + 5 mod n of row i, by Ryser's formula
+static i128 circulant_permanent(int n) {
+    i128 total = 0;
+    vector<int> row_sum(n);
+    for (ll set = 1; set < (1LL << n); set++) {
+        // Gray code: one column changes from the set before
+        const ll gray = set ^ (set >> 1), before = (set - 1) ^ ((set - 1) >> 1);
+        const int column = __builtin_ctzll(gray ^ before), change = gray >> column & 1 ? 1 : -1;
+        for (int row = 0; row < n; row++)
+            if ((column - row + n) % n < 6) row_sum[row] += change;
+        i128 product = 1;
+        for (int row = 0; row < n && product; row++) product *= row_sum[row];
+        total += (n - __builtin_popcountll(gray)) % 2 ? -product : product;
+    }
+    return total;
+}
+
+static void test_others() {
+    for (int n = 0; n <= 4; n++) CHECK(term(616, n) == Num(colorings_by_trying(n)));
+    check_function(790, 200, [](ll n) {
+        for (ll c = 4;; c++) {
+            if (prime(c)) continue;
+            BigInt power = power_of(n, c);
+            if (power % BigInt(c) == BigInt(n % c)) return c;
+        }
+    });
+    // A000800: the Eulerian numbers from their explicit formula
+    auto eulerian = [](ll m, ll k) {
+        BigInt sum;
+        for (ll j = 0; j <= k; j++) sum += power_of(k + 1 - j, m) * choose(m + 1, j) * (j % 2 ? -1 : 1);
+        return sum;
+    };
+    check_function(800, 100, [&](ll n) -> Num {
+        BigInt sum;
+        for (ll k = 0; 2 * k <= n; k++) sum += eulerian(n - k, k);
+        return sum;
+    });
+    // A000955 and A000956: the definition, (a(2n+1) + 1)^3 = a(1)^3 + ... + a(2n+1)^3 for n >= 1
+    for (int id : {955, 956}) {
+        const vector<Num> terms = find_native(id)->list(15, no_limits);
+        BigInt cubes;
+        for (size_t i = 0; i < terms.size(); i++) {
+            const BigInt x = terms[i].to_big();
+            cubes += x * x * x;
+            if (i % 2 == 0 && i > 0) CHECK((x + BigInt(1)) * (x + BigInt(1)) * (x + BigInt(1)) == cubes);
+        }
+    }
+    check_function(1031, 3000, [](ll n) {
+        ll count = 0;
+        for (ll p = 1; p <= n; p++) count += (p == 1 || prime(p)) && (2 * n - p == 1 || prime(2 * n - p));
+        return count;
+    });
+    for (int n = 1; n <= 23; n++) {
+        const i128 permanent = circulant_permanent(n);
+        CHECK(term(805, n) == to_num(permanent));
+    }
+}
+
+int main(int argc, char **argv) {
+    const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
+                                   test_stirling,  test_lattice_points,        test_digits_and_roots,
+                                   test_real_formulas, test_bessel,           test_others};
+    return run_part(tests, argc, argv);
+}
