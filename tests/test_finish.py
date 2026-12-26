@@ -1,4 +1,5 @@
-"""Tests in small Git repositories when a branch counts as ready to merge, and which conflicts finish.py resolves."""
+"""Tests in small Git repositories when a branch counts as ready to merge, and which conflicts finish.py resolves. Also
+the format of titles."""
 
 import json
 import sys
@@ -9,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import finish  # noqa: E402
 import ready  # noqa: E402
+import titles  # noqa: E402
 
 HEADER = "sequence,status,note\n"
 LEDGER = "docs/ledger/ledger.csv"
@@ -149,7 +151,36 @@ def test_steps():
         raise AssertionError(bad)
 
 
+def test_titles():
+    long = "num: Add " + "x" * 63
+    for good in ("CD: Add 7,428 constants from OEIS expressions (P9.3)", "FM-1: Add formulas (P9.1, P9.4)",
+                 "LR: Fix the start of a recurrence (LR-12)", "MU: Fix a term (A000005, D20)", "num: Speed up x",
+                 "native: Add x (P8.1)", "web: Add x (P10.1)", 'Revert "anything at all."', long):
+        assert titles.mistake(good) is None, good
+    for bad in ("Add 7,428 constants", "Formulas: sign(x)", "XY: Add a family (P9.3)", "cd: Add a constant (P9.3)",
+                "CD: add a constant (P9.3)", "CD:Add a constant (P9.3)", "CD-1, CD-2: Add constants (P9.3)",
+                "num: Add x.", "num: ", "", long + "x"):
+        assert titles.mistake(bad), bad
+    # those about a family need an ID at the end
+    for bad in ("CD: Add constants", "CD: Add constants P9.3", "CD: Add constants (P9)", "CD (P9.3): Add constants",
+                "CD: Add constants (XY-1)", "CD: Add constants (A45)"):
+        assert titles.mistake(bad), bad
+
+
+@in_repository
+def test_titles_of_commits(repo):
+    repo.git("switch", "--quiet", "--create", "branch")
+    repo.save({"NOTES.md": "1\n"}, "before the rule")
+    assert repo.left("branch") == []
+    repo.save({"scripts/titles.py": "\n"}, "process: Add the rule")
+    repo.save({"NOTES.md": "2\n"}, "Bad title")
+    commit = repo.git("log", "-1", "--format=%h")
+    assert repo.left("branch") == [f"the title of commit {commit} isn't like \"CD: Add ...\""]
+    repo.git("commit", "--quiet", "--amend", "-m", "docs: Add a note")
+    assert repo.left("branch") == []
+
+
 if __name__ == "__main__":
-    for test in (test_ready, test_merge, test_rows, test_steps):
+    for test in (test_ready, test_merge, test_rows, test_steps, test_titles, test_titles_of_commits):
         test()
     print("finish tests passed")
