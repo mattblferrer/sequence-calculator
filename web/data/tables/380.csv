@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A380001,0,recurrence,proven,9 -8,0 1 13,
+A380005,0,constant,,,,7/3*log(log(12))-exp(gamma)*log(log(12))^2
 A380024,0,recurrence,proven,13 -63 135 -108,0 1 6 28,
 A380085,1,multiplicative,,,,p^e if e<=primepi(p) and primepi(p)=primepi(p); 1
 A380086,1,multiplicative,,,,2 if e<=primepi(p) and primepi(p)=primepi(p); 1
@@ -8,6 +9,9 @@ A380088,1,multiplicative,,,,p^e if e<=p; 1
 A380089,1,multiplicative,,,,2 if e<=p; 1
 A380090,1,multiplicative,,,,p^e+1 if e<=p; 1
 A380105,9,recurrence,proven,-1 0 1 2 2 1 -1 -2 -2 -1 0 1 1,1 3 5 12 11 20 24 33 33 52 51 68 70,
+A380109,1,constant,,,,223/71
+A380141,0,constant,,,,-cos(pi/sqrt(2))/exp(pi/sqrt(2))
+A380142,0,constant,,,,sin(pi/sqrt(2))/exp(pi/sqrt(2))
 A380152,1,recurrence,proven,0 1,3 1 4 1 8,
 A380154,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,19 8 0 16 5 0 13 2 0 10 0 18 7 0 15 4 0 12 1 0 9 0 17 6 0 14 3 0 11 19 0 8 0 16 5 0 13 2 0 10 0 18 7 0 15 4 0 12 1 0 9 0 17 6 0 14 3 0 11,
 A380160,1,multiplicative,,,,1 if e=1; (p-1)*p^(e-1) if e>=2
@@ -36,11 +40,44 @@ A380502,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 1 34 370 2179 8791 27586,
 A380649,1,recurrence,proven,3 -3 1,1 4 3 8 7 6 13 12 11 10 19 18 17 16 15 26 25 24 23 22 21 34 33 32 31 30 29 28 43 42 41 40 39 38 37 36 53 52 51 50 49 48 47 46 45 64 63 62 61 60 59 58 57 56 55 76 75 74,
 A380651,0,recurrence,proven,10 -33 36,1 3 10,
 A380696,0,recurrence,proven,0 2 0 2 0 -1,1 1 0 1 1 4,
+A380700,0,constant,,,,arccos(5/6)
+A380701,1,constant,,,,arccos(-7/18)
+A380702,0,constant,,,,arccos(1/2+sqrt(2)/4)
+A380703,1,constant,,,,arccos(1/4-sqrt(2)/2)
+A380704,1,constant,,,,arccos(1/2-sqrt(2)/4)
+A380705,1,constant,,,,arccos(-1/4-sqrt(2)/8)
+A380734,1,constant,,,,3/14*(2+3*sqrt(2))
+A380735,1,constant,,,,(10+sqrt(2))/7
+A380736,0,constant,,,,arccos(1/12+sqrt(2)/2)
+A380737,0,constant,,,,arccos(3/4-sqrt(2)/8)
+A380738,1,constant,,,,arccos(1/6-sqrt(2)/12)
+A380775,1,constant,,,,(1/3*(1+cbrt(19+3*sqrt(33))+cbrt(19-3*sqrt(33)))+1)/2
+A380776,1,constant,,,,arccos(2-(1/3*(1+cbrt(19+3*sqrt(33))+cbrt(19-3*sqrt(33)))))
+A380777,1,constant,,,,arccos((1-(1/3*(1+cbrt(19+3*sqrt(33))+cbrt(19-3*sqrt(33)))))/2)
+A380793,0,constant,,,,arccos(((1+sqrt(5))/2+7)/10)
+A380794,1,constant,,,,arccos(-3*((1+sqrt(5))/2)/10)
+A380795,0,constant,,,,arccos((5-((1+sqrt(5))/2))/6)
+A380796,1,constant,,,,arccos((9*((1+sqrt(5))/2)-8)/18)
 A380820,0,recurrence,proven,0 0 0 0 0 0 2 0 0 0 0 0 0 -1,0 1 1 2 3 5 8 1 9 0 9 9 18 5 23 8 31 14 45 26 6 32 10 42 18 60,
 A380821,0,recurrence,proven,2 0 -1,5 3 7,
 A380823,0,recurrence,proven,4 -2 -6 4 2 -1,15 6 28 45 120 276,
 A380824,0,recurrence,proven,6 -2 -29 16 40 -11 -14 2 1,30 6 84 180 840 3036 12654 51330 214320,
 A380853,1,recurrence,proven,-1 0 2 3 2 0 -3 -4 -3 0 2 3 2 0 -1 -1,0 0 0 0 0 0 0 0 1 3 5 13 14 25 37 47,
+A380861,1,constant,,,,arccos((9*sqrt(5)-5)/40)
+A380862,1,constant,,,,arccos(1/2-1/sqrt(5))
+A380863,1,constant,,,,arccos((-5-2*sqrt(5))/20)
+A380895,0,constant,,,,(sqrt(17)+1)/(4*sqrt(17))
+A380896,0,constant,,,,(sqrt(17)-1)/(4*sqrt(17))
+A380897,1,constant,,,,"root(108,5)"
+A380898,1,constant,,,,cbrt(2)^8
+A380907,0,constant,,,,"1/(root(2,4)*sqrt(1+pi/4))"
+A380908,0,constant,,,,-((gamma-log(4*pi))/2)
 A380922,1,multiplicative,,,,2 if e<=2; 3
+A380940,0,constant,,,,arccos((2+5*((1+sqrt(5))/2))/12)
+A380941,1,constant,,,,arccos((17-4*((1+sqrt(5))/2))/20)
+A380942,1,constant,,,,arccos((7-4*((1+sqrt(5))/2))/30)
+A380965,0,constant,,,,(pi-e*log(pi))/(log(pi)-1)
+A380981,1,constant,,,,3/10*(3+sqrt(5))
+A380982,1,constant,,,,1/sqrt(5)+7/5
 A380985,1,recurrence,proven,11 -10,1 20 110 2100 20100,
 A380996,0,recurrence,proven,9 -20 12,3 7 25,
