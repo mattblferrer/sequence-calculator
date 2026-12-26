@@ -529,18 +529,18 @@ static void test_real_formulas() {
     // sine, cosine and tangent
     for (ll n = 0; n <= 300; n++) {
         auto [sine, cosine] = sin_cos_of(n);
-        CHECK_EQUAL(term(493, n).to_string(), std::to_string(*certain_floor(sine, exactly(1))));
-        CHECK_EQUAL(term(494, n).to_string(), std::to_string(*certain_floor(add_fixed(sine, half()), exactly(1))));
-        CHECK_EQUAL(term(480, n).to_string(), std::to_string(n ? *certain_floor(cosine, exactly(1)) : 1));
-        CHECK_EQUAL(term(484, n).to_string(), std::to_string(*certain_floor(add_fixed(cosine, half()), exactly(1))));
+        CHECK_EQUAL(term(493, n).to_string(), std::to_string(n ? certain_floor(sine, exactly(1)).value() : 0));
+        CHECK_EQUAL(term(494, n).to_string(), std::to_string(certain_floor(add_fixed(sine, half()), exactly(1)).value()));
+        CHECK_EQUAL(term(480, n).to_string(), std::to_string(n ? certain_floor(cosine, exactly(1)).value() : 1));
+        CHECK_EQUAL(term(484, n).to_string(), std::to_string(certain_floor(add_fixed(cosine, half()), exactly(1)).value()));
         // floor(sin / cos), with the signs taken care of
         const bool negative = cosine.value.sign < 0;
         const Fixed top = negative ? Fixed{-sine.value, sine.error} : sine,
                     bottom = negative ? Fixed{-cosine.value, cosine.error} : cosine;
         const Fixed top_half = negative ? Fixed{-sine.value - cosine.value / 2, 4} : Fixed{sine.value + cosine.value / 2, 4};
         if (n == 0) continue;
-        CHECK_EQUAL(term(503, n).to_string(), std::to_string(*certain_floor(top, bottom)));
-        CHECK_EQUAL(term(209, n).to_string(), std::to_string(*certain_floor(top_half, bottom)));
+        CHECK_EQUAL(term(503, n).to_string(), std::to_string(certain_floor(top, bottom).value()));
+        CHECK_EQUAL(term(209, n).to_string(), std::to_string(certain_floor(top_half, bottom).value()));
     }
 }
 
