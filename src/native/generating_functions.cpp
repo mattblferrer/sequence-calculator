@@ -147,9 +147,12 @@ struct Evaluator {
     };
     mutable map<const Node *, Partial> partial = {};
 
-    // The same for those without x: the last index, and the result. These don't depend on the size or the stride.
-    using PartialNumbers = map<const Node *, pair<ll, Residue>>;
-    shared_ptr<PartialNumbers> partial_numbers = make_shared<PartialNumbers>();
+    // What is known about numbers without x. It doesn't depend on the size or the stride.
+    struct Numbers {
+        map<const Node *, pair<ll, Residue>> partial;  // the same as above: the last index, and the result
+        vector<Residue> factorials;  // of f.size(), f.size() + 1, ...
+    };
+    shared_ptr<Numbers> numbers = make_shared<Numbers>();
 
     // ---- numbers ----
 
@@ -175,14 +178,18 @@ struct Evaluator {
                 const auto [top, bottom] = exponent(parts[1]);
                 if (bottom == 2) return square_root(parts[0], top);
                 if (bottom != 1) break;
+                f.limits.tick(TICKS_TO_INVERT);
                 const Residue base = number(parts[0]);
                 return top < 0 ? f.invert(f.power(base, -top)) : f.power(base, top);
             }
             case '!': {
                 const ll of = exponent(parts[0]).first;
-                if (of >= 0 && of < f.size()) return f.factorial(of);
+                if (of >= 0 && of < IN_TABLE) return factorial(of);
                 break;
             }
+            case 'b':
+                if (const auto upper = whole(parts[0]), k = whole(parts[1]); upper && k) return binomial(*upper, *k);
+                break;
             case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, f.limits));
             case 'u':
             case 'p':
@@ -204,24 +211,57 @@ struct Evaluator {
                     const ll last = exponent(parts[1]).first;
                     ll at = exponent(parts[0]).first;
                     const bool keep = can_go_on(node);
-                    if (auto found = partial_numbers->find(&node);
-                        keep && found != partial_numbers->end() && found->second.first <= last) {
+                    if (auto found = numbers->partial.find(&node);
+                        keep && found != numbers->partial.end() && found->second.first <= last) {
                         at = found->second.first + 1;
                         total = found->second.second;
                     }
                     for (; at <= last; at++) include(at);
-                    if (keep) partial_numbers->insert_or_assign(&node, pair(at - 1, total));
+                    if (keep) numbers->partial.insert_or_assign(&node, pair(at - 1, total));
                 }
                 f.limits.tick(TICKS_FOR_NUMBER);
                 return total;
             }
             default: break;
         }
+        f.limits.tick(TICKS_FOR_EXACT);
         const Fraction value = exact(node);
         return f.divide(f.from(value.top), f.from(value.bottom));
     }
 
-    static constexpr ll TICKS_FOR_NUMBER = 10, TICKS_TO_INVERT = 50;
+    static constexpr ll TICKS_FOR_NUMBER = 10, TICKS_TO_INVERT = 50, TICKS_FOR_EXACT = 300;
+
+    static constexpr ll IN_TABLE = 1 << 22;  // below all primes. The table only gets as long as it has to
+    Residue factorial(ll n) const {  // for 0 <= n < IN_TABLE
+        if (n < f.size()) return f.factorial(n);
+        vector<Residue> &more = numbers->factorials;
+        while (f.size() + (ll)more.size() <= n) {
+            const ll next = f.size() + (ll)more.size();
+            more.push_back(f.mul(more.empty() ? f.factorial(next - 1) : more.back(), f.from(next)));
+            f.limits.tick(4);
+        }
+        return more[n - f.size()];
+    }
+
+    // The same as in calculate(): 0 for a negative number above
+    Residue binomial(ll upper, ll k) const {
+        if (k < 0 || upper < k) return 0;
+        if (upper < f.size())
+            return f.mul(f.factorial(upper), f.mul(f.inverse_factorial(k), f.inverse_factorial(upper - k)));
+        if (upper < IN_TABLE) {
+            f.limits.tick(TICKS_TO_INVERT);
+            return f.divide(factorial(upper), f.mul(factorial(k), factorial(upper - k)));
+        }
+        k = min(k, upper - k);
+        if (k >= IN_TABLE) {
+            f.limits.tick(TICKS_FOR_EXACT);
+            return f.from(Num(::binomial(BigInt(upper), k, f.limits)));
+        }
+        f.limits.tick(TICKS_TO_INVERT + 4 * k);
+        Residue top = f.one();
+        for (ll i = 0; i < k; i++) top = f.mul(top, f.from(upper - i));
+        return f.divide(top, factorial(k));
+    }
 
     // the root of a fraction, to this power: sqrt(a / b) = sqrt(a b) / b
     Residue square_root(const Node &node, ll power) const {
@@ -292,7 +332,7 @@ struct Evaluator {
     Evaluator without_partial() const {
         return {.f = f, .size = size, .sequences = sequences, .unknown = unknown, .with_slope = with_slope,
                 .indices = indices, .without_zeros = without_zeros, .stride = stride,
-                .partial_numbers = partial_numbers};
+                .numbers = numbers};
     }
 
     Series constant(Residue value) const {

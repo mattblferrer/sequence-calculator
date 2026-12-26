@@ -807,6 +807,16 @@ static void test_running_numbers() {
                         "sum(n=1,sum(m=1,n,sum(k=1,m,k))*x^n)-x/(1-x)^4"})
         for (ll n : {0, 1, 2, 5, 40}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("solve(A=1+x*sum(n=0,sum(k=0,n,a(k))*x^n),1)-solve(A=1+x*A/(1-x),1)", 20), "0");
+    // binomials modulo p against exact ones: 1/2-1/2 keeps the first from being read as a whole number
+    for (string b : {"binomial(n,3)", "binomial(3*n,n)", "binomial(n-4,2)", "binomial(5,n)", "binomial(n^2,n-2)",
+                     "binomial(9*n,8*n)", "binomial(10^9+n,2)", "binomial(10^12+n,4)", "binomial(5*n,3*n)^(n+1)"}) {
+        const string exact = b.substr(0, 9) + "1/2-1/2+" + b.substr(9);
+        for (ll n : {0, 1, 2, 5, 40})
+            CHECK_EQUAL(solved("sum(n=0," + b + "*x^n)-sum(n=0," + exact + "*x^n)", n), "0");
+    }
+    CHECK_EQUAL(solved("sum(n=0,(5*n)!/n!^5*x^n)", 2), "113400");
+    CHECK_EQUAL(solved("sum(n=0,binomial(3*n,n)*x^n)", 5), "3003");
+    CHECK_EQUAL(solved("sum(n=0,binomial(10^12+n,2)*x^n)", 1), "500000000000500000000000");
     auto work = [](const string &text) {
         Limits limits;
         terms_of({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 0}, 1000, 1000, limits);
