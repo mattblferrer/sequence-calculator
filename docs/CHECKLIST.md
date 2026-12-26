@@ -118,7 +118,7 @@ It doesn't depend on the other phases, so it can be done at any time.
 
 **Gate.** Look at the measurements before changing any code.
 
-- [ ] **P11.2** Check the speed on Windows too, with the GCC from MSYS2: Fibonacci(4,000,000) went from 490 to 57 ms in a cloud session
+- [x] **P11.2** Check the speed on Windows too, with the GCC from MSYS2: Fibonacci(4,000,000) went from 490 to 57 ms in a cloud session
 - [ ] **P11.3** Copy the new NTT to `big_integer.cpp` in the competitive programming library, and submit it to Yosupo: multiplication and division of big integers, decimal and hexadecimal
 - [x] **P11.4** A benchmark of `BigInt` in this repo that also runs in WebAssembly, because Yosupo only tests normal processors
 - [ ] **P11.5** SIMD128 for the web page
