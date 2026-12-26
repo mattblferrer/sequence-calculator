@@ -545,7 +545,7 @@ static void test_series() {
     }
     check_same("sum(1/(2^k-1),1)", "sum((1+1/2^k)/((1-1/2^k)*2^(k^2)),1)", 1000);  // Clausen
     for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(2^k,1)", "product(1/2,1)", "product(1/2^k,1)",
-                               "sum(1/k^log(k),1)", "sum(1/prime(k)^2,1)", "sum(1/2^k)", "sum(1/2^k,)", "sum(1/2^k,-1)",
+                               "sum(1/k^log(k),1)", "sum(1/2^k)", "sum(1/2^k,)", "sum(1/2^k,-1)",
                                "sum(1/2^x,1)", "sum(k,1)", "k", "sum(1/2^k,1)+k", "sum(1/factorial(k-3),1)", "sum(1/factorial(k/2),1)",
                                "sum(mu(k)/2^k,0)", "sum(harmonic(k,0)/2^k,1)", "sum(tau(k,2)/2^k,1)", "sum(log(k-9)/2^k,1)"}) {
         bool refused = false;
@@ -599,7 +599,7 @@ static void test_slow_series() {
     check_same("sum(1/(k^2+1),1)", "(pi/tanh(pi)-1)/2", 1500);
     // it can't be split into powers of 1/k, or it doesn't converge
     for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)", "sum(log(k)/k^2,1)",
-                               "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)", "sum(1/prime(k)^2,1)", "product(1+1/k,1)", "product(2,1)"}) {
+                               "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)", "product(1+1/k,1)", "product(2,1)"}) {
         bool refused = false;
         try {
             refused = !(evaluate(series, Precision::at_least(100, no_limits)).error < INFINITY);
@@ -614,9 +614,49 @@ static void test_slow_series() {
     CHECK(*read_table_row("A999999,1,constant,,,,\"sum(sin(1/k)^2,1)\"").largest == 500);
 }
 
+// Sums and products over primes. The Euler product of the zeta function gives closed forms.
+static void test_prime_series() {
+    for (ll places : {30, 100, 400}) {
+        for (auto [series, value] : vector<pair<const char *, const char *>>{
+                 {"product(1-1/prime(k)^2,1)", "6/pi^2"}, {"product(1-1/prime(k)^2,3)", "9/pi^2"},
+                 {"product(1+1/prime(k)^2,1)", "15/pi^2"}, {"product((prime(k)^2+1)/(prime(k)^2-1),1)", "5/2"},
+                 {"product(1/(1-1/prime(k)^3),1)", "zeta(3)"}, {"product(1+1/prime(k)^3,1)", "zeta(3)/zeta(6)"},
+                 {"product(1+1/(prime(k)*(prime(k)-1)),1)", "zeta(2)*zeta(3)/zeta(6)"},
+                 // these only have expansions for p > 7 or so
+                 {"product((1-7/prime(k))*(1+7/prime(k))/(1-49/prime(k)^2)*(1-1/prime(k)^2),5)", "1225/(128*pi^2)"},
+                 {"sum(1/(prime(k)^2-1),1)", "sum(1/prime(k)^2,1)+sum(1/(prime(k)^4-prime(k)^2),1)"}})
+            check_same(series, value, places);
+        for (auto [series, value] : vector<pair<const char *, const char *>>{
+                 {"sum(1/prime(k)^2,1)", "sum(mu(k)/k*log(zeta(2*k)),1)"},
+                 {"sum(1/prime(k)^5,1)", "sum(mu(k)/k*log(zeta(5*k)),1)"}, {"sum(log(1-1/prime(k)^2),1)", "log(6/pi^2)"}, {"sum(arctanh(1/prime(k)^2),1)", "log(5/2)/2"},
+                 {"product(sqrt(1-1/prime(k)^2),1)", "sqrt(6)/pi"}, {"product(exp(1/prime(k)^2),1)", "exp(sum(1/prime(k)^2,1))"},
+                 {"sum(log(1-1/prime(k))+1/prime(k),1)", "sum(mu(k)/k*log(zeta(k)),2)"},
+                 {"product((1-1/prime(k))^(1/prime(k)),1)", "exp(sum(log(1-1/prime(k))/prime(k),1))"}})
+            if (places <= 100) check_same(series, value, places);
+    }
+    check_same("product(1-1/prime(k)^2,1)", "6/pi^2", 1200);
+    // these diverge, or aren't functions of the prime with a power series in 1/p
+    for (const char *series : {"sum(1/prime(k),1)", "product(1-1/prime(k),1)", "product(1/2,1)", "sum(1+1/prime(k)^2,1)", "sum(k/prime(k)^3,1)",
+                               "sum(1/prime(prime(k))^2,1)", "sum(1/prime(k+1)^2,1)", "sum((-1)^prime(k)/prime(k)^2,1)",
+                               "sum(1/sqrt(prime(k))^3,1)", "sum(1/prime(k)^2,99999)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(100, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/prime(k)^2,1)\"").largest == 2100);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"product(1-1/(prime(k)-1)^2,2)\"").largest == 1300);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"product(cos(pi/prime(k)),2)\"").largest == 1100);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
-                                   test_series, test_slow_series};
+                                   test_series, test_slow_series, test_prime_series};
     return run_part(tests, argc, argv);
 }
