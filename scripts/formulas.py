@@ -72,6 +72,7 @@ def rows_for(tool, entries):
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     if sys.argv[3] == "FM":
         wanted = lambda row: row.family == "formulas"
     else:
