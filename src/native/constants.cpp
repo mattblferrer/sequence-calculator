@@ -524,32 +524,88 @@ static const map<string, function<Real(const Precision &)>> CONSTANTS{
     {"dottie", dottie},
 };
 
-static const map<string, function<Real(const Real &)>> FUNCTIONS{
-    {"sqrt", [](const Real &x) { return root(x, 2); }},
-    {"cbrt", [](const Real &x) { return root(x, 3); }},
-    {"log", [](const Real &x) { return log(x); }},
-    {"exp", [](const Real &x) { return exp(x); }},
-    {"sin", [](const Real &x) { return sin(x); }},
-    {"cos", [](const Real &x) { return cos(x); }},
-    {"tan", [](const Real &x) { return sin(x) / cos(x); }},
-    {"arcsin", [](const Real &x) { return arcsin(x); }},
-    {"arccos", [](const Real &x) { return from(pi, x.precision) / 2 - arcsin(x); }},
-    {"arctan", [](const Real &x) { return arctan(x); }},
-    {"sinh", [](const Real &x) { return sinh(x); }},
-    {"cosh", [](const Real &x) { return cosh(x); }},
-    {"tanh", [](const Real &x) { return sinh(x) / cosh(x); }},
-    {"arcsinh", [](const Real &x) { return log(x + root(x * x + Real(1, x.precision), 2)); }},
-    {"arccosh", [](const Real &x) { return log(x + root(x * x - Real(1, x.precision), 2)); }},
-    {"arctanh", [](const Real &x) { return log((Real(1, x.precision) + x) / (Real(1, x.precision) - x)) / 2; }},
+static Real one(const Real &x) { return {1, x.precision}; }
+
+struct Function {
+    function<Real(const Real &)> value;
+    function<Real(const Real &x, const Real &y)> slope;  // where y is the value at x
 };
 
-// Calculates while it reads, with one function for each rank of operators.
+static const map<string, Function> FUNCTIONS{
+    {"sqrt", {[](auto &x) { return root(x, 2); }, [](auto &, auto &y) { return one(y) / (y * 2); }}},
+    {"cbrt", {[](auto &x) { return root(x, 3); }, [](auto &, auto &y) { return one(y) / (y * y * 3); }}},
+    {"log", {[](auto &x) { return log(x); }, [](auto &x, auto &) { return one(x) / x; }}},
+    {"exp", {[](auto &x) { return exp(x); }, [](auto &, auto &y) { return y; }}},
+    {"sin", {[](auto &x) { return sin(x); }, [](auto &x, auto &) { return cos(x); }}},
+    {"cos", {[](auto &x) { return cos(x); }, [](auto &x, auto &) { return -sin(x); }}},
+    {"tan", {[](auto &x) { return sin(x) / cos(x); }, [](auto &, auto &y) { return one(y) + y * y; }}},
+    {"arcsin", {[](auto &x) { return arcsin(x); }, [](auto &x, auto &) { return one(x) / root(one(x) - x * x, 2); }}},
+    {"arccos", {[](auto &x) { return from(pi, x.precision) / 2 - arcsin(x); },
+                [](auto &x, auto &) { return -one(x) / root(one(x) - x * x, 2); }}},
+    {"arctan", {[](auto &x) { return arctan(x); }, [](auto &x, auto &) { return one(x) / (one(x) + x * x); }}},
+    {"sinh", {[](auto &x) { return sinh(x); }, [](auto &x, auto &) { return cosh(x); }}},
+    {"cosh", {[](auto &x) { return cosh(x); }, [](auto &x, auto &) { return sinh(x); }}},
+    {"tanh", {[](auto &x) { return sinh(x) / cosh(x); }, [](auto &, auto &y) { return one(y) - y * y; }}},
+    {"arcsinh", {[](auto &x) { return log(x + root(x * x + one(x), 2)); },
+                 [](auto &x, auto &) { return one(x) / root(x * x + one(x), 2); }}},
+    {"arccosh", {[](auto &x) { return log(x + root(x * x - one(x), 2)); },
+                 [](auto &x, auto &) { return one(x) / root(x * x - one(x), 2); }}},
+    {"arctanh", {[](auto &x) { return log((one(x) + x) / (one(x) - x)) / 2; },
+                 [](auto &x, auto &) { return one(x) / (one(x) - x * x); }}},
+};
+
+// The value of a function of x, and its slope there. If x is only known up to an error, the slope is right for every x
+// within it.
+struct Sloped {
+    Real value, slope;
+
+    Sloped(const Real &constant): value(constant), slope(0, constant.precision) {}
+    Sloped(const Real &value, const Real &slope): value(value), slope(slope) {}
+    bool is_constant() const { return slope.value.is_zero() && slope.error == 0; }
+};
+
+static Sloped operator+(const Sloped &a, const Sloped &b) { return {a.value + b.value, a.slope + b.slope}; }
+static Sloped operator-(const Sloped &a, const Sloped &b) { return {a.value - b.value, a.slope - b.slope}; }
+static Sloped operator-(const Sloped &a) { return {-a.value, -a.slope}; }
+static Sloped operator*(const Sloped &a, const Sloped &b) {
+    return {a.value * b.value, a.slope * b.value + a.value * b.slope};
+}
+static Sloped operator/(const Sloped &a, const Sloped &b) {
+    const Real value = a.value / b.value;
+    return {value, (a.slope - value * b.slope) / b.value};
+}
+static Sloped root(const Sloped &x, ll k) {
+    const Real value = root(x.value, k);
+    return x.is_constant() ? Sloped(value) : Sloped(value, x.slope * value / (x.value * k));
+}
+static Sloped power(const Sloped &x, const Sloped &exponent) {
+    if (x.is_constant() && exponent.is_constant()) return power(x.value, exponent.value);
+    if (optional<ll> n = exponent.value.whole(); n && exponent.is_constant()) {
+        if (*n == 0) return Real(1, x.value.precision);
+        const Real before = power(x.value, Real(*n - 1, x.value.precision));
+        return {before * x.value, before * *n * x.slope};
+    }
+    const Real logarithm = log(x.value), value = exp(exponent.value * logarithm);
+    return {value, value * (exponent.slope * logarithm + exponent.value * x.slope / x.value)};
+}
+
+static Real call(const Function &function, const Real &x) { return function.value(x); }
+static Sloped call(const Function &function, const Sloped &x) {
+    const Real value = function.value(x.value);
+    return x.is_constant() ? Sloped(value) : Sloped(value, function.slope(x.value, value) * x.slope);
+}
+
+static Real solve(const string &equation, const string &start, const Precision &precision);
+
+// Calculates while it reads, with one function for each rank of operators. Number is Real or Sloped.
+template <class Number>
 class ExpressionReader {
 public:
-    ExpressionReader(const string &text, const Precision &precision): text(text), precision(precision) {}
+    ExpressionReader(const string &text, const Precision &precision, optional<Number> x = {})
+        : text(text), precision(precision), x(std::move(x)) {}
 
-    Real read_all() {
-        const Real result = sum();
+    Number read_all() {
+        const Number result = sum();
         if (at < text.size()) fail();
         return result;
     }
@@ -557,6 +613,7 @@ public:
 private:
     const string &text;
     const Precision &precision;
+    optional<Number> x;  // only in an equation
     size_t at = 0;
     map<string, Real> known;
 
@@ -577,31 +634,32 @@ private:
         return stoll(digits);
     }
 
-    Real sum() {
-        Real left = product();
+    Number sum() {
+        Number left = product();
         while (true) {
             if (accept('+')) left = left + product();
             else if (accept('-')) left = left - product();
             else return left;
         }
     }
-    Real product() {
-        Real left = sign();
+    Number product() {
+        Number left = sign();
         while (true) {
             if (accept('*')) left = left * sign();
             else if (accept('/')) left = left / sign();
             else return left;
         }
     }
-    Real sign() {
+    Number sign() {
         if (accept('-')) return -sign();
-        const Real base = single();
+        const Number base = single();
         return accept('^') ? power(base, sign()) : base;
     }
-    Real single() {
-        if (at < text.size() && isdigit((unsigned char)text[at])) return {whole_number(), precision};
+    Number single() {
+        if (at < text.size() && isdigit((unsigned char)text[at])) return Real(whole_number(), precision);
         if (accept('(')) return rest_of_brackets();
         const string name = word(isalnum);
+        if (name == "x" && x) return *x;
         if (auto constant = CONSTANTS.find(name); constant != CONSTANTS.end()) {
             auto found = known.find(name);  // each constant is only calculated once
             if (found == known.end()) found = known.emplace(name, constant->second(precision)).first;
@@ -609,11 +667,15 @@ private:
         }
         if (!accept('(')) fail();
         if (name == "root") {
-            const Real x = sum();
+            const Number inside = sum();
             if (!accept(',')) fail();
             const ll k = whole_number();
             if (k < 1 || k > 250 || !accept(')')) fail();
-            return root(x, k);
+            return root(inside, k);
+        }
+        if (name == "solve") {
+            const string equation = up_to(','), start = up_to(')');
+            return solve(equation, start, precision);
         }
         if (name == "zeta" || name == "Gamma") {
             const ll top = whole_number(), bottom = accept('/') ? whole_number() : 1;
@@ -622,15 +684,83 @@ private:
         }
         auto called = FUNCTIONS.find(name);
         if (called == FUNCTIONS.end()) fail();
-        return called->second(rest_of_brackets());
+        return call(called->second, rest_of_brackets());
     }
-    Real rest_of_brackets() {
-        const Real inside = sum();
+    string up_to(char end) {  // not counting those inside of brackets
+        const size_t start = at;
+        for (int depth = 0; at < text.size() && (depth > 0 || text[at] != end); at++) depth += (text[at] == '(') - (text[at] == ')');
+        if (!accept(end)) fail();
+        return text.substr(start, at - 1 - start);
+    }
+    Number rest_of_brackets() {
+        const Number inside = sum();
         if (!accept(')')) fail();
         return inside;
     }
 };
 
+// ---- equations ----
+
+// Such as -1.25
+static Real decimal(const string &text, const Precision &precision) {
+    const bool negative = !text.empty() && text[0] == '-';
+    const size_t point = min(text.find('.'), text.size()), first = negative;
+    const string whole = text.substr(first, max(point, first) - first), rest = point < text.size() ? text.substr(point + 1) : "0";
+    auto is_number = [](const string &part) {
+        return !part.empty() && part.size() <= 18 && part.find_first_not_of("0123456789") == string::npos;
+    };
+    if (!is_number(whole) || !is_number(rest)) throw EvalError(Failure::Internal, "cannot read the number " + text);
+    const Real x = Real(stoll(whole), precision) +
+                   Real(stoll(rest), precision) / Real(big_pow(10, (ll)rest.size(), *precision.limits).shift(precision.limbs), 0, precision);
+    return negative ? -x : x;
+}
+
+// |x| in units of its last place
+static double in_units(const Real &x) {
+    double size = 0;
+    for (size_t i = x.value.a.size(); i-- > 0;) size = size * (double)BigInt::BASE + x.value.a[i];
+    return (size + x.error) * (1 + 1e-9);
+}
+
+// A better y for the equation f(x) = 0, with about twice as many right digits, up to the precision of y.
+//
+// D has the slope of f everywhere within "reach" of y. If it can't be 0, and all of y - f(y) / D is within reach too, then
+// f has exactly one zero within reach, and that is in y - f(y) / D (the interval Newton method). f(y) needs all places,
+// but the slope only half of them, because f(y) starts with that many zeros.
+static Real newton_step(const string &f, const Real &y, double slope) {
+    const Precision &precision = y.precision, half{precision.limbs / 2 + 2, precision.limits};
+    const Real exact(y.value, 0, precision), value = ExpressionReader<Real>(f, precision, exact).read_all();
+    const double reach = 2 * in_units(value.to(half)) / slope + 2;
+    Real near = exact.to(half);
+    near.error += reach;
+    const Real slopes = ExpressionReader<Sloped>(f, half, Sloped(near, one(near))).read_all().slope;
+    // The same whole numbers stand for a number that is larger by the places in between. That undoes itself here.
+    const Real step = Real(value.value, value.error, half) / slopes;
+    const Real full_step(step.value, step.error, precision);
+    if (!(slopes.least_size() > 0) || !(in_units(full_step.to(half)) < reach))
+        throw EvalError(Failure::Internal, "it isn't certain that " + f + " has exactly one zero there");
+    return exact - full_step;
+}
+
+// The x near the start with f(x) = 0. Where it ends up is decided with 72 places, so it is always the same solution.
+static Real solve(const string &f, const string &start, const Precision &precision) {
+    const Precision first{8, precision.limits};
+    Real y = decimal(start, first);
+    double slope = 0;
+    for (int steps = 0;; steps++) {
+        const Sloped at_y = ExpressionReader<Sloped>(f, first, Sloped(y, one(y))).read_all();
+        const Real step = at_y.value / at_y.slope;
+        if (!(step.error < 1e30) || steps == 100) throw EvalError(Failure::Internal, "no solution of " + f + " = 0 near " + start);
+        y = Real(y.value - step.value, 0, first);
+        slope = at_y.slope.size();
+        if ((int)step.value.a.size() <= 4) break;  // below 1 / 10^36
+    }
+    vector<int> limbs{precision.limbs + 2};
+    while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
+    for (; !limbs.empty(); limbs.pop_back()) y = newton_step(f, y.to({limbs.back(), precision.limits}), slope);
+    return y.to(precision);
+}
+
 Real evaluate(const string &expression, const Precision &precision) {
-    return ExpressionReader(expression, precision).read_all();
+    return ExpressionReader<Real>(expression, precision).read_all();
 }

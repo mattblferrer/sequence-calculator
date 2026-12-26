@@ -71,6 +71,29 @@ don't do that by hand. To keep one a draft for another reason, leave a step for 
 change the code or the site data become drafts again, because they have to include it first. So finish one pull request at
 a time, just before merging it.
 
+### Titles
+
+Commits and pull requests have titles like `area: Verb what changed (ID)`, of at most 72 characters. The rest goes in the
+description.
+
+| Area | For |
+|---|---|
+| `CD`, `LR` and the other family codes, or a batch such as `CD-1` | sequences: their algorithms, tables, scripts, tests and notes |
+| `native` | several families at once, and what they share in `src/native/` |
+| `num`, `engine`, `cli`, `web`, `scripts`, `tools`, `tests`, `docs` | the other changes in that part of the repo. `web` includes `src/wasm/` |
+| `build` | CMake and GitHub Actions |
+| `process` | how we work: this file, titles, pull requests |
+| `finish` | only the commits of `finish.py` |
+
+- After the area comes a verb with a capital, such as Add, Fix, Remove or Speed up. There is no period at the end.
+- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`. If none fits, it is
+  what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20). Those about a family always have
+  one. The others have one if anything fits.
+- Leave the titles of merge commits as Git and GitHub write them.
+
+`scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
+it also checks that there is an ID. Commits from before this rule stay as they are.
+
 ### Leaving steps for later
 
 Sessions that run at the same time would conflict in `docs/ledger/`, `docs/families/` and `web/data/`, so they leave those
@@ -89,7 +112,7 @@ git push
 
 It merges `main`, runs the steps that were left, gets the b-files, packs the site data, runs the tests and the full
 check, updates the ledger, and commits. If there are conflicts that it can't resolve, it says so: resolve them, `git
-add` the files, and run it again. In a cloud session, it takes about 20 minutes, and 45 the first time, to download 5 GB
+add` the files, and run it again. In a cloud session, it takes about an hour, and longer the first time, to download 5 GB
 of b-files. There, run it in the background, and push only if it says "Finished".
 
 `python scripts/ready.py` says what is left without changing anything.
@@ -230,7 +253,7 @@ it in WSL. GitHub Actions runs both.
 - American English in code, comments and copy.
 - Nothing may need a Unix shell.
 - Commit on a branch without asking, but never on `main`. Make small commits while you work: one change each, with its
-  tests, that builds and can be reverted alone.
+  tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.

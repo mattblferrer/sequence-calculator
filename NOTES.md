@@ -356,9 +356,28 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   | A298813, A343308 | The last digit of the b-file is rounded up |
   | A352484, A352485 | The b-file is wrong from digit 5,086 or 5,087 on, of 10,001 |
 
-- **What is left,** by words in the names: about 2,200 equations such as "greatest x satisfying 3*x^2 - cos(x) = 3*sin(x)",
-  1,400 sums, 370 products, 340 with functions such as Bessel's, 220 integrals, 180 continued fractions, and 2,500 others.
-- **`calculator.wasm`** grew by 26 KB, and the tables by 340 KB.
+- **`calculator.wasm`** grew by 26 KB, and the tables by 340 KB. The equations added 35 KB and 100 KB.
+
+### Constants that solve an equation
+
+- **1,827 more constants are solutions of equations,** such as "least x > 0 satisfying x^2 = 2*cos(x)", which becomes
+  `solve(x^2-2*cos(x),1.0)`. The number at the end says which solution it is. `fit_constants` takes it from the known
+  digits, with as few as possible: 2 are enough for nearly all.
+- **How it works:** Newton's method, with about twice as many right digits in each step. The slope comes from the same
+  code as the value: every operation works on a value and its slope together (`Sloped` in `constants.cpp`).
+- **The error bound is proven, not estimated.** The last step uses the slope everywhere in a small range around the solution.
+  If that can't be 0, there is exactly one solution in the range, and the step says how far off it can be (the interval
+  Newton method). So double solutions, such as that of x^2 = 0, are refused.
+- **Speed:** about 2.5 times as long as calculating the equation once, because all steps but the last need few digits.
+- **Compared with mpmath:** 1,597 times, with random solutions to 400 places. None was off by more than its bound.
+- **23 b-files with 10,000 digits are wrong near the end,** after digit 8,400 at the earliest, so these sequences aren't
+  native. mpmath gives other digits from exactly the same place on as we do, each time. The files probably ran out of
+  precision:
+  A198866, A199082, A199962, A199963, A200004, A200010, A200013, A200109, A200119, A200127, A200133, A200225,
+  A200233, A200288, A200289, A200292, A200294, A200303, A200304, A200307, A200611, A201586, A201738.
+- **A105172** isn't native: the last digit in the OEIS, number 100, is rounded up.
+- **What is left,** by words in the names: about 960 infinite sums and 180 products, 540 sums and products over primes and
+  other sets, 310 values of zeta and similar functions, 230 integrals, 180 continued fractions, and 3,100 others.
 
 ## b-files
 
