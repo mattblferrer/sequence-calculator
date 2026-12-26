@@ -1,6 +1,6 @@
 # Decisions
 
-D1 to D4, D11 and D13 to D24 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+D1 to D4, D11 and D13 to D25 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
 The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
 
@@ -29,7 +29,8 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D21 | Which format do the files in `web/data/` have? | **CSV with named columns for `tables/`**, because the meaning of its columns depends on the row. Chosen by the developer. `names/` and `terms/` stay plain text: many names have commas, and a spreadsheet would round long terms. |
 | D22 | When is a pull request ready to merge? | **When it isn't a draft and the tests are green**, chosen by the developer. GitHub Actions makes it a draft while steps are left. For that, `scripts/ready.py` compares the code and site data with those of the last full check, recorded in `docs/ledger/checked.json`. `scripts/finish.py` does what is left, also in a cloud session, one pull request at a time. |
 | D23 | What do titles of commits and pull requests look like? | **`area: Verb what changed (ID)`**, chosen by the developer. The area is a family or a part of the repo, and the ID is the checklist item, such as P9.3, or else the batch, sequence or decision. See AGENTS.md, "Titles". `scripts/ready.py` checks it, but only for commits made after this rule. |
-| D24 | What if the b-file of A357975 is wrong? | **Use the definition**, chosen by the developer. Its b-file leaves out every prime factor above 229, so 4,655 of its 10,000 terms are wrong, from n = 233 on. The terms in the entry, its programs and A109763 all agree with the definition. `tools/wrong_bfiles.csv` lists how many terms are wrong. `check_native` reports them, and fails if the number changes or a term in the entry is wrong. That is the only exception to D18, and another b-file needs its own decision. |
+| D24 | What if the b-file of A357975 is wrong? | **Use the definition**, chosen by the developer. Its b-file leaves out every prime factor above 229, so 4,655 of its 10,000 terms are wrong, from n = 233 on. The terms in the entry, its programs and A109763 all agree with the definition. `tools/wrong_bfiles.csv` lists how many terms are wrong. `check_native` reports them, and fails if the number changes or a term in the entry is wrong. That is an exception to D18, and another b-file needs its own decision, see D25. |
+| D25 | What if the b-files of A073009 and A248678 are wrong? | **Use the definitions**, chosen by the developer, as in D24. The last 5 of 10,001 digits are wrong for A073009, the sum of 1/n^n, and 507 of 1,000 for A248678, all from digit 439 on. Exact fractions give the same digits as the calculator, and the digits in the entries are right. |
 
 ## Changes
 
@@ -45,3 +46,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-26, D14:** physical constants are left out too, both measured ones and those that are exact by definition, because
   their digits don't come from mathematics.
 - **2026-12-26, D24:** added.
+- **2026-12-26, D25:** added.

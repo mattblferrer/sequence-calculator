@@ -339,7 +339,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   the pentagonal number theorem. All digits in the b-files match, up to 20,000.
 - **A closed form comes first.** `constants.py` only tries sums once it finds no more expressions without them.
 - **Mistakes in the OEIS,** where exact fractions give other digits: A261114 from digit 43 on, and the b-files of A248678 from
-  digit 439 on and of A073009 from digit 9,997 on, the last 5.
+  digit 439 on and of A073009 from digit 9,997 on, the last 5. The latter two are native, with the definition (D25).
 - **What is left:** about 530 that converge too slowly, and 43 that have more digits in their b-file than these limits, such as
   1/Fibonacci(k), sigma(k)/2^k and zeta(k)/k!.
 
