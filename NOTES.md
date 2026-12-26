@@ -256,24 +256,46 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **Where a sum ends:** after 16 terms that are 0 because the powers of x are too high. It used to count all terms that are
   0, so `sum(n=1,A010051(n)*x^n)` ended at the gap between the primes 523 and 541, and gave 0 for 541. No row in
   `web/data/` had such a sum.
-- **How much of SR it covers:** about 6 in 10. Of 200 random sequences, 123 got a row that gives all terms, b-files
-  included. Before the reader knew sums inside sums, `N`, numerators, conditions and transforms in words, it was 111 of
-  the same 200. If only the terms in the entries counted, it would be 19,000 of the 25,435.
-- **Trial with the b-files,** not in `web/data/` yet:
+- **Too much work:** all known terms together may take about 25 seconds.
+- **As a test of the fit,** one term was changed in each of 698 sequences, and then none of them got a row.
 
-  | Batch | Rows | Left out: can't be read | Too much work | Other |
-  |---|---|---|---|---|
-  | SR-2 | 48 | 50 | 0 | 2 |
-  | SR-120 | 64 | 17 | 14 | 5 |
+### All batches
 
-  `check_native` compared all published terms of these 112 and of the 123 above, 306,785 in total, and none was wrong. As
-  another test, one term was changed in each of 698 sequences, and then none of them got a row.
-- **Too much work:** all known terms together may take about 25 seconds. About 1 in 8 sequences need more, half of them up
-  to 3 times as much. Most have an equation or a sum with 200 to 10,000 terms in the b-file.
-- **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
-  old entries often describe theirs in words. Those need another family or a row by hand.
-- **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
-  are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
+- **17,963 sequences of SR got a row,** and with those from SR-1 that is 3 in 4 of the family. All batches ran together,
+  because a formula can use the sequence of any other. The rows take 1.2 MB in `web/data/tables/`.
+- **1,390 sequences moved to other families,** with `docs/to_finish/sr-rest.txt`. They aren't power series, but their
+  names have words such as "expansion of n": 641 to TF, 588 to DF, 80 to FF, 48 to CD and 33 to GR.
+- **About 6,000 are left,** so most batches aren't complete:
+
+  | Why | Sequences |
+  |---|---|
+  | No generating function that the script can read | 3,449 |
+  | Too much work | 1,008 |
+  | The formula has a sequence that isn't native and has no row | 482 |
+  | The formula doesn't give the terms, often because the script misunderstood it | 318 |
+  | An equation that can't be solved one coefficient after the other | 226 |
+  | Powers such as 1/x are left over | 166 |
+  | A sum such as `sum(n=0,(1+x)^(n^2)/2^(n+1))`, where each coefficient is an infinite sum | 113 |
+  | Other reasons, each for fewer than 100 | about 230 |
+
+- **What can't be read** mostly needs new algorithms: theta series of lattices that only have a name or a matrix (over
+  300), products of Dirichlet series (about 90), sequences of bits from shift registers (about 60), McKay-Thompson series
+  and mock theta functions. Many others only describe their series in words.
+- **No single sequence holds up many others.** Of the 482, the one that is needed most, A289061, would add 13.
+- **Long sums and products are calculated in x^n.** The term of `product(n=1,1/(1-x^n)^n)` for n = 100 only has powers of
+  x^100, so it has 100 times fewer coefficients. All terms together take about n log(n) steps instead of n^2. That
+  added 353 sequences that were too much work.
+- **Sums and products of numbers go on from the last one.** `product(k=0,n-1,3/2+k)` started again for each n, and those
+  steps weren't counted as work. So A006633 was allowed to n = 1,000, which took over a minute. Now it takes 1 second.
+- **Binomials and factorials are calculated modulo p,** also above the number of coefficients. As exact numbers, they took
+  up to 19 times longer, and weren't counted either. Of 1,000 random rows, all but one now take 1 to 5 nanoseconds for
+  each unit of work here.
+- **Theta functions** have many ways to be written, such as `theta_3(q)` without a variable, or `theta_2` with q for q^4.
+  Reading those added 124 sequences.
+- **`check_native` computes few terms alone,** as for the constants, because one term of a series takes as long as the list
+  of all of them. It still compares every term. That takes 1 to 3 minutes for 1,500 sequences instead of 8 to 30.
+- **What could be added:** the two kinds above with the most sequences, lattices and Dirichlet series, McKay-Thompson
+  series (they need the formulas for each class), and systems of equations with several unknown series.
 
 ## Digits of constants
 
