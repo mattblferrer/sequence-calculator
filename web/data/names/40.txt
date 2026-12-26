@@ -49,6 +49,8 @@ A400537 Number of lattice points of the 24-cell whose vertices are the permutati
 A400538 Number of lattice points of the truncated tetrahedron whose vertices are the permutations of (+-n, +-n, +-3n) with an even number of minus signs.
 A400539 Number of lattice points of the tetrakis hexahedron whose vertices are (+-3n,0,0), (0,+-3n,0), (0,0,+-3n) and (+-2n,+-2n,+-2n).
 A400561 a(n) is the maximum numbers of regions (both closed or open) outside a strictly convex n-polygon, delimited by the n edges and the n*(n-3)/2 diagonals of the polygon itself, where all these elements (edges and diagonals) are extended to infinity as straight lines.
+A400575 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n,n-k-1) * n^k.
+A400576 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n^2,n-k-1).
 A400618 Sum of the distinct entries in the central row and central column of the (2*n + 1) X (2*n + 1) square spiral.
 A400624 Number of dense tilings of a 5 X n rectangle by unit squares and the Ferrers tile (3,1,1).
 A400630 Number of semi-meanders with n crossings and winding number n-4, for n >= 4.
@@ -72,6 +74,7 @@ A400871 The number of ordered pairs of exponential divisors (d_1, d_2) of n^2 su
 A400872 The total number of exponential divisors of the exponential divisors of n.
 A400873 The total sum of exponential divisors of the exponential divisors of n.
 A400874 The total sum of infinitary divisors of the infinitary divisors of n.
+A400936 Product of the distinct entries in the central row and column of the (2*n + 1) X (2*n + 1) square spiral.
 A400937 Squares visited by knight moves on a diagonally numbered Q1 board and always taking the available unvisited square with the shortest distance to the bisecting line of Q1. In the case of a tie, first squares with the larger row index are preferred, second the square with larger column index is preferred. Starting square is labeled 1.
 A400963 Decimal expansion of the real solution to x^5 - 5*x^4 - 10*x^3 - 10*x^2 - 5*x - 1 = 0.
 A400967 a(n) is the number of boundary lattice points minus the number of interior lattice points of the regular tetrahedron with vertices (0,0,0), (n,n,0), (n,0,n) and (0,n,n).
@@ -124,6 +127,13 @@ A401544 Numbers k such that the alternating group A_k does not contain an elemen
 A401572 Numbers k such that reversal(k) = (2/3)*k - 2, and congruent to 5 mod 10.
 A401573 Numbers k such that reversal(k) = (3/2)*k + 3, and congruent to 8 mod 10.
 A401616 Decimal expansion of Pi/6 - 2*log(2)/Pi.
+A401629 a(n) = Product_{k=0..n} binomial(3*n - k, k).
+A401630 a(n) = 2*(n - 1)!*(binomial(n+1, 3) + binomial(n, 3)).
+A401631 a(n) = 2*n^(n-1)*(binomial(n+1, 3) + binomial(n, 3)).
+A401632 a(n) = 2*(n^(n-1) - (n-1)!)*(binomial(n+1,3) + binomial(n,3)).
+A401633 a(n) = 2*(binomial(n+1, 3) + binomial(n, 3))*Sum_{m=0..n-2} binomial(n-2, m)*(n - 1)!/(n - m - 2)!.
+A401634 a(n) = 2*Sum_{i=1..n-1} Sum_{1<=j<k<=n} abs(i-k)*binomial(i+j-2, i-1)*binomial(2*n-i-k-1, n-i-1).
+A401635 a(n) = Product_{k=0..n} binomial(4*n - k, k).
 A401652 a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = a(n-1) - 1.
 A401684 Number of lattice points on the complete edge skeleton of a stella octangula.
 A401696 Number of unordered factorizations of n into its distinct and pairwise infinitarily coprime infinitary prime power divisors.
@@ -136,6 +146,8 @@ A401799 Number of nonempty convex vertex sets in the n-tetrahedral (Johnson) gra
 A401809 Records of A401756.
 A401810 Indices of records of A401756.
 A401835 Number of different amounts that can be paid with exactly n euro coins (1, 2, 5, 10, 20, 50 cents, 1 and 2 euros).
+A401865 a(n) = Sum_{d|n} floor(sqrt(d-1)).
+A401866 a(n) = Sum_{d|n} d * floor(sqrt(d-1)).
 A401867 Number of minimum independent dominating sets in the n-prism graph.
 A401876 Number of induced cubes in the Kneser graph KG(n,2).
 A401882 Rational part of x(n), where x(1) = 1, x(2) = 2 and x(n) = x(n-1) + sqrt(6)*x(n-2).
@@ -196,10 +208,13 @@ A402532 Decimal expansion of 1 + sqrt(2) + sqrt(2 + 2*sqrt(2)).
 A402543 Decimal expansion of Sum_{k>=1} O(k-1)/(k+1)^2, where O(k) = A350669(k)/A350670(k) is the k-th odd harmonic number (or harmonic number of the second kind).
 A402545 Decimal expansion of Sum_{k>=1} H(2*k)/(2^(2*k)*k*(2*k-1)), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number.
 A402561 Number of permutations p of [n] such that |p(i) - p(i-1)| <= 3 and |p(i) - p(i-2)| <= 4 and |p(i) - p(i-3)| <= 5.
+A402565 a(n) = Product_{k=2..n} (prime(k)^2 - 1).
+A402577 a(n) = (prime(n) + 1)!.
 A402591 a(n) = 1 if n is squarefree or twice a squarefree number (A005117), otherwise 0.
 A402604 Number of distinct sums payable with exactly n Euro banknotes (5, 10, 20, 50, 100, 200, 500 Euros).
 A402648 Decimal expansion of the optimal slope Λ in the spinless modular bootstrap bound Δ_1 <= c/Λ + o(c) on the lightest non-vacuum primary of a unitary, compact 2D CFT with no extra conserved currents.
 A402662 Decimal expansion of zeta'(0)/zeta(0) + gamma*(1 - gamma) - 2.
+A402663 a(n) = (n + 2) * Sum_{k=0..n} binomial(n, 2*k) * CatalanNumber(k).
 A402708 a(n) = 4*a(n-1) + 3*a(n-2) - 2*a(n-3) for n >= 3, starting with a(0) = 1, a(1) = 1, and a(2) = 7.
 A402752 Decimal expansion of Sum_{k>=0} 1/Fibonacci(2*k+1)!.
 A402782 Decimal expansion of Sum_{k>=1} exp(-k) * sigma(k)/k, where sigma(k) = A000203(k) is the sum of divisors of k.
@@ -235,6 +250,7 @@ A403355 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1).
 A403356 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / k.
 A403357 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / (k * 2^k).
 A403358 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / (k * 2^(2*k)).
+A403481 a(n) = (2^n - 2)*(2^n - 1) + 1.
 A403490 Exponent of the highest power of 2 dividing the n-th Lucas number A000032(n).
 A403553 a(n) = (n^7 - 133*n^6 + 7567*n^5 - 238705*n^4 + 4514620*n^3 - 51317050*n^2 + 323778084*n - 855600696)/72; abs(a(n)) is prime for 0 <= n <= 51.
 A403578 a(n) = (n^8 - 196*n^7 + 16778*n^6 - 819232*n^5 + 24953417*n^4 - 485458348*n^3 + 5889519916*n^2 - 40717623024*n + 122708062656)/576; abs(a(n)) for 0 <= n <= 46 are 47 distinct primes.

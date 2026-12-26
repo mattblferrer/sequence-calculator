@@ -19,6 +19,14 @@ A110063 Expansion of -(3 - x + 2*x^2) / (1 - x^3 + x^4).
 A110064 a(n+4) = a(n+1) - a(n), a(0) = 1, a(1) = -4, a(2) = 0, a(3) = 1.
 A110090 Numerators of sequence of rationals defined by r(n) = n for n<=1 and for n>1: r(n) = (sum of denominators of r(n-1) and r(n-2))/(sum of numerators of r(n-1) and r(n-2)).
 A110111 Sequence associated to the recurrence b(n) = b(n-1) + 3*b(n-2).
+A110117 a(n) = floor(n * (sqrt(2) + sqrt(3))).
+A110118 a(n) = floor(n*(sqrt(6) + sqrt(2) + 2)/4).
+A110131 Determinant of n X n matrix M_{i,j} = 2^i*P_i(j), where P_i(j) is the Legendre polynomial of order i at j and i and j are 0-based.
+A110132 a(n) = floor(n/2)^ceiling(n/2).
+A110138 a(n) = ceiling(n/2)^floor(n/2).
+A110139 a(n) = floor(n/2)^floor(n/2).
+A110145 a(n) = Sum_{k=0..n} C(n,k)^2*mod(k,2).
+A110147 a(n) = 10^((n^2-n)/2).
 A110151 Expansion of x*(-1+3*x-5*x^2+4*x^3+2*x^4+2*x^6) / ((x-1)*(2*x^4-4*x^3+3*x^2-3*x+1)*(x^4-2*x^3+2*x^2+1)).
 A110158 Expansion of x^4 / ((x+1)*(2*x^3-2*x^2-2*x+1)*(x-1)^2).
 A110159 a(n) = (n+1)(n+2)(n+3)(9n^2 + 26n + 20)/120.
@@ -26,8 +34,11 @@ A110161 Expansion of x*(1-x^2)/(1-x^2+x^4).
 A110164 Expansion of (1-x^2)/(1+2*x).
 A110185 Coefficients of x in the partial quotients of the continued fraction expansion exp(1/x) = [1, x - 1/2, 12*x, 5*x, 28*x, 9*x, 44*x, 13*x, ...]. The partial quotients all have the form a(n)*x except the constant term of 1 and the initial partial quotient which equals (x - 1/2).
 A110191 Decimal expansion of 1/6 - 1/(2*Pi).
+A110195 a(n) = 11^((n^2-n)/2).
+A110199 a(n) = Sum_{k=0..floor(n/2)} Catalan(k).
 A110202 a(n) = sum of squares of numbers < 2^n having exactly 2 ones in their binary representation.
 A110206 Row sums of triangle A110205, where A110205(n,k) equals the sum of cubes of numbers < 2^n having exactly k ones in their binary expansion.
+A110207 a(n) = sum of cubes of numbers < 2^n having exactly floor(n/2) + 1 ones in their binary expansion.
 A110210 a(n+3) = 6*a(n) - 5*a(n+2), a(0) = -1, a(1) = 1, a(2) = -5.
 A110211 a(n+3) = 6*a(n) - 5*a(n+2), a(0) = -1, a(1) = 3, a(2) = -15.
 A110213 a(n+3) = 6*a(n) - 5*a(n+2), a(0) = 1, a(1) = -7, a(2) = 35.
@@ -44,6 +55,8 @@ A110287 a(n) = 17*2^n.
 A110288 a(n) = 19*2^n.
 A110293 a(2*n) = A001570(n), a(2*n+1) = A011943(n+1).
 A110294 a(2*n) = A028230(n), a(2*n+1) = -A067900(n+1).
+A110295 a(n) = 2^(n-1) * prime(n).
+A110299 a(n) = Sum_{i=0..n-1} 2^i*prime(n-i).
 A110307 Expansion of (1+2*x)/((1+x+x^2)*(1+5*x+x^2)).
 A110308 Expansion of -x*(2+x)/((1+x+x^2)*(1+5*x+x^2)).
 A110309 Expansion of (1+3*x+x^2)/((1+x+x^2)*(1+5*x+x^2)).
@@ -58,13 +71,19 @@ A110344 a(n) = Sum_{k=0..n-1} (n+k) = n(3n-1)/2 if n is even; a(n) = Sum_{k=0..n
 A110345 a(n) = n + (n+1) + (n+2) + ... n terms if n is odd, else a(n) = n + (n-1) + (n-2) + ... n terms = n(n+1)/2 = n-th triangular number if n is even.
 A110349 a(n) = n + (n+1) + (n-1) + (n+2) + (n-2) ... n terms.
 A110365 a(1)=2, a(n+1) = a(n)*A010888(a(n)).
+A110372 a(n) = F(n+1)!/F(n)! where F(n) = n-th Fibonacci number.
+A110388 a(n) = F(n)*F(n+1) mod 9, where F(n) = n-th Fibonacci number.
 A110391 a(n) = L(3*n)/L(n), where L(n) = Lucas number.
+A110392 a(n) = L((2n+1)^2)/L(2n+1), where L(n) = Lucas Number.
 A110399 Expansion of (theta_3(q)*theta_3(q^7) - 1)/2 in powers of q.
 A110422 a(n) = sum( (-1)^(r+1)*(n-r)*r, r = 1..floor(n/2) ).
 A110426 The r-th term of the n-th row of the following array contains the sum of r successively decreasing integers beginning from n, 0 < r <= n (see Example).
 A110427 The r-th term of the n-th row of the following array contains the sum of r successively decreasing integers beginning from n. 0 < r <= n. Sequence contains the leading diagonal.
 A110450 a(n) = n*(n+1)*(n^2+n+1)/2.
 A110451 a(n) = n*(4*n^2 + 2*n + 1).
+A110468 a(n) = (2*n + 1)!/(n + 1).
+A110477 a(n) = Sum_{k=1..n} k*(prime(k) - k).
+A110485 n^2 followed by n followed by n^4 followed by n^3.
 A110512 Expansion of (1 + x)/(1 + x + 2x^2).
 A110513 Expansion of (1 + x)/(1 + 2x + x^3).
 A110514 Expansion of (1 - x + x^2 + x^3)/(1 - x^2 - x^4 + x^6).
@@ -75,17 +94,21 @@ A110526 a(n+3) = 3*a(n+2) + 5*a(n+1) + a(n), a(0) = 0, a(1) = 1, a(2) = 3.
 A110527 a(n+3) = 3*a(n+2) + 5*a(n+1) + a(n), a(0) = 0, a(1) = 1, a(2) = 8.
 A110528 a(n+3) = 3*a(n+2) + 5*a(n+1) + a(n), a(0) = 1, a(1) = 10, a(2) = 37.
 A110532 a(n) = floor(n/2) + floor(n/5).
+A110533 a(n) = floor(n/2) * floor(n/5).
 A110544 Decimal expansion of -Integral {x=1..2} log Gamma(x) dx.
 A110549 Period 8: repeat [1, 2, 4, 3, 3, 4, 2, 1].
 A110550 Periodic {1,3,2,4,4,2,3,1}.
 A110551 Period 6: repeat [1, 3, 5, 5, 3, 1].
 A110553 Column 12 of an array illustrated in A089584 and related to A034261.
+A110556 a(n) = binomial(2*n-1, n)*(-1)^n.
+A110567 a(n) = n^(n+1) + 1.
 A110568 Period 6: repeat [1, 0, 2, 2, 0, 1].
 A110569 Period 6: repeat [2, 1, 3, 3, 1, 2].
 A110593 a(1) = 3, a(n+1) = 2*(3^n).
 A110594 a(1) = 4, a(2) = 12, for n>1: a(n) = 3*4^(n-1).
 A110595 a(1)=5. For n > 1, a(n) = 4*5^(n-1) = A005054(n).
 A110601 a(n) = phi(n)*tau(n)^2, where phi is Euler's totient function and tau(n) is the number of divisors of n.
+A110609 a(n) = n * binomial(2*n, n-1).
 A110610 Maximal value of sum(p(i)p(i+1),i=1..n), where p(n+1)=p(1), as p ranges over all permutations of {1,2,...,n}.
 A110611 Minimal value of Sum_{i=1..n} p(i)*p(i+1), where p(n+1)=p(1), as p ranges over all permutations of {1,2,...,n}.
 A110613 a(n+3) = 5*a(n+2) - 2*a(n+1) - 8*a(n), a(0) = 1, a(1) = 0, a(2) = 3.
@@ -119,6 +142,8 @@ A110694 Kekulé numbers for certain benzenoids.
 A110712 Expansion of eta(q)^3 * eta(q^5) * eta(q^10)^2 / eta(q^2)^2 in powers of q.
 A110807 n times largest n-digit number.
 A110831 a(n) = 3*n^2 + 27*n + 1.
+A110833 a(n) = (prime(n)+1)^2.
+A110903 Difference between the factorial of n and the double factorial of n.
 A110906 Expansion of (1 +34*x +121*x^2)/((1-x)*(x^2 -14*x +1)).
 A110907 Number of points in the standard root system version of the D_3 (or f.c.c.) lattice having L_infinity norm n.
 A110935 a(n) = if n mod 2 = 0 then 8*F(n)-n otherwise 8*F(n)-4, where F() = Fibonacci numbers A000045.
@@ -133,7 +158,9 @@ A110945 Decimal expansion of (cosecant of 1 degree)^(1/4).
 A110946 Decimal expansion of (cosecant of 1 degree)^(1/5).
 A110948 Decimal expansion of e^(cosecant of 1 degree).
 A110953 Starting a priori with the fraction 1/1, the denominators of fractions built according to the rule: add top and bottom to get the new bottom, add top and 9 times the bottom to get the new top.
+A110958 a(n) = floor(e^(n+1) - e^n) - Fibonacci(n).
 A111003 Decimal expansion of Pi^2/8.
+A111075 a(n) = F(n) * Sum_{k|n} 1/F(k), where F(k) is the k-th Fibonacci number.
 A111080 Sum of numbers under a triangle on a spiral staircase of width 10.
 A111085 Number of semi-magic 3-dimensional hypercubes with 27 entries and magic sum n.
 A111086 Number of 3 X 3 X 3 X 3 magic cubes with magic sum 3n.
@@ -141,7 +168,12 @@ A111108 a(n) = A001333(n) - (-2)^(n-1), n > 0.
 A111110 Expansion of x*(x^4 - x^3 + 4x^2 - 3x + 1)/(1 - 5x + 9x^2 - 8x^3 + 2x^4 - x^5).
 A111112 a(n) = 412*n^6 - 408*n^5 - 1130*n^4 - 360*n^3 + 2368*n^2 - 912*n + 15*(1 - (-1)^n).
 A111120 Decimal expansion of sum_{k=1..inf} 1/2^(prime(k)-k).
+A111136 a(n) = Sum_{k=1..n} Fibonacci(prime(k)).
+A111139 a(n) = n! * Sum_{k=0..n} Fibonacci(k)/k!.
+A111140 a(n) = (n!/(n+1))*Sum_{k=0..n} binomial(n+k-1,k)/k!.
 A111144 a(n) = n*(n+13)*(n+14)/6.
+A111179 a(n) = Sum_{k=1..n} prime(k)!, where prime(k) is k-th prime.
+A111181 a(n) = prime(n) - pi(n).
 A111182 Decimal expansion of Sum_{k>=1} Pi^(-k)*prime(k).
 A111216 a(n) = 31*a(n-1)-a(n-2).
 A111217 d_7(n), tau_7(n), number of ordered factorizations of n as n = rstuvwx (7-factorizations).
@@ -149,6 +181,7 @@ A111218 d_8(n), tau_8(n), number of ordered factorizations of n as n = rstuvwxy 
 A111219 d_9(n), tau_9(n), number of ordered factorizations of n as n = rstuvwxyz (9-factorizations).
 A111220 d_10(n), tau_10(n), number of ordered factorizations of n as n = rstuvwxyza (10-factorizations).
 A111221 d_11(n), tau_11(n), number of ordered factorizations of n as n = rstuvwxyzab (11-factorizations).
+A111254 a(n) = Prime[n+2]+Prime[n]+1.
 A111258 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+601)^2 = y^2.
 A111262 a(n) = (1/n)*Sum_{k=1..n} F(4*k)*B(2*n-2*k)*binomial(2*n,2*k), where F are Fibonacci numbers and B are Bernoulli numbers.
 A111277 Number of permutations avoiding the patterns {2413,4213,2431,4231,4321}; also number of permutations avoiding the patterns {3142,3412,3421,4312,4321}; number of weak sorting class based on 2413 or 3142.
@@ -169,6 +202,9 @@ A111384 a(n) = binomial(n,3) - binomial(floor(n/2),3) - binomial(ceiling(n/2),3)
 A111385 a(n) = binomial(n,4) - binomial(floor(n/2),4) - binomial(ceiling(n/2),4).
 A111396 a(n) = n*(n+7)*(n+8)/6.
 A111400 P(P(n)) - P(P(n-1)), where P(n) = (n+1)*(n+2)*(n+3)/6 (see A000292).
+A111403 a(n) = f(f(n+1)) - f(f(n)), where f(m) = 2^m.
+A111420 a(n) = Sum_{q=0..n} Stirling2(n+1,q)^2*q!.
+A111454 a(n) = (n-4)^(n-3) - (n-3)^(n-4) + 1.
 A111460 Decimal expansion of the square root of sine of 1 degree.
 A111461 Decimal expansion of the fourth root of sine of 1 degree.
 A111466 a(1) = 1, a(n+1) = a(n) - F(n+1), if F(n+1) <= a(n), else a(n+1) = a(n) + F(n+1). F(n) is the n-th Fibonacci number (A000045).
@@ -200,6 +236,10 @@ A111586 G.f.: -x*(1+x+x^2+2*x^3+3*x^4+3*x^5+x^6-x^7-x^9)/((1+x)*(-1+2*x+x^3)).
 A111587 a(n) = 2*a(n-1) + 2*a(n-3) + a(n-4), a(0) = 1, a(1) = 4, a(2) = 9, a(3) = 20.
 A111590 Decimal expansion of the square of cosine of 1 degree.
 A111591 Decimal expansion of the cube of cosine of 1 degree.
+A111597 Lah numbers: a(n) = n!*binomial(n-1,6)/7!.
+A111598 Lah numbers: a(n) = n!*binomial(n-1,7)/8!.
+A111599 Lah numbers: a(n) = n!*binomial(n-1,8)/9!.
+A111600 Lah numbers: a(n) = n!*binomial(n-1,9)/10!.
 A111613 Decimal expansion of (cosine of 1 degree)^4.
 A111623 Decimal expansion of (cosine of 1 degree)^5.
 A111639 Expansion of (3+8*x-3*x^2-2*x^3)/((x^2+4*x+1)*(x^2-2*x-1)).
@@ -212,6 +252,8 @@ A111645 Expansion of (x+1)*(1-3*x)/((x^2+4*x+1)*(x^2-2*x-1)).
 A111647 a(n) = A001541(n)*A001653(n+1)*A002315(n).
 A111648 a(n) = A001541(n)^2 + A001653(n+1)^2 + A002315(n)^2.
 A111649 a(n) = A001541(n)*A001653(n+1) + A001541(n)*A002315(n) + A001653(n+1)*A002315(n).
+A111651 n appears 3n times.
+A111652 3n appears n times.
 A111659 Decimal expansion of the square root of cosine of 1 degree.
 A111661 Expansion of eta(q)^4 * eta(q^2) * eta(q^6)^5 / eta(q^3)^4 in powers of q.
 A111662 Expansion of x^2*(1-x)*(x^2+x+1)*(x^6+x^3+1)/((2*x-1)*(2*x^9-x^6+x^3-1)).
@@ -219,6 +261,7 @@ A111663 Expansion of (-1+x^3+x^6+x^9)/((1-x)*(2*x-1)*(x^2+1)*(x^2+x+1)*(x^4-x^2+
 A111664 Decimal expansion of the cube root of cosine of 1 degree.
 A111665 Expansion of (-1+x+2*x^2+5*x^4+3*x^3) / ((x-1)*(x+1)*(x^2-3*x+1)*(1+x^2)).
 A111666 Expansion of (-2+3*x+3*x^2+4*x^3+3*x^4-5*x^5)/((x-1)*(x+1)*(1+x^2)*(x^2-3*x+1)).
+A111682 a(n) = (2n)^(2n) - (2n-1)!*(3n)!/((n-1)!*(2n)!).
 A111691 Decimal expansion of the fourth root of cosine of 1 degree.
 A111692 Decimal expansion of the fifth root of cosine of 1 degree.
 A111694 a(1) = 1+2-3 = 0, a(2) = 4+5+6-7 = 8, a(3) = 8+9+10+11-12 = 26, a(4) = 13+14+15+16+17-18 = 57, ...
@@ -249,7 +292,9 @@ A111767 Decimal expansion of abs(log(tan(1 degree))).
 A111769 Decimal expansion of abs(log_10(tan 1 degree)).
 A111770 Decimal expansion of 1/abs(log_10(tan 1 degree)).
 A111802 a(n) = n^2 - n - 1 for n>3; a(1)=1; a(2)=2; a(3)=3.
+A111868 The work performed by a function f:{1,...,n} -> {1,...,n} is defined to be work(f) = Sum_{i=1..n} |i - f(i)|; a(n) is equal to sum(work(f)) where the sum is over all functions f:{1,...,n}->{1,...,n}.
 A111889 A repeated permutation of {0,...,8}.
+A111911 a(n) = (4*n+1)!/( (2*n+1)! * ((n+1)!)^2 ).
 A111912 Expansion of x*(2 +3*x +x^2 -2*x^5 -x^7 -x^8)/((1-x)*(1+x)*(1-x^4+x^8)).
 A111913 Expansion of x*(-2-3*x-x^2+x^7+x^8+2*x^4) / ((x-1)*(x+1)*(x^8-x^4+1)).
 A111914 Expansion of -x^2*(x^4-2*x^3+x^2-2*x+1)*(x+1)^2 / ((x-1)*(x^8-x^4+1)).
@@ -264,19 +309,27 @@ A111952 a(n) = 3*n mod 7.
 A111954 a(n) = A000129(n) + (-1)^n.
 A111955 a(n) = A078343(n) + (-1)^n.
 A111958 Lucas numbers (A000032) mod 8.
+A111968 a(n) = Sum_{k=0..n} C(n,k)^2*C(n+k,k)^3, where C := binomial.
 A111973 Expansion of ((eta(q^2)eta(q^4))^6/(eta(q)eta(q^8))^4-1)/4 in powers of q.
 A111989 G.f.: 1/(1-6*x+8*x^3).
 A111990 Convolution of A111989 with itself.
 A111991 Second convolution of A111989.
+A112019 a(n) = Sum_{k=0..n} binomial(n,k) * binomial(n+k,k)^2.
 A112027 a(1)=1; then successively add 1, divide by 2, add 2 and then total up the last 4 terms.
+A112028 a(n) = Sum_{k=0..n} binomial(n+k,k)^3.
+A112029 a(n) = Sum_{k=0..n} binomial(n+k, k)^2.
 A112030 a(n) = (2 + (-1)^n) * (-1)^floor(n/2).
 A112031 Numerator of 3/4 + 1/4 - 3/8 - 1/8 + 3/16 + 1/16 - 3/32 - 1/32 + 3/64 + ....
 A112032 Denominator of 3/4 + 1/4 - 3/8 - 1/8 + 3/16 + 1/16 - 3/32 - 1/32 + 3/64 ...
 A112033 a(n) = 3 * 2^(floor(n/2) + 1 + (-1)^n).
+A112035 a(n) = Sum_{k=0..n} k*C(n,k)^2*C(n+k,k)^3, where C := binomial.
+A112036 a(n) = Sum_{k=0..n} k*C(n,k)^3*C(n+k,k), where C := binomial.
 A112087 a(n) = 4*(n^2 - n + 1).
 A112091 Number of idempotent order-preserving partial transformations (of an n-element chain).
 A112132 Period 4: repeat [1, 3, 1, 7].
 A112133 First differences of A112063.
+A112141 Product of the first n semiprimes.
+A112228 Product of the first n (semiprimes - 1).
 A112238 Decimal expansion of (secant of 1 degree)^2.
 A112244 Decimal expansion of secant of 1 degree.
 A112246 Decimal expansion of (secant of 1 degree)^4.
@@ -297,9 +350,15 @@ A112298 Expansion of (a(q) - 3*a(q^2) + 2*a(q^4)) / 6 in powers of q where a() i
 A112299 Expansion of x * (1 - x) * (1 - x^2) * (1 - x^3) / (1 - x^8) in powers of x.
 A112300 Expansion of x * (1 - x)^2 * (1 - x^2) / (1 - x^6) in powers of x.
 A112301 Expansion of (eta(q) * eta(q^16))^2 / (eta(q^2) * eta(q^8)) in powers of q.
+A112328 a(n) = (n+1)*binomial(2n+2,n+1)-3*4^n+binomial(2n,n).
 A112329 Number of divisors of n if n odd, number of divisors of n/4 if n divisible by 4, otherwise 0.
+A112332 a(n) = Product_{k=0..n-1} k!*binomial(2k,k).
 A112335 Row sums of number triangle A112334.
 A112347 Kronecker symbol (-1, n) except a(0) = 0.
+A112368 a(n) = Sum_{i=0..n} 2^i*i!.
+A112369 a(n) = -1 + Sum_{i=0..n} 2^i*i!.
+A112370 a(n) = Sum_{i=0..n} 3^i*i!.
+A112385 a(n) = 6*binomial(4*n-1,n-1)/(4*n-1).
 A112387 a(n) = 2^(n/2) if n is even and a(n-1) - a(n-2) if n is odd, a(1) = 1.
 A112414 a(n) = 3*n + 7.
 A112415 a(n) = C(1+n,1) * C(2+n,1) * C(4+n,2).
@@ -325,6 +384,7 @@ A112524 a(n) = a(n-1) + 2*n^2 with a(1) = 1.
 A112525 Expansion of 1/(1 - 100*x^2 - 100*x^3).
 A112526 Characteristic function for powerful numbers.
 A112533 Expansion of (4+49*x+108*x^2-432*x^3+54675*x^5)/((1-27*x^2)*(1-6*x+27*x^2)*(1+6*x+27*x^2)).
+A112541 a(n) = Sum_{k=0..n} (n-k)! * n^k.
 A112553 Expansion of 1/( (1+x^2)*(1-x+x^2) ).
 A112575 Chebyshev transform of the second kind of the Pell numbers.
 A112576 A Chebyshev-related transform of the Fibonacci numbers.
@@ -335,6 +395,7 @@ A112622 If p^b(p,n) is the highest power of the prime p dividing n, then a(n) = 
 A112624 If p^b(p,n) is the highest power of the prime p dividing n, then a(n) = Product_{p|n} b(p,n)!.
 A112627 Decimal equivalent of number defined by last k bits of the infinite binary string ...0011001100110011 (numbers with leading zeros omitted).
 A112628 Decimal expansion of 2*sqrt(2)/Pi.
+A112639 a(n) = floor(r^n) where r is the smallest Pisot number (real root r=1.3247179... of x^3-x-1).
 A112651 Numbers k such that k^2 == k (mod 11).
 A112652 a(n) squared is congruent to a(n) (mod 12).
 A112653 a(n) squared is congruent to a(n) (mod 13).
@@ -353,10 +414,16 @@ A112831 Number of non-intersecting cycle systems in a particular directed graph.
 A112848 Expansion of eta(q)*eta(q^2)*eta(q^18)^2/(eta(q^6)*eta(q^9)) in powers of q.
 A112851 a(n) = (n-1)*n*(n+1)*(n+2)*(2*n+1)/40.
 A112884 Number of bits required to represent binomial(2^n, 2^(n-1)).
+A112983 a(n) = 2^(n+1) mod n.
 A112986 Crossing number of K_{4,n} on the real projective plane.
+A112987 a(n) = 2^(2^n mod n) for n > 0; a(0) = 2.
+A112997 Sum of first n primes minus sum of their indices.
 A113011 Decimal expansion of 1/(sqrt(e) - 1).
 A113021 Expansion of x^2/(1 - 2*x + 2*x^2 - x^3 - x^4).
+A113022 a(n) = size of union of 2^k (mod 10^n), 0 < k <= 5^n.
 A113032 a(n) = Sum_{k=0..floor(n/8)} binomial(n-5*k, 3*k).
+A113048 Binomial(4n,n)/(3n+1) mod 4.
+A113052 Binomial(5n,n)/(4n+1) mod 5.
 A113061 Sum of cube divisors of n.
 A113063 Associated with theta series of hexagonal net with respect to a node.
 A113066 Expansion of (1 + x)^2/((1 + x + x^2)*(1 + 3*x + x^2)).
@@ -364,6 +431,7 @@ A113067 Expansion of -x/((x^2+x+1)*(x^2+3*x+1)); invert transform gives signed v
 A113070 Expansion of ((1+x)/(1-2*x))^2.
 A113071 Expansion of g.f. ((1+x)/(1-3*x))^2.
 A113119 Total number of digits in all n-digit nonnegative integers.
+A113122 a(n) = Sum_{i=1..n} F(i)^F(n-i+1).
 A113127 Expansion of (1 + x + x^2 + x^3)/(1-x)^2.
 A113142 Expansion of x(1-3x+x^2+x^3)/(1+x)^2.
 A113175 Replace each prime p in prime-factorization of n with p-th Fibonacci number.
@@ -387,6 +455,7 @@ A113253 Corresponds to m = 7 in a family of 4th-order linear recurrence sequence
 A113254 Corresponds to m = 8 in a family of 4th-order linear recurrence sequences given by a(n) = m^4*a(n-4) + (2*m)^2*a(n-3) - 4*a(n-1), a(0) = -1, a(1) = 4, a(2) = -13 + 6*(m-1) + 3*(m-1)^2, a(3) = (-8+m^2)^2.
 A113255 Corresponds to m = 9 in a family of 4th-order linear recurrence sequences given by a(n) = m^4*a(n-4) + (2*m)^2*a(n-3) - 4*a(n-1), a(0) = -1, a(1) = 4, a(2) = -13 + 6*(m-1) + 3*(m-1)^2, a(3) = (-8+m^2)^2.
 A113256 Corresponds to m = 10 in a family of 4th-order linear recurrence sequences given by a(n) = m^4*a(n-4) + (2*m)^2*a(n-3) - 4*a(n-1), a(0) = -1, a(1) = 4, a(2) = -13 + 6*(m-1) + 3*(m-1)^2, a(3) = (-8+m^2)^2.
+A113258 Ascending descending base exponent transform of factorials.
 A113260 Expansion of (-1 + psi(q)^5/psi(q^5) - 25q^2 psi(q)*psi(q^5)^3)/5 in powers of q where psi(q) is a Ramanujan theta function.
 A113261 Expansion of (9*phi(q)*phi(q^3)^5 - phi(q)^5*phi(q^3))/8 in powers of q where phi(q) is a Ramanujan theta function.
 A113262 One quarter of the number of solutions to a^2 + b^2 + 3*c^2 + 3*d^2 = n.
@@ -406,6 +475,7 @@ A113406 Half the number of integer solutions to x^2 + 4 * y^2 = n.
 A113418 Expansion of (eta(q^2)^7*eta(q^4)/(eta(q)*eta(q^8))^2-1)/2 in powers of q.
 A113421 Expansion of eta(q)^2 * eta(q^4) * eta(q^6)^2 * eta(q^12) / eta(q^3)^2 in powers of q.
 A113422 a(n) = floor((5*n^2+1)/3).
+A113424 a(n) = (6*n)!/((3*n)!*(2*n)!*n!).
 A113435 a(n) = a(n-1) + Sum_{k=0..n/3} a(n-3k) with a(0)=1.
 A113436 First row of A113435.
 A113437 Second row of A113435.
@@ -421,6 +491,7 @@ A113447 Expansion of i * theta_2(i * q^3)^3 / (4 * theta_2(i * q)) in powers of 
 A113448 Expansion of (eta(q^2)^2 * eta(q^9) * eta(q^18)) / (eta(q) * eta(q^6)) in powers of q.
 A113449 Sum of the square root of n-th square triangular number and n-th Pell (or lambda) number (A000129).
 A113450 Difference between the square root of n-th square triangular number and n-th lambda number given by the recurrence f(n) = 2f(n-1) + f(n-2), f(1) = 1, f(2)= 2.
+A113473 n repeated 2^(n-1) times.
 A113476 Decimal expansion of (log(2) + Pi/sqrt(3))/3.
 A113477 Decimal expansion of Gamma(1/3)^3/(2^(4/3)*Pi).
 A113497 Ascending descending base exponent transform of sequence A000034(n) = 1 + n mod 2.
@@ -428,6 +499,7 @@ A113531 a(n) = 1 + 2*n + 3*n^2 + 4*n^3 + 5*n^4 + 6*n^5.
 A113532 a(n) = 1 + 2*n + 3*n^2 + 4*n^3 + 5*n^4 + 6*n^5 + 7*n^6.
 A113541 Numbers k such that 18*k^2+1 is multiple of 19.
 A113554 Decimal expansion of average of e^(1/e) and Pi.
+A113597 a(n) = F(F(n+1)) - F(F(n)), where F() = Fibonacci numbers.
 A113618 a(n) = 1 + 2*n + 3*n^2 + 4*n^3 + 5*n^4 + 6*n^5 + 7*n^6 + 8*n^7.
 A113630 a(n) = 1 + 2*n + 3*n^2 + 4*n^3 + 5*n^4 + 6*n^5 + 7*n^6 + 8*n^7 + 9*n^8.
 A113632 a(n) = 1 + 2*n + 3*n^2 + 4*n^3 + 5*n^4 + 6*n^5 + 7*n^6 + 8*n^7 + 9*n^8 + 10*n^9.
@@ -436,11 +508,13 @@ A113655 Reverse blocks of three in the sequence of natural numbers.
 A113657 Decimal expansion of 1/1089.
 A113661 Expansion of (phi(x)^3/phi(x^3) - 1)/6 where phi() is a Ramanujan theta function.
 A113675 Decimal expansion of 1/8991.
+A113677 a(n) = (2*n+1)!*(2*n-2)!/(2*((n-1)!)*(n!)^2), n=1,2,... .
 A113679 Expansion of (1-x-2x^2)/(1-x).
 A113684 Expansion of x(1-x^2-x^3)/((1-x)(1-x-x^2))^2.
 A113694 Decimal expansion of 10/44955.
 A113726 A Jacobsthal convolution.
 A113727 A Pell convolution.
+A113753 a(n) = Fibonacci(n-1) + prime(n).
 A113754 Number of possible squares on an n^2 X n^2 grid.
 A113763 Non-multiples of 13, or numbers not divisible by 13.
 A113770 Partial sums of A113311(n)^2.
@@ -465,12 +539,17 @@ A113829 a(n) = a(n-1) + 2^(k(n)), where k(n) is the n-th term of the sequence of
 A113841 a(n) = a(n-1) + 2^A047240(n) for n>1, a(1)=1.
 A113847 Decimal expansion of beta'(0) : the derivative of the Dirichlet beta function evaluated at zero.
 A113854 a(n) = sum(2^(A047240(i)-1), i=1..n).
+A113857 a(n) = binomial(4+2*n, n) * binomial(9+2*n, 4+n).
 A113861 a(n) = (1/9)*((6*n - 7)*2^(n-1) - (-1)^n).
 A113867 a(n) = a(n-1) + 2^(A047258(n)) for n>1, a(1)=1.
 A113870 a(n) = a(n-1) + 2^(k(n)), where k(n) is the n-th term of the sequence formed by k(1)=0 together with the numbers A042963.
 A113876 a(n) = a(n-1) + 2^(k(n)), where k(n) is the n-th term of the sequence formed by k(1)=0 together with the numbers A042964.
+A113888 a(n) = C(2*n+1,n)*C(2*n+6,n+1).
+A113894 a(n) = binomial(2*n, n) * binomial(2*n+5, n).
+A113895 a(n) = C(2+2*n, n) * C(7+2*n, 2+n).
 A113920 G.f.: (x^3 - x + 1)^3/(x^3*(1 - x)^3).
 A113922 G.f.: (1+14*x+x^2)^3/((1-x))^4.
+A113935 a(n) = prime(n) + 3.
 A113946 Series expansion of Farey rational polynomial based on A112627.
 A113954 Expansion of (1-2x^2)/((1-2x)(1+x)^2).
 A113957 Sum of the divisors of n which are not divisible by 7.
@@ -481,6 +560,7 @@ A113979 Number of compositions of n with an even number of 1's.
 A113980 Number of compositions of n with an odd number of 1's.
 A114014 Expansion of g.f. (1 + 2*x)^4/((1 + x)*(1 - 16*x^2)).
 A114040 a(0) = 1, a(1) = 9, a(n) = 6*a(n-1) - a(n-2) - 4.
+A114043 Take an n X n square grid of points in the plane; a(n) = number of ways to divide the points into two sets using a straight line.
 A114046 Numbers x such that x^2 - 92*y^2 = 1 for some y.
 A114047 x such that x^2 - 13*y^2 = 1.
 A114048 x-values in the solution to x^2 - 19*y^2 = 1.
@@ -488,6 +568,7 @@ A114049 x such that x^2 - 21*y^2 = 1.
 A114050 x-values in the solution to x^2 - 22*y^2 = 1.
 A114051 x such that x^2 - 23*y^2 = 1.
 A114052 x such that x^2 - 27*y^2 = 1.
+A114059 a(n) = binomial(3+2*n, n) * binomial(8+2*n, 3+n).
 A114091 Number of partitions of n into parts that are distinct mod 3.
 A114112 a(1)=1, a(2)=2; thereafter a(n) = n+1 if n odd, n-1 if n even.
 A114113 a(n) = sum{k=1 to n} (A114112(k)). (For n>=2, a(n) = sum{k=1 to n} (A014681(k)) =sum{k=1 to n} (A103889(k)).).
@@ -495,8 +576,11 @@ A114119 Row sums of triangle A114118.
 A114122 Expansion of (1+x)^2/(1+2x-4x^3-4x^4).
 A114124 Decimal expansion of logarithm of A112302.
 A114182 F(4n) - 2n - 1 where F(n) = Fibonacci numbers. Also, the floor of the log base phi of sequence A090162 (phi = (1+Sqrt(5))/2).
+A114185 a(n) = Fibonacci(2*n) - n - 1.
 A114196 Expansion of (1-3x)/(1-6x+8x^2+x^3).
+A114198 a(n) = Sum_{k=0..n} binomial(n,k)^2*F(k+1).
 A114199 Row sums of a Pascal-Fibonacci triangle.
+A114201 a(n) = C(2*n+1,n+1)*C(2*n+6,n).
 A114203 Row sums of a Pascal-Jacobsthal triangle.
 A114208 Number of permutations of [n] having exactly one fixed point and avoiding the patterns 123 and 231.
 A114209 Number of permutations of [n] having exactly two fixed points and avoiding the patterns 123 and 231.
@@ -504,15 +588,23 @@ A114210 Number of derangements of [n] avoiding the patterns 123 and 231.
 A114211 a(n) = (5*n^3+12*n^2+n+6)/6.
 A114215 Number of derangements of [n] avoiding the patterns 123, 132 and 213.
 A114220 a(n) = Sum_{k=0..floor(n/2)} (k - (k-1)*0^(n-2*k)).
+A114238 a(n) = binomial(2+2*n, 2+n) * binomial(7+2*n, n).
+A114239 a(n) = (n+1)(n+2)^3*(n+3)(n^2 + 4n + 5)/120.
 A114240 a(n) = (n+1)*(n+2)^2*(n+3)*(7*n^2 + 23*n + 20)/240.
 A114241 a(n) = (n+1)*(n+2)*(n+3)*(11*n^2 + 29*n + 20)/120.
 A114242 a(n) = (n+1)(n+2)^2*(n+3)^2*(n+4)(2n+5)/720.
 A114243 a(n) = (n+1)*(n+2)^2*(n+3)*(n+4)*(3*n+5)/240.
 A114244 a(n) = (n+1)*(n+2)^2*(n+3)*(7n^2 + 28n + 30)/360.
+A114251 a(n) = C(3+2*n,3+n)*C(8+2*n,0+n).
+A114252 a(n) = C(4+2*n,4+n)*C(9+2*n,0+n).
+A114253 a(n) = C(5+2*n,5+n)*C(10+2*n,0+n).
 A114254 Sum of all terms on the two principal diagonals of a 2n+1 X 2n+1 square spiral.
 A114285 Expansion of g.f. (1 - 3*x)/((1 - x)*(1 - x^2)).
+A114286 Sum of the cubes of the first n cubefree numbers.
 A114291 Number of combinatorial types of achiral n-dimensional polytopes with n+3 vertices, where a polytope is achiral if one of its geometric realizations has a reflection-symmetry.
 A114307 Length of the cycle for Lucas numbers mod 10^n.
+A114310 (n-1)!*(n!-n*(n-1)/2).
+A114311 a(n) = n! - n(n-1)/2.
 A114358 Let M(n) be the n X n matrix m(i,j)=min(i,j) for 1<=i,j<=n then a(n) is the trace of M(n)^(-6).
 A114359 Let M(n) be the n X n matrix m(i,j)=min(i,j) for 1<=i,j<=n; then a(n) is the trace of M(n)^(-7).
 A114360 Let M(n) be the n X n matrix m(i,j)=min(i,j) for 1<=i,j<=n then a(n) is the trace of M(n)^(-8).
@@ -521,26 +613,33 @@ A114364 a(n) = n*(n+1)^2.
 A114427 Decimal expansion of the real solution of x^3-x^2-x-4 = 0.
 A114431 Decimal expansion of the real solution of x^3 - x^2 - 2x - 4 = 0.
 A114444 a(n) = 16*n*(n+2).
+A114458 Integer part of sqrt(n)+sqrt(n+1)+sqrt(n+2).
+A114459 Integer part of sqrt(n)+sqrt(n+1)+sqrt(n+2)+sqrt(n+3).
+A114460 Integer part of sqrt(n)+sqrt(n+1)+sqrt(n+2)+sqrt(n+3)+sqrt(n+4).
 A114479 Kekulé numbers for certain benzenoids.
 A114480 Kekulé numbers for certain benzenoids.
 A114481 Kekulé numbers for certain benzenoids.
 A114490 Decimal expansion of log_10(3).
 A114493 Decimal expansion of log_10(4).
+A114496 a(n) = Sum_{k=0..n} binomial(n,k) * binomial(2n+k,k).
 A114540 Number of correct decimal digits given by the n-th convergent to the golden ratio.
 A114542 Expansion of -x*(x+1)/(9389*x^3 + 4691*x^2 - 1).
 A114543 Expansion of x*(1+x)/((1+2*x)*(1-2*x-768*x^2)).
 A114553 a(n) = 25*a(n-2) + 48*a(n-3) with a(0) = 0, a(1) = a(2) = 1.
 A114568 a(n) = 4694*a(n-2) + 9380*a(n-3) for n >= 3 with a(0) = 0 and a(1) = a(2) = 1.
 A114569 a(n) = 9*4^n - 1.
+A114574 a(n) = p*p! where p = prime(n).
 A114594 Decimal expansion of (e^Pi)*(Pi^e).
 A114598 Decimal expansion of Pi^2*(Pi/2 - 1).
 A114602 Decimal expansion of (Pi - 3)*Pi^2/3.
 A114619 a(n) = 2*A079291(n) (twice squares of Pell numbers).
 A114620 2*A084158 (twice Pell triangles).
+A114633 a(n) = (n+1)*(n+2)/2 * Sum_{k=0..floor(n/2)} n!/(n-2*k)!.
 A114637 Nonnegative numbers excluding 1 and 2.
 A114643 Number of real primitive Dirichlet characters modulo n.
 A114646 Let M(n) be the n X n matrix m(i,j)=min(i,j) for 1<=i,j<=n then a(n) is the trace of M(n)^(-4).
 A114647 Expansion of (3 -4*x -3*x^2)/((1-x^2)*(1-2*x-x^2)); a Pellian-related sequence.
+A114654 Discriminant of the polynomial x^n + x + 1.
 A114688 Expansion of (1 +3*x -x^2)/((1-x^2)*(1-2*x-x^2)); a Pellian-related sequence.
 A114689 Expansion of (1 +4*x -x^2)/((1-x^2)*(1-2*x-x^2)); a Pellian-related sequence.
 A114695 Three consecutive elements of the sequence built from a quadratic form over four consecutive Fibonacci numbers A000045.
@@ -553,12 +652,21 @@ A114725 The first entry of the vector v[n]=Mv[n-1], where M is the 6 X 6 matrix 
 A114749 a(n) = a(n-1) + 4*a(n-2) + 6*a(n-3) + 4*a(n-4) + a(n-5).
 A114752 a(2n)=2n, a(2n+1)=4n+1.
 A114753 a(n) = n if odd, else 2n-1.
+A114763 a(n) = floor(sqrt(5)*10^n)^2.
+A114764 a(n) = floor(sqrt(6)*10^n)^2.
+A114765 a(n) = floor(sqrt(7) * 10^n)^2.
+A114766 a(n) = floor(sqrt(8)*10^n)^2.
+A114768 a(n) = floor(3^(1/3)*10^n)^3.
+A114772 a(n) = floor(7^(1/3)*10^n)^3.
 A114775 Expansion of x^2*(1+x^2)*(1 - x^4 + x^7)/((1 - x^4 + x^6)*(1 - x^4 - x^6)).
 A114798 Cubic polynomial coefficients such that an elliptical term is zero.
 A114803 Integers when g2^3-27*g3^2=0 in cubic polynomials of the form: w^2=4*x^3-g2*x-g3.
 A114810 Number of complex, weakly primitive Dirichlet characters modulo n.
 A114811 Number of real, weakly primitive Dirichlet characters modulo n.
 A114849 F(4n+4)/F(4)-F(3n+3)/F(3) where F(n)=A000045(n).
+A114850 (n-th semiprime)^(n-th semiprime).
+A114853 a(n) = floor(n^n/n!!).
+A114854 a(n) = floor(n^(n/2)/n!!).
 A114864 Decimal expansion of EulerGamma/2 + log(2).
 A114878 a(n) = (1/15)*(3*Fibonacci(5*(n+1)) - 5*Fibonacci(4*(n+1))).
 A114940 Decimal expansion of the infinite sum Sum_{k>=1} sin(k)/k!.
@@ -582,6 +690,7 @@ A115053 Series expansion of x*(x+3)^2/(3*x+1)^2.
 A115054 G.f.: (x^3+6*x+2)^2/(x^2+x+1)^2.
 A115055 Lower level digraph derived from a voltage graph.
 A115056 a(n) = n*(n^2-1)*(3*n+2).
+A115066 Chebyshev polynomial of the first kind T(n,x), evaluated at x=n.
 A115067 a(n) = (3*n^2 - n - 2)/2.
 A115069 a(n) = 3^b(n), where b(n) is #{primes p=1 mod 3 dividing n}.
 A115070 a(n) = phi(n)/3^b(n), where b(n) is #{primes p=1 mod 3 dividing n}.
@@ -597,6 +706,7 @@ A115130 Partial sums of A005557.
 A115132 Partial sums of A064059.
 A115133 Partial sums of A064061.
 A115135 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+617)^2 = y^2.
+A115143 a(n) = -4*binomial(2*n-5, n-4)/n for n > 0 and a(0) = 1.
 A115155 Expansion of (eta(q^3) * eta(q^5))^3 + (eta(q) * eta(q^15))^3 in powers of q.
 A115164 a(n) = 3*a(n-1) + 4*a(n-2), with a(0) = 3, a(1) = 7, a(3) = 9, for n > 2.
 A115205 a(n) = binomial(n, 9) + 1.
@@ -615,13 +725,16 @@ A115271 Partial sums of floor((n+4)/4)^2.
 A115274 a(n) = n + A115273(n), where A115273(n) = 0 for n = 1..3.
 A115283 Diagonal sums of correlation triangle for 3-2*0^n.
 A115285 Diagonal sums of correlation triangle for 1,3,4,4,4,...(A113311).
+A115286 a(n) = (1/6)*(n^6+3*n^4+12*n^3+8*n^2).
 A115291 Expansion of (1+x)^3/(1-x).
 A115293 Row sums of correlation triangle for (1+x)^3/(1-x).
 A115294 Diagonal sums of correlation triangle for (1+x)^3/(1-x).
 A115295 Partial sums of squares of A115291(n).
 A115335 a(0) = 3, a(1) = 5, a(2) = 1, and a(n) = (2^(1 + n) - 11*(-1)^n)/3 for n > 2.
+A115338 a(n) = Fibonacci(floor(sqrt(n))).
 A115339 a(2n-1)=F(n+1), a(2n)=L(n), where F(n) and L(n) are the Fibonacci and the Lucas sequences.
 A115341 a(n) = abs(A154879(n+1)).
+A115342 a(n) = 1 + (n-6)*2^(n-1).
 A115357 Period 6: repeat [1, 1, 1, 0, 2, 0].
 A115360 Period 6: repeat [1,-1,1,0,0,0].
 A115364 a(n) = A000217(A001511(n)), where A001511 is one more than the 2-adic valuation of n, and A000217(n) is the n-th triangular number, binomial(n+1, 2).
@@ -642,6 +755,7 @@ A115491 Number of monic irreducible polynomials of degree 5 in GF(2^n)[x].
 A115492 Number of monic irreducible polynomials of degree 2 in GF(2^n)[x,y].
 A115500 Number of monic irreducible polynomials of degree 1 in GF(2^n)[x1,x2,x3,x4].
 A115504 Number of monic irreducible polynomials of degree 1 in GF(2^n)[x1,x2,x3,x4,x5].
+A115519 a(n) = n*(1+3*n+6*n^2)/2.
 A115521 Decimal expansion of (Glaisher^12/(2^(4/3) * Pi * e^EulerGamma))^(Pi^2/8).
 A115522 Decimal expansion of (Glaisher^12/(2*Pi*e^EulerGamma))^(Pi^2/6).
 A115523 Number of ordered quadruples (i,j,k,l) in range [0..n] satisfying i == j (mod 2), j == k (mod 3) and k == l (mod 4).
@@ -652,6 +766,7 @@ A115598 Consider all Pythagorean triples (X,X+1,Z) ordered by increasing Z; sequ
 A115599 Consider all Pythagorean triples (X,X+1,Z) ordered by increasing Z; sequence gives Z-X values.
 A115605 Expansion of -x^2*(2 + x - 2*x^2 - x^3 + 2*x^4) / ( (x-1)*(1+x)*(1 + x + x^2)*(x^2 - x + 1)*(x^2 + 4*x - 1)*(x^2 - x - 1) ).
 A115607 Sum of odd divisors of n times (-1)^(n+1).
+A115618 a(n) = 1 + (n+6)*2^(n-1).
 A115634 Expansion of (1-4*x^2)/(1-x^2).
 A115635 Periodic {1,1,-5,0,1,-3,-1,0,-3,1,-1,-4}.
 A115659 Permutation of natural numbers generated by 2-rowed array shown below.
@@ -660,7 +775,11 @@ A115672 Coefficients of L-series for elliptic curve "35a3": y^2 + y = x^3 + x^2 
 A115714 Periodic {1,-1,-3,0,1,-5,1,0,-3,-1,1,-4}.
 A115730 a(n) = a(n-3) + A001654(n-1) with a(0)=0, a(1)=0 and a(2)=1.
 A115731 Permutation of natural numbers generated by 3-rowed array shown below.
+A115750 a(n) = Sum_{k=0..2*n} binomial(2*n, k)*binomial(3*n, 2*n + 2*k).
 A115754 Decimal expansion of sqrt(3/2).
+A115788 a(n) = floor(n*Pi) mod 2.
+A115789 a(n) = (floor((n+1)*Pi) - floor(n*Pi)) mod 2.
+A115790 a(n) = 1 - (floor((n+1)*Pi) - floor(n*Pi)) mod 2.
 A115851 G.f. x^2*(-1+x+x^2)/((1-x)*(2*x-1)*(x+1)*(x^2+1)).
 A115953 Periodic {1,-1,0,0,1,-2,1,0,0,-1,1,-1}.
 A115979 Expansion of (1 - theta_4(q)*theta_4(q^3))/2 in powers of q.
@@ -685,6 +804,7 @@ A116362 Smallest m such that A116361(m) = n.
 A116404 Expansion of (1-x)/((1-x)^2 - x^2*(1+x)^2).
 A116413 Expansion of (1+x)/(1-2x-x^2-x^3).
 A116415 a(n) = 5*a(n-1) - 3*a(n-2), with a(0) = 1 and a(1) = 5.
+A116421 a(n) = 2^(n-1)*binomial(2*n-1,n-1)^2.
 A116423 Binomial transform of A006053.
 A116425 Decimal expansion of 2 + 2*cos(2*Pi/7).
 A116453 Third smallest number with exactly n prime factors.
@@ -692,9 +812,11 @@ A116454 Smallest m such that A116452(m) = n.
 A116468 Permutation of natural numbers generated by 2-rowed array shown below.
 A116470 All distinct Fibonacci and Lucas numbers.
 A116471 Values 2*(n -+ 1)^2 sorted.
+A116472 a(n) = floor(exp(2*n)).
 A116476 Numbers k such that T(k) + T(k+1) + ... + T(k+10) is a square, where T(m) = A000217(m) is the m-th triangular number.
 A116483 Expansion of (1 + x) / (5*x^2 - 2*x + 1).
 A116484 Expansion of (-1+3*x)/(5*x^2 + 1 - 2*x).
+A116508 a(n) = C( C(n,2), n).
 A116521 Binomial transform of tetranacci sequence A000078.
 A116530 a(n) = 3*a(n-1), with a(1) = 20.
 A116551 Permutation of natural numbers generated by 3-rowed array shown below.
@@ -704,8 +826,12 @@ A116559 Expansion of g.f. x*(1+x+2*x^2+2*x^3+5*x^4+5*x^5-3*x^6+2*x^7-x^8-x^9)/(1
 A116560 Expansion of g.f. x*(1+x+x^4+x^5-x^6+x^8+x^9)/(1-2*x^6-x^12).
 A116561 Expansion of g.f. x*(1 +4*x +4*x^2 +18*x^3 +7*x^4 +7*x^5 -2*x^6 -x^7 -x^8 -x^9) / (1-20*x^6+x^12).
 A116567 a(n) = +1476*a(n-6) +46656*a(n-12).
+A116572 a(n) = floor(prime(n)/5) for n > 2, a(1) = a(2) = 1.
+A116579 a(1) = a(2) = 1; a(n) = floor(prime(n)/6) for n > 2.
 A116585 An interleaving of three sequences: a(3n) = A000045(3n) = A014445(n). a(3n+1) = A000931(3n+5) = A052921(n). a(3n+2) = A003269(3n-1).
+A116601 a(0) = a(1) = 0; for n >= 2, a(n) = floor(sqrt(2^(n-2)-1)).
 A116607 Sum of the divisors of n which are not divisible by 9.
+A116609 a(n) = 13^n mod n.
 A116668 a(n) = (5*n^2 + n + 2)/2.
 A116689 Partial sums of dodecahedral numbers (A006566).
 A116690 a(n) = C(n,8) + C(n,7) + C(n,6) + C(n,5) + C(n,4) + C(n,3) + C(n,2) + C(n,1).
@@ -876,6 +1002,7 @@ A116973 If n mod 2 = 0 then (3^(n+3)-19)/8 else (3^(n+3)-1)/8.
 A116975 Number of compositions of n into parts of sizes == 1 mod 5 or 4 mod 5.
 A116996 Partial sums of A116966.
 A117000 a(n) = Sum_{d|n} Jacobi(2,d)*d.
+A117027 Determinants of 2 X 2 matrices of non-overlapping blocks of 4 consecutive primes.
 A117058 Palindromes for which the product of the digits is prime.
 A117066 Partial sums of cupolar numbers (1/3)*(n+1)*(5*n^2+7*n+3) (A096000).
 A117080 a(n) = 2a(n-1)+a(n-3)+1 with a(1)=1, a(2)=3, a(3)=8.
@@ -883,15 +1010,19 @@ A117081 a(n) = 36*n^2 - 810*n + 2753, producing the conjectured record number of
 A117088 a(n) = (11*5^n - 7)/4.
 A117142 Number of partitions of n in which any two parts differ by at most 2.
 A117143 Number of partitions of n in which any two parts differ by at most 3.
+A117152 Sum of product of Fibonacci and triangular numbers.
 A117188 Expansion of (1-x^2)/(1+x^2+x^4).
 A117189 Binomial transform of the tribonacci sequence A000073 (shifted left twice).
 A117191 Decimal expansion of 4^(1/Pi).
+A117197 a(n) = (n^3 - 1)^3.
 A117199 Expansion of 1/(1-x^2) + x/(1-x^3) + x^2/(1-x^4).
 A117202 Binomial transform of n*F(n).
 A117212 Sum_{d|n} a(d)/d = (-1)^(n-1)/n for n>=1; equals the logarithmic g.f. of A117210.
 A117216 Number of points in the standard root system version of the D_4 lattice having L_infinity norm n.
 A117230 Start with 1 and repeatedly reverse the digits and add 1 to get the next term.
+A117301 a(n) = prime(n+3)*prime(n) - prime(n+1)*prime(n+2).
 A117302 Number of cases in which the first player gets killed in a Russian roulette game when 7 players use a gun with n chambers and the number of the bullets can be from 1 to n. In the game they do not rotate the cylinder after the game starts.
+A117322 a(n) = prime(n) modulo semiprime(n).
 A117339 a(n) = a(n-1) + a(n-2); if a(n) is not prime divide a(n) by its largest prime factor; with a(1)=a(2)=1.
 A117353 Expansion of (1-x)/(1-3x+x^2+4x^3-4x^4).
 A117363 Expansion of (1-2x)/(1-x^2+x^3).
@@ -899,6 +1030,9 @@ A117373 Expansion of (1 - 3x)/(1 - x + x^2).
 A117374 Expansion of (1-3x)/(1-x^2+x^3).
 A117378 Expansion of (1-4*x)/(1-x+x^2).
 A117379 Expansion of (1-4x)/(1-x^2+x^3).
+A117394 Product of the first F(n) primes, where F(n) is the n-th Fibonacci number.
+A117400 Sum of the first F(n) primes, where F(n) is the n-th Fibonacci number.
+A117403 a(n) = Sum_{k=0..floor(n/2)} 2^((n-2*k)*k) for n>=0.
 A117412 Sum of the interior angles of an n-sided polygon, in gradians.
 A117413 Expansion of (1-x^2)/(1-2*x^2+4*x^3+x^4).
 A117439 Expansion of (1-x^2)/(1 -4*x -2*x^2 +x^4).
@@ -919,8 +1053,10 @@ A117484 Number of triangular numbers mod n.
 A117485 Expansion of x^9/((1-x)*(1-x^2)*(1-x^3))^2.
 A117486 Expansion of 1/((1-x)*(1-x^2)*(1-x^3)*(1-x^4))^2.
 A117487 G.f.: 1/((1-x)*(1-x^2)*(1-x^3)*(1-x^4)*(1-x^5))^2.
+A117495 Product of a prime number p and the number of primes smaller than p.
 A117521 Start with 1 and repeatedly reverse the digits and add 2 to get the next term.
 A117560 a(n) = n*(n^2 - 1)/2 - 1.
+A117561 a(n) = floor(n*(n^3-n-3)/(2*(n-1))).
 A117569 Expansion of (1+x+x^2)/(1+x^2).
 A117571 Expansion of (1+2*x^2)/((1-x)*(1-x^3)).
 A117572 Expansion of (1 + 2*x^2)/((1 - x^2)*(1 - x^3)).
@@ -952,17 +1088,23 @@ A117662 a(n) = n*(n-1)*(n-2)*(n+3)/12.
 A117663 Heptagonal numbers for which the digital root is also a heptagonal number.
 A117665 n times the n-th n-gonal number.
 A117666 Expansion of (1-3*x+x^2)*(1-x-x^2)/((1+x+x^2)*(1-x+x^2)*(1-x)^2).
+A117671 a(n) = binomial(3*n+1, n+1).
+A117681 a(n) = floor(exp(n^2)).
 A117691 Expansion of (4+3*x+3*x^2+2*x^3-x^5-x^6-x^7)/(1-x^4)^2.
+A117694 a(n) = (n^n + n)/2.
 A117713 a(1)=1, a(2)=3, a(3)=8; for n>=4, a(n) = 10*a(n-3) + 8 (if a(n-3) is odd) or + 9 (if a(n-3) is even).
 A117717 Maximal number of regions obtained by a straight line drawing of the complete bipartite graph K_{n,n}.
 A117719 a(2n) = A001653(n) (Numbers n such that 2*n^2 - 1 is a square), a(2n+1) = A038725(n+1).
 A117727 Partial sums of A051109.
+A117735 a(n) = n! - primorial(n).
 A117748 Triangular numbers divisible by 3.
 A117760 Expansion of 1/(1 - x - x^3 - x^5 - x^7).
 A117761 Expansion of x*(1 + x^2 + x^4)/(1 - x - x^3 - x^5 - x^7).
+A117762 a(1) = 6; for n>1, a(n) = prime(n)*(prime(n)^2 - 1)/2.
 A117791 Expansion of 1/(1 - x - x^2 + x^4 - x^6).
 A117792 First entry of the vector (M^n)w, where M is the 6x6 matrix [[0, 1, 0, 0, 0, 0, ], [0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1], [1, 0, -1, 0, 1, 1]] and w is the column vector [0, 1, 1, 2, 3, 5].
 A117794 Hexagonal numbers divisible by 6.
+A117812 a(n) = n^(2*n) - 1.
 A117828 Start with 1 and repeatedly reverse the decimal digits and add 4 to get the next term.
 A117830 Let S_m be the infinite sequence formed by starting with m and repeatedly reversing the digits and adding 4 to get the next term. For all m < 1015, S_m enters the cycle of length 54 whose terms are shown here.
 A117855 Number of nonzero palindromes of length n (in base 3).
@@ -988,11 +1130,14 @@ A117907 Expansion of x + (1-x)^2/(1-x^6).
 A117909 Count, inserting 0 after every even number.
 A117910 Expansion of (1 + x + x^2 + x^4)/((1-x^3)*(1-x^6)).
 A117917 a(n) = 3*a(n-1) + a(n-2) + n.
+A117926 a(n) = n^floor(sqrt(n)).
+A117927 a(n) = binomial(s(n), n) where s(n) = n-th semiprime.
 A117950 a(n) = n^2 + 3.
 A117951 a(n) = n^2 + 5.
 A117997 Sum_{d|n} a(d) = n for n = 3^m (m >= 0) and for other n the sum is zero; i.e., the Möbius transform of [1, 0, 3, 0, 0, 0, 0, 0, 9, 0,...].
 A118004 a(n) = 9^n - 4^n.
 A118005 a(n) = ((-1)^n*5^(n+1) + 9^(n+1))/14.
+A118014 a(n) = Sum_{k=1..n} floor(n^2/k).
 A118015 a(n) = floor(n^2/5).
 A118057 a(n) = 8*n^2 - 4*n - 3.
 A118058 a(n) = 49n^2 - 28n - 20.
@@ -1044,6 +1189,7 @@ A118444 a(n) = A118443(n)/(n+1), where A118443 is the row sums of triangle A1184
 A118465 a(n) = 8*n^3 + n.
 A118472 Decimal expansion of Freiman's constant.
 A118485 a(n) = 11321 - 23479*n + 16423*n^2 - 4693*n^3 + 471*n^4.
+A118498 a(n) = 11*n^20 + 11*n^2 + 152821.
 A118512 Define sequence S_m by: initial term = m, reverse digits and add 1 to get next term. Entry shows S_11. This reaches a cycle of length 9 in 18 steps.
 A118513 Define sequence S_m by: initial term = m, reverse digits and add 1 to get next term. Entry shows S_13. This reaches a cycle of length 9 in 15 steps.
 A118517 Define sequence S_m by: initial term = m, reverse digits and add 3 to get next term. Entry shows S_1. This reaches a cycle of length 3 in 1 step.
@@ -1085,6 +1231,8 @@ A118673 Nonnegative solutions x to the equation x^2 + (x+71)^2 = y^2.
 A118674 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2 + (x + 31)^2 = y^2.
 A118675 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+47)^2 = y^2.
 A118676 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+79)^2 = y^2.
+A118707 a(n) = determinant of n X n circulant matrix whose first row is the first n square numbers 0, 1, ..., (n-1)^2.
+A118717 Sum of two consecutive semiprimes.
 A118719 Cubes for which the digital root is also a cube.
 A118729 Rectangular array where row r contains the 8 numbers 4*r^2 - 3*r, 4*r^2 - 2*r, ..., 4*r^2 + 4*r.
 A118822 Numerators of the convergents of the 2-adic continued fraction of zero given by A118821.
@@ -1095,9 +1243,14 @@ A118858 Decimal expansion of log(2)/Pi^2.
 A118862 Start with 1 and repeatedly place the first digit at the end of the number and add 15.
 A118870 Number of binary sequences of length n with no subsequence 0101.
 A118871 Number of binary sequences of length n containing exactly one subsequence 0101.
+A118873 Determinant of n-th continuous block of 4 consecutive squares of primes.
+A118877 Determinant of n-th continuous block of 4 consecutive composites.
 A118885 Number of binary sequences of length n containing exactly one subsequence 0011.
 A118892 Number of binary sequences of length n containing exactly one subsequence 0110.
 A118898 Number of binary sequences of length n containing exactly one subsequence 0000.
+A118969 a(n) = 2*binomial(5*n+1,n)/(4*n+2).
+A118970 a(n) = 3*binomial(5n+2,n)/(4n+3).
+A118971 a(n) = binomial(5*n+3,n)/(n+1).
 A118979 O.g.f: -12*x^3/(-1+x)/(-1+2*x)/(-1+3*x) = -2-2/(-1+3*x)-6/(-1+x)+6/(-1+2*x) .
 A119016 Numerators of semiconvergents to sqrt(2).
 A119032 a(n+2) = 18*a(n+1) - a(n) + 8.
@@ -1109,10 +1262,18 @@ A119286 Alternating sum of the fifth powers of the first n Fibonacci numbers.
 A119287 Alternating sum of the sixth powers of the first n Fibonacci numbers.
 A119303 Expansion of (1 - 3x)/(1 - x + 2x^2 - x^3).
 A119306 Expansion of (1-4*x)/(1-x*(1-x)^3).
+A119309 a(n) = binomial(2*n,n) * 6^n.
 A119327 Expansion of (1-4x+12x^2-16x^3+8x^4)/(1-x)^5.
 A119330 Expansion of (1-x)^2/((1-x)^4-2x^4).
 A119332 Expansion of (1+x)/(1-2x^4).
 A119336 Expansion of (1-x)^4/((1-x)^6 - x^6).
+A119360 a(n) = Sum_{k=1..n} (k! mod n).
+A119363 a(n) = Sum_{k=0..n} C(n,3k)^2.
+A119391 a(n) = n!*Sum_{k=0..n} Stirling1(n,k)/k!.
+A119394 a(n) = Sum_{k=0..n} (-1)^(n-k)*(n!/k!)^2*binomial(n-1,k-1).
+A119399 a(n) = Sum_{k=0..n} (n!/k!)^2*binomial(n-1,k-1).
+A119400 a(n) = Sum_{k=0..n} (n!/k!)^2*binomial(n,k).
+A119401 a(n) = Sum_{k=0..n} (-1)^(n-k)*(n!/k!)^2*binomial(n,k).
 A119406 Years in which there are five Sundays in the month of February.
 A119407 Number of nonempty subsets of {1,2,...,n} with no gap of length greater than 4 (a set S has a gap of length d if a and b are in S but no x with a < x < b is in S, where b-a=d).
 A119412 a(n) = n*(n+11).
@@ -1124,17 +1285,53 @@ A119516 Expansion of x*(7*x^3+7*x^2+9*x+1)/(5*x^4+10*x^2+1).
 A119523 Decimal expansion of 2^-1 + 2^-2 + 2^-4 + 2^-6 + 2^-10 + ..., where the exponents are 1 less than the primes.
 A119524 Decimal expansion of Sum_{k >= 1} ((-1)^A010051(k))/2^k.
 A119536 a(n) = 3*n^3 + 3*n.
+A119549 a(n) = binomial(Catalan(n), 4).
+A119552 Binomial(binomial(2*n,n)*n,n).
+A119553 a(n) = binomial(n^2 * binomial(2*n,n), n).
+A119554 Binomial(binomial(2*n,n)*n^3,n).
+A119561 Define F(n) = 2^(2^n)+1 = the n-th Fermat number, M(n) = 2^n-1 = the n-th Mersenne number. Then a(n) = F(n)+M(n)+1=2^(2^n)+1+2^n-1+1 = 2^(2^n)+2^n+1 = F(n)+2^n.
+A119562 Let F(n) = 2^(2^n) + 1 = the n-th Fermat number, M(n) = 2^n - 1 = the n-th Mersenne number. Then a(n) = F(n) - M(n) + 1 = 2^(2^n) + 1 - (2^n - 1) + 1 = 2^(2^n) - 2^n + 3.
+A119563 Define F(n) = 2^(2^n)+1 = n-th Fermat number, M(n) = 2^n-1 = the n-th Mersenne number. Then a(n) = F(n)+M(n)-1 = 2^(2^n) + 2^n - 1.
+A119564 Define F(n) = 2^(2^n)+1 = n-th Fermat number, M(n) = 2^n-1 = the n-th Mersenne number. Then a(n) = F(n)-M(n)-1 = 2^(2^n) - 2^n + 1.
+A119571 a(n) = 2^(2^n - 1) + 2^(2^(n + 1) - 1) + 1.
+A119572 a(n) = (2^(2^n) + 1 + 2^(2^(n + 1) - 1) + 1)/2.
+A119574 a(n) = binomial(2*n,n)*(n+2)^2/(n+1).
+A119575 a(n) = binomial(2*n,n)*(n+3)^2/(n+1).
+A119576 a(n) = (n+n^2+n^3)*(binomial(2*n,n)).
+A119577 a(n) = (n+n^2+n^3)*(binomial(2*n,n))/2.
+A119578 a(n) = (n + n^2)*binomial(2*n,n)/2.
+A119579 a(n) = (n + n^2)*(binomial(2*n, n)).
+A119580 a(n) = (n^2+n^3)*binomial(2*n,n).
+A119581 a(n) = (2*n+n^2)*(binomial(2*n,n))/2.
+A119582 a(n) = (n^2+n^3)*(binomial(2*n,n))/2.
 A119587 2^n + 1 - 2*Fibonacci(n+1).
+A119600 a(n) = 4*Product_{i=1..n-1} (3^i+1)^2.
+A119601 a(n) = 4*Product_{i=1..2n-1} (3^i+1)^2.
 A119610 Number of cases in which the first player is killed in a Russian roulette game where 5 players use a gun with n chambers and the number of bullets can be from 1 to n. Players do not rotate the cylinder after the game starts.
 A119617 Integers of the form c(n)/b(n) where c(n+1)=c(n)+(n+1)^4 with c(0)=1 and b(n+1)=b(n)+(n+1)^2 with b(0)=1.
 A119633 a(n) = (A046717(n))^3.
 A119635 a(n) = n*(1 + n^2)*2^n.
+A119690 a(n) = n! mod n*(n+1)/2.
+A119692 a(n) = binomial(2*n,n) * Fibonacci(n).
+A119693 a(n) = binomial(2*n,n) * Fibonacci(n)/2.
+A119694 a(n) = Fibonacci(n) * Catalan(n).
+A119695 a(n) = Fibonacci(n)*n^2*(binomial(2*n, n))^2/(n+1).
+A119696 a(n) = Fibonacci(n)*n^3*(binomial(2*n, n))^2/(n+1).
+A119697 a(n) = Fibonacci(n)*n*binomial(2*n,n)/(n+1).
+A119698 a(n) = n^3*binomial(2*n, n)*Fibonacci(n)^2.
+A119699 a(n) = n^2*binomial(2*n, n)*Fibonacci(n)^2.
+A119700 a(n) = n*binomial(2*n, n)*Fibonacci(n)^2.
+A119701 a(n) = n*binomial(2*n, n)*Fibonacci(n).
+A119702 a(n) = n^2*binomial(2*n, n)*Fibonacci(n).
+A119703 a(n) = n^3*binomial(2*n, n)*Fibonacci(n).
+A119737 a(n) = Sum_{k=1..n} Fibonacci(floor(n/k)).
 A119749 Number of compositions of n into odd blocks with one element in each block distinguished.
 A119771 Product of n^2 and n-th tetrahedral number: a(n) = n^3*(n+1)*(n+2)/6.
 A119806 Decimal expansion of cos(gamma).
 A119807 Decimal expansion of sin(gamma).
 A119826 Number of ternary words of length n with no 000's.
 A119827 Number of ternary words of length n with exactly one 000.
+A119837 a(n) = (2n)!/n! - (2n)!/(n-1)!.
 A119852 Number of ternary words with exactly one 012.
 A119886 a(n) = 20*a(n-2) - 64*a(n-4).
 A119910 Period 6: repeat [1, 3, 2, -1, -3, -2].
