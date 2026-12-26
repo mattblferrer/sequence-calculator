@@ -18,6 +18,5 @@
 //   their s-th powers), and harmonic(n) or harmonic(n,s) for 1 + 1/2^s + ... + 1/n^s
 Real evaluate(const string &expression, const Precision &precision);
 
-// Does a sum with this term only have fractions in it? With anything else, such as logarithms, each term takes a lot longer,
-// and errors become infinite if something in it is above 10^308.
-bool is_exact(const string &term, ll start, Limits &limits);
+// How many places sum(term,start) or product(term,start) gets to in about 5 seconds
+ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits);

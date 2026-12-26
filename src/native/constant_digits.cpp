@@ -62,11 +62,9 @@ static const vector<Ingredient> INGREDIENTS{
      "Zagier."},
     {"solve", 500000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
      "there is exactly one."},
-    {"series", 2000, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on, and it ends when a bound for "
+    {"series", 0, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on, and it ends when a bound for "
      "their size proves that the rest doesn't matter."},
 };
-
-static const ll PLACES_IF_NOT_EXACT = 250;  // for a series, see is_exact
 
 static size_t end_of_brackets(const string &expression, size_t start) {  // start is after the first one
     for (int depth = 1; depth > 0 && start < expression.size(); start++)
@@ -74,13 +72,12 @@ static size_t end_of_brackets(const string &expression, size_t start) {  // star
     return start;
 }
 
-static Ingredient series_with(const string &inside) {  // such as 1/2^k,0
+static Ingredient series_with(const string &kind, const string &inside) {  // such as 1/2^k,0
     Ingredient series = INGREDIENTS.back();
-    Limits limits(nullptr, 0, 100000);
+    Limits limits(nullptr, 0, 10000000);
     const size_t comma = inside.rfind(',');
-    if (comma == string::npos || inside.size() - comma > 6 || inside.find_first_not_of("0123456789", comma + 1) != string::npos)
-        throw runtime_error("a sum needs a term and a start");
-    if (!is_exact(inside.substr(0, comma), atoll(inside.c_str() + comma + 1), limits)) series.places = PLACES_IF_NOT_EXACT;
+    if (comma == string::npos) throw runtime_error("a sum needs a start");
+    series.places = most_places_of_series(kind, inside.substr(0, comma), inside.substr(comma + 1), limits);
     return series;
 }
 
@@ -107,7 +104,7 @@ static vector<Ingredient> ingredients_of(const string &expression) {
         }
         if (called && (word == "sum" || word == "product")) {
             const size_t after = end_of_brackets(expression, end + 1);
-            used.push_back(series_with(expression.substr(end + 1, after - end - 2)));
+            used.push_back(series_with(word, expression.substr(end + 1, after - end - 2)));
             end = after - 1;
             continue;
         }
@@ -135,10 +132,10 @@ static double most_places(const vector<Ingredient> &ingredients) {
 }
 
 // All digits up to this many places after the point (or before it, if negative), as one whole number in that base. Starts
-// again with more places until it is certain.
+// again with more places until it is certain. sum(1/10^(3^k),0) needs the most, because it has 118,097 zeros in a row.
 static BigInt certain_digits(const Constant &constant, ll places, Limits &limits) {
     const ll decimal_places = (ll)ceil((double)max(places, 0LL) * log10(constant.base));
-    for (ll spare = 20; spare < 100000; spare *= 4) {
+    for (ll spare = 20; spare < 400000; spare *= 4) {
         const Real x = evaluate(constant.expression, Precision::at_least(decimal_places + spare, limits));
         if (optional<BigInt> digits = digits_up_to(x, constant.base, places)) return *digits;
     }

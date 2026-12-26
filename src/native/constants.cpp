@@ -8,6 +8,7 @@
 #include <set>
 
 #include "native/growth.hpp"
+#include "native/terms.hpp"
 #include "native/tools.hpp"
 
 static BigInt power_of_10(ll exponent, Limits &limits) {
@@ -615,44 +616,21 @@ static Growth power_of(const Growth &x, const Growth &exponent) {
 static Real power_of(const Real &x, const Real &exponent) { return power(x, exponent); }
 static Sloped power_of(const Sloped &x, const Sloped &exponent) { return power(x, exponent); }
 
-// An exact number, for the terms of a sum that only have whole numbers in them. Anything else, such as sqrt(2), is
-// Inexact.
-struct Inexact {};
-struct Quotient {
-    BigInt top, bottom;
-    Limits *limits;
+// The two in terms.hpp are for the terms of sums too.
+static Quotient root(const Quotient &, ll) { throw Unsuited(); }
+static Quotient call(const string &, const Function &, const Quotient &) { throw Unsuited(); }
+static Quotient power_of(const Quotient &x, const Quotient &exponent) { return power(x, exponent.whole()); }
 
-    Quotient(BigInt top, BigInt bottom, Limits *limits): top(std::move(top)), bottom(std::move(bottom)), limits(limits) {
-        if (this->bottom.is_zero()) throw EvalError(Failure::Internal, "a term of a sum divides by 0");
-    }
-    Quotient(const Real &x): bottom(1), limits(x.precision.limits) {
-        const optional<ll> whole = x.whole();
-        if (!whole) throw Inexact();
-        top = *whole;
-    }
-    ll whole() const {
-        const optional<ll> n = Real(top / bottom, 0, {0, limits}).whole();
-        if (!n || BigInt(*n) * bottom != top) throw Inexact();
-        return *n;
-    }
-};
-
-static Quotient operator+(const Quotient &a, const Quotient &b) {
-    Limits &limits = *a.limits;
-    return {multiply(a.top, b.bottom, limits) + multiply(b.top, a.bottom, limits), multiply(a.bottom, b.bottom, limits), a.limits};
+static TermStep root(const TermStep &x, ll k) { return x.constant ? TermStep(root(*x.constant, k)) : throw Unsuited(); }
+static TermStep call(const string &, const Function &function, const TermStep &x) {
+    return x.constant ? TermStep(function.value(*x.constant)) : throw Unsuited();
 }
-static Quotient operator-(const Quotient &a) { return {-a.top, a.bottom, a.limits}; }
-static Quotient operator-(const Quotient &a, const Quotient &b) { return a + -b; }
-static Quotient operator*(const Quotient &a, const Quotient &b) {
-    return {multiply(a.top, b.top, *a.limits), multiply(a.bottom, b.bottom, *a.limits), a.limits};
-}
-static Quotient operator/(const Quotient &a, const Quotient &b) { return a * Quotient(b.bottom, b.top, b.limits); }
-static Quotient root(const Quotient &, ll) { throw Inexact(); }
-static Quotient call(const string &, const Function &, const Quotient &) { throw Inexact(); }
-static Quotient power_of(const Quotient &x, const Quotient &exponent) {
-    const ll n = exponent.whole();
-    const Quotient result{big_pow(x.top, abs(n), *x.limits), big_pow(x.bottom, abs(n), *x.limits), x.limits};
-    return n < 0 ? Quotient(result.bottom, result.top, x.limits) : result;
+static TermStep power_of(const TermStep &x, const TermStep &exponent) {
+    if (!x.constant || !exponent.constant) return power(x, exponent);
+    TermStep step(power(*x.constant, *exponent.constant));
+    if (x.now && exponent.now && exponent.constant->whole() && !x.now->top.is_zero())
+        step.now = step.before = power(*x.now, exponent.now->whole());
+    return step;
 }
 
 static Real solve(const string &equation, const string &start, const Precision &precision);
@@ -727,7 +705,8 @@ static BigInt function_of_whole(const string &name, ll n, ll s, Memory &memory, 
 static const set<string> OF_WHOLE{"factorial", "zeta", "Fibonacci", "Lucas", "prime", "primepi", "mu", "lambda", "totient", "tau",
                                   "sigma", "harmonic"};
 
-// Calculates while it reads, with one function for each rank of operators. Number is Real, Sloped, Growth or Quotient.
+// Calculates while it reads, with one function for each rank of operators. Number is Real, or for the slope of an
+// equation Sloped, or for the terms of a sum Growth, Quotient or TermStep.
 template <class Number>
 class ExpressionReader {
 public:
@@ -816,6 +795,9 @@ private:
     void remember(size_t start, const Real &value) { memory.without_k.emplace(start, make_pair(at, value)); }
     void remember(size_t, const Sloped &) {}
     void remember(size_t, const Quotient &) {}
+    void remember(size_t start, const TermStep &value) {
+        if (value.constant) remember(start, *value.constant);
+    }
     void remember(size_t start, const Growth &value) {
         if (value.constant) remember(start, *value.constant);
     }
@@ -867,8 +849,12 @@ private:
                                    : function_of_whole(name, *n, s, memory, *precision.limits);
     }
     Quotient of_whole(const string &name, size_t place, const Quotient &x, ll s) {
-        if (name == "zeta" || name == "harmonic") throw Inexact();
+        if (name == "zeta" || name == "harmonic") throw Unsuited();
         return {whole_function(name, place, x.whole(), s), 1, x.limits};
+    }
+    TermStep of_whole(const string &name, size_t place, const TermStep &x, ll s) {
+        if (x.constant) return of_whole(name, place, *x.constant, s);
+        return name == "factorial" ? factorial(x) : throw Unsuited();
     }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
         if (!x.is_constant()) fail();
@@ -961,61 +947,135 @@ static Real solve(const string &f, const string &start, const Precision &precisi
 
 // ---- infinite sums and products ----
 
-static Real term_of_series(const string &term, ll k, bool exact, const Precision &precision, Memory &memory) {
-    const Real index(k, precision);
-    if (!exact) return ExpressionReader<Real>(term, precision, "k", index, memory).read_all();
-    const Quotient value = ExpressionReader<Quotient>(term, precision, "k", index, memory).read_all();
-    return {value.top.shift(precision.limbs) / value.bottom, 1, precision};
-}
+namespace {
+// The sum of term(k) for k = first, first + 1, ..., or the product
+struct Series {
+    bool is_product;
+    string term;
+    ll first;
+    bool exact = false, steady = false, scaled = false;  // which ways in terms.hpp work for it, and if a step has a scale
 
-bool is_exact(const string &term, ll start, Limits &limits) {
-    const Precision precision{1, &limits};
-    Memory memory;
+    Series(const string &kind, const string &term, const string &start, Limits &limits);
+    ll end(double places, Limits &limits) const;
+    Real value(const Precision &precision) const;
+
+private:
+    bool stays_small(ll k, double places, Memory &memory, Limits &limits) const;
+    Real alone(ll k, const Precision &precision, Memory &memory) const;
+    optional<Real> after(const Real &last, ll k, Memory &memory) const;
+};
+}  // namespace
+
+// Calls f for an odd and an even k, because of terms such as 2^(k/2)
+template <class Try>
+static bool works(ll first, const Try &f) {
     try {
-        for (ll k = start + 5; k < start + 7; k++)  // an odd and an even one, for 2^(k/2)
-            ExpressionReader<Quotient>(term, precision, "k", Real(k, precision), memory).read_all();
+        f(first + 5);
+        f(first + 6);
         return true;
     }
-    catch (const Inexact &) {
+    catch (const Unsuited &) {
         return false;
     }
 }
 
-// The sum of term(k) for k = start, start + 1, ..., or the product.
-//
-// It ends at the first K for which growth.cpp proves that all terms from K on, without their signs, add up to less than
-// 1 / 10^places. For a product, that is about term(k) - 1: with S for the sum of their sizes, the product of the rest is
-// between e^-2S and e^S for S < 1/2, so it is less than 2.1 S away from 1.
-static Real series(const string &kind, const string &term, const string &start, const Precision &precision) {
-    const bool product = kind == "product";
+Series::Series(const string &kind, const string &term, const string &start, Limits &limits)
+    : is_product(kind == "product"), term(term) {
     if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
         throw EvalError(Failure::Internal, "a sum needs a number to start at");
-    const ll first = stoll(start), most_terms = 10000000;
-    const Precision rough{4, precision.limits};
-    Memory for_bounds, memory;
-    auto small_after = [&](ll k) {
-        const Growth growth = ExpressionReader<Growth>(term, rough, "k", Growth::index(k), for_bounds).read_all();
-        // 2^12 times smaller than it has to be, because these bounds are doubles
-        return log2_of_sum(product ? growth.off_one : growth.most, (double)k) < -(double)precision.places() * log2(10) - 12;
-    };
+    first = stoll(start);
+    const Precision precision{4, &limits};
+    Memory memory;
+    exact = works(first, [&](ll k) { ExpressionReader<Quotient>(term, precision, "k", Real(k, precision), memory).read_all(); });
+    steady = !is_product && works(first, [&](ll k) {
+        const TermStep step = ExpressionReader<TermStep>(term, precision, "k", TermStep::index(k, limits), memory).read_all();
+        scaled = scaled || step.scale;
+    });
+}
+
+// Does growth.cpp prove that all terms from k on, without their signs, add up to less than 1 / 10^places? For a product,
+// that is about term(k) - 1: with S for the sum of their sizes, the product of the rest is between e^-2S and e^S for
+// S < 1/2, so it is less than 2.1 S away from 1.
+bool Series::stays_small(ll k, double places, Memory &memory, Limits &limits) const {
+    const Precision rough{4, &limits};
+    const Growth growth = ExpressionReader<Growth>(term, rough, "k", Growth::index(k), memory).read_all();
+    // 2^12 times smaller than it has to be, because these bounds are doubles
+    return log2_of_sum(is_product ? growth.off_one : growth.most, (double)k) < -places * log2(10) - 12;
+}
+
+// The first k where the terms stay that small
+ll Series::end(double places, Limits &limits) const {
+    Memory memory;
     ll too_early = max(first, 1LL) - 1, end = too_early + 1;
-    for (ll step = 1; !small_after(end); step *= 2) {
-        if (end > most_terms) throw EvalError(Failure::Internal, "the " + kind + " of " + term + " doesn't converge fast enough");
+    for (ll step = 1; !stays_small(end, places, memory, limits); step *= 2) {
+        if (end > 10000000)
+            throw EvalError(Failure::Internal, string("the ") + (is_product ? "product" : "sum") + " of " + term +
+                                                   " doesn't converge fast enough");
         too_early = end;
         end += step;
     }
     while (end - too_early > 1) {
         const ll middle = (too_early + end) / 2;
-        (small_after(middle) ? end : too_early) = middle;
+        (stays_small(middle, places, memory, limits) ? end : too_early) = middle;
     }
-    const bool exact = is_exact(term, first, *precision.limits);
-    Real total(product ? 1 : 0, precision);
-    for (ll k = first; k < end; k++) {
-        const Real value = term_of_series(term, k, exact, precision, memory);
-        total = product ? total * value : total + value;
+    return end;
+}
+
+// term(k), or term(k) - 1 for a product
+Real Series::alone(ll k, const Precision &precision, Memory &memory) const {
+    const Real index(k, precision);
+    if (exact) try {
+        const Quotient value = ExpressionReader<Quotient>(term, precision, "k", index, memory).read_all();
+        const BigInt top = is_product ? value.top - value.bottom : value.top;
+        return {quotient(top, value.bottom, precision.limbs, *precision.limits), 1.001, precision};
     }
-    total.error += product ? total.size() + 1 : 1;
+    catch (const Unsuited &) {}  // only for this k
+    const Real value = ExpressionReader<Real>(term, precision, "k", index, memory).read_all();
+    return is_product ? value - Real(1, precision) : value;
+}
+
+// term(k) from the one before, or nothing if that doesn't work for this k, because of a 0 for example
+optional<Real> Series::after(const Real &last, ll k, Memory &memory) const try {
+    const Precision &precision = last.precision;
+    Limits &limits = *precision.limits;
+    const TermStep step = ExpressionReader<TermStep>(term, precision, "k", TermStep::index(k, limits), memory).read_all();
+    if (step.undefined || !step.ratio) return nullopt;
+    const BigInt &top = step.ratio->top, &bottom = step.ratio->bottom;
+    const double factor = pow(10, log10_abs(top) - log10_abs(bottom)) * (1 + 1e-6);
+    const Real next(multiply(last.value, top, limits) / bottom, last.error * factor + 1, precision);
+    return step.scale ? next * *step.scale : next;
+}
+catch (const Unsuited &) {
+    return nullopt;
+}
+
+Real Series::value(const Precision &precision) const {
+    const ll stop = end((double)precision.places(), *precision.limits);
+    Memory memory;
+    Real total(is_product ? 1 : 0, precision);
+    optional<Real> term;
+    for (ll k = first; k < stop; k++) {
+        term = steady && term ? after(*term, k, memory) : nullopt;
+        if (!term) term = alone(k, precision, memory);
+        total = total + (is_product ? total * *term : *term);
+    }
+    total.error += is_product ? total.size() + 1 : 1;
     return total;
+}
+
+static Real series(const string &kind, const string &term, const string &start, const Precision &precision) {
+    return Series(kind, term, start, *precision.limits).value(precision);
+}
+
+// How long a term takes depends on how it is calculated, and it grows about like the number of places.
+ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits) {
+    const Series series(kind, term, start, limits);
+    if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
+    const double seconds = series.steady ? (series.scaled ? 2e-7 : 3e-9) : 1.1e-7;  // for each term and place
+    // From two points on, assume that the logarithm of the time is a line.
+    auto log_time = [&](double places) { return log(seconds * places * (double)series.end(places, limits)); };
+    const double low = log(1000), high = log(20000), at_low = log_time(1000), at_high = log_time(20000);
+    return (ll)exp(min(low + (log(5.0) - at_low) * (high - low) / (at_high - at_low), log(100000.0)));
 }
 
 Real evaluate(const string &expression, const Precision &precision) {

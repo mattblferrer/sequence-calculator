@@ -534,6 +534,10 @@ static void test_series() {
                  {"sum(log(1+1/2^(2^k)),0)", "log(2)"}, {"sum(arctan(1/Fibonacci(2*k+1)),1)", "pi/4"},
                  {"sum(exp(-k),0)", "1/(1-1/e)"}, {"sum(cos(k)/2^k,0)", "(4-2*cos(1))/(5-4*cos(1))"},
                  {"sum(exp(-pi*k^2),1)", "(root(pi,4)/Gamma(3/4)-1)/2"}, {"sum(1/2^k*sum(1/3^k,0),0)", "3"},
+                 // each term from the one before, also with 0 in the way or an irrational factor
+                 {"sum((k-3)^2/2^k,0)", "12"}, {"sum((k-3)/factorial(k),0)", "-2*e"}, {"sum((-1)^(k*(k+1)/2)/2^k,0)", "2/5"},
+                 {"sum(k*exp(-k),1)", "e/(e-1)^2"}, {"sum((-1)^k*k*log(2)^k/factorial(k),0)", "-log(2)/2"},
+                 {"sum(1/(2*3^(2*k-1)),1)", "3/16"}, {"sum(4^k*5/(-5)^k,2)", "16/9"}, {"sum((5-2*k)*k/3^k,0)", "3/4"},
                  {"product(1+1/2^(2^k),0)", "2"}, {"product(1-1/2^k,1)", "sum((-1)^k*(1/2^(k*(3*k-1)/2)+1/2^(k*(3*k+1)/2)),1)+1"},
                  {"product((1+1/3^k)*(1-1/3^(2*k-1)),1)", "1"}, {"product(cos(1/2^k),1)", "sin(1)"}, {"product(root(2,2)^(1/2^k),0)", "2"},
                  {"product(k^3/2^k-k^3/2^k+1,1)", "1"}, {"product(1-2*k/2^k,1)", "0"}})
@@ -554,8 +558,13 @@ static void test_series() {
         if (!refused) cerr << series << "\n";
         CHECK(refused);
     }
+    // the digits after place 59,049 are certain only with 118,097 more, which are all 0
+    const NativeSequence powers = read_table_row("A999999,0,constant,,,,\"sum(1/10^(3^k),0)\"");
+    CHECK(compute_native(powers, 59048, no_limits) == 1);
+    CHECK(compute_native(powers, 59999, no_limits) == 0);
     // the largest n is smaller if there is more than whole numbers in it
-    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(factorial(k)/k^k,1)\"").largest == 2000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/k^k,1)\"").largest > 10000);  // few terms
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/(2^k+1),1)\"").largest < 5000);  // many
     CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/exp(k),1)\"").largest == 250);
 }
 

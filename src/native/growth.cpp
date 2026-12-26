@@ -239,6 +239,7 @@ Growth power(const Growth &x, const Growth &exponent) {
         if (n > 1 && n == floor(n) && x.low && min(x.low->at, x.low->slope) >= 0)
             f.low = Line{pow(x.low->at, n), n * pow(x.low->at, n - 1) * x.low->slope};
     }
+    else if (x.constant && x.low && fabs(x.low->at) == 1) f.least = f.most = Bound{0, 0, 0};  // (-1)^(k*(k+1)/2)
     else if (x.constant && x.low && x.low->at != 0) use_exponent(exponent, log2(fabs(x.low->at)), f);
     else if (exponent.low && min(exponent.low->at, exponent.low->slope) >= 0) {
         const Line &e = *exponent.low;
