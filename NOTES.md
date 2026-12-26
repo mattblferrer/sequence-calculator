@@ -216,6 +216,48 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 - **`calculator.wasm`** wasn't built here, because the cloud session has no Emscripten.
 
+### FM-2 to FM-187, from the entries
+
+- **`scripts/formulas.py`** makes the rows for a batch, as `power_series.py` does for SR. `oeis_closed_forms.py`
+  translates the formulas for a(n) that an entry states as a fact, from its name and formulas. `tools/fit_formula.cpp`
+  keeps those that give every known term, b-files included, and of those the one with the least work. A formula may hold
+  only from the second to the fifth term on, as entries often say "for n >= 2": the row then gives those terms. It also
+  finds the largest n.
+- **What it reads:** sums and products over k and over divisors, `x mod m`, `|x|`, binomials, Stirling numbers, n!!,
+  Gamma(n+c)/Gamma(c) as a product, Gamma of whole numbers and halves, `[x]` for floor, sums written as
+  `f(1) + f(2) + ... + f(n)`, definitions after "where", such as "where r = sqrt(2), s = sqrt(3)", and names such as
+  "Powers of cube root of 2 rounded to nearest integer". Functions such as phi, sigma, mu, prime and Catalan become terms
+  of native sequences: A000040(n) for prime(n) is in 1,353 rows.
+- **The language** has more functions for it: `sumdiv(k,n,y)` and `proddiv(k,n,y)` over the divisors k of n, `abs(x)`,
+  `sign(x)`, and `root(x,m)` among the real numbers. A row can now have its largest n in the column
+  `coefficients`.
+- **Work counts follow the time** more closely now. A unit of work is 1 to 10 ns for the formulas tried, where it was 1 to
+  120 ns: a product by NTT, a long division, an addition of long numbers and each node of a formula were counted too
+  low. A sum of a million numbers of 600,000 digits took 70 seconds, and counted as less than one. `fit_series` uses the
+  same counts, so its largest n would come out lower if it ran again.
+- **Trial with the b-files,** in `build/trial/`, not in `web/data/` yet: 8,884 rows for the 18,553 sequences of FM-2 to
+  FM-187, 48 percent, in 511 KB. `check_native` compared all of their 14 million published terms, and none was wrong.
+
+  | Left out | Sequences |
+  |---|---|
+  | no formula for a(n) that can be read | 5,225 |
+  | a formula, but it doesn't give the terms | 3,941 |
+  | too much work for all known terms | 431 |
+  | too few terms to compare with | 43 |
+  | built in already | 16 |
+  | gives only the first terms | 13 |
+
+  Most formulas that don't give the terms aren't formulas for a(n), such as a recurrence read in part. Many others use a
+  sequence that isn't native yet, such as A053186, so a later run will find more.
+- **Of the rows:** about 3,180 have a sum or product over k, 1,546 use other sequences, 1,312 have real numbers, 348 a
+  mod and 311 a sum over divisors. 1,571 are quick for every n up to 10^18, and 809 give their first terms.
+- **Time:** at the largest n of each row, under 5 seconds on a cloud machine in a random sample of 500. All batches
+  took about 3.5 hours on 3 cores. 28 rows were fitted again after the count of additions, and one of them was then too
+  much work.
+- **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
+  "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
+  fractions.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
