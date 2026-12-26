@@ -132,7 +132,7 @@ struct NoSlope {};
 
 struct Evaluator {
     const Field &f;
-    const ll size;
+    ll size;
     OtherSequences &sequences;
     const Series *unknown = nullptr;  // A, as far as it is known
     bool with_slope = false;
@@ -147,6 +147,10 @@ struct Evaluator {
     };
     mutable map<const Node *, Partial> partial = {};
 
+    // The same for those without x: the last index, and the result. These don't depend on the size or the stride.
+    using PartialNumbers = map<const Node *, pair<ll, Residue>>;
+    shared_ptr<PartialNumbers> partial_numbers = make_shared<PartialNumbers>();
+
     // ---- numbers ----
 
     Residue number(const Node &node) const {
@@ -158,7 +162,7 @@ struct Evaluator {
             case '+': return f.add(number(parts[0]), number(parts[1]));
             case '-': return f.sub(number(parts[0]), number(parts[1]));
             case '*': return f.mul(number(parts[0]), number(parts[1]));
-            case '/': return f.divide(number(parts[0]), number(parts[1]));
+            case '/': f.limits.tick(TICKS_TO_INVERT); return f.divide(number(parts[0]), number(parts[1]));
             case 'q': return square_root(parts[0], 1);
             case 'z': {  // a coefficient of the unknown series
                 if (!unknown) throw EvalError(Failure::Internal, "there is an A outside of an equation");
@@ -191,15 +195,24 @@ struct Evaluator {
                     inside.indices[node.number.small()] = at;
                     const Residue next = inside.number(parts.back());
                     total = product ? f.mul(total, next) : f.add(total, next);
+                    f.limits.tick(TICKS_FOR_NUMBER);
                 };
                 if (node.kind == '|' || node.kind == ':') {
                     for (ll divisor : divisors(parts[0])) include(divisor);
                 }
                 else {
                     const ll last = exponent(parts[1]).first;
-                    for (ll at = exponent(parts[0]).first; at <= last; at++) include(at);
+                    ll at = exponent(parts[0]).first;
+                    const bool keep = can_go_on(node);
+                    if (auto found = partial_numbers->find(&node);
+                        keep && found != partial_numbers->end() && found->second.first <= last) {
+                        at = found->second.first + 1;
+                        total = found->second.second;
+                    }
+                    for (; at <= last; at++) include(at);
+                    if (keep) partial_numbers->insert_or_assign(&node, pair(at - 1, total));
                 }
-                f.limits.tick(10);
+                f.limits.tick(TICKS_FOR_NUMBER);
                 return total;
             }
             default: break;
@@ -207,6 +220,8 @@ struct Evaluator {
         const Fraction value = exact(node);
         return f.divide(f.from(value.top), f.from(value.bottom));
     }
+
+    static constexpr ll TICKS_FOR_NUMBER = 10, TICKS_TO_INVERT = 50;
 
     // the root of a fraction, to this power: sqrt(a / b) = sqrt(a b) / b
     Residue square_root(const Node &node, ll power) const {
@@ -274,8 +289,10 @@ struct Evaluator {
         return low;
     }
 
-    Evaluator without_partial() const { 
-        return {f, size, sequences, unknown, with_slope, indices, without_zeros};
+    Evaluator without_partial() const {
+        return {.f = f, .size = size, .sequences = sequences, .unknown = unknown, .with_slope = with_slope,
+                .indices = indices, .without_zeros = without_zeros, .stride = stride,
+                .partial_numbers = partial_numbers};
     }
 
     Series constant(Residue value) const {
@@ -510,7 +527,9 @@ struct Evaluator {
             const Dual y = run(node);
             return add_to(total, logarithm ? log_of(y) : y, factor, 1);
         }
-        const Evaluator shorter{f, (size + step - 1) / step, sequences, unknown, with_slope, indices, without_zeros, step};
+        Evaluator shorter = without_partial();
+        shorter.size = (size + step - 1) / step;
+        shorter.stride = step;
         const Dual y = shorter.run(node);
         return add_to(total, logarithm ? log_of(y) : y, factor, step);
     }
@@ -902,17 +921,19 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
                          (row.shift > 0 ? "+" : "") + (row.shift ? std::to_string(row.shift) : "");
     string factor;
     for (int i = 0; i < row.factorials; i++) factor += index == "n" ? " times n!" : " times (" + index + ")!";
+    const bool one_series = row.maker || !uses_term_index(row.text);  // for all terms, instead of one for each
     NativeSequence sequence;
     sequence.id = row.id;
     sequence.offset = row.offset;
     sequence.largest = row.largest;
     sequence.method = string(row.denominator ? "The numerator of the" : "The") + " coefficient of x^" +
                       (index == "n" ? index : "(" + index + ")") + factor + " in " + row.text +
-                      (!row.maker && uses_term_index(row.text) ? ", where N is n" : "") +
+                      (one_series ? "" : ", where N is n") +
                       ". Calculates the power series modulo many primes, then puts the whole number back together.";
     // This reads the text again for each calculation, because threads can't share the terms that a maker keeps.
     sequence.compute = [=](const Num &n, Limits &limits) { return terms_of(row, n.small(), n.small(), limits)[0]; };
     sequence.list = [=](ll n, Limits &limits) { return terms_of(row, row.offset, n, limits); };
+    sequence.slow_alone = one_series;
     return sequence;
 }
 

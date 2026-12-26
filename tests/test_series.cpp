@@ -793,6 +793,29 @@ static void test_terms_in_higher_powers() {
     CHECK(limits.work() < 1000000000);
 }
 
+// Sums and products of numbers go on from the last one where they can, and count all their steps.
+static void test_running_numbers() {
+    for (string zero : {"sum(n=0,product(k=0,n-1,3/2+k)/n!*x^n)-(1-x)^(-3/2)", "sum(n=0,sum(k=1,n,k)*x^n)-x/(1-x)^3",
+                        "sum(n=0,product(k=1,n,k)*x^(2*n))-compose(A000142,x^2)",
+                        "sum(n=0,(sum(k=0,n,k)-product(k=1,n,2)+2^n)*x^n)-x/(1-x)^3",
+                        "sum(n=0,sum(k=1,n,product(j=1,k,j))*x^n)-(A000142-1)/(1-x)",  // both can go on
+                        // These have to start again: n is in the terms, in the first bound, or in an inner sum. Or the
+                        // last bound goes down.
+                        "sum(n=0,sum(k=0,n,n*k)*x^n)-sum(n=0,n^2*(n+1)/2*x^n)", "sum(n=0,sum(k=n,2*n,k)*x^n)-3*x/(1-x)^3",
+                        "sum(n=0,sum(k=0,n,sum(j=0,k,n))*x^n)-sum(n=0,n*(n+1)*(n+2)/2*x^n)",
+                        "sum(n=0,sum(k=1,(n-3)^2,1)*x^n)-sum(n=0,(n-3)^2*x^n)",
+                        "sum(n=1,sum(m=1,n,sum(k=1,m,k))*x^n)-x/(1-x)^4"})
+        for (ll n : {0, 1, 2, 5, 40}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("solve(A=1+x*sum(n=0,sum(k=0,n,a(k))*x^n),1)-solve(A=1+x*A/(1-x),1)", 20), "0");
+    auto work = [](const string &text) {
+        Limits limits;
+        terms_of({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 0}, 1000, 1000, limits);
+        return limits.work();
+    };
+    CHECK(work("sum(n=0,sum(k=1,n,k)*x^n)") < 2000000);  // 1000 steps for each prime
+    CHECK(work("sum(n=0,sum(k=1,n,n*k)*x^n)") > 5000000);  // 500,000 steps for each prime
+}
+
 static void test_more_functions() {
     // each against the function that undoes it, or another form
     for (string zero : {"sin(arcsin(x))-x", "tan(arctan(x))-x", "sinh(arcsinh(x))-x", "tanh(arctanh(x))-x",
@@ -841,7 +864,7 @@ static void test_more_functions() {
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
                                    test_large, test_equations, test_more_functions,
-                                   test_terms_in_higher_powers};
+                                   test_terms_in_higher_powers, test_running_numbers};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();
