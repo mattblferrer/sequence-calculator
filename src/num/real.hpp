@@ -20,6 +20,9 @@ struct Precision {
 // Multiplies without a check of the length, because only one digit is the answer.
 BigInt multiply(const BigInt &a, const BigInt &b, Limits &limits);
 
+// a BASE^limbs / b, off by less than 1 + 1e-8. It only uses the digits of b that matter for this.
+BigInt quotient(const BigInt &a, const BigInt &b, int limbs, Limits &limits);
+
 class Real {
 public:
     // The number is between (value - error) and (value + error), both divided by 10^places. An error of infinity means
