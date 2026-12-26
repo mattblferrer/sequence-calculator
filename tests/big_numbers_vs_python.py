@@ -107,6 +107,12 @@ def make_cases(rng):
                 n = abs(a) + 1
                 yield "binomial", n, rng.randrange(min(n, 150) + 1)
                 yield "range", n, rng.randrange(60)
+    for digits in (540, 549, 576, 585, 1152, 1161, 4608, 20000, 300000):  # long products, also of the largest digits
+        a, nines = rng.randrange(10 ** (digits - 1), 10**digits), 10**digits - 1
+        for b in (a, a + 1, nines, rng.randrange(10 ** (digits // 3))):
+            yield "mul", a, b
+        yield "mul", nines, nines
+        yield "div", a * nines + a - 1, a
     for n, k in ((2000, 1000), (5000, 137), (30000, 14000), (10**9, 400), (10**30, 150)):
         yield "binomial", n, k
     yield "range", 1, 20000
