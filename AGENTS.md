@@ -73,7 +73,7 @@ a time, just before merging it.
 
 ### Titles
 
-Commits and pull requests have titles like `area: Verb what changed`, of at most 72 characters. The rest goes in the
+Commits and pull requests have titles like `area: Verb what changed (ID)`, of at most 72 characters. The rest goes in the
 description.
 
 | Area | For |
@@ -86,12 +86,13 @@ description.
 | `finish` | only the commits of `finish.py` |
 
 - After the area comes a verb with a capital, such as Add, Fix, Remove or Speed up. There is no period at the end.
-- **The title of a pull request ends with its checklist item**, if it has one: `CD: Add 7,428 constants from OEIS
-  expressions (P9.3)`. Commits leave it out.
-- Leave the titles of merge commits as Git writes them.
+- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`. If none fits, it is
+  what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20). Those about a family always have
+  one. The others have one if anything fits.
+- Leave the titles of merge commits as Git and GitHub write them.
 
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
-it also checks that the checklist item is there. Commits from before this rule stay as they are.
+it also checks that there is an ID. Commits from before this rule stay as they are.
 
 ### Leaving steps for later
 

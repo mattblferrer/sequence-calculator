@@ -86,7 +86,7 @@ def update_pull_requests():
         number, commit = pull["number"], pull["head"]["sha"]
         git("fetch", "--quiet", "origin", f"refs/pull/{number}/head")
         left = whats_left(commit)
-        if mistake := titles.mistake(pull["title"], of_pull_request=True):
+        if mistake := titles.mistake(pull["title"]):
             left.insert(0, f"the title {mistake}")
         text = f"Not finished: {'; '.join(left)}" if left else "Finished. Merge it once the tests are green too"
         if len(text) > MOST_CHARACTERS:

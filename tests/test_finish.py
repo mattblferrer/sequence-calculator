@@ -153,20 +153,18 @@ def test_steps():
 
 def test_titles():
     long = "num: Add " + "x" * 63
-    for good in ("CD: Add 7,428 constants from OEIS expressions", "LR-12: Fix A000045",
-                 "num: Speed up x", "native: Add x (P8.1)", "web: Add x (P10.1)", 'Revert "anything at all."', long):
+    for good in ("CD: Add 7,428 constants from OEIS expressions (P9.3)", "FM-1: Add formulas (P9.1, P9.4)",
+                 "LR: Fix the start of a recurrence (LR-12)", "MU: Fix a term (A000005, D20)", "num: Speed up x",
+                 "native: Add x (P8.1)", "web: Add x (P10.1)", 'Revert "anything at all."', long):
         assert titles.mistake(good) is None, good
-    for bad in ("Add 7,428 constants", "Formulas: sign(x)", "XY: Add a family", "cd: Add a constant",
-                "CD: add a constant", "CD:Add a constant", "CD-1, CD-2: Add constants", "num: Add x.",
-                "num: ", "", long + "x"):
+    for bad in ("Add 7,428 constants", "Formulas: sign(x)", "XY: Add a family (P9.3)", "cd: Add a constant (P9.3)",
+                "CD: add a constant (P9.3)", "CD:Add a constant (P9.3)", "CD-1, CD-2: Add constants (P9.3)",
+                "num: Add x.", "num: ", "", long + "x"):
         assert titles.mistake(bad), bad
-
-    # that of a pull request ends with the checklist item, if it is about a family
-    for good in ("CD: Add constants (P9.3)", "FM-1: Add formulas (P9.1, P9.4)", "num: Speed up x",
-                 "docs: Explain x (P10.4)"):
-        assert titles.mistake(good, of_pull_request=True) is None, good
-    for bad in ("CD: Add constants", "CD: Add constants P9.3", "CD: Add constants (P9)", "CD (P9.3): Add constants"):
-        assert titles.mistake(bad, of_pull_request=True), bad
+    # those about a family need an ID at the end
+    for bad in ("CD: Add constants", "CD: Add constants P9.3", "CD: Add constants (P9)", "CD (P9.3): Add constants",
+                "CD: Add constants (XY-1)", "CD: Add constants (A45)"):
+        assert titles.mistake(bad), bad
 
 
 @in_repository
