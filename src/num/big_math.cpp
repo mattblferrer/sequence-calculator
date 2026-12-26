@@ -4,7 +4,9 @@
 
 BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
     limits.check_digits((double)a.size() + b.size() - 1);
-    limits.tick(1 + (ll)a.a.size() + (ll)b.a.size());
+    // what the multiplication in big_integer.hpp costs: limb by limb if one factor is short, otherwise by NTT
+    const ll x = (ll)a.a.size(), y = (ll)b.a.size();
+    limits.tick(1 + (min(x, y) <= 60 ? x * y : (x + y) * (ll)std::log2((double)(x + y))));
     return a * b;
 }
 
