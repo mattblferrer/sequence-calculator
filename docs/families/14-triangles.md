@@ -4,7 +4,7 @@
 
 Tables T(n,k) read by rows or antidiagonals.
 
-27 of 26,753 are native. [All families](README.md)
+27 of 26,763 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -276,3 +276,4 @@ Tables T(n,k) read by rows or antidiagonals.
 | [ ] TR-266 | A399862 to A401152 | 0/100 |  |
 | [ ] TR-267 | A401153 to A402227 | 0/100 |  |
 | [ ] TR-268 | A020653 to A403992 | 4/58 | A020653 A038567 A038568 A038569 |
+| [ ] TR-269 | A007188 to A153046 | 0/10 |  |

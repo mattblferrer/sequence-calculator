@@ -4,7 +4,7 @@
 
 Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it ends.
 
-2 of 2,712 are native. [All families](README.md)
+2 of 2,735 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -35,4 +35,4 @@ Repeat a step on n, such as 3x + 1: trajectories, steps until it stops, where it
 | [ ] IT-25 | A368877 to A377617 | 0/100 |  |
 | [ ] IT-26 | A377618 to A393870 | 0/100 |  |
 | [ ] IT-27 | A393932 to A401462 | 0/100 |  |
-| [ ] IT-28 | A401592 to A403203 | 0/12 |  |
+| [ ] IT-28 | A031286 to A403203 | 0/35 |  |
