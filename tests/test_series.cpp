@@ -765,6 +765,34 @@ static void test_fractions() {
     CHECK_EQUAL(solved("1+numerator(x)", 1), "the generating function has something that isn't a series");
 }
 
+// The terms of sums and products are calculated in y = x^d if all powers of x in them are multiples of some d. With
+// compose(..., x) around them, they aren't, and the result has to be the same.
+static void test_terms_in_higher_powers() {
+    for (string term : {"x^n/(1-x^n)", "n*x^n/(1-x^(2*n))^2", "(1-(-x)^n)^n-1", "x^(n*(n+1)/2)/(1-x^(2*n+1))",
+                        "exp(x^n)*log(1+x^(2*n))", "(-2*x^n)^3*sqrt(1-4*x^n)",
+                        "x^(6*n-3)/(1+x^(4*n-2))", "A010051(n)*x^n/(1-x^n)", "n^2*x^(n^2)-(x^n)^n", "tan(x^n)-x^n",
+                        "sum(d|n,d*x^n)/(1+x^n)", "sum(k=1,n,x^(n*k)/(1-x^k))", "sum(k=1,x^(n*k)*k)"})
+        for (ll n : {0, 1, 6, 12, 35, 60})
+            CHECK_EQUAL(solved("sum(n=1," + term + ")-sum(n=1,compose(" + term + ",x))", n), "0");
+    for (string factor : {"1-x^n", "(1+x^(2*n-1))^n/(1-x^(3*n))^(2*n)", "1+n*(-x)^n", "(1+x^n)^A010051(n)", "exp(x^n)",
+                          "1/((1-x^(3*n-1))^(3*n-1)*(1-x^(3*n-2))^(3*n-2))", "1+x^n+x^(2*n)", "(1-x^n)^(1/2)",
+                          "product(d|n,1+x^(n*d))/(1-x^n)^A000005(n)", "product(k=1,n,1+x^(n*k))",
+                          "product(k=1,1-x^(n^2+k^2))", "product(k=0,1+x^(n*5^k))"})
+        for (ll n : {0, 1, 6, 12, 35, 60})
+            CHECK_EQUAL(solved("product(n=1," + factor + ")-product(n=1,compose(" + factor + ",x))", n), "0");
+    // with the unknown A in the terms, and its coefficients
+    for (string zero : {"solve(A=1+x*sum(n=0,a(n)*x^(2*n)),1)-solve(A=1+x*A(x^2),1)",
+                        "solve(A=1+x*sum(n=0,x^n*A^n),1)-solve(A=1+x/(1-x*A),1)",
+                        "solve(A=product(n=1,1+x^n*A),1)-solve(A=exp(sum(n=1,log(1+x^n*A))),1)"})
+        for (ll n : {0, 1, 2, 3, 20}) CHECK_EQUAL(solved(zero, n), "0");
+    // This takes 5 * 10^8. With all 5000 coefficients of all factors, it would be more than 10^10.
+    Limits limits;
+    const string factors = "product(n=1,(1+x^n)^(4*n)/(1-x^(2*n-1)))";
+    const GeneratingFunction row{.id = 1, .offset = 0, .largest = 9999, .text = factors, .factorials = 0};
+    terms_of(row, 5000, 5000, limits);
+    CHECK(limits.work() < 1000000000);
+}
+
 static void test_more_functions() {
     // each against the function that undoes it, or another form
     for (string zero : {"sin(arcsin(x))-x", "tan(arctan(x))-x", "sinh(arcsinh(x))-x", "tanh(arctanh(x))-x",
@@ -812,7 +840,8 @@ static void test_more_functions() {
 // usage: test_series [part]. Without a part, it runs them all.
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
-                                   test_large, test_equations, test_more_functions};
+                                   test_large, test_equations, test_more_functions,
+                                   test_terms_in_higher_powers};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();

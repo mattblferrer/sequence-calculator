@@ -1,6 +1,8 @@
 // Terms of a sequence from its generating function. See generating_functions.hpp.
 
+#include <climits>
 #include <map>
+#include <numeric>
 #include <set>
 
 #include "native/expressions.hpp"
@@ -136,6 +138,7 @@ struct Evaluator {
     bool with_slope = false;
     Indices indices = {};        // in sums and products
     bool without_zeros = false;  // count factors that are 0 as 1, to see where a sum ends
+    ll stride = 1;               // the series are in y = x^stride. All powers of x are multiples of it then
 
     // The last finite sum or product, for each place in the text. The next one often only needs one more term.
     struct Partial {
@@ -227,7 +230,29 @@ struct Evaluator {
         return {'0', sequences.term((int)node.number.small(), at.top.small(), f.limits), {}};
     }
 
+    // The same for simple formulas such as n (n + 1) / 2, if everything in them is whole and fits. This is much faster.
+    optional<ll> whole(const Node &node) const {
+        if (node.kind == '0') return node.number.is_small() ? optional(node.number.small()) : nullopt;
+        if (node.kind == 'v') {
+            const Num &index = indices[node.number.small()];
+            return index.is_small() ? optional(index.small()) : nullopt;
+        }
+        if (string("+-*/~").find(node.kind) == string::npos) return nullopt;
+        const auto left = whole(node.parts[0]);
+        if (!left || node.kind == '~') return left && *left != LLONG_MIN ? optional(-*left) : nullopt;
+        const auto right = whole(node.parts[1]);
+        if (!right) return nullopt;
+        ll result = 0;
+        switch (node.kind) {
+            case '+': return __builtin_add_overflow(*left, *right, &result) ? nullopt : optional(result);
+            case '-': return __builtin_sub_overflow(*left, *right, &result) ? nullopt : optional(result);
+            case '*': return __builtin_mul_overflow(*left, *right, &result) ? nullopt : optional(result);
+            default: return *right > 0 && *left % *right == 0 ? optional(*left / *right) : nullopt;
+        }
+    }
+
     pair<ll, ll> exponent(const Node &node) const {  // or another number that isn't large
+        if (const auto simple = whole(node)) return {*simple, 1};
         const Fraction value = exact(node);
         if (!value.top.is_small() || !value.bottom.is_small())
             throw EvalError(Failure::TooLarge, "a number got far too large");
@@ -366,50 +391,6 @@ struct Evaluator {
         return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
     }
 
-    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, and the sum ends after
-    // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
-    // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
-    template <class Term>
-    Dual infinite_sum(const Node &node, Term term) const {
-        static constexpr int ZEROS = 16;
-        Dual total{Series(size)};
-        Evaluator inside = *this;
-        Num &n = inside.indices[node.number.small()];
-        n = exponent(node.parts[0]).first;
-        Evaluator again = without_partial();
-        again.without_zeros = true;
-        int zeros = 0;
-        for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
-            if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
-            const Dual next = term(inside);
-            if (!all_zero(next.value) || !all_zero(next.slope)) {
-                total = sum_of(total, next);
-                zeros = 0;
-                continue;
-            }
-            again.indices = inside.indices;
-            const Dual powers = term(again);
-            zeros = all_zero(powers.value) && all_zero(powers.slope) ? zeros + 1 : 0;
-        }
-        return total;
-    }
-
-    // log of a product, without calculating the powers in it
-    Dual log_of_factor(const Node &node) const {
-        if (node.has_x && node.kind == '*')
-            return sum_of(log_of_factor(node.parts[0]), log_of_factor(node.parts[1]));
-        if (node.has_x && node.kind == '/') {
-            const Dual below = log_of_factor(node.parts[1]);
-            return sum_of(log_of_factor(node.parts[0]), {minus(below.value), minus(below.slope)});
-        }
-        if (node.has_x && node.kind == '^' && !node.parts[1].has_x) {
-            const Dual base = log_of_factor(node.parts[0]);
-            const Residue factor = not_zero(number(node.parts[1]));
-            return {scale(f, base.value, factor), scale(f, base.slope, factor)};
-        }
-        return log_of(run(node));
-    }
-
     // Does it depend on another index than this one? Those of sums and products in it don't count.
     static bool uses_others(const Node &node, set<ll> allowed) {
         if (node.kind == 'v') return !allowed.count(node.number.small());
@@ -421,6 +402,150 @@ struct Evaluator {
         }
         return any_of(node.parts.begin(), node.parts.end(),
                       [&](const Node &part) { return uses_others(part, allowed); });
+    }
+
+    // A finite sum or product can go on from the last one if only its last bound has changed. A k in the first bound is
+    // the one of a sum around this one.
+    static bool can_go_on(const Node &node) {
+        return !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
+    }
+
+    // ---- sums and products of many terms ----
+    //
+    // Most terms of a sum over n only have powers of x^n in them, or of another power that goes up. In y = x^n they are
+    // n times shorter, so all of them together take about size log(size) steps instead of size^2.
+
+    struct Monomial {
+        Residue factor;
+        ll degree;
+    };
+    static constexpr ll VERY_HIGH = 1000000000000000;  // instead of any degree above it
+
+    // factor x^degree, such as (-2 x^n)^3, if that is easy to see and the factor isn't 0
+    optional<Monomial> monomial(const Node &node) const {
+        if (!node.has_x) return nullopt;
+        if (node.kind == 'x') return Monomial{f.one(), 1};
+        if (node.kind == '~') {
+            const auto found = monomial(node.parts[0]);
+            return found ? optional(Monomial{f.negative(found->factor), found->degree}) : nullopt;
+        }
+        if (node.kind == '*') {
+            Monomial result{f.one(), 0};
+            for (const Node &part : node.parts) {
+                const auto found = part.has_x ? monomial(part) : optional(Monomial{not_zero(number(part)), 0});
+                if (!found || found->factor == 0) return nullopt;
+                result = {f.mul(result.factor, found->factor), min(VERY_HIGH, result.degree + found->degree)};
+            }
+            return result;
+        }
+        if (node.kind != '^' || node.parts[1].has_x) return nullopt;
+        const auto base = monomial(node.parts[0]);
+        if (!base) return nullopt;
+        const auto [top, bottom] = exponent(node.parts[1]);
+        if (bottom != 1 || top < 0) return nullopt;
+        const bool high = base->degree && top > VERY_HIGH / base->degree;
+        return Monomial{f.power(base->factor, top), high ? VERY_HIGH : base->degree * top};
+    }
+
+    // The largest number that divides the exponents of all powers of x in it, or 0 if there are none below the size.
+    // It is 1 if there is anything that can't be calculated in y = x^d in the same way.
+    ll common_step(const Node &node) const {
+        if (!node.has_x) return 0;
+        if (const auto found = monomial(node)) return found->degree < size ? found->degree : 0;
+        if (string("+-*/~^elqsctSCT1234w").find(node.kind) == string::npos) return 1;
+        ll step = 0;
+        for (const Node &part : node.parts)
+            if (step != 1) step = gcd(step, common_step(part));
+        return step;
+    }
+
+    // total += factor y(x^step). Without a total, it only says whether y isn't 0.
+    bool add_to(Dual *total, const Dual &y, Residue factor, ll step) const {
+        if (all_zero(y.value) && all_zero(y.slope)) return false;
+        if (!total) return true;
+        auto add_series = [&](Series &sum, const Series &more) {
+            sum.resize(min(sum.size(), more.size() * (size_t)step));
+            for (size_t i = 0; i * (size_t)step < sum.size(); i++)
+                sum[i * (size_t)step] = f.add(sum[i * (size_t)step], f.mul(more[i], factor));
+            f.limits.tick((ll)more.size());
+        };
+        add_series(total->value, y.value);
+        if (!y.slope.empty() && total->slope.empty()) total->slope = Series(y.slope.size());
+        if (!y.slope.empty()) add_series(total->slope, y.slope);
+        return true;
+    }
+
+    // total += factor times this term, or its logarithm, which is calculated without the powers in it. Returns whether
+    // that isn't 0. Without a total, it only finds that out.
+    bool add_term(const Node &node, bool logarithm, Residue factor, Dual *total) const {
+        if (factor == 0) return false;
+        if (node.kind == (logarithm ? '$' : '&')) return add_infinite(node, logarithm, factor, total);
+        const bool over_divisors = node.kind == (logarithm ? ':' : '|');
+        if (node.has_x && (over_divisors || (node.kind == (logarithm ? 'p' : 'u') && !can_go_on(node)))) {
+            bool any = false;
+            Evaluator inside = without_partial();
+            auto include = [&](ll at) {
+                inside.indices[node.number.small()] = at;
+                any |= inside.add_term(node.parts.back(), logarithm, factor, total);
+            };
+            if (over_divisors) {
+                for (ll divisor : divisors(node.parts[0])) include(divisor);
+            }
+            else {
+                const ll last = exponent(node.parts[1]).first;
+                for (ll at = exponent(node.parts[0]).first; at <= last; at++) include(at);
+            }
+            return any;
+        }
+        if (logarithm && node.has_x && (node.kind == '*' || node.kind == '/')) {
+            const bool first = add_term(node.parts[0], true, factor, total);
+            return add_term(node.parts[1], true, node.kind == '*' ? factor : f.negative(factor), total) || first;
+        }
+        if (logarithm && node.has_x && node.kind == '^' && !node.parts[1].has_x)
+            return add_term(node.parts[0], true, f.mul(factor, not_zero(number(node.parts[1]))), total);
+
+        f.limits.tick(TICKS_FOR_TERM);
+        const ll found = common_step(node), step = found ? found : max(size, 1LL);
+        if (step == 1) {
+            const Dual y = run(node);
+            return add_to(total, logarithm ? log_of(y) : y, factor, 1);
+        }
+        const Evaluator shorter{f, (size + step - 1) / step, sequences, unknown, with_slope, indices, without_zeros, step};
+        const Dual y = shorter.run(node);
+        return add_to(total, logarithm ? log_of(y) : y, factor, step);
+    }
+    static constexpr ll TICKS_FOR_TERM = 200;  // to find the exponents and so on, which matters for short series
+
+    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, and the sum ends after
+    // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
+    // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
+    bool add_infinite(const Node &node, bool logarithm, Residue factor, Dual *total) const {
+        static constexpr int ZEROS = 16;
+        Evaluator inside = *this;
+        Num &n = inside.indices[node.number.small()];
+        n = exponent(node.parts[0]).first;
+        Evaluator again = without_partial();
+        again.without_zeros = true;
+        bool any = false;
+        int zeros = 0;
+        for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
+            if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
+            if (inside.add_term(node.parts[1], logarithm, factor, total)) {
+                if (!total) return true;
+                any = true;
+                zeros = 0;
+                continue;
+            }
+            again.indices = inside.indices;
+            zeros = again.add_term(node.parts[1], logarithm, f.one(), nullptr) ? 0 : zeros + 1;
+        }
+        return any;
+    }
+
+    Dual infinite(const Node &node, bool logarithm) const {
+        Dual total{Series(size)};
+        add_infinite(node, logarithm, f.one(), &total);
+        return total;
     }
 
     // a sum or product over the divisors of a number
@@ -438,8 +563,7 @@ struct Evaluator {
     // a sum or product over k = first, ..., last, or another index
     Dual finite(const Node &node, bool product) const {
         const ll first = exponent(node.parts[0]).first, last = exponent(node.parts[1]).first;
-        // A k in the first bound is the one of a sum around this one.
-        const bool keep = !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
+        const bool keep = can_go_on(node);
         Partial now{first - 1, {constant(f.from(product ? 1 : 0))}};
         if (auto found = partial.find(&node); keep && found != partial.end() && found->second.last <= last)
             now = found->second;
@@ -615,10 +739,15 @@ struct Evaluator {
 
     Dual run(const Node &node) const {
         if (!node.has_x) return {constant(number(node))};
+        if (const auto found = monomial(node)) {
+            Series result(size);
+            if (found->degree % stride == 0 && found->degree / stride < size)
+                result[found->degree / stride] = found->factor;
+            return {result};
+        }
         switch (node.kind) {
-            case '&': return infinite_sum(node, [&](const Evaluator &at) { return at.run(node.parts[1]); });
-            case '$':
-                return exp_of(infinite_sum(node, [&](const Evaluator &at) { return at.log_of_factor(node.parts[1]); }));
+            case '&': return infinite(node, false);
+            case '$': return exp_of(infinite(node, true));
             case '|': return over_divisors(node, false);
             case ':': return over_divisors(node, true);
             case 'u': return finite(node, false);
