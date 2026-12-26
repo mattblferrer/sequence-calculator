@@ -1,4 +1,4 @@
-# Notes on Phases 1 to 8
+# Notes on Phases 1 to 9
 
 Decisions made while building that aren't in `docs/PLAN.md`, problems, and things worth a look.
 
@@ -15,6 +15,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   (n = 1,000).
 - **`using namespace std`** stays in the `BigInt` header, as in the developer's templates, so the whole project uses it.
 - **Sanitizers** don't exist for MinGW, so that build runs in WSL or on GitHub Actions. It passes in WSL.
+  At most 4 of its tests run at once. Each needs up to 2 GB, and 33 at once used up the memory of the computers at GitHub.
 - Some functions in `src/num/big_math.hpp`, such as `big_gcd`, `big_root` and `bitwise`, have no caller yet. They are
   tested, and meant for later families.
 
@@ -132,6 +133,41 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **`tests/native_checks.hpp`** has what `test_core.cpp` and `test_building_blocks.cpp` share.
 - **`calculator.wasm`** grew from 626 KB to 762 KB.
 
+## Multiplicative functions
+
+- **P9.2 covers 2,968 of the 3,170 sequences:** 123 were in the code before, and 2,845 are lines of a table with a formula
+  for a(p^e). All of their terms match the OEIS, b-files included: 43,801,583 terms. Ten of the new ones have no b-file.
+- **Size:** the table takes 195 KB for the whole family. P9.2 stays open until the sequences below are done or moved.
+- **Where the formulas come from:** `oeis_multiplicative.py` reads 2,403 of them from the entries. It only uses a
+  sentence that it understood completely, and none that the entry calls a conjecture. If two of them give every known
+  term but differ after those, neither is used. That didn't happen.
+- **By hand:** `multiplicative_by_hand.py` has the other 442, each with its source. Most are stated in the entry in words
+  that the reader doesn't know, or are the definition itself. 50 are derived by counting, such as the solutions of an
+  equation mod n. They have the status `derived` in the table, so that the page doesn't say that the OEIS lists the
+  formula. `tests/test_multiplicative_by_hand.py` compares those with a direct count.
+- **A language of its own:** `multiplicative_formulas.cpp` has its own reader and fractions, instead of those in
+  `formulas.cpp`, because P9.1 changes that file. They could be merged later.
+- **What is left:** 202 sequences.
+  - 111 aren't multiplicative functions. They got into the family because their name starts with "Multiplicative" or
+    "Additive", or because it mentions such a function: orders mod n, persistences, digital roots, encodings, and
+    functions that add up over the prime powers of n. They have to move to other families, which changes the ledger.
+  - Cusp forms without a formula for a(p), such as A002288 and A030210. They need the product of power series from P9.1.
+  - Counts of solutions, residues, groups or lattices without a formula, such as A063454, A066060 and A331143.
+  - Permutations of the primes that need a sequence from another family, such as A332212 and A354202.
+  - Too slow or too large for their b-files: A325709, A353397 and A357979, which need the prime number k for a huge k.
+- **Probably wrong in the OEIS:**
+  - A357975: the b-file has 1 at n = 233, 239, 241, 251 and so on. By the definition, a(233) = 97, because 233 is
+    prime(51) and 97 is prime(25). So it is left out (D9).
+  - A398964: "for primes p >= 5 and k >= 2, a(p^k) = p^(2k-2) (p^2+p-1)" is wrong for p = 1 mod 3 and k >= 4. A direct
+    count for 7^4 gives 7,882,483, not 6,470,695. The table has a formula that agrees with the count. No published term
+    is that far.
+  - A098513: the "multiplicative rule" is wrong for powers of 31. The b-file is right: a(961) = 961, not 992.
+  - Misprints in formulas, where the terms show what is meant: A045771 (a(2^p) for a(2^e)), A053381, A113261, A258260 and
+    A386470 (A048760 for A000196).
+- **Slow ones:** counting the points of an elliptic curve takes p steps, so those stop at 10^7, and so do the formulas
+  that list the primes 4k + 1.
+- **`calculator.wasm`** grew from 762 KB to 837 KB.
+
 ## Power series
 
 - **SR-1:** 95 of the 100 are native, 91 of them new. All of their terms match the OEIS, b-files included.
@@ -166,23 +202,32 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   the work, not the time, so it is the same on every computer.
 - **When it leaves a sequence out:** fewer than 8 terms, a polynomial that only lists the terms, or several choices of
   coefficients that differ after the known terms.
-- **How much of SR it covers:** about 17,200 of the 25,435 entries have a generating function that gives all terms in the
-  entry, and about 4,000 of them use `solve`. With the b-files, some drop out because the long lists take too much work. The
-  rows would take about 0.9 MB.
+- **Formulas that depend on n:** a row with an `N` in it, such as `product(k=1,N,1/(1-k*x))`, has another series for each
+  term. `[x^n] f(x)^n g(x)` doesn't need that, because Lagrange's formula gives one series for all terms.
+- **Conditions such as** `[x^n] A(x)^(n+1) = (n+1)^n` are written `zero(...)`, which finds A one coefficient after the other.
+- **Sequences in formulas** that aren't native are replaced by their own generating function, from the tables or from
+  their entry. That one only has to give the terms in its entry, because the terms of the final row are all compared.
+- **Where a sum ends:** after 16 terms that are 0 because the powers of x are too high. It used to count all terms that are
+  0, so `sum(n=1,A010051(n)*x^n)` ended at the gap between the primes 523 and 541, and gave 0 for 541. No row in
+  `web/data/` had such a sum.
+- **How much of SR it covers:** about 6 in 10. Of 200 random sequences, 123 got a row that gives all terms, b-files
+  included. Before the reader knew sums inside sums, `N`, numerators, conditions and transforms in words, it was 111 of
+  the same 200. If only the terms in the entries counted, it would be 19,000 of the 25,435.
 - **Trial with the b-files,** not in `web/data/` yet:
 
   | Batch | Rows | Left out: can't be read | Too much work | Other |
   |---|---|---|---|---|
-  | SR-2 | 37 | 59 | 2 | 2 |
-  | SR-120 | 58 | 25 | 12 | 5 |
+  | SR-2 | 48 | 50 | 0 | 2 |
+  | SR-120 | 64 | 17 | 14 | 5 |
 
-  `check_native` compared all 181,942 published terms of these 95, and none was wrong. At the largest n, a term took at
-  most 1 second in a sample of 60, on a cloud machine.
+  `check_native` compared all published terms of these 112 and of the 123 above, 306,785 in total, and none was wrong. As
+  another test, one term was changed in each of 698 sequences, and then none of them got a row.
+- **Too much work:** all known terms together may take about 25 seconds. About 1 in 8 sequences need more, half of them up
+  to 3 times as much. Most have an equation or a sum with 200 to 10,000 terms in the b-file.
 - **A batch won't be complete.** SR has many sequences that aren't power series, such as positions of digits in Pi, and the
   old entries often describe theirs in words. Those need another family or a row by hand.
-- **What could be added,** with the number of entries: McKay-Thompson series (425, need the formulas for each class),
-  sums over all whole n with negative powers of x (up to 340), coefficients of x^n in something that depends on n, and
-  numerators or denominators (283).
+- **What could be added:** McKay-Thompson series (they need the formulas for each class), theta series of lattices that
+  are only named, systems of equations with several unknown series, and sums with a(n) of a sequence that isn't native.
 
 ## Formulas
 
@@ -235,8 +280,9 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   120 ns: a product by NTT, a long division, an addition of long numbers and each node of a formula were counted too
   low. A sum of a million numbers of 600,000 digits took 70 seconds, and counted as less than one. `fit_series` uses the
   same counts, so its largest n would come out lower if it ran again.
-- **Trial with the b-files,** in `build/trial/`, not in `web/data/` yet: 8,884 rows for the 18,553 sequences of FM-2 to
-  FM-187, 48 percent, in 511 KB. `check_native` compared all of their 14 million published terms, and none was wrong.
+- **The table isn't in `web/data/` yet:** `docs/to_finish/fm-1.txt` has the steps for it. A trial with the b-files gave
+  8,884 rows for the 18,553 sequences of FM-2 to FM-187, 48 percent, in 511 KB. `check_native` compared all of their 14
+  million published terms, and none was wrong.
 
   | Left out | Sequences |
   |---|---|
@@ -257,6 +303,62 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.
+
+## Digits of constants
+
+- **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files
+  included.
+- **6 are left out:**
+
+  | Sequences | Why |
+  |---|---|
+  | A003671 Bohr radius, A003672 electron mass, A003673 fine-structure constant, A003675 neutron mass | They are measured, not calculated, so there is no algorithm. New measurements change their last digits. They are in the group "Physical constants" now, off the checklist |
+  | A004748 and A004751, "Binary expansion contains 101" and "001" | They aren't constants. They are numbers with a property (NS), found by the word "expansion" in the name |
+
+- **A row in the table is an expression and a base,** such as `22/7-pi` and 10. `src/native/constants.cpp` calculates it.
+  The offset needs no special cases: it is always the number of digits before the point.
+- **Roots don't use `big_root`,** which divides. Newton's method for 1 / a^(1/k) only multiplies, so sqrt(2) to 1,000,000
+  digits takes 0.7 seconds instead of 2.8. It works for every k, which the k-th roots in CD-2 to CD-8 need.
+- **Largest n** comes from the slowest part of an expression (`INGREDIENTS` in `constant_digits.cpp`), so a new row needs no
+  measuring. Each takes at most 9 seconds here.
+- **Speed in 100 ms:** 47 of the 94 get to n = 10^5, 38 to 10^4, 7 to 10^3, A002210 to 10^2, and A003137 to 10^18.
+- **Direct calculations** are in `tests/test_constant_digits.cpp`, in 11 parts, and go further than the b-files. For roots,
+  r^k <= n < (r + 1)^k proves the digits. The others use another series.
+- **`calculator.wasm`** grew from 762 KB to 822 KB.
+
+### The table of constants
+
+- **7,428 more constants come from their OEIS entries,** half of the family. `oeis_constants.py` reads expressions such as
+  "Decimal expansion of 2*Pi/sqrt(3)." from the name, or "Equals ..." from the formulas. Lines that the entry calls a
+  conjecture are left alone. `fit_constants` keeps an expression only if it gives every known digit, 25.6 million in all.
+- **They don't go batch by batch,** because an expression can use the constant of another sequence, in any batch.
+- **At least 15 known digits** are needed, so that a wrong expression can't fit by accident.
+- **Offsets that don't say where the point is:** 41 entries give the digits of 10 x or x / 10, for example. Their
+  expressions get a factor, such as `Gamma(1/4)^4/pi^3/10`, so that a(n) is what the OEIS has.
+- **125 physical constants are off the checklist:** measured ones, and those that are exact by definition, such as the
+  magnetic flux quantum. Unit conversions such as A224235, yards in a meter, stay, and so do the few that an expression
+  already gives, such as A356476.
+- **New in expressions:** any power, k-th roots, angles, hyperbolic functions, Gamma of a fraction, and zeta(s). Every
+  one has a bound for its error. Over 5,000 random expressions were compared with mpmath, and none was off by more than
+  its bound.
+- **Whole numbers can't be told apart from numbers just below them,** so A104112 = 42^42 and A248622 = 2^-50 are left out.
+  They belong to another family.
+- **A k-th root with few places never ended** for some large k, such as 64, because Newton's method waited for an error that
+  rounding alone kept too large. It uses at least 2 k places now.
+- **`check_native` compares every digit with one calculation,** and computes some alone, halfway, a quarter of the way, and
+  so on. With 40 of them, as for other sequences, checking this table would have taken hours. Now it takes 12 minutes on 4
+  cores, so the full check takes longer than before.
+- **These entries seem to be wrong,** so the sequences aren't native. Two programs, ours and mpmath, agree on other digits:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A193087 | The end is rounded up: digits 99 and 100 are 3, 0 instead of 2, 9 |
+  | A298813, A343308 | The last digit of the b-file is rounded up |
+  | A352484, A352485 | The b-file is wrong from digit 5,086 or 5,087 on, of 10,001 |
+
+- **What is left,** by words in the names: about 2,200 equations such as "greatest x satisfying 3*x^2 - cos(x) = 3*sin(x)",
+  1,400 sums, 370 products, 340 with functions such as Bessel's, 220 integrals, 180 continued fractions, and 2,500 others.
+- **`calculator.wasm`** grew by 26 KB, and the tables by 340 KB.
 
 ## b-files
 

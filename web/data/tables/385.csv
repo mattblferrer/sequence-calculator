@@ -1,28 +1,94 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A385005,1,multiplicative,,,,1 if e<=2; ((p^(e+1)-1)/(p-1))-p-p^2 if e>=3
+A385006,1,multiplicative,,,,"(p^(min(e+1,4))-1)/(p-1)"
+A385007,1,multiplicative,,,,p^e if e<=3; 1
 A385029,1,recurrence,proven,6 -15 20 -15 6 -1,18 250 1372 4860 13310 30758,
+A385042,1,multiplicative,,,,"((e)=2^valuation(e,2))+1"
+A385043,1,multiplicative,,,,"1+p^e if e=2^valuation(e,2); 1"
+A385044,1,multiplicative,,,,1 if p<=3; 2 if p>=5
+A385045,1,multiplicative,,,,1 if p<=3; p^e+1 if p>=5
+A385046,1,multiplicative,,,,p^e+1 if p<=3; 1 if p>=5
+A385047,1,multiplicative,,,,2^e+1 if p=2; 1 if p>2
+A385048,1,multiplicative,,,,1 if e<=2; p^e+1 if e>=3
+A385049,1,multiplicative,,,,p^e+1 if e<=3; 1 if e>=4
+A385052,0,constant,,,,1+1/2*(pi^2/6)+21/2*(1/90*pi^4)-9/2*(zeta3/8+(7*zeta3/8))-15/2*zeta(5)
 A385083,0,recurrence,proven,0 3 0 -3 0 1,0 1 1 3 6 5,
 A385106,1,recurrence,proven,3 -3 1 1,1 2 4 7,
 A385107,1,recurrence,proven,4 -6 4 -1 1,1 2 4 8 15,
 A385121,0,recurrence,proven,12 -1,2 2,
+A385134,1,multiplicative,,,,1+p if e=1; 1+p+p^2 if e=2; p^(e-3)*(1+p+p^2+p^3) if e>=3
+A385135,1,multiplicative,,,,p^e+(p^(e+1)-1)/(p^2-1) if e%2=1; p^e+(p^(e+1)-p)/(p^2-1) if e%2=0
+A385136,1,multiplicative,,,,p if e=1; (p^(e+1)-p^e+p^(e-2)-1)/(p-1) if e>=2
+A385137,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if p<=3; p^e if p>=5
+A385138,1,multiplicative,,,,p^e if p<=3; (p^(e+1)-1)/(p-1) if p>=5
+A385139,1,multiplicative,,,,"p^e+sum(k,0,log(e,2),p^(e-2^k))"
 A385142,1,recurrence,proven,4 -6 4 -1 1,0 0 0 1 3,
 A385187,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 6 330 3036 14820 51330 142926,
+A385195,1,multiplicative,,,,2 if p=2 and e=1; p^e-1
 A385242,0,recurrence,proven,1 4 -3 0 -2,1 0 3 0 12 2,
+A385256,1,constant,,,,sqrt(2)*(5/3+sqrt(1+sqrt(3)))
+A385257,2,constant,,,,6+5*sqrt(3)
+A385258,1,constant,,,,2/3*(3+2*sqrt(2)+sqrt(2*(2+sqrt(2)+sqrt(146+103*sqrt(2)))))
+A385259,2,constant,,,,10+6*sqrt(3)
+A385260,2,constant,,,,(10+8*sqrt(5)+5*sqrt(2*(sqrt(650+290*sqrt(5))-sqrt(5)-1)))/6
+A385261,2,constant,,,,(20+15*sqrt(3)+sqrt(25+10*sqrt(5)))/2
+A385262,2,constant,,,,5/12*(11+5*sqrt(5)+2*sqrt(2*(sqrt(650+290*sqrt(5))-sqrt(5)-1)))
+A385263,2,constant,,,,5+(35*sqrt(3)+7*sqrt(25+10*sqrt(5)))/4
+A385264,2,constant,,,,(45+17*sqrt(5)+5*sqrt(2*(sqrt(650+290*sqrt(5))-sqrt(5)-1)))/6
 A385312,0,recurrence,proven,13 -72 222 -417 489 -350 140 -24,0 0 0 0 0 0 60 455 2268 9366 34800 121077,
 A385329,0,recurrence,proven,22 -200 962 -2583 3672 -2160,0 0 0 0 6 110,
 A385396,1,recurrence,proven,1 0 0 2 -2,0 1 2 3 4 5 6 7,
+A385405,0,constant,,,,1/(2*cosh(1)^2)
 A385407,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 2 4 11 31 86 282,
+A385418,1,multiplicative,,,,"coeff(1/product(k,1,log(e+1,2),1-x^(2^k-1)))"
+A385445,1,constant,,,,(-1+3*phi)*sqrt(3-phi)
+A385446,1,constant,,,,-7+10*phi
+A385447,1,constant,,,,sqrt(8+9*phi)
+A385448,1,constant,,,,sqrt(5+7*phi)/sqrt(11)
+A385450,0,constant,,,,2*(110+sqrt(110*(75*sqrt(5)+151))*arcsin(1/sqrt(2*(-1+sqrt(5))))+sqrt(110*(75*sqrt(5)-151))*arctanh(sqrt((2*sqrt(5)-3)/11)))/605
+A385488,2,constant,,,,10*sqrt(3)+3*sqrt(25+10*sqrt(5))
 A385491,0,recurrence,proven,1 -1 1 -1 1 -1 1,1 8 4 3 6 5 7,
+A385496,0,constant,,,,1-sqrt(e)/2
+A385505,0,constant,,,,sqrt(59/144+1/sqrt(6))
+A385506,1,constant,,,,1/sqrt(2)+sqrt(3)/4
+A385508,1,constant,,,,2*(4015+6*sqrt(110*(1541*sqrt(5)-3351))*arctanh(sqrt((2*sqrt(5)-3)/11))+6*sqrt(110*(3351+1541*sqrt(5)))*arctan(sqrt((3+2*sqrt(5))/11)))/6655
+A385509,1,constant,,,,sqrt(233+90*sqrt(5)+12*sqrt(50+20*sqrt(5)))/12
+A385510,1,constant,,,,4+sqrt(3)+sqrt(25/4+5*sqrt(5)/2)
+A385534,1,constant,,,,sqrt(257+90*sqrt(5)+24*sqrt(50+20*sqrt(5)))/12
+A385535,1,constant,,,,3+2*sqrt(3)+sqrt(25/4+5*sqrt(5)/2)
 A385555,1,recurrence,proven,0 0 0 0 0 2 0 0 0 0 0 -1,1 4 9 8 5 36 7 16 27 20 11 72,
+A385556,1,multiplicative,,,,2^(e+2) if p=2; 3^(e+1) if p=3; p^e if p>=5
+A385557,1,multiplicative,,,,2^(e+2) if p=2; 3^(e+1) if p=3; 5^(e+1) if p=5; p^e if p>=7
+A385558,1,multiplicative,,,,2^(e+2) if p=2; 3^(e+1) if p=3; 5^(e+1) if p=5; 7^(e+1) if p=7; p^e if p>=11
+A385559,1,multiplicative,,,,2^(e+3) if p=2; 3^(e+1) if p=3; 5^(e+1) if p=5; 7^(e+1) if p=7; p^e if p>=11
+A385560,1,multiplicative,,,,2^(e+3) if p=2; 3^(e+2) if p=3; 5^(e+1) if p=5; 7^(e+1) if p=7; p^e if p>=11
+A385568,1,constant,,,,"root(pi,4)^3"
+A385569,1,constant,,,,(sqrt(2)+9*sqrt(3))/6
+A385578,1,constant,,,,(2*sqrt(2)+9*sqrt(3))/6
 A385588,3,recurrence,proven,10 -40 82 -91 52 -12,0 4 45 251 1078 4054,
 A385589,0,recurrence,proven,8 -24 32 -16,1 5 22 86,
 A385601,0,recurrence,proven,0 12 0 -48 0 64,0 1 1 6 12 40 120 224 896,
 A385602,1,recurrence,proven,3 -3 1,21 50 95 149 215,
 A385633,0,recurrence,proven,1 0 1,1 4 8,
 A385634,0,recurrence,proven,1 -1 1 -1 1 -1 1,1 3 7 2 6 5 4,
+A385647,0,constant,,,,1-log(2)/2
+A385659,0,constant,,,,log(4/3)/log(10)
 A385689,0,recurrence,proven,5 -10 10 -5 1,1 3 9 25 63,
+A385694,1,constant,,,,1/sqrt(2)+3*sqrt(3)/2
+A385695,1,constant,,,,(95+43*sqrt(5))/24
+A385696,2,constant,,,,(5*sqrt(3)+11*sqrt(5*(5+2*sqrt(5))))/4
 A385717,1,recurrence,proven,1 1 1,4 13 42,
 A385726,0,recurrence,proven,8 -25 40 -35 16 -3,0 0 0 2 18 102,
 A385730,0,recurrence,proven,4 -6 4 -1,1 6 27 80,
+A385802,1,constant,,,,(25+11*sqrt(5))/6
+A385803,2,constant,,,,5/2*(sqrt(3)+sqrt(5*(5+2*sqrt(5))))
+A385804,1,constant,,,,5/8*(7+3*sqrt(5))
+A385805,2,constant,,,,3/4*(5*sqrt(3)+3*sqrt(5*(5+2*sqrt(5))))
+A385809,0,constant,,,,1/945*pi^6/zeta3^2
+A385853,-1,constant,,,,log(5/4)/log(10)
+A385854,-1,constant,,,,log(7/6)/log(10)
+A385855,-1,constant,,,,log(8/7)/log(10)
+A385857,1,constant,,,,(5+2*sqrt(5))/6
 A385868,0,recurrence,proven,0 0 0 15 0 0 0 9 0 0 0 32 0 0 0 9 0 0 0 1 0 0 0 -1,1 1 2 4 7 13 39 66 110 200 604 1032 1741 3149 9476 16202 27337 49461 148841 254466 429308 776774 2337580 3996430,
 A385869,7,recurrence,proven,1 0 0 1 -1,1 4 7 12 17 24,
 A385870,0,recurrence,proven,1 0 0 1 1 -2 4 -2 0 2 -2 4 -3 1 0 -2 1 -1,1 2 3 5 8 13 21 29 45 66 99 148 218 337 497 755 1131 1699,
@@ -30,5 +96,11 @@ A385894,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 10 59 228 669,
 A385897,0,recurrence,proven,5 -10 10 -5 1,1 61 361 1201 3001,
 A385898,0,recurrence,proven,6 -15 20 -15 6 -1,1 272 2763 13024 42125 108576,
 A385917,1,recurrence,proven,9603 -9603 1,0 1 10296 98862891,
+A385918,-1,constant,,,,log(9/8)/log(10)
 A385938,0,recurrence,proven,0 0 2 0 0 -1,0 1 5 2 3 12,
+A385960,0,constant,,,,(gamma^3+3*gamma*1/6*pi^2+2*zeta3)/6
+A385961,0,constant,,,,(gamma^4+6*gamma^2*1/6*pi^2+8*gamma*zeta3+3*(1/6*pi^2)^2+6*1/90*pi^4)/24
+A385962,0,constant,,,,(gamma^5+10*gamma^3*1/6*pi^2+20*gamma^2*zeta3+15*((1/6*pi^2)^2+2*1/90*pi^4)*gamma+20*1/6*pi^2*zeta3+24*zeta(5))/120
+A385965,0,constant,,,,(-4*zeta3+pi^2*gamma-2*gamma^3)/12
+A385966,0,constant,,,,(pi^4-60*pi^2*gamma^2+60*gamma^4+480*gamma*zeta3)/1440
 A385977,0,recurrence,proven,41 -246 246 -41 1,4 112 3444 114720 3883684,

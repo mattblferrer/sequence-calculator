@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A082010,0,recurrence,proven,0 1 0 0 0 0 0 0 0 1 0 -1,0 2 1 5 2 9 3 12 4 15 5 18,
+A082020,1,constant,,,,15/pi^2
 A082040,0,recurrence,proven,3 -3 1,1 13 43,
 A082041,0,recurrence,proven,3 -3 1,1 21 73,
 A082044,0,recurrence,proven,5 -10 10 -5 1,1 4 25 100 289,
@@ -51,12 +52,16 @@ A082365,0,recurrence,proven,7 8,1 11,
 A082369,1,recurrence,proven,2 -1,13 43,
 A082383,0,recurrence,proven,2 3 -8 4,1 1 4 3,
 A082384,0,recurrence,proven,3 1 -11 12 -4,1 6 5 22 13,
+A082388,1,multiplicative,,,,coeff((1-2*x)/(1-4*x+2*x^2)) if p=2; 1
 A082405,0,recurrence,proven,34 -1,0 6,
 A082411,0,recurrence,proven,1 1,407389224418 76343678551,
 A082412,0,recurrence,proven,10 -16,1 6,
 A082413,0,recurrence,proven,12 -27,1 7,
 A082414,0,recurrence,proven,14 -40,1 8,
 A082450,0,recurrence,proven,3 -3 1,5 5 10,
+A082451,1,multiplicative,,,,"1 if p=2; 1 if p=3; 1 if p=5; e+1 if p%15 in {1,2,4,8}; (1+(-1)^e)/2 if p%15 in {7,11,13,14}"
+A082476,1,multiplicative,,,,5
+A082486,1,constant,,,,5/2+sqrt(17)/2
 A082505,0,recurrence,proven,2,0 1 6,
 A082530,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,1 6 4 3 16 9 46 24 13 66 34 18 10,
 A082541,0,recurrence,proven,3,1 7,
@@ -73,6 +78,7 @@ A082651,1,recurrence,proven,0 18 0 -1,1 7 25 127,
 A082667,1,recurrence,proven,1 0 2 -2 0 -1 1,0 1 2 3 6 8 10,
 A082679,0,recurrence,proven,5 -6 3 -1,0 1 2 6 20,
 A082685,0,recurrence,proven,7 -10,1 4,
+A082695,1,constant,,,,1/6*pi^2*zeta3/(1/945*pi^6)
 A082724,0,recurrence,proven,14 -33,1 9,
 A082742,1,recurrence,proven,1 2 -2 -1 1,2 4 6 8 12,
 A082761,0,recurrence,proven,6 -4,1 4,
@@ -90,7 +96,10 @@ A082840,0,recurrence,proven,5 -5 1,-1 1 8,
 A082841,0,recurrence,proven,4 -1,3 9,
 A082873,1,recurrence,proven,2 -1 0 0 0 0 0 0 0 0 0 1 -2 1,1 1 3 6 8 12 15 19 25 30 36 42 49 55,
 A082874,1,recurrence,proven,1 0 1 -1 0 1 -1 0 -1 1,1 3 5 9 14 18 26 34 41 52 64 72,
+A082902,1,multiplicative,,,,1 if p=2; A006519(e+1) if p>2
+A082903,1,multiplicative,,,,A006519(A000593(p^e))
 A082942,0,recurrence,proven,7 -21 35 -35 21 -7 1,3 70 1615 14430 74035 270478 788655,
+A082953,1,multiplicative,,,,2^(2*e-1) if p=2; (p-1)^2*p^(2*e-2) if p>2
 A082962,0,recurrence,unproven,0 0 12 0 0 1,0 1 2 7 9 25,
 A082966,1,recurrence,proven,3 1 -11 6 14 -14 -6 11 -1 -3 1,0 1 16 77 319 920 2397 5278 10874 20355 36390,
 A082975,0,recurrence,unproven,0 0 12 0 0 1,1 1 3 10 13 36,

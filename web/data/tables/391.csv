@@ -8,10 +8,21 @@ A391164,0,recurrence,proven,1 0 0 0 0 1 -1,0 1 2 3 4 5 10,
 A391165,1,recurrence,proven,4 -6 4 -1,1 981 7361 24325,
 A391166,1,recurrence,proven,4 -6 4 -1,1 1853 14289 47677,
 A391167,1,recurrence,proven,4 -6 4 -1,26 5794 36186 111938,
+A391183,0,multiplicative,,,1,"0 if p%8 in {5,7} and e%2=1; 1"
+A391184,1,multiplicative,,,,"floor(e/2)+1 if p%8 in {5,7}; e+1"
+A391185,1,multiplicative,,,,"sum(k,0,e,(1 if k=0; 0 if p%8 in {5,7} and k%2=1; 1)*(p^k))"
+A391186,1,multiplicative,,,,"p^(2*floor(e/2)) if p%8 in {5,7}; p^e"
+A391187,1,multiplicative,,,,"p^(e%2) if p%8 in {5,7}; 1"
 A391263,2,recurrence,proven,4 -4 1,0 8 30,
 A391264,0,recurrence,proven,0 0 3 0 0 -3 0 0 1,1 1 1 1 4 10 1 7 28,
 A391265,0,recurrence,proven,0 0 2 0 1 -1,1 0 0 1 0 1,
 A391272,0,recurrence,proven,4 -4 0 1,0 2 7 20,
+A391291,1,constant,,,,"root(380,5)"
+A391292,1,constant,,,,"root(2,4)^7"
+A391293,1,constant,,,,"root(2,7)^12"
+A391304,0,constant,,,,pi^2/12-log(2)/2-log(2)^2/2
+A391305,1,constant,,,,"root(2,6)*e*sqrt(pi)/glaisher^6"
+A391314,3,constant,,,,log(2)/log(365/364)
 A391399,0,recurrence,proven,0 0 2 0 0 -1 1,1 0 0 1 0 0 1,
 A391468,0,recurrence,proven,27 -27 729,1 3 63 2187,
 A391469,0,recurrence,proven,27 -27 729,0 6 90 2106,
@@ -25,12 +36,25 @@ A391628,1,recurrence,proven,0 2 1 0 -1 -1 -1,0 0 1 1 1 2 3,
 A391641,1,recurrence,proven,2 2 -4 0 1 -3 1 2 -1 2,1 2 4 7 15 31 63 126 253 508,
 A391643,1,recurrence,proven,1 6 -5 -11 6 6,0 0 0 1 2 7,
 A391644,1,recurrence,proven,0 4 1 -4 -3 -1 1 2 2,0 1 0 1 2 3 4 8 10,
+A391653,2,constant,,,,5/3*sqrt(38+17*sqrt(5))
+A391654,2,constant,,,,sqrt(3*(675+301*sqrt(5)+sqrt(30*(1165+521*sqrt(5)))))/2
+A391655,1,constant,,,,sqrt((17+7*sqrt(5))/8)
+A391656,1,constant,,,,arccos(2-sqrt(5))
+A391657,1,constant,,,,arccos(-sqrt((5-2*sqrt(5))/3))
 A391659,5,recurrence,proven,1 1 0 0 -1 -1 -1 1 1 1 0 0 -1 -1 1,7 7 19 32 56 81 126 174 249 330 443 568 737 918 1151,
+A391672,1,constant,,,,sqrt(2+sqrt(2+sqrt(2)))
+A391673,1,constant,,,,sqrt(2+sqrt(2-sqrt(2)))
+A391674,1,constant,,,,sqrt(2-sqrt(2-sqrt(2)))
 A391686,0,recurrence,proven,6 -9 4,1 12 63,
 A391757,0,recurrence,proven,6 -9 0 12 36 0 0 -36,1 3 9 27 87 351 1539 6723,
 A391758,0,recurrence,proven,12 -54 108 -57 -72 -216 648 -216 -432 -1944 0 864 2592 0 0 -1296,1 6 27 108 417 1782 8343 40176 190377 876906 3947211 17522244 77243517 339290046 1486173663 6490123704,
 A391766,1,recurrence,proven,2 3 -8 -2 12 -2 -8 3 2 -1,0 0 0 1 10 27 90 182 412 714,
+A391770,0,constant,,,,-log(8/pi^2)
 A391778,1,recurrence,proven,10 -40 80 -80 32,0 0 1 16 120,
+A391780,0,constant,,,,pi/4*arctan(1/(2*sqrt(2)))
+A391781,0,constant,,,,pi/(10*cos(pi/(2*sqrt(5))))
+A391782,1,constant,,,,pi/(2*cos(pi/(2*sqrt(5))))-1
+A391793,1,multiplicative,,,,((e%5)*((e%5)-5)+4)/2
 A391826,1,recurrence,proven,6 -9 3 -18 31 -6 2 -16 8,2 4 13 35 113 368 1182 3838 12463,
 A391829,0,recurrence,proven,4 -2 0 -11 0 -2 4 -1,1 3 9 30 91 271 801 2330,
 A391830,0,recurrence,proven,0 4 4 -6 -4 -2 -4 -5 8 -6 4 -1,1 0 3 3 6 20 16 70 85 190 399 565,
@@ -42,6 +66,7 @@ A391835,0,recurrence,proven,4 2 -4 -33 -8 8 32 -16,1 3 12 50 179 661 2390 8476,
 A391836,0,recurrence,proven,0 4 8 -6 -8 -20 -8 -17 40 -24 32 -16,1 0 3 6 6 40 34 140 295 440 1533 2210,
 A391837,0,recurrence,proven,4 -6 12 -9 -8 -16 -16 -24 32 32 0 -16,1 3 6 16 55 161 412 1086 3013 8199 21602 56748,
 A391843,0,recurrence,proven,0 3 0 -3 1 1,1 0 2 0 3 1,
+A391867,0,constant,,,,(7*log(2)-4)/3
 A391875,0,recurrence,proven,12 -48 88 -204 480 -384 960 -816 704 -768 384 -64,1 6 30 224 1464 8592 48912 270720 1459248 7709216 40068000 205378560,
 A391876,0,recurrence,proven,6 -3 -16 -51 78 147 156 -204 -128 -48 192 -64,1 3 12 82 339 1461 6198 24732 97557 377095 1431792 5370102,
 A391890,0,recurrence,proven,4 -2 0 -11 0 -2 4 -1,1 6 17 58 188 570 1715 5074,
@@ -54,12 +79,15 @@ A391902,0,recurrence,proven,3 0 22 0 3 1,1 1 2 21 86 305,
 A391903,0,recurrence,proven,0 3 3 -3 21 -2 3 3 1,1 0 1 1 1 20 2 84 85,
 A391904,0,recurrence,proven,0 0 3 3 0 -3 21 -3 1 3 3 1,1 0 0 1 1 0 1 20 1 1 84 84,
 A391917,1,recurrence,proven,3 1 -5 10 -11 -29 42 -1 -13 22 -23 1 4 -7 17 -10 -3 5 -4 1 2 -1,2 10 17 122 257 577 1850 5626 16901 47525 140626 414737 1223237 3583450 10523537 30946970 90973445 267322501 785456677 2308418117 6784157957 19937157602,
+A391951,1,constant,,,,32/sqrt(27)
+A391952,2,constant,,,,16*sqrt(2)
 A391960,0,recurrence,proven,0 0 8 0 0 -24 24 0 32 -96 0 -16 96 -144,1 0 0 4 0 0 12 36 0 32 288 0 80 1440,
 A391962,0,recurrence,proven,4 -6 6 -5 2 -1,1 2 3 7 17 36,
 A391963,0,recurrence,proven,6 -15 23 -27 24 -16 9 -3 1,1 3 6 16 45 111 253 561 1221,
 A391964,0,recurrence,proven,8 -24 40 -48 32 -16,1 4 12 44 176 672,
 A391965,0,recurrence,proven,12 -60 172 -336 480 -496 384 -192 64,1 6 24 104 480 2112 8752 34848 135168,
 A391978,1,recurrence,proven,6 -15 20 -15 6 -1,0 0 0 8 50 180,
+A391987,0,constant,,,,(7*sqrt(5)-5)/22
 A391993,0,recurrence,proven,3 -3 1,0 14 40,
 A391994,0,recurrence,proven,3 -2 -2 3 -1,0 0 -1 0 2,
 A391997,0,recurrence,proven,3 0 -8 6 6 -8 0 3 -1,0 0 4 27 112 325 792 1666 3200,

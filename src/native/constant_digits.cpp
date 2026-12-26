@@ -1,329 +1,226 @@
-// Decimal digits of constants. a(1) is the digit before the decimal point. If that is 0, the OEIS leaves it out, and a(0) is
-// the first digit after the decimal point.
+// Digits of real constants, in any base. The table at the end has an expression for each constant of CD-1. The others are in
+// web/data/tables, made by scripts/constants.py.
+//
+// The offset in the OEIS is the number of digits before the point, and n counts on from there: pi = 3.14... has offset 1, so
+// a(1) = 3. For 0.0012... it is 0, and a(0) is the first digit after the point.
 
 #include <cmath>
+#include <set>
 
+#include "native/constants.hpp"
 #include "native/tools.hpp"
-#include "num/big_math.hpp"
 
-// Multiplies without a check of the length, because only one digit is the answer.
-static BigInt multiply(const BigInt &a, const BigInt &b, Limits &limits) {
-    limits.tick(4 * (1 + (ll)a.a.size() + (ll)b.a.size()));
-    return a * b;
-}
-
-static BigInt power_of_10(ll exponent, Limits &limits) {
-    limits.check_time();
-    return BigInt((ll)pow(10, (double)(exponent % 9))).shift((int)(exponent / 9));
-}
-
-using Approximation = function<BigInt(ll places, Limits &limits)>;  // 10^places times the constant, off by less than 100
-
-// The first "count" digits. The rest of the approximation shows whether its error could change them, and if so, it
-// starts again with more places.
-static string first_digits(const Approximation &constant, ll count, Limits &limits) {
-    for (ll spare = 20;; spare *= 4) {
-        BigInt value = constant(count - 1 + spare, limits);
-        string low = (value - BigInt(100)).to_string(), high = (value + BigInt(100)).to_string();
-        if (low.compare(0, count, high, 0, count) == 0) return low.substr(0, count);
-    }
-}
-
-// A sum of fractions, for the terms from..to-1 of a series: t / q is the sum, and p / q the factor for what comes after
-// it.
-struct Part {
-    BigInt p, q, t;
+struct Constant {
+    int id;
+    ll offset;
+    int base;
+    string expression;  // see constants.hpp
 };
 
-static Part join(const Part &left, const Part &right, Limits &limits) {
-    return {multiply(left.p, right.p, limits), multiply(left.q, right.q, limits),
-            multiply(left.t, right.q, limits) + multiply(left.p, right.t, limits)};
-}
-
-// The parts "from" to "to" - 1 joined, in halves of similar size
-static Part join_all(ll from, ll to, const function<Part(ll k)> &part, Limits &limits) {
-    if (to - from == 1) return part(from);
-    const ll middle = (from + to) / 2;
-    return join(join_all(from, middle, part, limits), join_all(middle, to, part, limits), limits);
-}
-
-static BigInt product(initializer_list<ll> factors) {
-    BigInt result = 1;
-    for (ll factor : factors) result *= factor;
-    return result;
-}
-
-// A000796, pi: https://oeis.org/A000796
-// The Chudnovsky brothers: 426880 sqrt(10005) / pi is the sum over k of
-// (-1)^k (6k)! (13591409 + 545140134 k) / ((3k)! k!^3 640320^(3k)), with over 14 digits from each term.
-static BigInt pi(ll places, Limits &limits) {
-    auto part = [](ll k) -> Part {
-        BigInt p = 1, q = 1;
-        if (k > 0) {
-            p = product({-(6 * k - 5), 2 * k - 1, 6 * k - 1});
-            q = product({k, k, k, 10939058860032000});  // 640320^3 / 24
-        }
-        return {p, q, p * BigInt(13591409 + 545140134 * k)};
-    };
-    Part sum = join_all(0, places / 14 + 2, part, limits);
-    BigInt root = big_root(power_of_10(2 * places, limits) * 10005, 2, limits);
-    return multiply(sum.q * 426880, root, limits) / sum.t;
-}
-
-// A001113, e, the sum of 1 / k!: https://oeis.org/A001113
-static BigInt e(ll places, Limits &limits) {
-    ll terms = 10;
-    // until terms! > 10^places
-    while ((double)terms * log10((double)terms / exp(1.0)) < (double)places + 1) terms += terms / 100 + 1;
-    Part sum = join_all(0, terms, [](ll k) -> Part { return {1, max(k, 1LL), 1}; }, limits);
-    return multiply(power_of_10(places, limits), sum.t, limits) / sum.q;
-}
-
-// A013661, pi^2 / 6: https://oeis.org/A013661
-static BigInt zeta_2(ll places, Limits &limits) {
-    BigInt value = pi(places + 10, limits);
-    return multiply(value, value, limits) / 6 / power_of_10(places + 20, limits);
-}
-
-// A002117, zeta(3): https://oeis.org/A002117
-// Amdeberhan and Zeilberger, "Hypergeometric series acceleration via the WZ method", 1997: 64 zeta(3) is the sum over k of
-// (-1)^k k!^10 (205 k^2 + 250 k + 77) / (2k + 1)!^5, with 3 digits from each term.
-static BigInt zeta_3(ll places, Limits &limits) {
-    auto part = [](ll k) -> Part {
-        BigInt p = 1, q = 1;
-        if (k > 0) {
-            const ll odd = 2 * k + 1;
-            p = product({-k, k, k, k, k});
-            q = product({32, odd, odd, odd, odd, odd});
-        }
-        return {p, q, p * (205 * k * k + 250 * k + 77)};
-    };
-    Part sum = join_all(0, places / 3 + 5, part, limits);
-    return multiply(power_of_10(places, limits), sum.t, limits) / (sum.q * 64);
-}
-
-// A006752, Catalan's constant, 1 - 1/3^2 + 1/5^2 - ...: https://oeis.org/A006752
-// "Formula", from Lupas, 2000: 64 times it is the sum over k >= 1 of
-// (-1)^(k - 1) 256^k (40 k^2 - 24 k + 3) / (k^3 (2k - 1) binomial(2k, k) binomial(4k, 2k)^2). Each term is about 1/4 of the
-// one before.
-static BigInt catalan_constant(ll places, Limits &limits) {
-    auto part = [](ll k) -> Part {
-        const ll a = 4 * k - 1, b = 4 * k - 3;
-        BigInt p = k == 1 ? BigInt(32) : product({-32, k - 1, k - 1, k - 1, 2 * k - 3});
-        return {p, product({a, a, b, b}), p * (40 * k * k - 24 * k + 3)};
-    };
-    Part sum = join_all(1, (ll)((double)places / log10(4.0)) + 10, part, limits);
-    return multiply(power_of_10(places, limits), sum.t, limits) / (sum.q * 64);
-}
-
-// ---- logarithms ----
-
-// artanh(1 / m) = 1/m + 1/(3 m^3) + 1/(5 m^5) + ...
-static BigInt artanh_of_inverse(ll m, ll places, Limits &limits) {
-    auto part = [m](ll k) -> Part {
-        if (k == 0) return {1, 1, 1};
-        return {2 * k - 1, product({2 * k + 1, m, m}), 2 * k - 1};
-    };
-    Part sum = join_all(0, (ll)((double)places / (2 * log10((double)m))) + 2, part, limits);
-    return multiply(power_of_10(places, limits), sum.t, limits) / (sum.q * m);
-}
-
-// A002162, log(2): https://oeis.org/A002162
-// 18 artanh(1/26) - 2 artanh(1/4801) + 8 artanh(1/8749). As 2 artanh(1/m) = log((m + 1) / (m - 1)), these are the logarithms
-// of (27/25)^9, 4800/4802 and (8750/8748)^4, and their product is 2.
-static BigInt log_2(ll places, Limits &limits) {
-    BigInt sum = artanh_of_inverse(26, places + 5, limits) * 18 - artanh_of_inverse(4801, places + 5, limits) * 2 +
-                 artanh_of_inverse(8749, places + 5, limits) * 8;
-    return sum / 100000;
-}
-
-// A001620, Euler's constant: https://oeis.org/A001620
-// Brent and McMillan, "Some new algorithms for high-precision computation of Euler's constant", 1980, algorithm B1: with
-// b(k) = (m^k / k!)^2 and H(k) = 1 + 1/2 + ... + 1/k, it is (the sum of b(k) H(k)) / (the sum of b(k)) - log(m), off by less
-// than 4 e^(-4m). The terms from 3.5911 m on don't matter. Here m is a power of 2.
-struct EulerPart {
-    Part b;             // b(k) / b(from - 1) summed up
-    BigInt top, bottom;  // 1 / from + ... + 1 / (to - 1)
-    BigInt weighted;     // divided by b.q and bottom: the same sum as in b, each times 1 / from + ... + 1 / k
+// What an expression can use, how many decimal places that alone gets to in 3 to 8 seconds, and how it works
+struct Ingredient {
+    string name;
+    ll places;
+    string method;
 };
 
-static EulerPart euler_part(ll from, ll to, const BigInt &m_squared, Limits &limits) {
-    if (to - from == 1) return {{m_squared, product({from, from}), m_squared}, 1, from, m_squared};
-    const ll middle = (from + to) / 2;
-    EulerPart x = euler_part(from, middle, m_squared, limits), y = euler_part(middle, to, m_squared, limits);
-    BigInt weighted = multiply(multiply(x.weighted, y.b.q, limits), y.bottom, limits) +
-                      multiply(x.b.p, multiply(multiply(x.top, y.b.t, limits), y.bottom, limits) +
-                                          multiply(x.bottom, y.weighted, limits), limits);
-    return {join(x.b, y.b, limits),
-            multiply(x.top, y.bottom, limits) + multiply(y.top, x.bottom, limits),
-            multiply(x.bottom, y.bottom, limits), weighted};
-}
+static const vector<Ingredient> INGREDIENTS{
+    {"pi", 700000, "pi comes from the Chudnovsky series, with about 14 digits from each term."},
+    {"e", 1000000, "e is the sum of 1 / k!, added up in halves of similar size."},
+    {"phi", 1000000, "phi is (1 + sqrt(5)) / 2, with the square root by Newton's method."},
+    // with one more, a power of 2 in the algorithm doubles, and it takes 10 seconds instead of 4
+    {"gamma", 28400, "gamma, Euler's constant, comes from Brent and McMillan's algorithm: a quotient of two sums, minus a "
+     "logarithm."},
+    {"zeta3", 200000, "zeta(3) comes from the series of Amdeberhan and Zeilberger, with 3 digits from each term."},
+    {"catalan", 60000, "Catalan's constant comes from a series of Lupas, where each term is about 1/4 of the one before."},
+    {"glaisher", 10010, "The 12th root of 4 pi e^(gamma + 12 S / pi^2), where S is the sum of (-1)^(k+1) log(k) / k^2, with "
+     "the method of Cohen, Rodriguez Villegas and Zagier."},
+    {"khinchin", 6000, "Khinchin's constant comes from a series of Bailey, Borwein and Crandall, with the values of the zeta "
+     "function at even numbers."},
+    {"dottie", 40000, "Newton's method for cos(x) = x, with twice as many digits in each step."},
+    {"sqrt", 1000000, "The square root comes from Newton's method."},
+    {"cbrt", 1000000, "The cube root comes from Newton's method."},
+    {"log", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"log(n)", 200000, "The logarithm comes from series for artanh(1/m), added up in halves of similar size."},
+    {"root", 1000000, "The root comes from Newton's method."},
+    {"power", 35000, "The power x^y is e^(y log(x))."},
+    {"exp", 40000, "The exponential function comes from its series, after halving the number many times."},
+    {"sin", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"cos", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"tan", 25000, "The tangent is a quotient of sine and cosine, from the series of the cosine."},
+    {"arcsin", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arccos", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arctan", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"sinh", 25000, "Hyperbolic functions come from the exponential function."},
+    {"cosh", 25000, "Hyperbolic functions come from the exponential function."},
+    {"tanh", 17000, "Hyperbolic functions come from the exponential function."},
+    {"arcsinh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arccosh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arctanh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"Gamma", 30000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
+    {"zeta", 20000, "The zeta function comes from an alternating series, with the method of Cohen, Rodriguez Villegas and "
+     "Zagier."},
+};
 
-static BigInt euler_constant(ll places, Limits &limits) {
-    int log_m = 3;
-    while (4 * (double)(1LL << log_m) < (double)(places + 2) * log(10.0)) log_m++;
-    const ll m = 1LL << log_m;
-    EulerPart sum = euler_part(1, (ll)(3.5912 * (double)m) + 10, BigInt(m) * BigInt(m), limits);
-    BigInt below = multiply(sum.bottom, sum.b.q + sum.b.t, limits);  // + q for b(0) = 1
-    return multiply(power_of_10(places, limits), sum.weighted, limits) / below - log_2(places + 5, limits) * log_m / 100000;
-}
-
-// Divides by m and then by m again, for m below 9 * 10^9. Doing both in one pass is almost twice as fast, because the
-// processor can start the second division while the first one goes on with the next limb.
-static void divide_twice(BigInt &value, ll m) {
-    ll rest1 = 0, rest2 = 0;
-    for (size_t i = value.a.size(); i-- > 0;) {
-        const ll x = rest1 * BigInt::BASE + value.a[i], once = x / m;
-        rest1 = x - once * m;
-        const ll y = rest2 * BigInt::BASE + once, twice = y / m;
-        rest2 = y - twice * m;
-        value.a[i] = (int)twice;
-    }
-    value.trim();
-}
-
-// The sum of (-1)^(k + 1) log(k) / k^2 over k >= 1.
-//
-// Cohen, Rodriguez Villegas and Zagier, "Convergence acceleration of alternating series", 2000, algorithm 1: N terms with
-// certain weights are off by about 5.8^(-N). It works for terms that are the moments of a density on [0, 1], and that is
-// true here, as log(k) / k^2 is the integral of e^(-k t) t (1 - gamma - log(t)).
-//
-// Only the logarithms of primes are needed, each with a weight. For p > 2, log(p) is half the logarithms of p - 1 and p + 1
-// plus artanh(1 / (2 p^2 - 1)), because p^2 / ((p - 1) (p + 1)) = (m + 1) / (m - 1) for m = 2 p^2 - 1. So from the largest
-// prime down, each one gives its weight to smaller ones, and only log(2) is left.
-static BigInt alternating_log_sum(ll places, Limits &limits) {
-    const ll guard = 20, terms = (ll)((double)(places + guard) / log10(3 + sqrt(8.0))) + 5;
-    // d = ((3 + sqrt(8))^N + (3 - sqrt(8))^N) / 2, from the recurrence d(N + 1) = 6 d(N) - d(N - 1)
-    BigInt d = 1, next = 3;
-    for (ll i = 0; i < terms; i++) {
-        BigInt after = next * 6 - d;
-        d = std::move(next);
-        next = std::move(after);
-        limits.tick(4 * (1 + (ll)d.a.size()));
-    }
-    vector<ll> factor(terms + 2);  // a prime factor of each number
-    for (ll p : primes_up_to(terms + 1, limits))
-        for (ll k = p; k <= terms + 1; k += p) factor[k] = p;
-
-    // weight[p] is that of log(p), times d and 10^guard
-    vector<BigInt> weight(terms + 2);
-    auto add_log = [&](ll k, const BigInt &w) {
-        for (; k > 1; k /= factor[k]) weight[factor[k]] += w;
+// Those that take time, each as often as it is calculated
+static vector<Ingredient> ingredients_of(const string &expression) {
+    vector<Ingredient> used;
+    set<string> constants;
+    auto add = [&](const string &word, bool called) {
+        for (const Ingredient &ingredient : INGREDIENTS)
+            if (ingredient.name == word && (called || constants.insert(word).second)) used.push_back(ingredient);
     };
-    const BigInt scale = power_of_10(guard, limits);
-    BigInt b = -1, c = -d;
-    for (ll k = 0; k < terms; k++) {
-        c = b - c;
-        add_log(k + 1, multiply(c, scale, limits) / ((k + 1) * (k + 1)));
-        b = b * (2 * (k + terms)) * (k - terms) / ((2 * k + 1) * (k + 1));
-        limits.tick(20 * (1 + (ll)d.a.size()));
-    }
-
-    // The sum over p of weight[p] artanh(1 / m) goes by the powers of 1 / m. So the division by 1, 3, 5, ... is only needed
-    // once for each.
-    vector<pair<BigInt, ll>> powers;  // weight[p] / m^(2 i + 1), and m
-    for (ll p = terms + 1; p > 2; p--) {
-        if (factor[p] != p || weight[p].is_zero()) continue;
-        const ll m = 2 * p * p - 1;
-        BigInt half = weight[p] / 2;
-        add_log(p - 1, half);
-        add_log(p + 1, half);
-        powers.push_back({weight[p] / m, m});
-    }
-    BigInt sum;
-    for (ll i = 0; !powers.empty(); i++) {
-        SumOfProducts part;
-        for (auto &[power, m] : powers) {
-            part.add(power, 1, limits);
-            divide_twice(power, m);
-            limits.tick(8 * (1 + (ll)power.a.size()));
+    for (size_t start = 0, end; start < expression.size(); start = end + 1) {
+        for (end = start; end < expression.size() && isalnum((unsigned char)expression[end]);) end++;
+        string word = expression.substr(start, end - start);
+        const bool called = end < expression.size() && expression[end] == '(';
+        if (word == "log") {  // of a whole number?
+            const size_t after = expression.find_first_not_of("0123456789", end + 1);
+            if (after > end + 1 && expression[after] == ')') word = "log(n)";
         }
-        sum += part.value() / (2 * i + 1);
-        erase_if(powers, [](const auto &entry) { return entry.first.is_zero(); });
+        add(word, called);
+        if (end + 1 < expression.size() && expression[end] == '^') {
+            const size_t exponent = expression[end + 1] == '-' ? end + 2 : end + 1;
+            if (!isdigit((unsigned char)expression[exponent])) add("power", true);
+        }
     }
-    // now everything is divided by d, and the scale goes from 10^guard to 10^places
-    BigInt logs = multiply(weight[2], log_2(places, limits), limits) + multiply(sum, power_of_10(places, limits), limits);
-    return logs / multiply(d, scale, limits);
+    return used;
 }
 
-// e^x for 0 <= x < 1, where x and the result are times 10^places. x is halved often enough that few terms of the series are
-// needed, and then the result is squared as often.
-static BigInt exponential(const BigInt &x, ll places, Limits &limits) {
-    const int halvings = (int)sqrt((double)places) + 5;
-    const int limbs = (int)((places + halvings / 3 + 20) / BigInt::BASE_DIGITS);  // "one" is 1 followed by so many limbs, so
-    const ll guard = (ll)limbs * BigInt::BASE_DIGITS - places;                    // that a division by it only drops them
-    const BigInt one = BigInt(1).shift(limbs);
-    BigInt small = multiply(x, power_of_10(guard, limits), limits) / big_pow(2, halvings, limits), sum = one, term = one;
-    for (ll k = 1; !term.is_zero(); k++) {
-        term = multiply(term, small, limits).shift(-limbs) / k;
-        sum += term;
+// The largest number of places for an expression. The time grows about as places^1.7, and that of all parts is added up.
+// Several parts together may take 1.5 times as long as one.
+static double most_places(const vector<Ingredient> &ingredients) {
+    double time = 0, least = 1000000;
+    for (const Ingredient &ingredient : ingredients) {
+        time += pow((double)ingredient.places, -1.7);
+        least = min(least, (double)ingredient.places);
     }
-    for (int i = 0; i < halvings; i++) sum = multiply(sum, sum, limits).shift(-limbs);
-    return sum / power_of_10(guard, limits);
+    if (ingredients.size() < 2) return least;
+    const double places = pow(time / 1.5, -1 / 1.7), unit = pow(10, floor(log10(places)) - 1);
+    return min(least, floor(places / unit) * unit);  // two digits are enough
 }
 
-// A074962, the Glaisher-Kinkelin constant A: https://oeis.org/A074962
-// "Comments": log(A) = (log(2 pi) + gamma) / 12 - zeta'(2) / (2 pi^2). With s = 1 - 1/2^2 + 1/3^2 - ..., where
-// 1/k^2 becomes log(k) / k^2 in the sum S above, zeta'(2) = -2 S - zeta(2) log(2). So A^12 = 4 pi e^(gamma + 12 S / pi^2).
-static BigInt glaisher(ll places, Limits &limits) {
-    const ll inner = places + 20;
-    const BigInt circle = pi(inner, limits), one = power_of_10(inner, limits);
-    BigInt sum = multiply(alternating_log_sum(inner, limits) * 12, multiply(one, one, limits), limits);
-    BigInt exponent = euler_constant(inner, limits) + sum / multiply(circle, circle, limits);
-    BigInt power = multiply(circle * 4, exponential(exponent, inner, limits), limits) / one;  // A^12 * 10^inner
-    // the 12th root, as a square root of a square root of a cube root
-    for (int k : {2, 2, 3}) power = big_root(k == 2 ? multiply(power, one, limits)
-                                                    : multiply(power, multiply(one, one, limits), limits), k, limits);
-    return power / power_of_10(20, limits);
+// All digits up to this many places after the point (or before it, if negative), as one whole number in that base. Starts
+// again with more places until it is certain.
+static BigInt certain_digits(const Constant &constant, ll places, Limits &limits) {
+    const ll decimal_places = (ll)ceil((double)max(places, 0LL) * log10(constant.base));
+    for (ll spare = 20; spare < 100000; spare *= 4) {
+        const Real x = evaluate(constant.expression, Precision::at_least(decimal_places + spare, limits));
+        if (optional<BigInt> digits = digits_up_to(x, constant.base, places)) return *digits;
+    }
+    throw EvalError(Failure::Internal, "this digit can't be told apart from the next one");
 }
 
-// A001622, the golden ratio (1 + sqrt(5)) / 2: https://oeis.org/A001622
-static BigInt golden_ratio(ll places, Limits &limits) {
-    return (power_of_10(places, limits) + big_root(power_of_10(2 * places, limits) * 5, 2, limits)) / 2;
+static ll places_for(const Constant &constant, ll n) { return n + 1 - 2 * constant.offset; }
+
+static ll digit_of(const Constant &constant, ll n, Limits &limits) {
+    return certain_digits(constant, places_for(constant, n), limits).mod_small(constant.base);
 }
 
-// A002194 and A002163: https://oeis.org/A002194, https://oeis.org/A002163
-static Approximation square_root_of(ll n) {
-    return [n](ll places, Limits &limits) { return big_root(power_of_10(2 * places, limits) * n, 2, limits); };
+static vector<Num> digits_until(const Constant &constant, ll n, Limits &limits) {
+    // convert to a large power of the base first, and then take those blocks apart
+    ll block = constant.base, length = 1;
+    for (; block * constant.base <= BigInt::BASE; length++) block *= constant.base;
+    vector<Num> digits(n - constant.offset + 1);  // some of the first ones can be 0
+    size_t left = digits.size();
+    for (ll part : to_base(certain_digits(constant, places_for(constant, n), limits), block, limits))
+        for (ll i = 0; i < length && left > 0; i++, part /= constant.base) digits[--left] = part % constant.base;
+    return digits;
 }
 
-// "offset" is 0 for constants below 1
-static NativeSequence digits_of(int id, ll offset, ll largest, const Approximation &constant, const string &method) {
-    auto digit = [constant, offset](const Num &n, Limits &limits) {
-        return first_digits(constant, n.small() - offset + 1, limits).back() - '0';
+static NativeSequence digits_of(const Constant &constant) {
+    const vector<Ingredient> ingredients = ingredients_of(constant.expression);
+    string method = "Computes " + constant.expression + " with a bound for the error, and with more places until the digit is "
+                    "certain.";
+    if (constant.base != 10) method += " Then converts it to base " + std::to_string(constant.base) + ".";
+    set<string> said;
+    for (const Ingredient &ingredient : ingredients)
+        if (said.insert(ingredient.method).second) method += " " + ingredient.method;
+    return {.id = constant.id, .offset = constant.offset,
+            .largest = (ll)(most_places(ingredients) / log10(constant.base)),
+            .compute = [constant](const Num &n, Limits &limits) { return Num(digit_of(constant, n.small(), limits)); },
+            .method = method,
+            .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); },
+            .slow_alone = true};
+}
+
+// A line of web/data/tables: the base, if it isn't 10, is in the column "coefficients", and the expression in "formula"
+NativeSequence read_constant(const TableRow &row) {
+    const string &base = row.coefficients;
+    if (!row.status.empty() || !row.first_terms.empty()) throw runtime_error("a constant has no status and no first terms");
+    if (base.size() > 4 || base.find_first_not_of("0123456789") != string::npos) throw runtime_error("the base isn't a number");
+    const int number = base.empty() ? 10 : stoi(base);
+    if (number < 2 || number > 1000) throw runtime_error("the base has to be from 2 to 1000");
+    if (row.formula.empty()) throw runtime_error("it has no expression");
+    return digits_of({0, row.offset, number, row.formula});
+}
+
+// The digits of x and y in turns. Both have to start at n = 1.
+static NativeSequence mixed_digits(int id, const Constant &x, const Constant &y, const string &method) {
+    auto digit = [x, y](const Num &n, Limits &limits) {
+        return Num(digit_of(n.is_odd() ? x : y, (n.small() + 1) / 2, limits));
     };
-    auto list = [constant, offset](ll n, Limits &limits) {
+    auto list = [x, y](ll n, Limits &limits) {
+        const vector<Num> odd = digits_until(x, (n + 1) / 2, limits), even = digits_until(y, (n + 1) / 2, limits);
         vector<Num> digits;
-        for (char c : first_digits(constant, n - offset + 1, limits)) digits.push_back(c - '0');
+        for (ll i = 0; i < n; i++) digits.push_back((i % 2 ? even : odd)[i / 2]);
         return digits;
     };
-    return {.id = id, .offset = offset, .largest = largest, .compute = digit, .method = method, .list = list};
+    return {.id = id, .offset = 1, .largest = 1000000, .compute = digit, .method = method, .list = list};
 }
 
-BigInt pi_digits(ll places, Limits &limits) { return pi(places, limits); }
-BigInt log_2_digits(ll places, Limits &limits) { return log_2(places, limits); }
-BigInt euler_constant_digits(ll places, Limits &limits) { return euler_constant(places, limits); }
+// The digits of 1, 2, 3, ... in some base, one number after the other, from n = 1 on
+static NativeSequence counting_digits(int id, ll base) {
+    auto digit = [base](const Num &n, Limits &) {
+        i128 before = n.small() - 1, first = 1;  // the first number with this length
+        for (ll length = 1;; length++, first *= base) {
+            const i128 digits = first * (base - 1) * length;
+            if (before >= digits) {
+                before -= digits;
+                continue;
+            }
+            i128 number = first + before / length;
+            for (ll from_right = length - 1 - (ll)(before % length); from_right > 0; from_right--) number /= base;
+            return Num((ll)(number % base));
+        }
+    };
+    return {.id = id, .offset = 1, .largest = ANY_64_BIT, .compute = digit,
+            .method = "Finds the number that the digit belongs to, from how many numbers there are of each length."};
+}
 
 vector<NativeSequence> constant_digits() {
-    return {
-        digits_of(796, 1, 700000, pi,
-         "The Chudnovsky series, with about 14 digits from each term, added up in halves of similar size."),
-        digits_of(1113, 1, 1000000, e, "The sum of 1 / k!, added up in halves of similar size."),
-        digits_of(1622, 1, 1000000, golden_ratio, "(1 + sqrt(5)) / 2, with the square root by Newton's method."),
-        digits_of(2194, 1, 1000000, square_root_of(3), "The square root of 3 by Newton's method."),
-        digits_of(2163, 1, 1000000, square_root_of(5), "The square root of 5 by Newton's method."),
-        digits_of(13661, 1, 700000, zeta_2, "pi^2 / 6, with pi from the Chudnovsky series."),
-        digits_of(2117, 1, 200000, zeta_3,
-         "The series of Amdeberhan and Zeilberger, with 3 digits from each term, added up in halves of similar size."),
-        digits_of(6752, 0, 60000, catalan_constant,
-         "A series of Lupas, where each term is about 1/4 of the one before, added up in halves of similar size."),
-        digits_of(2162, 0, 200000, log_2,
-         "18 artanh(1/26) - 2 artanh(1/4801) + 8 artanh(1/8749), with each series added up in halves of similar size."),
-        // with one more, m doubles, and it takes 10 seconds instead of 4
-        digits_of(1620, 0, 28400, euler_constant,
-         "Brent and McMillan's algorithm: a quotient of two sums, minus a logarithm."),
-        digits_of(74962, 1, 10010, glaisher,
-         "The 12th root of 4 pi e^(gamma + 12 S / pi^2), where S is the sum of (-1)^(k+1) log(k) / k^2, with the method "
-         "of Cohen, Rodriguez Villegas and Zagier."),
+    // A-number, offset, base, expression. The definitions are the names in the OEIS: https://oeis.org/A002161 and so on.
+    const vector<Constant> constants{
+        {796, 1, 10, "pi"}, {1113, 1, 10, "e"}, {1620, 0, 10, "gamma"}, {1622, 1, 10, "phi"}, {2117, 1, 10, "zeta3"},
+        {2161, 1, 10, "sqrt(pi)"}, {2162, 0, 10, "log(2)"}, {2163, 1, 10, "sqrt(5)"}, {2193, 1, 10, "sqrt(2)"},
+        {2194, 1, 10, "sqrt(3)"}, {2210, 1, 10, "khinchin"}, {2285, 0, 10, "1/log(10)"}, {2388, 1, 10, "pi^2"},
+        {2389, 0, 10, "-log(gamma)"}, {2390, 0, 10, "log(phi)"}, {2391, 1, 10, "log(3)"}, {2392, 1, 10, "log(10)"},
+        {2580, 1, 10, "cbrt(2)"}, {2581, 1, 10, "cbrt(3)"}, {3077, 0, 10, "22/7-pi"}, {3881, 0, 10, "pi/4"},
+        {3957, 0, 10, "dottie"}, {4539, 1, 2, "sqrt(2)"}, {4540, 1, 3, "sqrt(2)"}, {4541, 1, 4, "sqrt(2)"},
+        {4542, 1, 5, "sqrt(2)"}, {4543, 1, 6, "sqrt(2)"}, {4544, 1, 7, "sqrt(2)"}, {4545, 1, 8, "sqrt(2)"},
+        {4546, 1, 9, "sqrt(2)"}, {4547, 1, 2, "sqrt(3)"}, {4548, 1, 3, "sqrt(3)"}, {4549, 1, 4, "sqrt(3)"},
+        {4550, 1, 5, "sqrt(3)"}, {4551, 1, 6, "sqrt(3)"}, {4552, 1, 7, "sqrt(3)"}, {4553, 1, 8, "sqrt(3)"},
+        {4554, 1, 9, "sqrt(3)"}, {4555, 2, 2, "sqrt(5)"}, {4556, 1, 3, "sqrt(5)"}, {4557, 1, 4, "sqrt(5)"},
+        {4558, 1, 5, "sqrt(5)"}, {4559, 1, 6, "sqrt(5)"}, {4560, 1, 7, "sqrt(5)"}, {4561, 1, 8, "sqrt(5)"},
+        {4562, 1, 9, "sqrt(5)"}, {4563, 1, 4, "sqrt(6)"}, {4564, 1, 5, "sqrt(6)"}, {4565, 1, 6, "sqrt(6)"},
+        {4566, 1, 7, "sqrt(6)"}, {4567, 1, 8, "sqrt(6)"}, {4568, 1, 9, "sqrt(6)"}, {4569, 2, 2, "sqrt(7)"},
+        {4570, 1, 3, "sqrt(7)"}, {4571, 1, 4, "sqrt(7)"}, {4572, 1, 5, "sqrt(7)"}, {4573, 1, 6, "sqrt(7)"},
+        {4574, 1, 7, "sqrt(7)"}, {4575, 1, 8, "sqrt(7)"}, {4576, 1, 9, "sqrt(7)"}, {4578, 1, 3, "sqrt(8)"},
+        {4579, 1, 4, "sqrt(8)"}, {4580, 1, 5, "sqrt(8)"}, {4581, 1, 6, "sqrt(8)"}, {4582, 1, 7, "sqrt(8)"},
+        {4583, 1, 8, "sqrt(8)"}, {4584, 1, 9, "sqrt(8)"}, {4585, 2, 2, "sqrt(10)"}, {4586, 2, 3, "sqrt(10)"},
+        {4587, 1, 4, "sqrt(10)"}, {4588, 1, 5, "sqrt(10)"}, {4589, 1, 6, "sqrt(10)"}, {4590, 1, 7, "sqrt(10)"},
+        {4591, 1, 8, "sqrt(10)"}, {4592, 1, 9, "sqrt(10)"}, {4593, 2, 2, "e"}, {4594, 1, 3, "e"}, {4595, 1, 4, "e"},
+        {4596, 1, 5, "e"}, {4597, 1, 6, "e"}, {4598, 1, 7, "e"}, {4599, 1, 8, "e"}, {4600, 1, 9, "e"},
+        {4601, 2, 2, "pi"}, {4602, 2, 3, "pi"}, {4603, 1, 4, "pi"}, {4604, 1, 5, "pi"}, {4605, 1, 6, "pi"},
+        {4606, 1, 7, "pi"}, {4608, 1, 9, "pi"}, {4609, 2, 2, "sqrt(6)"}, {4610, 1, 3, "sqrt(6)"},
+        {6752, 0, 10, "catalan"}, {13661, 1, 10, "pi^2/6"}, {74962, 1, 10, "glaisher"},
     };
+    vector<NativeSequence> all;
+    for (const Constant &constant : constants) all.push_back(digits_of(constant));
+    // https://oeis.org/A001355
+    all.push_back(mixed_digits(1355, {0, 1, 10, "pi"}, {0, 1, 10, "e"},
+                               "The digits of pi, from the Chudnovsky series, and of e, from the sum of 1 / k!, in turns."));
+    // https://oeis.org/A003137
+    all.push_back(counting_digits(3137, 3));
+    return all;
 }

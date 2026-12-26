@@ -1,12 +1,27 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A366019,0,constant,,,,cbrt(3)*(sqrt(2)/7-37*pi/315+4/15*arctan(sqrt(2))+113*log(3)/(210*sqrt(2)))
 A366043,1,recurrence,proven,0 1 2 1,1 2 1 4,
 A366044,1,recurrence,proven,0 1 2 3 2 1,0 1 3 7 10 19,
 A366045,1,recurrence,proven,0 1 2 3 2 1,1 2 4 4 11 20,
+A366126,1,multiplicative,,,,p^e if e%3=0; 1
 A366131,0,recurrence,proven,2 3 -6,0 0 2 2,
 A366143,0,recurrence,proven,0 1 0 2 0 0 0 0 0 -1,1 1 1 1 1 2 3 5 6 9,
+A366145,1,multiplicative,,,,1 if e<=2; e+1
+A366146,1,multiplicative,,,,1 if e<=2; (p^(e+1)-1)/(p-1)
+A366147,1,multiplicative,,,,e+1 if e<=2; 1
+A366148,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e<=2; 1
 A366151,0,recurrence,proven,4 -6 4 -1,0 4 20 54,
+A366166,1,constant,,,,sqrt(pi)/(3*sqrt(3))*(Gamma(1/3)/Gamma(5/6))^3
+A366244,1,multiplicative,,,,"p^sum(k,0,log(e,4),bitand(e,4^k))"
+A366245,1,multiplicative,,,,"p^sum(k,0,log(e,4),bitand(e,2*4^k))"
+A366248,2,constant,,,,sqrt(666)
+A366308,1,multiplicative,,,,"2^sum(k,0,log(e,4),bitand(e,4^k)!=0)"
+A366309,1,multiplicative,,,,"2^sum(k,0,log(e,4),bitand(e,2*4^k)!=0)"
 A366314,0,recurrence,proven,1 3 9,0 1 4,
+A366316,0,constant,,,,Gamma(1/10)/(Gamma(2/15)*Gamma(7/15))
+A366349,0,constant,,,,(3*log(2)^2-2*gamma*log(2))/4
 A366415,4,recurrence,proven,1 7 -7 -18 18 20 -20 -8 8,10 34 78 222 362 938 1326 3246 4242,
+A366423,1,multiplicative,,,,p^(e+1-p) if e%p=0; p^(e+1)
 A366424,0,recurrence,proven,0 0 0 0 0 1,3 3 2 2 2 4,
 A366457,0,recurrence,proven,3 -3 1,58 59 62,
 A366458,0,recurrence,proven,3 -3 1,-81 3 89,
@@ -19,15 +34,35 @@ A366511,1,recurrence,proven,6 -12 9 -2,8 16 35 80,
 A366515,1,recurrence,proven,27 227 -1679 36 4614 600 -1008 -144,27 1183 33033 1115243 35647837 1160360119 37555945909 1217752812675,
 A366516,1,recurrence,proven,4 14 -18 -36 22 17 -6 -2,4 44 178 1112 6114 35426 201870 1157984,
 A366542,1,recurrence,proven,5 -9 7 -2,2 6 14 30 56 100,
+A366599,1,constant,,,,arcsinh(e)
 A366619,1,recurrence,proven,0 1 1 0 -1,4 1 2 5 6,
 A366626,1,recurrence,proven,2 -2 2 -2 2 -2 2 -2 2 -2 2 -1,5 2 1 4 7 10 3 6 9 12 11 8,
 A366717,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,11 11 11 5 11 7 11 5 11 11 11 5,
+A366742,1,multiplicative,,,,A006519(e)+1
+A366743,1,multiplicative,,,,p^(A006519(e))+1
+A366744,1,multiplicative,,,,(p^(A006519(e)+1)-1)/(p-1)
+A366763,1,multiplicative,,,,"max(e,2)"
+A366764,1,multiplicative,,,,p+1 if e=1; (p^(e+1)-1)/(p-1)-p^2 if e>=2
+A366765,1,multiplicative,,,,p if e<=2; p^e
+A366789,1,multiplicative,,,,(A000265(primepi(p)))^e
 A366815,1,recurrence,proven,5 -10 10 -5 1,448 3544 14294 40420 92348,
 A366816,1,recurrence,proven,4 -6 4 -1,232 1296 3868 8624,
 A366817,1,recurrence,proven,4 -6 4 -1,64 298 752 1476,
 A366827,0,recurrence,proven,4 -6 4 -1,0 1 128 731,
 A366829,1,recurrence,proven,3 -3 1,0 0 784 436984 3908376 13530576 30543072 54738536 85743256 123447704,
+A366889,1,multiplicative,,,,"coeff(1/sum(k,0,e,2^valuation(A000203(p^k),2)*x^k))"
+A366901,1,multiplicative,,,,"1+sum(k,1,e,A000120(k)%2=1)"
+A366902,1,multiplicative,,,,"sum(k,0,e,A000120(k)%2=0)"
+A366903,1,multiplicative,,,,"1+sum(k,1,e,(p^k if A000120(k)%2=1; 0))"
+A366904,1,multiplicative,,,,"1+sum(k,1,e,(p^k if A000120(k)%2=0; 0))"
+A366905,1,multiplicative,,,,"p^last(k,e,A000120(k)%2=1)"
+A366906,1,multiplicative,,,,"p^last(k,e,A000120(k)%2=0)"
 A366932,0,recurrence,proven,5 -10 10 -5 1,3 9 51 255 855,
 A366940,1,recurrence,proven,1,3 6 13 36 66 96 123 97 83 87 0,
 A366941,1,recurrence,proven,0 25,7 25,
 A366981,1,recurrence,proven,-2 -3 -3 -2 0 2 3 3 2 1,0 0 1 1 1 1 0 1 1 1,
+A366990,1,multiplicative,,,,"1+sum(k,2,e,(p^k if A010051(k)=1; 0))"
+A366991,1,multiplicative,,,,primepi(e)+2
+A366992,1,multiplicative,,,,"1+p+sum(k,2,e,(p^k if A010051(k)=1; 0))"
+A366993,1,multiplicative,,,,1 if e=1; p^(prevprime((e)+1))
+A366994,1,multiplicative,,,,p if e=1; p^(prevprime((e)+1)) if e>=2

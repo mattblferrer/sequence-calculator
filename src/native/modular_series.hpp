@@ -10,6 +10,8 @@
 using Residue = uint32_t;  // a number modulo p in Montgomery form: x stands for x / 2^32, so products need no division
 using Series = vector<Residue>;  // the coefficients of 1, x, x^2, ... as far as they are known
 
+struct UnusablePrime {};  // thrown if a formula has no value modulo this prime
+
 // The numbers modulo p, and tables for series with up to "size" coefficients.
 class Field {
 public:
@@ -39,11 +41,16 @@ public:
     Residue factorial(ll n) const { return factorials[n]; }  // for 0 <= n < size
     Residue inverse_factorial(ll n) const { return inverse_factorials[n]; }
     Residue imaginary_unit() const { return i; }  // its square is -1
+    // The same root of a number for every formula, so that sqrt(2) * sqrt(3) is sqrt(6). Throws UnusablePrime if there
+    // is none modulo p, which is the case for half of all primes.
+    Residue square_root(ll value) const;
 
     void transform(Series &a) const;       // the number theoretic transform; the length is a power of 2
     void transform_back(Series &a) const;
 
 private:
+    Residue root_of_prime(ll q) const;
+
     uint32_t minus_inverse;  // -1/p modulo 2^32
     Residue square;          // 2^64 mod p, to get into Montgomery form
     Residue i;
@@ -57,6 +64,22 @@ private:
     }
 };
 
+// Calls the function with a Field of the next prime below the given one for which it works, and says which that was.
+template <class Function>
+auto with_next_prime(ll size, ll &below, Limits &limits, Function function) {
+    static constexpr int MOST_REFUSED = 500;
+    for (int refused = 0; refused < MOST_REFUSED; refused++) {
+        const Field f(Field::prime_for(size, below), size, limits);
+        below = f.p;
+        try {
+            return function(f);
+        }
+        catch (const UnusablePrime &) {
+        }
+    }
+    throw EvalError(Failure::Internal, "the formula has too many different roots");
+}
+
 // The result has as many coefficients as both have, because the others aren't known.
 Series add(const Field &f, const Series &a, const Series &b);
 Series subtract(const Field &f, const Series &a, const Series &b);
@@ -66,7 +89,9 @@ Series multiply(const Field &f, const Series &a, const Series &b);
 Series divide(const Field &f, const Series &a, const Series &b);
 Series exp(const Field &f, const Series &a);  // a starts with 0
 Series log(const Field &f, const Series &a);  // a starts with 1
-Series power(const Field &f, const Series &a, ll top, ll bottom);  // a^(top / bottom); for a root, a starts with 1 or a power of x
+Series power(const Field &f, const Series &a, ll top, ll bottom);  // a^(top / bottom). See below
+// For a root, the first number of a that isn't 0 has to be the power of a small whole number, or for a square root any
+// small whole number, or 1 divided by one of these.
 Series reverse(const Field &f, const Series &a);  // the g with a(g(x)) = x; a starts with 0 and a number that isn't 0
 Series compose(const Field &f, const Series &a, const Series &b);  // a(b(x)); b starts with 0
 Series derivative(const Field &f, const Series &a);  // one coefficient less
@@ -80,3 +105,8 @@ Series euler_transform(const Field &f, const Series &a);  // the product of 1 / 
 // next digits are all 0, or all as large as possible, which is how a negative number ends. Three such digits in a row
 // have a chance of about 2^-90 if the number isn't complete. A number that isn't whole never gets there.
 vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const Field &)> &remainders, Limits &limits);
+
+// The same for fractions, as (numerator, denominator) in lowest terms with a denominator above 0. A fraction is accepted
+// when the primes have at least 27 digits more than the two numbers together, so by chance it is wrong once in 10^27.
+vector<pair<BigInt, BigInt>> fractions(size_t count, ll size, const function<Series(const Field &)> &remainders,
+                                       Limits &limits);

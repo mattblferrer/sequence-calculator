@@ -587,7 +587,6 @@ static void test_method() {
     CHECK_EQUAL(ordinary("1/(x-x)", 3), "the generating function divides by 0");
     CHECK_EQUAL(ordinary("log(2+x)", 3), "log needs a series that starts with 1");
     CHECK_EQUAL(ordinary("exp(1+x)", 3), "exp needs a series that starts with 0");
-    CHECK_EQUAL(ordinary("sqrt(4+x)", 3), "a root needs a series that starts with 1");
     CHECK_EQUAL(ordinary("euler(1+x)", 3), "the Euler transform needs a series that starts with 0");
     CHECK_EQUAL(ordinary("reverse(1+x)", 3), "this series can't be reversed");
     CHECK_EQUAL(ordinary("eta(x+x^2)", 3), "eta needs a multiple of a power of x");
@@ -676,6 +675,23 @@ static void test_equations() {
     // inside a larger formula
     CHECK_EQUAL(solved("exp(x*solve(A=1+x*A^2,1))-exp((1-sqrt(1-4*x))/2)", 60, 1), "0");
 
+    // Terms can be 0 for longer than it takes to end a sum: there is no prime between 523 and 541.
+    for (string zero : {"sum(n=1,A010051(n)*x^n)-sum(n=1,x^A000040(n))", "sum(n=0,A010052(n)*x^n)-(theta(x,x)+1)/2",
+                        "product(n=1,(1+x^n)^A010051(n))-product(n=1,1+x^A000040(n))",
+                        "product(n=1,1+A010052(n)*x^n)-product(n=1,1+x^(n^2))"})
+        for (ll n : {100, 541, 625}) CHECK_EQUAL(solved(zero, n), "0");
+
+    // equations with single coefficients of A
+    for (string zero : {"solve(A=product(n=1,(1-x^n)^(-a(n-1))),1)-solve(A=euler(x*A),1)",
+                        "solve(1=sum(n=0,a(n)*x^n*(1-x)^n),1)-1", "solve(exp(x)=sum(n=0,a(n)*x^n/n!),1)-1/(1-x)",
+                        "solve(1/(1-x)=sum(n=0,a(n)*x^n/(1-x)^n),1)-1-x", "scaled(exp(x),n!)-1/(1-x)",
+                        "scaled(1/(1-x),1/n!)-exp(x)", "solve(A=1+x*scaled(A,n+1),1)-A000142",
+                        // by Lagrange, the coefficient of x^N in A^(N+1) is N + 1 times the next one of reverse(x/A)
+                        "zero(A^(N+1)-(N+1)*x^N,1)-1-x", "zero(A^(N+1)-(N+1)*A000108(N)*x^N,1)-1/(1-x)"})
+        for (ll n : {0, 1, 2, 3, 20}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("zero(A-x^N*N^2,0)", 7), "49");
+    CHECK_EQUAL(solved("2*zero(A^2-x^N,1)", 1), "1");
+
     // an equation that doesn't determine A is an error, not a guess
     const string unsolvable = "this kind of equation can't be solved";
     CHECK_EQUAL(solved("solve(A=A,1)", 3), unsolvable);
@@ -688,8 +704,65 @@ static void test_equations() {
     CHECK_EQUAL(solved("solve(A=1+x*A,2)", 3), "the equation doesn't hold at x = 0");
     CHECK_EQUAL(solved("solve(A^2=1+x,0)", 3), "the equation doesn't hold at x = 0");
     CHECK_EQUAL(solved("A", 3), "there is an A outside of an equation");
+    CHECK_EQUAL(solved("sum(n=0,a(n)*x^n)", 3), "there is an A outside of an equation");
+    CHECK_EQUAL(solved("zero(x*A,1)", 3), unsolvable);
+    CHECK_EQUAL(solved("zero(A^2-x^2,0)", 3), unsolvable);
     for (string bad : {"solve(A=1+x*A)", "solve(1+x*A,1)", "A(", "A()"})
         CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
+}
+
+static void test_roots() {
+    for (string zero : {"sqrt(4+x)-2*sqrt(1+x/4)", "(1/8+x)^(1/3)-(1+8*x)^(1/3)/2", "(-27+x)^(1/3)+3*(1-x/27)^(1/3)",
+                        "(9-x)^(-3/2)-(1-x/9)^(-3/2)/27", "sqrt(2+x)*sqrt(3+x)-sqrt(6+5*x+x^2)",
+                        "sqrt(2)*sqrt(3)-sqrt(6)", "sqrt(3/4)*2-sqrt(3)", "sqrt(-1)^2+1", "sqrt(-2)-sqrt(-1)*2^(1/2)",
+                        "sqrt(0)", "12^(-3/2)*24*sqrt(3)-1", "cosh(sqrt(2)*x)^2-sinh(sqrt(2)*x)^2-1",
+                        "sum(n=0,F(n)*x^n)-x/((1-(1+sqrt(5))/2*x)*(1-(1-sqrt(5))/2*x))"})
+        for (ll n : {0, 1, 2, 9}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("sinh(sqrt(2)*x)/sqrt(2)", 21, 1), "1024");
+    // it isn't a whole number, so there is no end to its digits
+    CHECK_EQUAL(row_value({.id = 1, .offset = 0, .largest = 9, .text = "sqrt(2)"}, 0, 2000), "too large");
+    CHECK_EQUAL(solved("(2+x)^(1/3)", 3), "a root needs a series that starts with 1 or a small number");
+    CHECK_EQUAL(solved("(1+sqrt(2)+x)^(1/2)", 3), "a root needs a series that starts with 1 or a small number");
+}
+
+static void test_term_index() {
+    for (ll n : {0, 1, 2, 3, 10, 41}) {
+        Limits limits;
+        const string central = binomial(BigInt(2 * n), n, limits).to_string();
+        for (string text : {"(1+x)^(2*N)", "1/(1-x)^(N+1)", "1/(1-x)*(1+x)^(2*N)-x/(1-x)*(1+x)^(2*N)",
+                            "sum(k=0,N,binomial(N,k)*x^k)*(1+x)^N", "compose((1+x)^N,2*x+x^2)", "binomial(2*N,N)*x^N"})
+            CHECK_EQUAL(solved(text, n), central);
+        CHECK_EQUAL(solved("exp(N*x)", n, 1), (n ? big_pow(BigInt(n), n, limits) : BigInt(1)).to_string());
+    }
+    // terms one after the other are the same as each alone, and only a different series if there is an N
+    const GeneratingFunction row{.id = 1, .offset = 1, .largest = 99, .text = "(1+x+x^2)^N", .step = 2, .shift = -1};
+    Limits limits;
+    const vector<Num> all = terms_of(row, 1, 12, limits);
+    for (ll n = 1; n <= 12; n++) CHECK_EQUAL(all[n - 1].to_string(), terms_of(row, n, n, limits)[0].to_string());
+    CHECK_EQUAL(all[3].to_string(), "4");  // x^7 in (1 + x + x^2)^4
+    CHECK(!uses_term_index("zero(exp(N*x)/A,1)"));  // one series for all terms
+    CHECK(uses_term_index("sum(n=0,N*x^n)") && !uses_term_index("sum(n=0,A000040(n+1)*x^n)"));
+    CHECK_EQUAL(solved("sum(N=0,x^N)", 3), "cannot read the formula sum(N=0,x^N)");
+}
+
+static void test_fractions() {
+    // harmonic numbers and Bernoulli numbers, with exact fractions
+    BigInt top = 0, bottom = 1;
+    for (ll n = 1; n <= 300; n++) {
+        Limits limits;
+        top = top * BigInt(n) + bottom, bottom = bottom * BigInt(n);
+        const BigInt divisor = big_gcd(top, bottom, limits);
+        top = top / divisor, bottom = bottom / divisor;
+        if (n > 6 && n % 49) continue;
+        CHECK_EQUAL(solved("numerator(-log(1-x)/(1-x))", n), top.to_string());
+        CHECK_EQUAL(solved("denominator(log(1-x)/(1-x))", n), bottom.to_string());
+    }
+    CHECK_EQUAL(solved("numerator(x/(exp(x)-1))", 12, 1), "-691");
+    CHECK_EQUAL(solved("denominator(x/(exp(x)-1))", 12, 1), "2730");
+    CHECK_EQUAL(solved("numerator(x/(exp(x)-1))", 13, 1), "0");
+    CHECK_EQUAL(solved("denominator(x/(exp(x)-1))", 13, 1), "1");
+    CHECK_EQUAL(solved("denominator((1-x/3)^N)", 5), "243");
+    CHECK_EQUAL(solved("1+numerator(x)", 1), "the generating function has something that isn't a series");
 }
 
 static void test_more_functions() {
@@ -703,20 +776,37 @@ static void test_more_functions() {
     for (string zero : {"product(n=1,1-x^n)-eta(x)", "product(n=1,1/(1-x^n)^n)-euler(sum(n=1,n*x^n))",
                         "theta(x,x)-eta(x^2)^5/eta(x)^2/eta(x^4)^2", "theta(x,x^3)-eta(x^2)^2/eta(x)",
                         "theta(-x,-x^2)-eta(x)", "theta(x,x)-1-2*sum(n=1,x^(n^2))",
-                        "sum(n=0,x^n*product(k=1,n,1/(1-x^k)))-1/eta(x)",
+                        "sum(n=0,x^n*product(k=1,n,1/(1-x^k)))-1/eta(x)", "compose(1/(1-x),x+x^2)-1/(1-x-x^2)",
+                        "compose(A000108,x*(1-x))-1/(1-x)", "compose(eta(x),x^5)-eta(x^5)",
+                        "solve(A=1+x*compose(1/(1-x)-1,x*A),1)-solve(A=1+x*(1/(1-x*A)-1),1)",
                         "sum(n=0,x^n*sum(k=0,n,x^k))-1/((1-x)*(1-x^2))", "sum(n=1,A000010(n)*x^n/(1-x^n))-x/(1-x)^2",
-                        "sum(n=0,A000108(n)*x^n)-A000108", "exp(sum(n=1,A000203(3*n)*x^n/n))-exp(sum(n=1,A000203(n*3)*x^n/n))",
-                        "sum(n=0,sum(k=0,n,binomial(n,k)^2)*x^n)-(1-4*x)^(-1/2)", "sum(n=1,x^A000040(n))-sum(n=1,x^A000040(n)*x)/x",
+                        "sum(n=0,A000108(n)*x^n)-A000108",
+                        "exp(sum(n=1,A000203(3*n)*x^n/n))-exp(sum(n=1,A000203(n*3)*x^n/n))",
+                        "sum(n=0,sum(k=0,n,binomial(n,k)^2)*x^n)-(1-4*x)^(-1/2)",
+                        "sum(n=1,x^A000040(n))-sum(n=1,x^A000040(n)*x)/x",
                         "sqrt(x^2+x^3)-x*sqrt(1+x)",
                         // the inner sum starts at the k of the outer one
                         "sum(k=1,5,sum(k=k,5,x^k))-x-2*x^2-3*x^3-4*x^4-5*x^5",
-                        "sum(n=0,x^n*sum(k=1,3,sum(k=k,3,x^k)))-(x+2*x^2+3*x^3)/(1-x)", "sum(n=0,n!*x^n)-A000142"})
+                        "sum(n=0,x^n*sum(k=1,3,sum(k=k,3,x^k)))-(x+2*x^2+3*x^3)/(1-x)", "sum(n=0,n!*x^n)-A000142",
+                        "sum(n=1,sum(m=1,x^(m*n)))-sum(n=1,sum(d|n,1)*x^n)",
+                        "sum(m=1,sum(d|m,d^3)*x^m)-sum(k=1,k^3*x^k/(1-x^k))",
+                        "exp(sum(n=1,sum(d|n,d*x^n)/n))-1/eta(x)",
+                        "product(j=1,product(d|2*j,1-x^j)/(1-x^j)^A000005(2*j))-1",
+                        "sum(i=0,x^i*sum(j=0,i,sum(k=0,j,k)))-x/(1-x)^4", "sum(n=1,product(d|n,d)*x^n)-A007955",
+                        // an inner sum that starts again for each n, because the n of an outer one is in it
+                        "sum(n=1,sum(k=1,n,n*x^n))-sum(n=1,n^2*x^n)"})
         for (ll n : {0, 1, 2, 3, 30, 200}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
+    test_roots();
+    test_term_index();
+    test_fractions();
     CHECK_EQUAL(solved("arcsin(1+x)", 3), "an inverse function needs a series that starts with 0");
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
     CHECK_EQUAL(solved("sum(n=0,1/(1-x))", 3), "the sum doesn't end");
+    CHECK_EQUAL(solved("sum(n=0,sum(d|n,1)*x^n)", 3), "divisors of something else than 1, 2, 3, ...");
+    for (string bad : {"sum(e=1,x^e)", "sum(x=1,x)", "sum(n=x,x^n)", "sum(d|n,1,x)", "sum(d|x,x)", "sum(n=1,2,3,x)"})
+        CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
 }
 
 // usage: test_series [part]. Without a part, it runs them all.

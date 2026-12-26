@@ -1,0 +1,146 @@
+// fit_constants: finds out which of the expressions suggested for a constant gives all known digits. For
+// scripts/constants.py, which reads the expressions from the entries of the OEIS.
+//
+// Each line of the input has these columns, with tabs between them:
+//   A-number, offset, known digits with spaces between them, base, and then expressions, in the language of
+//   src/native/constants.hpp
+// It prints one line for each, in the same order:
+//   A-number  fits   number of the expression, counted from 0   the expression for web/data/tables
+//   A-number  wrong  for each expression what is wrong with it
+// With --list, it prints the A-numbers of the sequences in the code.
+// The digits of a negative number are those without its sign, so then the expression gets a minus. Some entries have an
+// offset that doesn't say where the point is, and give the digits of 10 x, for example. Then the expression is changed to
+// that. This only depends on the first digits, and all of them have to fit after it.
+
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <sstream>
+#include <thread>
+
+#include "native/constants.hpp"
+#include "native/native.hpp"
+#include "num/a_number.hpp"
+
+static double now_ms() {
+    return chrono::duration<double, milli>(chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+static vector<string> split(const string &text) {
+    vector<string> parts;
+    istringstream columns(text);
+    for (string part; getline(columns, part, '\t');) parts.push_back(part);
+    return parts;
+}
+
+struct Known {
+    ll offset, base;
+    vector<Num> digits;
+};
+
+// log10 of the number that the first digits stand for, or nothing if they are all 0
+static optional<double> size_of(const Known &known) {
+    for (size_t i = 0; i < known.digits.size(); i++) {
+        if (known.digits[i] == Num(0)) continue;
+        double number = 0, unit = 1;
+        for (size_t j = i; j < min(i + 30, known.digits.size()); j++, unit /= (double)known.base)
+            number += (double)known.digits[j].small() * unit;
+        // a(offset) stands for base^(offset - 1), or for the first place after the zeros if the offset is negative
+        return log10(number) + (double)(known.offset - 1 - (ll)i) * log10((double)known.base);
+    }
+    return nullopt;
+}
+
+// The expression with a minus and a power of the base, so that its first digits are where the offset says
+static string adjusted(const string &expression, const Known &known) {
+    const optional<double> wanted = size_of(known);
+    if (!wanted) throw runtime_error("only zeros are known");
+    if (*wanted < -200) throw runtime_error("too small");
+    Limits limits(now_ms, 5000, 1000000);
+    const Real x = evaluate(expression, Precision::at_least(280, limits));
+    const BigInt size = x.value.abs_val();
+    // At least 20 digits have to be certain.
+    if ((int)size.a.size() < 12 || !(log10(x.error + 1) < 9.0 * (double)(size.a.size() - 1) - 20))
+        throw runtime_error("it could be 0, or nothing is known about it");
+    double first = 0;
+    for (size_t i = 0; i < 4; i++) first = first * BigInt::BASE + size.a[size.a.size() - 1 - i];
+    const double found = log10(first) + 9.0 * (double)((ll)size.a.size() - 4 - x.precision.limbs);
+    const double places = (*wanted - found) / log10((double)known.base);
+    const ll shift = llround(places);
+    if (fabs(places - (double)shift) > 1e-3) throw runtime_error("the first digits are different");
+    if (abs(shift) > 12) throw runtime_error("the point is far away from where the offset says");
+    const bool simple = expression.find_first_of("+-") == string::npos;
+    string result = x.value.sign < 0 || (shift != 0 && !simple) ? "(" + expression + ")" : expression;
+    if (x.value.sign < 0) result = expression[0] == '-' && expression.find_first_of("+-", 1) == string::npos
+                                       ? expression.substr(1)
+                                       : "-" + (simple ? expression : result);
+    if (shift != 0) result += (shift > 0 ? "*" : "/") + big_pow(known.base, abs(shift), limits).to_string();
+    return result;
+}
+
+// Throws an error that says what is wrong, or returns the expression that gives all digits
+static string fitting(const string &suggested, const Known &known) {
+    const string expression = adjusted(suggested, known);
+    const NativeSequence sequence =
+        read_constant({known.offset, "", known.base == 10 ? "" : std::to_string(known.base), "", expression});
+    const ll last = known.offset + (ll)known.digits.size() - 1;
+    if (last > *sequence.largest)
+        throw runtime_error("the OEIS has " + std::to_string(known.digits.size()) + " digits, more than are practical");
+    Limits limits(now_ms, 120000, 10000000);
+    const vector<Num> digits = sequence.list(last, limits);
+    for (size_t i = 0; i < digits.size(); i++)
+        if (digits[i] != known.digits[i])
+            throw runtime_error("different from digit " + std::to_string(i + 1) + " of " + std::to_string(digits.size()));
+    return expression;
+}
+
+static string answer(const string &line) {
+    const vector<string> columns = split(line);
+    if (columns.size() < 5) throw runtime_error("a line needs at least 5 columns");
+    const Known known{stoll(columns[1]), stoll(columns[3]), read_numbers(columns[2])};
+    string problems;
+    for (size_t i = 4; i < columns.size(); i++) {
+        try {
+            const string expression = fitting(columns[i], known);
+            return columns[0] + "\tfits\t" + std::to_string(i - 4) + "\t" + expression;
+        }
+        catch (const exception &error) {
+            problems += "\t" + string(error.what());
+        }
+    }
+    return columns[0] + "\twrong" + problems;
+}
+
+int main(int argc, char **argv) {
+    if (argc == 2 && string(argv[1]) == "--list") {
+        for (const NativeSequence &sequence : native_sequences()) cout << a_number(sequence.id) << "\n";
+        return 0;
+    }
+    if (argc != 1) {
+        cerr << "usage: fit_constants [--list], see the top of tools/fit_constants.cpp\n";
+        return 2;
+    }
+    vector<string> lines;
+    for (string line; getline(cin, line);) lines.push_back(line);
+    vector<string> answers(lines.size());
+    atomic<size_t> next = 0;
+    atomic<bool> failed = false;
+    vector<thread> workers;
+    for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++) {
+        workers.emplace_back([&] {
+            for (size_t at; (at = next++) < lines.size();) {
+                try {
+                    answers[at] = answer(lines[at]);
+                }
+                catch (const exception &error) {
+                    answers[at] = "line " + std::to_string(at + 1) + ": " + error.what();
+                    failed = true;
+                }
+            }
+        });
+    }
+    for (thread &worker : workers) worker.join();
+    for (const string &line : answers) cout << line << "\n";
+    return failed ? 1 : 0;
+}

@@ -19,7 +19,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D11 | Which label for a recurrence listed in the OEIS? | **What the OEIS says**, chosen by the developer. **Native** if it lists the recurrence as a fact. **Unproven** if it calls the recurrence or generating function a conjecture or empirical, mentions no proof, and has no other formula (D20). |
 | D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
 | D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
-| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences and those marked `hard` or `more` are left out. |
+| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, and physical constants such as the electron mass are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
 | D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
@@ -27,6 +27,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D19 | How are phases, families and batches named? | **P7.4** for step 4 of phase 7, and **LR-12** for batch 12 of linear recurrences, chosen by the developer. See PLAN.md, "IDs". |
 | D20 | What if the OEIS only conjectures a recurrence? | **Use another formula that it states as a fact, if there is one**, chosen by the developer: a formula for a(n), or a generating function or recurrence that isn't the one in doubt. It has to give every published term, in the entry and in the b-file. Having checked many terms, or a formula derived from the conjecture, doesn't count as a fact. Only without any of these, the recurrence is used and labeled Unproven. `scripts/oeis_formulas.py` decides that. |
 | D21 | Which format do the files in `web/data/` have? | **CSV with named columns for `tables/`**, because the meaning of its columns depends on the row. Chosen by the developer. `names/` and `terms/` stay plain text: many names have commas, and a spreadsheet would round long terms. |
+| D22 | When is a pull request ready to merge? | **When it isn't a draft and the tests are green**, chosen by the developer. GitHub Actions makes it a draft while steps are left. For that, `scripts/ready.py` compares the code and site data with those of the last full check, recorded in `docs/ledger/checked.json`. `scripts/finish.py` does what is left, also in a cloud session, one pull request at a time. |
 
 ## Changes
 
@@ -37,3 +38,6 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-25, D18 and D19:** added.
 - **2026-12-25, D20:** added.
 - **2026-12-25, D21:** added.
+- **2026-12-25, D22:** added.
+- **2026-12-26, D14:** physical constants are left out too, both measured ones and those that are exact by definition, because
+  their digits don't come from mathematics.

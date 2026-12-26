@@ -6,6 +6,7 @@
 #include "check.hpp"
 #include "num/big_math.hpp"
 #include "num/num.hpp"
+#include "num/real.hpp"
 
 static const Num MAX(LLONG_MAX), MIN(LLONG_MIN);
 
@@ -112,6 +113,28 @@ static void test_comparing() {
     CHECK_EQUAL(Num(0).digits(), 0);
 }
 
+// More of this is in test_constant_digits.cpp, with whole expressions.
+static void test_real_numbers() {
+    Limits no_limits;
+    const Precision precision = Precision::at_least(40, no_limits);
+    const Real one(1, precision), two(2, precision), third = one / 3;
+    auto digits = [](const Real &x, ll places) {
+        const optional<BigInt> result = digits_up_to(x, 10, places);
+        return result ? result->to_string() : "?";
+    };
+    CHECK_EQUAL(digits(third, 20), string(20, '3'));
+    CHECK_EQUAL(digits(third * 3, 20), "?");  // 1 or 0.99999...
+    CHECK_EQUAL(digits(one / (third - third), 0), "?");
+    CHECK_EQUAL(digits(one / 8 * two, 4), "2500");  // exact
+    CHECK_EQUAL(digits(root(two, 2), 30), "1414213562373095048801688724209");
+    CHECK_EQUAL(digits(root(two / 1000000, 43), 20), "73699715920788541459");  // from mpmath
+    CHECK_EQUAL(digits(exp(one), 30), "2718281828459045235360287471352");
+    CHECK_EQUAL(digits(cos(one), 30), "540302305868139717400936607442");
+    CHECK_EQUAL(digits(power(two, 70), 0), "1180591620717411303424");
+    CHECK_EQUAL(digits(third.shifted(1), 0), "333333333");
+    CHECK(two.whole() == 2 && !third.whole() && !root(two, 2).whole());
+}
+
 int main() {
     test_big_int_traps();
     test_adding_in_place();
@@ -122,5 +145,6 @@ int main() {
     test_switching_to_big();
     test_shrinking_back();
     test_comparing();
+    test_real_numbers();
     return test_result();
 }

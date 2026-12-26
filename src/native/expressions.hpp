@@ -3,15 +3,29 @@
 // Formulas as text, such as 1+F(2*n+1)+(-1)^n*L(n), read into a tree. formulas.cpp calculates those in n, and
 // generating_functions.cpp power series in x. Only for use in src/native.
 
+#include <array>
+
 #include "native/native.hpp"
 
+// The names that whole numbers can have: n, and those of the sums and products in a formula. A formula in n only has k and
+// j for them, a series all, and N for the n of the term a(n) that is wanted
+inline const string INDEX_NAMES = "nkmjidN";
+static constexpr ll TERM_INDEX = 6;  // the place of N
+using Indices = array<Num, 7>;       // what each of them is
+
 struct Node {
-    // '0' number, 'n', 'k', one of + - * / ^ %, '~' minus sign, '!' factorial, or the kind of a function. In a series
-    // also 'x', 'A' a sequence, 'a' one of its terms, 'Y' the unknown A(x) of an equation, and '@' A of something else
+    // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, 'a' a term of a sequence, the kind of a
+    // function, or
+    //   'u' 'p'  a sum or product over an index from parts[0] to parts[1]
+    //   '|' ':'  the same over the divisors of parts[0]
+    // A formula in n also has 'P' pi. A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of
+    // something else, and
+    //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
+    //   'z'      the coefficient of x^parts[0] of A
     char kind;
-    Num number;  // for '0', 'A' and 'a'
+    Num number;  // for '0', 'A' and 'a'. For an index, and for sums and products, the place in INDEX_NAMES
     vector<Node> parts;
-    bool has_x = false;  // is it a series in x? If not, it is a number that depends on n and k at most
+    bool has_x = false;  // is it a series in x? If not, it is a number that depends on the indices at most
 };
 
 struct FunctionName {
@@ -21,16 +35,16 @@ struct FunctionName {
     bool of_x = false;       // is it a series in x even if its arguments aren't?
 };
 
-// They can have whole numbers, n, k, n!, A000045(n) for a term of a sequence, + - * / ^ % and brackets, and these
-// functions. A formula in n also has j, and pi. A series also has x, A000045 for the series of a sequence, and A or
-// A(x^2) for the unknown series of an equation.
+// They can have whole numbers, n and the other indices, n!, + - * / ^ % and brackets, sums and products, A000045(n) for a
+// term of a sequence, and these functions. A formula in n also has pi. A series also has x, A000045 for the series of a
+// sequence, and A or A(x^2) for the unknown series of an equation, with a(n) for its coefficients.
 // Throws a runtime_error if the text is anything else.
 Node read_expression(const string &text, const vector<FunctionName> &functions, bool series = false);
 
 // formulas.cpp
-extern const vector<FunctionName> NUMBER_FUNCTIONS;  // floor, binomial, F and L
+extern const vector<FunctionName> NUMBER_FUNCTIONS;   // floor, binomial, F and L
 extern const vector<FunctionName> FORMULA_FUNCTIONS;  // these and more, only for formulas in n
 struct Fraction {
     Num top, bottom = 1;  // bottom > 0
 };
-Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k = 0);  // not for a series
+Fraction calculate(const Node &node, const Indices &indices, Limits &limits);  // a number in a series, without x

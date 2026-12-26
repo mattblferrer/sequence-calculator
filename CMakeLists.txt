@@ -34,10 +34,12 @@ endif()
 add_library(engine STATIC
   src/num/limits.cpp
   src/num/big_math.cpp
+  src/num/real.cpp
   src/native/registry.cpp
   src/native/primes.cpp
   src/native/divisors.cpp
   src/native/multiplicative.cpp
+  src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
@@ -59,6 +61,7 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
+  src/native/constants.cpp
   src/native/constant_digits.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
@@ -77,6 +80,10 @@ else()
   find_package(Threads REQUIRED)
   add_executable(check_native tools/check_native.cpp)
   target_link_libraries(check_native engine Threads::Threads)
+  add_executable(fit_multiplicative tools/fit_multiplicative.cpp)
+  target_link_libraries(fit_multiplicative engine Threads::Threads)
+  add_executable(fit_constants tools/fit_constants.cpp)
+  target_link_libraries(fit_constants engine Threads::Threads)
   add_executable(fit_series tools/fit_series.cpp)
   target_link_libraries(fit_series engine Threads::Threads)
   add_executable(fit_formula tools/fit_formula.cpp)

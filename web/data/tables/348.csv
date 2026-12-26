@@ -1,4 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A348011,1,multiplicative,,,,p^(e-1)*((p+1)*p^e-2)
+A348061,1,multiplicative,,,,(p^(2*e+1)-(p+1)*p^(2*e-1)+1)/(p+1)
 A348134,1,recurrence,proven,5 -10 10 -5 1,0 0 22 336 1422 3952,
 A348204,0,recurrence,proven,1 1,759135467284 74074527465,
 A348224,1,recurrence,proven,1 0 1 -1 0 0 0 0 0 0 0 1 -1 0 -1 1,0 0 3 3 3 6 9 9 15 18 18 24 29 30 39 44,
@@ -14,11 +16,18 @@ A348290,0,recurrence,proven,5 -10 10 -5 1 0 0 0 0 1,1 1 1 1 1 1 1 1 1 1,
 A348308,0,recurrence,proven,3 -3 1 0 0 -1,1 1 1 1 1 1,
 A348309,0,recurrence,proven,4 -6 4 -1 0 0 0 -1,1 1 1 1 1 1 1 1,
 A348310,0,recurrence,proven,5 -10 10 -5 1 0 0 0 0 -1,1 1 1 1 1 1 1 1 1 1,
+A348362,0,constant,,,,gamma^gamma
+A348371,1,constant,,,,48/pi-16*(1-log(2))-32*catalan/pi
+A348372,0,constant,,,,5/2-pi^2/24-zeta3
+A348373,1,constant,,,,pi^2/6+log(2)^2
+A348374,1,constant,,,,e+sin(1)
 A348405,0,recurrence,proven,1 2 -1 1 2,1 -1 1 -1 2,
 A348407,0,recurrence,proven,3 0 -4,4 9 21,
+A348512,1,multiplicative,,,,A003959(A000203(p^e))
 A348536,1,recurrence,proven,0 -1 0 0 0 1 0 1,0 0 1 1 0 2 0 1,
 A348537,1,recurrence,proven,-1 0 1 2 1 0 -1 -1,0 0 1 1 0 2 0 2,
 A348543,1,recurrence,proven,0 1 0 1 0 0 0 -1 0 -1 0 1,0 0 1 1 2 2 4 4 7 6 10 9,
+A348563,1,constant,,,,4*catalan-pi*log(2)
 A348589,1,recurrence,proven,111 -1110 1000,24 1734 167334,
 A348591,0,recurrence,proven,-1 3 3 -1 -1,0 1 0 3 5 3 18,
 A348592,0,recurrence,proven,0 -1 1 5 3 2 1,0 1 2 6 15 11 10 45,
@@ -29,6 +38,26 @@ A348644,0,recurrence,proven,4 -6 4 -1,11 73625 542087 1778645,
 A348645,0,recurrence,proven,4 -6 4 -1,13 74581 545725 1786693,
 A348646,0,recurrence,proven,4 -6 4 -1,20 111881 818606 2680067,
 A348663,1,recurrence,proven,8 -21 15 34 -101 120 -66 12,1 10 55 243 980 3789 14357 53832,
+A348668,0,constant,,,,1199/1200+13*pi/128-3*log(2)/4
+A348669,0,constant,,,,2*sqrt(2)*log(1+sqrt(2))/(3*pi)
+A348670,0,constant,,,,10-pi^2
+A348680,0,constant,,,,(3*log(1+sqrt(2))+1-sqrt(2))/pi
+A348681,1,constant,,,,2/3*(log(1+sqrt(2))+(2+sqrt(2))/5)
+A348683,1,constant,,,,4/63-pi/9+17*sqrt(2)/63-2*sqrt(3)/21+log(1+sqrt(2))/3+2*log(2+sqrt(3))/3
+A348720,1,constant,,,,4*cos(2*pi/13)*cos(3*pi/13)
+A348721,0,constant,,,,4*cos(4*pi/13)*cos(6*pi/13)
+A348722,1,constant,,,,4*cos(8*pi/13)*cos(12*pi/13)
+A348723,1,constant,,,,2*(cos(4*pi/19)+cos(6*pi/19)-cos(9*pi/19))+1
+A348726,1,constant,,,,1+2*(cos(3*pi/37)-cos(4*pi/37)+cos(5*pi/37)+cos(7*pi/37)+cos(13*pi/37)-cos(18*pi/37))
+A348746,1,multiplicative,,,,"nextprime(p)^e if p<=3; nextprime(p,1,4)^e if p%4=1; p^e"
+A348747,1,multiplicative,,,,"prevprime(p)^e if p<=5; prevprime(p,1,4)^e if p%4=1; p^e"
+A348750,1,multiplicative,,,,A064989(A064989(((nextprime(nextprime(p)))^(e+1)-1)/((nextprime(nextprime(p)))-1)))
+A348757,1,constant,,,,5*sin(pi/5)/phi^2
+A348763,0,constant,,,,pi^2/12-log(2)
 A348776,1,recurrence,proven,2 -1,2 3 3 4,
 A348845,0,recurrence,proven,2 -1,11 35,
+A348896,0,constant,,,,2*(sin(pi/38)-sin(7*pi/38)+cos(4*pi/19))
+A348909,1,constant,,,,(cbrt(44+3*sqrt(177))+cbrt(44-3*sqrt(177))-1)/3
 A348919,0,recurrence,proven,1 2 0 -3 -3 3 3 0 -2 -1 1,0 0 0 1 2 5 10 18 29 47 69,
+A348930,1,multiplicative,,,,"(A000203(p^e))/3^valuation(A000203(p^e),3)"
+A348963,1,multiplicative,,,,"sum(k,1,e,(p^(e-k) if e%k=0; 0))"

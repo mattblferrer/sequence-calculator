@@ -31,11 +31,9 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
     vector<FunctionName> all = NUMBER_FUNCTIONS;
     const vector<FunctionName> more{
         {"round(", 'R'},         {"ceiling(", 'U'},       {"stirling1(", 'Z', ","}, {"stirling2(", 'z', ","},
-        {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sum(k=", 'u', ",,"},  {"product(k=", 'p', ",,"},
-        {"sum(j=", 'v', ",,"},   {"product(j=", 'w', ",,"}, {"sqrt(", 'q'},         {"exp(", 'e'},
+        {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sqrt(", 'q'},         {"exp(", 'e'},
         {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
-        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sign(", 'g'},         {"root(", 'r', ","},     {"sumdiv(k,", 'd', ","},
-        {"proddiv(k,", 'm', ","}, {"sumdiv(j,", 'y', ","}, {"proddiv(j,", 'o', ","}};
+        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sign(", 'g'},         {"root(", 'r', ","}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -179,23 +177,25 @@ bool has_real(const Node &node) {  // anywhere
 // The work of evaluating one node, besides its arithmetic: about 20 ns, as one unit of work is about 1 ns
 constexpr ll NODE_WORK = 20, REAL_NODE_WORK = 100;
 
+// the only kinds of numbers in a series, where the others are functions of x
+const string IN_SERIES = "0v!~+-*/^%fbFL";
+
 struct Evaluation {
-    Num n, k = 0, j = 0;
+    Indices indices;  // n, and the k and j of the sums it is in
     Limits &limits;
+    bool in_series = false;
     map<pair<int, ll>, Num> terms = {};  // of other sequences, as a formula often needs the same one many times
 
     Fraction exact(const Node &node) {
         limits.tick(NODE_WORK);
+        if (in_series && IN_SERIES.find(node.kind) == string::npos)
+            throw EvalError(Failure::Internal, "the formula has something that isn't a number");
         const vector<Node> &parts = node.parts;
         switch (node.kind) {
             case 'u':
-            case 'p':
-            case 'v':
-            case 'w': return sum_or_product(node);
-            case 'd':
-            case 'm':
-            case 'y':
-            case 'o': return over_divisors(node);
+            case 'p': return sum_or_product(node);
+            case '|':
+            case ':': return over_divisors(node);
             case 'f':
             case 'R':
             case 'U': return {floor_of(node)};
@@ -206,9 +206,7 @@ struct Evaluation {
         for (const Node &part : parts) x.push_back(exact(part));
         switch (node.kind) {
             case '0': return {node.number};
-            case 'n': return {n};
-            case 'k': return {k};
-            case 'j': return {j};
+            case 'v': return {indices[node.number.small()]};
             case '!': return {factorial(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
@@ -266,10 +264,10 @@ struct Evaluation {
         return terms[{id, index}] = compute_native(*sequence, index, limits);
     }
 
-    // a sum or product from parts[0] to parts[1] of parts[2], over k or j
+    // a sum or product from parts[0] to parts[1] of parts[2]
     Fraction sum_or_product(const Node &node) {
-        const bool is_sum = node.kind == 'u' || node.kind == 'v';
-        Num &variable = node.kind == 'u' || node.kind == 'p' ? k : j;
+        const bool is_sum = node.kind == 'u';
+        Num &variable = indices[node.number.small()];
         const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
         Fraction total{is_sum ? 0 : 1};
         for (variable = first; variable <= last; variable = variable + 1) {
@@ -282,10 +280,10 @@ struct Evaluation {
         return total;
     }
 
-    // a sum or product of parts[1] over the divisors k (or j) of parts[0]
+    // a sum or product of parts[1] over the divisors of parts[0]
     Fraction over_divisors(const Node &node) {
-        const bool is_sum = node.kind == 'd' || node.kind == 'y';
-        Num &variable = node.kind == 'd' || node.kind == 'm' ? k : j;
+        const bool is_sum = node.kind == '|';
+        Num &variable = indices[node.number.small()];
         const Num saved = variable;
         const ll number = small_whole(exact(node.parts[0]));
         if (number < 1) throw EvalError(Failure::Internal, "the formula needs the divisors of a number below 1");
@@ -314,7 +312,7 @@ struct Evaluation {
     // floor, round or ceiling
     Num floor_of(const Node &node) {
         const Node &inside = node.parts[0];
-        if (is_real(inside)) return real_floor(node);
+        if (!in_series && is_real(inside)) return real_floor(node);
         const Fraction x = exact(inside);
         if (node.kind == 'f') return floor_divide(x.top, x.bottom, limits);
         if (node.kind == 'U') return -floor_divide(-x.top, x.bottom, limits);
@@ -362,10 +360,12 @@ struct Evaluation {
         }
         const vector<Node> &parts = node.parts;
         if (node.kind == 'u') {
-            const Num saved = k, last = whole(exact(parts[1]));
+            Num &variable = indices[node.number.small()];
+            const Num saved = variable, last = whole(exact(parts[1]));
             Ball total{0, 0};
-            for (k = whole(exact(parts[0])); k <= last; k = k + 1) total = reals.plus(total, approximate(parts[2], reals));
-            k = saved;
+            for (variable = whole(exact(parts[0])); variable <= last; variable = variable + 1)
+                total = reals.plus(total, approximate(parts[2], reals));
+            variable = saved;
             return total;
         }
         if (node.kind == '^') {
@@ -402,8 +402,8 @@ struct Evaluation {
 
 }  // namespace
 
-Fraction calculate(const Node &node, const Num &n, Limits &limits, const Num &k) {
-    return Evaluation{n, k, 0, limits}.exact(node);
+Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
+    return Evaluation{indices, limits, true}.exact(node);
 }
 
 // ---- the table ----
@@ -432,7 +432,7 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
         Num which = n % Num((ll)formulas.size());
         if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(Evaluation{n, 0, 0, limits}.exact(formulas[which.small()]));
+        Num value = whole(Evaluation{{n}, limits}.exact(formulas[which.small()]));
         limits.check_digits((double)value.digits());
         return value;
     };

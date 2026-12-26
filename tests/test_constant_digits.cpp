@@ -1,0 +1,362 @@
+// The digits of constants, compared with other series and formulas, further than the terms in the OEIS go.
+
+#include <cmath>
+
+#include "native/constants.hpp"
+#include "native_checks.hpp"
+
+// The digits a(offset), a(offset + 1), ..., read as one whole number
+static BigInt as_number(const vector<Num> &digits, ll base) {
+    vector<ll> reversed;
+    for (size_t i = digits.size(); i-- > 0;) reversed.push_back(digits[i].small());
+    return from_base(reversed, base, no_limits);
+}
+
+// The first "count" digits. Some are computed alone too, and have to be the same.
+static vector<Num> first_digits(int id, ll count) {
+    const ll offset = find_native(id)->offset;
+    vector<Num> digits = find_native(id)->list(offset + count - 1, no_limits);
+    CHECK_EQUAL((ll)digits.size(), count);
+    for (ll i = 0; i < count; i += i < 40 ? 1 : count / 12) CHECK(term(id, offset + i) == digits[i]);
+    return digits;
+}
+
+static BigInt power_of(ll base, ll exponent) { return big_pow(base, exponent, no_limits); }
+
+// Compares with value / one, which can be off in its last 10 decimal places.
+static void check_digits(int id, ll base, ll count, const BigInt &value, const BigInt &one) {
+    const BigInt digits = as_number(first_digits(id, count), base);
+    const BigInt scale = power_of(base, count - find_native(id)->offset), slack = BigInt(10000000000LL) * scale;
+    const BigInt rest = value * scale - digits * one;
+    CHECK(rest > -slack && rest < one + slack);
+}
+
+static void test_square_roots() {
+    // r = floor(sqrt(n) base^k) exactly if r^2 <= n base^(2k) < (r + 1)^2
+    auto check = [](int id, ll n, ll base, ll count, ll k) {
+        const BigInt r = as_number(first_digits(id, count), base), exact = power_of(base, k * (count - find_native(id)->offset)) * n;
+        CHECK(big_pow(r, k, no_limits) <= exact && exact < big_pow(r + BigInt(1), k, no_limits));
+    };
+    for (auto [first, n, base] : {tuple{4539, 2, 2}, {4547, 3, 2}, {4555, 5, 2}, {4563, 6, 4}, {4609, 6, 2}, {4569, 7, 2},
+                                  {4578, 8, 3}, {4585, 10, 2}})
+        for (int b = base; b <= (first == 4609 ? 3 : 9); b++) check(first + b - base, n, b, 11000, 2);
+    for (auto [id, n] : {pair{2193, 2}, {2194, 3}, {2163, 5}}) check(id, n, 10, 25000, 2);
+    for (auto [id, n] : {pair{2580, 2}, {2581, 3}}) check(id, n, 10, 25000, 3);
+}
+
+// 1/x - 1/(3 x^3) + 1/(5 x^5) - ..., times one
+static BigInt inverse_tangent(ll x, const BigInt &one) {
+    BigInt sum, power = one / x;
+    for (ll k = 1; !power.is_zero(); k += 2, power /= x * x) sum += k % 4 == 1 ? power / k : -(power / k);
+    return sum;
+}
+
+static BigInt machin(const BigInt &one) { return inverse_tangent(5, one) * 16 - inverse_tangent(239, one) * 4; }
+
+static void test_pi() {
+    const BigInt one = power_of(10, 21040), pi = machin(one);
+    check_digits(2388, 10, 21000, pi * pi / one, one);
+    check_digits(13661, 10, 21000, pi * pi / one / 6, one);
+    check_digits(3881, 10, 21000, pi / 4, one);
+    check_digits(3077, 10, 21000, one * 22 / 7 - pi, one);
+    for (int base : {2, 3, 4, 5, 6, 7, 9}) check_digits(4599 + base, base, 11000, pi, one);
+    // sqrt(pi), again from its square
+    const BigInt root = as_number(first_digits(2161, 10500), 10), scale = power_of(10, 2 * 10499);
+    CHECK(root * root * one <= pi * scale && pi * scale < (root + BigInt(1)) * (root + BigInt(1)) * one);
+}
+
+static void test_e() {
+    const BigInt one = power_of(10, 11040), pi = machin(one);
+    BigInt e, part = one;
+    for (ll k = 1; !part.is_zero(); k++) e += part, part /= k;
+    for (int base = 2; base <= 9; base++) check_digits(4591 + base, base, 11000, e, one);
+    const vector<Num> mixed = first_digits(1355, 22000);
+    vector<Num> odd, even;
+    for (size_t i = 0; i < mixed.size(); i++) (i % 2 ? even : odd).push_back(mixed[i]);
+    CHECK(as_number(odd, 10) == pi / power_of(10, 11040 - 10999));
+    CHECK(as_number(even, 10) == e / power_of(10, 11040 - 10999));
+}
+
+static void test_logarithms() {
+    const BigInt one = power_of(10, 21040);
+    auto minus_log_of_1_minus = [&](ll x) {  // -log(1 - 1/x), the sum of 1 / (k x^k)
+        BigInt sum, power = one / x;
+        for (ll k = 1; !power.is_zero(); k++, power /= x) sum += power / k;
+        return sum;
+    };
+    const BigInt log_2 = minus_log_of_1_minus(2), log_10 = log_2 * 3 + minus_log_of_1_minus(5);
+    check_digits(2162, 10, 21000, log_2, one);
+    check_digits(2391, 10, 21000, log_2 + minus_log_of_1_minus(3), one);
+    check_digits(2392, 10, 21000, log_10, one);
+    check_digits(2285, 10, 21000, one * one / log_10, one);
+    // log(phi) = arsinh(1/2), the sum of (-1)^k binomial(2k, k) / (2^(4k + 1) (2k + 1))
+    BigInt log_phi, part = one / 2;
+    for (ll k = 0; !part.is_zero(); k++, part = part * (2 * k - 1) / (8 * k)) log_phi += (k % 2 ? -part : part) / (2 * k + 1);
+    check_digits(2390, 10, 21000, log_phi, one);
+}
+
+static void test_equations() {
+    // e to the power of A002389 times Euler's constant is 1. The digits of that constant are tested in test_building_blocks.cpp.
+    const ll places = 1100;
+    const BigInt one = power_of(10, places);
+    const BigInt x = as_number(first_digits(2389, places), 10), gamma = as_number(first_digits(1620, places), 10);
+    BigInt exponential, part = one;
+    for (ll k = 1; !part.is_zero(); k++) exponential += part, part = part * x / one / k;
+    CHECK((exponential * gamma - one * one).abs_val() < one * 10000);
+
+    // cos(x) = x. As x + 1 / 10^places is on the other side, there is no other solution near.
+    const ll more = 10100;
+    const BigInt unit = power_of(10, more), dottie = as_number(first_digits(3957, more), 10);
+    const BigInt square = dottie * dottie / unit;
+    BigInt cosine, power = unit;
+    for (ll k = 1; !power.is_zero(); k += 2) {
+        cosine += k % 4 == 1 ? power : -power;
+        power = (power * square / unit) / (k * (k + 1));
+    }
+    // cos(x) - x falls with a slope from 1.6 to 1.7 there, and x is rounded down
+    const BigInt difference = cosine - dottie;
+    CHECK(difference > BigInt(-4000) && difference < BigInt(4000));
+}
+
+// log(2) log(K) is the sum of (zeta(2n) - 1) / n * (1 - 1/2 + 1/3 - ... + 1/(2n - 1)), without leaving out more terms of
+// zeta. The values of zeta come from the alternating series with the weights of Cohen, Rodriguez Villegas and Zagier.
+static void test_khinchin() {
+    const ll places = 1300, terms = (places + 40) * 100 / 76;
+    const BigInt one = power_of(10, places + 30);
+    BigInt d = 1, next = 3;
+    for (ll i = 0; i < terms; i++) {
+        const BigInt after = next * 6 - d;
+        d = next, next = after;
+    }
+    vector<BigInt> parts;  // the terms of the series for zeta(2n) (1 - 2^(1 - 2n)), first for n = 0
+    BigInt b = -1, c = -d;
+    for (ll k = 0; k < terms; k++) {
+        c = b - c;
+        parts.push_back(one * c / d);
+        b = b * (2 * (k + terms)) * (k - terms) / ((2 * k + 1) * (k + 1));
+    }
+    BigInt total, power = 2;                                // 2^(1 - 2n) is 1 / power
+    BigInt alternating = one;                               // 1 - 1/2 + ... + 1/(2n - 1)
+    for (ll n = 1; n < (places + 40) * 1000 / 602; n++) {
+        BigInt eta;
+        for (ll k = 0; k < terms && !parts[k].is_zero(); k++) eta += parts[k] /= (k + 1) * (k + 1);
+        const BigInt zeta = eta + eta / (power - BigInt(1));
+        if (n > 1) alternating += one / (2 * n - 1) - one / (2 * n - 2);
+        total += (zeta - one) * alternating / one / n;
+        power *= 4;
+    }
+    BigInt log_2, half = one / 2;
+    for (ll k = 1; !half.is_zero(); k++, half /= 2) log_2 += half / k;
+    const BigInt exponent = total * one / log_2;
+    BigInt value, part = one;
+    for (ll k = 1; !part.is_zero(); k++) value += part, part = part * exponent / one / k;
+    check_digits(2210, 10, places, value, one);
+}
+
+static void test_counting() {
+    vector<Num> digits;
+    for (ll n = 1; n <= 5000; n++) {
+        const vector<ll> reversed = to_base(n, 3, no_limits);
+        bool leading = true;
+        for (size_t i = reversed.size(); i-- > 0;)
+            if (leading = leading && reversed[i] == 0; !leading) digits.push_back(reversed[i]);
+    }
+    check_terms(3137, digits);
+    // The numbers with fewer than 31 digits end at 3^30 - 1 = 222...2, and then comes 1000...0.
+    ll before = 0, count = 2;
+    for (ll length = 1; length <= 30; length++, count *= 3) before += count * length;
+    CHECK_EQUAL(term(3137, before).to_string(), "2");
+    CHECK_EQUAL(term(3137, before + 1).to_string(), "1");
+    for (int i = 2; i <= 31; i++) CHECK_EQUAL(term(3137, before + i).to_string(), "0");
+    CHECK_EQUAL(term(3137, before + 32).to_string(), "1");
+    CHECK_EQUAL(term(3137, before + 62).to_string(), "1");  // the last digit of 3^30 + 1
+}
+
+// Is every number within its error bound? Compares each one with the same one to many more places.
+static void test_error_bounds() {
+    for (const char *text : {"1/3", "22/7-pi", "sqrt(2)*sqrt(3)-sqrt(6)", "1/(sqrt(2)-1)^20", "pi^30", "1/pi^30", "cbrt(1/7)",
+                             "sqrt(10^21+1)", "sqrt(1/(10^21+1))", "cbrt(1/3^90)", "exp(1)", "exp(100)", "exp(-100)", "exp(1/10^12)",
+                             "cos(1)", "cos(100)", "cos(1/10^12)", "log(pi)", "log(1/pi)", "log(10^25)", "log(1/7^40)", "log(997)",
+                             "log(1+1/10^15)", "sin(1)", "sin(-100)", "sin(1/10^12)", "tan(11/7)",
+                             "arctan(1/10^12)", "arctan(-2)", "arctan(10^40)", "arcsin(1-1/10^12)", "arccos(-1/3)", "sinh(30)", "tanh(1/7)",
+                             "arcsinh(-1/9)", "arccosh(1+1/10^12)", "arctanh(99/100)", "root(10^30+1,30)", "2^sqrt(2)", "pi^-pi",
+                             "(1/7)^(pi^3)", "Gamma(1/1000)", "Gamma(999/1000)", "Gamma(1)", "zeta(2)", "zeta(99)", "exp(log(7))", "log(exp(5))", "khinchin", "dottie", "glaisher", "log(gamma)*e"}) {
+        const Real reference = evaluate(text, Precision::at_least(400, no_limits));
+        CHECK(reference.error < 1e60);
+        for (ll places : {1, 10, 20, 35, 60, 100, 170}) {
+            const Real x = evaluate(text, Precision::at_least(places, no_limits));
+            if (x.error == INFINITY) {  // sometimes too few places to know anything
+                CHECK(places < 60);
+                continue;
+            }
+            const Real difference = x.to(reference.precision) - Real(reference.value, 0, reference.precision);
+            const bool inside = Real(difference.value, 0, reference.precision).size() <=
+                                (x.error + 1e-6) * pow(10, -(double)x.precision.places()) + 1e-250;
+            if (!inside) cerr << text << " with " << places << " places\n";
+            CHECK(inside);
+        }
+        // the bound is only useful if it is small
+        const Real x = evaluate(text, Precision::at_least(170, no_limits));
+        CHECK(x.error < 1e60);
+    }
+}
+
+// Are both the same number, to this many places?
+static void check_same(const string &x, const string &y, ll places) {
+    const Real difference = evaluate("(" + x + ")-(" + y + ")", Precision::at_least(places, no_limits));
+    const bool same = difference.error < 1e15 && (difference.value.is_zero() || (int)difference.value.a.size() <= 2);
+    if (!same) cerr << x << " isn't " << y << "\n";
+    CHECK(same);
+}
+
+// The functions against their series, and against other formulas for the same number
+static void test_functions() {
+    const ll places = 1500;
+    const Precision precision = Precision::at_least(places, no_limits);
+    auto check = [&](const string &text, const BigInt &expected) {  // expected: times one, off by less than 10^6
+        const Real x = evaluate(text, precision);
+        CHECK(x.error < 1e6 && (x.value - expected).abs_val() < BigInt(10000000));
+    };
+    const BigInt one = BigInt(1).shift(precision.limbs);
+    auto series = [&](ll top, ll bottom, ll first, int sign) {  // x^first / first! + sign x^(first + 2) / (first + 2)! + ...
+        BigInt sum, term = first == 1 ? one * top / bottom : one;
+        for (ll k = first; !term.is_zero(); k += 2) sum += term, term = term * (sign * top * top) / (bottom * bottom * (k + 1) * (k + 2));
+        return sum;
+    };
+    for (auto [top, bottom] : {pair{1LL, 1LL}, {2, 3}, {-9, 4}, {20, 1}}) {
+        const string x = "(" + std::to_string(top) + "/" + std::to_string(bottom) + ")";
+        check("sin" + x, series(top, bottom, 1, -1));
+        check("cos" + x, series(top, bottom, 0, -1));
+        check("sinh" + x + "/10^9", series(top, bottom, 1, 1) / BigInt::BASE);
+        check("cosh" + x + "/10^9", series(top, bottom, 0, 1) / BigInt::BASE);
+        check_same("tan" + x + "*cos" + x, "sin" + x, places);
+        check_same("tanh" + x, "1-2/(1+exp(2*" + x + "))", places);
+        check_same("tan(arctan" + x + ")", x, places);
+        check_same("sinh(arcsinh" + x + ")", x, places);
+    }
+    for (ll m : {2, 7, 239}) check("arctan(1/" + std::to_string(m) + ")", inverse_tangent(m, one));
+    check_same("16*arctan(1/5)-4*arctan(1/239)", "pi", places);
+    check_same("arctan(-1000)", "arctan(1/1000)-pi/2", places);
+    check_same("arcsin(1/2)", "pi/6", places);
+    check_same("arccos(-1/2)", "2*pi/3", places);
+    check_same("cosh(arccosh(3))", "3", places);
+    check_same("tanh(arctanh(1/3))", "1/3", places);
+
+    check_same("2^(1/2)", "sqrt(2)", places);
+    check_same("(2^sqrt(2))^sqrt(2)", "4", places);
+    check_same("2^3^2", "512", places);
+    check_same("pi^-2", "1/pi^2", places);
+    check_same("root(5,6)^3", "sqrt(5)", places);
+    for (ll k : {5, 9, 30, 64, 100, 250})  // also with few places, where rounding matters the most
+        for (const char *x : {"2", "99/100", "27/64", "1/10^9", "10^20-1"})
+            for (ll few : {9, 30, 100, 300, 1000}) {
+                const string root = "root(" + string(x) + "," + std::to_string(k) + ")";
+                check_same("log(" + root + ")*" + std::to_string(k), "log(" + string(x) + ")", few);
+            }
+
+    // Euler: Gamma(x) Gamma(1 - x) = pi / sin(pi x). Legendre: Gamma(x) Gamma(x + 1/2) = 2^(1 - 2x) sqrt(pi) Gamma(2x)
+    for (const char *x : {"1/3", "1/4", "2/7", "11/24", "1/2"}) {
+        const string text = x;
+        const ll top = stoll(text), bottom = stoll(text.substr(text.find('/') + 1));
+        const string other = std::to_string(bottom - top) + "/" + std::to_string(bottom);
+        check_same("Gamma(" + text + ")*Gamma(" + other + ")", "pi/sin(pi*" + text + ")", places);
+    }
+    check_same("Gamma(1/6)*Gamma(2/3)", "root(2,3)^2*sqrt(pi)*Gamma(1/3)", places);
+    check_same("Gamma(1)", "1", places);
+    // Gauss: Gamma(1/4)^4 = 8 pi^3 / M^2, where M is the arithmetic-geometric mean of 1 and sqrt(2)
+    Real a(1, precision), b = root(Real(2, precision), 2);
+    for (int i = 0; i < 20; i++) {
+        const Real middle = (a + b) / 2;
+        b = root(a * b, 2);
+        a = middle;
+    }
+    const Real ratio = evaluate("8*pi^3/Gamma(1/4)^4", precision) / (a * a);
+    CHECK((ratio.value - one).abs_val() < BigInt(BigInt::BASE));
+
+    check_same("zeta(2)", "pi^2/6", places);
+    check_same("zeta(12)", "691*pi^12/638512875", places);
+    check_same("zeta(3)", "zeta3", places);
+    // Ramanujan: zeta(7) = 19 pi^7 / 56700 - 2 * the sum of 1 / (k^7 (e^(2 pi k) - 1))
+    Real sum(0, precision);
+    const Real step = evaluate("exp(2*pi)", precision);
+    Real power(1, precision);
+    for (ll k = 1; k <= 600; k++) {  // e^(-2 pi) is 0.0019, so this is enough for 1,600 places
+        power = power / step;
+        Real term = power / (Real(1, precision) - power);
+        for (int i = 0; i < 7; i++) term = term / k;
+        sum = sum + term;
+    }
+    const Real difference = evaluate("19*pi^7/56700-zeta(7)", precision) - sum * 2;
+    CHECK(difference.value.abs_val() < BigInt(BigInt::BASE));
+}
+
+// Rows such as those in web/data/tables
+static void test_rows() {
+    auto digits = [](const string &line, ll count) {
+        const NativeSequence sequence = read_table_row(line);
+        string text;
+        const vector<Num> listed = sequence.list(sequence.offset + count - 1, no_limits);
+        for (ll i = 0; i < count; i++) {
+            CHECK(compute_native(sequence, sequence.offset + i, no_limits) == listed[i]);
+            text += (i && sequence.offset < 0 ? " " : "") + listed[i].to_string();
+        }
+        return text;
+    };
+    CHECK_EQUAL(digits("A019609,1,constant,,,,pi*e", 20), "85397342226735670654");
+    CHECK_EQUAL(digits("A999999,1,constant,,2,,pi*e/8", 12), "100010001010");  // 1.0001000101...
+    CHECK_EQUAL(digits("A999999,-2,constant,,,,1/807", 5), "1 2 3 9 1");       // 0.00123915...
+    CHECK_EQUAL(digits("A060295,18,constant,,,,exp(pi*sqrt(163))", 32), "26253741264076874399999999999925");
+    CHECK(read_table_row("A019609,1,constant,,,,pi*e").from_oeis);
+    const string method = read_table_row("A019609,1,constant,,,,sin(1)+cos(2)").method;
+    CHECK_EQUAL(method.find("Sine and cosine"), method.rfind("Sine and cosine"));  // said once
+    // the more there is to calculate, the smaller the largest n
+    const ll one = *read_table_row("A999999,1,constant,,,,sin(1)").largest;
+    const ll two = *read_table_row("A999999,1,constant,,,,sin(1)+sin(2)+sin(3)").largest;
+    CHECK(two < one && two > one / 3);
+    CHECK_EQUAL(*read_table_row("A999999,1,constant,,,,pi+pi^2").largest, *read_table_row("A999999,1,constant,,,,pi").largest);
+    for (const char *line : {"A019609,1,constant,,1,,pi*e", "A019609,1,constant,,x,,pi*e", "A019609,1,constant,,2 3,,pi*e", "A019609,1,constant,,-2,,pi*e",
+                             "A019609,1,constant,proven,,,pi*e", "A019609,1,constant,,,8,pi*e", "A019609,1,constant,,,,"}) {
+        bool refused = false;
+        try {
+            read_table_row(line);
+        }
+        catch (const exception &) {
+            refused = true;
+        }
+        if (!refused) cerr << line << "\n";
+        CHECK(refused);
+    }
+}
+
+static void test_certain_digits() {
+    const Precision precision = Precision::at_least(50, no_limits);
+    auto digits = [&](const string &text, ll base, ll places) -> string {
+        const optional<BigInt> result = digits_up_to(evaluate(text, precision), base, places);
+        return result ? result->to_string() : "?";
+    };
+    CHECK_EQUAL(digits("pi", 10, 20), "314159265358979323846");
+    CHECK_EQUAL(digits("pi*1000", 10, -2), "31");
+    CHECK_EQUAL(digits("pi*1000", 2, -4), "196");
+    CHECK_EQUAL(digits("1/8", 2, 3), "1");  // exact, so it is certain
+    CHECK_EQUAL(digits("1/8", 10, 30), "125" + string(27, '0'));
+    CHECK_EQUAL(digits("1/3+2/3", 10, 5), "?");  // it could be 0.99999...
+    CHECK_EQUAL(digits("pi", 10, 80), "?");      // too few places
+    CHECK_EQUAL(digits("1/(1/3-1/3)", 10, 5), "?");
+    for (const char *text : {"", "pi+", "pie", "sqrt2", "sqrt(2", "2)", "log", "pi^", "1..2", "log(-1)", "sqrt(-1)", "(-2)^pi",
+                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "zeta(5/2)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
+        bool refused = false;
+        try {
+            evaluate(text, precision);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        CHECK(refused);
+    }
+}
+
+int main(int argc, char **argv) {
+    const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows};
+    return run_part(tests, argc, argv);
+}

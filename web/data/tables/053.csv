@@ -1,4 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A053004,1,constant,,,,sqrt(2/pi)*Gamma(3/4)^2
 A053088,0,recurrence,proven,0 3 2,1 0 3,
 A053090,3,recurrence,proven,1 2 -1 -2 -1 2 1 -1,1 0 3 2 6 6 12 12,
 A053107,0,recurrence,proven,64 -1792 28672 -286720 1835008 -7340032 16777216 -16777216,1 64 2304 61440 1351680 25952256 449839104 7197425664,
@@ -23,12 +24,20 @@ A053137,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 45 495 3003 12870 43
 A053138,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 55 715 5005 24310 92378 293930 817190 2042975 4686825,
 A053141,0,recurrence,proven,7 -7 1,0 2 14,
 A053142,0,recurrence,proven,7 -7 1,0 1 7,
+A053143,1,multiplicative,,,,coeff((1-p^4*x^2)/((1-p^2*x^2)*(1-p^2*x)))
+A053149,1,multiplicative,,,,p^(e+((3-e)%3))
+A053150,1,multiplicative,,,,p^(floor(e/3))
 A053152,1,recurrence,proven,6 -11 6,0 2 9,
 A053153,1,recurrence,proven,22 -190 820 -1849 2038 -840,0 0 13 170 1605 13390,
 A053154,0,recurrence,proven,10 -35 50 -24,0 1 5 22,
 A053155,0,recurrence,proven,29 -343 2135 -7504 14756 -14832 5760,0 1 7 50 397 3366 29197,
 A053156,1,recurrence,proven,6 -11 6,1 3 10,
 A053157,1,recurrence,proven,22 -190 820 -1849 2038 -840,1 5 32 235 1816 14055,
+A053164,1,multiplicative,,,,p^(floor(e/4))
+A053165,1,multiplicative,,,,p^(e%4)
+A053166,1,multiplicative,,,,p^(ceiling(e/4))
+A053167,1,multiplicative,,,,p^(e+((4-e)%4))
+A053191,1,multiplicative,,,,coeff((1-p^2*x)/(1-p^3*x))
 A053208,0,recurrence,proven,3 -2,0 3 10,
 A053209,0,recurrence,proven,3 -2,1 5 14,
 A053220,1,recurrence,proven,4 -4,1 5,
@@ -45,6 +54,7 @@ A053342,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
 A053344,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -1,1 2 3 4 1 2 3 4 5 1 2 3 4 5 2 3 4 5 6 2 3 4 5 6 1 2,
 A053347,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 10 54 210 660 1782 4290 9438 19305,
 A053367,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 11 63 255 825 2277 5577 12441 25740,
+A053381,0,multiplicative,,1 1,,8*floor((e+1)/4)+2^((e+1)%4)-1 if p=2; 1
 A053404,0,recurrence,proven,1 12,1 1,
 A053410,1,recurrence,proven,10 0 -10 1,0 16 160 1600,
 A053422,0,recurrence,proven,22 -141 220 -100,0 1 22 333,
@@ -59,6 +69,8 @@ A053464,0,recurrence,proven,10 -25,0 1,
 A053469,1,recurrence,proven,12 -36,1 12,
 A053493,0,recurrence,proven,6 -14 14 0 -14 14 -6 1,1 10 56 214 641 1620 3616 7340,
 A053494,0,recurrence,proven,5 -4 -20 40 16 -100 44 110 -110 -44 100 -16 -40 20 4 -5 1,1 26 348 2698 14751 62781 222190 681460 1865715 4655535 10756921 23290026 47700173 93104473 174248451 314246511 548380980,
+A053510,1,constant,,,,log(pi)
+A053511,0,constant,,,,log(pi)/log(10)
 A053524,0,recurrence,proven,4 12,0 1,
 A053526,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 0 0 16 110 435,
 A053527,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 0 0 3 140 1125 5355 19075,
@@ -74,6 +86,7 @@ A053565,0,recurrence,proven,4 -4,-2 -1,
 A053566,0,recurrence,proven,6 -9,-2 -1,
 A053567,1,recurrence,proven,-11 -55 -165 -330 -462 -462 -330 -165 -55 -11 -1,-120 1764 -13132 67284 -269325 902055 -2637558 6926634 -16669653 37312275 -78558480,
 A053573,0,recurrence,proven,5 14,1 5,
+A053575,1,multiplicative,,,,1 if p=2; p^(e-1)*A000265(p-1)
 A053581,0,recurrence,proven,5 -6,1 3 10,
 A053599,1,recurrence,proven,2 1 -4 2,1 3 7 13,
 A053602,0,recurrence,proven,0 1 0 1,0 1 1 2,
@@ -88,6 +101,7 @@ A053700,1,recurrence,proven,6 -15 20 -15 6 -1,6 63 364 1365 3906 9331,
 A053715,0,recurrence,proven,0 2 0 -1,0 1 11 20 22 30,
 A053716,1,recurrence,proven,7 -21 35 -35 21 -7 1,7 127 1093 5461 19531 55987 137257,
 A053717,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 8 255 3280 21845 97656 335923 960800,
+A053723,0,multiplicative,,1 1,,"5^e if p=5; (p^(e+1)-1)/(p-1) if p%5 in {1,4}; (p^(e+1)+(-1)^e)/(p+1)"
 A053730,0,recurrence,proven,6 -12 8,1 2 6,
 A053739,0,recurrence,proven,6 -14 15 -5 -4 4 -1,1 6 22 63 155 344 709,
 A053741,0,recurrence,proven,2 -1,20 70,
@@ -105,4 +119,8 @@ A053802,0,recurrence,proven,1 1 0 0 -1 0 -1 -1 0 1 1 2 0 0 0 -2 -1 -1 0 1 1 0 1 
 A053805,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 25 313 2625 16641 85305 369305 1392065 4673345 14218905 39753273 103274625 251595969,
 A053808,0,recurrence,proven,4 -5 1 2 -1,1 5 15 36 76,
 A053809,0,recurrence,proven,5 -9 6 1 -3 1,1 6 21 57 133 281,
+A053822,1,multiplicative,,,,-1-p^2 if e=1; p^2 if e=2; 0 if e>=3
+A053825,1,multiplicative,,,,-1-p^3 if e=1; p^3 if e=2; 0 if e>=3
+A053826,1,multiplicative,,,,-1-p^4 if e=1; p^4 if e=2; 0 if e>=3
+A053866,1,multiplicative,,,,1 if p=2; 1 if e%2=0; 0
 A053879,0,recurrence,proven,0 0 0 0 0 0 1,0 1 4 2 2 4 1,

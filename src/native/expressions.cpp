@@ -91,16 +91,59 @@ private:
             return node;
         }
         if (series && accept("x")) return {'x', 0, {}, true};
-        if (accept("k")) return {'k', 0, {}};
-        if (!series && accept("j")) return {'j', 0, {}};
+        if (!series && accept("sumdiv(")) return over_divisors('|');
+        if (!series && accept("proddiv(")) return over_divisors(':');
         if (!series && accept("pi")) return {'P', 0, {}};
+        if (accept("sum(")) return large_operator("&u|");
+        if (accept("product(")) return large_operator("$p:");
         if (accept("A")) {
             Node node = sequence_or_unknown();
             if (!series && node.kind != 'a') fail();  // a formula in n only has terms
             return node;
         }
-        expect("n");
-        return {'n', 0, {}};
+        if (series && accept("a(")) {
+            Node inside = sum();
+            expect(")");
+            if (inside.has_x) fail();
+            return {'z', 0, {inside}};
+        }
+        return {'v', index(), {}};
+    }
+    ll index() {
+        const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
+        if (which == string::npos || (!series && string("nkj").find(text[at]) == string::npos)) fail();
+        at++;
+        return (ll)which;
+    }
+    // after "sum(" or "product(": n=1,y or n=1,5,y or d|n,y. These are the three kinds
+    Node large_operator(const string &kinds) {
+        const ll which = index();
+        if (which == TERM_INDEX || (!series && which == 0)) fail();
+        const bool divisors = series && accept("|");
+        if (!divisors) expect("=");
+        vector<Node> parts{sum()};
+        expect(",");
+        parts.push_back(sum());
+        const bool ends = !divisors && accept(",");
+        if (ends) parts.push_back(sum());
+        if (!series && !ends) fail();
+        expect(")");
+        for (size_t i = 0; i + 1 < parts.size(); i++)
+            if (parts[i].has_x) fail();
+        Node node = combine(kinds[divisors ? 2 : ends ? 1 : 0], std::move(parts));
+        node.number = which;
+        return node;
+    }
+    // after "sumdiv(" or "proddiv(": k,n,y is the same as k|n,y in a series. The | of a row is between its formulas.
+    Node over_divisors(char kind) {
+        const ll which = index();
+        if (which == 0) fail();
+        expect(",");
+        vector<Node> parts{sum()};
+        expect(",");
+        parts.push_back(sum());
+        expect(")");
+        return {kind, which, std::move(parts)};
     }
 };
 

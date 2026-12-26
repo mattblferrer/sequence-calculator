@@ -1,0 +1,166 @@
+"""Tests how expressions for constants get from OEIS entries into the tables: oeis_constants.py reads them, fit_constants
+checks them, and constants.py writes the rows.
+
+usage: python test_constants.py path/to/fit_constants path/to/seqcalc
+"""
+
+import subprocess
+import sys
+import tempfile
+from math import isqrt
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+
+import multiplicative  # noqa: E402
+from constants import fit, rows_for  # noqa: E402
+from oeis_constants import suggestions  # noqa: E402
+from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
+
+# The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
+multiplicative.longer_list = lambda *_: None
+
+PI = "3141592653589793238462643383279502884197"
+E = "2718281828459045235360287471352662497757"
+PI_E = "8539734222673567065463550869546574495034"
+
+
+def entry(name, *formulas, digits=PI, offset=1, id=999999):
+    lines = [f"%S {','.join(digits)}", f"%N {name}", *(f"%F {formula}" for formula in formulas), f"%O {offset},1"]
+    return "\n".join(f"{line[:2]} A{id:06} {line[3:]}" for line in lines)
+
+
+def found(name, *formulas, known={}):
+    return suggestions(entry(name, *formulas), known)[1]
+
+
+def test_names():
+    for name, expected in {
+        "Decimal expansion of 2*Pi/sqrt(3).": "2*pi/sqrt(3)",
+        "Decimal expansion of -(1/2) * exp(Pi / 2).": "-1/2*exp(pi/2)",
+        "Decimal expansion of 1/(2/3 - e).": "1/(2/3-e)",
+        "Decimal expansion of Pi - (e - 1).": "pi-(e-1)",
+        "Decimal expansion of Pi/(2*e).": "pi/(2*e)",
+        "Decimal expansion of (-Pi)^2.": "(-pi)^2",
+        "Decimal expansion of -Pi^2.": "-pi^2",
+        "Decimal expansion of 2^(1/3).": "cbrt(2)",
+        "Decimal expansion of Pi^(-3/4).": "1/root(pi,4)^3",
+        "Decimal expansion of e^(1/Pi).": "exp(1/pi)",
+        "Decimal expansion of sqrt(e).": "sqrt(e)",
+        "Decimal expansion of Pi^e.": "pi^e",
+        "Decimal expansion of (1+Pi)^(e+1).": "(1+pi)^(e+1)",
+        "Decimal expansion of cube root of 86.": "cbrt(86)",
+        "Decimal expansion of the 5th root of 66.": "root(66,5)",
+        "Decimal expansion of square root of (2 + sqrt(3)).": "sqrt(2+sqrt(3))",
+        "Decimal expansion of log_13 (11).": "log(11)/log(13)",
+        "Decimal expansion of natural logarithm of 6.": "log(6)",
+        "Decimal expansion of tangent of 22 degrees.": "tan(22*pi/180)",
+        "Decimal expansion of sine of 1.": "sin(1)",
+        "Decimal expansion of csc(Pi/8).": "1/sin(pi/8)",
+        "Decimal expansion of arccot(9).": "arctan(1/9)",
+        "Decimal expansion of sech(1).": "1/cosh(1)",
+        "Decimal expansion of Gamma(1/4).": "Gamma(1/4)",
+        "Decimal expansion of Gamma(9/4).": "5/16*Gamma(1/4)",
+        "Decimal expansion of Gamma(-1/3).": "-3*Gamma(2/3)",
+        "Decimal expansion of (1/4)!.": "1/4*Gamma(1/4)",
+        "Decimal expansion of Gamma(1/2).": "sqrt(pi)",
+        "Decimal expansion of zeta(3).": "zeta3",
+        "Decimal expansion of zeta(4).": "1/90*pi^4",
+        "Decimal expansion of zeta(5).": "zeta(5)",
+        "Decimal expansion of golden ratio squared.": "phi^2",
+        "Decimal expansion of 3*phi, where phi = (1+sqrt(5))/2.": "3*(1+sqrt(5))/2",
+        "Decimal expansion of 1/(1+k*Pi), where k = 7.": "1/(1+7*pi)",
+        "Decimal expansion of the constant sqrt(2)*Catalan.": "sqrt(2)*catalan",
+        "Decimal expansion of | log(gamma) |.": None,
+        "Decimal expansion of x satisfying x^2 = cos(x).": None,
+        "Decimal expansion of Sum_{k>=1} 1/k^k.": None,
+        "Decimal expansion of zeta(Pi).": None,
+        "Decimal expansion of A123456/2.": None,
+        "Decimal expansion of 123456789012345678901/Pi.": None,
+        "Continued fraction expansion of Pi^2.": None,
+        "Engel expansion of Pi^2.": None,
+        "Numbers k such that k*Pi is near an integer.": None,
+    }.items():
+        assert next(iter(found(name)), None) == expected, (name, found(name), expected)
+
+
+def test_bases():
+    for name, base in {"Expansion of Pi in base 7.": 7, "Binary expansion of Pi.": 2, "Decimal expansion of Pi.": 10,
+                       "Hexadecimal expansion of Pi.": 16, "Base-3 expansion of Pi.": 3}.items():
+        assert suggestions(entry(name), {})[:2] == (base, ["pi"]), name
+
+
+def test_formulas():
+    name = "Decimal expansion of the area of something."
+    assert found(name) == []
+    assert found(name, "Equals 2*Pi/3. - _Some One_, Jan 01 2020") == ["2*pi/3"]
+    assert found(name, "Equals Sum_{k>=0} 1/k! = e.") == ["e"]
+    assert found(name, "This constant is equal to Pi^2.", "Equals e + 1.") == ["pi^2", "e+1"]
+    assert found(name, "Conjecture: Equals Pi^2.", "It seems that this equals Pi^2.") == []
+    assert found(name, "Conjectures from _Some One_: (Start)", "Equals Pi^2.", "(End)") == []
+    assert found("Decimal expansion of Pi (conjectured).") == []
+    assert found(name, "Equals 2*A000796.") == []
+    assert found(name, "Equals 2*A000796.", known={796: "pi+1"}) == ["2*(pi+1)"]
+
+
+def test_fit(tool):
+    def answer(digits, base, *expressions, offset=1):
+        return fit(tool, [(1, offset, [int(digit) for digit in digits], base, list(expressions))])[0]
+
+    assert answer(PI, 10, "e", "pi") == ["fits", "1", "pi"]
+    assert answer(PI[:-1] + "8", 10, "pi") == ["wrong", "different from digit 40 of 40"]
+    assert answer(PI, 10, "-pi") == ["fits", "0", "pi"]
+    assert answer(PI, 10, "e-pi-e") == ["fits", "0", "-(e-pi-e)"]
+    assert answer(PI, 10, "pi", offset=0) == ["fits", "0", "pi/10"]
+    assert answer(PI, 10, "pi/100") == ["fits", "0", "pi/100*100"]
+    assert answer("0" + PI, 10, "pi/10") == ["fits", "0", "pi/10"]
+    assert answer("11001001000011111101101010100010001", 2, "pi", offset=2) == ["fits", "0", "pi"]
+    big = isqrt(2 * 7**500)  # with 212 digits
+    assert answer(str(big), 10, "7^250*sqrt(2)", offset=212) == ["fits", "0", "7^250*sqrt(2)"]
+    assert answer(str(big + 1), 10, "7^250*sqrt(2)", offset=212) == ["wrong", "different from digit 212 of 212"]
+    assert answer(PI, 10, "sqrt(-1)") == ["wrong", "the root of a negative number"]
+    assert answer(PI, 10, "pie")[0] == "wrong"
+    assert answer(PI, 10, "e-e")[0] == "wrong"
+
+
+def test_rows(tool, seqcalc):
+    entries = [
+        (1, entry("Decimal expansion of A000004*e.", id=1, digits=PI_E)),  # needs a later one
+        (4, entry("Decimal expansion of Pi.", id=4)),
+        (999005, entry("Decimal expansion of Pi.", id=999005, digits=PI[:10])),
+        (999006, entry("Decimal expansion of Pi.", id=999006, digits=E)),
+        (999007, entry("Decimal expansion of the area of something.", id=999007)),
+        (796, entry("Decimal expansion of Pi.", id=796)),  # in the code
+        (8, entry("Decimal expansion of A000796.", id=8)),
+    ]
+    lines, left_out = rows_for(tool, entries)
+    assert dict(lines) == {1: "A000001,1,constant,,,,pi*e\n", 4: "A000004,1,constant,,,,pi\n",
+                           8: "A000008,1,constant,,,,pi\n"}, lines
+    assert left_out[999005] == "too few known digits" and "doesn't fit" in left_out[999006], left_out
+    assert left_out.keys() == {999005, 999006, 999007}, left_out
+
+    with tempfile.TemporaryDirectory() as folder:
+        tables = Path(folder) / "tables"
+        tables.mkdir()
+        other = "A000009,0,formula,,,,2*n\n"
+        old = "A000002,1,constant,,,,e\n"
+        (tables / "000.csv").write_text(csv_line(COLUMNS) + old + other, encoding="utf-8", newline="\n")
+        write_table(tables, lines, stays=lambda row: row["kind"] != "constant")
+        written = (tables / "000.csv").read_text(encoding="utf-8").splitlines(True)[1:]
+        assert written == [line for _, line in sorted(lines)] + [other], written
+        result = subprocess.run([seqcalc, "--data", folder, "A000001", "1..40"], capture_output=True, text=True)
+        assert "".join(result.stdout.split()[1::2]) == PI_E, result
+
+
+def main():
+    tool, seqcalc = (str(Path(path).resolve()) for path in sys.argv[1:3])
+    test_names()
+    test_bases()
+    test_formulas()
+    test_fit(tool)
+    test_rows(tool, seqcalc)
+    print("constants tests passed")
+
+
+if __name__ == "__main__":
+    main()

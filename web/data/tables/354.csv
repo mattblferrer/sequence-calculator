@@ -1,19 +1,49 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A354004,1,constant,,,,pi*(sin(sqrt(2)*pi)-sinh(sqrt(2)*pi))/(2*sqrt(2)*(cos(sqrt(2)*pi)-cosh(sqrt(2)*pi)))
 A354008,1,recurrence,proven,0 3 0 -3 0 1,1 3 7 5 16 7 29,
 A354011,0,recurrence,proven,2 9 -8 3 6 -3,1 0 7 8 81 184,
 A354012,0,recurrence,proven,5 28 -69 -142 194 78 -57 -36 70 -32,1 1 17 81 702 4623 35044 248045 1819731 13110984,
 A354021,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 0 0 0 576 21076 296296 2475473 14739153 68943381 268880381 909450751 2742417535,
 A354044,0,recurrence,proven,2 1 -2 -1,0 2 5 11,
+A354051,1,constant,,,,1/2+pi*(sinh(sqrt(2)*pi)+sin(sqrt(2)*pi))/(2*sqrt(2)*(cosh(sqrt(2)*pi)-cos(sqrt(2)*pi)))
+A354052,1,constant,,,,1/2+(1/tanh(pi)+(sinh(pi)+sqrt(3)*sin(sqrt(3)*pi))/(cosh(pi)-cos(sqrt(3)*pi)))*pi/6
+A354053,1,constant,,,,1/2+((sqrt(2+sqrt(2))*sinh(sqrt(2+sqrt(2))*pi)+sqrt(2-sqrt(2))*sin(sqrt(2-sqrt(2))*pi))/(cosh(sqrt(2+sqrt(2))*pi)-cos(sqrt(2-sqrt(2))*pi))+(sqrt(2+sqrt(2))*sin(sqrt(2+sqrt(2))*pi)+sqrt(2-sqrt(2))*sinh(sqrt(2-sqrt(2))*pi))/(cosh(sqrt(2-sqrt(2))*pi)-cos(sqrt(2+sqrt(2))*pi)))*pi/8
+A354077,1,constant,,,,pi/2+sqrt(3)-1
 A354080,0,recurrence,proven,1 1 1,1 4 5,
+A354088,1,multiplicative,,,,"at(A000203(at(p^e,nextprime(p)^e if p<=3; nextprime(p,1,4)^e if p%4=1; p^e)),prevprime(p)^e if p<=5; prevprime(p,1,4)^e if p%4=1; p^e)"
+A354089,1,multiplicative,,,,"A000203(at(p^e,nextprime(p)^e if p<=3; nextprime(p,1,4)^e if p%4=1; p^e))"
+A354091,1,multiplicative,,,,"(nextprime(p,2,3) if p%3=2; p)^e"
+A354092,1,multiplicative,,,,"(prevprime(p,2,3) if p%3=2; p)^e"
+A354093,1,multiplicative,,,,"A000203(at(p^e,(nextprime(p,2,3) if p%3=2; p)^e))"
+A354094,1,multiplicative,,,,"A000010(at(p^e,(nextprime(p,2,3) if p%3=2; p)^e))"
+A354095,1,multiplicative,,,,"at(A000203(p^e),(prevprime(p,2,3) if p%3=2; p)^e)"
+A354096,1,multiplicative,,,,"at(A000203(at(p^e,(nextprime(p,2,3) if p%3=2; p)^e)),(prevprime(p,2,3) if p%3=2; p)^e)"
+A354102,1,multiplicative,,,,"((2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))-1)*(2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^(e-1)"
+A354103,1,multiplicative,,,,"((2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^(e+1)-1)/((2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))-1)"
+A354104,1,multiplicative,,,,"1-(2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))"
+A354128,0,constant,,,,7-4*sqrt(3)
+A354129,2,constant,,,,7+4*sqrt(3)
 A354131,0,recurrence,proven,3 6,1 2,
 A354132,0,recurrence,proven,6 38 0 -68 24 -3,1 3 48 405 4185 40320,
+A354199,1,multiplicative,,,,A002654(p^e)=1
+A354209,1,constant,,,,pi/gamma
+A354213,0,constant,,,,1/(3*pi)-Gamma(1/4)^4/(24*pi^3)+Gamma(1/4)^8/(192*pi^6)
+A354214,-4,constant,,,,-11/90+1/(3*pi)+Gamma(1/4)^8/(1920*pi^6)
+A354222,0,constant,,,,2/(pi+2)
 A354228,1,recurrence,proven,13 -22 -88 112,1 6 58 578 5766,
+A354238,0,constant,,,,1-pi^2/12
+A354249,1,constant,,,,27*sqrt(3)/(2*pi)
 A354280,0,recurrence,proven,0 3 0 -3 0 1,0 0 2 1 6 2,
 A354294,0,recurrence,proven,2 2 -4,1 1 3 6,
 A354336,0,recurrence,proven,8 -8 1,1 11 61,
 A354337,1,recurrence,proven,8 -8 1,19 149 1039,
 A354343,0,recurrence,proven,3 -3 1,1 6 19 37 61,
+A354349,1,multiplicative,,,,"coeff(1/(1+sum(k,1,e,A000040(k)*x^k)))"
+A354351,1,multiplicative,,,,0 if e>1; -A034386(p)
 A354354,0,recurrence,proven,0 0 0 0 0 1,0 1 0 0 0 1,
+A354355,1,multiplicative,,,,"(A000203(p^e))=2^valuation(A000203(p^e),2)*3^valuation(A000203(p^e),3)"
+A354358,1,multiplicative,,,,(A002110(e))-(1 if e-1=0; A002110((e-1)))
+A354359,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; A002110(k))*x^k))"
 A354383,0,recurrence,proven,1 1,11 26,
 A354529,1,recurrence,proven,2 0 -2 1,3 12 23 39 55 77,
 A354538,0,recurrence,proven,4 -3,1 3 8 17,
@@ -22,13 +52,21 @@ A354591,1,recurrence,proven,2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 
 A354594,0,recurrence,proven,1 2 -2 -1 1,0 1 6 11 24,
 A354595,0,recurrence,proven,1 2 -2 -1 1,0 1 8 13 32,
 A354608,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 44 541 3236 12885 39656,
+A354617,1,constant,,,,3*sqrt(5483/2)/50
+A354619,1,constant,,,,pi+e+gamma
 A354620,1,recurrence,proven,0 0 0 0 0 0 4,1 2 3 4 6 8 9 11 12 16 24 32 33,
+A354633,1,constant,,,,-(sqrt(2)*arcsinh(1)-4*log(2)-(sqrt(2)-1)*pi/2-gamma)
+A354634,1,constant,,,,-(sqrt(2)*arcsinh(1)-4*log(2)+(sqrt(2)-1)*pi/2-gamma)
+A354635,0,constant,,,,-((sqrt(2)+1)*pi/2-sqrt(2)*arcsinh(1)-4*log(2)-gamma)
 A354670,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,13 60 262 957 2934 7786 18434 39869 80166 151830,
 A354673,1,recurrence,proven,2 -1 0 0 0 1 -2 1,0 1 2 4 6 10 13 18 22 28,
+A354766,1,multiplicative,,,,2 if p=2; (3^(e+1)-1)/2 if p=3; p^e if p%6=1; p^e+2*(p^e-1)/(p-1) if p%6=5
 A354784,0,recurrence,proven,1 1 1,0 0 2,
 A354785,1,recurrence,proven,0 2,3 6 9,
 A354788,0,recurrence,proven,1 2 -2,0 1 3,
 A354789,0,recurrence,proven,1 2 -2,2 5 11,
+A354825,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; A019565(k))*x^k))"
 A354855,0,recurrence,proven,8 -13 -16 13 8 1,0 4 35 228 1287 6820 34667,
 A354856,1,recurrence,proven,0 1 0 1 0 -1,1 0 0 1 1 2 0 2,
+A354857,0,constant,,,,pi^2/12+log(2)-3*zeta3/4
 A354902,0,recurrence,proven,3 -3 1,1 3 7 11 19,

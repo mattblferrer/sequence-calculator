@@ -25,6 +25,7 @@ struct NativeSequence {
     bool proven = true;      // false for a recurrence that the OEIS calls a conjecture
     ll given = 0;          // how many of the first terms aren't computed, because the calculation starts from them
     ComputeAll list = {};  // all terms from the offset to n at once, if that is much faster than one at a time; or empty
+    bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
 };
 
 // for a sequence where a term needs all the ones before it anyway
@@ -62,6 +63,20 @@ vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
 using PrimePowerValue = Num (*)(ll p, int e, Limits &limits);
 Num multiplicative(ll n, PrimePowerValue value, Limits &limits);  // n >= 1
 vector<NativeSequence> multiplicative_functions();
+int jacobi(ll a, ll n);     // the Jacobi symbol (a / n), for odd n > 0
+int kronecker(ll a, ll n);  // the same for every n > 0
+
+// {x, y} with x^2 + d y^2 = m p and x, y >= 0, for m = 1 or 4, a prime p up to 10^18 and a small d > 0. For m = 4, d has
+// to be 3 mod 4. {0, 0} if there are none. (Cornacchia's algorithm)
+pair<ll, ll> cornacchia(ll d, ll p, int m = 1);
+
+// The trace of Frobenius at p of the elliptic curve y^2 + a1 x y + a3 y = x^3 + a2 x^2 + a4 x + a6: p - (the number of
+// solutions mod p). It takes p steps, so p is at most LARGEST_FOR_CURVE.
+struct Curve {
+    ll a1, a2, a3, a4, a6;
+};
+ll curve_trace(ll p, const Curve &curve, Limits &limits);
+constexpr ll LARGEST_FOR_CURVE = 10000000;
 
 // tables.cpp, for the files in web/data/tables
 inline const string TABLE_COLUMNS = "sequence,offset,kind,status,coefficients,first_terms,formula";
@@ -83,6 +98,9 @@ NativeSequence read_generating_function(const TableRow &row);
 NativeSequence read_formula(const TableRow &row);
 // first: the terms before the formula starts. See formulas.cpp for what a formula can have.
 NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first = {});
+
+// multiplicative_formulas.cpp
+NativeSequence read_multiplicative(const TableRow &row);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
@@ -116,3 +134,4 @@ vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
 vector<NativeSequence> formula_table();      // formula_table.cpp, the family FM
 vector<NativeSequence> formula_functions();  // formula_functions.cpp, the sequences of FM written by hand
+NativeSequence read_constant(const TableRow &row);

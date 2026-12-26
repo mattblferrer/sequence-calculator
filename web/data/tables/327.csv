@@ -1,22 +1,50 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A327032,0,recurrence,proven,5 -10 10 -5 1,0 4 12 27 53,
 A327035,0,recurrence,proven,0 0 1 0 0 1,1 1 0 1 1 1,
+A327095,1,multiplicative,,,,2^(e-1) if p=2; (p^(e+1)-1)/(p-1) if p>2
+A327096,1,multiplicative,,,,2^(e+1)-1 if p=2; (p*(p^(e+1)-1)-(e+1)*(p-1))/(p-1)^2 if p>2
+A327122,1,multiplicative,,,,2^(e+1)-1 if p=2; (p^(e+2)-(e+2)*p+e+1)/(p-1)^2 if p>2 and p%4=1; (2*p^(e+2)+((-1)^e-1)*p-((-1)^e+1))/(2*(p^2-1))
+A327123,1,multiplicative,,,,"sum(k,0,e,A008683((p^e)/(p^k))*(1 if k=0; p^k if p=2; (p^(k+1)-1)/(p-1) if p%4=1; (p^(k+1)+(-1)^k)/(p+1)))"
+A327135,1,constant,,,,32*pi^3/(343*sqrt(7))
+A327171,1,multiplicative,,,,(p-1)*p^((e-1)+(e%2))
+A327242,1,multiplicative,,,,3*e+5-2^(e+2) if p=2; (p^(e+2)-(e+2)*p+e+1)/(p-1)^2 if p>2
+A327251,1,multiplicative,,,,p^(e-1)*((p+1)*e+p)
+A327268,1,multiplicative,,,,(1 if e=1; 3*2^(2*e-3)) if p=2; -(p+1) if e=1; p if e=2; 0
+A327274,1,multiplicative,,,,"sum(k,0,e,A008683((p^e)/(p^k))*(1 if k=0; 2^(k-1) if p=2; -1 if k=1 and p>2; 0 if p>2 and k>1))"
+A327276,1,multiplicative,,,,-1 if p=2 and e=1; 0 if p=2 and e>1; -2 if e=1; 1 if e=2; 0 if e>2
+A327278,1,multiplicative,,,,-1 if p=2 and e=1; 0 if p=2; -(p+1) if e=1; p if e=2; 0
 A327319,0,recurrence,proven,5 -10 10 -5 1,0 0 1 3 12,
 A327440,0,recurrence,proven,1 0 0 0 0 0 0 0 0 1 -1,0 0 0 0 1 1 1 2 2 2 3,
 A327479,0,recurrence,proven,2 -1 0 1 -2 1,0 0 0 4 6 12 16 28 32 44 52,
 A327480,0,recurrence,proven,2 -1 0 1 -2 1,0 0 2 4 8 12 22 28 40 48 64,
 A327541,1,recurrence,proven,4 1 -4 -16 -4 1 4 -1,1 4 16 72 271 1024 3809 13968,
 A327542,1,recurrence,proven,2 7 -6 4 6 7 -2 -1,1 2 16 36 171 512 2087 6984,
+A327564,1,multiplicative,,,,(p+1)^(e-1)
+A327570,1,multiplicative,,,,(p-1)^2*p^(3*e-2)
 A327582,0,recurrence,proven,50 -49,5 243,
 A327610,1,recurrence,proven,6 -6 -24 49 6 -66 36,0 0 1 4 14 49 154,
 A327611,1,recurrence,proven,8 -10 -60 145 100 -470 120 456 -288,0 0 0 1 6 37 182 876 3920,
+A327620,1,constant,,,,2*log(cbrt(1+sqrt(78)/9)+cbrt(1-sqrt(78)/9))/log(2)
+A327625,1,multiplicative,,,,(3^(e+1)-1)/2 if p=3; p^e if p!=3
+A327626,1,multiplicative,,,,(p^(e+3)-p^(e%3))/(p^3-1)
+A327668,1,multiplicative,,,,p^e+(p^e-(-1)^e)/(p+1)
 A327728,1,recurrence,proven,2 1 -2 -3 0 6 0 -3 -2 1 2 -1,0 2 8 19 40 77 132 217 340 510 742 1054,
+A327730,1,multiplicative,,,,2 if p=2 and e=1; 4 if p=2 and e>1; 2 if p>2
 A327765,0,recurrence,proven,5 2,2 5,
 A327767,1,recurrence,proven,0 1,1 -2,
 A327770,0,recurrence,proven,50 -49,1 47,
+A327773,0,constant,,,,pi^4/45+10*pi^2/3-35
+A327790,1,multiplicative,derived,,,(1 if e<=3; 2^(e-3)) if p=2; A000010(A000010(p^e))
 A327821,1,recurrence,proven,4 -4 2 -1,1 5 19 57,
 A327842,3,recurrence,proven,3 0 -7 3 6 0 -6 -3 7 0 -3 1,5 18 45 94 174 300 486 756 1131 1647 2334 3243,
 A327926,0,recurrence,proven,99,1,
+A327936,1,multiplicative,,,,p if e>=p; 1
+A327937,1,multiplicative,,,,p^(p-1) if e>=p; p^e
+A327938,1,multiplicative,,,,p^(e%p)
+A327939,1,multiplicative,,,,p^(e-(e%p))
+A327960,1,multiplicative,,,,-(2*p+1) if e=1; p^2+2*p if e=2; -p^2 if e=3; 0
 A327961,0,recurrence,proven,18 -112 288 -256,0 1 13 122,
 A327993,0,recurrence,proven,3 1 -4 -2,1 3 7 20 55,
+A327995,0,constant,,,,"Gamma(3/4)/root(pi,4)"
+A327996,0,constant,,,,"1/2*root(pi,4)^3/Gamma(3/4)"
 A327999,0,recurrence,proven,12 -48 64,1 5 28,

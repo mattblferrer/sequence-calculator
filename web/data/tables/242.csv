@@ -1,13 +1,22 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A242001,0,constant,,,,2*pi/9*log(2*(sqrt(3)-1))
+A242010,0,constant,,,,-(pi/sqrt(3)*(log(Gamma(1/3)/Gamma(2/3))-1/3*(gamma+log(2*pi))))
+A242011,0,constant,,,,pi/(2*sqrt(2))*(log(Gamma(1/8)*Gamma(3/8)/(Gamma(5/8)*Gamma(7/8)))-(gamma+log(2*pi)))
+A242023,0,constant,,,,32*log(2)-64/3
+A242024,0,constant,,,,12*log(2)-15/2
 A242026,1,recurrence,proven,4 4 -16,0 12 48,
+A242051,1,constant,,,,(pi^2/6)*(gamma-pi^2/6*(gamma+log(2*pi)-12*log(glaisher))/(1/6*pi^2))
+A242053,0,constant,,,,1/log(2)-1
 A242062,0,recurrence,proven,1 0 0 0 0 0 1 -1,0 1 0 0 1 1 0 1,
 A242073,0,recurrence,proven,0 0 0 0 0 -1,1 -1 -1 -2 1 -1,
 A242112,0,recurrence,proven,0 1 0 0 0 1 0 -1,1 1 2 2 3 2 4 3,
 A242135,0,recurrence,proven,4 -6 4 -1,0 -1 4 21,
+A242168,1,constant,,,,4*sqrt(3/23)*pi*(2*sinh(sqrt(23)*pi/6)+sqrt(2)*sinh(sqrt(23)*pi/4))/(2*cosh(sqrt(23)*pi/3)-1)
 A242181,1,recurrence,proven,2 -1,39 89,
 A242182,1,recurrence,proven,1 0 0 0 0 0 0 0 0 1 -1,390 391 392 393 394 395 396 397 398 399 890,
 A242206,5,recurrence,proven,5 -8 3 3 -2,4 18 54 138 324,
 A242215,0,recurrence,proven,2 -1,5 23,
+A242220,0,constant,,,,(cbrt(10)-1)/2
 A242278,1,recurrence,proven,3 3 -9,0 6 18,
 A242279,2,recurrence,proven,4 -1 -16 19 20 -45 0 45 -20 -19 16 1 -4 1,1 23 252 1666 7509 26865 79920 209096 491425 1064575 2150076 4104738 7458437 13005041,
 A242300,0,recurrence,proven,4 -2 -6 4 2 -1,0 2 11 35 105 292,
@@ -31,8 +40,11 @@ A242537,0,recurrence,proven,2 3 2 -2,1 3 8 27,
 A242558,0,recurrence,proven,4 -2 -6 4 2 -1,0 3 9 29 80 220,
 A242563,0,recurrence,proven,2 0 -1 2,0 0 2 3,
 A242570,0,recurrence,proven,2 -1,0 252,
+A242588,1,constant,,,,2*((1+sqrt(2)-2*sqrt(3))/5-pi/3+log((1+sqrt(2))*(2+sqrt(3))))
+A242600,1,constant,,,,(pi^2/15-log(phi-1)^2/2)*10
 A242601,0,recurrence,proven,1 -2 2 -1 1,0 0 1 1 -1,
 A242602,0,recurrence,proven,1 0 -2 2 0 -1 1,0 0 0 1 1 1 -1,
+A242603,1,multiplicative,,,,1 if p=7; p^e
 A242604,1,recurrence,proven,5 -10 10 -5 1,0 9 56 195 504,
 A242627,0,recurrence,proven,-2 -4 -7 -11 -15 -20 -24 -27 -28 -27 -23 -17 -9 0 9 17 23 27 28 27 24 20 15 11 7 4 2 1,9 1 2 2 3 2 4 2 4 3 3 1 5 1 3 3 4 1 5 1 4 3 2 1 6 2 2 3,
 A242629,0,recurrence,proven,3 10 26 49 81 114 148 170 181 174 155 123 90 57 32 14 5,1 6 35 204 1188 6919 40295 234672 1366694 7959418 46354440 269961210 1572213035 9156329637 53325071447 310557107219 1808637367513 10533228997581,
@@ -42,20 +54,29 @@ A242659,0,recurrence,proven,4 -6 4 -1,0 2 4 12,
 A242660,1,recurrence,proven,1 0 0 1 -1,0 1 4 7 9,
 A242668,0,recurrence,proven,8 -16 0 -1 4,1 8 48 256 1279,
 A242669,0,recurrence,proven,1 0 2 -2 0 -1 1,0 0 0 3 4 5 12,
+A242671,0,constant,,,,(1+1/sqrt(5))/2
+A242703,1,constant,,,,sqrt(7)/2
 A242709,1,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 2 12 33 85 165 315 518,
+A242723,3,constant,,,,180*(1-arctan(2)/pi)
 A242725,0,recurrence,proven,4 0 -4 1,1 1 3 10,
 A242727,1,recurrence,proven,3 -3 3 -6 6 -3 3 -3 1,1 7 29 86 198 396 719 1203 1899,
 A242728,0,recurrence,proven,4 0 -4 1,1 2 7 25,
+A242761,0,constant,,,,16*sqrt(2/3)*pi^3/(Gamma(1/24)*Gamma(5/24)*Gamma(7/24)*Gamma(11/24))
 A242762,0,recurrence,proven,1 1 0 -2 1,2 3 4 8 10,
 A242763,1,recurrence,proven,0 0 0 0 1 0 1,1 1 1 1 1 1 1,
 A242771,1,recurrence,proven,1 1 0 -1 -1 1,0 0 1 3 6 9,
 A242774,1,recurrence,proven,0 1 1 0 -1,2 2 3 4 5,
+A242780,0,constant,,,,1-35/(12*pi^2)
+A242822,1,constant,,,,1/(8*catalan/pi^2)
 A242850,0,recurrence,proven,6 -15 20 -15 6 -1,0 6 780 6930 30744 96030,
 A242851,0,recurrence,proven,7 -21 35 -35 21 -7 1,-1 7 2911 40391 242047 950599 2883167,
 A242852,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 8 10864 235416 1905632 9409960 34356048 102213944,
 A242853,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 9 40545 1372105 15003009 93149001 409389409 1423656585 4178507265,
 A242854,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 10 151316 7997214 118118440 922080050 4878316860 19828978246 66593931344 193501094490,
 A242856,2,recurrence,proven,5 -10 10 -5 1,2 44 224 686 1622,
+A242908,1,constant,,,,exp(7*zeta3/(2*pi^2))
+A242909,0,constant,,,,exp(-gamma/2)
+A242910,1,constant,,,,exp(sqrt(pi/24))
 A242971,0,recurrence,proven,0 4 0 -5 0 2,1 1 2 2 3 4,
 A242983,0,recurrence,proven,5 -10 10 -5 1,0 1 1 12 58,
 A242985,0,recurrence,proven,6 -8,3 8,

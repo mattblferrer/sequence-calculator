@@ -11,7 +11,6 @@ BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
     return a * b;
 }
 
-
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {
     tick_division((ll)a.a.size(), (ll)b.a.size(), limits);
 }
@@ -33,10 +32,79 @@ BigInt big_pow(BigInt base, ll exponent, Limits &limits) {
     }
 }
 
+// ---- Lehmer's version of Euclid's algorithm ----
+// Knuth, "The Art of Computer Programming", volume 2, section 4.5.2, algorithm L. The quotients are nearly always small,
+// and the first digits of a and b already tell what they are, for as long as rounding them can't matter.
+
+// The first 18 digits of the larger number a, and the digits of x at the same places
+static pair<ll, ll> leading_digits(const BigInt &a, const BigInt &b) {
+    ll factor = 1;  // moves the digits up, so that the highest limb is full
+    while (a.a.back() * factor * 10 < BigInt::BASE) factor *= 10;
+    const size_t top = a.a.size() - 1;
+    auto digits = [&](const BigInt &x) {
+        auto limb = [&](size_t i) { return i < x.a.size() ? (ll)x.a[i] : 0LL; };
+        const ll low = top >= 2 ? limb(top - 2) : 0;
+        return (limb(top) * BigInt::BASE + limb(top - 1)) * factor + low / (BigInt::BASE / factor);
+    };
+    return {digits(a), digits(b)};
+}
+
+EuclidSteps euclid_steps(const BigInt &a, const BigInt &b) {
+    EuclidSteps now;
+    if (a.a.size() < 2 || b.a.size() + 1 < a.a.size()) return now;
+    auto [high, low] = leading_digits(a, b);
+    while (low + now.r != 0 && low + now.s != 0) {
+        const ll quotient = (high + now.p) / (low + now.r);
+        if (quotient != (high + now.q) / (low + now.s)) break;
+        const __int128 r = now.p - (__int128)quotient * now.r, s = now.q - (__int128)quotient * now.s;
+        if (max(r < 0 ? -r : r, s < 0 ? -s : s) >= BigInt::BASE) break;
+        now = {now.r, now.s, (ll)r, (ll)s};
+        const ll rest = high - quotient * low;
+        high = low;
+        low = rest;
+    }
+    return now;
+}
+
+void EuclidSteps::apply(BigInt &a, BigInt &b, Limits &limits) const {
+    const size_t size = max(a.a.size(), b.a.size());
+    limits.tick(1 + (ll)size / 2);
+    auto combined = [&](ll x, ll y) {
+        x *= a.sign;
+        y *= b.sign;
+        BigInt result;
+        result.a.reserve(size + 2);
+        for (int sign : {1, -1}) {  // the second time only if the result is negative
+            result.a.clear();
+            ll carry = 0;
+            for (size_t i = 0; i < size || carry > 0; i++) {
+                if (i < a.a.size()) carry += sign * x * a.a[i];
+                if (i < b.a.size()) carry += sign * y * b.a[i];
+                ll digit = carry % BigInt::BASE;
+                if (digit < 0) digit += BigInt::BASE;
+                carry = (carry - digit) / BigInt::BASE;
+                result.a.push_back((int)digit);
+            }
+            result.sign = sign;
+            if (carry == 0) break;
+        }
+        result.trim();
+        return result;
+    };
+    BigInt next = combined(p, q);
+    b = combined(r, s);
+    a = std::move(next);
+}
+
 BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
     a = a.abs_val();
     b = b.abs_val();
+    if (a < b) swap(a, b);
     while (!b.is_zero()) {
+        if (const EuclidSteps steps = euclid_steps(a, b); steps.q != 0) {
+            steps.apply(a, b, limits);
+            continue;
+        }
         tick_division(a, b, limits);
         BigInt rest = a % b;
         a = std::move(b);

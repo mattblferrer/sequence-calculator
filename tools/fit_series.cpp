@@ -4,13 +4,15 @@
 // usage: fit_series [--quick] < suggestions      --quick doesn't look for the largest n, which takes most of the time
 //
 // Each line is about one sequence, with tabs in between: its A-number, the offset, the terms with spaces in between, and
-// one or more suggestions. A suggestion is "factorials shift text": the text says that
-// a(n) = c(n + shift) n!^factorials, as for "1 0 exp(x)". If that doesn't fit, others are tried, such as every second
-// coefficient. Of those that give all terms, it takes the one with the least work. The answer has the same order:
+// one or more suggestions. A suggestion is "factorials step shift text": the text says that
+// a(n) = c(m) m!^factorials for m = step n + shift, as for "1 1 0 exp(x)". If that doesn't fit, others are tried, such
+// as every second coefficient. Of those that give all terms, it takes the one with the least work. The answer has the
+// same order:
 //     A009006<tab>fits<tab>0<tab>1 1 0 1000<tab>1+tan(x)     which suggestion, and the row for web/data/tables
 //     A000001<tab>none<tab>the reason for each suggestion, with tabs in between
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <iostream>
 #include <set>
@@ -21,14 +23,15 @@
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. The first is about a second.
-static constexpr double WORK_AT_LARGEST = 4e8, WORK_FOR_KNOWN_TERMS = 2e9, WORK_TO_COMPARE = 1e9;
+// All known terms together may take longer, because that is only needed for the check.
+static constexpr double WORK_AT_LARGEST = 4e8, WORK_FOR_KNOWN_TERMS = 1e10, WORK_TO_COMPARE = 1e9;
 static constexpr size_t FEWEST_TERMS = 8;   // fewer don't show enough
 static constexpr size_t COMPARED = 60;      // terms to tell quickly which coefficients could be the sequence
 static constexpr ll LARGEST_STEP = 8;
 
 struct Suggestion {
     int factorials;
-    ll shift;
+    ll step, shift;
     string text;
 };
 
@@ -54,7 +57,7 @@ static Sequence read_line(const string &line) {
     for (size_t i = 3; i < fields.size(); i++) {
         istringstream words(fields[i]);
         Suggestion suggestion;
-        words >> suggestion.factorials >> suggestion.shift >> suggestion.text;
+        words >> suggestion.factorials >> suggestion.step >> suggestion.shift >> suggestion.text;
         sequence.suggestions.push_back(suggestion);
     }
     return sequence;
@@ -74,56 +77,129 @@ struct Choice {
     ll step, shift;
 };
 
-// the numbers that this choice gives for a(offset), ..., a(offset + count - 1), modulo a prime
-static Series chosen(const Field &f, const Series &c, const Choice &choice, ll offset, size_t count) {
-    Series result;
+// c(0), c(1), ... for a choice without factorials, and the same times m! for one with them. These are residues modulo a
+// prime, or the numbers themselves for numerators and denominators.
+using Coefficients = array<vector<Num>, 2>;
+
+// the numbers that this choice gives for a(offset), ..., a(offset + count - 1)
+static vector<Num> chosen(const Coefficients &c, const Choice &choice, ll offset, size_t count) {
+    const vector<Num> &from = c[choice.factorials];
+    vector<Num> result;
     for (ll n = offset; result.size() < count; n++) {
         const ll m = choice.step * n + choice.shift;
-        if (m < 0 || m >= (ll)c.size()) break;
-        result.push_back(choice.factorials ? f.mul(c[m], f.factorial(m)) : c[m]);
+        if (m < 0 || m >= (ll)from.size()) break;
+        result.push_back(from[m]);
     }
     return result;
 }
 
 // A polynomial that ends where the known terms do is only a list of them, not a generating function.
-static void refuse_list(const Series &continued, size_t known) {
-    const auto zero = [](Residue c) { return c == 0; };
-    if (!zero(continued[known - 1]) && all_of(continued.begin() + (ptrdiff_t)known, continued.end(), zero))
+static void refuse_list(const vector<Num> &continued, size_t known) {
+    const auto zero = [](const Num &c) { return c.is_zero(); };
+    if (continued.size() > known && !zero(continued[known - 1]) &&
+        all_of(continued.begin() + (ptrdiff_t)known, continued.end(), zero))
         throw runtime_error("is only a list of the terms");
 }
 
 // Which coefficients are the sequence? What the suggestion says, if that fits. Otherwise the only choice that fits. If
 // there are several that differ further on, nothing says which one is right.
-static Choice choose(const Sequence &sequence, const Suggestion &suggestion, Limits &limits) {
-    static constexpr ll SPARE = 24;  // what solving an equation needs beyond the terms
-    const size_t count = min(COMPARED, sequence.terms.size());
-    const ll step_1 = 2 * (ll)count + sequence.offset + max(0LL, suggestion.shift) + 8, size = LARGEST_STEP * step_1;
-    const Field f(Field::prime_for(size + SPARE), size + SPARE, limits);
-    const SeriesMaker maker = read_series(suggestion.text);
-    Series wanted;
-    for (size_t i = 0; i < count; i++) wanted.push_back(f.from(sequence.terms[i]));
-
-    const Choice expected{suggestion.factorials, 1, suggestion.shift};
-    const Series start = maker(f, step_1);
-    if (chosen(f, start, expected, sequence.offset, count) == wanted) {
-        refuse_list(chosen(f, start, expected, sequence.offset, 2 * count), count);
+static Choice choose_from(const function<Coefficients(ll size)> &coefficients, const vector<Num> &wanted,
+                          const Choice &expected, ll offset) {
+    const size_t count = wanted.size();
+    const ll size = 2 * (ll)count + offset + 8;
+    const Coefficients start = coefficients(expected.step * size + max(0LL, expected.shift));
+    if (chosen(start, expected, offset, count) == wanted) {
+        refuse_list(chosen(start, expected, offset, 2 * count), count);
         return expected;
     }
-    const Series c = maker(f, size);
+    const Coefficients c = coefficients(LARGEST_STEP * (size + max(0LL, expected.shift)));
     vector<Choice> fitting;
-    set<Series> continued;
-    for (int factorials : {suggestion.factorials, 1 - suggestion.factorials})
+    set<vector<Num>> continued;
+    for (int factorials : {expected.factorials, 1 - expected.factorials})
         for (ll step = 1; step <= LARGEST_STEP; step++)
-            for (ll first = 0; first <= max(0LL, sequence.offset) + step; first++) {  // which one is the first term
-                const Choice choice{factorials, step, first - step * sequence.offset};
-                if (chosen(f, c, choice, sequence.offset, count) != wanted) continue;
+            for (ll first = 0; first <= max(0LL, offset) + step; first++) {  // which one is the first term
+                const Choice choice{factorials, step, first - step * offset};
+                if (chosen(c, choice, offset, count) != wanted) continue;
                 fitting.push_back(choice);
-                continued.insert(chosen(f, c, choice, sequence.offset, 2 * count));
+                continued.insert(chosen(c, choice, offset, 2 * count));
             }
     if (fitting.empty()) throw runtime_error("doesn't give the terms");
     if (continued.size() > 1) throw runtime_error("fits in several ways");
     refuse_list(*continued.begin(), count);
     return fitting[0];
+}
+
+static vector<Num> first_terms(const Sequence &sequence, size_t most) {
+    return {sequence.terms.begin(), sequence.terms.begin() + (ptrdiff_t)min(most, sequence.terms.size())};
+}
+
+static constexpr ll SPARE = 24;  // what solving an equation needs beyond the terms
+
+// for a generating function
+static Choice choose_modulo_prime(const Sequence &sequence, const Suggestion &suggestion, const Choice &expected,
+                                  Limits &limits) {
+    const SeriesMaker maker = read_series(suggestion.text);
+    const vector<Num> terms = first_terms(sequence, COMPARED);
+    ll below = 1 << 30;
+    const ll size = LARGEST_STEP * (2 * (ll)terms.size() + sequence.offset + max(0LL, suggestion.shift) + 8) + SPARE;
+    return with_next_prime(size, below, limits, [&](const Field &f) {
+        auto coefficients = [&](ll count) {
+            Coefficients result;
+            const Series c = maker(f, count);
+            for (size_t m = 0; m < c.size(); m++) {
+                result[0].push_back((ll)c[m]);
+                result[1].push_back((ll)f.mul(c[m], f.factorial((ll)m)));
+            }
+            return result;
+        };
+        vector<Num> wanted;
+        for (const Num &term : terms) wanted.push_back((ll)f.from(term));
+        return choose_from(coefficients, wanted, expected, sequence.offset);
+    });
+}
+
+// for numerators or denominators
+static Choice choose_exactly(const Sequence &sequence, const Suggestion &suggestion, const Choice &expected,
+                             Limits &limits) {
+    static constexpr size_t FEW = 16;  // these take longer, and all known terms are compared later anyway
+    auto coefficients = [&](ll count) {
+        Coefficients result;
+        for (int factorials : {0, 1})
+            result[factorials] = terms_of({.id = 0, .offset = 0, .largest = count, .text = suggestion.text,
+                                           .factorials = factorials}, 0, count - 1, limits);
+        return result;
+    };
+    return choose_from(coefficients, first_terms(sequence, FEW), expected, sequence.offset);
+}
+
+// for another series for each term, with or without factorials. Terms after the known ones can't show more here.
+static Choice choose_for_each_term(const Sequence &sequence, const Suggestion &suggestion, const Choice &expected,
+                                   Limits &limits) {
+    static constexpr size_t FEW = 24;
+    const vector<Num> terms = first_terms(sequence, FEW);
+    const ll last = expected.step * (sequence.offset + (ll)terms.size() - 1) + expected.shift;
+    if (expected.step * sequence.offset + expected.shift < 0) throw runtime_error("doesn't give the terms");
+    ll below = 1 << 30;
+    return with_next_prime(last + SPARE, below, limits, [&](const Field &f) {
+        array<bool, 2> fits{true, true};
+        for (size_t i = 0; i < terms.size() && (fits[0] || fits[1]); i++) {
+            const ll n = sequence.offset + (ll)i, m = expected.step * n + expected.shift;
+            const Residue c = read_series(suggestion.text, n)(f, m + 9).at(m), wanted = f.from(terms[i]);
+            fits[0] = fits[0] && c == wanted;
+            fits[1] = fits[1] && f.mul(c, f.factorial(m)) == wanted;
+        }
+        for (int factorials : {expected.factorials, 1 - expected.factorials})
+            if (fits[factorials]) return Choice{factorials, expected.step, expected.shift};
+        throw runtime_error("doesn't give the terms");
+    });
+}
+
+static Choice choose(const Sequence &sequence, const Suggestion &suggestion, Limits &limits) {
+    const Choice expected{suggestion.factorials, suggestion.step, suggestion.shift};
+    const bool part = suggestion.text.starts_with("numerator(") || suggestion.text.starts_with("denominator(");
+    const auto method = part ? choose_exactly
+                             : uses_term_index(suggestion.text) ? choose_for_each_term : choose_modulo_prime;
+    return method(sequence, suggestion, expected, limits);
 }
 
 // A suggestion that gives the first terms, and about how much work all known terms are with it
@@ -140,12 +216,16 @@ static double estimate(const GeneratingFunction &series, const vector<Num> &term
     for (const Num &term : terms) digits = max(digits, (double)term.digits());
     const double primes = digits / DIGITS_PER_PRIME + EXTRA_PRIMES;
     const ll last = series.offset + (ll)terms.size() - 1, size = series.step * last + series.shift + 9;
+    const double count = (double)terms.size(), series_needed = uses_term_index(series.text) ? count / 3 : 1;
     const double one = limited(WORK_FOR_KNOWN_TERMS / primes, [&](Limits &limits) {
-        const Field f(Field::prime_for(size + 24), size + 24, limits);
-        read_series(series.text)(f, size);
+        ll below = 1 << 30;
+        with_next_prime(size + SPARE, below, limits, [&](const Field &f) {
+            read_series(series.text, last)(f, size);
+            return 0;
+        });
         return (double)limits.work();
     });
-    return primes * (one + (double)terms.size() * primes);
+    return primes * (series_needed * one + count * primes);
 }
 
 // 1, 2 or 5 times a power of ten: the largest one that doesn't take too much work, but at least n = known. It calculates

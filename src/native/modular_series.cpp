@@ -1,6 +1,9 @@
 // Power series modulo primes. See modular_series.hpp.
 
+#include <cmath>
+
 #include "native/modular_series.hpp"
+#include "num/big_math.hpp"
 
 // ---- numbers modulo p ----
 
@@ -57,6 +60,36 @@ Residue Field::power(Residue a, ll exponent) const {
 Residue Field::invert(Residue a) const {
     if (a == 0) throw EvalError(Failure::Internal, "the generating function divides by 0");
     return power(a, p - 2);
+}
+
+// The algorithm of Tonelli and Shanks: p - 1 = 2^e odd, and r^2 = q t, where the order of t is a smaller and smaller
+// power of 2. If t is 1, r is the root.
+Residue Field::root_of_prime(ll q) const {
+    const Residue value = from(q);
+    if (value == 0 || power(value, (p - 1) / 2) != one()) throw UnusablePrime();
+    ll odd = p - 1, e = 0;
+    while (odd % 2 == 0) odd /= 2, e++;
+    Residue not_a_square = from(2);
+    while (power(not_a_square, (p - 1) / 2) == one()) not_a_square = add(not_a_square, one());
+    Residue c = power(not_a_square, odd), t = power(value, odd), r = power(value, (odd + 1) / 2);
+    while (t != one()) {
+        ll order = 0;
+        for (Residue square = t; square != one(); square = mul(square, square)) order++;
+        const Residue b = power(c, 1LL << (e - order - 1));
+        r = mul(r, b), c = mul(b, b), t = mul(t, c), e = order;
+    }
+    // of r and -r, always the smaller one, so that it is the same each time
+    return min(remainder(r), remainder(negative(r))) == remainder(r) ? r : negative(r);
+}
+
+Residue Field::square_root(ll value) const {
+    if (value == 0) return 0;
+    Residue result = value < 0 ? imaginary_unit() : one();
+    for (auto [prime, exponent] : factorize(abs(value), limits)) {
+        result = mul(result, power(from(prime), exponent / 2));
+        if (exponent % 2) result = mul(result, root_of_prime(prime));
+    }
+    return result;
 }
 
 Residue Field::from(ll value) const {
@@ -248,6 +281,25 @@ Series exp(const Field &f, const Series &a) {
     return e;
 }
 
+// The root of a small whole number, or of 1 divided by one, as power() needs it
+static Residue root_of_start(const Field &f, Residue start, ll degree) {
+    static constexpr ll SMALL = 100000;
+    auto root_of = [&](Residue number) -> optional<Residue> {
+        ll value = f.remainder(number);
+        if (value > (ll)f.p / 2) value -= f.p;
+        if (value == 0 || abs(value) > SMALL) return nullopt;
+        if (degree == 2) return f.square_root(value);
+        const ll root = llround(std::pow((double)abs(value), 1.0 / (double)degree));
+        ll check = 1;
+        for (ll i = 0; i < degree && check <= SMALL; i++) check *= root;
+        if (check != abs(value) || (value < 0 && degree % 2 == 0)) return nullopt;
+        return f.from(value < 0 ? -root : root);
+    };
+    if (auto root = root_of(start)) return *root;
+    if (auto root = root_of(f.invert(start))) return f.invert(*root);
+    throw EvalError(Failure::Internal, "a root needs a series that starts with 1 or a small number");
+}
+
 Series power(const Field &f, const Series &a, ll top, ll bottom) {
     if (a.empty()) return a;
     if (bottom == 1 && top < 0) {
@@ -263,7 +315,11 @@ Series power(const Field &f, const Series &a, ll top, ll bottom) {
         result.resize(min(result.size(), a.size()));
         return result;
     }
-    if (bottom != 1 && a[0] != f.one()) throw EvalError(Failure::Internal, "a root needs a series that starts with 1");
+    if (bottom != 1 && a[0] != f.one()) {  // the root of the first number, times that of a series that starts with 1
+        const Residue root = root_of_start(f, a[0], bottom);
+        const Residue factor = top < 0 ? f.invert(f.power(root, -top)) : f.power(root, top);
+        return scale(f, power(f, scale(f, a, f.invert(a[0])), top, bottom), factor);
+    }
     const auto terms = few_terms(a);
     if (terms && terms->size() == 1 && bottom == 1) {  // (c x^k)^top
         const ll k = (ll)terms->front();
@@ -401,57 +457,137 @@ static BigInt from_digits(const vector<uint32_t> &digits, const vector<uint32_t>
     return result;
 }
 
+namespace {
+// The primes so far, and the next digit of a number from its remainder modulo the last of them
+class Primes {
+public:
+    vector<uint32_t> all;
+
+    // Calculates the remainders for the next prime that works, and then calls the function with the Field and them.
+    void next(ll size, const function<Series(const Field &)> &remainders, Limits &limits,
+              const function<void(const Field &, const Series &)> &use) {
+        with_next_prime(size, below, limits, [&](const Field &f) {
+            const Series values = remainders(f);
+            Residue product = f.one();
+            earlier.clear();
+            for (uint32_t prime : all) {
+                earlier.push_back(f.from((ll)prime));
+                product = f.mul(product, earlier.back());
+            }
+            factor = f.invert(product);
+            all.push_back(f.p);
+            use(f, values);
+        });
+    }
+
+    uint32_t digit(const Field &f, const vector<uint32_t> &digits, Residue value) const {
+        uint32_t known = 0;  // the number that the digits so far stand for, modulo p
+        for (size_t i = digits.size(); i-- > 0;) {
+            // An earlier prime is at most twice as large, so subtracting p once is enough. A product of one number in
+            // Montgomery form and one that isn't, isn't.
+            const uint32_t digit = digits[i] >= f.p ? digits[i] - f.p : digits[i];
+            known = f.add(f.mul(known, earlier[i]), digit);
+        }
+        f.limits.tick(2 * (ll)digits.size());
+        return f.mul(f.sub(f.remainder(value), known), factor);
+    }
+
+private:
+    ll below = 1 << 30;
+    Series earlier;
+    Residue factor = 0;
+};
+}  // namespace
+
+static constexpr double DIGITS_PER_PRIME = 8.7;  // decimal, at least
+
 vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const Field &)> &remainders, Limits &limits) {
     static constexpr size_t EXTRA = 3;  // digits that show that a number is complete
-    static constexpr double DIGITS_PER_PRIME = 8.7;  // decimal, at least
     vector<BigInt> result(count);
     vector<vector<uint32_t>> digits(count);
-    vector<uint32_t> primes;
     vector<size_t> open(count);
     for (size_t i = 0; i < count; i++) open[i] = i;
 
+    Primes primes;
     while (!open.empty()) {
-        const Field f(primes.empty() ? Field::prime_for(size) : Field::prime_for(size, primes.back()), size, limits);
-        const Series values = remainders(f);
-        Residue product = f.one();
-        Series earlier;
-        for (uint32_t prime : primes) {
-            earlier.push_back(f.from((ll)prime));
-            product = f.mul(product, earlier.back());
-        }
-        const Residue factor = f.invert(product);
-        primes.push_back(f.p);
+        vector<size_t> still_open;
+        primes.next(size, remainders, limits, [&](const Field &f, const Series &values) {
+            for (size_t which : open) {
+                vector<uint32_t> &d = digits[which];
+                d.push_back(primes.digit(f, d, values.at(which)));
 
+                bool zeros = d.size() > EXTRA, largest = zeros;
+                for (size_t i = d.size() - min(EXTRA, d.size()); i < d.size(); i++) {
+                    zeros &= d[i] == 0;
+                    largest &= d[i] == primes.all[i] - 1;
+                }
+                if (zeros || largest) {
+                    limits.tick((ll)(d.size() * d.size()));
+                    d.resize(d.size() - EXTRA);
+                    result[which] = from_digits(d, primes.all, largest);
+                    if (largest) result[which] = -(result[which] + BigInt(1));
+                    limits.check_digits((double)result[which].size());
+                    d = {};
+                }
+                else still_open.push_back(which);
+            }
+        });
+        open = std::move(still_open);
+        limits.check_digits(DIGITS_PER_PRIME * ((double)primes.all.size() - (double)EXTRA - 1));
+    }
+    return result;
+}
+
+// The fraction a / b with a = b x modulo m where both are small, or nothing if there is none. Euclid's algorithm for m
+// and x gives such pairs, with a smaller and smaller a and a larger and larger b.
+static optional<pair<BigInt, BigInt>> small_fraction(const BigInt &x, const BigInt &m, Limits &limits) {
+    static constexpr int EXTRA_DIGITS = 27;
+    BigInt a = m, next_a = x, b, next_b = 1;
+    while (2 * next_a.size() > m.size()) {
+        // These steps can't go past a pair with a small a and b, because the quotient after it is far too large.
+        if (const EuclidSteps steps = euclid_steps(a, next_a); steps.q != 0) {
+            steps.apply(a, next_a, limits);
+            steps.apply(b, next_b, limits);
+            continue;
+        }
+        const BigInt quotient = a / next_a;
+        limits.tick((ll)(a.a.size() + b.a.size()) * (ll)(quotient.a.size() + 1));
+        a = a - quotient * next_a;
+        b = b - quotient * next_b;
+        swap(a, next_a);
+        swap(b, next_b);
+    }
+    if (next_a.size() + next_b.size() + EXTRA_DIGITS > m.size()) return nullopt;
+    if (big_gcd(next_a, next_b, limits) != BigInt(1)) return nullopt;
+    if (next_b.sign < 0) return pair{-next_a, -next_b};
+    return pair{next_a, next_b};
+}
+
+vector<pair<BigInt, BigInt>> fractions(size_t count, ll size, const function<Series(const Field &)> &remainders,
+                                       Limits &limits) {
+    vector<pair<BigInt, BigInt>> result(count);
+    vector<vector<uint32_t>> digits(count);
+    vector<size_t> open(count);
+    for (size_t i = 0; i < count; i++) open[i] = i;
+
+    Primes primes;
+    BigInt product = 1;
+    for (size_t next_try = 5; !open.empty(); next_try += next_try / 2) {
+        while (primes.all.size() < next_try) {
+            primes.next(size, remainders, limits, [&](const Field &f, const Series &values) {
+                for (size_t which : open) digits[which].push_back(primes.digit(f, digits[which], values.at(which)));
+            });
+            product = product * BigInt((ll)primes.all.back());
+        }
         vector<size_t> still_open;
         for (size_t which : open) {
-            vector<uint32_t> &d = digits[which];
-            uint32_t known = 0;  // the number that the digits so far stand for, modulo p
-            for (size_t i = d.size(); i-- > 0;) {
-                // An earlier prime is at most twice as large, so subtracting p once is enough. A product of one number
-                // in Montgomery form and one that isn't, isn't.
-                uint32_t digit = d[i] >= f.p ? d[i] - f.p : d[i];
-                known = f.add(f.mul(known, earlier[i]), digit);
-            }
-            limits.tick(2 * (ll)d.size());
-            d.push_back(f.mul(f.sub(f.remainder(values.at(which)), known), factor));
-
-            bool zeros = d.size() > EXTRA, largest = zeros;
-            for (size_t i = d.size() - min(EXTRA, d.size()); i < d.size(); i++) {
-                zeros &= d[i] == 0;
-                largest &= d[i] == primes[i] - 1;
-            }
-            if (zeros || largest) {
-                limits.tick((ll)(d.size() * d.size()));
-                d.resize(d.size() - EXTRA);
-                result[which] = from_digits(d, primes, largest);
-                if (largest) result[which] = -(result[which] + BigInt(1));
-                limits.check_digits((double)result[which].size());
-                d = {};
-            }
+            limits.tick((ll)(next_try * next_try));
+            if (auto found = small_fraction(from_digits(digits[which], primes.all, false), product, limits))
+                result[which] = *found;
             else still_open.push_back(which);
         }
         open = std::move(still_open);
-        limits.check_digits(DIGITS_PER_PRIME * ((double)primes.size() - (double)EXTRA - 1));
+        limits.check_digits(DIGITS_PER_PRIME * (double)primes.all.size() / 4);
     }
     return result;
 }

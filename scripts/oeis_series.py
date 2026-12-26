@@ -1,552 +1,62 @@
 """Reads generating functions from OEIS entries, and writes them as src/native/generating_functions.hpp wants them.
 
-suggestions(text, terms, offset) gives those that an entry states as a fact, such as "1 0 exp(x)*tan(x)" for the name
+suggestions(text, terms, offset) gives those that an entry states as a fact, such as "1 1 0 exp(x)*tan(x)" for the name
 "Expansion of e.g.f. exp(x)*tan(x)." The program fit_series then checks which of them gives the terms.
 
-The entries are data, and never run as code. A Reader turns a formula into a tree, and only knows numbers, operators and
-the functions listed here. A Writer turns the tree into text for the calculator, which has its own strict reader. What
-either doesn't know is an Unreadable error, and that formula is left out.
+formula_trees.py reads a formula, and series_writer.py writes it for the calculator, which has its own strict reader.
+Here are the words around the formulas. What none of them knows is left out.
 """
 
 import re
 from fractions import Fraction
+from math import factorial
 
+from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
 from oeis_formulas import split_lines
+from series_writer import PRODUCT, Writer, bracketed, exponential, product_of
 
 MOST_SUGGESTIONS = 16  # for one sequence
 
-
-class Unreadable(Exception):
-    pass
-
-
-# ---- from text to a tree ----
-#
-# A tree is a tuple:
-#   ("number", 5), ("name", "x"), ("+", a, b) and the same for - * / ^, ("negative", a), ("factorial", a)
-#   ("call", "exp", [trees])
-#   ("sum" or "product", index, first, last, tree), with last = None for an infinite one, and also first = None if it is
-#   over all whole numbers
-
-TOKEN = re.compile(r"\s*(\d+|Series_Reversion|[A-Za-z][A-Za-z0-9]*(?:_\d+)?'*|_|>=|<=|\.\.\.|\.\.|[-+*/^(),!=<>{}])")
-BRACKETS = str.maketrans("[]", "()")
-SUM = {"Sum": "sum", "sum": "sum", "Product": "product", "product": "product", "Prod": "product", "Prod_": "product"}
-INFINITE = {"oo", "infinity", "inf", "Infinity", "infty"}
-CONSTANTS = {"Pi", "pi", "E", "e", "gamma", "infinity", "oo", "I", "i"}
-# After a formula. Otherwise what comes next could be a part of it that the reader doesn't know.
-END = re.compile(r"\s*($|\.(?!\.)|[;,:=~]|- _|\((?!\d)|(in|where|with|for|is|and|or|if|when|about|satisf\w+|such|due|at"
-                 r"|by|from|odd|even|to|then|the|see|as|cf|are|has|also)\b)", re.IGNORECASE)
-
-
-class Reader:
-    """Reads as much as it can from the start of a text."""
-
-    def __init__(self, text):
-        self.text = text.translate(BRACKETS).replace("**", "^")
-        self.at = 0
-
-    def peek(self):
-        match = TOKEN.match(self.text, self.at)
-        return match[1] if match else ""
-
-    def take(self):
-        match = TOKEN.match(self.text, self.at)
-        if not match:
-            raise Unreadable("the text ends too early")
-        self.at = match.end()
-        return match[1]
-
-    def accept(self, token):
-        if self.peek() != token:
-            return False
-        self.take()
-        return True
-
-    def expect(self, token):
-        if not self.accept(token):
-            raise Unreadable(f"no {token}")
-
-    def expression(self):
-        tree = self.product()
-        while self.peek() in ("+", "-"):
-            tree = (self.take(), tree, self.product())
-        return tree
-
-    def starts_value(self):  # for products without a sign, such as 2x or (1-x)(1+x)
-        token = self.peek()
-        if token == "(":
-            return True
-        return token[:1].isalpha() and (token in SUM or len(token) == 1 or self.is_call(token))
-
-    def is_call(self, token):
-        after = TOKEN.match(self.text, self.at).end()
-        return re.match(r"\s*[(_]", self.text[after:]) is not None
-
-    def product(self):
-        tree = self.signed()
-        while True:
-            if self.peek() in ("*", "/"):
-                tree = (self.take(), tree, self.signed())
-            elif self.starts_value():
-                before = self.at
-                try:
-                    tree = "*", tree, self.power()
-                except Unreadable:  # a remark, such as (even powers only)
-                    self.at = before
-                    return tree
-            else:
-                return tree
-
-    def signed(self):
-        if self.accept("-"):
-            return "negative", self.signed()
-        self.accept("+")
-        return self.power()
-
-    def power(self):
-        tree = self.single()
-        while self.accept("!"):
-            if self.peek() == "!":
-                raise Unreadable("a double factorial")
-            tree = "factorial", tree
-        return ("^", tree, self.signed()) if self.accept("^") else tree
-
-    def single(self):
-        token = self.take()
-        if token.isdigit():
-            if self.text[self.at:self.at + 2].strip()[:1] == "." and re.match(r"\.\d", self.text[self.at:]):
-                raise Unreadable("a decimal number")
-            return "number", int(token)
-        if token == "(":
-            tree = self.expression()
-            self.expect(")")
-            return tree
-        if token in SUM:
-            return self.large_operator(SUM[token])
-        if token in ("Integral", "integral", "Integral_", "INTEGRAL"):
-            return self.integral()
-        if not token[0].isalpha():
-            raise Unreadable(f"a {token}")
-        if self.peek() == "(":
-            arguments = self.arguments()
-            return "call", token, arguments
-        return "name", token
-
-    def arguments(self):
-        self.expect("(")
-        found = [self.expression()]
-        while self.accept(","):
-            found.append(self.expression())
-        self.expect(")")
-        return found
-
-    def large_operator(self, kind):  # Sum_{n>=1}, Sum_{k=0..n}, Product_{k>0}
-        self.expect("_")
-        close = {"{": "}", "(": ")"}.get(self.take())
-        if not close:
-            raise Unreadable("a sum without bounds")
-        index, relation = self.take(), self.take()
-        if not index.isalpha():
-            raise Unreadable("a sum without an index")
-        if self.accept("-"):
-            if self.take() not in INFINITE or relation != "=":
-                raise Unreadable("bounds of a sum")
-            self.expect("..")
-            self.accept("+")
-            if self.take() not in INFINITE:
-                raise Unreadable("bounds of a sum")
-            self.expect(close)
-            return kind, index, None, None, self.term()  # over all whole numbers
-        first, last = self.expression(), None
-        if relation == ">":
-            first = "+", first, ("number", 1)
-        elif relation == "=":
-            self.expect("..")
-            if self.peek() in INFINITE:
-                self.take()
-            else:
-                last = self.expression()
-        elif relation != ">=":
-            raise Unreadable("bounds of a sum")
-        self.expect(close)
-        return kind, index, first, last, self.term()
-
-    def term(self):  # what a sum is about: up to the next + or -
-        return self.product()
-
-    def integral(self):  # Integral 1 + A(x) dx
-        tree = self.signed()
-        while not self.accept("dx"):
-            if self.peek() in ("*", "/"):
-                tree = (self.take(), tree, self.signed())
-            elif self.peek() in ("+", "-"):
-                tree = self.take(), tree, self.integral_term()
-            elif self.starts_value():
-                tree = "*", tree, self.power()
-            else:
-                raise Unreadable("an integral without dx")
-        return "call", "integral", [tree]
-
-    def integral_term(self):
-        tree = self.signed()
-        while self.peek() in ("*", "/") or self.peek() != "dx" and self.starts_value():
-            sign = self.take() if self.peek() in ("*", "/") else "*"
-            tree = sign, tree, self.signed()
-        return tree
-
-
-def read(text):
-    """(the tree, the text after it)"""
-    reader = Reader(text)
-    tree = reader.expression()
-    return tree, reader.text[reader.at:]
-
-
-def read_whole(text):
-    tree, rest = read(text)
-    if not END.match(rest):
-        raise Unreadable(f"what comes after it: {rest[:20]}")
-    return tree, rest
-
-
-# ---- from a tree to the language of the calculator ----
-
-SAME = {"exp": "exp", "log": "log", "ln": "log", "sqrt": "sqrt", "sin": "sin", "cos": "cos", "tan": "tan",
-        "sinh": "sinh", "cosh": "cosh", "tanh": "tanh", "arcsin": "arcsin", "arctan": "arctan", "arcsinh": "arcsinh",
-        "arctanh": "arctanh", "asin": "arcsin", "atan": "arctan", "asinh": "arcsinh", "atanh": "arctanh",
-        "arsinh": "arcsinh", "artanh": "arctanh", "LambertW": "lambertw", "integral": "integral", "Exp": "exp",
-        "Log": "log", "Sqrt": "sqrt", "Sin": "sin", "Cos": "cos", "Tan": "tan"}
-ONE_OVER = {"sec": "cos", "csc": "sin", "cot": "tan", "sech": "cosh", "csch": "sinh", "coth": "tanh"}
-REVERSION = {"Series_Reversion", "Reversion", "reversion", "serreverse", "Revert", "SeriesReversion"}
-# functions of a whole number
-OF_NUMBERS = {"binomial": "binomial", "C": "binomial", "Fibonacci": "F", "fibonacci": "F", "Lucas": "L",
-              "floor": "floor",
-              "sigma": "A000203", "phi": "A000010", "mu": "A008683", "moebius": "A008683", "tau": "A000005",
-              "d": "A000005", "omega": "A001221", "bigomega": "A001222", "Catalan": "A000108", "Bell": "A000110",
-              "prime": "A000040"}
-# Theta functions of y, as Ramanujan's f(a, b)
-RAMANUJAN = {"phi": "theta({y},{y})", "psi": "theta({y},{b}^3)", "f": "theta({y},-{b}^2)",
-             "chi": "theta({y},{y})/theta({y},-{b}^2)"}  # b is y in brackets, if it needs them
-EISENSTEIN = {"E_2": "1-24*sum(n=1,n*{b}^n/(1-{b}^n))", "E_4": "1+240*sum(n=1,n^3*{b}^n/(1-{b}^n))",
-              "E_6": "1-504*sum(n=1,n^5*{b}^n/(1-{b}^n))"}
-
-# How tightly the last operator of a text binds
-SUM_OR_SIGN, PRODUCT, POWER, SINGLE = range(4)
-
-
-def binding(text):
-    depth, least = 0, SINGLE
-    for c in text:
-        depth += (c == "(") - (c == ")")
-        if depth == 0:
-            least = min(least, SUM_OR_SIGN if c in "+-" else PRODUCT if c in "*/" else POWER if c in "^!" else SINGLE)
-    return least
-
-
-def bracketed(text, least=SINGLE):
-    """The text, in brackets if it doesn't bind that tightly"""
-    return text if binding(text) >= least else f"({text})"
-
-
-class Writer:
-    """Writes a tree. The result is (e, text), for x^e times the text. e is 0 almost always, but q^(-1/3) or eta(q^2)
-    have a power of x that isn't in the calculator's language, and it often cancels, or only says which term is first."""
-
-    def __init__(self, variables="x", ramanujan=False, unknown=None, definitions=None, start=None):
-        self.variables, self.ramanujan, self.unknown = variables, ramanujan, unknown
-        self.definitions, self.start = definitions or {}, start
-        self.indices = {}   # the name of an index in the entry: n or k in the language
-        self.x = "x"        # what the variable stands for: something else inside of G(x^2)
-        self.inside = []    # the definitions that are being written
-
-    # ---- helpers ----
-
-    @staticmethod
-    def flat(value):
-        """The same as text only."""
-        exponent, text = value
-        if exponent == 0:
-            return text
-        if exponent.denominator != 1:
-            raise Unreadable("a fractional power of x")
-        power = "x" if abs(exponent) == 1 else f"x^{abs(exponent)}"
-        text = bracketed(text, PRODUCT)
-        return f"{power}*{text}" if exponent > 0 else f"{text}/{power}"
-
-    def text(self, tree):
-        return self.flat(self.write(tree))
-
-    def is_variable(self, tree):
-        return tree[0] == "name" and tree[1] in self.variables and tree[1] not in self.indices
-
-    def has_variable(self, tree):
-        if self.is_variable(tree) or tree[0] in ("name", "call") and (
-                tree[1].rstrip("'") == self.unknown or tree[1] in self.definitions or tree[1] in EISENSTEIN):
-            return True
-        parts = tree[2] if tree[0] == "call" else tree[1:]
-        return any(isinstance(part, tuple) and self.has_variable(part) for part in parts)
-
-    @staticmethod
-    def constant(tree):
-        """The number that a tree without letters stands for, or None."""
-        kind = tree[0]
-        if kind == "number":
-            return Fraction(tree[1])
-        if kind == "negative":
-            value = Writer.constant(tree[1])
-            return None if value is None else -value
-        if kind in ("+", "-", "*", "/"):
-            a, b = Writer.constant(tree[1]), Writer.constant(tree[2])
-            if a is None or b is None or kind == "/" and b == 0:
-                return None
-            return a + b if kind == "+" else a - b if kind == "-" else a * b if kind == "*" else a / b
-        return None
-
-    # ---- each kind ----
-
-    def write(self, tree):
-        kind = tree[0]
-        if kind == "number":
-            return Fraction(0), str(tree[1])
-        if kind == "name":
-            return Fraction(0), self.name(tree[1])
-        if kind == "negative":
-            exponent, text = self.write(tree[1])
-            return exponent, f"-{bracketed(text, PRODUCT)}"
-        if kind == "factorial":
-            if self.has_variable(tree[1]):
-                raise Unreadable("a factorial of x")
-            return Fraction(0), f"{bracketed(self.text(tree[1]))}!"
-        if kind in ("+", "-"):
-            return self.sum(kind, tree[1], tree[2])
-        if kind in ("*", "/"):
-            return self.product(kind, tree[1], tree[2])
-        if kind == "^":
-            return self.power(tree[1], tree[2])
-        if kind in ("sum", "product"):
-            return Fraction(0), self.large_operator(*tree)
-        return self.call(tree[1], tree[2])
-
-    def name(self, name):
-        if name in self.indices:
-            return self.indices[name]
-        if name in self.variables:
-            return self.x
-        if name == self.unknown:
-            return self.of_unknown(self.x)
-        if name in self.definitions:
-            return self.defined(name, self.x)
-        if name in EISENSTEIN:
-            return EISENSTEIN[name].format(b=bracketed(self.x))
-        raise Unreadable(f"the name {name}")
-
-    def sum(self, sign, a, b):
-        (first, left), (second, right) = self.write(a), self.write(b)
-        least = min(first, second)
-        if (first - second).denominator != 1:
-            raise Unreadable("a sum of different fractional powers")
-        left, right = self.flat((first - least, left)), self.flat((second - least, right))
-        return least, f"{left}{sign}{bracketed(right, PRODUCT)}"
-
-    def product(self, sign, a, b):
-        (first, left), (second, right) = self.write(a), self.write(b)
-        if sign == "/" and self.constant(a) is not None and self.x == "x":  # 1/x and 2/x^3 have no series of their own
-            if self.is_variable(b):
-                return first - 1, left
-            if b[0] == "^" and self.is_variable(b[1]) and (exponent := self.constant(b[2])) is not None:
-                return first - exponent, left
-        if sign == "*" and left == "1":
-            return first + second, right
-        if sign == "/" and right == "1":
-            return first - second, left
-        left, right = bracketed(left, PRODUCT), bracketed(right, PRODUCT if sign == "*" else POWER)
-        return first + second if sign == "*" else first - second, f"{left}{sign}{right}"
-
-    def power(self, base, exponent):
-        value = self.constant(exponent)
-        if value is not None and self.is_variable(base) and self.x == "x" and (value < 0 or value.denominator != 1):
-            return value, "1"
-        below, text = self.write(base)
-        if value is not None and value.denominator != 1 and below.denominator == 1:  # a root of f(x)/x
-            below, text = Fraction(0), self.flat((below, text))
-        if value is None:
-            if below != 0:
-                raise Unreadable("a power of a power of x")
-            return Fraction(0), f"{bracketed(text)}^{bracketed(self.text(exponent))}"
-        return below * value, text if value == 1 else f"{bracketed(text)}^{bracketed(str(value))}"
-
-    def large_operator(self, kind, index, first, last, term):
-        """The language has one infinite sum with n, and in it a finite one with k."""
-        letter = "n" if last is None else "k"
-        if first is None:  # n = 0, 1, 2, ... and n = -1, -2, ...
-            up = kind, index, ("number", 0), None, term
-            down = kind, index, ("number", 1), None, self.negated(term, index)
-            sign = "+" if kind == "sum" else "*"
-            return f"{self.large_operator(*up)}{sign}{self.large_operator(*down)}"
-        if letter in self.indices.values() or index in self.indices:
-            if self.uses(term, {name for name, known in self.indices.items() if known == letter} - {index}):
-                raise Unreadable("sums of the same kind inside each other")
-        if (number := self.constant(first)) is not None:
-            first = "number", number  # 1 for 0+1
-        start = self.text(first) if last is None else f"{self.text(first)},{self.text(last)}"
-        before, self.indices = self.indices, {
-            name: known for name, known in self.indices.items() if known != letter} | {index: letter}
-        try:
-            return f"{kind}({letter}={start},{self.text(term)})"
-        finally:
-            self.indices = before
-
-    def negated(self, tree, index):
-        """The same with -n in place of n."""
-        if tree == ("name", index):
-            return "negative", tree
-        if tree[0] == "call":
-            return "call", tree[1], [self.negated(part, index) for part in tree[2]]
-        return tree[:1] + tuple(self.negated(part, index) if isinstance(part, tuple) else part for part in tree[1:])
-
-    def uses(self, tree, names):
-        if tree[0] == "name":
-            return tree[1] in names
-        parts = tree[2] if tree[0] == "call" else tree[1:]
-        return any(isinstance(part, tuple) and self.uses(part, names) for part in parts)
-
-    # ---- functions ----
-
-    def call(self, name, arguments):
-        only = arguments[0]
-        if name in self.indices or name in self.variables or name in CONSTANTS:  # x(1+x) is a product
-            if len(arguments) != 1:
-                raise Unreadable("a product with a comma")
-            return self.product("*", ("name", name), only)
-        if name == self.unknown and len(arguments) == 1:
-            return Fraction(0), self.of_unknown(self.text(only))
-        if self.unknown and name.rstrip("'") == self.unknown and self.text(only) == "x":
-            return Fraction(0), "derivative(" * name.count("'") + "A" + ")" * name.count("'")
-        if name in self.definitions and len(arguments) == 1:
-            return Fraction(0), self.defined(name, self.text(only))
-        if self.has_variable(only):
-            return self.series_function(name, arguments)
-        if re.fullmatch(r"A\d{6}", name) and len(arguments) == 1:
-            return Fraction(0), f"{name}({self.text(only)})"
-        if name in OF_NUMBERS and len(arguments) == (2 if OF_NUMBERS[name] == "binomial" else 1):
-            return Fraction(0), f"{OF_NUMBERS[name]}({','.join(map(self.text, arguments))})"
-        if name == "sigma" and len(arguments) == 2 and self.constant(arguments[1]) in (2, 3, 4, 5):
-            return Fraction(0), f"A{1155 + int(self.constant(arguments[1])):06}({self.text(only)})"
-        if name in ("exp", "sqrt"):
-            raise Unreadable("a number that isn't a fraction")
-        raise Unreadable(f"the function {name}")
-
-    def series_function(self, name, arguments):
-        only = arguments[0]
-        zero = Fraction(0)
-        if self.ramanujan and name == "f" and len(arguments) == 2:
-            return zero, f"theta({self.text(only)},{self.text(arguments[1])})"
-        if len(arguments) != 1:
-            raise Unreadable(f"the function {name}")
-        if name == "eta":
-            exponent = self.monomial(only)
-            return exponent / 24, f"eta({self.text(only)})"
-        if name.startswith("theta_") and self.variables == "z":  # q = exp(pi i z), so theta_3(4z) is theta_3(q^4)
-            factor = 1 if self.is_variable(only) else self.constant(only[1]) if only[0] == "*" else None
-            if factor is None or only[0] == "*" and not self.is_variable(only[2]):
-                raise Unreadable("a theta function of something else")
-            only = "^", ("name", "z"), ("number", int(factor))
-        if name == "theta_2":
-            y = bracketed(self.text(only))
-            return self.monomial(only) / 4, f"2*theta({y}^2,{y}^6)"
-        if name in ("theta_3", "theta_4"):
-            y = self.text(only) if name == "theta_3" else f"-{bracketed(self.text(only))}"
-            return zero, f"theta({y},{y})"
-        if self.ramanujan and name in RAMANUJAN:
-            return zero, RAMANUJAN[name].format(y=self.text(only), b=bracketed(self.text(only)))
-        if name in EISENSTEIN:
-            return zero, EISENSTEIN[name].format(b=bracketed(self.text(only)))
-        if name in SAME:
-            if name == "integral" and self.x != "x":
-                raise Unreadable("an integral inside of another function")
-            return zero, f"{SAME[name]}({self.text(only)})"
-        if name in ONE_OVER:
-            if ONE_OVER[name] in ("cos", "cosh"):
-                return zero, f"1/{ONE_OVER[name]}({self.text(only)})"
-            y = self.text(only)  # these start with 1/y
-            if only != ("name", "x"):
-                raise Unreadable(f"{name} of something that isn't x")
-            return Fraction(-1), f"x/{ONE_OVER[name]}({y})"
-        if name in REVERSION:
-            if self.x != "x":
-                raise Unreadable("a reversion inside of another function")
-            return zero, f"reverse({self.text(only)})"
-        raise Unreadable(f"the function {name}")
-
-    def monomial(self, tree):
-        """The k of x^k or 2 x^k"""
-        if self.x != "x":
-            raise Unreadable("eta inside of another function")
-        if self.is_variable(tree):
-            return Fraction(1)
-        if tree[0] == "^" and self.is_variable(tree[1]) and (value := self.constant(tree[2])) is not None:
-            return value
-        raise Unreadable("eta of something that isn't a power of x")
-
-    # ---- the unknown A(x), and series with a name of their own ----
-
-    def of_unknown(self, y):
-        if self.inside:
-            raise Unreadable("a definition with the unknown series in it")
-        return "A" if y == "x" else f"A({y})"
-
-    def defined(self, name, y):
-        """G(y), where the entry says what G(x) is. If that has a G(x) in it again, it is an equation to solve."""
-        if name in self.inside:
-            if name != self.inside[-1] or y != self.x:
-                raise Unreadable("a definition with G(x^2) or similar in it")
-            return "A"
-        body, before = self.definitions[name], self.x
-        self.x = y
-        self.inside.append(name)
-        try:
-            recursive = self.uses_function(body, name)
-            if recursive and re.search(r"\bA\b", y):  # that A would become the one of this equation
-                raise Unreadable("an unknown series in the equation of another one")
-            text = self.text(body)
-            return f"solve(A={text},{self.start})" if recursive else text
-        finally:
-            self.inside.pop()
-            self.x = before
-
-    def uses_function(self, tree, name):
-        if tree[0] in ("name", "call") and tree[1].rstrip("'") == name:
-            return True
-        parts = tree[2] if tree[0] == "call" else tree[1:]
-        return any(isinstance(part, tuple) and self.uses_function(part, name) for part in parts)
-
-
-# ---- which formulas an entry has ----
+# ---- where a generating function starts ----
 
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 # The start of a line: what kind of generating function, or what it says about A(x)
 GF = r"(?P<kind>(?:l\. *|e\. *|o\. *)?g\. ?f\b\.?|(?:exponential |ordinary )?generating function)"
 START = [
-    re.compile(rf"(?:Expansion of |Coefficients (?:in|of) (?:the )?(?:power series |q-)?(?:expansion of )?)(?:the )?"
+    re.compile(r"(?:(?:Taylor |Maclaurin |power )?(?:series )?Expansion of |"
+               r"Coefficients (?:in|of) (?:the )?(?:power series |q-)?(?:expansion of )?)(?:the )?"
                rf"(?:{GF}(?:,? *[A-Z]\([a-z]\) *(?:satisfying|satisfies|=))?)?:?\s*", re.IGNORECASE),
     re.compile(rf"(?:The )?{GF}(?:,? *[A-Z]\([a-z]\))?(?: = Sum_\{{n>=\d\}} *a\(n\) *\*? *x\^n(?: */ *n!?)?)?,? *"
                r"(?:satisfies|satisfying|is|defined by)?(?: the)?(?: functional)?(?: equation)?:? *=? *(?:\(\w+\) *)?",
                re.IGNORECASE),
     re.compile(r"(?:\(\w+(?:\.\w)?\) *|_ *|\. *)?(?=[A-Z]\([a-z]\) *=)(?P<kind>)"),
     re.compile(r"a\(n\) *= *(?P<kind>(?:n! *\*? *)?)\[[a-z]\^n\] *"),
-    re.compile(r"(?=(?:arc)?(?:sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|sech|csch|coth|exp|log)\()(?P<kind>)"),
+    re.compile(r"(?=-?(?:arc)?(?:sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|sech|csch|coth|exp|log)\()(?P<kind>)",
+               re.IGNORECASE),
 ]
 # Series that entries only name by their number: the coefficients of G = 1 + x*G^m
 FUSS_CATALAN = {"A000108": 2, "A001764": 3, "A002293": 4, "A002294": 5, "A002295": 6, "A002296": 7, "A007556": 8}
-NAMED = re.compile(r"\b([A-Za-z])(?:\([a-z]\))? *(?:is|=|denotes)? *(?:the )?(?:o\. ?)?g\. ?f\.,? *(?:of|for)? *"
-                   r"\(?(A\d{6})\b")
+NAMED = re.compile(r"\b([A-Za-z]\w{0,4})(?:\([a-z]?\))? *(?:is|=|denotes|be)? *(?:the )?"
+                   r"(?:(?:([eE])|[oO])\. ?)?g\. ?f\.?,? *(?:of|for)? *(?:sequence )?\(?(A\d{6})\b")
+SAME_AS = re.compile(r"\b([A-Za-z]\w{0,4})(?:\([a-z]\))? *= *(A\d{6})\b(?![(\w])")  # T27d = A058604
 OLD_PRODUCT = re.compile(r"\bProduct *\(?_?\{?(?=\()(.*?)\)?[;,] *([a-z]) *= *(\d+) *\.\. *(?:infinity|oo|inf)\b\)?",
                          re.IGNORECASE)
 # The coefficients of x^n in f(x)^n are those of x*R'(x)/R(x), where R is the reversion of x/f(x) (Lagrange)
-DIAGONAL = re.compile(r"(?:a\(n\) *(?:=|is the) *)?(?:the )?"
-                      r"(?:\[x\^n\]|coefficient of x\^n in(?: the)?(?: expansion of)?) *", re.IGNORECASE)
+# Numerators of coefficients in the expansion of f(x)
+PART = re.compile(r"(?:a\(n\) *(?:=|is) *)?(?:the )?(numerator|denominator)s?,? *(?:of|in|\()(?: the)?"
+                  r"(?: (?:reduced|nonzero))?"
+                  r"(?: (?:rational )?coefficients?(?: (?:of|in))?)?(?: the)?(?: (?:odd|even) powers of x (?:of|in))?"
+                  r"(?: the)? *(?!of [a-z]\^)", re.IGNORECASE)
+EXPANSION = r"(?:(?:the )?(?:Taylor |Maclaurin |power )?(?:series )?(?:expansion )?(?:of |in )?(?:the )?)?"
+COEFFICIENT = re.compile(
+    r"(?:a\(n\) *(?:=|is|equals) *)?(?:the )?(?P<factor>(?:[-\d(n][^\[=]*?\*? *)?)(?:the )?(?:times (?:the )?)?"
+    r"(?:\[(?P<x>[a-z])(?:\^(?P<at>\([^()]*\)|[^]/]*?))?(?P<divided>/[^]]*!)?\](?: of| in)?|"
+    r"(?P<constant>constant term) (?:in|of)) *" + EXPANSION + r"(?:g\. ?f\.:? )?", re.IGNORECASE)
+COEFFICIENT_OF = re.compile(r"\bcoefficients? of (?:\[([a-z]\^(?:\([^()]*\)|\w+))\]|"
+                            r"([a-z]\^(?:\([^()]*\)|\w+)(?:/(?:\([^()]*\)|\w+)!)?)) (?:in|of)", re.IGNORECASE)
+WORDS = {"the", "is", "of", "and", "where", "with", "be", "e", "o", "that", "from", "by", "are"}
 WHERE = re.compile(r"\b(?:where|with|and|such that|if|when)\b *", re.IGNORECASE)
-DEFINITION = re.compile(r"\b([A-Za-z])(?:\(([a-z])\))? *= *")
+DEFINITION = re.compile(r"\b([A-Za-z])(?:\(([a-z])\))? *:?= *")
 VARIABLE = re.compile(r"\bin powers? of ([a-z])\b")
 TOO_MUCH = 400  # characters of a formula
 
@@ -556,16 +66,23 @@ def variable_of(line):
         return match[1]
     if match := re.search(r"\b[A-Z]\(([a-z])\)", line):
         return match[1]
-    letters = set(re.findall(r"(?<![A-Za-z_])([xqzt])(?![A-Za-z_])", line))
-    return next((letter for letter in "xqzt" if letter in letters), "x")
+    letters = set(re.findall(r"(?<![A-Za-z_])([xqzty])(?![A-Za-z_])", line))
+    return next((letter for letter in "xqzty" if letter in letters), "x")
 
 
 def definitions_in(line, unknown):
     """{name: tree} for "where C(x) = 1 + x*C(x)^2 is the g.f. of ..." """
     found = {}
     for match in NAMED.finditer(line):
-        if match[2] in FUSS_CATALAN and match[1] != unknown:
-            found[match[1]] = read(f"1+x*{match[1]}(x)^{FUSS_CATALAN[match[2]]}")[0]
+        if match[1] == unknown or match[1] in WORDS:
+            continue
+        if match[3] in FUSS_CATALAN and not match[2]:
+            found[match[1]] = read(f"1+x*{match[1]}(x)^{FUSS_CATALAN[match[3]]}")[0]
+        else:
+            found[match[1]] = "series", int(match[3][1:]), "E" if match[2] else "O"
+    for match in SAME_AS.finditer(line):
+        if match[1] != unknown:
+            found.setdefault(match[1], ("series", int(match[2][1:]), "O"))
     where = WHERE.search(line)
     if not where:
         return found
@@ -582,8 +99,9 @@ def definitions_in(line, unknown):
 
 def readings(line):
     """(kind, the formula and what follows) for everything in a line that could be a generating function"""
-    line = re.sub(r"\bd/dx *([A-Z])\(x\)", r"\1'(x)", SIGNED.sub("", line))
-    line = OLD_PRODUCT.sub(r"Product_{\2>=\3} (\1)", line)
+    line = SIGNED.sub("", line)
+    if (changed := OLD_PRODUCT.sub(r"Product_{\2>=\3} (\1)", line)) != line:
+        yield from readings(changed)
     for pattern in START:
         if match := pattern.match(line):
             yield (match["kind"] or "").lower(), line[match.end():]
@@ -629,28 +147,243 @@ def is_unknown(tree, unknown, variable):
     return tree == ("name", unknown) or tree == ("call", unknown, [("name", variable)])
 
 
-def diagonal(line):
-    """For "a(n) = [x^n] f(x)^n" and "coefficient of x^n in the expansion of f(x)^(2*n)", as text, or None"""
-    match = DIAGONAL.match(line)
+N = "name", "n"
+
+
+def linear(tree):
+    """(u, v) if a tree is n*u + v, where neither has an n in it, or None"""
+    zero = "number", 0
+
+    def scaled(part, other):
+        return zero if part == zero else product_of(part, other)
+
+    def combined(kind, left, right):
+        if right == zero:
+            return left
+        return (kind, left, right) if left != zero else right if kind == "+" else ("negative", right)
+
+    if tree == N:
+        return ("number", 1), zero
+    if "n" not in names_in(tree):
+        return zero, tree
+    kind = tree[0]
+    if kind == "negative":
+        found = linear(tree[1])
+        return found and tuple(combined("-", zero, part) for part in found)
+    if kind in ("+", "-"):
+        left, right = linear(tree[1]), linear(tree[2])
+        return left and right and tuple(combined(kind, *parts) for parts in zip(left, right))
+    if kind == "*":
+        for this, other in ((1, 2), (2, 1)):
+            if "n" not in names_in(tree[other]):
+                found = linear(tree[this])
+                return found and tuple(scaled(part, tree[other]) for part in found)
+    if kind == "/" and "n" not in names_in(tree[2]):
+        found = linear(tree[1])
+        return found and tuple(zero if part == zero else ("/", part, tree[2]) for part in found)
+    return None
+
+
+def as_power(tree):
+    """(f, g) if a tree is f^n * g, where neither has an n in it, or None"""
+    one = "number", 1
+    if "n" not in names_in(tree):
+        return one, tree
+    kind = tree[0]
+    if kind == "negative":
+        found = as_power(tree[1])
+        return found and (found[0], ("negative", found[1]))
+    if kind in ("*", "/"):
+        left, right = as_power(tree[1]), as_power(tree[2])
+        if not left or not right:
+            return None
+        if kind == "*":
+            return product_of(left[0], right[0]), product_of(left[1], right[1])
+        return tuple(over if below == one else ("/", over, below) for over, below in zip(left, right))
+    if kind == "^":
+        if "n" not in names_in(tree[2]):
+            found = as_power(tree[1])
+            return found and tuple(one if part == one else ("^", part, tree[2]) for part in found)
+        exponent = polynomial(tree[2], "n")
+        if "n" in names_in(tree[1]) or not exponent or len(exponent) != 2:
+            return None
+        return tuple(one if c == 0 else tree[1] if c == 1 else ("^", tree[1], tree_of([c], "n"))
+                     for c in reversed(exponent))
+    if kind == "call" and tree[1] == "exp" and len(tree[2]) == 1:
+        found = linear(tree[2][0])
+        return found and tuple(one if part == ("number", 0) else ("call", "exp", [part]) for part in found)
+    if kind == "product" and tree[1] != "n" and not any(
+            isinstance(bound, tuple) and "n" in names_in(bound) for bound in tree[2:4]):
+        found = as_power(tree[4])
+        return found and tuple(one if part == one else (*tree[:4], part) for part in found)
+    return None
+
+
+def without_n(tree, writer):
+    """The generating function of [x^n] f(x)^n g(x), as text, or None if a tree isn't of this kind. By Lagrange's
+    formula, it is g(w) x w'/w, where w = x f(w), which is the reversion of x/f(x)."""
+    parts = as_power(tree)
+    if not parts or parts[0] == ("number", 1):
+        return None
+    f, g = (writer.text(part) for part in parts)
+    w = f"reverse(x/{bracketed(f)})"
+    if f == g:
+        return f"derivative({w})"
+    return f"x*derivative({w})/{w}" + ("" if g == "1" else f"*compose({g},{w})")
+
+
+def coefficient(line):
+    """For "a(n) = n! * [x^(2*n)] f(x)", where n can also be in f(x), as ["factorials step shift text"]"""
+    line = SIGNED.sub("", line)
+    match = COEFFICIENT.match(line)
     if not match:
-        return None
-    n = "name", "n"
+        return []
+    variable = match["x"] or variable_of(line)
     try:
-        tree, _ = read_whole(line[match.end():TOO_MUCH])
-        writer = Writer()
-        if tree[0] != "^":
-            return None
-        base, exponent = bracketed(writer.text(tree[1])), tree[2]
-        if exponent == ("+", n, ("number", 1)):
-            return f"derivative(reverse(x/{base}))"
-        if exponent == n:
-            times = Fraction(1)
-        elif exponent[0] != "*" or exponent[2] != n or (times := writer.constant(exponent[1])) is None:
-            return None
-        base = f"reverse(x/{base})" if times == 1 else f"reverse(x/{base}^{bracketed(str(times))})"
-        return f"x*derivative({base})/{base}"
+        at = read_whole(match["at"])[0] if match["at"] else ("number", 0 if match["constant"] else 1)
+        factor = read_whole(match["factor"].rstrip(" *"))[0] if match["factor"].strip(" *") else ("number", 1)
+        tree, _ = read_whole(line[match.end():match.end() + TOO_MUCH])
+        if match["divided"]:  # [x^n/n!]
+            factor = product_of(factor, ("factorial", at))
+        writer = Writer(variable, "ramanujan" in line.lower(), None, definitions_in(line, None), "1", "n")
+        try:
+            low, tree = writer.leading_power(tree, "n", 1)
+        except Unreadable:
+            low = [Fraction(0)]
+        wanted = polynomial(("-", at, tree_of(low, "n")), "n")  # [x^m] x^low tree
+        if wanted is None or len(wanted) != 2 or wanted[1] < 1 or any(c.denominator != 1 for c in wanted):
+            return []
+        shift, step = map(int, wanted)
+        factorials = 0
+        if factor == ("factorial", at) and low == [0]:
+            factorials, factor = 1, ("number", 1)
+        exponent, text = writer.write(tree)
+        if exponent.denominator != 1:
+            return []
+        simple = (step, shift) == (1, 0) and factor == ("number", 1) and without_n(tree, writer)
+        if factor != ("number", 1):
+            text = f"{bracketed(writer.text(factor), PRODUCT)}*{bracketed(text, PRODUCT)}"
+        if exponent and (factorials or "N" in text):
+            exponent, text = Fraction(0), Writer.flat((exponent, text))
+        return ([f"{factorials} 1 0 {simple}"] if simple else []) + [
+            f"{factorials} {step} {shift - int(exponent)} {text}"]
     except (Unreadable, RecursionError):
-        return None
+        return []
+
+
+CONDITION = re.compile(r"(?:\([\w.]+\) *)?(?:0 *= *)?(?=\[[a-z]\^n\])")
+ONE_SIDE = re.compile(r"\s*(?:[\[(](?P<x>[a-z])\^n[\])] *)?")  # read() makes round brackets of the others
+FROM_N = re.compile(r"\bn *(>=|>) *(\d)\b")
+
+
+def condition(line, formula, terms, offset, factorials):
+    """For "[x^n] A(x)^(n+1) = (n+1)^n for n >= 0", as [zero(...)]. A is found one coefficient after the other,
+    after those that the condition isn't about."""
+    match = CONDITION.match(formula)
+    if not match or offset not in (0, 1):
+        return []
+    variable = ONE_SIDE.match(formula, match.end())["x"]
+    unknown = re.search(rf"\b([A-Z])\({variable}\)", formula)
+    if not unknown:
+        return []
+    sides, rest = [], formula[match.end():match.end() + TOO_MUCH]
+    try:
+        writer = Writer(variable, False, unknown[1], definitions_in(line, unknown[1]), "1", "n")
+        while len(sides) < 2:
+            side = ONE_SIDE.match(rest)
+            tree, rest = read(rest[side.end():])
+            if tree != ("number", 0):
+                text = bracketed(writer.text(tree), PRODUCT)
+                sides.append(text if side["x"] else f"{text}*x^N")
+            if not re.match(r"\s*=", rest):
+                break
+            rest = rest.lstrip()[1:]
+        if not sides or not END.match(rest):
+            return []
+    except (Unreadable, RecursionError):
+        return []
+    first = [Fraction(0)] * offset + [Fraction(term, factorial(n) if factorials else 1)
+                                      for n, term in enumerate(terms[:4], offset)]
+    counts = [1, 2]
+    if known := FROM_N.search(rest):
+        counts.insert(0, int(known[2]) + (known[1] == ">"))
+    made = []
+    for count in dict.fromkeys(count for count in counts if 0 < count <= len(first)):
+        start = Writer().text(tree_of(first[:count], "x"))
+        made.append(f"zero({'-'.join(sides)},{start})")
+    return made
+
+
+# ---- sequences made from another one, in words ----
+
+INVERSE_EULER = "sum(n=1,A008683(n)/n*log(compose({},x^n)))"
+WITHOUT_START = "{0}-compose({0},0*x)"
+# What the entry says, and the generating functions it can mean. {0} and {1} are those of the sequences. Whether they
+# start with a(0) or a(1) isn't clear, so there are several.
+TRANSFORMS = [
+    (r"inverse euler transform", [INVERSE_EULER.format("{0}"), INVERSE_EULER.format("1+x*{0}"),
+                                  INVERSE_EULER.format("1+" + WITHOUT_START)]),
+    (r"euler transform", ["euler({0})", "euler(x*{0})", f"euler({WITHOUT_START})"]),
+    (r"(?:series )?(?:reversion|reverse|revert)(?: transform)?", ["reverse({0})", "reverse(x*{0})"]),
+    (r"logarithmic derivative", ["x*derivative({0})/{0}", "derivative(1+x*{0})*x/(1+x*{0})"]),
+    (r"(?:convolution|multiplicative) inverse|reciprocal", ["1/{0}", "1/(1+x*{0})"]),
+    (r"(?:self-convolution|convolution(?: square)?)(?: square)? of|(?:self-)?convolution square", ["{0}^2"]),
+    (r"(?:self-)?convolution (?:cube|third power)|self-convolution cube", ["{0}^3"]),
+    (r"(?:self-)?convolution (?:4th|fourth) power", ["{0}^4"]),
+    (r"(?:self-)?convolution square[- ]root", ["{0}^(1/2)"]),
+    (r"(?:self-)?convolution cube[- ]root", ["{0}^(1/3)"]),
+    (r"binomial transform", ["compose({0},x/(1-x))/(1-x)"]),
+    (r"inverse binomial transform", ["compose({0},x/(1+x))/(1+x)"]),
+    (r"partial sums", ["{0}/(1-x)"]),
+    (r"exponentiation", ["E exp({0})", f"E exp({WITHOUT_START})"]),
+]
+OF_SEQUENCE = (r"(?:,? (?:of|for|with))?(?: the)?(?: [eo]?\.? ?g\. ?f\.? (?:of|for))?(?P<words>[A-Za-z ,'-]*)"
+               r"\(?(?P<id>A\d{6})\)?(?P<rest>.*)")
+IN_WORDS = [(re.compile(rf"(?:a\(n\) is (?:the )?|the )?(?:{words}){OF_SEQUENCE}", re.IGNORECASE), texts)
+            for words, texts in TRANSFORMS]
+CONVOLUTION = re.compile(r"(?:the )?convolution (?:product )?of (?:[A-Za-z ,'-]*)\(?(A\d{6})\)? (?:and|with) "
+                         r"(?:[A-Za-z ,'-]*)\(?(A\d{6})\)?(?P<rest>.*)", re.IGNORECASE)
+REVERSION_OF = re.compile(r"(?:a\(n\) is (?:the )?|the )?(?:power )?(?:series )?"
+                          r"(?:reversion|revert transform|inverse) of (?:the )?(?:function )?"
+                          r"(?=[^A-Za-z]|[a-z]\b|[a-z]+\()",
+                          re.IGNORECASE)
+PERIODIC = re.compile(r"euler transform of (?:the )?period[ -](\d+)(?: sequence)?:? *"
+                      r"\[([-\d, ]+),? *(?:\.\.\.)?\]", re.IGNORECASE)
+
+
+def reversion(line):
+    """Reversion of y - y^2, and Revert transform of 1 - x, which is the reversion of x (1 - x)"""
+    line = SIGNED.sub("", line)
+    match = REVERSION_OF.match(line)
+    if not match:
+        return []
+    try:
+        text = Writer(variable_of(line)).text(sides(line[match.end():])[0])
+    except (Unreadable, RecursionError):
+        return []
+    return [(0, f"reverse({text})"), (0, f"reverse(x*{bracketed(text, PRODUCT)})")]
+
+
+def ends(rest):  # and not "Euler transform of A000041 and A000009"
+    return END.match(rest) and not re.match(r"\s*(?:and|or|with|by|to|from|then)\b", rest)
+
+
+def in_words(line):
+    """The generating functions for "Euler transform of A000081", as [(factorials, text)]"""
+    line = SIGNED.sub("", line)
+    if match := PERIODIC.match(line):
+        numbers = [int(number) for number in match[2].replace(" ", "").strip(",").split(",")]
+        if len(numbers) == int(match[1]):
+            terms = "".join(f"{number:+}*x^{i}" for i, number in enumerate(numbers, 1) if number).lstrip("+")
+            return [(0, f"euler(({terms})/(1-x^{len(numbers)}))")]
+    if (match := CONVOLUTION.match(line)) and ends(match["rest"]):
+        return [(0, f"{match[1]}*{match[2]}")]
+    for pattern, texts in IN_WORDS:
+        if (match := pattern.match(line)) and ends(match["rest"]) and "inverse" not in match["words"]:
+            name = match["id"]
+            return [(1, text[2:].format(exponential(name))) if text.startswith("E ") else (0, text.format(name))
+                    for text in texts]
+    return []
 
 
 def find_unknown(line, formula, trees, variable):
@@ -736,10 +469,29 @@ def suggestion(kind, exponent, text, factorials):
     if kind.startswith("l"):  # a(n) x^n / n
         if exponent != 0:
             raise Unreadable("a logarithmic one with a power of x")
-        return f"0 0 x*derivative({text})"
+        return f"0 1 0 x*derivative({text})"
     if exponent.denominator == 1 and (exponent > 0 or exponent < 0 and factorials):
         exponent, text = Fraction(0), Writer.flat((exponent, text))
-    return f"{factorials} {-exponent if exponent.denominator == 1 else 0} {text}"
+    return f"{factorials} 1 {-exponent if exponent.denominator == 1 else 0} {text}"
+
+
+def of_line(line, exponential_name, terms, offset):
+    """The suggestions for one line, one after the other"""
+    yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
+    for factorials, text in in_words(line) + reversion(line):
+        yield f"{factorials} 1 0 {text}"
+    for text in condition(line, line, terms, offset, exponential_name):  # with no "G.f." before it
+        yield f"{int(exponential_name)} 1 0 {text}"
+    for kind, formula in readings(line):
+        factorials = 1 if kind.startswith(("e", "n!")) or not kind and (
+            exponential_name or re.search(r"\d!", line)) else 0
+        for text in condition(line, formula, terms, offset, factorials):
+            yield f"{factorials} 1 0 {text}"
+        for exponent, text in written(line, formula, terms, offset):
+            try:
+                yield suggestion(kind, exponent, text, factorials)
+            except Unreadable:
+                pass
 
 
 def suggestions(text, terms, offset):
@@ -751,16 +503,18 @@ def suggestions(text, terms, offset):
     for line in facts:
         if "dirichlet" in line.lower():
             continue
-        if made := diagonal(SIGNED.sub("", line)):
-            found.setdefault(f"0 0 {made}")
-        for kind, formula in readings(line):
-            factorials = 1 if kind.startswith(("e", "n!")) or not kind and (
-                exponential_name or re.search(r"\d!", line)) else 0
-            for exponent, written_text in written(line, formula, terms, offset):
-                try:
-                    found.setdefault(suggestion(kind, exponent, written_text, factorials))
-                except Unreadable:
-                    pass
-                if len(found) >= MOST_SUGGESTIONS:
-                    return list(found)
-    return [known for known in found if re.search(r"x|A", known.split(" ", 2)[2])]
+        part = PART.match(line)
+        if part:  # what comes after it is written in the same ways as for whole numbers
+            line = line[part.end():]
+            if not re.match(r"[\[\d(n]|expansion|taylor|maclaurin|power|series|[^ ]*g\. ?f|coefficient", line,
+                            re.IGNORECASE):
+                line = "Expansion of " + line
+        for made in of_line(line, exponential_name, terms, offset):
+            factorials, step, shift, formula = made.split(" ", 3)
+            if part:
+                made = f"{factorials} {step} {shift} {part[1].lower()}({formula})"
+            if re.search(r"x|A", formula):
+                found.setdefault(made)
+            if len(found) >= MOST_SUGGESTIONS:
+                return list(found)
+    return list(found)

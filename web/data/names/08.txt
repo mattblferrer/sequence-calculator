@@ -20,6 +20,7 @@ A080041 a(n) = floor((1+sqrt(3))^n).
 A080042 a(n) = 4*a(n-1)+3*a(n-2) for n>1, a(0)=2, a(1)=4.
 A080043 a(n)=floor((2+sqrt(7))^n).
 A080097 a(n) = Fibonacci(n+2)^2 - 1.
+A080130 Decimal expansion of exp(-gamma).
 A080143 a(n) = F(3)*F(n)*F(n+1) + F(4)*F(n+1)^2 - F(4) if n even, F(3)*F(n)*F(n+1) + F(4)*F(n+1)^2 if n odd, where F(n) is the n-th Fibonacci number (A000045).
 A080144 a(n) = F(4)*F(n)*F(n+1) + F(5)*F(n+1)^2 if n odd, a(n) = F(4)*F(n)*F(n+1) + F(5)*F(n+1)^2 - F(5) if n even, where F(n) is the n-th Fibonacci number (A000045).
 A080145 a(n) = Sum_{m=1..n} Sum_{i=1..m} F(i)*F(i+1) where F(n)=Fibonacci numbers A000045.
@@ -29,6 +30,7 @@ A080239 Antidiagonal sums of triangle A035317.
 A080250 Expansion of 1/((1-x)(1-4x)(1-10x)(1-20x)).
 A080260 a(n)=1+(1/12)(n*(n+1)*(n+3)*(4-n)).
 A080275 a(n)=(-1)^n(1 - (1/12)n(n + 1)(12 - n + n^2)).
+A080278 a(n) = (3^(v_3(n) + 1) - 1)/2, where v_3(n) = highest power of 3 dividing n = A007949(n).
 A080322 Determinant of the n X n tridiagonal matrix M with the elements on the diagonals equal to 1, except M(n,n-1)=M(n-1,n)=n.
 A080335 Diagonal in square spiral or maze arrangement of natural numbers.
 A080340 First known infinite sequence containing no odd integer of the form 2^m+p (p prime).
@@ -59,6 +61,7 @@ A080674 a(n) = (4/3)*(4^n - 1).
 A080675 a(n) = (5*4^n - 8)/6.
 A080679 Lexicographically earliest de Bruijn cycle of length 16 (repeated indefinitely).
 A080709 Take sum of squares of digits of previous term, starting with 4.
+A080736 Multiplicative function defined by a(1)=1, a(2)=0, a(2^r) = phi(2^r) (r>1), a(p^r) = phi(p^r) (p odd prime, r>=1), where phi is Euler's function A000010.
 A080782 a(1)=1, a(n)=a(n-1)-1 if n is already in the sequence, a(n)=a(n-1)+2 otherwise.
 A080806 Positive integer values of n such that 6*n^2-5 is a square.
 A080827 Rounded up staircase on natural numbers.
@@ -185,6 +188,7 @@ A081200 6th binomial transform of (0,1,0,1,0,1,...), A000035.
 A081201 7th binomial transform of (0,1,0,1,0,1,....), A000035.
 A081202 8th binomial transform of (0,1,0,1,0,1,....), A000035.
 A081203 9th binomial transform of (0,1,0,1,0,1,.....), A000035.
+A081210 In prime factorization of n replace each prime power p^e with the greatest squarefree number <= p^e.
 A081219 One sixtieth the product of primitive Pythagorean triangles' sides whose odd values differ by 2.
 A081250 Numbers k such that A081249(m)/m^2 has a local minimum for m = k.
 A081251 Numbers k such that A081249(m)/m^2 has a local maximum for m = k.
@@ -299,6 +303,7 @@ A081714 a(n) = F(n)*L(n+1) where F=Fibonacci and L=Lucas numbers.
 A081749 Continued fraction for e/5.
 A081750 Simple continued fraction of 2*e.
 A081753 a(n) = floor(n/12) if n == 2 (mod 12); a(n) = floor(n/12) + 1 otherwise.
+A081760 Decimal expansion of Gamma(1/3)*Gamma(5/6)/Gamma(1/6).
 A081808 Numbers m such that the largest prime power in the factorization of m equals phi(m).
 A081854 a(n) = (8*n - 3)*(4*n - 1)*(8*n^2 - 5*n + 1).
 A081890 a(n) = 9^n - 8^n - 7^n - 6^n + 3*5^n.
@@ -330,6 +335,7 @@ A081915 a(n) = 4^n*(n^3 - 3*n^2 + 2*n + 384)/384.
 A081916 a(n) = 5^n*(n^3 - 3*n^2 + 2*n + 750)/750.
 A081929 Sum of the n-th row of A077339.
 A082010 a(n) = n/2 if n is even, otherwise floor(8*n/5)+1.
+A082020 Decimal expansion of 15/Pi^2.
 A082040 a(n) = 9*n^2 + 3*n + 1.
 A082041 a(n) = 16*n^2 + 4*n + 1.
 A082044 Main diagonal of A082043: a(n) = n^4 + 2*n^2 + 1.
@@ -381,12 +387,16 @@ A082365 A Jacobsthal number sequence.
 A082369 Numbers congruent to 13 mod 30.
 A082383 a(0)=1, a(n)=2^n+n-2*a(n-1).
 A082384 a(0)=1, a(n)=2^n+n^2-2*a(n-1).
+A082388 a(1) = 1, a(2) = 2; further terms are defined by rules that for k >= 2, a(2^k-i) = a(2^k+i) for 1 <= i <= 2^k-1 and a(2^k) = a(2^(k-1)) + Sum_{i < 2^k} a(i).
 A082405 a(n) = 34*a(n-1) - a(n-2); a(0)=0, a(1)=6.
 A082411 Second-order linear recurrence sequence with a(n) = a(n-1) + a(n-2), with initial terms 407389224418, 76343678551.
 A082412 a(n) = (2*8^n + 2^n)/3.
 A082413 a(n) = (2*9^n + 3^n)/3.
 A082414 a(n) = (2*10^n + 4^n)/3.
 A082450 a(n) = 5*(n^2 - n + 2)/2.
+A082451 Sum over divisors d of n of Kronecker symbol (-60, d).
+A082476 a(n) = Sum_{d|n} mu(d)^2*tau(d)^2.
+A082486 Decimal expansion of the constant c satisfying Sum_{k>=1} 1/c^sqrtint(k) = 1 where sqrtint(k) = floor(sqrt(k)).
 A082505 a(n) = sum of (n-1)-th row terms of triangle A134059.
 A082530 a(1)=1, a(n)=5*a(n-1)+1 if a(n-1) is odd, a(n)=a(n-1)/2+1 otherwise.
 A082541 a(n) = (7*3^n - 4*0^n)/3.
@@ -403,6 +413,7 @@ A082651 Positive integer values of n such that 5n^2+11 is a square.
 A082667 a(n) = floor(2n/3) * ceiling(2n/3) / 2.
 A082679 Number of LEGO towers, one piece per floor, where every floor is perpendicular to the one below it (so we have a kind of 3-dimensional zigzag pattern).
 A082685 a(n) = (2*5^n + 2^n)/3.
+A082695 Decimal expansion of zeta(2)*zeta(3)/zeta(6).
 A082724 a(n) = (3*11^n + 3^n)/4.
 A082742 Indices of occurrences of 2 in A004738.
 A082761 Trinomial transform of the Fibonacci numbers (A000045).
@@ -420,7 +431,10 @@ A082840 a(n) = 4*a(n-1) - a(n-2) + 3, with a(0) = -1, a(1) = 1.
 A082841 a(n) = 4*a(n-1) - a(n-2) for n>1, a(0)=3, a(1)=9.
 A082873 Independence number of king KG_2 on triangle board B_n.
 A082874 Independence number of king KG_4 on triangle board B_n.
+A082902 a(n) = gcd(2^n, sigma(2,n)) = gcd(A000079(n), A001157(n)).
+A082903 Highest power of two that divides the sum of divisors of n.
 A082942 a(n) = (n^2+1)*(4*n^2+1)*(4*n^2+3).
+A082953 a(n) = A000252(n) / A070732(n).
 A082962 Numerators of continued fraction convergents to (sqrt(37)-4)/3.
 A082966 Number of inequivalent ways (mod D_4) three checkers can be placed on an n X n board.
 A082975 Denominators of continued fraction convergents to (sqrt(37)-4)/3.
@@ -509,6 +523,7 @@ A083334 a(n) = 12*a(n-2) - 25*a(n-4) with initial terms 1,6,17,47.
 A083335 a(n) = 12*a(n-2) - 25*a(n-4) with initial terms 1,1,7,12.
 A083336 a(n) = 4*a(n-2) - a(n-4).
 A083337 a(n) = 2*a(n-1) + 2*a(n-2); a(0)=0, a(1)=3.
+A083346 Denominator of r(n) = Sum(e/p: n=Product(p^e)).
 A083363 Diagonal of table A083362.
 A083364 Antidiagonal sums of table A083362.
 A083374 a(n) = n^2 * (n^2 - 1)/2.
@@ -550,6 +565,8 @@ A083658 a(n) = a(n-1) + a(n-2) + gcd(a(n-1), a(n-2)) for n > 1; a(0)=1, a(1)=1.
 A083669 Number of ordered quintuples (a,b,c,d,e), -n <= a,b,c,d,e <= n, such that a+b+c+d+e = 0.
 A083672 Binomial transform of 1,8,48,256,1280,6144,... (cf. A002697).
 A083673 First differences have period 6: 2,-1,3,4,-3,7, 2,-1,3,4,-3,7, 2,-1,...
+A083679 Decimal expansion of log(4/3).
+A083680 Decimal expansion of (3/2)*log(3/2).
 A083683 a(n) = 11*2^n + 1.
 A083686 a(0) = 8; for n>0, a(n) = 2*a(n-1) - 1.
 A083694 a(n) = 2*A002532(n).
@@ -560,6 +577,7 @@ A083707 G.f.: (x+4*x^3+x^5)/((1-x)^2*(1-x^2)^2*(1-x^3)).
 A083708 G.f.: (x+4*x^3+x^5)/((1-x)^2*(1-x^2)^2*(1-x^3)^2).
 A083709 G.f.: (1-x+2*x^2+2*x^3+2*x^4-x^5+x^6)/((1-x)*(1-x^2)^2*(1-x^3)).
 A083713 a(n) = (8^n - 1)*3/7.
+A083729 Decimal expansion of sqrt(2)/(sqrt(2)-1)^2 = 3*sqrt(2)+4.
 A083811 Numbers k such that 2*k+1 is the digit reversal of k+1.
 A083813 a(n) = 3*(10^n - 1).
 A083816 10^n-th palindrome.
@@ -567,6 +585,7 @@ A083817 Interleaving of (1,2,3,4,5,...), (2,2,2,2,...) and (0,1,3,6,10,...).
 A083818 Numbers k such that 2k-1 is the digit reversal of k.
 A083839 G.f.: ( x - 3*x^2 + 6*x^3 - 8*x^4 + 4*x^5 - x^7 ) / (1 - 4*x + 6*x^2 - 5*x^3 + 2*x^4 + x^5 - x^6 + x^7 ).
 A083858 Expansion of x/(1 - 3*x - 6*x^2).
+A083871 Decimal expansion of sqrt(355/113).
 A083877 Absolute value of determinant of n X n matrix where the element a(i,j) = if i + j > n then 2*(i + j -n) - 1, else 2*(n + 1 - i - j).
 A083878 a(0)=1, a(1)=3, for n >= 2, a(n) = 6*a(n-1) - 7*a(n-2).
 A083879 a(0)=1, a(1)=4, a(n) = 8*a(n-1) - 14*a(n-2), n >= 2.
@@ -588,6 +607,7 @@ A084070 a(n) = 38*a(n-1) - a(n-2), with a(0)=0, a(1)=6.
 A084084 Length of lists created by n substitutions k -> Range[0,1+Mod[k+1,3]] starting with {0}.
 A084085 Length of lists created by n substitutions k -> Range[0,Mod[k+1,4]] starting with {0}.
 A084086 a(n) = Fibonacci(2*n+1) + 2*Fibonacci(2*n-1) - 2^n - [n = 0], where [b] is the Iverson bracket of b.
+A084091 Expansion of Sum_{k>=0} x^2^k/(1+x^2^k+x^2^(k+1)).
 A084099 Expansion of (1+x)^2/(1+x^2).
 A084100 Expansion of (1+x-x^2-x^3)/(1+x^2).
 A084101 Expansion of (1+x)^2/((1-x)*(1+x^2)).
@@ -630,15 +650,22 @@ A084184 Partial sums of a Jacobsthal related sequence.
 A084213 Binomial transform of A081250.
 A084214 Inverse binomial transform of a math magic problem.
 A084215 Expansion of g.f.: (1+x^2)/(1-2*x).
+A084218 a(n) = sigma_4(n^2)/sigma_2(n^2).
 A084219 Inverse binomial transform of A053088.
+A084220 a(n) = sigma_6(n^2)/sigma_3(n^2).
 A084221 a(n+2) = 4*a(n), with a(0)=1, a(1)=3.
 A084222 a(n) = -2*a(n-1) + 3*a(n-2), with a(0)=1, a(1)=2.
 A084231 Numbers k such that the root-mean-square value of 1, 2, ..., k, i.e., sqrt((1/k)*Sum_{j=1..k} j^2), is an integer.
 A084232 RMS values associated with A084231.
 A084240 a(n) = -5*a(n-1) - 4*a(n-2), a(0)=1, a(1)=0.
 A084241 a(n) = -5*a(n-1)-4*a(n-2) with n>1, a(0)=0, a(1)=1.
+A084243 Decimal expansion of c = Product_{k>=1} (1 + 1/k^2)^2.
 A084244 a(0)=1, a(1)=5, a(n) = -3*a(n-1), n>1.
+A084246 Decimal expansion of c = Product_{k>=1} (1 + 8/k^3).
 A084247 a(n) = -a(n-1) + 2*a(n-2), a(0)=1, a(1)=2.
+A084248 Decimal expansion of c = Product_{k>=1} (1 + 1/t(k)) where t(k) = k(k+1)/2 is the k-th triangular number.
+A084254 Decimal expansion of Sum_{k>=1} 1/(k*(exp(2*Pi*k)-1)).
+A084258 Decimal expansion of Sum_{k>=1} coth(Pi*k)/k^3.
 A084263 a(n) = (-1)^n/2+(n^2+n+1)/2.
 A084264 Binomial transform of A084263.
 A084265 a(n) = (n^2 + 3*n + 1 + (-1)^n) / 2.
@@ -658,6 +685,7 @@ A084381 a(n) = n^3 + 5.
 A084382 a(n) = n^3 + 6.
 A084386 Number of pairs of rabbits when there are 3 pairs per litter and offspring reach parenthood after 3 gestation periods; a(n) = a(n-1) + 3*a(n-3), with a(0) = a(1) = a(2) = 1.
 A084431 Expansion of g.f. (1 + 6*x + 5*x^2)/((1-2*x)*(1+2*x)).
+A084448 Decimal expansion of (negative of) Kinkelin constant.
 A084477 Number of fault-free tilings of a 4 X 3n rectangle with right trominoes.
 A084478 Number of tilings of a 5 X 3n rectangle with right trominoes.
 A084479 Number of fault-free tilings of a 5 X 3n rectangle with right trominoes.
@@ -684,6 +712,7 @@ A084640 Generalized Jacobsthal numbers.
 A084641 Binomial transform of n^7.
 A084642 A Jacobsthal ratio.
 A084643 a(n) = 3^(n-1)*(2*n-3) + 2^(n+1).
+A084660 Decimal expansion of solution of area bisectors problem.
 A084672 Expansion of g.f.: (1+x^2+2*x^4)/((1-x^3)*(1-x)^2).
 A084683 Expansion of g.f.: (1+2*x^3+2*x^6)/((1-x)*(1-x-x^2+x^3-x^4-x^5+x^6)).
 A084684 Degrees of certain maps (see Comments and Formulas for more precise definitions).
@@ -720,6 +749,7 @@ A085026 a(n) = (6*n+1)*(6*n+7).
 A085027 a(n) = (4*n+3)*(4*n+7).
 A085036 a(n) = (5*n+2)*(5*n+7).
 A085046 a(n) = n^2 - (1 + (-1)^n)/2.
+A085097 Ramanujan sum c_n(3).
 A085151 Numbers generated by the Fibonacci polynomial x^4 + 3x^2 + 1.
 A085250 4 times hexagonal numbers: a(n) = 4*n*(2*n-1).
 A085259 Integer part of the conversion from Celsius to Fahrenheit.
@@ -735,6 +765,11 @@ A085284 a(n) = C(n+3,3)*n^3/4.
 A085287 Expansion of g.f. (1+4*x)/((1-x)*(1+x)*(1-3*x)).
 A085292 Product of Lucas (A000204) and a Pell companion series (A001333).
 A085293 Product of Lucas (A000204) and a Pell Companion series (A002203).
+A085310 Number of distinct 7th powers modulo n.
+A085311 Number of distinct 8th powers modulo n.
+A085312 Number of distinct 9th powers modulo n.
+A085313 Number of distinct 10th power residues modulo n.
+A085314 Number of distinct 11th powers modulo n.
 A085349 Ratio-determined insertion sequence I(0.26688) (see the link below).
 A085350 Binomial transform of poly-Bernoulli numbers A027649.
 A085351 Expansion of g.f. (1-3*x)/((1-4*x)*(1-5*x)).
@@ -742,6 +777,7 @@ A085352 Expansion of (1-4*x)/((1-5*x)*(1-6*x)).
 A085353 Expansion of (1-5*x)/((1-6*x)*(1-7*x)).
 A085354 a(n) = 3*4^n - (n+4)*2^(n-1).
 A085377 a(n) = 15*n^2 + 13*n^3.
+A085384 Ramanujan sum c_n(4).
 A085385 Binomial transform of hexagonal pyramidal numbers A002412.
 A085409 Sum of three solutions of the Diophantine equation x^2 - y^2 = z^3.
 A085438 a(n) = Sum_{i=1..n} binomial(i+1,2)^3.
@@ -768,6 +804,9 @@ A085537 a(n) = n^4 - n^3.
 A085538 a(n) = n^5 - n^4.
 A085539 a(n) = n^6 - n^5.
 A085540 a(n) = n*(n + 1)^3.
+A085550 Decimal expansion of (sqrt(13)-3)/2.
+A085551 Decimal expansion of (sqrt(29)-5)/2.
+A085565 Decimal expansion of lemniscate constant A.
 A085577 Size of largest subset of the n^2 cells in an n X n grid such that there are at least 3 edges between any pair of chosen cells.
 A085583 Number of (3412,1234)-avoiding involutions in S_n.
 A085600 Number of simple graphs with 3 edges on n unlabeled vertices.
@@ -775,6 +814,24 @@ A085601 a(n) = 2 * (4^n + 2^n) + 1.
 A085613 a(n) = 2^(n-1) + (2 + (-1)^n)^((n-2)/2).
 A085622 Maximum number of segments (equivalently, corners) in a rook circuit of a 2n X 2n board.
 A085624 Sum of the entries in the character table of the dihedral group D_{2n} of order 2n.
+A085639 Ramanujan sum c_n(5).
+A085659 Decimal expansion of sin(e).
+A085660 Decimal expansion of -cos(e).
+A085661 Decimal expansion of sin(sin(sin(1))).
+A085662 Decimal expansion of sin(sin(1)).
+A085663 Decimal expansion of cos(cos(1)).
+A085664 Decimal expansion of cos(cos(cos(1))).
+A085665 Decimal expansion of tan(tan(1)).
+A085666 Decimal expansion of -tan(tan(tan(1))).
+A085668 Decimal expansion of log(1 + Pi).
+A085669 Decimal expansion of log(1 + log(1 + Pi)).
+A085670 Decimal expansion of log(1 + log(1 + log(1 + Pi))).
+A085671 Decimal expansion of log(1 + exp(1)).
+A085672 Decimal expansion of log(1 + log(1 + exp(1))).
+A085673 Decimal expansion of log(1 + log(1 + log(1 + e))).
+A085674 Decimal expansion of log(1 + log(1 + log(1 + log(1 + e)))).
+A085675 Decimal expansion of log(1 + log(1 + log(1 + log(1 + Pi)))).
+A085679 Decimal expansion of arctan(10^50).
 A085688 a(1) = 11; a(n) = if n == 2 mod 3 then a(n-1)-3, if n == 0 mod 3 then a(n-1)-2, if n == 1 mod 3 then a(n-1)*2.
 A085689 a(1) = 4; a(n) = if n == 2 mod 3 then a(n-1)/2, if n == 0 mod 3 then a(n-1)*2, if n == 1 mod 3 then a(n-1)*3.
 A085695 a(n) = Fibonacci(n)*Fibonacci(3n)/2.
@@ -782,6 +839,7 @@ A085696 a(n) = L(n) * L(n+1) * L(n+2) / 2, where L(n) = Lucas number (A000032).
 A085697 a(n) = T(n)^2, where T(n) = A000073(n) is the n-th tribonacci number.
 A085708 Arithmetic derivative of 10^n.
 A085717 Consider the square lattice L and the sublattice K of index 5 spanned by (2,-1), (1,2); a(n) = number of points (x,y) in M with x >= 0, y >= 0, x+y <= n.
+A085731 Greatest common divisor of n and its arithmetic derivative.
 A085740 a(n) = T(n)^2 - n^2, where T(n) is a triangular number.
 A085742 a(n) = T(n^3) - T(n), where T() are the triangular numbers (A000217).
 A085743 a(n) = T(n^3) - T(n^2), where T() are the triangular numbers (A000217).
@@ -794,6 +852,7 @@ A085789 Partial sums of n 3-spaced triangular numbers beginning with t(2), e.g.,
 A085801 Maximum number of nonattacking queens on an n X n toroidal board.
 A085810 Number of three-choice paths along a corridor of height 5, starting from the lower side.
 A085903 Expansion of (1 + 2*x^2)/((1 + x)*(1 - 2*x)*(1 - 2*x^2)).
+A085906 Ramanujan sum c_n(6).
 A085939 Horadam sequence (0,1,6,4).
 A085952 First n-digit number that occurs in the sequence A085951.
 A085959 Multiples of 37.
@@ -806,6 +865,11 @@ A086024 a(n) = Sum_{i=1..n} C(i+3,4)^3.
 A086025 a(n) = Sum_{i=1..n} C(i+4,5)^2.
 A086027 a(n) = Sum_{i=1..n} binomial(i+5,6)^2.
 A086029 a(n) = Sum_{i=1..n} C(i+6,7)^2.
+A086054 Decimal expansion of Pi*log(2).
+A086055 Decimal expansion of Pi*log(3)*sqrt(3).
+A086056 Decimal expansion of Pi/(2e).
+A086088 Decimal expansion of the limit of the ratio of consecutive terms in the tetranacci sequence A000078.
+A086089 Decimal expansion of 3*sqrt(3)/(2*Pi).
 A086090 a(n) = 2^n + n*3^n.
 A086091 a(n) = 3^n + 3*n*4^(n-1).
 A086092 a(n) = 4^n+3n5^(n-1).
@@ -813,16 +877,30 @@ A086093 a(n) = 3^n + 2*n*4^(n-1).
 A086113 Number of 3 X n (0,1) matrices such that each row and each column is nondecreasing or nonincreasing.
 A086114 Number of 4 X n (0,1) matrices such that each row and each column is nondecreasing or nonincreasing.
 A086115 Number of 5 X n (0,1) matrices such that each row and each column is nondecreasing or nonincreasing.
+A086118 Decimal expansion of Pi/2 + 2/Pi.
 A086143 Palindromes of the form n^3 + n^2 + n + 1.
 A086159 Number of partitions of n into the first three triangular numbers, 1, 3 and 6.
 A086161 Number of monomial ideals in two variables x, y that are Artinian, integrally closed, of colength n and contain x^2.
 A086162 Number of monomial ideals in two variables x, y that are Artinian, integrally closed, of colength n and contain x^3.
+A086178 Decimal expansion of 1 + 2*sqrt(2).
+A086180 Decimal expansion of 1 + sqrt(6).
 A086192 Tribonacci numbers that start with first three squares.
+A086201 Decimal expansion of 1/(2*Pi).
+A086203 Decimal expansion of arctan(1/2)/Pi.
 A086213 Tribonacci numbers that start with first three cubes.
 A086223 Every integer can be represented uniquely as m = k*2^(j+1)+2^j-1. Sequence gives values of k for m = repunit(n).
 A086224 a(n) = 7*2^n - 1.
 A086225 a(n) = 11*2^n - 1.
+A086230 Decimal expansion of probability that a random walk on a 3-D lattice returns to the origin.
+A086231 Decimal expansion of value of Watson's integral.
+A086237 Decimal expansion of Porter's constant.
+A086253 Decimal expansion of Feller's alpha coin-tossing constant.
+A086254 Decimal expansion of Feller's beta coin-tossing constant.
+A086269 Decimal expansion of -41/16 + (3*sqrt(3))/2.
+A086299 a(n) = if n is 7-smooth then 1 else 0: characteristic function of 7-smooth numbers.
 A086302 a(n) = 4*n^4 + 24*n^3 + 48*n^2 + 36*n + 8.
+A086306 Decimal expansion of (280*(3 - sqrt(3)))/(840 - 280*sqrt(3) + 4*sqrt(5) - sqrt(10)).
+A086307 Decimal expansion of ((4 + 3*log(3))/3)^(2/3)/2.
 A086341 a(n) = 2*2^floor(n/2) - (-1)^n.
 A086344 a(n) = -2*a(n-1) + 4*a(n-2), a(0) = 1, a(1) = 0.
 A086346 On a 3 X 3 board, the number of n-move paths for a chess king ending in a given corner square.
@@ -835,6 +913,12 @@ A086443 Expansion of x^2/((1-4*x)*(1-3*x)^2).
 A086444 Sequence associated with palindromic structures.
 A086445 Partial sums of A005578.
 A086462 Expansion of (1+x)*(1+4*x)/((1-x)*(1-4*x)).
+A086463 Decimal expansion of Pi^2/18.
+A086464 Decimal expansion of (17/36)*zeta(4).
+A086465 Decimal expansion of (5 + 4*sqrt(5)*arcsch(2))/25.
+A086466 Decimal expansion of 2*arccsch(2)/sqrt(5).
+A086467 Decimal expansion of 2*arccsch(2)^2.
+A086468 Decimal expansion of 2*zeta(3)/5.
 A086500 Group the natural numbers such that the n-th group sum is divisible by the n-th triangular number: (1), (2, 3, 4), (5, 6, 7), (8, 9, 10, 11, 12), (13, 14, 15, 16, 17), (18, 19, 20, 21, 22, 23, 24), ... Sequence contains the group sum.
 A086514 Difference between the arithmetic mean of the neighbors of the terms and the term itself follows the pattern 0,1,2,3,4,5,...
 A086570 Expansion of (1 + 3x + 5x^2 + 7x^3 + ...) / (1 - 2x + 3x^2 - 4x^3 + ...).
@@ -858,11 +942,21 @@ A086653 a(n) = 2^n + 3*n.
 A086663 Maximum number of non-attacking knights on an n X n board with all interior squares removed.
 A086689 a(n) = Sum_{i=1..n} i^2*t(i), where t = A000217.
 A086695 a(n) = 100^n - 10^n - 1.
+A086702 Decimal expansion of Lévy's constant.
+A086705 Decimal expansion of a constant related to Niven numbers.
+A086726 Decimal expansion of Sum_{m>=1} 1/(6*m)^2.
+A086729 Decimal expansion of Pi^2/72.
 A086746 Multiples of 3018.
 A086755 Sum_{k=1..n} (k(k+1))^2/2.
 A086760 a(n) = 8*n^2 + 88*n + 43.
+A086773 Decimal expansion of the continued fraction 1/(Pi+1/(Pi+1/(Pi+1/(Pi+...)))).
+A086774 Decimal expansion of the number defined by the continued fraction shown below.
+A086775 Decimal expansion of the number defined by the continued fraction 1/(phi+1/(phi+1/(phi + ...))).
+A086777 Decimal expansion of sqrt(10) - Pi.
 A086790 a(n) = floor((1+n+2*n^2+4*n^3)/(1+2*n+n^2)).
+A086819 Decimal expansion of Lochs's constant.
 A086822 a(n) = floor((6*n^0+5*n^1+4*n^2+3*n^3) / (1*n^0+1*n^1+1*n^2)).
+A086831 Ramanujan sum c_n(2).
 A086848 First differences are formed by interleaving {2^k - 1, k = 1, 2, 3, ...} and {11*k, k = 5, 4, 3, ...}.
 A086864 a(n) = (n-1)*(n-2)*(n-3)*(3*n-10)*3^(n-5)/4.
 A086866 Third column of A059450.
@@ -872,6 +966,8 @@ A086903 a(n) = 8*a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 8.
 A086926 Product of Fibonacci and (shifted) triangular numbers.
 A086927 a(n) = 10*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 10.
 A086928 a(n) = 12*a(n-1) + a(n-2), with a(0) = 2 and a(1) = 12.
+A086932 Number of non-congruent solutions of x^2 + y^2 == -1 (mod n).
+A086933 Number of solutions to x^2 + y^2 = 0 mod n.
 A086940 a(n) = k where R(k+4) = 2.
 A086941 a(n) = k where R(k+6) = 3.
 A086942 Integers k such that R(k+8) = 4.
@@ -890,12 +986,14 @@ A086954 Binomial transform of A061800.
 A086955 a(n) = n^2 + 2*n + 2 - (-1)^n.
 A086970 Fix 1, then exchange the subsequent odd numbers in pairs.
 A086972 a(n) = n*3^(n-1) + (3^n + 1)/2.
+A087003 a(2n) = 0 and a(2n+1) = mu(2n+1); also the sum of Mobius function values computed for terms of 3x+1 trajectory started at n, provided that Collatz conjecture is true.
 A087009 Least m such that omega(m) + Omega(m) = n, or 0 if no such m exists.
 A087035 Maximum value taken on by f(P) = Sum_{i=1..n} p(i)*p(n+1-i) as {p(1),p(2),...,p(n)} ranges over all permutations P of {1,2,3,...,n}.
 A087076 Sums of the squares of the elements in the subsets of the integers 1 to n.
 A087098 Partial sums of A087100.
 A087099 Partial sums of A063914.
 A087100 A000225 (2^n - 1) interlaced with A008593 (11n).
+A087122 a(n) is the number of non-congruent solutions to x^2*y^2 == 0 (mod n).
 A087123 a(n) = Fibonacci(n+1) - (-1)^n*Fibonacci(n).
 A087124 a(n) = Fibonacci(n) + Fibonacci(2n+1).
 A087125 Indices k of hex numbers H(k) that are also triangular.
@@ -907,6 +1005,9 @@ A087168 Expansion of (1 + 2*x)/(1 + 3*x + 4*x^2).
 A087169 Expansion of (1 + 3*x)/(1 + 5*x + 9*x^2).
 A087170 Expansion of (1 + 4*x)/(1 + 7*x + 16*x^2).
 A087171 Expansion of (1 + 5*x)/(1 + 9*x + 25*x^2).
+A087197 Decimal expansion of 1/sqrt(Pi).
+A087198 Decimal expansion of 1/(2*sqrt(Pi)).
+A087199 Decimal expansion of (3/(4*Pi))^(1/3).
 A087204 Period 6: repeat [2, 1, -1, -2, -1, 1].
 A087205 a(n) = -2*a(n-1) + 4*a(n-2), a(0)=1, a(1)=2.
 A087206 a(n) = 2*a(n-1) + 4*a(n-2); with a(0)=1, a(1)=4.
@@ -931,6 +1032,7 @@ A087330 Sum of all digits of all integers less than or equal to 555...55 (with n
 A087348 a(n) = 10*n^2 - 6*n + 1.
 A087404 a(n) = 4*a(n-1) + 5*a(n-2) for n > 1, with a(0) = 2 and a(1) = 4.
 A087405 First differences of A087404: a(n) = A087404(n) - A087404(n-1), a(0) = A087404(0).
+A087412 a(n) is the number of solutions to x^3 + y^3 == 1 (mod n).
 A087420 a(n) is the sum of the squares of the sizes of the conjugacy classes in the dihedral group D_2n.
 A087423 a(n) = S(3*n,3)/S(n,3) where S(n,m) = Sum_{k=0..n} binomial(n,k)*Fibonacci(m*k).
 A087424 a(n) = S(4*n,4)/S(n,4) where S(n,m) = Sum_{k=0..n} binomial(n,k)*Fibonacci(m*k).
@@ -955,12 +1057,15 @@ A087462 Generalized mod 3 multiplicative Jacobsthal sequence.
 A087463 Generalized multiplicative Jacobsthal sequence.
 A087464 Generalized multiplicative Jacobsthal sequence.
 A087475 a(n) = n^2 + 4.
+A087477 Decimal expansion of sqrt(51)-4.
+A087478 Decimal expansion of (sqrt(20467) - sqrt(19578) + sqrt(10177) - sqrt(9553))/2.
 A087483 Row 0 of the order array of 3/2, i.e., row 0 of the transposable dispersion in A087465.
 A087503 a(n) = 3*(a(n-2) + 1), with a(0) = 1, a(1) = 3.
 A087504 Composition length of the n-th symmetric power of the natural representation of a finite subgroup of SL(2,C) of type E_7 (binary octahedral group).
 A087507 #{0<=k<=n: k*n is divisible by 3}.
 A087508 Number of k such that mod(k*n,3) = 1 for 0 <= k <= n.
 A087509 Number of k such that (k*n) == 2 (mod 3) for 0 <= k <= n.
+A087561 Number of solutions to x^2 + 2y^2 == 0 (mod n).
 A087567 a(n) = (1/5)*Sum_{k=0..n} binomial(n,k)*Fibonacci(k)*5^k.
 A087579 a(n) = (1/6)*Sum_{k=0..n} binomial(n,k)*Fibonacci(k)*6^k.
 A087584 a(n) = (1/7)*Sum_{k=0..n} binomial(n,k)*Fibonacci(k)*7^k.
@@ -974,11 +1079,22 @@ A087629 Generalized Jacobsthal sequence.
 A087635 a(n) = S(n,3) where S(n,m) = Sum_{k=0..n} binomial(n,k)*Fibonacci(m*k).
 A087640 To obtain a(n+1), take the square of the n-th partial sum, minus the sum of the first n squared terms, then divide this difference by a(n); for all n>1, starting with a(0)=1, a(1)=1.
 A087645 Third column of A071223.
+A087687 Number of solutions to x^2 + y^2 + z^2 == 0 (mod n).
+A087688 a(n) = number of solutions to x^3 - x == 0 (mod n).
+A087692 Number of cubes in multiplicative group modulo n.
+A087694 Number of solutions to x^2 + xy + y^2 == 0 (mod n).
 A087719 Least number m such that the number of numbers k <= m with k > lpf(k)^n exceeds the number of numbers with k <= lpf(k)^n, where lpf = A020639.
 A087752 Powers of 49.
+A087780 Number of non-congruent solutions to x^2 == 2 mod n.
+A087781 Number of non-congruent solutions to x^2 - x - 1 == 0 mod n.
+A087782 a(n) = number of solutions to x^3 + x == 0 (mod n).
+A087784 Number of solutions to x^2 + y^2 + z^2 = 1 mod n.
+A087785 Number of elements in GL(2,Z_n) x with x^2 == -I mod n where I is the identity matrix.
+A087786 a(n) = number of solutions to x^3 - y^3 == 0 (mod n).
 A087798 a(n) = 9*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 9.
 A087799 a(n) = 10*a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 10.
 A087800 a(n) = 12*a(n-1) - a(n-2), with a(0) = 2 and a(1) = 12.
+A087810 First differences of A029931.
 A087811 Numbers k such that ceiling(sqrt(k)) divides k.
 A087863 a(n) = (n^3 + 24*n^2 + 65*n + 36)/6.
 A087866 Composition length of the n-th symmetric power of the natural representation of a finite subgroup of SL(2,C) of type E_8 (binary icosahedral group).
@@ -1012,14 +1128,22 @@ A088210 Numerators of convergents of the continued fraction with the n+1 partial
 A088211 Denominators of convergents of the continued fraction with the n+1 partial quotients: [2;2,2,...(n 2's)...,2,n+1], starting with [1], [2;2], [2;2,3], [2;2,2,4], ...
 A088225 Solutions to x^n == 7 (mod 11).
 A088227 Solutions x to x^n == 7 mod 13.
+A088245 Decimal expansion of 9/(2*Pi^2).
+A088246 Decimal expansion of 21/(2*Pi^2).
 A088265 Numbers of the form 10^k + 1, 3, 7, or 9 for k>=1.
 A088305 a(0) = 1, a(n) = Fibonacci(2*n). It has the property that a(n) = 1*a(n-1) + 2*a(n-2) + 3*a(n-3) + 4*a(n-4) + ...
 A088316 a(n) = 13*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 13.
 A088317 a(n) = 8*a(n-1) + a(n-2), starting with a(0) = 1 and a(1) = 4.
 A088320 a(n) = 10*a(n-1) + a(n-2), starting with a(0) = 1 and a(1) = 5.
+A088367 Decimal expansion of Krivine's bound for Grothendieck's constant, Pi/(2*log(1+sqrt(2))).
 A088439 a(3n) = 3n, otherwise a(n) = 1.
 A088440 a(4n) = 4n, otherwise a(n) = 1.
+A088453 Decimal expansion of 1/zeta(3).
+A088454 Decimal expansion of 6/(Catalan*Pi^2).
+A088538 Decimal expansion of 4/Pi.
+A088543 Decimal expansion of sqrt(15)/2.
 A088556 Numbers of the form (4^n + 4^(n-1) + ... + 1) + (n mod 2).
+A088559 Decimal expansion of R^2 where R^2 is the real root of x^3 + 2*x^2 + x - 1 = 0.
 A088578 a(n) = n*x^n + (n-1)*x^(n-1) + . . . + x + 1 for x=2.
 A088581 a(n) = n*x^n + (n-1)*x^(n-1) + . . . + x + 1 for x=3.
 A088582 a(n) = n*x^n + (n-1)*x^(n-1) + . . . + x + 1 for x=4.
@@ -1028,7 +1152,10 @@ A088626 a(n) = 42*binomial(n,10).
 A088666 a(n) = (n^4 + 1) mod 10.
 A088688 Binomial transform of A088689.
 A088689 Jacobsthal numbers modulo 3.
+A088705 First differences of A000120. One minus exponent of 2 in n.
 A088795 a(n) = -1/16-3*n^2/8+17*n/12+n^3/12+(-1)^n/16.
+A088840 Denominator of sigma(4n)/sigma(n).
+A088842 Denominator of the quotient sigma(7n)/sigma(n).
 A088859 a(n) = L(n) + 2^n where L(n) = A000032(n) (the Lucas numbers).
 A088889 Polynexus numbers of order 8.
 A088890 Polynexus numbers of order 8.
@@ -1044,24 +1171,31 @@ A088942 a(n)=60*sum(1<=i<=j<=k<=n,i^2*j/k).
 A088943 a(n)=60*sum(1<=i<=j<=k<=n,i*j^2/k).
 A088945 a(n) =60*sum(1<=u<=v<=w<=m,u^2*v^2/w).
 A088954 G.f.: 1/((1-x)^2*(1-x^2)*(1-x^4)*(1-x^8)*(1-x^16)).
+A088964 Number of solutions to x^2 == 2y^2 (mod n).
+A088965 Number of solutions to x^2 + 2y^2 == 1 (mod n).
 A088981 a(n+2) = a(n+1) + a(n) - (2*n + 1) where a(0)=7, a(1)=11.
+A089002 Number of non-congruent solutions to x^2 + 2y^2 == -1 (mod n).
+A089003 Number of non-congruent solutions to x^2 - 2y^2 == 1 (mod n).
 A089061 a(0) = 5, a(1) = 7; for n>1, a(n) = a(n-1) + a(n-2) - (2*n-2).
 A089068 a(n) = a(n-1)+a(n-2)+a(n-3)+2 with a(0)=0, a(1)=0 and a(2)=1.
 A089071 Number of liberties a big eye of size n gives in the game of Go.
 A089074 Expansion of x*(1 + x + x^2)/(1 - 2*x + x^5).
 A089076 Expansion of -x - x^3*(2 -2*x^4 +x^5)/((1-x^2)*(1+x+x^4)).
+A089081 26th powers: a(n) = n^26.
 A089089 Convoluted convolved Fibonacci numbers G_j^(2).
 A089098 Sign twisted convoluted convolved Fibonacci numbers H_j^(2).
 A089108 Convoluted convolved Fibonacci numbers G_4^(r).
 A089116 Convoluted convolved Fibonacci numbers G_j^(3).
 A089117 Convoluted convolved Fibonacci numbers G_j^(4).
 A089128 a(n) = gcd(6,n).
+A089139 Decimal expansion of e^4 - 3*e^3 + 2*e^2 - e/6.
 A089143 a(n) = 9*2^n - 6.
 A089145 Greatest common divisor of n^2-3 and n^2+3.
 A089146 a(n) = gcd(n^2 - 4, n^2 + 4).
 A089154 Expansion of 2*x*(x+2) / ((x-1)*(x^2+6*x-1)).
 A089181 (1,3) entry of powers of the orthogonal design shown in A090592.
 A089207 a(n) = 4*n^3 + 2*n^2.
+A089242 Sequence is S(infinity), where S(1) = 1, S(m+1) = concatenation S(m), a(m)+1, S(m) and a(m) is the m-th term of S(m). a(m) is also the m-th term of the sequence.
 A089264 Number of permutations of length n containing exactly once 132 and 213, likewise for pattern pair (231,312).
 A089271 Third column (k=4) of array A078739(n,k) ((2,2)-generalized Stirling2).
 A089272 Fourth column (k=5) of array A078739(n,k) ((2,2)- generalized Stirling2) divided by 12.
@@ -1077,6 +1211,7 @@ A089357 a(n) = 2^(6*n).
 A089499 a(0)=0; a(1)=1; a(2n) = 4*Sum_{k=0..n} a(2k-1); a(2n+1) = a(2n) + a(2n-1).
 A089507 Second column of triangle A089504 and second column of array A078741 divided by 18.
 A089508 Solution to a binomial problem together with companion sequence A081016(n-1).
+A089509 a(n) = Kronecker(7/n).
 A089510 A periodic sequence with period length 30.
 A089513 Third column of triangle A089504.
 A089514 Fourth column of triangle A089504.
@@ -1086,6 +1221,8 @@ A089594 Alternating sum of squares to n.
 A089597 G.f.: (1+x)*(1+x^3)*(1+x^5)*(1+x^7)/((1-x^2)*(1-x^4)*(1-x^6)*(1-x^8)).
 A089598 G.f.: (1+x^2+x^3)/(1-x^3)^2.
 A089599 G.f.: (1+x^5+x^7+x^8+x^10+x^15)/((1-x^2)(1-x^3)(1-x^4)(1-x^6)^2(1-x^9)).
+A089608 a(n) = ((-1)^(n+1)*A002425(n)) modulo 6.
+A089612 a(n) = ((-1)^(n+1)*A002425(n)) modulo 5.
 A089658 a(n) = S1(n,1), where S1(n, t) = Sum_{k=0..n} (k^t * Sum_{j=0..k} binomial(n,j)).
 A089659 a(n) = S1(n,2), where S1(n, t) = Sum_{k=0..n} (k^t * Sum_{j=0..k} binomial(n,j)).
 A089660 a(n) = S1(n,3), where S1(n, t) = Sum_{k=0..n} (k^t * Sum_{j=0..k} binomial(n,j)).
@@ -1093,12 +1230,15 @@ A089661 a(n) = S1(n,4), where S1(n,t) = Sum_{k=0..n} k^t * Sum_{j=0..k} binomial
 A089662 a(n) = S1(n,5), where S1(n,t) = Sum_{k=0..n} k^t * Sum_{j=0..k} binomial(n,j).
 A089663 a(n) = S1(n, 6), where S1(n, t) = Sum_{k=0..n} (k^t * Sum_{j=0..k} binomial(n,j)).
 A089683 a(n) = 3^(4*n).
+A089692 a(n) = phi(2n)/2^omega(n).
 A089693 Numbers k such that phi(k) = 2^bigomega(k).
 A089746 Period 12: repeat [4, 4, 1, 2, 1, 1, 2, 2, 3, 3, 3, 3] (number of syllables in English name of the months).
 A089756 a(1)=1 and a(i+1)=a(i)+9 if a(i)<=35, and a(i+1)=a(i)-35 if a(i)>35.
 A089772 a(n) = Lucas(11*n).
 A089775 Lucas numbers L(12n).
+A089810 Expansion of Jacobi theta function theta_3(Pi/6, q) in powers of q.
 A089817 a(n) = 5*a(n-1) - a(n-2) + 1 with a(0)=1, a(1)=6.
+A089826 Decimal expansion of real root of 2*x^3+x^2-1.
 A089830 Expansion of (1-3*x+6*x^2-5*x^3+3*x^4-x^5)/(1-x)^6.
 A089883 Expansion of (1-4*x+6*x^2-3*x^3)/((1-3*x)*(1-2*x)*(1-3*x+x^2)).
 A089903 Sum of digits of numbers between 0 and (1/9)*(10^n-1).

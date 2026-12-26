@@ -32,7 +32,11 @@ A195046,0,recurrence,proven,2 0 -2 1,0 1 15 31,
 A195047,0,recurrence,proven,2 0 -2 1,0 1 17 35,
 A195048,0,recurrence,proven,2 0 -2 1,0 1 19 39,
 A195049,0,recurrence,proven,2 0 -2 1,0 1 21 43,
+A195055,1,constant,,,,pi^2/3
+A195056,1,constant,,,,pi^2/7
+A195057,0,constant,,,,pi^2/11
 A195058,0,recurrence,proven,2 0 -2 1,0 1 23 47,
+A195059,0,constant,,,,pi^2/13
 A195062,1,recurrence,proven,0 0 0 0 0 0 1,1 0 1 0 1 0 1,
 A195084,0,recurrence,proven,-1 1 1,2 1 3,
 A195116,0,recurrence,proven,12 -47 72 -36,12 25 77 319,
@@ -52,8 +56,11 @@ A195161,0,recurrence,proven,0 2 0 -1,0 1 8 3,
 A195162,0,recurrence,proven,1 2 -2 -1 1,0 1 9 12 28,
 A195163,0,recurrence,proven,3 -3 1,0 1 1000,
 A195197,3,recurrence,proven,0 1 1 1 -1 1 -1 -1 -1 -1 1 0 1,3 8 0 6 7 12 3 30 0 34 13 56 3,
+A195198,0,multiplicative,,,1,1 if p=3; 1 if e%2=0; 0
 A195201,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 11 37 29 23 233 2333 23333 661 601 6011 6679 997 907 313 241 2411 47 53 41 137 17 59 599 857 953 9533 13619 19457 821,
 A195241,0,recurrence,proven,3 -3 1,1 2 3 23 59,
+A195284,1,constant,,,,2/3*sqrt(10)
+A195303,0,constant,,,,(3*sqrt(2)-4)*(1+2*sqrt(2-sqrt(2)))
 A195309,1,recurrence,proven,0 4 0 -6 0 4 0 -1,1 9 11 45 39 126 94 270,
 A195312,0,recurrence,proven,0 2 0 -1,0 1 9 3,
 A195313,0,recurrence,proven,1 2 -2 -1 1,0 1 10 13 31,
@@ -69,11 +76,14 @@ A195322,0,recurrence,proven,3 -3 1,0 20 80,
 A195323,0,recurrence,proven,3 -3 1,0 22 88,
 A195339,0,recurrence,proven,4 0 -2 -1,1 4 16 62,
 A195350,0,recurrence,proven,4 0 -2 -1,1 1 3 10,
+A195381,1,constant,,,,sqrt(12)/((1+sqrt(5))/2)^2
+A195459,1,multiplicative,,,,A000010(3*(p^e))/2
 A195460,1,recurrence,proven,7 -14 8,1 19 103,
 A195463,0,recurrence,proven,5 -4,11 23,
 A195464,0,recurrence,proven,21 -84 64,13 139 2083,
 A195503,1,recurrence,unproven,4 -1,4 15,
 A195572,1,recurrence,unproven,0 0 101 0 0 101 0 0 -1,0 9 11 20 819 1221 2020 83629 124431,
+A195587,1,multiplicative,,,,coeff(((1-3*x) if p=3; 1)*((1+2*x)/(1-4*x) if p=2; 1)/(1-x))
 A195590,1,recurrence,proven,5 -8 4,8 32 100,
 A195591,1,recurrence,proven,6 -13 12 -4,16 90 344 1082,
 A195592,1,recurrence,proven,7 -19 25 -16 4,32 256 1220 4460 13932,
@@ -87,17 +97,81 @@ A195616,1,recurrence,proven,37 37 -1,12 444 16872,
 A195617,1,recurrence,proven,37 37 -1,35 1333 50615,
 A195619,1,recurrence,proven,65 65 -1,16 1040 68640,
 A195620,1,recurrence,proven,65 65 -1,63 4161 274559,
+A195621,0,constant,,,,arcsin(1/4)
 A195622,1,recurrence,proven,101 101 -1,20 2020 206040,
 A195623,1,recurrence,proven,101 101 -1,99 10101 1030199,
+A195628,1,constant,,,,arctan(4)
 A195657,1,recurrence,proven,11 -53 147 -259 301 -231 113 -32 4,512 17536 218052 1599820 8500668 36383284 133538996 437500380 1314748124,
 A195658,1,recurrence,proven,12 -64 200 -406 560 -532 344 -145 36 -4,1024 50922 815816 7238864 44693472 216134044 877751236 3130270224 10105541204 30179587994,
 A195659,1,recurrence,proven,13 -76 264 -606 966 -1092 876 -489 181 -40 4,2048 148352 3076180 33175486 239238888 1314160492 5937279840 23174548666 80812754568 257860425672 766319864440,
 A195660,1,recurrence,proven,14 -89 340 -870 1572 -2058 1968 -1365 670 -221 44 -4,4096 433500 11682296 153802520 1301236304 8155899320 41180193352 176740657340 668845118276 2290966142762 7241521734020 21437333168798,
 A195679,0,recurrence,proven,0 0 0 0 0 0 0 1,2 2 1 -1 1 1 1 -1,
+A195692,0,constant,,,,arccos(1/phi)
+A195693,0,constant,,,,arctan(1/phi)
+A195695,0,constant,,,,arcsin(sqrt(1/3))
+A195696,0,constant,,,,arccos(sqrt(1/3))
+A195698,1,constant,,,,arccos(-sqrt(1/3))
+A195699,0,constant,,,,arcsin(sqrt(1/8))
+A195700,0,constant,,,,arcsin(sqrt(3/8))
+A195701,0,constant,,,,arctan(sqrt(2/3))
+A195702,1,constant,,,,arccos(-sqrt(2/3))
+A195703,0,constant,,,,arccos(sqrt(3/8))
+A195704,1,constant,,,,arccos(-sqrt(1/8))
+A195705,0,constant,,,,arctan(sqrt(3/8))
+A195706,1,constant,,,,arccos(-sqrt(3/8))
+A195707,0,constant,,,,arctan(sqrt(5/8))
+A195708,0,constant,,,,arccos(sqrt(2/5))
+A195709,0,constant,,,,arctan(sqrt(2/5))
+A195710,1,constant,,,,arccos(-sqrt(2/5))
+A195711,1,constant,,,,arccos(-sqrt(5/8))
+A195712,0,constant,,,,arcsin(cbrt(1/2))
+A195713,0,constant,,,,arccos(cbrt(1/2))
+A195714,0,constant,,,,arctan(cbrt(1/2))
+A195715,1,constant,,,,arccos(-cbrt(1/2))
+A195716,0,constant,,,,arcsin(cbrt(1/2)^2)
+A195717,0,constant,,,,arccos(cbrt(1/2)^2)
+A195718,0,constant,,,,arctan(cbrt(1/2)^2)
+A195719,1,constant,,,,arccos(-cbrt(1/2)^2)
+A195720,1,constant,,,,arccos(sqrt(1/6))
+A195721,0,constant,,,,arctan(sqrt(1/6))
+A195722,1,constant,,,,arccos(-sqrt(1/6))
+A195723,1,constant,,,,arctan(phi)
+A195724,1,constant,,,,arctan(sqrt(12))
+A195725,0,constant,,,,arctan(sqrt(5/6))
+A195726,1,constant,,,,arccos(-sqrt(5/6))
+A195727,0,constant,,,,arctan(1/4)
+A195728,1,constant,,,,arctan(sqrt(6))
+A195729,1,constant,,,,arctan(3)
+A195730,1,constant,,,,arctan(sqrt(10))
+A195731,1,constant,,,,arccos(1/4)
 A195744,0,recurrence,proven,3 -2,31 61,
+A195769,1,constant,,,,arctan(5)
+A195771,1,constant,,,,arccos(1/5)
+A195772,0,constant,,,,arcsin(1/5)
+A195773,1,constant,,,,arctan(6)
+A195774,0,constant,,,,arctan(1/6)
+A195775,1,constant,,,,arccos(1/6)
+A195776,0,constant,,,,arcsin(1/6)
+A195777,1,constant,,,,arctan(7)
+A195779,1,constant,,,,arccos(1/7)
+A195780,0,constant,,,,arcsin(1/7)
+A195781,1,constant,,,,arctan(8)
+A195782,0,constant,,,,arctan(1/8)
+A195783,1,constant,,,,arccos(1/8)
+A195784,0,constant,,,,arcsin(1/8)
+A195785,1,constant,,,,arctan(9)
+A195786,0,constant,,,,arctan(1/9)
+A195787,1,constant,,,,arccos(1/9)
+A195788,0,constant,,,,arcsin(1/9)
+A195789,1,constant,,,,arctan(10)
+A195790,0,constant,,,,arctan(1/10)
+A195791,1,constant,,,,arccos(1/10)
+A195792,0,constant,,,,arcsin(1/10)
+A195793,1,constant,,,,arctan(1000000)
 A195817,0,recurrence,proven,0 2 0 -1,0 1 10 3,
 A195818,0,recurrence,proven,1 2 -2 -1 1,0 1 11 14 34,
 A195819,0,recurrence,proven,2 -1,0 29,
+A195823,2,constant,,,,8*pi*sqrt(5)
 A195824,0,recurrence,proven,3 -3 1,0 24 96,
 A195855,0,recurrence,proven,7 -18 20 -8,1 101 322 808,
 A195856,0,recurrence,proven,7 -18 20 -8,1 122 387 965,
@@ -110,3 +184,4 @@ A195906,1,recurrence,proven,0 0 0 0 1,22 11 6 54 27,
 A195917,1,recurrence,proven,1 254 -254 -1 1,0 24 120 6240 30624,
 A195938,1,recurrence,proven,0 0 0 2 0 0 0 -1,0 1 0 0 0 3 0 0,
 A195971,0,recurrence,proven,1 0 1 1,0 1 3 4,
+A195986,1,multiplicative,,,,e+3 if p=2; 1 if p>2

@@ -1,12 +1,27 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A361012,1,multiplicative,,,,A000203(e)
+A361019,1,multiplicative,,,,-3 if p=2 and e=1; 2 if p=2 and e=2; 0 if p=2 and e>2 and p>2; -1 if e=1; 0 if e>1
+A361063,1,multiplicative,,,,"sum(k,1,e,(k^2 if e%k=0; 0))"
+A361064,1,multiplicative,,,,"sum(k,1,e,(k^3 if e%k=0; 0))"
 A361099,0,recurrence,proven,5 -10 10 -5 1,0 1 4 12 32,
+A361132,1,multiplicative,,,,e^4
 A361134,1,recurrence,proven,3 -3 2 -3 3 -1,1 2 5 20 39 66,
+A361147,1,multiplicative,,,,((p^(e+1)-1)/(p-1))^3
+A361148,1,multiplicative,,,,(p-1)^4*p^(4*e-4)
+A361174,1,multiplicative,,,,"sum(k,1,e,(p^k if e%k=0 and A008683(k)!=0; 0))"
+A361175,1,multiplicative,,,,"sum(k,1,e,(p^k if e%k=0 and product(i,2,e,(bitand(valuation(k,i),valuation(e,i))=valuation(k,i) if A010051(i)=1; 1))=1; 0))"
+A361179,1,multiplicative,,,,((p^(e+1)-1)/(p-1))^4
 A361185,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 15 264 1700 6900 21315,
 A361202,1,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,1 1 2 3 4 5 6 7 9 10,
 A361203,0,recurrence,proven,0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 -1,0 1 4 9 16 25 36 49 64 81 10 22 36 52 70 90 112 136,
 A361230,1,recurrence,proven,4 -6 4 -1,0 1 6 16 33 58,
 A361250,0,recurrence,proven,0 0 1 1 0 1 0 3 -1 6 -2 0 -6 -1,1 0 0 0 0 0 0 0 0 0 2 0 0 0 2,
+A361260,2,constant,,,,arctan(sinh(pi))*180/pi
 A361263,1,recurrence,proven,1 6 -6 -15 15 20 -20 -15 15 6 -6 -1 1,0 1 31 33 363 366 2046 2050 7810 7815 23325 23331 58821,
+A361264,1,multiplicative,,,,p^(e+2)
+A361265,1,multiplicative,,,,e*p^(e+1)
+A361266,1,multiplicative,,,,p^(e+3)
+A361268,1,multiplicative,,,,e*p^(e+2)
 A361270,0,recurrence,proven,0 4 0 -6 0 4 0 -1,0 0 1 2 5 8 16 20,
 A361271,0,recurrence,proven,1 3 -3 -3 3 1 -1,0 0 1 2 6 9 19,
 A361272,0,recurrence,proven,3 -2 -2 3 -1,1 1 1 3 6,
@@ -22,18 +37,32 @@ A361358,1,recurrence,proven,5 -3 1,2 9 39,
 A361359,0,recurrence,proven,6 -3 -26 36 -2 -18 6 5 -4 1,1 1 1 4 11 49 196 868 3721 16306,
 A361360,0,recurrence,proven,5 4 -34 7 63 -30 -46 31 13 -14 0 3 -1,1 1 1 3 7 28 104 448 1886 8212 35556 155124 675897,
 A361378,1,recurrence,proven,0 1 1 1 0 -1,0 1 2 3 3 3,
+A361430,1,multiplicative,,,,e-1
 A361458,1,recurrence,proven,1 0 0 0 0 1 -1,3 4 3 4 7 8 11,
+A361467,1,multiplicative,,,,(nextprime(p))^e*((nextprime(p))^(e+1)-1)/((nextprime(p))-1)
 A361471,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 1 -1,4 4 4 4 8 12 16 16 16 16 20 20 24,
 A361474,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 1 6 24 80,
 A361491,1,recurrence,proven,35 -35 1,1 73 2521,
 A361495,4,recurrence,proven,15 -70 120 -64,10 1370 70138 1159994,
+A361518,0,constant,,,,arctanh(1/pi)
+A361519,0,constant,,,,arcsinh(1/pi)
 A361525,0,recurrence,proven,21 -137 171 1534 -5778 2056 20304 -30253 -5151 35241 -18207,1 3 17 54 892 8159 80021 791821 7906439 79069308 791689234 7929071619 79426483207 795665694992 7970910913358,
+A361601,1,constant,,,,arccos(sqrt(2)/2-1/4)
+A361605,0,constant,,,,sqrt((pi^4-48)/3)/(2*pi)
 A361608,0,recurrence,proven,42 -735 6860 -36015 100842 -117649,1 924 48804 1337014 26622288 437049228,
 A361609,0,recurrence,proven,12 -48 64,1 20 180,
 A361610,0,recurrence,proven,20 -150 500 -625,1 70 1175 13500,
 A361614,1,recurrence,proven,0 2 0 -1,0 1 1 1 2 3 1 5 2 4 4 1 10 5 6 7 1 15 5 11 7 5 14 3 18 7 10 14 5 21 5 23 2 28 2 30,
 A361692,1,recurrence,proven,2 -1,16 33,
+A361694,0,constant,,,,(2-phi)/3
 A361732,0,recurrence,proven,4 -2 -4 -1,1 1 2 6 20 60,
 A361758,0,recurrence,proven,5 -6 -2 3 1,1 2 4 10 30 90,
+A361793,1,multiplicative,,,,(p^(2*(floor(e/3)+1))-1)/(p^2-1)
+A361794,1,multiplicative,,,,(p^(3*(floor(e/2)+1))-1)/(p^3-1)
+A361810,1,multiplicative,,,,"sum(k,1,e,(p^k if e%k=0 and bitand(k,e)=k; 0))"
 A361871,1,recurrence,proven,2 -1,6 6 6 8,
 A361976,1,recurrence,unproven,3 -3 1,11 31 39 67 75 83 119 127 135 143 187 195 203 211 219 271 279 287 295 303 311 371 379 387 395 403 411 419 487 495 503 511 519 527 535 543 619 627 635 643 651 659 667 675 683 767 775 783,
+A361984,1,multiplicative,,,,0 if p=2 and e=1; 2^(e-2) if p=2 and e>1; -1 if e=1; 0 if e>1 and p>2
+A361985,1,multiplicative,,,,1 if p=2 and e=1; 6*4^(e-2) if p=2 and e>1; -p if e=1; 0 if e>1 and p>2
+A361986,1,multiplicative,,,,3 if p=2 and e=1; 7*2^(3*e-4) if p=2 and e>1; -p^2 if e=1; 0 if e>1 and p>2
+A361987,1,multiplicative,,,,2^(3*e-1) if p=2; -p^2 if e=1; 0 if e>1 and p>2

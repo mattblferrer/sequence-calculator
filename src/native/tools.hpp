@@ -41,7 +41,7 @@ vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &
 
 Num to_num(i128 value);
 
-// In constant_digits.cpp: 10^places times the constant, off by less than 100
+// In constants.cpp: 10^places times the constant, off by less than 100
 BigInt pi_digits(ll places, Limits &limits);
 BigInt log_2_digits(ll places, Limits &limits);
 BigInt euler_constant_digits(ll places, Limits &limits);

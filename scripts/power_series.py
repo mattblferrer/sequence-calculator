@@ -7,6 +7,9 @@ they state as a fact, and the program fit_series (made by the native build) keep
 term. Those are the terms in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without
 such a generating function is left out, and the script says why. Lines of other sequences stay as they are.
 
+Some generating functions use another sequence that the calculator has no algorithm for. If that one has a generating
+function itself, from its line in web/data/tables or from its entry, it is put in instead of the A-number.
+
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   009.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A009006,0,series,,1 1 0 500,,1+tan(x)
@@ -14,6 +17,8 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            m = step*n + shift. The language of the formula is explained in src/native/generating_functions.hpp
 """
 
+import csv
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -25,13 +30,21 @@ from oeis_series import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
+MOST_CHARACTERS = 1500  # of a formula with others put into it
+DEEPEST = 2  # sequences that are used by those that are used
+NOT_THERE = "a sequence in the formula isn't there"
+USED = re.compile(r"A(\d{6})")
+# The exponential generating function of a sequence, as series_writer.py writes it
+EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
 
 
-def known_terms(id, text):
-    """(offset, terms), from the b-file if it has more"""
+def known_terms(id, text, used_by_another=False):
+    """(offset, terms), from the b-file if it has more. The entry is enough for a sequence that another one uses,
+    because the terms of that other one are all compared."""
     entry = read_entry(text)
     terms = [int(term) for term in entry["terms"].split(",")]
-    return entry["offset"], longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
+    longer = None if used_by_another else longer_list(id, entry["offset"], terms, MOST_TERMS)
+    return entry["offset"], longer or terms
 
 
 def fit(tool, questions):
@@ -43,17 +56,99 @@ def fit(tool, questions):
     return [line.split("\t")[1:] for line in result.stdout.splitlines()]
 
 
-def rows_for(tool, entries):
-    """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
-    lines, left_out, questions = [], {}, []
+# ---- the other sequences in a formula ----
+
+def from_recurrence(offset, coefficients, first_terms):
+    """The generating function of a(n) = c1 a(n-1) + ..., which holds after the first terms"""
+    below = [1] + [-c for c in coefficients]
+    terms = [0] * offset + first_terms
+    above = [sum(below[i] * terms[n - i] for i in range(min(n + 1, len(below)))) for n in range(len(terms))]
+    top, bottom = ("+".join(f"({c})*x^{i}" for i, c in enumerate(side) if c) or "0" for side in (above, below))
+    return f"({top})/({bottom})"
+
+
+def as_series(numbers, formula):
+    """(sum of a(n) x^n, sum of a(n) x^n/n!) for a line of a table, or None if it isn't as simple as that"""
+    factorials, step, shift = map(int, numbers.split()[:3])
+    if step != 1 or re.search(r"N|numerator|denominator", formula):
+        return None
+    ordinary = f"scaled({formula},n!)" if factorials else f"({formula})"
+    if shift:
+        ordinary = f"({ordinary}/x^{shift})"
+    return ordinary, f"({formula})" if factorials and not shift else f"scaled({ordinary},1/n!)"
+
+
+def in_tables(ids, folder=OUTPUT):
+    """{A-number: as_series} for those that have a line in a table already"""
+    found = {}
+    for block in sorted({id // 1000 for id in ids}):
+        path = folder / f"{block:03}.csv"
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                id = int(row["sequence"][1:])
+                if id not in ids:
+                    continue
+                if row["kind"] == "series":
+                    found[id] = as_series(row["coefficients"], row["formula"])
+                elif row["kind"] == "recurrence" and row["status"] == "proven":
+                    coefficients, first = row["coefficients"].split(), row["first_terms"].split()
+                    formula = from_recurrence(int(row["offset"]), [int(c) for c in coefficients],
+                                              [int(term) for term in first])
+                    found[id] = formula, f"scaled({formula},1/n!)"
+    return {id: series for id, series in found.items() if series}
+
+
+def put_in(made, series):
+    """A suggestion with the series of other sequences in it, or None if that isn't possible"""
+    made = EXPONENTIAL.sub(lambda match: series[int(match[1])][1] if int(match[1]) in series else match[0], made)
+    made = re.sub(r"A(\d{6})(?!\()",
+                  lambda match: series[int(match[1])][0] if int(match[1]) in series else match[0], made)
+    return made if len(made) <= MOST_CHARACTERS else None
+
+
+def with_others(tool, questions, answers, read_entries, depth):
+    """The answers again, where the first ones failed because of sequences that aren't there"""
+    missing = [i for i, answer in enumerate(answers) if answer[0] == "none" and NOT_THERE in answer[1:]]
+    asked = {id for id, *_ in questions}
+    used = {int(id) for i in missing for made in questions[i][3] for id in USED.findall(made)} - asked
+    series = in_tables(used)
+    if depth and used - series.keys():
+        for id, offset, answer in answers_for(tool, read_entries(used - series.keys()), read_entries, depth - 1):
+            if answer[0] == "fits" and (found := as_series(answer[2], answer[3])):
+                series[id] = found
+    again = []
+    for i in missing:
+        id, offset, terms, found = questions[i]
+        changed = [made for before in found if (made := put_in(before, series)) and made != before]
+        if changed:
+            again.append((i, (id, offset, terms, changed)))
+    for (i, _), answer in zip(again, fit(tool, [question for _, question in again]), strict=True):
+        if answer[0] == "fits":
+            answers[i] = answer
+    return answers
+
+
+def answers_for(tool, entries, read_entries, depth=DEEPEST):
+    """[(A-number, offset, the answer of fit_series)]. read_entries(ids) gives the entries of other sequences"""
+    found, questions = [], []
     for id, text in entries:
-        offset, terms = known_terms(id, text)
-        found = suggestions(text, terms, offset)
-        if found:
-            questions.append((id, offset, terms, found))
+        offset, terms = known_terms(id, text, depth < DEEPEST)
+        if made := suggestions(text, terms, offset):
+            questions.append((id, offset, terms, made))
         else:
-            left_out[id] = "no generating function that can be read"
-    for (id, offset, _, found), answer in zip(questions, fit(tool, questions), strict=True):
+            found.append((id, offset, ["none", "no generating function that can be read"]))
+    if questions:
+        answers = with_others(tool, questions, fit(tool, questions), read_entries, depth)
+        found += [(id, offset, answer) for (id, offset, _, _), answer in zip(questions, answers, strict=True)]
+    return sorted(found)
+
+
+def rows_for(tool, entries, read_entries=lambda ids: []):
+    """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, its text in the OEIS format)]"""
+    lines, left_out = [], {}
+    for id, offset, answer in answers_for(tool, entries, read_entries):
         if answer[0] == "fits":
             _, _, numbers, formula = answer
             lines.append((id, csv_line([f"A{id:06}", offset, "series", "", numbers, "", formula])))
@@ -69,10 +164,12 @@ def main():
     if batch[0] != "series":
         sys.exit("only batches of SR are power series")
     ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
-    folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
-    entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
-    lines, left_out = rows_for(sys.argv[2], entries)
+    def read_entries(wanted):
+        files = [f"seq/A{id // 1000:03}/A{id:06}.seq" for id in sorted(wanted)]
+        return sorted(entries_at_head(Path(sys.argv[1]), files)) if files else []
+
+    lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes")

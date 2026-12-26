@@ -4,6 +4,7 @@ A372015,0,recurrence,proven,5 -5 -5 5 -1,0 1 4 15 50,
 A372025,3,recurrence,proven,3 -3 1,12 54 120,
 A372026,3,recurrence,proven,2 -1,12 33 51 86 116 147 178 210,
 A372027,3,recurrence,proven,3 -3 1,12 33 61 96 135 181 233,
+A372047,1,constant,,,,sqrt(3)*Gamma(1/3)/4
 A372048,1,recurrence,proven,2 -2 2 -1,2 3 3 2 4 5 4,
 A372070,1,recurrence,proven,1 2 -2 -1 1,6 10 66 78 190,
 A372076,0,recurrence,proven,3 -3 4,0 1 2,
@@ -11,22 +12,99 @@ A372077,0,recurrence,proven,3 -3 4,0 0 1,
 A372093,1,recurrence,proven,24 -219 988 -2407 3181 -2042 292 280 -96,64 308 2116 16892 143224 1250228 11091536 99371772 895878604,
 A372148,1,recurrence,proven,6 -11 6,1 14 86 374,
 A372225,1,recurrence,proven,3 6 -3 -1,1 6 24 105,
+A372226,1,multiplicative,,,,(p^(3*e+5)-p^(3*e+4)-p^(e+3)+p^e+p^4-p^2)/((p^2-1)*(p^3-1))
+A372227,1,multiplicative,,,,(p^(3*e+3)-1)/(p^3-1)-(p^e-1)/(p-1)
 A372242,0,recurrence,proven,0 2 1,1 9 11,
 A372252,0,recurrence,proven,4 -2 -8 5 8 -2 -4 -1,0 1 8 30 100 280 728 1764,
+A372267,0,constant,,,,sqrt((3-2*sqrt(6/5))/7)
+A372268,0,constant,,,,sqrt((3+2*sqrt(6/5))/7)
+A372269,0,constant,,,,sqrt(5-2*sqrt(10/7))/3
+A372270,0,constant,,,,sqrt(5+2*sqrt(10/7))/3
+A372327,1,constant,,,,sqrt(pi)*Gamma(1/18)/(9*Gamma(5/9))
+A372328,1,multiplicative,,,,"p^(2^(log(2*(e+1)-1,2))-e-1)"
+A372329,1,multiplicative,,,,"p^(2^(log(2*(e+1)-1,2))-1)"
+A372330,1,multiplicative,,,,"2^(log(2*(e+1)-1,2))"
+A372331,1,multiplicative,,,,"1 if 2^(log(2*(e+1)-1,2))-e-1=0; 2^(A000120((2^(log(2*(e+1)-1,2))-e-1)))"
+A372338,1,constant,,,,-4/e+2+3*cosh(1)-2*sinh(1)
+A372339,1,constant,,,,-2+3*cos(1)+2*sin(1)
+A372340,0,constant,,,,-2+3*cosh(1)-2*sinh(1)
+A372379,1,multiplicative,,,,"p^(2^(log(e+1,2))-1)"
+A372380,1,multiplicative,,,,"log(e+1,2)+1"
+A372381,1,multiplicative,,,,"2^(log(e+1,2))"
+A372386,1,constant,,,,1/2-pi*sinh(sqrt(2)*pi)/(sqrt(2)*(cos(sqrt(2)*pi)-cosh(sqrt(2)*pi)))
+A372387,0,constant,,,,1/2+sqrt(2)*pi*cos(pi/sqrt(2))*sinh(pi/sqrt(2))/(cosh(sqrt(2)*pi)-cos(sqrt(2)*pi))
+A372388,1,constant,,,,(1/e+4*sinh(1))/2
+A372389,1,constant,,,,(cos(1)+3*sin(1))/2
+A372426,1,constant,,,,2-(log(pi)-gamma)/log(2)
+A372470,1,multiplicative,,,,"e+1 if (e+1)=2^valuation(e+1,2); 0"
+A372504,1,multiplicative,,,,"e if (e)=2^valuation(e,2); 0"
+A372574,1,multiplicative,,,,(e%2=0) if p<=3; 1
 A372583,1,recurrence,proven,6 -15 20 -15 6 -1,1 17 108 424 1250 3051,
+A372585,0,constant,,,,25/297*pi^2
+A372597,0,constant,,,,10/99*log(10)
+A372605,1,constant,,,,sqrt(pi/log(10))
+A372609,0,constant,,,,10/9*log(2)
+A372671,1,multiplicative,,,,"p^e if p in {2,3}; (p-1)*p^(e-1)"
+A372672,1,multiplicative,,,,"p^e if p in {2,5}; (p-1)*p^(e-1)"
+A372676,1,multiplicative,,,,11^e if p=11; (p-1)*p^(e-1) if p!=11
+A372677,1,multiplicative,,,,13^e if p=13; (p-1)*p^(e-1) if p!=13
+A372678,1,multiplicative,,,,"p^e if p in {2,7}; (p-1)*p^(e-1)"
+A372679,1,multiplicative,,,,"p^e if p in {3,5}; (p-1)*p^(e-1)"
+A372681,1,multiplicative,,,,17^e if p=17; (p-1)*p^(e-1) if p!=17
+A372692,1,multiplicative,,,,"product(k,0,log(e,2),(p^(2^k)+1 if 2^k<e and bitand(e,2^k)=0; 1))"
 A372696,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 -1,1 3 6 2 3 9 2 10 1 11 22 10 3 11 4 20 3 21 2 22 1 23 46 22 3 23 4 32,
 A372702,6,recurrence,proven,2 3 -2 -10 -6 11 19 7 -13 -18 -8 4 7 4 1,6 12 32 72 152 311 625 1225 2378 4566 8700 16475 31052 58290 109079,
 A372712,1,recurrence,proven,4 -3 -4 -1 14 -6 -5 -3 7 -4 3 0 0 -2 1,1 16 36 36 100 121 196 324 441 729 1089 1681 2704 4225 6889,
 A372718,1,recurrence,proven,1 2 -2 -1 1,3 5 33 39 95,
 A372751,1,recurrence,proven,6 -15 20 -15 6 -1,1 21 139 554 1645 4031,
 A372760,-5,recurrence,proven,1 0 1,0 2 1,
+A372777,0,constant,,,,(4+5*sqrt(2))/17
+A372778,0,constant,,,,(4+5*sqrt(2))/15
 A372782,1,recurrence,proven,1 3 -3,2 4 7,
 A372806,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 5 2 3 6 8 7 5 8 0 0 2 5 6 0 8 1 9 4 6 2 2 2 7 9 1 2 9 3 2 1 3 8 2 8 4 2 5 0 9 6 0 3 0 7 2 9 8 3 3 5 4 6 7 3 4 9 5 5 1 8 5 6 5 9 4 1 1 0,
+A372830,1,constant,,,,(16+3*sqrt(2))/17
+A372831,1,constant,,,,(16+5*sqrt(2))/15
 A372852,1,recurrence,proven,8 -22 24 -9,1 3 10 35,
 A372855,1,recurrence,proven,5 -10 10 -5 1,0 33 702 3630 11409 27603,
+A372858,0,constant,,,,(1+log(2))/2
+A372859,0,constant,,,,(1+log(4))/16
+A372860,0,constant,,,,(1+log(8))/72
+A372861,0,constant,,,,((1+log(16))/256)*10
 A372865,1,recurrence,proven,-1 0 1 1 0 1 1 0 -1 -1,1 1 0 3 0 3 5 4 1 9,
 A372872,1,recurrence,proven,8 -22 24 -9,1 2 6 20,
 A372874,1,recurrence,proven,8 -22 24 -9,1 4 14 50,
 A372878,4,recurrence,proven,9 -30 46 -33 9,1 7 33 133 496,
+A372881,1,multiplicative,,,,"sum(j,0,e,sum(k,0,e,(p-1 if j<e; p)*(p-1 if k<e; p)*p^(2*e+min(j+k,e)-j-k-2)))"
+A372882,1,multiplicative,,,,"p^e*(1+((p-1)/p)*sum(i,1,e,p^(floor(2*i/3))))"
 A372884,3,recurrence,proven,9 -30 46 -33 9,1 5 19 67 230,
+A372906,1,multiplicative,,,,"sum(j,0,e,sum(k,0,e,(p-1 if j<e; p)*(p-1 if k<e; p)*p^(2*e-2-min(j+k,e))))"
+A372912,0,constant,,,,2/7*sqrt(3)
+A372913,0,constant,,,,1/31*(14*sqrt(5-2*sqrt(5))+4*sqrt(5+2*sqrt(5)))
+A372914,0,constant,,,,3/13*sqrt(3)
+A372918,1,multiplicative,,,,"p^e*(1+((p-1)/p)*sum(i,1,2*e,p^(floor(2*i/3))))"
+A372919,1,constant,,,,pi/4*log(2)+catalan
+A372926,1,multiplicative,,,,p^(2*e-2)*(p^2*(p^(2*e+2)-1)-p^(2*e)+1)/(p^2-1)
+A372927,1,multiplicative,,,,p^(2*e-2)*(p^2*(p^(3*e+3)-1)-p^(3*e)+1)/(p^3-1)
+A372928,1,multiplicative,,,,(e-e/p^3+1)*p^(3*e)
+A372929,1,multiplicative,,,,p^(3*e-3)*(p^3*(p^(e+1)-1)-p^e+1)/(p-1)
+A372930,1,multiplicative,,,,p^(3*e-3)*(p^3*(p^(2*e+2)-1)-p^(2*e)+1)/(p^2-1)
+A372931,1,multiplicative,,,,(e-e/p^4+1)*p^(4*e)
+A372937,1,multiplicative,,,,p^(4*e-4)*(p^e*(p^5-1)-(p^4-1))/(p-1)
+A372950,1,multiplicative,,,,(p^(5*e+5)-p^(5*e+3)+p^3-1)/(p^5-1)
+A372951,0,constant,,,,1/(2-log(2))
+A372952,1,multiplicative,,,,(p^(4*e+4)-p^(4*e+1)+p-1)/(p^4-1)
+A372954,0,constant,,,,arctan((9-sqrt(17))/8)
+A372955,0,constant,,,,arctan((9-2*sqrt(14))/5)
+A372958,1,constant,,,,2*(pi-arctan((3+sqrt(2))/7))
+A372959,1,constant,,,,2*(pi-arctan((4+sqrt(7))/9))
+A372961,1,multiplicative,,,,(p^(5*e+5)-p^(5*e+1)+p-1)/(p^5-1)
+A372962,1,multiplicative,,,,(p^(5*e+5)-p^(5*e+2)+p^2-1)/(p^5-1)
+A372963,1,multiplicative,,,,(p^(6*e+6)-p^(6*e+2)+p^2-1)/(p^6-1)
+A372964,1,multiplicative,,,,(p^(7*e+7)-p^(7*e+3)+p^3-1)/(p^7-1)
+A372965,1,multiplicative,,,,(p^(5*e+5)-p^(5*e+4)+p^4-1)/(p^5-1)
+A372966,1,multiplicative,,,,(p^(8*e+4)+1)/(p^4+1)
 A372976,0,recurrence,proven,1 2 -2 -1 1,0 3 20 27 64,
+A372996,1,multiplicative,,,,(p^(5*e+7)-p^(5*e+6)-p^(e+5)+p^e+p^6-p^2)/((p^2-1)*(p^5-1))
+A372997,1,multiplicative,,,,(3-(3*e+4)*p^e+(3*e+1)*p^(e+1))/(p-1)
+A372998,1,multiplicative,,,,(p^(4*e+4)-1)/(p^4-1)-(p^e-1)/(p-1)
+A372999,1,multiplicative,,,,(4-(4*e+5)*p^e+(4*e+1)*p^(e+1))/(p-1)

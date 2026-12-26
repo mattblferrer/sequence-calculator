@@ -3,7 +3,7 @@
 suggestions(text) gives those that an entry states as a fact, such as "2^(2^n)" for the name "a(n) = 2^(2^n)." The
 program fit_formula then checks which of them gives the terms.
 
-The entries are data, and never run as code. The Reader of oeis_series.py turns a formula into a tree, and only knows
+The entries are data, and never run as code. The Reader of formula_trees.py turns a formula into a tree, and only knows
 numbers, operators and the functions it lists. The Writer here turns the tree into text for the calculator, which has
 its own strict reader. What either doesn't know is an Unreadable error, and that formula is left out.
 """
@@ -12,34 +12,16 @@ import re
 from fractions import Fraction
 from math import factorial
 
-import oeis_series
+import formula_trees
+from formula_trees import END, Unreadable, constant
 from oeis_formulas import split_lines
-from oeis_series import Unreadable, bracketed, PRODUCT, POWER
+from series_writer import PRODUCT, POWER, bracketed
 
 MOST_SUGGESTIONS = 16  # for one sequence
 TOO_MUCH = 400         # characters of a formula
 
-# The same tokens as oeis_series.py, and | for the divisors of a number, as in Sum_{d|n}
-TOKEN = re.compile(oeis_series.TOKEN.pattern.replace("[-+*/^(),!=<>{}]", "[-+*/^(),!=<>{}|]"))
-
-
-class Reader(oeis_series.Reader):
-    """Also reads Sum_{d|n} and Product_{d|n}, as ("sumdiv" or "proddiv", index, number, tree)."""
-
-    def peek(self):
-        match = TOKEN.match(self.text, self.at)
-        return match[1] if match else ""
-
-    def take(self):
-        match = TOKEN.match(self.text, self.at)
-        if not match:
-            raise Unreadable("the text ends too early")
-        self.at = match.end()
-        return match[1]
-
-    def is_call(self, token):
-        after = TOKEN.match(self.text, self.at).end()
-        return re.match(r"\s*[(_]", self.text[after:]) is not None
+class Reader(formula_trees.Reader):
+    """Also reads x mod m and |x|."""
 
     def expression(self):
         """Also x mod m, as ("%", x, m): all of what is before"""
@@ -56,34 +38,12 @@ class Reader(oeis_series.Reader):
             return "call", "abs", [tree]
         return super().single()
 
-    def power(self, base=None):
-        """Also n!!, as ("double factorial", tree)"""
-        tree = self.single()
-        while self.accept("!"):
-            if self.accept("!"):
-                tree = "double factorial", tree
-            else:
-                tree = "factorial", tree
-        return ("^", tree, self.signed()) if self.accept("^") else tree
-
-    def large_operator(self, kind):
-        start = self.at
-        self.expect("_")
-        close = {"{": "}", "(": ")"}.get(self.take())
-        index = self.take()
-        if close and index.isalpha() and self.accept("|"):
-            number = self.expression()
-            self.expect(close)
-            return {"sum": "sumdiv", "product": "proddiv"}[kind], index, number, self.term()
-        self.at = start
-        return super().large_operator(kind)
-
 
 def read_whole(text):
     reader = Reader(text)
     tree = reader.expression()
     rest = reader.text[reader.at:]
-    if not oeis_series.END.match(rest):
+    if not END.match(rest):
         raise Unreadable(f"what comes after it: {rest[:20]}")
     return tree, rest
 
@@ -102,7 +62,7 @@ def sides(text):
             found.append(tree)
             text = rest.lstrip()[1:]
             continue
-        if oeis_series.END.match(rest):
+        if END.match(rest):
             found.append(tree)
         return found
 
@@ -110,7 +70,8 @@ def sides(text):
 # ---- from a tree to the language of the calculator ----
 
 SAME = {"floor": "floor", "Floor": "floor", "ceiling": "ceiling", "ceil": "ceiling", "Ceiling": "ceiling",
-        "round": "round", "Round": "round", "abs": "abs", "Abs": "abs", "sign": "sign", "sgn": "sign", "signum": "sign", "sqrt": "sqrt", "Sqrt": "sqrt", "exp": "exp",
+        "round": "round", "Round": "round", "abs": "abs", "Abs": "abs", "sign": "sign", "sgn": "sign",
+        "signum": "sign", "sqrt": "sqrt", "Sqrt": "sqrt", "exp": "exp",
         "Exp": "exp", "log": "log", "ln": "log", "Log": "log", "sin": "sin", "cos": "cos", "tan": "tan",
         "sinh": "sinh", "cosh": "cosh", "Fibonacci": "F", "fibonacci": "F", "F": "F", "Lucas": "L", "L": "L"}
 TWO = {"binomial": "binomial", "Binomial": "binomial", "C": "binomial", "Stirling2": "stirling2",
@@ -145,10 +106,6 @@ class Writer:
             return f"-{bracketed(self.text(tree[1]), PRODUCT)}"
         if kind == "factorial":
             return f"{bracketed(self.text(tree[1]))}!"
-        if kind == "double factorial":  # m (m - 2) (m - 4) ... down to 1 or 2, and 1 for m = 0 or -1
-            m = bracketed(self.text(tree[1]))
-            letter, _ = self.with_index("_", lambda: "")
-            return f"product({letter}=0,floor(({m}-1)/2),{m}-2*{letter})"
         if kind in ("+", "-"):
             return f"{self.text(tree[1])}{kind}{bracketed(self.text(tree[2]), PRODUCT)}"
         if kind == "%":
@@ -161,10 +118,10 @@ class Writer:
         if kind == "^":
             return self.power(tree[1], tree[2])
         if kind in ("sum", "product"):
-            return self.large_operator(*tree)
-        if kind in ("sumdiv", "proddiv"):
-            return self.over_divisors(*tree)
-        return self.call(tree[1], tree[2])
+            return self.over_divisors(*tree) if tree[3] == "divisors" else self.large_operator(*tree)
+        if kind == "call":
+            return self.call(tree[1], tree[2])
+        raise Unreadable(f"a {kind}")
 
     def name(self, name):
         if name in self.indices:
@@ -188,7 +145,7 @@ class Writer:
     def power(self, base, exponent):
         if base == ("name", "e") and "e" not in self.definitions:
             return f"exp({self.text(exponent)})"
-        value = oeis_series.Writer.constant(exponent)
+        value = constant(exponent)
         below = bracketed(self.text(base))
         if value is not None and value.denominator != 1:  # a root, such as 2^(2/3)
             root = f"sqrt({self.text(base)})" if value.denominator == 2 else \
@@ -201,7 +158,7 @@ class Writer:
         if not (top[0] == bottom[0] == "call" and top[1] in GAMMA and bottom[1] in GAMMA):
             return None
         rest, shift = split_constant(top[2][0])
-        if (c := oeis_series.Writer.constant(bottom[2][0])) is None or shift != c or rest is None:
+        if (c := constant(bottom[2][0])) is None or shift != c or rest is None:
             return None
         letter, _ = self.with_index("_", lambda: "")
         return f"product({letter}=0,{self.text(rest)}-1,{letter}+{bracketed(str(c), PRODUCT)})"
@@ -243,13 +200,18 @@ class Writer:
         letter, body = self.with_index(index, lambda: self.text(term))
         return f"{kind}({letter}={bounds},{body})"
 
-    def over_divisors(self, kind, index, number, term):
+    def over_divisors(self, kind, index, number, _, term):
         of = self.text(number)
         letter, body = self.with_index(index, lambda: self.text(term))
-        return f"{kind}({letter},{of},{body})"
+        name = "sumdiv" if kind == "sum" else "proddiv"
+        return f"{name}({letter},{of},{body})"
 
     def call(self, name, arguments):
         texts = lambda: [self.text(argument) for argument in arguments]
+        if name == "double_factorial":  # m (m - 2) (m - 4) ... down to 1 or 2, and 1 for m = 0 or -1
+            m = bracketed(self.text(arguments[0]))
+            letter, _ = self.with_index("_", lambda: "")
+            return f"product({letter}=0,floor(({m}-1)/2),{m}-2*{letter})"
         if name in self.indices or name == "n" or name in CONSTANTS:  # n(n+1) is a product
             if len(arguments) != 1:
                 raise Unreadable("a product with a comma")
@@ -267,7 +229,7 @@ class Writer:
             return f"(-1)^({top}-{bracketed(bottom, PRODUCT)})*stirling1({top},{bottom})"
         if name in ("sigma", "DivisorSigma") and len(arguments) == 2:  # sigma(n, k) or DivisorSigma(k, n)
             power, of = (arguments[1], arguments[0]) if name == "sigma" else arguments
-            if (value := oeis_series.Writer.constant(power)) is None or value.denominator != 1 or value < 0:
+            if (value := constant(power)) is None or value.denominator != 1 or value < 0:
                 raise Unreadable("a sum of divisors to a power that isn't a whole number")
             letter, _ = self.with_index("_", lambda: "")
             return f"sumdiv({letter},{self.text(of)},{letter}^{value})"
@@ -294,11 +256,11 @@ def plus(text, value):
 
 def split_constant(tree):
     """(x, c) for a tree x + c with a constant c, and (None, c) for a constant"""
-    if (value := oeis_series.Writer.constant(tree)) is not None:
+    if (value := constant(tree)) is not None:
         return None, value
-    if tree[0] in ("+", "-") and (value := oeis_series.Writer.constant(tree[2])) is not None:
+    if tree[0] in ("+", "-") and (value := constant(tree[2])) is not None:
         return tree[1], value if tree[0] == "+" else -value
-    if tree[0] == "+" and (value := oeis_series.Writer.constant(tree[1])) is not None:
+    if tree[0] == "+" and (value := constant(tree[1])) is not None:
         return tree[2], value
     return tree, Fraction(0)
 

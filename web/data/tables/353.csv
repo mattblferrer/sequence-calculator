@@ -2,6 +2,7 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A353021,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 1 341 13013 196053 1733303 10787231 52253971 209609235 725520510 2230238010 6217887390 15973440990,
 A353029,1,recurrence,proven,14 -84 280 -560 672 -448 128,0 0 16 1152 16640 140800 887040,
 A353047,5,recurrence,proven,9 -31 51 -40 12,12 108 600 2664 10404,
+A353049,1,constant,,,,8*sqrt(2)/3
 A353094,1,recurrence,proven,5 -7 3,2 7 21,
 A353095,1,recurrence,proven,6 -9 4,3 14 57,
 A353096,1,recurrence,proven,7 -11 5,4 23 117,
@@ -9,20 +10,49 @@ A353097,1,recurrence,proven,8 -13 6,5 34 207,
 A353098,1,recurrence,proven,9 -15 7,6 47 333,
 A353099,1,recurrence,proven,10 -17 8,7 62 501,
 A353100,1,recurrence,proven,11 -19 9,8 79 717,
+A353127,1,constant,,,,pi^2/4-log(2)
 A353128,0,recurrence,proven,0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 -1,0 0 1 4 10 20 35 20 39 48 57 40 61 58 68 92 59 96 105,
+A353151,1,multiplicative,,,,"(p^(e+1)-1)/(p-1) if p%4=3; (p^(e+1)+1-coeff((2*1-2*p*x)/(1-2*1*x+p*x^2)))/(p+1-2*1) if p=2; (p^(e+1)+1-coeff((2*max(cornacchia(1,1),root(p-cornacchia(1,1)^2,2))-2*p*x)/(1-2*max(cornacchia(1,1),root(p-cornacchia(1,1)^2,2))*x+p*x^2)))/(p+1-2*max(cornacchia(1,1),root(p-cornacchia(1,1)^2,2)))"
 A353207,0,recurrence,proven,13 -46 50 -16,1 6 54 474,
 A353212,1,recurrence,proven,1 0 0 1 -1,1 1 2 2 3 4 5 6 7 7,
 A353232,1,recurrence,proven,6 -15 20 -15 6 -1,0 2 6 13 26 51,
 A353314,0,recurrence,proven,0 0 2 0 0 -1,0 4 5 3 9 10,
 A353322,1,recurrence,proven,0 0 0 0 0 0 0 1,0 0 1 0 2 0 2 2 1 0 4 0 2 8 0 0 1 8 4 8 2 8 2 2,
 A353327,0,recurrence,proven,0 0 2 0 0 -1,0 3 3 0 5 5,
+A353394,1,multiplicative,,,,"at(primepi(p),A000040(e))^e"
+A353407,0,constant,,,,(26*pi/3-14+2*sqrt(2)-4*sqrt(3)+10*sqrt(5)-2*sqrt(6)+26*log(2)-2*log(5)+10*log(sqrt(2)+1)+20*log(sqrt(3)+1)-35*log(sqrt(5)+1)+6*log(sqrt(6)+1)-2*log(sqrt(6)+4)-22*arctan(2*sqrt(6)))/3
 A353410,0,recurrence,proven,36 -126 84 -9,4 36 1044 33300,
 A353411,0,recurrence,proven,78 -715 1716 -1287 286 -13,6 78 4654 312390 21167510 1435594238,
+A353457,1,multiplicative,,,,1 if primepi(p)%2=0; -1 if e=1; 0
+A353458,1,multiplicative,,,,1 if primepi(p)%2=1; -1 if e=1; 0
+A353519,1,multiplicative,,,,"1 if e%4 in {0,1}; 0 if e%4 in {2,3}"
 A353580,0,recurrence,proven,3 -1 -1,0 2 3,
 A353581,0,recurrence,proven,2 0 2 1,0 0 2 1,
 A353582,0,recurrence,proven,3 -2 2 -1 -1,0 0 2 3 5,
+A353627,1,multiplicative,,,,1 if p=2; 1 if p>2 and e=1; 0 if e>1
+A353628,1,multiplicative,,,,(((p^(e+1)-1)*(p^(e+2)-1))/((p-1)*(p^2-1)))%2
+A353749,1,multiplicative,,,,A000010(p^e)*A064989(p^e)
+A353752,1,multiplicative,,,,A000010(A000203(p^e))
+A353769,0,constant,,,,pi/2+log((sqrt(2)+1)*(sqrt(6)-1)/sqrt(5))-2*arcsin(sqrt(2/5))
+A353770,0,constant,,,,sqrt(3)/2*(pi/12+log(sqrt(2)+1)-log(sqrt(3)+2)/2)
+A353771,1,constant,,,,2*pi/(3*sqrt(3))+sqrt(6)*log(sqrt(3)+2)-2*sqrt(6)*log(sqrt(3)+sqrt(2))/3
+A353772,0,constant,,,,6*sqrt(3)*(pi/3-arctan(sqrt(2)))
+A353773,0,constant,,,,sqrt(2)*log(3*(sqrt(2)-1))+arctan(sqrt(2)/4)
+A353789,1,multiplicative,,,,((nextprime(p))-1)*(nextprime(p))^(e-1)*p^e
+A353791,1,multiplicative,,,,1 if p=2; ((p-1)*(prevprime(p)))^e
+A353792,1,multiplicative,,,,A003958(A000203(p^e))*A064989(A000203(p^e))
+A353793,1,multiplicative,,,,(((nextprime(p))-1)*p)^e
+A353794,1,multiplicative,,,,A064989(A003973(p^e))*A003958(A003973(p^e))
+A353802,1,multiplicative,,,,A000203(A000203(p^e))
+A353815,1,multiplicative,,,,(e%3!=2) if p%3=1; 1 if p=3; (e%2=0)
+A353816,0,multiplicative,,,1,0 if p%3=2 and e%2=1; 1
+A353832,1,multiplicative,,,,A000040(e*primepi(p))
 A353878,0,recurrence,proven,6 33 3 -40 15,1 3 44 369 3633,
 A353879,0,recurrence,proven,14 183 -37 -1929 2419 -212 -333 25 15,1 5 189 3633 83374 1817897 40220893 886130549 19546906987,
+A353897,1,multiplicative,,,,"p^(2^(log(e,2)))"
+A353898,1,multiplicative,,,,"log(e,2)+2"
+A353900,1,multiplicative,,,,"1+sum(k,0,log(e,2),p^(2^k))"
+A353908,0,constant,,,,pi^2/36
 A353957,1,recurrence,proven,5 -4,113 453,
 A353964,0,recurrence,proven,1 5 2,1 1 6,
 A353965,0,recurrence,proven,3 9 -1 2,1 1 13 47,

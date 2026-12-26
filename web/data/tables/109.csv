@@ -12,6 +12,7 @@ A109015,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,12 1 2 3 4 1 6 1 4 3 2 1,
 A109017,0,recurrence,proven,0 0 0 1 0 0 0 -1,0 1 0 0 0 1 0 1,
 A109020,0,recurrence,proven,11 -31 21,0 1 12,
 A109021,0,recurrence,proven,11 -31 21,0 0 8,
+A109040,1,multiplicative,,,,"1 if p=2; 1 if p=3; (p^(e+1)-1)/(p-1) if p%12 in {1,11}; ((-p)^(e+1)-1)/(-p-1) if p%12 in {5,7}"
 A109043,0,recurrence,proven,0 2 0 -1,0 2 2 6,
 A109044,0,recurrence,proven,0 0 2 0 0 -1,0 3 6 3 12 15,
 A109045,0,recurrence,proven,0 0 0 2 0 0 0 -1,0 4 4 12 4 20 12 28,
@@ -23,6 +24,7 @@ A109050,0,recurrence,proven,0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 -1,0 9 18 9 36 45 
 A109051,0,recurrence,proven,0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 -1,0 10 10 30 20 10 30 70 40 90 10 110 60 130 70 30 80 170 90 190,
 A109052,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 -1,0 11 22 33 44 55 66 77 88 99 110 11 132 143 154 165 176 187 198 209 220 231,
 A109053,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 -1,0 12 12 12 12 60 12 84 24 36 60 132 12 156 84 60 48 204 36 228 60 84 132 276,
+A109091,1,multiplicative,,,,"sum(k,0,e,(kronecker(p,5)*p)^k)"
 A109094,1,recurrence,proven,1 2 -2 -1 1,0 1 2 5 9 13,
 A109105,1,recurrence,proven,15 -25,40 520,
 A109107,0,recurrence,proven,10 1,2 20,
@@ -44,8 +46,10 @@ A109123,0,recurrence,proven,7 -21 35 -35 21 -7 1,432 9472 64800 269568 842800 21
 A109124,0,recurrence,proven,15 -105 455 -1365 3003 -5005 6435 -6435 5005 -3003 1365 -455 105 -15 1,1 90 2475 35035 321048 2159136 11511720 51210225 196994655 672567610 2078241165 5900460930 15576433600 38599672320 90491328576,
 A109125,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,2 41 292 1283 4253 11712 28261 61738 124763,
 A109126,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,18 207 1198 4825 15448 42168 102297 226530 466357 904352,
+A109134,1,constant,,,,(1/6*cbrt(108+12*sqrt(69))+2/cbrt(108+12*sqrt(69)))^2
 A109164,0,recurrence,proven,4 -4 1,1 6 20,
 A109165,0,recurrence,proven,0 5 0 -2,1 2 5 10,
+A109219,0,constant,,,,cosh(sqrt(3)*pi/2)/(3*pi)
 A109220,0,recurrence,proven,2 2 0 -1,1 3 7 20,
 A109222,0,recurrence,proven,1 2 0 -1,1 2 3 6,
 A109241,0,recurrence,proven,110 -1000,1 110,
@@ -64,6 +68,7 @@ A109360,0,recurrence,proven,1 0 -1 2 -1 0 1 -1,0 1 5 10 8 11 11 14,
 A109362,0,recurrence,proven,0 0 0 0 0 1,0 0 1 2 0 3,
 A109363,0,recurrence,proven,4 -5 2,-1 0 5,
 A109377,0,recurrence,proven,2 -1 1,2 5 10,
+A109386,1,multiplicative,,,,2^(e+1)-1 if p=2; (p^(e+2)*(e+1)-p^(e+1)*(e+2)+1)/(p-1)^2 if p>2
 A109430,0,recurrence,proven,1 -1 1 0 0 0 0 0 0 0 0 -1 1 -1 1,0 -1 -5 -4 2 1 1 -6 0 3 3 0 -2 1 5,
 A109437,0,recurrence,proven,3 3 -1,0 1 3,
 A109438,0,recurrence,proven,3 3 -1,1 5 18,
@@ -74,6 +79,7 @@ A109498,0,recurrence,proven,11 -18,1 3,
 A109499,0,recurrence,proven,3 4,1 0,
 A109500,0,recurrence,proven,4 5,1 0,
 A109501,0,recurrence,proven,5 6,1 0,
+A109506,1,multiplicative,,,,-3 if p=2; (p^(e+1)-1)/(p-1) if p>2
 A109525,0,recurrence,proven,1 1 1 2 -1 -1 -1 -1,0 2 2 4 4 9 16 31,
 A109526,0,recurrence,proven,1 0 0 2 -1 0 0 -1,0 2 2 4 2 4 5 8,
 A109528,0,recurrence,proven,0 0 3 0 0 3 0 0 1,0 1 3 1 2 12 2 9 45,
@@ -93,6 +99,8 @@ A109610,0,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 1 -1,1 1 1 1 4 4 4 2 2 2 3 3 3
 A109613,0,recurrence,proven,1 1 -1,1 1 3,
 A109614,1,recurrence,proven,0 0 4 0 0 -6 0 0 4 0 0 -1,1 1 1 8 2 4 27 3 9 64 4 16,
 A109620,0,recurrence,proven,4 -6 4 -1,-1 -2 -3 -2,
+A109624,1,multiplicative,,,,((p-1)*(p+3))^e
+A109712,1,multiplicative,,,,1+2^e if p=2; p^e-1 if p>2 and e>0
 A109716,0,recurrence,proven,111111,1,
 A109718,0,recurrence,proven,0 0 0 1,0 1 0 3,
 A109720,0,recurrence,proven,0 0 0 0 0 0 1,0 1 1 1 1 1 1,
