@@ -3,7 +3,8 @@
 usage: python scripts/families.py assign path/to/oeisdata      give new sequences a family and a batch
        python scripts/families.py check path/to/check_native [LR-1 or A000009,A000031]
                                                                run it, for all, a batch or a list, and record what passed
-       python scripts/families.py move A000123 PT              correct the family of a sequence
+       python scripts/families.py move A000123 PT              correct the family of a sequence, or leave it out, such
+                                                               as with x-measured
        python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt)
        python scripts/families.py pages                        write docs/families again from the ledger
 
@@ -145,6 +146,8 @@ LEFT_OUT = {
     "x-dead": ("Dead entries", "The OEIS marks them as mistakes or duplicates."),
     "x-complete": ("Complete", "Finite, and the OEIS already lists every term."),
     "x-hard": ("Hard", "The OEIS marks them `hard` or `more`: even the listed terms were difficult to compute."),
+    "x-measured": ("Measured", "Physical constants from experiments, such as the electron mass. No algorithm gives their "
+                   "digits, and new measurements change the last ones."),
 }
 
 
@@ -189,6 +192,9 @@ RULES = [
     ("x-complete", keyword("full")),
     ("linear-recurrences", fits_signature),
     ("x-hard", keyword("hard", "more")),
+    ("x-measured", name(
+        r"^decimal expansion of (the )?(bohr radius|(reciprocal of )?fine-structure constant"
+        r"|(electron|muon|proton|neutron|deuteron|triton|alpha particle)( magnetic moment|-to-\w+ mass ratio| mass\b(?! func)))")),
     ("cellular-automata", either(index("Ce#cell"), name(r'cellular automat|"Rule \d+'))),
     ("constant-digits", either(keyword("cons"), name(
         r"^(decimal|binary|base[- ]\d+|hexadecimal|octal|ternary|engel|pierce|egyptian fraction) expansion"))),

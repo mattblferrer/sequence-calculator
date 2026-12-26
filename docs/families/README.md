@@ -39,6 +39,7 @@ Not on the checklist:
 | Dead entries | 1,976 | The OEIS marks them as mistakes or duplicates. |
 | Complete | 6,436 | Finite, and the OEIS already lists every term. |
 | Hard | 29,567 | The OEIS marks them `hard` or `more`: even the listed terms were difficult to compute. |
+| Measured | 0 | Physical constants from experiments, such as the electron mass. No algorithm gives their digits, and new measurements change the last ones. |
 
 ## How a sequence gets its family
 

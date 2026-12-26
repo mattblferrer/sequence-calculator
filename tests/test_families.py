@@ -29,6 +29,7 @@ def test_rules():
         "x-dead": entry("Erroneous version of A000045.", "dead"),
         "x-complete": entry("Divisors of 12.", "nonn,fini,full"),
         "x-hard": entry("Number of groups of order n.", "nonn,hard"),
+        "x-measured": entry("Decimal expansion of electron mass (mass units).", "nonn,cons"),
         "prime-search": entry("Primes of the form k^2+1."),
         "number-search": entry("Numbers k such that 2^k - 1 is prime."),
         "multiplicative": entry("Number of divisors of n.", "nonn,mult"),
