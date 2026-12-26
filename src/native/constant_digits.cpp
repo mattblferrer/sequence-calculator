@@ -1,9 +1,11 @@
-// Digits of real constants, in any base. The table at the end has an expression for each constant.
+// Digits of real constants, in any base. The table at the end has an expression for each constant of CD-1. The others are in
+// web/data/tables, made by scripts/constants.py.
 //
 // The offset in the OEIS is the number of digits before the point, and n counts on from there: pi = 3.14... has offset 1, so
 // a(1) = 3. For 0.0012... it is 0, and a(0) is the first digit after the point.
 
 #include <cmath>
+#include <set>
 
 #include "native/constants.hpp"
 #include "native/tools.hpp"
@@ -15,7 +17,7 @@ struct Constant {
     string expression;  // see constants.hpp
 };
 
-// What an expression can use, how many decimal places that gets to in 3 to 8 seconds, and how it works
+// What an expression can use, how many decimal places that alone gets to in 3 to 8 seconds, and how it works
 struct Ingredient {
     string name;
     ll places;
@@ -40,21 +42,62 @@ static const vector<Ingredient> INGREDIENTS{
     {"cbrt", 1000000, "The cube root comes from Newton's method."},
     {"log", 100000, "The logarithm comes from the arithmetic-geometric mean."},
     {"log(n)", 200000, "The logarithm comes from series for artanh(1/m), added up in halves of similar size."},
+    {"root", 1000000, "The root comes from Newton's method."},
+    {"power", 35000, "The power x^y is e^(y log(x))."},
+    {"exp", 40000, "The exponential function comes from its series, after halving the number many times."},
+    {"sin", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"cos", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"tan", 25000, "The tangent is a quotient of sine and cosine, from the series of the cosine."},
+    {"arcsin", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arccos", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arctan", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"sinh", 25000, "Hyperbolic functions come from the exponential function."},
+    {"cosh", 25000, "Hyperbolic functions come from the exponential function."},
+    {"tanh", 17000, "Hyperbolic functions come from the exponential function."},
+    {"arcsinh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arccosh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arctanh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"Gamma", 30000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
+    {"zeta", 20000, "The zeta function comes from an alternating series, with the method of Cohen, Rodriguez Villegas and "
+     "Zagier."},
 };
 
+// Those that take time, each as often as it is calculated
 static vector<Ingredient> ingredients_of(const string &expression) {
     vector<Ingredient> used;
+    set<string> constants;
+    auto add = [&](const string &word, bool called) {
+        for (const Ingredient &ingredient : INGREDIENTS)
+            if (ingredient.name == word && (called || constants.insert(word).second)) used.push_back(ingredient);
+    };
     for (size_t start = 0, end; start < expression.size(); start = end + 1) {
         for (end = start; end < expression.size() && isalnum((unsigned char)expression[end]);) end++;
         string word = expression.substr(start, end - start);
+        const bool called = end < expression.size() && expression[end] == '(';
         if (word == "log") {  // of a whole number?
             const size_t after = expression.find_first_not_of("0123456789", end + 1);
             if (after > end + 1 && expression[after] == ')') word = "log(n)";
         }
-        for (const Ingredient &ingredient : INGREDIENTS)
-            if (ingredient.name == word) used.push_back(ingredient);
+        add(word, called);
+        if (end + 1 < expression.size() && expression[end] == '^') {
+            const size_t exponent = expression[end + 1] == '-' ? end + 2 : end + 1;
+            if (!isdigit((unsigned char)expression[exponent])) add("power", true);
+        }
     }
     return used;
+}
+
+// The largest number of places for an expression. The time grows about as places^1.7, and that of all parts is added up.
+// Several parts together may take 1.5 times as long as one.
+static double most_places(const vector<Ingredient> &ingredients) {
+    double time = 0, least = 1000000;
+    for (const Ingredient &ingredient : ingredients) {
+        time += pow((double)ingredient.places, -1.7);
+        least = min(least, (double)ingredient.places);
+    }
+    if (ingredients.size() < 2) return least;
+    const double places = pow(time / 1.5, -1 / 1.7), unit = pow(10, floor(log10(places)) - 1);
+    return min(least, floor(places / unit) * unit);  // two digits are enough
 }
 
 // All digits up to this many places after the point (or before it, if negative), as one whole number in that base. Starts
@@ -86,18 +129,30 @@ static vector<Num> digits_until(const Constant &constant, ll n, Limits &limits) 
 }
 
 static NativeSequence digits_of(const Constant &constant) {
-    ll largest = 1000000;
+    const vector<Ingredient> ingredients = ingredients_of(constant.expression);
     string method = "Computes " + constant.expression + " with a bound for the error, and with more places until the digit is "
                     "certain.";
     if (constant.base != 10) method += " Then converts it to base " + std::to_string(constant.base) + ".";
-    for (const Ingredient &ingredient : ingredients_of(constant.expression)) {
-        largest = min(largest, (ll)((double)ingredient.places / log10(constant.base)));
-        method += " " + ingredient.method;
-    }
-    return {.id = constant.id, .offset = constant.offset, .largest = largest,
+    set<string> said;
+    for (const Ingredient &ingredient : ingredients)
+        if (said.insert(ingredient.method).second) method += " " + ingredient.method;
+    return {.id = constant.id, .offset = constant.offset,
+            .largest = (ll)(most_places(ingredients) / log10(constant.base)),
             .compute = [constant](const Num &n, Limits &limits) { return Num(digit_of(constant, n.small(), limits)); },
             .method = method,
-            .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); }};
+            .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); },
+            .slow_alone = true};
+}
+
+// A line of web/data/tables: the base, if it isn't 10, is in the column "coefficients", and the expression in "formula"
+NativeSequence read_constant(const TableRow &row) {
+    const string &base = row.coefficients;
+    if (!row.status.empty() || !row.first_terms.empty()) throw runtime_error("a constant has no status and no first terms");
+    if (base.size() > 4 || base.find_first_not_of("0123456789") != string::npos) throw runtime_error("the base isn't a number");
+    const int number = base.empty() ? 10 : stoi(base);
+    if (number < 2 || number > 1000) throw runtime_error("the base has to be from 2 to 1000");
+    if (row.formula.empty()) throw runtime_error("it has no expression");
+    return digits_of({0, row.offset, number, row.formula});
 }
 
 // The digits of x and y in turns. Both have to start at n = 1.

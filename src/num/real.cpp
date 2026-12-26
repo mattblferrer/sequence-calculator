@@ -97,6 +97,9 @@ static Real scale(const BigInt &a, ll exponent, const Precision &precision) {
 //
 // If y is close and e = 1 - a y^k, the result is y (1 - e)^(-1/k). That is y (1 + e / k), off by less than 2 y e^2 for
 // |e| < 1/2.
+//
+// The rounding of y^k is multiplied by a, so e is always wrong in its last k digits. That has to be less than half of the
+// places, or this never ends.
 static Real inverse_root(const Real &a, ll k) {
     const Precision &precision = a.precision;
     const int half = precision.limbs / 2 + (int)k / BigInt::BASE_DIGITS + 2;  // a y^k needs k more digits than y
@@ -117,9 +120,10 @@ static Real inverse_root(const Real &a, ll k) {
 }
 
 // The slope of the root is root / (k a), and it is steepest at the lower end.
-Real root(const Real &a, ll k) {
+Real root(const Real &a, ll k) {  // 10^k has to fit in a double, for the errors
     const Precision &precision = a.precision;
     if (k == 1 || (a.value.is_zero() && a.error == 0)) return a;
+    if (a.value.sign < 0 && a.least_size() > 0) throw EvalError(Failure::Internal, "the root of a negative number");
     double error = 0;
     if (a.error > 0) {
         const double least = a.least_size();
@@ -129,7 +133,8 @@ Real root(const Real &a, ll k) {
     // a = b 10^(k shift) with 1 <= b < 10^k, so its root is that of b times 10^shift
     const ll digits = a.value.size() - 1 - precision.places();
     const ll shift = digits >= 0 ? digits / k : -((-digits + k - 1) / k);
-    const Precision inner = precision.more(max(shift, -precision.places()) + k + BigInt::BASE_DIGITS);
+    const Precision inner = precision.more(max(max(shift, -precision.places()) + k + BigInt::BASE_DIGITS,
+                                               2 * (k + 3 * BigInt::BASE_DIGITS) - precision.places()));
     const Real b = scale(a.value, inner.places() - precision.places() - k * shift, inner);
     const Real result = b * power(inverse_root(b, k), k - 1);
     const Real scaled = scale(result.value, precision.places() - inner.places() + shift, precision);
@@ -190,10 +195,17 @@ static BigInt long_power(ll base, ll exponent, Limits &limits) {
     return exponent % 2 ? square * base : square;
 }
 
+// A whole number that is at least x
+static BigInt rounded_up(double x) {
+    int limbs = 0;
+    for (; x >= 1e17; limbs++) x = x / (double)BigInt::BASE * UP;
+    return BigInt((ll)ceil(x)).shift(limbs);
+}
+
 optional<BigInt> digits_up_to(const Real &x, ll base, ll places) {
-    if (!(x.error < 1e17)) return nullopt;
+    if (!(x.error < 1e290)) return nullopt;
     Limits &limits = *x.precision.limits;
-    BigInt value = x.value, error = (ll)ceil(x.error);
+    BigInt value = x.value, error = rounded_up(x.error);
     if (places > 0 && base == 10) {  // only moves the digits
         const ll factor = (ll)pow(10, (double)(places % BigInt::BASE_DIGITS));
         const int limbs = (int)(places / BigInt::BASE_DIGITS);

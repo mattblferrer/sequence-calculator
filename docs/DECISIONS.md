@@ -19,7 +19,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D11 | Which label for a recurrence listed in the OEIS? | **What the OEIS says**, chosen by the developer. **Native** if it lists the recurrence as a fact. **Unproven** if it calls the recurrence or generating function a conjecture or empirical, mentions no proof, and has no other formula (D20). |
 | D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
 | D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
-| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences and those marked `hard` or `more` are left out, and so are those that NOTES.md lists as too hard (since P9.2). |
+| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, physical constants such as the electron mass, and those that NOTES.md lists as too hard (since P9.2) are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
 | D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
@@ -40,4 +40,6 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-25, D20:** added.
 - **2026-12-25, D21:** added.
 - **2026-12-25, D22:** added.
+- **2026-12-26, D14:** physical constants are left out too, both measured ones and those that are exact by definition, because
+  their digits don't come from mathematics.
 - **2026-12-26, D23:** added.

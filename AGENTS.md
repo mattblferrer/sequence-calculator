@@ -154,6 +154,14 @@ python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 bui
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
 
+The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
+almost all of it to compare digits:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata CD
+python scripts/constants.py path\to\oeisdata build\native\fit_constants    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
 After adding native sequences, `finish.py` does these three. To run them alone:
 
 ```powershell
@@ -185,9 +193,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py` and `power_series.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py` and `oeis_series.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, and `finish.py` and `ready.py` get a pull request ready to merge |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py` and `constants.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py` and `oeis_constants.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, and `finish.py` and `ready.py` get a pull request ready to merge |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, and `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py` |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, and `fit_constants` the expression for a constant, for `constants.py` |
 | `docs/to_finish/` | steps that a branch still needs before it can be merged. Empty on `main` |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |

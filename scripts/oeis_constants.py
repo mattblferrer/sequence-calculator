@@ -1,0 +1,390 @@
+"""Reads expressions for constants from OEIS entries, and writes them as src/native/constants.hpp wants them.
+
+suggestions(text, known) gives those that an entry states as a fact: in its name, such as "Decimal expansion of
+2*Pi/sqrt(3).", or in a formula, such as "Equals 1 + Gamma(1/4)/Pi." The program fit_constants then checks which of them
+gives the digits.
+
+formula_trees.py reads a formula. Here are the names of constants and functions, and the words that entries use for them.
+What none of them knows is left out.
+"""
+
+import re
+from fractions import Fraction
+from math import comb, factorial, prod
+
+from formula_trees import CONSTANTS, Unreadable, constant, read, read_whole, replaced
+from oeis_formulas import split_lines
+
+MOST_SUGGESTIONS = 8  # for one sequence
+TOO_LONG = 400        # characters of an expression
+LARGEST_NUMBER = 10 ** 18  # the calculator reads numbers with up to 18 digits
+
+NAMES = {
+    "Pi": "pi", "pi": "pi", "PI": "pi", "e": "e", "E": "e", "gamma": "gamma", "Gamma": "gamma", "EulerGamma": "gamma", "Euler": "gamma",
+    "phi": "phi", "Phi": "phi", "PHI": "phi", "GoldenRatio": "phi", "tau": "phi", "G": "catalan", "Catalan": "catalan", "K": "catalan", "C": "catalan",
+    "A": "glaisher", "Glaisher": "glaisher", "Khinchin": "khinchin", "KhinchinConstant": "khinchin",
+}
+SAME = {"ln": "log", "Log": "log", "Ln": "log", "asin": "arcsin", "acos": "arccos", "atan": "arctan", "asinh": "arcsinh",
+        "acosh": "arccosh", "atanh": "arctanh", "acot": "arccot", "asec": "arcsec", "acsc": "arccsc", "cotan": "cot",
+        "cosec": "csc", "tg": "tan", "ctg": "cot", "arsinh": "arcsinh", "arcosh": "arccosh", "artanh": "arctanh",
+        "argsinh": "arcsinh", "argcosh": "arccosh", "argtanh": "arctanh", "acoth": "arccoth", "arcoth": "arccoth",
+        "acsch": "arccsch", "asech": "arcsech", "arcsch": "arccsch", "arsech": "arcsech", "gamma": "Gamma",
+        "GAMMA": "Gamma", "Zeta": "zeta", "Cos": "cos", "Sin": "sin", "Tan": "tan", "Cot": "cot", "Sec": "sec", "Csc": "csc",
+        "Exp": "exp", "Sqrt": "sqrt", "ArcSin": "arcsin", "ArcCos": "arccos", "ArcTan": "arctan", "ArcSec": "arcsec",
+        "ArcCsc": "arccsc", "ArcCot": "arccot", "Arcsin": "arcsin", "Arccos": "arccos", "Arctan": "arctan",
+        "ArcSinh": "arcsinh", "ArcCosh": "arccosh", "ArcTanh": "arctanh", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh",
+        "zeta_": "zeta", "C": "binomial", "Binomial": "binomial"}
+DIRECT = {"exp", "log", "sin", "cos", "tan", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "arcsinh", "arccosh",
+          "arctanh"}
+ONE_OVER = {"sec": "cos", "csc": "sin", "cot": "tan", "sech": "cosh", "csch": "sinh", "coth": "tanh"}
+OF_ONE_OVER = {"arcsec": "arccos", "arccsc": "arcsin", "arccot": "arctan", "arcsech": "arccosh", "arccsch": "arcsinh",
+               "arccoth": "arctanh"}
+
+ONE = "number", 1
+
+
+# ---- from trees to expressions ----
+#
+# An expression is (text, rank): 0 for sums, 1 for products and a minus sign, 2 for powers, and 3 for all that needs no
+# brackets anywhere
+
+def bracketed(expression, rank):
+    text, its_rank = expression
+    return text if its_rank >= rank else f"({text})"
+
+
+def whole(n):
+    if abs(n) >= LARGEST_NUMBER:
+        raise Unreadable("a large number")
+    return (str(n), 3) if n >= 0 else (str(n), 1)
+
+
+def fraction(value):
+    if value.denominator == 1:
+        return whole(value.numerator)
+    if max(abs(value.numerator), value.denominator) >= LARGEST_NUMBER:
+        raise Unreadable("a large number")
+    return f"{value.numerator}/{value.denominator}", 1
+
+
+def minus(a):
+    return f"-{bracketed(a, 2)}", 1
+
+
+def plus(a, b, sign="+"):
+    text = bracketed(b, 1)
+    return f"{a[0]}{sign}" + (f"({text})" if text.startswith("-") else text), 0
+
+
+def times(a, b):
+    if "1" in (a[0], b[0]):
+        return b if a[0] == "1" else a
+    text = bracketed(b, 1)  # a * b / c is the same as a * (b / c)
+    return f"{bracketed(a, 1)}*" + (f"({text})" if text.startswith("-") else text), 1
+
+
+def over(a, b):
+    return (a if b[0] == "1" else (f"{bracketed(a, 1)}/{bracketed(b, 2)}", 1))
+
+
+def call(name, *arguments):
+    return f"{name}({','.join(text for text, _ in arguments)})", 3
+
+
+def rational_power(base, exponent):
+    """For a fraction as the exponent, with a root, which is a lot faster than a logarithm"""
+    if exponent < 0:
+        return over(whole(1), rational_power(base, -exponent))
+    top, bottom = exponent.numerator, exponent.denominator
+    if max(top, bottom) > 1000:
+        raise Unreadable("a large exponent")
+    if bottom > 1:
+        base = call("sqrt", base) if bottom == 2 else call("cbrt", base) if bottom == 3 else call("root", base, whole(bottom))
+    return whole(1) if top == 0 else base if top == 1 else (f"{bracketed(base, 3)}^{top}", 2)
+
+
+def gamma_at(x):
+    """Gamma(x) for a fraction, from Gamma(x + 1) = x Gamma(x), and the calculator does those between 0 and 1"""
+    if x.denominator == 1:
+        if not 1 <= x <= 19:
+            raise Unreadable("Gamma of that number")
+        return whole(factorial(int(x) - 1))
+    if abs(x) > 12:
+        raise Unreadable("a large argument of Gamma")
+    factor, at = Fraction(1), x
+    while at > 1:
+        at -= 1
+        factor *= at
+    while at < 0:
+        factor /= at
+        at += 1
+    value = call("sqrt", ("pi", 3)) if at == Fraction(1, 2) else call("Gamma", fraction(at))
+    return value if factor == 1 else times(fraction(factor), value)
+
+
+def bernoulli(n):
+    numbers = [Fraction(1)]
+    for m in range(1, n + 1):
+        numbers.append(-sum(comb(m + 1, k) * numbers[k] for k in range(m)) / (m + 1))
+    return numbers[n]
+
+
+def zeta_at(s):
+    if s.denominator != 1 or s == 1 or not -20 <= s <= 100:
+        raise Unreadable("zeta of that number")
+    s = int(s)
+    if s <= 0:
+        return fraction(Fraction(-1, 2) if s == 0 else -bernoulli(1 - s) / (1 - s))
+    if s == 3:
+        return "zeta3", 3
+    if s % 2 == 0 and s <= 16:  # Euler: zeta(2k) = (2 pi)^(2k) |B(2k)| / (2 (2k)!)
+        factor = abs(bernoulli(s)) * 2 ** (s - 1) / factorial(s)
+        if factor.denominator < LARGEST_NUMBER:
+            return times(fraction(factor), (f"pi^{s}", 2))
+    return call("zeta", whole(s))
+
+
+def zeta_slope_at(s):
+    """zeta'(s), from Glaisher's constant A: log(A) = 1/12 - zeta'(-1), and see "glaisher" in constants.cpp for s = 2"""
+    if s == 2:
+        return "pi^2/6*(gamma+log(2*pi)-12*log(glaisher))", 1
+    if s == -1:
+        return "1/12-log(glaisher)", 0
+    if s == 0:
+        return "-log(2*pi)/2", 1
+    raise Unreadable("the slope of zeta")
+
+
+class Writer:
+    def __init__(self, names, known):
+        self.names, self.known = names, known  # what letters stand for, as trees, and {A-number: expression}
+
+    def write(self, tree):
+        if (value := constant(tree)) is not None:
+            return fraction(value)
+        kind = tree[0]
+        if kind == "name":
+            return self.name(tree[1])
+        if kind == "negative":
+            return minus(self.write(tree[1]))
+        if kind == "+":
+            return plus(self.write(tree[1]), self.write(tree[2]))
+        if kind == "-":
+            a, b = self.write(tree[1]), self.write(tree[2])
+            return plus(a, (bracketed(b, 1), 1), "-")
+        if kind == "*":
+            return times(self.write(tree[1]), self.write(tree[2]))
+        if kind == "/":
+            return over(self.write(tree[1]), self.write(tree[2]))
+        if kind == "^":
+            return self.power(tree[1], tree[2])
+        if kind == "factorial":
+            return gamma_at(self.number(tree[1]) + 1)
+        if kind == "call":
+            return self.call(tree[1], tree[2])
+        raise Unreadable({"sum": "a sum", "product": "a product"}.get(kind, "something else"))
+
+    def number(self, tree):
+        value = constant(tree)
+        if value is None:
+            raise Unreadable("a function that is only known for fractions")
+        return value
+
+    def name(self, name):
+        if name in self.names:
+            inside = Writer({other: tree for other, tree in self.names.items() if other != name}, self.known)
+            return inside.write(self.names[name])
+        if name in NAMES:
+            return NAMES[name], 3
+        if re.fullmatch(r"A\d{6}", name):
+            if expression := self.known.get(int(name[1:])):
+                return expression, 3 if re.fullmatch(r"\w+(\([^()]*\))?", expression) else 0
+            raise Unreadable("another sequence")
+        raise Unreadable(f"the name {name}")
+
+    def power(self, base, exponent):
+        value = constant(exponent)
+        if base in (("name", "e"), ("name", "E")) and value is None:
+            return call("exp", self.write(exponent))
+        if value is not None:
+            return rational_power(self.write(base), value)
+        return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
+
+    def call(self, name, arguments):
+        if name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
+            if len(arguments) == 1:
+                return times(self.name(name), (bracketed(self.write(arguments[0]), 2), 3))
+        name = SAME.get(name, name)
+        if name == "binomial" and len(arguments) == 2:
+            n, k = map(self.number, arguments)
+            if k.denominator == 1 and 0 <= k <= 100:
+                return fraction(prod(((n - i) / (i + 1) for i in range(int(k))), start=Fraction(1)))
+            raise Unreadable("a binomial coefficient")
+        if match := re.fullmatch(r"[Ll]og_?(\d+)", name):
+            return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
+        if len(arguments) != 1:
+            raise Unreadable(f"the function {name} of {len(arguments)}")
+        x = arguments[0]
+        if name == "Gamma":
+            return gamma_at(self.number(x))
+        if name == "zeta":
+            return zeta_at(self.number(x))
+        if name == "zeta'":
+            return zeta_slope_at(self.number(x))
+        if name == "sqrt":
+            return rational_power(self.write(x), Fraction(1, 2))
+        if name in ("cbrt", "cuberoot"):
+            return rational_power(self.write(x), Fraction(1, 3))
+        if name == "exp" and (value := constant(x)) is not None:
+            return rational_power(("e", 3), value) if max(abs(value.numerator), value.denominator) <= 100 else call(
+                "exp", fraction(value))
+        if name in DIRECT:
+            return call(name, self.write(x))
+        if name in ONE_OVER:
+            return over(whole(1), call(ONE_OVER[name], self.write(x)))
+        if name in OF_ONE_OVER:
+            return call(OF_ONE_OVER[name], over(whole(1), self.write(x)))
+        if name == "lgamma" or name == "lngamma":
+            return call("log", gamma_at(self.number(x)))
+        raise Unreadable(f"the function {name}")
+
+
+# ---- from words to formulas ----
+
+BASES = {"decimal": 10, "binary": 2, "ternary": 3, "quaternary": 4, "octal": 8, "hexadecimal": 16, "duodecimal": 12}
+START = re.compile(r"(?:(?P<base>decimal|binary|ternary|quaternary|octal|hexadecimal|duodecimal|base[- ](?P<number>\d+)) "
+                   r"(?:expansion|representation|digits?|approximation)s? (?:of|for|to)|expansion of|"
+                   r"digits of(?: the)?(?: decimal expansion of)?) +", re.IGNORECASE)
+IN_BASE = re.compile(r",? (?:in|to) base[- ](\d+)\b")
+OTHER_KIND = re.compile(r"continued fraction|engel|pierce|egyptian|\bruns?\b|positions?\b", re.IGNORECASE)
+ROOTS = {"square": 2, "cube": 3, "cubic": 3, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+         "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12}
+VALUE = r"((?:\w+ *)?\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:\^\d+)?|[A-Za-z0-9]+(?:/\d+)?(?!\w)(?! *\())"
+WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
+    (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?:,? \(?gamma\)?)?", "gamma"),
+    (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
+    (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
+    (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
+    (r"\bKhin?tchin(?:e)?'s constant|\bKhinchin's constant", "Khinchin"),
+    (r"\bApery's constant|\bApéry's constant", "zeta(3)"),
+    (rf"\b(?:the )?({'|'.join(ROOTS)}|\d+(?:st|nd|rd|th)) root of {VALUE}",
+     lambda m: f"({m[2]})^(1/{ROOTS.get(m[1].lower()) or int(re.match(r'[0-9]+', m[1])[0])})"),
+    (rf"\b(?:the )?(?:base[- ]10 (?:logarithm|log) of|common logarithm of|logarithm to(?: the)? base 10 of) {VALUE}", r"(log(\1)/log(10))"),
+    (rf"\b(?:the )?(?:base[- ]2 (?:logarithm|log) of|logarithm to(?: the)? base 2 of) {VALUE}", r"(log(\1)/log(2))"),
+    (rf"\b(?:the )?(?:natural )?log(?:arithm)? of {VALUE}(?! to)", r"log(\1)"),
+    (r"\b(\d+(?:/\d+)?|\([^()]*\)) degrees?\b", r"((\1)*Pi/180)"),
+    *[(rf"\b(?:the )?{word} of(?: an? angle of)? {VALUE}", rf"{function}(\1)") for word, function in [
+        ("(?:hyperbolic sine|sinh)", "sinh"), ("(?:hyperbolic cosine|cosh)", "cosh"),
+        ("(?:hyperbolic tangent|tanh)", "tanh"), ("(?:hyperbolic secant|sech)", "sech"),
+        ("(?:hyperbolic cosecant|csch)", "csch"), ("(?:hyperbolic cotangent|coth)", "coth"),
+        ("(?:arc|inverse )(?:sine|sin)", "arcsin"), ("(?:arc|inverse )(?:cosine|cos)", "arccos"),
+        ("(?:arc|inverse )(?:tangent|tan)", "arctan"), ("cosine", "cos"), ("sine", "sin"), ("cotangent", "cot"),
+        ("tangent", "tan"), ("cosecant", "csc"), ("secant", "sec")]],
+    (rf"\b(?:the )?(?:reciprocal|inverse) of {VALUE}", r"(1/(\1))"),
+    (rf"\b(?:the )?square of {VALUE}", r"(\1)^2"),
+    (rf"\b(?:the )?cube of {VALUE}", r"(\1)^3"),
+    (rf"\b(\w+|\([^()]*\)) times (?=\w|\()", r"\1*"),
+    (rf"\b(\w+|\([^()]*\)) divided by (?=\w|\()", r"\1/"),
+    (rf"\b(\w+|\([^()]*\)) squared\b", r"\1^2"), (rf"\b(\w+|\([^()]*\)) cubed\b", r"\1^3"),
+    (r"\b(cos|sin|tan|cot|sec|csc)\^(\d)\(([^()]*(?:\([^()]*\)[^()]*)*)\)", r"\1(\3)^\2"),
+    (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
+    (r"\b(zeta|Gamma) (?=\(\d)", r"\1"),
+]]
+FILLER = re.compile(r"^(?:(?:the|a|this|that|constant|number|numbers|value|real|positive|negative|irrational|transcendental|"
+                    r"limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
+WHERE = re.compile(r"\b(?:where|with|and|for|here|if)\b *", re.IGNORECASE)
+DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
+SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
+EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
+                    r"(?:Equals|equals|is equal to|equal to|also equals|=|is)(?: to)?:? +|^ *(?:Also|Or),? (?:equals?|=) +|"
+                    r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +")
+
+
+def in_symbols(text):
+    text = re.sub(r"\s+", " ", text)
+    for _ in range(3):  # square root of the golden ratio
+        before = text
+        for pattern, written in WORDS:
+            text = pattern.sub(written, text)
+        if text == before:
+            break
+    return text
+
+
+def definitions_in(line, unknown=()):
+    """{name: tree} for "where phi = (1+sqrt(5))/2 and k = 7" """
+    found = {}
+    where = WHERE.search(line)
+    for match in DEFINITION.finditer(line, where.end()) if where else ():
+        if match[1] not in found and match[1] not in unknown and match[1] not in ("Pi", "e", "pi"):
+            try:
+                found[match[1]] = read_whole(line[match.end():])[0]
+            except (Unreadable, RecursionError):
+                pass
+    return {name: tree for name, tree in found.items() if replaced(tree, ("name", name), ONE) == tree}
+
+
+def sides(text):
+    """The trees between equal signs. One that can't be read ends it, but not if another one follows."""
+    while text:
+        try:
+            tree, rest = read_whole(text)
+            yield tree
+            following = re.match(r"\s*=(?!=)", rest)
+            text = rest[following.end():] if following else ""
+        except (Unreadable, RecursionError) as problem:
+            yield str(problem) or "too many brackets"
+            following = re.search(r"(?<![<>=!{\w]) = (?!=)", text)
+            text = text[following.end():] if following else ""
+
+
+def lines_of(text):
+    """(base, [the parts of the entry that can say what the constant is]), or None if it isn't about digits"""
+    facts, _, _ = split_lines(text)
+    if not facts:
+        return None
+    name, others = facts[0], facts[1:]
+    start = START.search(name)
+    if not re.search(rf"^%N A\d+ {re.escape(name[:20])}", text, re.MULTILINE) or OTHER_KIND.search(name[:40]):
+        return None
+    base = 10
+    if start:
+        base = int(start["number"]) if start["number"] else BASES.get((start["base"] or "decimal").lower(), 10)
+        if match := IN_BASE.search(name):
+            base, name = int(match[1]), name[:match.start()] + name[match.end():]
+        name = name[start.end():]
+    lines = [name] if start and start.start() < 40 else []
+    if start and (inside := re.search(r"(?:[,;:]| i\.e\.,?| that is,?| or| namely| \() *(?:i\.e\.,? *|or |namely |equal to |= *)?(?=\S+)", name)):
+        lines.append(name[inside.end():])
+    for line in others:
+        if match := EQUALS.match(line):
+            lines.append(line[match.end():])
+    return base, lines
+
+
+def suggestions(text, known):
+    """(base, [expressions], why there are no more)"""
+    found, problems = [], []
+    base, lines = lines_of(text) or (10, [])
+    for line in lines:
+        line = in_symbols(SIGNED.sub("", line))
+        names = definitions_in(line)
+        starts = [line]
+        if FILLER.match(line):
+            starts.append(FILLER.sub("", line))
+        for start in starts:
+            for tree in sides(start.strip()):
+                if isinstance(tree, str):
+                    problems.append(tree)
+                    continue
+                if tree[0] == "call" and tree[1] in ("abs", "Abs") and len(tree[2]) == 1:  # the digits have no sign
+                    tree = tree[2][0]
+                try:
+                    expression, _ = Writer(names, known).write(tree)
+                    if len(expression) > TOO_LONG:
+                        raise Unreadable("a long expression")
+                    if expression not in found and not re.fullmatch(r"-?\d+", expression):
+                        found.append(expression)
+                except (Unreadable, RecursionError, ZeroDivisionError) as problem:
+                    problems.append(str(problem) or "it is too deep")
+    return base, found[:MOST_SUGGESTIONS], problems
