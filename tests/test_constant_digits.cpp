@@ -290,6 +290,54 @@ static void test_functions() {
     CHECK(difference.value.abs_val() < BigInt(BigInt::BASE));
 }
 
+// Equations against other formulas for their solutions. A wrong slope would stop Newton's method or the proof.
+static void test_solutions() {
+    for (ll places : {40, 100, 1000, 3000}) {
+        for (auto [equation, solution] : vector<pair<const char *, const char *>>{
+                 {"solve(x^2-2,1.4)", "sqrt(2)"}, {"solve(x^2-2,-1.4)", "-sqrt(2)"}, {"solve(2-x*x,1.4)", "sqrt(2)"},
+                 {"solve(x^5-7,1)", "root(7,5)"}, {"solve(x^-3-1/5,1.7)", "cbrt(5)"}, {"solve(1/x-e,0.4)", "1/e"},
+                 {"solve(x^2-x-1,1.6)", "phi"}, {"solve(sqrt(x)-pi,9.9)", "pi^2"}, {"solve(cbrt(x)-e,20)", "e^3"},
+                 {"solve(root(x,7)-phi,29)", "phi^7"}, {"solve(exp(x)-2,0.7)", "log(2)"}, {"solve(log(x)-1,2.7)", "e"},
+                 {"solve(sin(x)-1/3,0.3)", "arcsin(1/3)"}, {"solve(cos(x)-1/3,1.2)", "arccos(1/3)"},
+                 {"solve(tan(x)-1,0.8)", "pi/4"}, {"solve(tan(x)-1,3.9)", "5*pi/4"}, {"solve(arcsin(x)-1,0.84)", "sin(1)"},
+                 {"solve(arccos(x)-1,0.54)", "cos(1)"}, {"solve(arctan(x)-1,1.5)", "tan(1)"},
+                 {"solve(sinh(x)-3,1.8)", "arcsinh(3)"}, {"solve(cosh(x)-3,-1.8)", "-arccosh(3)"},
+                 {"solve(tanh(x)-1/3,0.35)", "arctanh(1/3)"}, {"solve(arcsinh(x)-1,1.2)", "sinh(1)"},
+                 {"solve(arccosh(x)-1,1.5)", "cosh(1)"}, {"solve(arctanh(x)-1,0.76)", "tanh(1)"},
+                 {"solve(2^x-3,1.6)", "log(3)/log(2)"}, {"solve(x^x-27,2.9)", "3"}, {"solve(x^pi-2,1.2)", "2^(1/pi)"},
+                 {"solve(x-cos(x),0.7)", "dottie"}, {"solve(x/(x+1)-3/4,2.9)", "3"}, {"solve(x-1/10^30,0)", "1/10^30"},
+                 {"solve(x^3-3*x+1,0.35)", "2*sin(pi/18)"}, {"solve(x^2-solve(x^2-16,4),2)", "2"},
+                 {"1+2*solve(x^2-2,1.4)", "1+sqrt(8)"}, {"solve(x^300-x^299-1,1.02)-solve(x^300-x^299-1,1.01)", "0"}})
+            check_same(equation, solution, places);
+        // a polynomial with whole numbers has to change its sign within the error
+        const Real x = evaluate("solve(x^5-x-1,1.2)", Precision::at_least(places, no_limits));
+        const BigInt one = BigInt(1).shift(x.precision.limbs);
+        auto sign = [&](const BigInt &top) {
+            const BigInt square = one * one, fourth = square * square;
+            return (top * top * top * top * top - top * fourth - one * fourth).sign;
+        };
+        const BigInt error = (ll)ceil(x.error);
+        CHECK(sign(x.value - error) < 0 && sign(x.value + error) > 0);
+    }
+    for (const char *equation : {"solve(x^2,0.1)", "solve(x^2+1,0.5)", "solve((x-1)^3,1)", "solve(3,1)", "solve(x-1)", "solve(x-1,)",
+                                 "solve(x-1,y)", "solve(x-1,1.)", "solve(y-1,1)", "x-1", "solve(x-1,1)+x", "solve(cos(x)-2,1)"}) {
+        bool refused = false;
+        try {
+            evaluate(equation, Precision::at_least(100, no_limits));
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << equation << "\n";
+        CHECK(refused);
+    }
+    // the largest n goes down with what is in the equation
+    const ll polynomial = *read_table_row("A999999,1,constant,,,,\"solve(x^2-2,1.4)\"").largest;
+    const ll cosine = *read_table_row("A999999,1,constant,,,,cos(1)").largest;
+    const ll equation = *read_table_row("A999999,1,constant,,,,\"solve(x-cos(x),0.7)\"").largest;
+    CHECK(polynomial > 100000 && equation < cosine && equation > cosine / 3);
+}
+
 // Rows such as those in web/data/tables
 static void test_rows() {
     auto digits = [](const string &line, ll count) {
@@ -357,6 +405,6 @@ static void test_certain_digits() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
-                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows};
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions};
     return run_part(tests, argc, argv);
 }
