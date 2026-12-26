@@ -32,6 +32,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+from fetch_bfiles import OUTPUT as BFILES
 from import_oeis import entries_at_head, read_entry
 from oeis_series import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
@@ -42,6 +43,9 @@ DEEPEST = 2  # sequences that are used by those that are used
 GROUP = 500  # sequences for one run of fit_series, so that a long run shows how far it is
 FITTED = Path(__file__).parent.parent / "reference" / "fitted"  # the answers for the groups of long runs
 NOT_THERE = "a sequence in the formula isn't there"
+TOO_SHORT = "too much work to get to the end of the b-file"
+# With binomial(n^2, k^2) and binomial(n k, k^2). One term takes over a minute, but fit_series counts less work
+TOO_SLOW = {206851, 228905}
 USED = re.compile(r"A(\d{6})")
 # The exponential generating function of a sequence, as series_writer.py writes it
 EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
@@ -60,6 +64,26 @@ def known_terms(id, text, used_by_another=False):
     terms = [int(term) for term in entry["terms"].split(",")]
     longer = None if used_by_another else longer_list(id, entry["offset"], terms, MOST_TERMS)
     return entry["offset"], longer or terms
+
+
+def end_of_bfile(id):
+    """The last n in the b-file, which can have more than MOST_TERMS, or None if there is no b-file."""
+    path, last = BFILES / f"b{id:06}.txt", None
+    if path.exists():
+        with path.open(encoding="utf-8", errors="replace") as lines:
+            for line in lines:
+                words = line.split("#")[0].split(maxsplit=1)
+                last = int(words[0]) if len(words) == 2 else last
+    return last
+
+
+def up_to(numbers, last):
+    """The numbers of a row, or None if its largest n is before the last one in the b-file. fit_series only gets
+    MOST_TERMS terms, so if a few are missing, such as n = 20000 after 0 to 19999, that isn't more work."""
+    *others, largest = numbers.split()
+    if last is None or last <= int(largest):
+        return numbers
+    return " ".join([*others, str(last)]) if last <= 1.01 * int(largest) else None
 
 
 def run_or_reuse(command, text, reuse):
@@ -201,6 +225,12 @@ def rows_for(tool, entries, read_entries=lambda ids: []):
     for id, offset, answer in answers_for(tool, entries, read_entries):
         if answer[0] == "fits":
             _, _, numbers, formula = answer
+            if id in TOO_SLOW:
+                left_out[id] = "too much work"
+                continue
+            if (numbers := up_to(numbers, end_of_bfile(id))) is None:
+                left_out[id] = TOO_SHORT
+                continue
             lines.append((id, csv_line([f"A{id:06}", offset, "series", "", numbers, "", formula])))
         else:
             left_out[id] = answer[1]

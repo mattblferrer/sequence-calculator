@@ -114,6 +114,9 @@ static void run(const Piece &piece, mutex &lock) {
         if (piece.at_once) {
             Num last = 0;
             for (auto &[n, value] : check.terms) last = max(last, n);
+            const auto largest = check.native->largest;  // the list ignores it, but the calculator doesn't
+            if (largest && last > Num(*largest))
+                throw runtime_error("the calculator only goes up to n = " + std::to_string(*largest));
             all = check.native->list(last.small(), limits);
         }
         for (size_t i = piece.from; i < piece.to; i++) {

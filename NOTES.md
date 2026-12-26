@@ -294,6 +294,12 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   Reading those added 124 sequences.
 - **`check_native` computes few terms alone,** as for the constants, because one term of a series takes as long as the list
   of all of them. It still compares every term. That takes 1 to 3 minutes for 1,500 sequences instead of 8 to 30.
+- **The calculator has to get to the end of the b-file.** `fit_series` only sees its first 20,000 terms, and
+  `check_native` compared all terms from one calculation without looking at the largest n of the row. So A291748 would
+  have passed or failed by chance: its row stops at n = 50,000, and its b-file at 100,000. Now `power_series.py` leaves
+  such a sequence out, and `check_native` fails it.
+- **A206851 and A228905 are left out by hand.** One term takes over a minute, because of binomials such as
+  binomial(n^2, k^2), and `fit_series` counts only a fifth of that work.
 - **What could be added:** the two kinds above with the most sequences, lattices and Dirichlet series, McKay-Thompson
   series (they need the formulas for each class), and systems of equations with several unknown series.
 

@@ -358,6 +358,23 @@ def test_script():
             assert result.stdout.strip() == str(expected), (id, result.stdout, result.stderr)
 
 
+def test_long_bfiles():
+    """check_native compares the whole b-file, so a sequence is left out if the calculator doesn't get to its end."""
+    numbers = "0 1 0 19999"
+    assert [power_series.up_to(numbers, last) for last in (None, 500, 20000, 50000)] == [
+        numbers, numbers, "0 1 0 20000", None]
+    entries = [(999997, entry("%N Expansion of 1/(1-x).", "%O 0,3", f"%S {','.join(map(str, ONES))}"))]
+    folder = power_series.BFILES
+    with tempfile.TemporaryDirectory() as name:
+        power_series.BFILES = Path(name)
+        for last, fits in ((100, True), (10 ** 9, False)):
+            (Path(name) / "b999997.txt").write_text(f"# made up\n0 1\n{last} 1\n\n# the end\n")
+            assert power_series.end_of_bfile(999997) == last
+            lines, left_out = rows_for(sys.argv[1], entries)
+            assert (len(lines) == 1) == fits and left_out == ({} if fits else {999997: power_series.TOO_SHORT})
+    power_series.BFILES = folder
+
+
 def main():
     for name, test in list(globals().items()):
         if name.startswith("test_"):
