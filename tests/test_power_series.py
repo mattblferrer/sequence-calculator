@@ -298,6 +298,23 @@ def test_sequences_in_formulas():
     assert [id for id, _ in lines] == [999003] and lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines
     assert left_out == {999004: "a sequence in the formula isn't there"}
 
+    # In the same run, A999001 needs A999002, and that one A999003. Two that need each other are left out.
+    entries = [(999001, text("Partial sums of A999002.", twice)), (999002, text("Partial sums of A999003.", once)),
+               (999003, others[999001]),
+               (999004, text("Partial sums of A999005.", once)), (999005, text("Partial sums of A999004.", once))]
+    lines, left_out = rows_for(sys.argv[1], entries)
+    assert [id for id, _ in lines] == [999001, 999002, 999003], lines
+    assert lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines[0]
+    assert left_out.keys() == {999004, 999005}
+
+
+def test_groups():
+    """A long run is split into groups, and the answers stay in order."""
+    power_series.GROUP = 2
+    results = answers(*((999990 + i, 0, [(i + 1) ** n for n in range(20)], [f"0 1 0 1/(1-{i + 1}*x)"]) for i in range(5)))
+    assert [row[3] for row in results] == [f"1/(1-{i + 1}*x)" for i in range(5)], results
+    power_series.GROUP = 500
+
 
 def test_script():
     """From the entries to a table, and to the calculator."""
