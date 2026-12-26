@@ -84,7 +84,7 @@ The first full family, and the test of the whole approach.
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
 - [ ] **P9.1** Power series (SR)
-- [ ] **P9.2** Multiplicative functions (MU)
+- [x] **P9.2** Multiplicative functions (MU)
 - [ ] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [ ] **P9.4** Formulas (FM), then other recurrences (RC)
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)

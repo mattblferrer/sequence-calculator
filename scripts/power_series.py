@@ -1,6 +1,6 @@
 """Makes the lines of web/data/tables for a batch of power series, from the generating functions in the OEIS entries.
 
-usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder]
+usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder], or A002288,A007332 for SR-2
 
 It reads the entries from the current commit of a local clone. oeis_series.py translates the generating functions that
 they state as a fact, and the program fit_series (made by the native build) keeps the first one that gives every known
@@ -36,6 +36,12 @@ NOT_THERE = "a sequence in the formula isn't there"
 USED = re.compile(r"A(\d{6})")
 # The exponential generating function of a sequence, as series_writer.py writes it
 EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
+# Generating functions that oeis_series.py can't read, in the form of its suggestions: factorials, step, shift, formula
+BY_HAND = {
+    # its name, with u1 = eta(q)^8 and u4 = 32 x eta(q^4)^8 put in, and the power of x that eta(q) leaves out
+    226010: "0 1 0 x*eta(x)^8*(eta(x)^8+32*x*eta(x^4)^8)*(eta(x)^16-64*x*eta(x)^8*eta(x^4)^8-1024*x^2*eta(x^4)^16)"
+            "/eta(x^2)^4",
+}
 
 
 def known_terms(id, text, used_by_another=False):
@@ -135,7 +141,7 @@ def answers_for(tool, entries, read_entries, depth=DEEPEST):
     found, questions = [], []
     for id, text in entries:
         offset, terms = known_terms(id, text, depth < DEEPEST)
-        if made := suggestions(text, terms, offset):
+        if made := [BY_HAND[id]] if id in BY_HAND else suggestions(text, terms, offset):
             questions.append((id, offset, terms, made))
         else:
             found.append((id, offset, ["none", "no generating function that can be read"]))
@@ -160,10 +166,13 @@ def rows_for(tool, entries, read_entries=lambda ids: []):
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
-    batch = families.parse_batch(sys.argv[3])
-    if batch[0] != "series":
-        sys.exit("only batches of SR are power series")
-    ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
+    if re.fullmatch(r"A\d{6}(,A\d{6})*", sys.argv[3]):
+        ids = {int(id[1:]) for id in sys.argv[3].split(",")}
+    else:
+        batch = families.parse_batch(sys.argv[3])
+        if batch[0] != "series":
+            sys.exit("only batches of SR are power series")
+        ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
 
     def read_entries(wanted):
         files = [f"seq/A{id // 1000:03}/A{id:06}.seq" for id in sorted(wanted)]

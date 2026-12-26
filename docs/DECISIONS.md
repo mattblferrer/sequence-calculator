@@ -1,6 +1,6 @@
 # Decisions
 
-D1 to D4, D11 and D13 to D21 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+D1 to D4, D11 and D13 to D24 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
 The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
 
@@ -19,7 +19,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D11 | Which label for a recurrence listed in the OEIS? | **What the OEIS says**, chosen by the developer. **Native** if it lists the recurrence as a fact. **Unproven** if it calls the recurrence or generating function a conjecture or empirical, mentions no proof, and has no other formula (D20). |
 | D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
 | D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
-| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, and physical constants such as the electron mass are left out. |
+| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, physical constants such as the electron mass, and those that NOTES.md lists as too hard (since P9.2) are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
 | D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
@@ -29,6 +29,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D21 | Which format do the files in `web/data/` have? | **CSV with named columns for `tables/`**, because the meaning of its columns depends on the row. Chosen by the developer. `names/` and `terms/` stay plain text: many names have commas, and a spreadsheet would round long terms. |
 | D22 | When is a pull request ready to merge? | **When it isn't a draft and the tests are green**, chosen by the developer. GitHub Actions makes it a draft while steps are left. For that, `scripts/ready.py` compares the code and site data with those of the last full check, recorded in `docs/ledger/checked.json`. `scripts/finish.py` does what is left, also in a cloud session, one pull request at a time. |
 | D23 | What do titles of commits and pull requests look like? | **`area: Verb what changed (ID)`**, chosen by the developer. The area is a family or a part of the repo, and the ID is the checklist item, such as P9.3, or else the batch, sequence or decision. See AGENTS.md, "Titles". `scripts/ready.py` checks it, but only for commits made after this rule. |
+| D24 | What if the b-file of A357975 is wrong? | **Use the definition**, chosen by the developer. Its b-file leaves out every prime factor above 229, so 4,655 of its 10,000 terms are wrong, from n = 233 on. The terms in the entry, its programs and A109763 all agree with the definition. `tools/wrong_bfiles.csv` lists how many terms are wrong. `check_native` reports them, and fails if the number changes or a term in the entry is wrong. That is the only exception to D18, and another b-file needs its own decision. |
 
 ## Changes
 
@@ -43,3 +44,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-26, D23:** added.
 - **2026-12-26, D14:** physical constants are left out too, both measured ones and those that are exact by definition, because
   their digits don't come from mathematics.
+- **2026-12-26, D24:** added.

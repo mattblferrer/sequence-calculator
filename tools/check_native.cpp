@@ -7,6 +7,7 @@
 //   --reference DIR                       made by scripts/import_oeis.py (default reference). Without it, the exit code
 //                                         is 77, which CTest shows as skipped
 //   --tables DIR                          has tables/ in it (default web/data)
+//   --wrong-bfiles FILE                   the b-files that are known to be wrong (default tools/wrong_bfiles.csv)
 
 #include <atomic>
 #include <chrono>
@@ -33,12 +34,36 @@ static string read_file(const fs::path &path) {
     return text.str();
 }
 
+// A b-file that is known to be wrong (D24): its terms before n = from are right, and exactly this
+// many of the others are wrong.
+struct WrongBfile {
+    ll from, wrong;
+};
+
+// Lines such as A357975,233,4655,"why", after one with the names of the columns.
+static map<int, WrongBfile> read_wrong_bfiles(const fs::path &path) {
+    map<int, WrongBfile> found;
+    istringstream lines(read_file(path));
+    string line;
+    getline(lines, line);
+    while (getline(lines, line)) {
+        istringstream row(line);
+        string id, from, wrong;
+        getline(row, id, ',');
+        getline(row, from, ',');
+        getline(row, wrong, ',');
+        found[stoi(id.substr(1))] = {stoll(from), stoll(wrong)};
+    }
+    return found;
+}
+
 // One sequence. The threads share its terms, because a single one would take minutes for some of the long lists.
 struct Check {
     const NativeSequence *native;
     string text, problem;  // the line to print about it, and why it failed without a wrong term
-    vector<pair<Num, Num>> terms;  // n and a(n)
-    atomic<int> wrong = 0;
+    vector<pair<Num, Num>> terms;  // n and a(n), first those in the b-file
+    size_t in_bfile = 0;
+    set<size_t> wrong;  // which of the terms
 };
 
 struct Piece {
@@ -73,7 +98,8 @@ static void prepare(Check &check, const Engine &engine, bool has_bfile, const fs
     if (published->offset != native.offset) check.problem = "they start at n = " + std::to_string(published->offset);
     if (has_bfile) {
         check.terms = read_bfile(reference / "bfiles" / ("b" + id.substr(1) + ".txt"));
-        check.text += std::to_string(check.terms.size()) + " in the b-file, ";
+        check.in_bfile = check.terms.size();
+        check.text += std::to_string(check.in_bfile) + " in the b-file, ";
         if (check.terms.empty()) check.problem = "the b-file isn't there: run scripts/fetch_bfiles.py";
     }
     for (size_t i = 0; i < published->terms.size(); i++)
@@ -94,7 +120,10 @@ static void run(const Piece &piece, mutex &lock) {
             auto &[n, value] = check.terms[i];
             const Num term = piece.at_once ? all.at((n - Num(check.native->offset)).small())
                                            : compute_native(*check.native, n, limits);
-            check.wrong += term != value;
+            if (term != value) {
+                lock_guard<mutex> guard(lock);
+                check.wrong.insert(i);
+            }
         }
     }
     catch (const exception &error) {
@@ -132,7 +161,23 @@ static void run_all(vector<Check> &checks) {
     for (thread &worker : workers) worker.join();
 }
 
-static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference) {
+// Takes the wrong terms of a b-file that is known to be wrong out of those that count, and says how many there are. If
+// they aren't exactly the ones that are known, the sequence fails. The terms in the entry always count.
+static void allow(Check &check, const WrongBfile &known) {
+    const auto entry = check.wrong.lower_bound(check.in_bfile);
+    const ll wrong = distance(check.wrong.begin(), entry);
+    const bool before = any_of(check.wrong.begin(), entry,
+                               [&](size_t i) { return check.terms[i].first < Num(known.from); });
+    if (wrong != known.wrong || before) {
+        check.problem = std::to_string(wrong) + " wrong in the b-file, which isn't what tools/wrong_bfiles.csv says";
+        return;
+    }
+    check.text += std::to_string(wrong) + " of them known to be wrong there, ";
+    check.wrong.erase(check.wrong.begin(), entry);
+}
+
+static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference,
+                     const map<int, WrongBfile> &wrong_bfiles) {
     static constexpr size_t GROUP = 50;  // the b-files of all sequences together don't fit in memory
     set<string> with_bfile;
     istringstream listed(read_file(reference / "bfiles.txt"));
@@ -151,9 +196,12 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
             prepare(checks[i], engine, with_bfile.count(a_number(checks[i].native->id)), reference);
         }
         run_all(checks);
-        for (const Check &check : checks) {
-            cout << check.text << (check.problem.empty() ? std::to_string(check.wrong) + " wrong" : check.problem) << "\n";
-            failed += check.wrong > 0 || !check.problem.empty();
+        for (Check &check : checks) {
+            const auto known = wrong_bfiles.find(check.native->id);
+            if (known != wrong_bfiles.end() && check.problem.empty()) allow(check, known->second);
+            cout << check.text
+                 << (check.problem.empty() ? std::to_string(check.wrong.size()) + " wrong" : check.problem) << "\n";
+            failed += !check.wrong.empty() || !check.problem.empty();
             terms += check.terms.size();
         }
     }
@@ -204,10 +252,12 @@ static vector<const NativeSequence *> read_list(const Engine &engine, const stri
 }
 
 int main(int argc, char **argv) {
-    map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"}};
+    map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"},
+                                {"--wrong-bfiles", "tools/wrong_bfiles.csv"}};
     for (int i = 1; i < argc; i += 2) {
         if (!options.count(argv[i]) || i + 1 == argc) {
-            cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR]\n";
+            cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR] "
+                    "[--wrong-bfiles FILE]\n";
             return 2;
         }
         options[argv[i]] = argv[i + 1];
@@ -232,5 +282,5 @@ int main(int argc, char **argv) {
     for (const NativeSequence *native : sequences)
         for (vector<string> paths; !(paths = engine.missing_files(native->id)).empty();)
             for (const string &path : paths) engine.add_file(path, read_file(reference / path));
-    return check_all(engine, sequences, reference);
+    return check_all(engine, sequences, reference, read_wrong_bfiles(options["--wrong-bfiles"]));
 }

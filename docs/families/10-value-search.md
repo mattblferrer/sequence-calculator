@@ -4,7 +4,7 @@
 
 a(n) is the least, largest or nearest number that fits a condition on n.
 
-3 of 17,209 are native. [All families](README.md)
+3 of 17,212 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -180,4 +180,4 @@ a(n) is the least, largest or nearest number that fits a condition on n.
 | [ ] VS-170 | A398149 to A399929 | 0/100 |  |
 | [ ] VS-171 | A399941 to A401494 | 0/100 |  |
 | [ ] VS-172 | A401508 to A403503 | 0/100 |  |
-| [ ] VS-173 | A403520 to A403993 | 0/16 |  |
+| [ ] VS-173 | A130542 to A403993 | 0/19 |  |
