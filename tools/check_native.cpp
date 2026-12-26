@@ -34,7 +34,7 @@ static string read_file(const fs::path &path) {
     return text.str();
 }
 
-// A b-file that is known to be wrong (D23): its terms before n = from are right, and exactly this
+// A b-file that is known to be wrong (D24): its terms before n = from are right, and exactly this
 // many of the others are wrong.
 struct WrongBfile {
     ll from, wrong;

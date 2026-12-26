@@ -11,6 +11,7 @@
 // The digits of a negative number are those without its sign, so then the expression gets a minus. Some entries have an
 // offset that doesn't say where the point is, and give the digits of 10 x, for example. Then the expression is changed to
 // that. This only depends on the first digits, and all of them have to fit after it.
+// An equation comes as solve(x^2-2,?), and this puts the start there, from the first digits. It takes as few as it can.
 
 #include <atomic>
 #include <chrono>
@@ -70,7 +71,11 @@ static string adjusted(const string &expression, const Known &known) {
     const ll shift = llround(places);
     if (fabs(places - (double)shift) > 1e-3) throw runtime_error("the first digits are different");
     if (abs(shift) > 12) throw runtime_error("the point is far away from where the offset says");
-    const bool simple = expression.find_first_of("+-") == string::npos;
+    bool simple = true;  // no brackets needed
+    for (size_t i = 0, depth = 0; i < expression.size(); i++) {
+        depth += (expression[i] == '(') - (expression[i] == ')');
+        simple = simple && (depth > 0 || (expression[i] != '+' && expression[i] != '-'));
+    }
     string result = x.value.sign < 0 || (shift != 0 && !simple) ? "(" + expression + ")" : expression;
     if (x.value.sign < 0) result = expression[0] == '-' && expression.find_first_of("+-", 1) == string::npos
                                        ? expression.substr(1)
@@ -79,9 +84,40 @@ static string adjusted(const string &expression, const Known &known) {
     return result;
 }
 
+// The number that the first digits stand for, such as 1.41
+static string beginning(const Known &known, size_t count) {
+    string digits = known.offset < 0 ? string(-known.offset, '0') : "";
+    for (const Num &digit : known.digits) digits += digit.to_string();
+    const size_t before = max(known.offset, 0LL), zeros = digits.find_first_not_of('0');
+    if (known.base != 10 || zeros == string::npos) throw runtime_error("the start isn't known");
+    const size_t length = max(zeros + count, before);
+    if (length > 17 || length > digits.size()) throw runtime_error("the start is too large or too small");
+    return (before ? digits.substr(0, before) : "0") + (length > before ? "." + digits.substr(before, length - before) : "");
+}
+
+// Puts the start into an equation, with as few digits as possible. Its solution can be a negative number.
+static string with_start(const string &equation, const Known &known) {
+    const size_t at = equation.find('?');
+    string problem;
+    for (size_t count : {2, 3, 4, 6, 9, 14}) {
+        for (const char *sign : {"", "-"}) {
+            try {
+                const string expression = equation.substr(0, at) + sign + beginning(known, count) + equation.substr(at + 1);
+                const string result = adjusted(expression, known);
+                if (result == (*sign ? "-" : "") + expression) return result;  // a solution with the sign of the start
+                if (problem.empty()) problem = "the first digits are different";
+            }
+            catch (const exception &error) {
+                if (problem.empty()) problem = error.what();
+            }
+        }
+    }
+    throw runtime_error(problem);
+}
+
 // Throws an error that says what is wrong, or returns the expression that gives all digits
 static string fitting(const string &suggested, const Known &known) {
-    const string expression = adjusted(suggested, known);
+    const string expression = suggested.find('?') == string::npos ? adjusted(suggested, known) : with_start(suggested, known);
     const NativeSequence sequence =
         read_constant({known.offset, "", known.base == 10 ? "" : std::to_string(known.base), "", expression});
     const ll last = known.offset + (ll)known.digits.size() - 1;

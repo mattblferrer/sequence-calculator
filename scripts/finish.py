@@ -2,7 +2,7 @@
 
 usage: python scripts/finish.py path/to/oeisdata
 
-It takes about 20 minutes in a cloud session, and 45 the first time, to download the b-files. Finish one pull request
+It takes about an hour in a cloud session, and longer the first time, to download the b-files. Finish one pull request
 at a time, just before it is merged, because the next one then has to include it. The steps are
   1. merge origin/main. It resolves conflicts in the ledger, the tables and generated files. If there are others, it
      stops: resolve them, "git add" the files, and run it again
@@ -45,12 +45,13 @@ def script(name, *arguments):
     run(sys.executable, ROOT / "scripts" / name, *arguments)
 
 
-def commit(message):
+def commit(change, *details):
     """Commits everything, if there is anything. The branch had no changes at the start, so these are all ours."""
+    message = "\n\n".join([f"finish: {change}", *details])
     git("add", "--all")
     if git("diff", "--cached", "--quiet", fine=(0, 1))[0]:
         git("commit", "--quiet", "-m", message)
-        print(f"committed: {message}")
+        print(f"committed: {change}")
 
 
 # ---- merging main ----
@@ -142,7 +143,7 @@ def run_steps(files, oeisdata):
         script(name, *arguments)
     for file in files:
         file.unlink()
-    commit(f"Run the steps that were left: {', '.join(dict.fromkeys(name for name, _ in steps))}")
+    commit("Run the steps that were left", "\n".join(dict.fromkeys(name for name, _ in steps)))
 
 
 # ---- the full check ----
@@ -178,9 +179,9 @@ def full_check(oeisdata):
     script("families.py", "check", NATIVE / "check_native")
     run(sys.executable, ROOT / "tests" / "test_families.py")
     run(sys.executable, ROOT / "tests" / "test_site_data.py", NATIVE / "seqcalc", "--finishing")
-    commit(f"Record {len(new)} new native sequences" if new else "Update the ledger")
+    commit(f"Record {len(new):,} new native sequences" if new else "Update the ledger")
     (ROOT / RECORD).write_text(json.dumps(ready.checksums("HEAD"), indent=2) + "\n", encoding="utf-8", newline="\n")
-    commit("Record which code and site data passed the full check")
+    commit("Record the full check")
 
 
 def main():
@@ -203,7 +204,7 @@ def main():
         run("cmake", "--build", "--preset", "native")
         run_steps(files, oeisdata)
     script("families.py", "pages")  # the merge took those of main, and a test compares them with the ledger
-    commit("Write the pages of the families again")
+    commit("Write the family pages again")
     if not ready.passed_full_check():
         full_check(oeisdata)
     if left := ready.whats_left():

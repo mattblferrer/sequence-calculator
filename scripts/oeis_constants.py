@@ -1,8 +1,9 @@
 """Reads expressions for constants from OEIS entries, and writes them as src/native/constants.hpp wants them.
 
 suggestions(text, known) gives those that an entry states as a fact: in its name, such as "Decimal expansion of
-2*Pi/sqrt(3).", or in a formula, such as "Equals 1 + Gamma(1/4)/Pi." The program fit_constants then checks which of them
-gives the digits.
+2*Pi/sqrt(3).", or in a formula, such as "Equals 1 + Gamma(1/4)/Pi." An equation such as "least x > 0 satisfying x^2 =
+2*cos(x)" becomes solve(x^2-2*cos(x),?). The program fit_constants then checks which of them gives the digits, and puts a
+number near the solution where the question mark is.
 
 formula_trees.py reads a formula. Here are the names of constants and functions, and the words that entries use for them.
 What none of them knows is left out.
@@ -12,7 +13,7 @@ import re
 from fractions import Fraction
 from math import comb, factorial, prod
 
-from formula_trees import CONSTANTS, Unreadable, constant, read, read_whole, replaced
+from formula_trees import CONSTANTS, Unreadable, constant, names_in, read_whole, replaced
 from oeis_formulas import split_lines
 
 MOST_SUGGESTIONS = 8  # for one sequence
@@ -156,8 +157,9 @@ def zeta_slope_at(s):
 
 
 class Writer:
-    def __init__(self, names, known):
+    def __init__(self, names, known, unknown=None):
         self.names, self.known = names, known  # what letters stand for, as trees, and {A-number: expression}
+        self.unknown = unknown  # the letter that an equation is for
 
     def write(self, tree):
         if (value := constant(tree)) is not None:
@@ -191,8 +193,10 @@ class Writer:
         return value
 
     def name(self, name):
+        if name == self.unknown:
+            return "x", 3
         if name in self.names:
-            inside = Writer({other: tree for other, tree in self.names.items() if other != name}, self.known)
+            inside = Writer({other: tree for other, tree in self.names.items() if other != name}, self.known, self.unknown)
             return inside.write(self.names[name])
         if name in NAMES:
             return NAMES[name], 3
@@ -211,7 +215,7 @@ class Writer:
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
     def call(self, name, arguments):
-        if name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
+        if name == self.unknown or name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
             if len(arguments) == 1:
                 return times(self.name(name), (bracketed(self.write(arguments[0]), 2), 3))
         name = SAME.get(name, name)
@@ -292,7 +296,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
 ]]
 FILLER = re.compile(r"^(?:(?:the|a|this|that|constant|number|numbers|value|real|positive|negative|irrational|transcendental|"
                     r"limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
-WHERE = re.compile(r"\b(?:where|with|and|for|here|if)\b *", re.IGNORECASE)
+WHERE = re.compile(r"\b(?:where|with|and|for|here|if|case)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
@@ -338,8 +342,49 @@ def sides(text):
             text = text[following.end():] if following else ""
 
 
+# ---- equations ----
+
+EQUATION = re.compile(
+    r"\b(?:satisf(?:ying|ies|y)|having|such that|(?:roots?|zeros?|solutions?|root \w|solution \w|zero \w)(?: \w+)? (?:of|to|for)|"
+    r"fixed point of|minimal polynomial(?: of [^:=]{1,40}?)?(?: is|:| =)|solves|defined by|given by|where|equations?)"
+    r"(?: (?:the|this|its|an?|cubic|quartic|quintic|sextic|septic|polynomial|equation|transcendental|function|identity|"
+    r"trigonometric|algebraic|irreducible|minimal|following|is|real|positive|negative|unique|smallest|largest))*:? +",
+    re.IGNORECASE)
+
+
+def unknown_in(tree, names):
+    """The letter that an equation is for: the only one that isn't known, or x"""
+    letters = {name for name in names_in(tree) if len(name) == 1 and name not in names}
+    strangers = {name for name in letters if name not in NAMES and name not in CONSTANTS}
+    for found in (strangers, letters & {"x"}, letters - {"e", "E"}):
+        if len(found) == 1:
+            return found.pop()
+    raise Unreadable("no equation for one letter")
+
+
+def equations(line, names, known):
+    """Expressions such as solve(x^2-2,?), or what is wrong"""
+    line = re.sub(r",? *[(\[]negated[)\]]|, negated", "", line)
+    for match in EQUATION.finditer(line):
+        try:
+            tree, rest = read_whole(line[match.end():])
+            if equals := re.match(r"\s*=(?!=)", rest):
+                other, rest = read_whole(rest[equals.end():])
+                tree = tree if other == ("number", 0) else ("-", tree, other)
+            unknown = unknown_in(tree, names)
+            if match[0].lower().startswith("fixed point"):
+                tree = "-", tree, ("name", unknown)
+            text, _ = Writer(names, known, unknown).write(tree)
+            if not re.search(r"\bx\b", text) or text == "x":
+                raise Unreadable(f"an equation without {unknown}")
+            yield f"solve({text},?)", None
+        except (Unreadable, RecursionError, ZeroDivisionError) as problem:
+            yield None, f"an equation, {problem}"
+
+
 def lines_of(text):
-    """(base, [the parts of the entry that can say what the constant is]), or None if it isn't about digits"""
+    """(base, [the parts of the entry that can say what the constant is], [the name and formulas]), or None if it isn't
+    about digits"""
     facts, _, _ = split_lines(text)
     if not facts:
         return None
@@ -353,19 +398,21 @@ def lines_of(text):
         if match := IN_BASE.search(name):
             base, name = int(match[1]), name[:match.start()] + name[match.end():]
         name = name[start.end():]
-    lines = [name] if start and start.start() < 40 else []
+    says_digits = start and start.start() < 40
+    is_constant = says_digits or re.search(r"^%K A\d+ .*\bcons\b", text, re.MULTILINE)
+    lines, all_lines = [name] if says_digits else [], [name, *others] if is_constant else []
     if start and (inside := re.search(r"(?:[,;:]| i\.e\.,?| that is,?| or| namely| \() *(?:i\.e\.,? *|or |namely |equal to |= *)?(?=\S+)", name)):
         lines.append(name[inside.end():])
     for line in others:
         if match := EQUALS.match(line):
             lines.append(line[match.end():])
-    return base, lines
+    return base, lines, all_lines
 
 
 def suggestions(text, known):
     """(base, [expressions], why there are no more)"""
     found, problems = [], []
-    base, lines = lines_of(text) or (10, [])
+    base, lines, all_lines = lines_of(text) or (10, [], [])
     for line in lines:
         line = in_symbols(SIGNED.sub("", line))
         names = definitions_in(line)
@@ -387,4 +434,11 @@ def suggestions(text, known):
                         found.append(expression)
                 except (Unreadable, RecursionError, ZeroDivisionError) as problem:
                     problems.append(str(problem) or "it is too deep")
+    for line in all_lines if base == 10 else ():
+        line = in_symbols(SIGNED.sub("", line))
+        for expression, problem in equations(line, definitions_in(line), known):
+            if problem:
+                problems.append(problem)
+            elif expression not in found and len(expression) <= TOO_LONG:
+                found.append(expression)
     return base, found[:MOST_SUGGESTIONS], problems

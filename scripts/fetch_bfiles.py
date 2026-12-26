@@ -33,7 +33,7 @@ def listed():
 
 @cache
 def wrong_bfiles():
-    """The sequences whose b-file is known to be wrong (D23). check_native reads the same file."""
+    """The sequences whose b-file is known to be wrong (D24). check_native reads the same file."""
     with (ROOT / "tools" / "wrong_bfiles.csv").open(encoding="utf-8", newline="") as lines:
         return {int(row["sequence"][1:]) for row in csv.DictReader(lines)}
 

@@ -8,6 +8,7 @@ It looks at what main would be after the merge, without changing anything. That 
   - there are no conflicts
   - docs/to_finish/ is empty. A session leaves its remaining steps there, in a file with the name of its branch
   - the code and site data are exactly those that passed the last full check, recorded in docs/ledger/checked.json
+  - the titles of the new commits have the right format, see titles.py. --github checks that of the pull request too
 
 So a branch that doesn't change the code or the site data stays ready when main moves on, and any other has to be
 finished again after another one is merged.
@@ -20,6 +21,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+
+import titles
 
 ROOT = Path(__file__).parent.parent
 TO_FINISH = "docs/to_finish"
@@ -46,6 +49,17 @@ def passed_full_check(tree="HEAD", folder=ROOT):
     return code == 0 and json.loads(record) == checksums(tree, folder)
 
 
+def bad_titles(head, main, folder=ROOT):
+    """The new commits with a title in the wrong format, as a list of short texts"""
+    bad = []
+    for line in git("log", "--no-merges", "--format=%h %s", f"{main}..{head}", folder=folder)[1].splitlines():
+        commit, _, title = line.partition(" ")
+        has_rule = git("cat-file", "-e", f"{commit}:scripts/titles.py", folder=folder, fine=(0, 128))[0] == 0
+        if has_rule and (mistake := titles.mistake(title)):
+            bad.append(f"the title of commit {commit} {mistake}")
+    return bad
+
+
 def whats_left(head="HEAD", main="origin/main", folder=ROOT):
     """What has to be done before the merge, as a list of short texts"""
     conflicts, output = git("merge-tree", "--write-tree", "--name-only", "--no-messages", main, head, folder=folder,
@@ -58,7 +72,7 @@ def whats_left(head="HEAD", main="origin/main", folder=ROOT):
         left.append(f"steps left in {', '.join(steps)}")
     if not passed_full_check(tree, folder):
         left.append("the full check has to run")
-    return left
+    return left + bad_titles(head, main, folder)
 
 
 def github(*arguments):
@@ -72,6 +86,8 @@ def update_pull_requests():
         number, commit = pull["number"], pull["head"]["sha"]
         git("fetch", "--quiet", "origin", f"refs/pull/{number}/head")
         left = whats_left(commit)
+        if mistake := titles.mistake(pull["title"]):
+            left.insert(0, f"the title {mistake}")
         text = f"Not finished: {'; '.join(left)}" if left else "Finished. Merge it once the tests are green too"
         if len(text) > MOST_CHARACTERS:
             text = text[:MOST_CHARACTERS - 3] + "..."

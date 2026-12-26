@@ -215,7 +215,7 @@ def main():
     lists += [(398964, n, [cubes_and_square(n)]) for n in (2**10, 3**6, 5**4, 7**4, 11**3)]
     lists += [(id, n, [pairs(n, f, g, total)]) for id, (f, g, total) in CURVES.items()
               for n in (2**13, 3**8, 5**5, 7**4, 11**3, 31**2, 31**3)]
-    lists.append((357975, 1, half_prime_indices(3000)))  # its b-file is wrong from n = 233 on (D23)
+    lists.append((357975, 1, half_prime_indices(3000)))  # its b-file is wrong from n = 233 on (D24)
     for id, start, found in lists:
         assert len(BY_HAND[id]) == 2, f"A{id:06} has coefficients"
         lines.append(f"A{id:06}\t{start}\t{' '.join(map(str, found))}\t||{BY_HAND[id][0]}\n")
