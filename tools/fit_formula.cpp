@@ -118,6 +118,7 @@ struct Candidate {
 
 static string answer_for(const Sequence &sequence, bool quick) {
     if (find_native(sequence.id)) return "none\tbuilt in already";
+    if ((ll)sequence.terms.size() < SPARE) return "none\ttoo few terms to compare with";
     const vector<Num> &terms = sequence.terms;
     const ll count = (ll)terms.size(), last = sequence.offset + count - 1;
     vector<Candidate> candidates;
