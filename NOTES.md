@@ -35,6 +35,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
   about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
 - **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
+- **SIMD could add more** (P11.5, P11.6). An earlier prototype was this much faster than the old NTT, for 900 to 999,000
+  digits. For the command line, that is the old NTT without its problem with `-O3`:
+
+  | Version | Multiply | Square |
+  |---|---|---|
+  | Page, regular C++ | 1.3 to 1.9 times | 1.7 to 2.5 times |
+  | Page, SIMD128 | 1.7 to 2.2 times | 2.2 to 3.2 times |
+  | Command line, AVX2 | 2.1 to 4.0 times | 2.7 to 4.4 times |
+
+  The NTT in regular C++ is now faster than in that prototype, so measure again what SIMD adds to it.
+- **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
+  separate task.
 
 ## Data
 

@@ -94,6 +94,7 @@ It already has decimal I/O, comparison, `+ - * / %` with truncation toward zero,
 | `is_odd`, conversion to `long long` with a range check | Limbs are base 10^9, so parity is the lowest bit of the lowest limb. |
 | and, or, xor in two's complement | Limbs are decimal, so convert to base 2^30 and back. This is slow for huge numbers. |
 | digit sum and digital root in any base | Base 10 can read the limbs directly. |
+| a faster NTT | Montgomery multiplication, and one transform less for squares. Versions with SIMD128 for the page and AVX2 for the command line can follow (P11). The one in regular C++ stays, as the fallback for processors without AVX2 and to test the others against. |
 
 ### Two traps
 
