@@ -120,6 +120,7 @@ static Real inverse_root(const Real &a, ll k) {
 Real root(const Real &a, ll k) {
     const Precision &precision = a.precision;
     if (k == 1 || (a.value.is_zero() && a.error == 0)) return a;
+    if (a.value.sign < 0 && a.least_size() > 0) throw EvalError(Failure::Internal, "the root of a negative number");
     double error = 0;
     if (a.error > 0) {
         const double least = a.least_size();
@@ -190,10 +191,17 @@ static BigInt long_power(ll base, ll exponent, Limits &limits) {
     return exponent % 2 ? square * base : square;
 }
 
+// A whole number that is at least x
+static BigInt rounded_up(double x) {
+    int limbs = 0;
+    for (; x >= 1e17; limbs++) x = x / (double)BigInt::BASE * UP;
+    return BigInt((ll)ceil(x)).shift(limbs);
+}
+
 optional<BigInt> digits_up_to(const Real &x, ll base, ll places) {
-    if (!(x.error < 1e17)) return nullopt;
+    if (!(x.error < 1e290)) return nullopt;
     Limits &limits = *x.precision.limits;
-    BigInt value = x.value, error = (ll)ceil(x.error);
+    BigInt value = x.value, error = rounded_up(x.error);
     if (places > 0 && base == 10) {  // only moves the digits
         const ll factor = (ll)pow(10, (double)(places % BigInt::BASE_DIGITS));
         const int limbs = (int)(places / BigInt::BASE_DIGITS);

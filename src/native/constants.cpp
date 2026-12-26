@@ -1,4 +1,4 @@
-// The constants and functions that an expression in constant_digits.cpp can use.
+// The constants and functions that an expression can use, see constants.hpp.
 
 #include "native/constants.hpp"
 
@@ -410,6 +410,101 @@ static Real khinchin(const Precision &result_precision) {
     return exp(total / logarithm(2)).to(result_precision);
 }
 
+// ---- angles ----
+
+static Real sin(const Real &x) { return cos(from(pi, x.precision) / 2 - x); }
+
+// With t = arctan(x) and any y near it, sin(t - y) = sin(t) cos(y) - cos(t) sin(y) = d. As arcsin(d) is d, off by less than
+// |d|^3 for |d| < 1/2, so is y + d. So each step has three times as many right digits, and it starts with a third of them.
+static Real arctan(const Real &x) {
+    const Precision &precision = x.precision;
+    if (x.least_size() > 1000) {  // arctan(x) + arctan(1/x) is pi / 2, or -pi / 2 for x < 0
+        const Real right_angle = from(pi, precision) / 2;
+        return (x.value.sign < 0 ? -right_angle : right_angle) - arctan(Real(1, precision) / x);
+    }
+    if (!(x.size() < 1e15)) return {BigInt(), INFINITY, precision};
+    Real y(0, precision);
+    if (precision.limbs <= 2) {
+        const double start = atan((x.value.sign < 0 ? -1 : 1) * max(0.0, x.size()));
+        y = Real((ll)(1e9 * start), precision).shifted(-1);
+    }
+    else y = arctan(x.to({precision.limbs / 3 + 1, precision.limits})).to(precision);
+    const Real one(1, precision), exact(x.value, 0, precision), cos_t = one / root(one + exact * exact, 2);
+    while (true) {
+        y.error = 0;  // any y near the result is fine to start from
+        const Real d = cos_t * (exact * cos(y) - sin(y));
+        y = y + d;
+        // Is |d|^3 below 1 / 10^places? The slope of arctan is at most 1.
+        if (3 * (int)d.value.a.size() <= 2 * precision.limbs) return {y.value, y.error + 1 + x.error, precision};
+    }
+}
+
+static Real arcsin(const Real &x) { return arctan(x / root(Real(1, x.precision) - x * x, 2)); }
+
+static Real sinh(const Real &x) { return (exp(x) - exp(-x)) / 2; }
+static Real cosh(const Real &x) { return (exp(x) + exp(-x)) / 2; }
+
+// ---- powers, and the functions Gamma and zeta ----
+
+static Real power(const Real &x, const Real &exponent) {
+    if (optional<ll> n = exponent.whole()) return *n >= 0 ? power(x, *n) : Real(1, x.precision) / power(x, -*n);
+    return exp(exponent * log(x));
+}
+
+// Gamma(x) for x = top / bottom between 0 and 1. For any N it is the integral of t^(x - 1) e^-t from 0 to N, which is
+// N^x e^-N times the sum over k >= 0 of N^k / (x (x + 1) ... (x + k)) (https://dlmf.nist.gov/8.7.E1), plus the rest of the
+// integral, which is below e^-N.
+static Real gamma_function(ll top, ll bottom, const Precision &result_precision) {
+    if (top <= 0 || top > bottom || bottom > 1000000) throw EvalError(Failure::Internal, "Gamma needs 0 < x <= 1");
+    const Precision precision = result_precision.more(20);
+    const double places = (double)precision.places();
+    const ll n = (ll)(places * log(10.0)) + 5;  // so e^-N < 1 / 10^places
+    auto part = [&](ll k) -> Part {
+        if (k == 0) return {1, 1, 1};
+        return {n * bottom, top + k * bottom, n * bottom};
+    };
+    // For k > e N the terms are below 1 / x, and each is less than half of the one before. So the rest is below 1 / x.
+    const Part sum = join_all(0, (ll)(2.7183 * (double)n) + 10, part, *precision.limits);
+    // The sum is about e^N, so it is divided by 10^places here, and e^-N multiplied by it.
+    const Real terms(multiply(sum.t, bottom, *precision.limits) / (sum.q * top), 1, precision);
+    const Real decay = exp(Real(log_10(precision.places(), *precision.limits), 200, precision) * precision.places() -
+                           Real(n, precision));
+    Real result = terms * power(root(Real(n, precision), bottom), top) * decay;
+    result.error += (double)n * (double)bottom + 1;  // the rest of the sum, as N^x <= N, and that of the integral
+    return result.to(result_precision);
+}
+
+// zeta(s) for whole s >= 2, from 1 - 1/2^s + 1/3^s - ... = (1 - 2^(1 - s)) zeta(s). As in alternating_log_sum, N terms with
+// the weights of Cohen, Rodriguez Villegas and Zagier are off by about 5.8^-N.
+static Real zeta(ll s, const Precision &precision) {
+    if (s < 2 || s > 100) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 to 100");
+    Limits &limits = *precision.limits;
+    const ll terms = (ll)((double)(precision.places() + 5) / log10(3 + sqrt(8.0))) + 5;
+    BigInt d = 1, next = 3;
+    for (ll i = 0; i < terms; i++) {
+        BigInt after = next * 6 - d;
+        d = std::move(next);
+        next = std::move(after);
+        limits.tick(4 * (1 + (ll)d.a.size()));
+    }
+    BigInt b = -1, c = -d, sum;
+    for (ll k = 0; k < terms; k++) {
+        c = b - c;
+        BigInt term = c * 1000000;  // each division rounds, by less than 1
+        ll divisor = 1;
+        for (ll i = 0; i < s; i++) {
+            if (divisor > 4000000000LL / (k + 1)) term = term / divisor, divisor = 1;
+            divisor *= k + 1;
+        }
+        sum += term / divisor;
+        b = b * (2 * (k + terms)) * (k - terms) / ((2 * k + 1) * (k + 1));
+        limits.tick(20 * (1 + (ll)d.a.size()));
+    }
+    // d is over 10^(places + 5), so all rounding together, below 200 terms / 10^6 parts of 1 / d, doesn't matter
+    const Real alternating(sum.shift(precision.limbs) / (d * 1000000), 2, precision);
+    return alternating + alternating / Real((big_pow(2, s - 1, limits) - BigInt(1)).shift(precision.limbs), 0, precision);
+}
+
 // ---- expressions ----
 
 static const map<string, function<Real(const Precision &)>> CONSTANTS{
@@ -429,7 +524,18 @@ static const map<string, function<Real(const Real &)>> FUNCTIONS{
     {"cbrt", [](const Real &x) { return root(x, 3); }},
     {"log", [](const Real &x) { return log(x); }},
     {"exp", [](const Real &x) { return exp(x); }},
+    {"sin", [](const Real &x) { return sin(x); }},
     {"cos", [](const Real &x) { return cos(x); }},
+    {"tan", [](const Real &x) { return sin(x) / cos(x); }},
+    {"arcsin", [](const Real &x) { return arcsin(x); }},
+    {"arccos", [](const Real &x) { return from(pi, x.precision) / 2 - arcsin(x); }},
+    {"arctan", [](const Real &x) { return arctan(x); }},
+    {"sinh", [](const Real &x) { return sinh(x); }},
+    {"cosh", [](const Real &x) { return cosh(x); }},
+    {"tanh", [](const Real &x) { return sinh(x) / cosh(x); }},
+    {"arcsinh", [](const Real &x) { return log(x + root(x * x + Real(1, x.precision), 2)); }},
+    {"arccosh", [](const Real &x) { return log(x + root(x * x - Real(1, x.precision), 2)); }},
+    {"arctanh", [](const Real &x) { return log((Real(1, x.precision) + x) / (Real(1, x.precision) - x)) / 2; }},
 };
 
 // Calculates while it reads, with one function for each rank of operators.
@@ -447,6 +553,7 @@ private:
     const string &text;
     const Precision &precision;
     size_t at = 0;
+    map<string, Real> known;
 
     [[noreturn]] void fail() { throw EvalError(Failure::Internal, "cannot read the expression " + text); }
     bool accept(char c) {
@@ -484,15 +591,32 @@ private:
     Real sign() {
         if (accept('-')) return -sign();
         const Real base = single();
-        return accept('^') ? power(base, whole_number()) : base;
+        return accept('^') ? power(base, sign()) : base;
     }
     Real single() {
         if (at < text.size() && isdigit((unsigned char)text[at])) return {whole_number(), precision};
         if (accept('(')) return rest_of_brackets();
         const string name = word(isalnum);
-        if (auto constant = CONSTANTS.find(name); constant != CONSTANTS.end()) return constant->second(precision);
+        if (auto constant = CONSTANTS.find(name); constant != CONSTANTS.end()) {
+            auto found = known.find(name);  // each constant is only calculated once
+            if (found == known.end()) found = known.emplace(name, constant->second(precision)).first;
+            return found->second;
+        }
+        if (!accept('(')) fail();
+        if (name == "root") {
+            const Real x = sum();
+            if (!accept(',')) fail();
+            const ll k = whole_number();
+            if (k < 1 || k > 1000 || !accept(')')) fail();
+            return root(x, k);
+        }
+        if (name == "zeta" || name == "Gamma") {
+            const ll top = whole_number(), bottom = accept('/') ? whole_number() : 1;
+            if (!accept(')') || (name == "zeta" && bottom != 1)) fail();
+            return name == "zeta" ? zeta(top, precision) : gamma_function(top, bottom, precision);
+        }
         auto called = FUNCTIONS.find(name);
-        if (called == FUNCTIONS.end() || !accept('(')) fail();
+        if (called == FUNCTIONS.end()) fail();
         return called->second(rest_of_brackets());
     }
     Real rest_of_brackets() {
