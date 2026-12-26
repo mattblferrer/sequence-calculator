@@ -1,0 +1,30 @@
+# Times BigInt on Windows, with the GCC from MSYS2, against an older commit. It isn't a test, so it only runs by hand:
+# Actions, benchmark, "Run workflow". It also runs when this file changes, to see that it still works.
+name: benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Compare with this commit
+        default: 9dbe483 # the last one with the old NTT
+  push:
+    paths: [.github/workflows/benchmark.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # for the older commit
+      - name: Install GCC
+        run: |
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-x86_64-gcc
+          "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+      - run: g++ --version
+      - run: python scripts/benchmark.py $env:COMMIT
+        env:
+          COMMIT: ${{ inputs.commit || '9dbe483' }}
