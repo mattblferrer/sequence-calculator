@@ -9,6 +9,7 @@ Here are the words around the formulas. What none of them knows is left out.
 
 import re
 from fractions import Fraction
+from itertools import chain
 from math import factorial
 
 from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
@@ -58,6 +59,7 @@ WORDS = {"the", "is", "of", "and", "where", "with", "be", "e", "o", "that", "fro
 WHERE = re.compile(r"\b(?:where|with|and|such that|if|when)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z])(?:\(([a-z])\))? *:?= *")
 VARIABLE = re.compile(r"\bin powers? of ([a-z])\b")
+THETA = re.compile(r"\btheta_([234])\((?:(\d*)z|[qxz](?:\^(\d+))?)\)")  # of 3z, or of q^3
 TOO_MUCH = 400  # characters of a formula
 
 
@@ -475,6 +477,26 @@ def suggestion(kind, exponent, text, factorials):
     return f"{factorials} 1 {-exponent if exponent.denominator == 1 else 0} {text}"
 
 
+def with_theta_functions(line):
+    """The line, and other ways to write the theta functions in it: theta_3 alone is theta_3(q). theta_2(q) starts with
+    q^(1/4), so sums with it often only have whole powers in q^4: theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z), with
+    q = exp(pi i z), is written with theta_3(q^4), theta_3(q^52) and so on. fit_series finds which coefficients to
+    take."""
+    yield line
+    if not re.search(r"\btheta_[234]", line):
+        return
+    letter = "z" if re.search(r"theta_[234]\(\d*z", line) else "q"
+    named = re.sub(r"Jacobi theta (constant|function) ", "", line)
+    named = re.sub(r"\btheta_([234])\b(?! *\()", rf"theta_\1({letter})", named)
+    if named != line:
+        yield named
+    rest = THETA.sub("", named)
+    if "theta_2" in named and not re.search(r"theta_[234]", rest):
+        formula = re.split(r",? in powers? of", named)[0]
+        if not re.search(r"(?<![A-Za-z])[qxz](?![A-Za-z])", THETA.sub("", formula)):
+            yield THETA.sub(lambda match: f"theta_{match[1]}(q^{4 * int(match[2] or match[3] or 1)})", formula)
+
+
 def of_line(line, exponential_name, terms, offset):
     """The suggestions for one line, one after the other"""
     yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
@@ -509,7 +531,8 @@ def suggestions(text, terms, offset):
             if not re.match(r"[\[\d(n]|expansion|taylor|maclaurin|power|series|[^ ]*g\. ?f|coefficient", line,
                             re.IGNORECASE):
                 line = "Expansion of " + line
-        for made in of_line(line, exponential_name, terms, offset):
+        for made in chain.from_iterable(of_line(written_so, exponential_name, terms, offset)
+                                        for written_so in with_theta_functions(line)):
             factorials, step, shift, formula = made.split(" ", 3)
             if part:
                 made = f"{factorials} {step} {shift} {part[1].lower()}({formula})"

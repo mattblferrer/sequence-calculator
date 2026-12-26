@@ -168,6 +168,11 @@ def test_modular_forms():
         "Expansion of eta(q^4)^24 in powers of q.": "0 1 0 x^4*eta(x^4)^24",
         "Expansion of (eta(q)/eta(q^25))^1 in powers of q.": "0 1 1 eta(x)/eta(x^25)",
         "Expansion of theta_3(q)*theta_2(q^2)/q^(1/2).": "0 1 0 theta(x,x)*2*theta((x^2)^2,(x^2)^6)",
+        "Expansion of Jacobi theta function theta_4(q^5).": "0 1 0 theta(-(x^5),-(x^5))",
+        "Expansion of e.g.f. theta_3^(-3/2).": "1 1 0 theta(x,x)^(-3/2)",
+        # theta_2(q) starts with 2q^(1/4), so this is written with q^4 for q
+        "Expansion of theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z).":
+            "0 1 0 theta(x^4,x^4)*theta(x^52,x^52)+x^14*2*theta((x^4)^2,(x^4)^6)*2*theta((x^52)^2,(x^52)^6)",
         "Expansion of phi(-x) * psi(x^2) in powers of x where phi(), psi() are Ramanujan theta functions.":
             "0 1 0 theta(-x,-x)*theta(x^2,(x^2)^3)",
         "Expansion of f(x, x^3) in powers of x where f(,) is Ramanujan's general theta function.": "0 1 0 theta(x,x^3)",
