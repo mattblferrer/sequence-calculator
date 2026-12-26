@@ -114,7 +114,7 @@ It doesn't depend on P6 to P9, so it can move up (decision D12).
 
 It doesn't depend on the other phases, so it can be done at any time.
 
-- [ ] **P11.1** `BigInt`: measure which of its operations take the most time in the native sequences, then speed those up. Every result stays the same. That is multiplication: Montgomery multiplication in the NTT, in regular C++, and a separate path for squares, with one transform less. The numbers are in [NOTES.md](../NOTES.md), under "Speed of `BigInt`"
+- [x] **P11.1** `BigInt`: measure which of its operations take the most time in the native sequences, then speed those up. Every result stays the same. That is multiplication: Montgomery multiplication in the NTT, in regular C++, and a separate path for squares, with one transform less. The numbers are in [NOTES.md](../NOTES.md), under "Speed of `BigInt`"
 
 **Gate.** Look at the measurements before changing any code.
 
