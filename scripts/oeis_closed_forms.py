@@ -10,6 +10,7 @@ its own strict reader. What either doesn't know is an Unreadable error, and that
 
 import re
 from fractions import Fraction
+from math import factorial
 
 import oeis_series
 from oeis_formulas import split_lines
@@ -39,6 +40,13 @@ class Reader(oeis_series.Reader):
     def is_call(self, token):
         after = TOKEN.match(self.text, self.at).end()
         return re.match(r"\s*[(_]", self.text[after:]) is not None
+
+    def expression(self):
+        """Also x mod m, as ("%", x, m): all of what is before"""
+        tree = super().expression()
+        while self.accept("mod"):
+            tree = "%", tree, self.product()
+        return tree
 
     def single(self):
         """Also |x|, as abs(x)"""
@@ -102,7 +110,7 @@ def sides(text):
 # ---- from a tree to the language of the calculator ----
 
 SAME = {"floor": "floor", "Floor": "floor", "ceiling": "ceiling", "ceil": "ceiling", "Ceiling": "ceiling",
-        "round": "round", "Round": "round", "abs": "abs", "Abs": "abs", "sqrt": "sqrt", "Sqrt": "sqrt", "exp": "exp",
+        "round": "round", "Round": "round", "abs": "abs", "Abs": "abs", "sign": "sign", "sgn": "sign", "signum": "sign", "sqrt": "sqrt", "Sqrt": "sqrt", "exp": "exp",
         "Exp": "exp", "log": "log", "ln": "log", "Log": "log", "sin": "sin", "cos": "cos", "tan": "tan",
         "sinh": "sinh", "cosh": "cosh", "Fibonacci": "F", "fibonacci": "F", "F": "F", "Lucas": "L", "L": "L"}
 TWO = {"binomial": "binomial", "Binomial": "binomial", "C": "binomial", "Stirling2": "stirling2",
@@ -143,6 +151,10 @@ class Writer:
             return f"product({letter}=0,floor(({m}-1)/2),{m}-2*{letter})"
         if kind in ("+", "-"):
             return f"{self.text(tree[1])}{kind}{bracketed(self.text(tree[2]), PRODUCT)}"
+        if kind == "%":
+            return f"{bracketed(self.text(tree[1]), POWER)}%{bracketed(self.text(tree[2]), POWER)}"
+        if kind == "/" and (ratio := self.gamma_ratio(tree[1], tree[2])) is not None:
+            return ratio
         if kind in ("*", "/"):
             right = bracketed(self.text(tree[2]), PRODUCT if kind == "*" else POWER)
             return f"{bracketed(self.text(tree[1]), PRODUCT)}{kind}{right}"
@@ -174,6 +186,8 @@ class Writer:
         raise Unreadable(f"the name {name}")
 
     def power(self, base, exponent):
+        if base == ("name", "e") and "e" not in self.definitions:
+            return f"exp({self.text(exponent)})"
         value = oeis_series.Writer.constant(exponent)
         below = bracketed(self.text(base))
         if value is not None and value.denominator != 1:  # a root, such as 2^(2/3)
@@ -181,6 +195,29 @@ class Writer:
                 f"root({self.text(base)},{value.denominator})"
             return root if value.numerator == 1 else f"{root}^{bracketed(str(value.numerator))}"
         return f"{below}^{bracketed(self.text(exponent))}"
+
+    def gamma_ratio(self, top, bottom):
+        """Gamma(x+c)/Gamma(c) = c (c+1) ... (c+x-1), for a constant c and a whole x >= 0. None if it isn't that."""
+        if not (top[0] == bottom[0] == "call" and top[1] in GAMMA and bottom[1] in GAMMA):
+            return None
+        rest, shift = split_constant(top[2][0])
+        if (c := oeis_series.Writer.constant(bottom[2][0])) is None or shift != c or rest is None:
+            return None
+        letter, _ = self.with_index("_", lambda: "")
+        return f"product({letter}=0,{self.text(rest)}-1,{letter}+{bracketed(str(c), PRODUCT)})"
+
+    def gamma(self, argument):
+        """Gamma(x+m) = (x+m-1)! and Gamma(x+m+1/2) = sqrt(pi) (2y)!/(4^y y!) with y = x+m, for whole numbers m"""
+        rest, shift = split_constant(argument)
+        if rest is None and shift.denominator == 1 and shift >= 1:
+            return str(factorial(shift - 1))
+        written = "0" if rest is None else self.text(rest)
+        if shift.denominator == 1:
+            return f"{bracketed(plus(written, shift - 1))}!"
+        if shift.denominator == 2:
+            y = bracketed(plus(written, shift - Fraction(1, 2)))
+            return f"(sqrt(pi)*(2*{y})!/(4^{y}*{y}!))"
+        raise Unreadable("Gamma of a fraction other than a half")
 
     def letter(self, index):
         """k, or j inside a sum over k"""
@@ -236,6 +273,8 @@ class Writer:
             return f"sumdiv({letter},{self.text(of)},{letter}^{value})"
         if name in SEQUENCES and len(arguments) == 1:
             return f"{SEQUENCES[name]}({self.text(arguments[0])})"
+        if name in GAMMA and len(arguments) == 1:
+            return self.gamma(arguments[0])
         if name in ("Bernoulli", "bernoulli", "B") and len(arguments) == 1:
             of = self.text(arguments[0])
             return f"(A027641({of})/A027642({of}))"
@@ -245,17 +284,38 @@ class Writer:
         raise Unreadable(f"the function {name}")
 
 
+GAMMA = {"Gamma", "GAMMA", "gamma"}
+
+
+def plus(text, value):
+    """text + value, written short"""
+    return text if value == 0 else f"{text}+{value}" if value > 0 else f"{text}-{-value}"
+
+
+def split_constant(tree):
+    """(x, c) for a tree x + c with a constant c, and (None, c) for a constant"""
+    if (value := oeis_series.Writer.constant(tree)) is not None:
+        return None, value
+    if tree[0] in ("+", "-") and (value := oeis_series.Writer.constant(tree[2])) is not None:
+        return tree[1], value if tree[0] == "+" else -value
+    if tree[0] == "+" and (value := oeis_series.Writer.constant(tree[1])) is not None:
+        return tree[2], value
+    return tree, Fraction(0)
+
+
 # ---- which formulas an entry has ----
 
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")  # the signature after a formula
 A_OF_N = re.compile(r"\ba\(n\) *= *")
+A_OF_N_IN_WORDS = re.compile(r"(?:a\(n\)\s*=\s*|a\(n\)\s+is\s+)?")
 IN_WORDS = [  # the start of a name, and what it is in the language
-    (re.compile(r"(?:the )?nearest integer to ", re.IGNORECASE), "round"),
+    (re.compile(r"(?:the )?(?:nearest integer to|integer nearest(?: to)?) ", re.IGNORECASE), "round"),
     (re.compile(r"(?:the )?(?:integer part|floor) of ", re.IGNORECASE), "floor"),
     (re.compile(r"(?:the )?ceiling of ", re.IGNORECASE), "ceiling"),
 ]
 WHERE = re.compile(r"\b(?:where|with)\s+([a-zA-Z])\s*=\s*")
 DEFINITION = re.compile(r"(?:\s*(?:where|with|,|;|and)\s*)+([a-zA-Z])\s*=\s*")  # each of a list
+MODULO = re.compile(r"\s+(?:reduced )?mod(?:ulo)?\s+", re.IGNORECASE)
 GOLDEN = re.compile(r"(?:the )?golden ratio(?: phi)?(?: *= *\(1 *\+ *sqrt\(5\)\) */ *2)?", re.IGNORECASE)
 FLOOR_BRACKETS = re.compile(r"\[ *\] *(?:=|denotes|is) *(?:the )?floor", re.IGNORECASE)
 FORMULA_AT_END = re.compile(r"(?<=[\s:])(?=[(\d]|[A-Za-z]+\(|n\b)")  # where a formula can start in a name
@@ -304,7 +364,7 @@ def formulas_in(line, is_name):
             yield tree, None
     if is_name:
         for pattern, function in IN_WORDS:
-            if match := pattern.match(line):
+            if match := pattern.match(line) or pattern.match(line, A_OF_N_IN_WORDS.match(line).end()):
                 for tree in sides(line[match.end():match.end() + TOO_MUCH]):
                     yield tree, function
         for tree in sides(line[:TOO_MUCH]):  # a name such as "2^(2^n)."
@@ -330,19 +390,43 @@ def suggestions(text):
     found = {}
     for line in facts:
         is_name = line in names
-        line = GOLDEN.sub("(1+sqrt(5))/2", line)
-        if FLOOR_BRACKETS.search(line):  # [x] for floor(x)
-            line = line.replace("[]", "").replace("[", "floor(").replace("]", ")")
-        line = ellipsis_sums(line)
-        writer = Writer(definitions_in(line), unsigned=re.search(r"\bunsigned\b", line, re.IGNORECASE) is not None)
-        for tree, function in formulas_in(line, is_name):
-            try:
-                written = writer.text(tree)
-            except (Unreadable, RecursionError):
-                continue
-            if not USES_N.search(written) and tree[0] != "number":
-                continue
-            found.setdefault(f"{function}({written})" if function else written)
-            if len(found) >= MOST_SUGGESTIONS:
-                return list(found)
+        for line in ways_to_read(line):
+            writer = Writer(definitions_in(line), unsigned=re.search(r"\bunsigned\b", line, re.IGNORECASE) is not None)
+            for tree, function in formulas_in(line, is_name):
+                try:
+                    written = writer.text(tree)
+                except (Unreadable, RecursionError):
+                    continue
+                if not USES_N.search(written) and tree[0] != "number":
+                    continue
+                found.setdefault(f"{function}({written})" if function else written)
+                if len(found) >= MOST_SUGGESTIONS:
+                    return list(found)
     return list(found)
+
+
+ROOT_NAMES = {"square": 2, "cube": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+              "tenth": 10}
+POWERS_OF_ROOT = re.compile(r"^Powers of (?:the )?(\w+) root of (\d+),? (rounded to (?:the )?nearest integer|rounded down"
+                            r"|rounded up)", re.IGNORECASE)
+ROUNDED = {"rounded down": "floor", "rounded up": "ceiling"}
+
+
+def powers_of_root(match):
+    """'Powers of cube root of 2 rounded to nearest integer' as a formula"""
+    root = ROOT_NAMES.get(match[1].lower()) or (int(match[1][:-2]) if re.fullmatch(r"\d+(?:st|nd|rd|th)", match[1]) else 0)
+    if not root:
+        return match[0]
+    return f"a(n) = {ROUNDED.get(match[3].lower(), 'round')}((({match[2]})^(1/{root}))^n)"
+
+
+def ways_to_read(line):
+    """The line with some notation written out. Old entries often use [x] for floor(x), so that is a second way to read
+    it, unless the line says so."""
+    line = ellipsis_sums(MODULO.sub(" mod ", GOLDEN.sub("(1+sqrt(5))/2", POWERS_OF_ROOT.sub(powers_of_root, line))))
+    with_floor = FLOOR_BRACKETS.sub("", line).replace("[", "floor(").replace("]", ")")
+    if FLOOR_BRACKETS.search(line):
+        return [ellipsis_sums(with_floor)]
+    if "[" in line and not re.search(r"\[[a-z]\^", line):  # not [x^n] for a coefficient
+        return [line, ellipsis_sums(with_floor)]
+    return [line]

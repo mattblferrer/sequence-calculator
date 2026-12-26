@@ -47,6 +47,18 @@ def test_formulas():
         "%F a(n) = 1^2 + 2^2 + ... + n^2.": "sum(k=1,n,k^2)",
         "%F a(n) = n!!.": "product(k=0,floor((n-1)/2),n-2*k)",
         "%F a(n) = |Stirling1(n,2)|.": "abs((-1)^(n-2)*stirling1(n,2))",
+        "%N Wilson remainders: a(n) = ((p-1)!+1)/p mod p, where p = prime(n).":
+            "(((A000040(n)-1)!+1)/A000040(n))%A000040(n)",
+        "%N a(n) = 3^n reduced modulo 2^n.": "3^n%2^n",
+        "%F a(n) = 2*n + (n mod 2).": "2*n+n%2",
+        "%N a(n) = integer nearest n*(1+sqrt(2)).": "round(n*(1+sqrt(2)))",
+        "%N a(n) = floor(e^((n-1)/2)).": "floor(exp((n-1)/2))",
+        "%N a(n) = round( Gamma(n+1/4)/Gamma(1/4) ).": "round(product(k=0,n-1,k+1/4))",
+        "%N a(n) = floor( Gamma(n+1/2) ).": "floor((sqrt(pi)*(2*n)!/(4^n*n!)))",
+        "%F a(n) = Gamma(n)*Gamma(2*n-1).": "(n-1)!*(2*n-2)!",
+        "%N Powers of fourth root of 21 rounded to nearest integer.": "round(root(21,4)^n)",
+        "%N Powers of 12th root of 3 rounded down.": "floor(root(3,12)^n)",
+        "%F a(n) = Sum_{k=1..n} sign(n-2*k).": "sum(k=1,n,sign(n-2*k))",
     }.items():
         assert first(line) == expected, (line, found(line))
 
@@ -58,6 +70,9 @@ def test_definitions_and_notation():
     assert first("%N a(n) = [1/r]+[2/r]+...+[n/r], where r = golden ratio = (1+sqrt(5))/2 and []=floor.") == \
         "sum(k=1,n,floor(k/((1+sqrt(5))/2)))"
     assert first("%F a(n) = floor(n*r + h), where r = sqrt(Pi), h = -1/2.") == "floor(n*sqrt(pi)+((-1)/2))"
+    # [x] can be floor(x) without a note, so both are tried, but not in [x^n]
+    assert found("%N a(n) = 2^(n-1) + 2^[ n/2 ] - F(n+3).") == ["2^(n-1)+2^(n/2)-F(n+3)", "2^(n-1)+2^floor(n/2)-F(n+3)"]
+    assert found("%F a(n) = [x^n] (1+x)^(2*n).") == []
 
 
 def test_refused():
