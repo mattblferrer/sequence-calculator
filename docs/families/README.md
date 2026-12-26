@@ -16,7 +16,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [FF](06-factor-functions.md) | Divisors and factors | 27 | 12,263 | 124 |
 | [DF](07-digit-functions.md) | Digit functions | 18 | 15,091 | 152 |
 | [PS](08-prime-search.md) | Primes with a property | 14 | 16,370 | 164 |
-| [NS](09-number-search.md) | Numbers with a property | 17 | 35,170 | 352 |
+| [NS](09-number-search.md) | Numbers with a property | 17 | 35,172 | 353 |
 | [VS](10-value-search.md) | Least and largest | 3 | 17,209 | 173 |
 | [GR](11-greedy.md) | Greedy and self-describing | 5 | 2,290 | 24 |
 | [IT](12-iterations.md) | Iterations | 2 | 2,712 | 28 |
@@ -28,7 +28,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
 | [CT](19-counting.md) | Graphs, trees and other counts | 23 | 19,108 | 192 |
 | [CA](20-cellular-automata.md) | Cellular automata | 0 | 4,033 | 41 |
-| [CD](21-constant-digits.md) | Digits of constants | 11 | 14,803 | 149 |
+| [CD](21-constant-digits.md) | Digits of constants | 11 | 14,801 | 149 |
 | [CF](22-continued-fractions.md) | Continued fractions | 0 | 2,656 | 27 |
 | [UN](23-unsorted.md) | Unsorted | 0 | 10,412 | 105 |
 

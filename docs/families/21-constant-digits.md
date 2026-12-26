@@ -4,11 +4,11 @@
 
 Decimal and other expansions of a real number.
 
-11 of 14,803 are native. [All families](README.md)
+11 of 14,801 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
-| [ ] CD-1 | A000796 to A004751 | 8/100 | A000796 A001113 A001620 A001622 A002117 A002162 A002163 A002194 |
+| [ ] CD-1 | A000796 to A004610 | 8/98 | A000796 A001113 A001620 A001622 A002117 A002162 A002163 A002194 |
 | [ ] CD-2 | A004752 to A010527 | 1/100 | A006752 |
 | [ ] CD-3 | A010528 to A010657 | 0/100 |  |
 | [ ] CD-4 | A010658 to A011072 | 0/100 |  |
