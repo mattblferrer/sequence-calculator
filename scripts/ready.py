@@ -4,14 +4,14 @@ usage: python scripts/ready.py [branch or commit]      default: the current comm
        python scripts/ready.py --github                makes every open pull request a draft if something is left, and
                                                        ready for review if not. The status "ready to merge" says what
 
-It looks at what main would be after the merge, without changing anything. That is ready if
-  - there are no conflicts
-  - docs/to_finish/ is empty. A session leaves its remaining steps there, in a file with the name of its branch
-  - the code and site data are exactly those that passed the last full check, recorded in docs/ledger/checked.json
+It changes nothing. A branch is ready if
+  - there are no conflicts with main
+  - finish.py checked its changes, and recorded that in docs/to_finish/, in a file with the name of the branch. The record
+    is about the changes and not about main, so it stays valid when others are merged
+  - it leaves the files that scripts make alone, such as the ledger and the site data. Only full_check.py changes those
   - the titles of the new commits have the right format, see titles.py. --github checks that of the pull request too
-
-So a branch that doesn't change the code or the site data stays ready when main moves on, and any other has to be
-finished again after another one is merged.
+The branch of a full check is ready if its code and site data are exactly those that passed, as recorded in
+docs/ledger/checked.json.
 
 --github is for the workflow .github/workflows/ready.yml. It needs the program gh and the variable GITHUB_REPOSITORY.
 """
@@ -28,12 +28,15 @@ ROOT = Path(__file__).parent.parent
 TO_FINISH = "docs/to_finish"
 RECORD = "docs/ledger/checked.json"
 CHECKED = "src", "web/data"  # what the full check depends on
+# Only full_check.py commits changes to these, or all branches would conflict in them.
+MADE = "docs/ledger", "docs/families", "web/data/names", "web/data/terms", "web/data/tables", "web/data/snapshot.json"
 MOST_CHARACTERS = 140  # of a status on GitHub
 
 
-def git(*arguments, folder=ROOT, fine=(0,)):
+def git(*arguments, folder=ROOT, fine=(0,), given=None):
     """(exit code, output)"""
-    result = subprocess.run(["git", *arguments], cwd=folder, capture_output=True, text=True, encoding="utf-8")
+    result = subprocess.run(["git", *arguments], cwd=folder, input=given, capture_output=True, text=True,
+                            encoding="utf-8")
     if result.returncode not in fine:
         raise RuntimeError(f"git {' '.join(arguments)} failed:\n{result.stderr}")
     return result.returncode, result.stdout.strip()
@@ -47,6 +50,35 @@ def checksums(tree, folder=ROOT):
 def passed_full_check(tree="HEAD", folder=ROOT):
     code, record = git("show", f"{tree}:{RECORD}", folder=folder, fine=(0, 128))
     return code == 0 and json.loads(record) == checksums(tree, folder)
+
+
+def changed_files(paths, head="HEAD", main="origin/main", folder=ROOT):
+    """The files in these folders that the branch changed since it left main"""
+    return git("diff", "--name-only", "--no-renames", f"{main}...{head}", "--", *paths, folder=folder)[1].splitlines()
+
+
+def changes(head="HEAD", main="origin/main", folder=ROOT):
+    """A checksum of what the branch changed in the code and its steps, or "" if nothing. It leaves out line numbers and the
+    lines around a change, so it stays the same when the branch merges main."""
+    paths = ["src", "tools", f":(glob){TO_FINISH}/*.txt"]
+    if changed_files(paths[2:], head, main, folder):
+        paths.append("scripts")  # the steps run these
+    diff = git("diff", "--unified=0", "--no-renames", "--no-color", "--no-ext-diff", "--diff-algorithm=myers",
+               f"{main}...{head}", "--", *paths, folder=folder)[1]
+    return git("patch-id", "--verbatim", folder=folder, given=diff + "\n")[1].split(" ")[0]
+
+
+def passed_quick_check(head="HEAD", main="origin/main", folder=ROOT):
+    wanted = changes(head, main, folder)
+    records = git("ls-tree", "--name-only", head, f"{TO_FINISH}/", folder=folder)[1].splitlines()
+    return not wanted or any(json.loads(git("show", f"{head}:{file}", folder=folder)[1])["changes"] == wanted
+                             for file in records if file.endswith(".json"))
+
+
+def is_full_check(head="HEAD", main="origin/main", folder=ROOT):
+    """Did the full check run on this branch, with exactly the files that it has?"""
+    return (bool(changed_files([RECORD], head, main, folder)) and passed_full_check(head, folder)
+            and not git("ls-tree", "--name-only", head, f"{TO_FINISH}/", folder=folder)[1])
 
 
 def bad_titles(head, main, folder=ROOT):
@@ -64,14 +96,15 @@ def whats_left(head="HEAD", main="origin/main", folder=ROOT):
     """What has to be done before the merge, as a list of short texts"""
     conflicts, output = git("merge-tree", "--write-tree", "--name-only", "--no-messages", main, head, folder=folder,
                             fine=(0, 1))
-    tree, *files = output.splitlines()
     if conflicts:
+        files = output.splitlines()[1:]
         return [f"conflicts with main in {', '.join(dict.fromkeys(files))}"]
     left = []
-    if steps := git("ls-tree", "-r", "--name-only", tree, f"{TO_FINISH}/", folder=folder)[1].splitlines():
-        left.append(f"steps left in {', '.join(steps)}")
-    if not passed_full_check(tree, folder):
-        left.append("the full check has to run")
+    if not is_full_check(head, main, folder):
+        if made := changed_files(MADE, head, main, folder):
+            left.append(f"only full_check.py may change {', '.join(made)}")
+        if not passed_quick_check(head, main, folder):
+            left.append("finish.py has to check it")
     return left + bad_titles(head, main, folder)
 
 

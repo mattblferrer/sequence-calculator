@@ -19,6 +19,35 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - Some functions in `src/num/big_math.hpp`, such as `big_gcd`, `big_root` and `bitwise`, have no caller yet. They are
   tested, and meant for later families.
 
+## Speed of `BigInt`
+
+Measured for P11.1 on 2026-12-26, in a cloud session with GCC 13, by timing each operation in a copy of the source. The
+sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU, and 300 random ones from each of those.
+
+- **Multiplication took 75% of the time:** 95% in LR and 96% in CD, but nothing in MU. Nearly all of that was in
+  products where both numbers have more than 60 limbs, so that it uses the NTT. Division by a `BigInt` took 0.1%,
+  apart from the multiplications in it, and all other operations together 6%.
+- **The NTT now uses Montgomery multiplication**, instead of `%`, and squares need one transform less. The sample
+  takes 7.7 s instead of 19.4 s: LR is 5.1 times faster, CD 4.4 times, and CT and FM about 2 times. MU, primes and
+  searches don't multiply long numbers, so they stay the same. The times in the ledger are from before this.
+- **The old NTT was 2 to 3 times slower with `-O3`** than with `-O2`, from about 140 limbs on. `-O2` for everything
+  would have made SR and MU slower, by about a quarter. The new one doesn't have this problem.
+- **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
+  about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
+- **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
+- **SIMD could add more** (P11.5, P11.6). An earlier prototype was this much faster than the old NTT, for 900 to 999,000
+  digits. For the command line, that is the old NTT without its problem with `-O3`:
+
+  | Version | Multiply | Square |
+  |---|---|---|
+  | Page, regular C++ | 1.3 to 1.9 times | 1.7 to 2.5 times |
+  | Page, SIMD128 | 1.7 to 2.2 times | 2.2 to 3.2 times |
+  | Command line, AVX2 | 2.1 to 4.0 times | 2.7 to 4.4 times |
+
+  The NTT in regular C++ is now faster than in that prototype, so measure again what SIMD adds to it.
+- **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
+  separate task.
+
 ## Data
 
 - **Snapshot:** `oeisdata` at `1e1949b9` (2026-12-24), with 403,118 sequences.
@@ -339,7 +368,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
   the pentagonal number theorem. All digits in the b-files match, up to 20,000.
 - **A closed form comes first.** `constants.py` only tries sums once it finds no more expressions without them.
 - **Mistakes in the OEIS,** where exact fractions give other digits: A261114 from digit 43 on, and the b-files of A248678 from
-  digit 439 on and of A073009 from digit 9,997 on, the last 5. The latter two are native, with the definition (D25).
+  digit 439 on and of A073009 from digit 9,997 on, the last 5.
 - **What is left:** about 530 that converge too slowly, and 43 that have more digits in their b-file than these limits, such as
   1/Fibonacci(k), sigma(k)/2^k and zeta(k)/k!.
 
