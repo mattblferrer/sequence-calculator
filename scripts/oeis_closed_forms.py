@@ -331,9 +331,9 @@ def ellipsis_sums(line):
         for at in (i for i, c in enumerate(first) if c == "1"):
             if first[at - 1:at].isalnum() or first[at + 1:at + 2].isalnum():
                 continue
-            pattern = first[:at] + "{}" + first[at + 1:]
-            if pattern.format("2") == second and pattern.format("n") == last:
-                return f"Sum_{{k=1..n}} ({pattern.format('k')})"
+            before, after = first[:at], first[at + 1:]
+            if before + "2" + after == second and before + "n" + after == last:
+                return f"Sum_{{k=1..n}} ({before}k{after})"
         return match[0]
     return ELLIPSIS.sub(as_sum, line)
 

@@ -73,6 +73,7 @@ def test_definitions_and_notation():
     # [x] can be floor(x) without a note, so both are tried, but not in [x^n]
     assert found("%N a(n) = 2^(n-1) + 2^[ n/2 ] - F(n+3).") == ["2^(n-1)+2^(n/2)-F(n+3)", "2^(n-1)+2^floor(n/2)-F(n+3)"]
     assert found("%F a(n) = [x^n] (1+x)^(2*n).") == []
+    assert found("%F a(n) = s_{1} + s_{2} + ... + s_{n}.") == []  # braces, which once made it fail
 
 
 def test_refused():
