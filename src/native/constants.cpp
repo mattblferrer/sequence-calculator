@@ -607,7 +607,7 @@ private:
             const Real x = sum();
             if (!accept(',')) fail();
             const ll k = whole_number();
-            if (k < 1 || k > 1000 || !accept(')')) fail();
+            if (k < 1 || k > 250 || !accept(')')) fail();
             return root(x, k);
         }
         if (name == "zeta" || name == "Gamma") {

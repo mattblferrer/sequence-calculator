@@ -247,6 +247,12 @@ static void test_functions() {
     check_same("2^3^2", "512", places);
     check_same("pi^-2", "1/pi^2", places);
     check_same("root(5,6)^3", "sqrt(5)", places);
+    for (ll k : {5, 9, 30, 64, 100, 250})  // also with few places, where rounding matters the most
+        for (const char *x : {"2", "99/100", "27/64", "1/10^9", "10^20-1"})
+            for (ll few : {9, 30, 100, 300, 1000}) {
+                const string root = "root(" + string(x) + "," + std::to_string(k) + ")";
+                check_same("log(" + root + ")*" + std::to_string(k), "log(" + string(x) + ")", few);
+            }
 
     // Euler: Gamma(x) Gamma(1 - x) = pi / sin(pi x). Legendre: Gamma(x) Gamma(x + 1/2) = 2^(1 - 2x) sqrt(pi) Gamma(2x)
     for (const char *x : {"1/3", "1/4", "2/7", "11/24", "1/2"}) {
@@ -337,7 +343,7 @@ static void test_certain_digits() {
     CHECK_EQUAL(digits("pi", 10, 80), "?");      // too few places
     CHECK_EQUAL(digits("1/(1/3-1/3)", 10, 5), "?");
     for (const char *text : {"", "pi+", "pie", "sqrt2", "sqrt(2", "2)", "log", "pi^", "1..2", "log(-1)", "sqrt(-1)", "(-2)^pi",
-                             "root(2)", "root(2,0)", "root(2,pi)", "zeta(1)", "zeta(5/2)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
+                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "zeta(5/2)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
         bool refused = false;
         try {
             evaluate(text, precision);
