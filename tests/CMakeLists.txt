@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 13)
-add_test_in_parts(constant_digits 14)
+add_test_in_parts(constant_digits 15)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)

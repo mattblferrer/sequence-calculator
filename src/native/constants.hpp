@@ -18,5 +18,7 @@
 //   their s-th powers), and harmonic(n) or harmonic(n,s) for 1 + 1/2^s + ... + 1/n^s
 Real evaluate(const string &expression, const Precision &precision);
 
+Real function_at(const string &name, const Real &x);  // one of those with one argument, such as sin
+
 // How many places sum(term,start) or product(term,start) gets to in about 5 seconds
 ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits);
