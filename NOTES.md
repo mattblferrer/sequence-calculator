@@ -285,7 +285,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ### Constants that solve an equation
 
-- **1,822 more constants are solutions of equations,** such as "least x > 0 satisfying x^2 = 2*cos(x)", which becomes
+- **1,827 more constants are solutions of equations,** such as "least x > 0 satisfying x^2 = 2*cos(x)", which becomes
   `solve(x^2-2*cos(x),1.0)`. The number at the end says which solution it is. `fit_constants` takes it from the known
   digits, with as few as possible: 2 are enough for nearly all.
 - **How it works:** Newton's method, with about twice as many right digits in each step. The slope comes from the same
