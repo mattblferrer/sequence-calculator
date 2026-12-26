@@ -1,6 +1,6 @@
 # Decisions
 
-D1 to D4, D11 and D13 to D26 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
+D1 to D4, D11 and D13 to D27 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
 The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
 
@@ -31,6 +31,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D23 | What do titles of commits and pull requests look like? | **`area: Verb what changed (ID)`**, chosen by the developer. The area is a family or a part of the repo, and the ID is the checklist item, such as P9.3, or else the batch, sequence or decision. See AGENTS.md, "Titles". `scripts/ready.py` checks it, but only for commits made after this rule. |
 | D24 | What if the b-file of A357975 is wrong? | **Use the definition**, chosen by the developer. Its b-file leaves out every prime factor above 229, so 4,655 of its 10,000 terms are wrong, from n = 233 on. The terms in the entry, its programs and A109763 all agree with the definition. `tools/wrong_bfiles.csv` lists how many terms are wrong. `check_native` reports them, and fails if the number changes or a term in the entry is wrong. That is the only exception to D18, and another b-file needs its own decision. |
 | D26 | How can several pull requests be merged without finishing each one again? | **Check everything after merging, not before**, chosen by the developer. It replaces the part of D22 about the full check. Before the merge, `scripts/finish.py` only checks the sequences that a pull request changes, and a fixed sample of the others if it changes the code. That stays valid when others are merged. `scripts/full_check.py` then checks all sequences for everything that was merged, and is the only one that writes the ledger and the site data. The site is only published from a commit that passed it, and a sequence only counts as native after it did (D18). |
+| D27 | Which version is on the site? | **The branch `prod`**, chosen by the developer. It is the newest commit of `main` that passed the full check and the tests. All pull requests go to `main`, which stays the default branch. GitHub Actions moves `prod` forward with `scripts/prod.py`, so nothing is merged into it, and the two can't drift apart. |
 
 ## Changes
 
@@ -47,3 +48,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
   their digits don't come from mathematics.
 - **2026-12-26, D24:** added.
 - **2026-12-26, D26:** added. It changes D22: the full check comes after merging.
+- **2026-12-26, D27:** added.

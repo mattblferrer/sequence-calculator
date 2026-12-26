@@ -71,8 +71,24 @@ by itself, so don't do that by hand. To keep one a draft for another reason, lea
 doesn't make the others drafts, unless both changed the same lines.
 
 All sequences are checked later, together for everything that was merged. That is the full check, see below. Until then,
-`main` can have a mistake that the quick check didn't find, so the site is only published from a commit that passed the
-full check. See D26.
+`main` can have a mistake that the quick check didn't find, so the site is made from the branch `prod`, see
+below. See D26.
+
+### The branches `main` and `prod`
+
+- **`main`** is where all pull requests go. It is the default branch.
+- **`prod`** is the newest commit that passed the full check and the tests. The site is made from it. Never push to it or
+  open a pull request for it: GitHub Actions moves it forward by itself, with `scripts/prod.py`.
+
+After the pull request of a full check is merged, `prod` moves to the commit that was checked, without what was merged in
+the meantime. Changes that need no full check, such as to the page or the docs, get there right after the merge if nothing
+else is waiting for one.
+
+**Merge with "Create a merge commit".** With "Squash and merge", the commit that was checked wouldn't be in `main`, and
+`prod` couldn't move to it.
+
+`python scripts/prod.py` says where `prod` should be. `git log --oneline origin/prod..origin/main` lists what isn't checked
+yet.
 
 ### Titles
 
@@ -236,7 +252,7 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py` and `constants.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py` and `oeis_constants.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, and `full_check.py` checks everything that was merged |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py` and `constants.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py` and `oeis_constants.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, and `prod.py` moves the branch `prod` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, and `fit_constants` the expression for a constant, for `constants.py` |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
@@ -269,6 +285,7 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
+- Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
   such as `claude/quirky-planck-jl8jr3`, rename it before the first push.
