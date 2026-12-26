@@ -1,6 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A347017,0,recurrence,proven,6 -14 16 -9 2,1 1 2 4 7 12,
-A347029,0,formula,,10000,1,ceiling(exp(n*pi/2))
 A347033,2,constant,,,,(5*e^4-1)/8
 A347055,0,constant,,,,pi*(sqrt(3)-sqrt(2))
 A347057,0,constant,,,,pi^3*(3*sqrt(2)+4)/256
@@ -33,22 +32,17 @@ A347213,1,constant,,,,1/6*pi^2+zeta3
 A347236,1,multiplicative,,,,(nextprime(p)^(e+1)-(-p)^(e+1))/(nextprime(p)+p)
 A347237,1,multiplicative,,,,(-p)^e+(nextprime(p)-1)*(nextprime(p)^e-(-p)^e)/(nextprime(p)+p)
 A347238,1,multiplicative,,,,p-nextprime(p) if e=1; -p*nextprime(p) if e=2; 0 if e>2
-A347274,1,formula,,100000,1,(n^n-n)*(n/(n-1))^2
 A347291,1,multiplicative,,,,2 if e=1; p^(e-1) if e>=2
-A347304,0,formula,,200000,,n!/(floor(n/2)!*floor(n/3)!*floor(n/6)!)
 A347319,0,recurrence,proven,5 -10 10 -5 1,1 3 15 91 333,
 A347328,0,constant,,,,1/945*pi^6/zeta3
 A347329,0,constant,,,,pi^4/105
 A347330,0,constant,,,,1/93555*pi^10/zeta(5)
 A347331,0,constant,,,,691*pi^6/675675
 A347341,0,constant,,,,(pi^2-3)/12
-A347342,1,formula,,20000000000,,A000040(n)%floor(A000040(n)/n)
 A347365,0,recurrence,proven,0 2 0 -1,0 3 2 9,
 A347379,1,multiplicative,,,,A034386(p)^e-A034386(p)^(e-1)
 A347385,1,multiplicative,,,,1 if p=2; (p+1)*p^(e-1) if p>2
-A347405,1,formula,,,,"sumdiv(k,n,2^(A000005(k)-1))"
 A347407,0,constant,,,,pi/(pi-1)^2
-A347416,1,formula,,1000,,"sum(k=1,n,floor((n/k)^n))"
 A347417,1,constant,,,,"product(1+exp(-k),1)"
 A347477,3,recurrence,proven,4 -5 2,0 1 11 39 99,
 A347478,1,recurrence,proven,4,15 64,
@@ -70,7 +64,6 @@ A347559,3,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,9 24 10 4 14 80 18 4 22 168
 A347586,0,recurrence,proven,1 1 0 0 -2 0 0 1 1 -1,1 1 1 2 2 3 4 5 6 8 10,
 A347587,0,recurrence,proven,1 1 0 0 -1 -1 -1 1 1 1 0 0 -1 -1 1,1 1 1 2 2 3 4 5 6 8 10 12 15 18 22,
 A347588,0,recurrence,proven,1 1 0 0 -1 0 -2 0 1 1 1 1 0 -2 0 -1 0 0 1 1 -1,1 1 1 2 2 3 4 5 6 8 10 12 15 18 22 27 32 38 46 54 64 76,
-A347611,0,formula,,200,1 1,"product(k=1,n,(n^k-1)/(n-1))"
 A347629,1,recurrence,proven,0 0 3 0 0 -3 0 0 1,2 1 1 4 2 1 7 3 1,
 A347633,1,recurrence,proven,0 0 3 0 0 -3 0 0 1,1 2 1 4 3 1 8 4 1,
 A347634,1,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,2 8 6 4 10 48 14 4 18 120 22 4,
@@ -92,6 +85,3 @@ A347910,1,constant,,,,"sum(1/((2*k+1)*factorial(k)),0)"
 A347922,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 51 492 2500 8925 25431,
 A347941,2,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,2 2 2 2 2 2 2 2 3 3 3 4,
 A347952,1,constant,,,,"sum(harmonic(k)/factorial(k),1)"
-A347992,1,formula,,,,"sumdiv(k,n,(-1)^(A000005(k)-1))"
-A347993,1,formula,,500,,"n!*sum(k=1,n,(-1)^(k+1)*n^(n-k)/(n-k)!)"
-A347994,1,formula,,500,,"n!*sum(k=1,n-1,(-1)^(k+1)*n^(n-k-2)/(n-k-1)!)"

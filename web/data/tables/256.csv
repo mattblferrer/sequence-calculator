@@ -1,7 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A256008,1,recurrence,proven,2 -2 2 -1,3 4 1 2,
-A256016,0,formula,,1000,,"sum(k=0,n,k^n*(n-k)!*binomial(n,k))"
-A256018,1,formula,,200,,"sum(k=1,n,k^2*(A027641(k-1)/A027642(k-1))*binomial(2*n-1,k)*stirling2(2*n-k,n))"
 A256044,0,recurrence,proven,40 -416 1224 -1224 416 -40 1,1 13 281 6728 167089 4213133 106912793,
 A256066,1,constant,,,,log(Gamma(1/12))
 A256096,0,recurrence,proven,-3,4 -9,
@@ -49,16 +47,11 @@ A256367,1,constant,,,,"solve(3*x^6+36*x^4+16*x^2-64,1.0)"
 A256425,0,constant,,,,gamma/3+pi*sqrt(3)/18+log(3)/6
 A256427,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,3 2 1 2 3 3 3 2 2 2 3 5 5 3 2 1 2 3 3 3 3 2 2 3 2 1,
 A256452,1,multiplicative,,,,2*e+1 if p%4=1; 1
-A256462,0,formula,,200,,"sum(k=0,n,sum(j=0,n,binomial(2*k+2*j,2*j)*binomial(4*n-2*k-2*j,2*n-2*j)))"
-A256491,1,formula,,1000000000,,A000040(A000040(n)+n-2)
 A256493,0,recurrence,proven,13 -32 20,1 3 19,
 A256494,1,recurrence,proven,2 0 0 1 -2,0 1 1 2 3,
 A256496,1,recurrence,proven,-2 -2 -1 0 1 2 2 1,31 32 33 34 35 6 37 38,
 A256500,1,constant,,,,"solve(x-2*(1-exp(-x)),1.5)"
 A256501,1,constant,,,,"solve(x-4*(1-exp(-x)),3.9)"
-A256509,0,formula,,4,,(n!)!-n!-1
-A256511,1,formula,,200,,(n^2-1)!
-A256512,0,formula,,100000,,n*(1+(2*n)^n)
 A256524,0,recurrence,proven,2 0 -2 2 -2 0 2 -1,1 3 9 18 34 54 84 120,
 A256525,0,recurrence,proven,2 0 -2 2 -1 -2 2 1 -2 2 0 -2 1,1 3 10 23 47 84 141 221 333 480 674 918 1226,
 A256535,1,recurrence,proven,2 -1 0 1 -2 1,0 0 1 4 5 8 11,
@@ -81,7 +74,6 @@ A256650,0,recurrence,proven,4 -6 4 -1,0 1 31 118,
 A256666,0,recurrence,proven,3 -2 -2 3 -1,0 5 14 29 51,
 A256667,1,constant,,,,1/sqrt(2*pi)*(Gamma(3/4)^2+4*(1/4*Gamma(1/4))^2)
 A256668,1,recurrence,proven,-2 -3 -4 -5 -6 -7 -7 -7 -7 -7 -6 -5 -4 -3 -2 -1 1 2 3 4 5 6 7 7 7 7 7 6 5 4 3 2 1,1310 2620 3930 5240 6550 7860 5243 6553 7863 9173 3938 5248 6558 3941 5251 6561 5253 6563 7873 9183 6566 1331 2641 3951 5261 6571 7881 5264 6574 7884 9194 10504 5269,
-A256669,0,formula,,4,,(n!)!-n!-n
 A256676,1,recurrence,proven,0 0 0 0 0 0 0 0 1,1 3 7 4 3 4 7 3 1,
 A256678,1,multiplicative,,,,"coeff(1/(1-(curve(1,0,0,-3,1))*x+(0 if p in {2,17}; p)*x^2))"
 A256680,0,recurrence,proven,1 1 -1,0 1 5 7 10,
@@ -119,8 +111,6 @@ A256860,1,recurrence,proven,7 -21 35 -35 21 -7 1,1 7 33 119 350 882 1974,
 A256861,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 8 42 168 546 1512 3696 8184,
 A256871,0,recurrence,proven,6 -8,6 13,
 A256873,0,recurrence,proven,6 -8,3 7,
-A256880,1,formula,,200000,,n*n!/round(n/2)
-A256881,1,formula,,200000,,n!/ceiling(n/2)
 A256888,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,2 3 5 1 3 1 3 1 5 3,
 A256919,0,constant,,,,7/8-pi/4*1/tanh(pi)
 A256920,0,constant,,,,"-sum((-1)^k*(zeta(4*k)-1),1)"
@@ -130,7 +120,6 @@ A256924,0,constant,,,,log(pi/sqrt(2))
 A256929,0,constant,,,,log(Gamma(3/4)*1/4*Gamma(1/4))
 A256930,1,constant,,,,log(Gamma(1/4)*3/4*Gamma(3/4))
 A256936,1,constant,,,,"sum(totient(k)/2^k,1)"
-A256956,1,formula,,200000000000,,A000720(n)*A000720(n+1)
 A256958,-50,recurrence,proven,2 -1,-50 -49,
 A256959,0,recurrence,proven,7 -14 8,1 4 19 89 385,
 A256960,0,recurrence,proven,4 1 -8 -4,1 4 11 36,

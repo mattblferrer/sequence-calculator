@@ -1,19 +1,13 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A318054,0,recurrence,proven,5 -10 10 -5 1,0 2 7 17 35,
-A318108,0,formula,,2000,,"sum(k=0,n,(-3)^(n-k)*binomial(n,k)*binomial(n+2*k,n)*binomial(2*k,k))"
 A318111,1,recurrence,proven,4 -6 4 -1,1 1 1 8 15 26 42,
 A318119,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 0 560 14240 146680 922680 4226040 15492680 48144680 131678360,
 A318159,1,recurrence,proven,4 -6 4 -1,1 32 156 436,
-A318184,1,formula,,1000,,2^(n*(n-1)/2)*3^((n-1)*(n-2))*n^(n-3)
-A318192,0,formula,,2000,,"sum(k=0,floor(n/2),1/(2*k+1)*binomial(n,2*k)*(n^2-1)^k*n^(n-2*k))"
-A318197,1,formula,,1000,,2^((n-1)*(n+2)/2)*3^(n*(n-1))*n^n
 A318236,0,recurrence,proven,17 -16,5 77,
 A318267,0,recurrence,proven,5 -7 -2 10 -2 -5 1 1,0 0 1 8 39 138 414 1104,
 A318268,0,recurrence,proven,7 -17 11 19 -29 -3 21 -3 -7 1 1,0 0 0 2 34 250 1234 4830 16174 48444 133416,
 A318269,0,recurrence,proven,9 -31 44 4 -84 66 46 -74 -4 36 -4 -9 1 1,0 0 0 0 21 347 2919 17050 78815 309075 1072617 3386970 9921030 27338000,
 A318270,0,recurrence,proven,11 -49 105 -75 -123 278 -82 -250 210 90 -150 -5 55 -5 -11 1 1,0 0 0 0 0 186 3666 36714 253386 1369260 6209700 24668742 88338174 290968686 894709790 2597386330 7181246394,
-A318297,1,formula,,20000,,((2*n-1)!+(4*n-2)!/(2*n-1)!)/(4*n-1)
-A318305,1,formula,,,,A051953(n)/A003557(n)
 A318307,1,multiplicative,,,,2^(A002487(e))
 A318312,1,multiplicative,,,,2^(A000041(e))
 A318313,1,multiplicative,,,,"(binomial(2*(e),e)/2^A000120(e)) if p=2; (binomial(2*(floor(e/2)),floor(e/2))/2^A000120(floor(e/2))) if p>2"
@@ -22,8 +16,6 @@ A318316,1,multiplicative,,,,2^A002487(2*e-1)
 A318319,1,multiplicative,,,,"binomial(2*e,e)/2^A000120(e) if p=2; binomial(2*e,e)/2^A000120(e) if p=3; binomial(2*e,e)*prevprime(p)^e/2^A000120(e) if p>=5"
 A318321,1,multiplicative,,,,"binomial(2*e,e)*nextprime(p)^e/2^A000120(e)"
 A318363,1,multiplicative,,,,A000040(e)^(2^(primepi(p)-1))
-A318367,1,formula,,5000000000,,"sumdiv(k,n,(-1)^(n/k+1)*k*A000040(k))"
-A318368,1,formula,,2000000,,"sumdiv(k,n,(-1)^(n/k+1)*k*2^(k-1))"
 A318376,0,recurrence,proven,3 6 -3 -1,1 1 5 15,
 A318404,0,recurrence,proven,5 15 -15 -5 1,1 1 12 49 409,
 A318406,0,recurrence,proven,0 4 0 -2 0 -2,0 1 1 2 3 7,
@@ -70,7 +62,6 @@ A318733,0,constant,,,,"solve(x^6+x^5-x^3-x^2-x+1,0.57)"
 A318739,0,constant,,,,pi^2/24-1/12*log(2+sqrt(5))^2
 A318740,1,constant,,,,(sqrt((5-sqrt(5))/2)-(sqrt(5)-1)/2)*exp(pi/5)
 A318741,1,constant,,,,pi^3/48+pi*log(2)^2/4
-A318760,3,formula,,50000,,(2^(A000040(n)-2)+3^(A000040(n)-2)+6^(A000040(n)-2)-1)/A000040(n)
 A318765,0,recurrence,proven,4 -6 4 -1,-2 3 20 55,
 A318768,1,multiplicative,,,,"1+(7-e^2)*e/6 if p=2; binomial(e+3,3) if p>2"
 A318774,0,recurrence,proven,1 0 0 3,1 1 1 1,

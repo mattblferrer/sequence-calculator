@@ -1,7 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
-A357041,1,formula,,2000000,,"sumdiv(k,n,2^(k-1)*binomial(k+n/k-1,k))"
 A357042,1,recurrence,proven,5 -10 10 -5 1,1 20 117 400 1025,
-A357051,1,formula,,200000,,"sumdiv(k,n,3^(n-k))"
 A357053,1,constant,,,,"sum(k/Fibonacci(2*k),1)"
 A357054,0,constant,,,,"sum((-1)^(k+1)*k/Fibonacci(2*k),1)"
 A357100,1,constant,,,,(cbrt(316+36*sqrt(77))+4/cbrt(316+36*sqrt(77))-2)/6
@@ -15,14 +13,7 @@ A357107,1,constant,,,,(cbrt(108+6*sqrt(318))+6*1/cbrt(108+6*sqrt(318)))/6
 A357108,0,constant,,,,(cbrt(108+6*sqrt(330))-6*1/cbrt(108+6*sqrt(330)))/6
 A357109,1,constant,,,,(cbrt((31+3*sqrt(105))/4)+1/cbrt((31+3*sqrt(105))/4)+1)/3
 A357130,1,recurrence,proven,1 1 -1,4 3 8,
-A357146,0,formula,,500,,"n!*sum(k=0,floor(n/2),(n-2*k)^(2*k)/(n-2*k)!)"
-A357147,0,formula,,500,,"n!*sum(k=0,floor(n/3),(n-3*k)^(3*k)/(n-3*k)!)"
-A357174,0,formula,,500,,"n!*sum(k=0,floor(n/3),(n-3*k)^n/(n-3*k)!)"
 A357178,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 26 189 784 2375,
-A357191,0,formula,,500,,"n!*sum(k=0,floor(n/2),k^n/k!)"
-A357192,0,formula,,1000,,"n!*sum(k=0,floor(n/3),k^n/k!)"
-A357193,0,formula,,500,,"n!*sum(k=0,floor(n/2),k^(2*n)/k!)"
-A357194,0,formula,,500,,"n!*sum(k=0,floor(n/3),k^(3*n)/k!)"
 A357281,0,recurrence,proven,5 -10 10 -5 1,1 9 79 355 1077,
 A357282,0,recurrence,proven,4 -4 -2 5 -2,0 0 1 4 9,
 A357283,0,recurrence,proven,4 -3 -6 10 -4,0 0 0 0 2,
@@ -50,70 +41,21 @@ A357470,1,constant,,,,(2+cbrt(4*(47+3*sqrt(93)))+28*1/cbrt(4*(47+3*sqrt(93))))/6
 A357471,0,constant,,,,(2+cbrt(4*(11+3*sqrt(69)))-20*1/cbrt(4*(11+3*sqrt(69))))/6
 A357472,0,constant,,,,(-2+cbrt(4*(43+9*sqrt(29)))-20*1/cbrt(4*(43+9*sqrt(29))))/6
 A357484,1,recurrence,proven,13 -31 20 -4,1 14 150 1536,
-A357502,1,formula,,2000,,"sum(k=0,floor(n/2),n^k*binomial(n,2*k+1))"
-A357508,0,formula,,500000,,"binomial(4*n,2*n)-2*binomial(4*n,n)"
-A357509,0,formula,,1000000,,"2*binomial(3*n,n)-9*binomial(2*n,n)"
-A357510,0,formula,,2000,,"sum(k=0,n,k*binomial(n,k)^2*binomial(n+k,k)^2)"
-A357512,0,formula,,2000,,"sum(k=0,n,k^5*binomial(n,k)^2*binomial(n+k,k)^2)"
-A357533,0,formula,,2000,,"sum(k=0,floor(n/4),(n-3*k)!/(n-4*k)!)"
-A357543,0,formula,,20000,,"(3*n+1)!/(3^n*n!)*product(k=1,n,3*k-2)"
-A357558,0,formula,,2000,,"sum(k=0,n,(-1)^(n+k)*k*binomial(n,k)*binomial(n+k,k)^2)"
-A357559,0,formula,,2000,,"sum(k=0,n,(-1)^(n+k)*k^3*binomial(n,k)*binomial(n+k,k)^2)"
-A357565,0,formula,,2000,5,"3*sum(k=0,n,binomial(n+k-1,k)^2)+2*sum(k=0,n,binomial(n+k-1,k)^3)"
-A357566,0,formula,,2000,1,"sum(k=0,n,binomial(n+k-1,k)^2)^3*sum(k=0,n,binomial(n+k-1,k)^3)^2"
-A357568,0,formula,,500000,,"9*binomial(2*n,n)^2-8*binomial(3*n,n)"
-A357569,0,formula,,500000,,"binomial(3*n,n)^2-27*binomial(2*n,n)"
-A357570,0,formula,,2000,,"sum(k=0,floor(n/5),(n-4*k)!/(n-5*k)!)"
-A357580,1,formula,,2000,,"sum(k=0,floor(n/2),n^(k-1)*binomial(n,2*k+1))"
 A357669,1,multiplicative,,,,1 if e=1; e+1
-A357671,0,formula,,2000,2,"sum(k=0,n,binomial(n+k-1,k)+binomial(n+k-1,k)^2)"
-A357672,0,formula,,500,1,"sum(k=0,n,binomial(n+k-1,k)*sum(k=0,n,binomial(n+k-1,k)^2))"
-A357673,0,formula,,2000,7,"4*sum(k=0,2*n,binomial(n+k-1,k))+3*sum(k=0,2*n,binomial(n+k-1,k)^2)"
-A357674,0,formula,,2000,1,"sum(k=0,2*n,binomial(n+k-1,k))^4*sum(k=0,2*n,binomial(n+k-1,k)^2)^3"
-A357679,2,formula,,10000000000,,A000040(n)*(A000040(n-1)+A000040(n+1))
-A357683,0,formula,,200,,"sum(k=0,floor(n/2),n^k*abs((-1)^(n-2*k)*stirling1(n,2*k)))"
 A357689,1,multiplicative,,,,2^e if p=2; p^(e-1) if p>2
-A357714,1,formula,,,,ceiling(sqrt(n)-3/2)+A000005(n)
 A357715,1,constant,,,,sqrt(16+32/sqrt(5))
 A357723,0,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 0 0 5 21 63 135 270,
-A357739,0,formula,,200,,"sum(k=0,floor((n-1)/2),(-n)^k*stirling2(n,2*k+1))"
 A357740,1,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 0 17 78 234 520 1035 1806,
 A357745,1,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,1 2 3 4 5 6 7 8 9 11,
 A357778,1,recurrence,proven,2 -1,0 1 3 6 10 15,
 A357779,1,recurrence,proven,2 -1,0 1 3 6 10 15 21,
-A357784,0,formula,,200,,"sum(k=0,floor((n-2)/3),2^k*stirling2(n,3*k+2))"
 A357815,1,recurrence,proven,1 0 1 -1,0 1 2 3 3 4 4 4 4 5 6 6 7 8 9 10 11 12 12,
-A357828,0,formula,,200,,"sum(k=0,floor(n/3),abs((-1)^(n-3*k)*stirling1(n,3*k)))"
-A357829,0,formula,,200,,"sum(k=0,floor((n-1)/3),abs((-1)^(n-(3*k+1))*stirling1(n,3*k+1)))"
-A357831,0,formula,,200,,"sum(k=0,floor(n/3),2^k*abs((-1)^(n-3*k)*stirling1(n,3*k)))"
-A357832,0,formula,,200,,"sum(k=0,floor((n-1)/3),2^k*abs((-1)^(n-(3*k+1))*stirling1(n,3*k+1)))"
-A357833,0,formula,,200,,"sum(k=0,floor((n-2)/3),2^k*abs((-1)^(n-(3*k+2))*stirling1(n,3*k+2)))"
-A357834,0,formula,,200,,"sum(k=0,floor(n/3),(-1)^(n-3*k)*stirling1(n,3*k))"
-A357835,0,formula,,200,,"sum(k=0,floor((n-1)/3),(-1)^(n-(3*k+1))*stirling1(n,3*k+1))"
-A357836,0,formula,,200,,"sum(k=0,floor((n-2)/3),(-1)^(n-(3*k+2))*stirling1(n,3*k+2))"
 A357837,0,recurrence,proven,2 -1 1 -2 1,0 4 10 20 32,
 A357852,1,multiplicative,,,,A003961(A003961(p^e))
 A357853,1,multiplicative,,,,(A000009(primepi(p)+1))^e
 A357872,1,multiplicative,,,,(3*2^(e-1) if p=2; 2*3^(e-1) if p=3; p^e) if e%2=1; p^e
-A357901,0,formula,,500,,"sum(k=0,floor(n/3),abs((-1)^(n-2*k-k)*stirling1(n-2*k,k)))"
-A357902,0,formula,,500,,"sum(k=0,floor(n/4),abs((-1)^(n-3*k-k)*stirling1(n-3*k,k)))"
-A357903,0,formula,,500,,"sum(k=0,floor(n/3),stirling2(n-2*k,k))"
-A357904,0,formula,,500,,"sum(k=0,floor(n/4),stirling2(n-3*k,k))"
-A357919,0,formula,,500,,"sum(k=0,floor(n/3),(-1)^(n-2*k-k)*stirling1(n-2*k,k))"
-A357920,0,formula,,500,,"sum(k=0,floor(n/5),(-1)^(n-4*k-k)*stirling1(n-4*k,k))"
-A357922,0,formula,,500,,"sum(k=0,floor(n/5),abs((-1)^(n-4*k-k)*stirling1(n-4*k,k)))"
-A357925,0,formula,,500,,"sum(k=0,floor(n/3),stirling2(n-2*k,n-3*k))"
-A357926,0,formula,,500,,"sum(k=0,floor(n/4),stirling2(n-3*k,n-4*k))"
-A357931,0,formula,,500,,"sum(k=0,floor(n/3),abs((-1)^(n-2*k-(n-3*k))*stirling1(n-2*k,n-3*k)))"
-A357932,0,formula,,500,,"sum(k=0,floor(n/4),abs((-1)^(n-3*k-(n-4*k))*stirling1(n-3*k,n-4*k)))"
-A357933,0,formula,,500,,"sum(k=0,floor(n/5),abs((-1)^(n-4*k-(n-5*k))*stirling1(n-4*k,n-5*k)))"
 A357938,1,multiplicative,,,,2*(p^(e+1)-1)/(p-1)-1 if e>=0
-A357939,0,formula,,1000,,"sum(k=0,floor(n/2),stirling2(k,n-2*k))"
-A357940,0,formula,,1000,,"sum(k=0,floor(n/3),stirling2(k,n-3*k))"
-A357941,0,formula,,2000,,"sum(k=0,floor(n/4),stirling2(k,n-4*k))"
 A357946,0,recurrence,proven,1 2 -2 -1 1,1 6 8 20 21,
-A357949,0,formula,,2000,,"sum(k=0,floor(n/4),(n-3*k)!/k!)"
-A357955,0,formula,,1000000,,"3*binomial(4*n,n)-20*binomial(3*n,n)+54*binomial(2*n,n)"
 A357975,1,multiplicative,,,,1 if p=2; A000040(floor(primepi(p)/2))^e
 A357977,1,multiplicative,,,,A000040(A000041(primepi(p)))^e
 A357978,1,multiplicative,,,,A000040(A000009(primepi(p)))^e

@@ -4,8 +4,6 @@ A059021,0,recurrence,proven,9 -26 35 -22 -3 16 -9 1,0 6 40 218 1126 5726 28992 1
 A059029,0,recurrence,proven,0 2 0 -1,0 3 2 7,
 A059031,1,recurrence,proven,0 0 0 2 0 0 0 -1,5 3 9 2 13 7 17 4,
 A059100,0,recurrence,proven,3 -3 1,2 3 6,
-A059111,1,formula,,20000000000,,floor(A000040(n)-n*log(n))
-A059112,2,formula,,20000000000,,floor(A000040(n)-n*log(n)-n*log(log(n))+n)
 A059116,0,recurrence,proven,10 -27 18,0 0 6 114,
 A059133,0,recurrence,proven,4 -5 2,4 18 52,
 A059135,0,recurrence,unproven,4 -5 2,11 54 161,
@@ -26,15 +24,9 @@ A059222,1,recurrence,proven,0 5 0 -4,1 1 4 1,
 A059224,3,recurrence,proven,6 -12 8,18 70 224,
 A059255,0,recurrence,proven,6 -15 20 -15 6 -1,0 25 365 2030 7230 19855,
 A059270,0,recurrence,proven,4 -6 4 -1,0 3 15 42,
-A059288,1,formula,,1000000,,A000108(n)%n
-A059289,1,formula,,1000000,,"1+binomial(2*n,n)%n"
-A059290,0,formula,,,,round(1/144*n^2*(n+3))
-A059291,0,formula,,,,round((n-1)^2*(n+5)/144)
 A059293,0,recurrence,proven,2 -1 0 0 0 1 -2 1,1 0 0 1 3 6 9 13,
 A059302,2,recurrence,proven,5 -10 10 -5 1,-1 -1 5 25 70,
-A059304,0,formula,,1000000,,"2^n*binomial(2*n,n)"
 A059329,0,recurrence,proven,2 1 -4 1 2 -1,1 2 7 12 25 38,
-A059332,0,formula,,200,,"n!*product(k=0,n-1,k!)^2"
 A059338,1,recurrence,proven,12 -60 160 -240 192 -64,1 34 342 2192 11000 47232,
 A059376,1,multiplicative,,,,p^(3*e)-p^(3*e-3)
 A059377,1,multiplicative,,,,p^(4*e)-p^(4*(e-1))
@@ -52,22 +44,9 @@ A059507,1,recurrence,proven,6 -11 6 -1,4 9 24 66,
 A059508,1,recurrence,proven,6 -11 6 -1,5 11 29 79,
 A059509,1,recurrence,proven,6 -11 6 -1,1 5 19 66,
 A059517,0,recurrence,proven,10 -27 18,0 0 12 138,
-A059522,1,formula,,100000,1,n*(n^(n-1)-1)*(n-2)!/(n-1)
 A059524,0,recurrence,proven,17 -90 230 -272 -75 623 -632 65 255 -198 162 -96 11 1,0 10 108 1126 11506 116166 1168586 11749134 118127408 1187692422 11941503498 120064335342 1207171430452 12137349489598,
-A059541,1,formula,,,,floor(n*(1+log(2)))
-A059542,1,formula,,,,floor(n*(1+1/log(2)))
-A059544,1,formula,,,,floor(n*log(3)/(log(3)-1))
-A059545,1,formula,,,,floor(n*log(10))
-A059546,1,formula,,,,floor(n*log(10)/(log(10)-1))
-A059549,1,formula,,,,floor(n*(1+1/log(10)))
-A059561,1,formula,,,,floor(n*log(pi))
-A059563,1,formula,,,,floor(n*(exp(1)+1/exp(1)))
-A059564,1,formula,,,,floor(n*(exp(2)+1)/(exp(2)-exp(1)+1))
-A059567,1,formula,,,,floor(n*(1-log(log(2))))
-A059568,1,formula,,,,floor(n*(1-1/log(log(2))))
 A059570,1,recurrence,proven,3 0 -4,1 2 6,
 A059585,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 0 12 68 235 636 1478 3088,
-A059588,0,formula,,20,,"sum(k=0,n,abs((-1)^(n-k)*stirling1(n,k))*2^(2^k))"
 A059599,0,recurrence,proven,6 -15 20 -15 6 -1,3 19 69 189 434 882,
 A059600,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 14 85 344 1086 2892 6798 14520,
 A059601,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 20 160 820 3190 10252 28600 71500 163735 348920,
@@ -93,26 +72,13 @@ A059840,1,recurrence,proven,3 0 -3 1,0 0 2 5,
 A059841,0,recurrence,proven,0 1,1 0,
 A059845,0,recurrence,proven,3 -3 1,0 7 17,
 A059850,2,constant,,,,pi^e
-A059851,0,formula,,10000000000000000,,A006218(n)-2*A006218(floor(n/2))
 A059855,1,recurrence,proven,0 1,1 2 5,
 A059859,0,recurrence,proven,3 0 -8 6 6 -8 0 3 -1,0 0 1 5 21 57 138 282 538,
 A059860,1,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 243 7776 100000 759375 4084101 17210368 60466176 184528125 503284375 1252332576,
-A059861,1,formula,,5000,,"product(k=2,n,A000040(k)-2)"
-A059862,1,formula,,5000,,"product(k=3,n,A000040(k)-3)"
-A059863,1,formula,,5000,,"product(k=3,n,A000040(k)-4)"
-A059864,1,formula,,5000,,"product(k=4,n,A000040(k)-5)"
-A059865,1,formula,,5000,,"product(k=4,n,A000040(k)-6)"
-A059907,1,formula,,2000000000,0,A000005(n^2-1)-A000005(n-1)
-A059908,1,formula,,2000000,0,A000005(n^3-1)-A000005(n-1)
-A059909,1,formula,,50000,0,A000005(n^4-1)-A000005(n^2-1)
-A059910,1,formula,,5000,0,A000005(n^5-1)-A000005(n-1)
-A059911,1,formula,,1000,0,A000005(n^6-1)-A000005(n^3-1)-A000005(n^2-1)+A000005(n-1)
-A059918,0,formula,,20,,(3^(2^n)-1)/2
 A059924,0,recurrence,proven,3 -2 -2 3 -1,0 2 10 34 80,
 A059929,0,recurrence,proven,2 2 -1,0 2 3,
 A059937,0,recurrence,proven,9 -33 63 -66 36 -8,0 7 45 186 630 1905,
 A059938,0,recurrence,proven,9 -33 63 -66 36 -8,0 4 31 141 506 1590,
-A059939,1,formula,,,,A000523(n+1)-1
 A059945,1,recurrence,proven,12 -47 72 -36,0 0 4 39,
 A059946,1,recurrence,proven,26 -255 1210 -2924 3384 -1440,0 0 0 25 472 6185,
 A059947,1,recurrence,proven,48 -932 9550 -56319 194762 -382908 387000 -151200,0 0 0 3 256 7255 149660 2681063,

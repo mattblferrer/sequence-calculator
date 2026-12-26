@@ -1,7 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A128012,0,recurrence,proven,1 1 0 -1 -1 1,3 3 6 9 12 15,
 A128013,1,recurrence,proven,20 -150 500 -625,10 250 3750 42500,
-A128015,0,formula,,2000000,,A001700(floor(n/2))
 A128016,0,recurrence,proven,0 1 0 -1,1 1 2 2,
 A128017,0,recurrence,proven,0 1 0 -1,1 2 2 1,
 A128018,0,recurrence,proven,2 -4,1 -2,
@@ -17,29 +16,24 @@ A128091,1,recurrence,proven,5 -10 10 -5 1,1 8 45 160 425,
 A128102,0,recurrence,proven,4 2 -16 -1 12 -4,0 0 5 14 69 224,
 A128130,0,recurrence,proven,0 0 0 -1,1 -1 0 0,
 A128135,1,recurrence,proven,4 -4,1 3 10,
-A128162,1,formula,,2000000,,3^n%F(n)
 A128183,0,recurrence,proven,6 -12 8,1 2 7 20 54,
 A128205,0,recurrence,proven,2 0 8 -16,0 1 4 24,
 A128209,0,recurrence,proven,2 1 -2,1 2 2,
 A128213,0,recurrence,proven,2 -3 2 -1,1 1 1 -1,
 A128214,0,recurrence,proven,-2 -3 -2 -1,1 0 0 -2,
 A128223,0,recurrence,proven,1 2 -2 -1 1,0 1 3 7 10,
-A128261,1,formula,,,1,A000005(n)+(n-1)*A000005(n-1)
 A128263,1,multiplicative,,,,"coeff(1/(1-(curve(1,-1,1,-1,0))*x+(0 if p in {17}; p)*x^2))"
 A128382,1,multiplicative,,,,"coeff(sum(k,0,e,A000594(p^k)*x^k)/(1-x)^24)"
 A128391,1,multiplicative,,,,"coeff(sum(k,0,e,A000594(p^k)*x^k)*((1-x)/(1-p*x))^24)"
 A128392,1,multiplicative,,,,"coeff(sum(k,0,e,A000594(p^k)*x^k)/(1-p*x)^12)"
-A128406,0,formula,,1000,,(n+1)*2^(n*(n+1))
 A128415,0,recurrence,proven,-3 -4,1 -3 1,
 A128416,0,recurrence,proven,-4 -3,1 -4 9,
-A128418,0,formula,,5000,,"sum(k=0,n,2^(n-k)*binomial(2*n,n-k))"
 A128422,1,recurrence,proven,2 -1 1 -2 1,0 0 0 2 4,
 A128426,0,constant,,,,2*(6-sqrt(2))/17
 A128429,0,recurrence,proven,1 0 1 0 1 1,1 1 1 1 1 1,
 A128439,1,recurrence,proven,2 2 -4 -2 2 1,1 5 12 27 55 107,
 A128445,0,recurrence,proven,3 -3 1,1 1 2 8 20 40,
 A128464,1,recurrence,proven,1 0 1 -1,11 17 29 41,
-A128467,0,formula,,,,30*n+11
 A128468,0,recurrence,proven,2 -1,17 47,
 A128470,0,recurrence,proven,2 -1,1 31,
 A128471,0,recurrence,proven,2 -1,7 37,
@@ -50,7 +44,6 @@ A128499,0,recurrence,proven,1 -5 5 -10 10 -10 10 -5 5 -1 1,1 1 -4 -4 11 11 -24 -
 A128533,0,recurrence,proven,2 2 -1,0 4 7,
 A128534,0,recurrence,proven,2 2 -1,0 2 1,
 A128535,0,recurrence,proven,2 2 -1,0 -1 2,
-A128542,0,formula,,50000,,((2*n)^(2*n)-1)/((2*n+1)*(2*n-1))
 A128543,1,recurrence,proven,4 -4,1 6 18,
 A128581,1,multiplicative,,,,"-(-1)^e if p=2; (-1)^e if p=3; e+1 if p%24 in {1,7}; (e+1)*(-1)^e if p%24 in {5,11}; (1+(-1)^e)/2 if p%24 in {13,17,19,23}"
 A128587,1,recurrence,proven,-2 0 1,1 1 1,
@@ -85,7 +78,6 @@ A128802,0,recurrence,proven,24 -192 512,0 0 128,
 A128803,0,recurrence,proven,27 -243 729,0 0 162,
 A128804,3,constant,,,,"solve(log(x)/log(10)-x/100,237)"
 A128822,1,recurrence,proven,4 -6 4 -1,2 47 206 551,
-A128826,1,formula,,500000,,10^(2*n-1)-floor(sqrt(10^(2*n-1)))^2
 A128831,1,recurrence,proven,15 -70 120 -64,1 27 343 3375,
 A128832,1,recurrence,proven,31 -310 1240 -1984 1024,1 81 2401 50625 923521,
 A128833,1,recurrence,proven,63 -1302 11160 -41664 64512 -32768,1 243 16807 759375 28629151 992436543,
@@ -94,17 +86,11 @@ A128862,1,recurrence,proven,15 -15 1,1 10 136,
 A128865,1,recurrence,proven,15 -70 120 -64,4 108 1372 13500,
 A128866,1,recurrence,proven,31 -310 1240 -1984 1024,5 405 12005 253125 4617605,
 A128880,1,recurrence,proven,1 2 -2 -1 1,1 55 91 253 325,
-A128882,0,formula,,200000,,A006882(n)-1
-A128884,1,formula,,2000,,"n+sum(k=2,n,(k^n-1)/(k-1))"
-A128889,1,formula,,1000,,(2^(n^2)-1)/(2^n-1)
-A128897,1,formula,,50000,,((2*n)^(2*n-1)+1)/(2*n+1)
-A128913,1,formula,,1000000000000,,n*A000720(n)
 A128917,1,recurrence,proven,63 -63 1,1 51 3151,
 A128918,0,recurrence,proven,1 2 -2 -1 1,1 1 2 6 7,
 A128919,1,recurrence,proven,143 -143 1,1 148 21022,
 A128922,0,recurrence,proven,323 -323 1,1 451 145351,
 A128929,4,recurrence,proven,1 0 0 1 -1,1 1 2 2 2,
-A128935,0,formula,,4,,F(5^n)/5^n
 A128952,2,recurrence,proven,11 -11 11 -11 11 -10,66 657 6572 65715 657143 6571429,
 A128959,2,recurrence,proven,11 -11 11 -11 11 -10,82 810 8096 80953 809524 8095239,
 A128960,1,recurrence,proven,8 -24 32 -16,0 24 192 960,
