@@ -4,7 +4,7 @@
 
 a(n) is given by earlier terms, but not as a fixed linear combination: sums over all earlier terms, coefficients that depend on n, products.
 
-8 of 6,149 are native. [All families](README.md)
+8 of 6,151 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -70,3 +70,4 @@ a(n) is given by earlier terms, but not as a fixed linear combination: sums over
 | [ ] RC-60 | A383436 to A391372 | 0/100 |  |
 | [ ] RC-61 | A391888 to A401645 | 0/100 |  |
 | [ ] RC-62 | A001003 to A403597 | 3/52 | A001003 A002487 A006318 |
+| [ ] RC-63 | A068587 to A261393 | 0/2 |  |

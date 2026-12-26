@@ -4,7 +4,7 @@
 
 The n-th number that passes a test.
 
-17 of 35,172 are native. [All families](README.md)
+17 of 35,182 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -360,4 +360,4 @@ The n-th number that passes a test.
 | [ ] NS-350 | A400720 to A401599 | 0/100 |  |
 | [ ] NS-351 | A401605 to A402690 | 0/100 |  |
 | [ ] NS-352 | A001597 to A403984 | 5/74 | A001597 A002182 A003586 A050376 A268335 |
-| [ ] NS-353 | A004748 to A004751 | 0/2 |  |
+| [ ] NS-353 | A004748 to A357896 | 0/12 |  |

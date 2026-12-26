@@ -100,13 +100,16 @@ ALTERNATING = "(prime(primepi(p)/2,3,4) if primepi(p)%2=0; p if p=2; prime((prim
 # the Zeckendorf representation of (the number with 1s only) - e has its 1s.
 DUAL_LENGTH = "first(j,1,A000045(j+3)-2>=e)"
 DUAL_ZECKENDORF = f"(2^{DUAL_LENGTH}-1-zeckendorf(A000045({DUAL_LENGTH}+3)-2-e))"
-IDEMPOTENTS = "2+p^(2*e-1)*(p+1)"  # in the 2 X 2 matrices mod p^e: 0, 1, and those of rank 1
+IDEMPOTENTS = "2+p^(2*e-1)*(p+1)"
+# A354200(primepi(p)): 5 for 2, and the next prime after p that is the same mod 4
+NEXT_SAME_MOD_4 = "(5 if p=2; nextprime(p,p%4,4))"  # in the 2 X 2 matrices mod p^e: 0, 1, and those of rank 1
 # The next prime power p^(2^k), or the previous one, after q
 IS_FERMI_DIRAC = f"A001221(j)=1 and {POWER_OF_2.format('A001222(j)')}"
 
 DEFINITION = "the definition in its name"
 FORMULA = "a formula in the entry, in other words"
 EACH_CASE = "the cases in the entry, in another order"
+PROGRAM = "the program in the entry"
 TYPO = "the entry, with a misprint corrected: "
 SERIES = "the Dirichlet or Lambert series in the entry"
 CURVE = "the elliptic curve in the entry"
@@ -132,6 +135,9 @@ BY_HAND = {
             f"{newform('16*cornacchia(1,1)^4-16*cornacchia(1,1)^2*p+2*p^2', 5)}", FORMULA),
     31361: ("coeff(((1-4*x)*(1-2*x)/(1+x) if p=2; 1)*(1-x^2)*(1-p^2*x^2)/((1-p^2*x)*(1-p*x)^2*(1-x)))", SERIES),
     31364: ("5^e+5^(e-1) if p=5; (e+1)*p^e+2*e*p^(e-1)+(e-1)*p^(e-2) if p%5 in {1,4}; p^e+p^(e-2) if e%2=0; 0", EACH_CASE),
+    31366: ("coeff(((1+x)*(1+p*x)/((1-p*x)*(1-p^2*x)))^2) if kronecker(5,p)=1; "
+            "coeff((1+x^2)*(1+p^2*x^2)/((1-p^2*x^2)*(1-p^4*x^2))) if kronecker(5,p)=-1; "
+            "coeff((1+x)*(1+p*x)/((1-p*x)*(1-p^2*x)))", "the Euler product in the PARI program of the entry"),
     34777: ("sum(k,0,e,A000594(p^k))", DEFINITION),
     34778: ("sum(k,0,e,A000594(p^k)*A000594(p^(e-k)))", DEFINITION),
     34779: (f"coeff({RAMANUJAN}^2/(1-x))", DEFINITION),
@@ -331,6 +337,8 @@ BY_HAND = {
     276491: (curve("0,1,0,4,4", "2,5"), CURVE + ", which is in A030205"),
     276847: (curve("0,-1,0,-4,4", "2,3"), CURVE + ", which is in A030188"),
     278085: ("(e=1) if p=2; p^(e-1)*(p-kronecker(-3,p))", FORMULA),
+    279371: ("A006571(p^e) if p>2; A006571(2^e)+4*A006571(2^(e-1))+(8*A006571(2^(e-2)) if e>=2; 0)",
+             "its name: F(q) is the series of A006571"),
     279510: ("nextprime(p)^a(e)", DEFINITION),
     284059: ("(e=1) if p=2; 0 if p%4=1; 2", FORMULA),
     287620: ("p if e=1; a(e)", FORMULA),
@@ -346,6 +354,9 @@ BY_HAND = {
     294931: ("A019565(sum(k,0,log(e,3),2^k*(floor(e/3^k)%3=1)))", DEFINITION),
     294932: ("A019565(sum(k,0,log(e,3),2^k*(floor(e/3^k)%3=2)))", DEFINITION),
     297002: ("A000040(2*primepi(p))^e", DEFINITION),
+    300382: ("coeff((1+4*x^2)/(1-4*x^2)) if p=2; coeff((1+x)^2/(1-p*x)^2) if kronecker(5,p)=1; "
+             "coeff((1+x^2)/(1-p^2*x^2)) if kronecker(5,p)=-1; coeff((1+x)/(1-p*x))",
+             "the Dirichlet series that the Maple program in the entry puts together"),
     300840: (over_bits(f"last(j,p^(2^k)-1,j=1 or {IS_FERMI_DIRAC})"), DEFINITION),
     300841: (over_bits(f"first(j,p^(2^k)+1,{IS_FERMI_DIRAC})"), DEFINITION),
     301315: ("A000040(p)^a(e)", DEFINITION),
@@ -400,6 +411,7 @@ BY_HAND = {
     349343: ("0 if p=2 or e>1; -p", FORMULA),
     349442: ("coeff(1/((1-p*x)*sum(k,0,e,A057521(p^k)*x^k)))", DEFINITION),
     349625: ("coeff(1/((1-p*x)*sum(k,0,e,A326042(p^k)*x^k)))", DEFINITION),
+    349867: ("(1 if e<4; 2^(e-1)) if p=2; A000010(p-1) if e=1; A000010(p-1)*(p-1)*p^(e-2)", PROGRAM),
     351462: ("a(p^e-1)+2", DEFINITION),
     351463: ("a(p^e-1)-2", DEFINITION),
     351475: ("primepi(p)^2+e^2", DEFINITION),
@@ -423,6 +435,11 @@ BY_HAND = {
     354102: (f"({SWAPPED}-1)*{SWAPPED}^(e-1)", FORMULA),
     354103: (f"({SWAPPED}^(e+1)-1)/({SWAPPED}-1)", DEFINITION),
     354104: (f"1-{SWAPPED}", FORMULA),
+    354202: (f"{NEXT_SAME_MOD_4}^e", "its name, and the definition of A354200"),
+    354203: ("1 if p<=3; 2^e if p=5; prevprime(p,p%4,4)^e", "its name, and the definition of A354201"),
+    354204: (f"({NEXT_SAME_MOD_4}-1)*{NEXT_SAME_MOD_4}^(e-1)", FORMULA),
+    354205: (f"({NEXT_SAME_MOD_4}^(e+1)-1)/({NEXT_SAME_MOD_4}-1)", FORMULA),
+    354206: (f"A354203(({NEXT_SAME_MOD_4}^(e+1)-1)/({NEXT_SAME_MOD_4}-1))", FORMULA),
     354349: ("coeff(1/(1+sum(k,1,e,A000040(k)*x^k)))", DEFINITION),
     357872: ("(3*2^(e-1) if p=2; 2*3^(e-1) if p=3; p^e) if e%2=1; p^e", FORMULA),
     357975: ("1 if p=2; A000040(floor(primepi(p)/2))^e", DEFINITION),
@@ -467,6 +484,7 @@ BY_HAND = {
     366245: ("p^sum(k,0,log(e,4),bitand(e,2*4^k))", FORMULA),
     366308: ("2^sum(k,0,log(e,4),bitand(e,4^k)!=0)", FORMULA),
     366309: ("2^sum(k,0,log(e,4),bitand(e,2*4^k)!=0)", FORMULA),
+    366643: ("1 if p in {2,3,5,149}; e+1", "its formula, with the terms of A366642 below 10^98: 2, 3, 5 and 149"),
     366889: ("coeff(1/sum(k,0,e,2^valuation(A000203(p^k),2)*x^k))", DEFINITION),
     366901: (f"1+sum(k,1,e,{ODIOUS.format('k')})", DEFINITION),
     366902: (f"sum(k,0,e,{EVIL.format('k')})", DEFINITION),
