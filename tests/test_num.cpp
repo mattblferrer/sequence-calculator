@@ -1,6 +1,8 @@
 // BigInt's traps and Num at the edges of 64 bits. The bulk of the big number tests is big_numbers_vs_python.py.
 
+#include <array>
 #include <atomic>
+#include <random>
 #include <thread>
 
 #include "check.hpp"
@@ -46,6 +48,28 @@ static void test_adding_in_place() {
     CHECK_EQUAL(x.to_string(), "-10000000006");
     x += BigInt(0);
     CHECK_EQUAL(x.to_string(), "-10000000006");
+}
+
+// The NTT against schoolbook multiplication, on random limbs and on the largest ones, where the sums are the largest.
+template <typename Integer>
+static void test_ntt() {
+    unsigned random = 1;
+    auto limbs = [&](int count, bool largest) {
+        vector<int> result(count, Integer::BASE - 1);
+        for (int &limb : result)
+            if (!largest) limb = (int)((random = random * 1103515245u + 12345u) % Integer::BASE);
+        result.back() = max(result.back(), 1);
+        return result;
+    };
+    for (int n : {1, 2, 3, 31, 32, 33, 61, 64, 65, 200, 513})  // with 1 and 64 more, on both sides of a power of 2
+        for (int m : {n, n + 1, n + 64, 5 * n})
+            for (bool largest : {false, true}) {
+                const vector<int> x = limbs(n, largest), y = limbs(m, largest);
+                CHECK(Integer::mul_ntt(x, y) == Integer::mul_simple(x, y));
+                CHECK(Integer::mul_ntt(y, x) == Integer::mul_simple(y, x));
+                CHECK(Integer::mul_ntt(x, x) == Integer::mul_simple(x, x));
+            }
+    CHECK(Integer::mul_ntt({5}, {0, 0, 7}) == Integer::mul_simple({5}, {0, 0, 7}));
 }
 
 #ifndef __EMSCRIPTEN__  // the web build has no threads
@@ -135,9 +159,37 @@ static void test_real_numbers() {
     CHECK(two.whole() == 2 && !third.whole() && !root(two, 2).whole());
 }
 
+static BigInt random_number(mt19937 &random, int limbs) {
+    BigInt x = 1;
+    x.a.resize(limbs);
+    for (int &limb : x.a) limb = (int)(random() % BigInt::BASE);
+    x.a.back() = max(x.a.back(), 1);
+    return x;
+}
+
+static void test_long_division() {
+    Limits no_limits;
+    mt19937 random(1);
+    // on both sides of the length from which on it uses Newton's method
+    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1500, 700}, {2100, 1000}, {2100, 1001}, {1500, 1101}, {1501, 1101}, {2600, 1100}}) {
+        const BigInt a = random_number(random, top), b = random_number(random, bottom), q = a / b, r = a % b;
+        CHECK(q * b + r == a && r.sign >= 0 && r < b);
+    }
+    // "quotient" leaves out digits of b that can't matter
+    for (auto [top, bottom, limbs] : vector<array<int, 3>>{{1, 5, 40}, {1, 38, 40}, {1, 45, 40}, {30, 60, 40}, {2, 300, 300}, {50, 3, 10},
+                                                           {3, 90, 2}, {40, 40, 40}, {200, 230, 40}}) {
+        const BigInt a = random_number(random, top), b = random_number(random, bottom);
+        const BigInt difference = quotient(a, b, limbs, no_limits) - a.shift(limbs) / b;
+        CHECK(difference.abs_val() <= 1);
+        CHECK((quotient(-a, b, limbs, no_limits) + quotient(a, b, limbs, no_limits)).is_zero());
+    }
+}
+
 int main() {
     test_big_int_traps();
     test_adding_in_place();
+    test_ntt<BigInt>();
+    test_ntt<HexBigInt>();
 #ifndef __EMSCRIPTEN__
     test_threads();
 #endif
@@ -146,5 +198,6 @@ int main() {
     test_shrinking_back();
     test_comparing();
     test_real_numbers();
+    test_long_division();
     return test_result();
 }

@@ -94,6 +94,7 @@ It already has decimal I/O, comparison, `+ - * / %` with truncation toward zero,
 | `is_odd`, conversion to `long long` with a range check | Limbs are base 10^9, so parity is the lowest bit of the lowest limb. |
 | and, or, xor in two's complement | Limbs are decimal, so convert to base 2^30 and back. This is slow for huge numbers. |
 | digit sum and digital root in any base | Base 10 can read the limbs directly. |
+| a faster NTT | Montgomery multiplication, and one transform less for squares. Versions with SIMD128 for the page and AVX2 for the command line can follow (P11). The one in regular C++ stays, as the fallback for processors without AVX2 and to test the others against. |
 
 ### Two traps
 
@@ -130,7 +131,7 @@ web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
 scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, power_series.py, oeis_series.py,
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
-                constants.py, oeis_constants.py, families.py, finish.py, ready.py
+                constants.py, oeis_constants.py, families.py, finish.py, full_check.py, ready.py, prod.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
 tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp
 docs/           this plan, decisions, checklist
@@ -196,7 +197,7 @@ Check each template's stated limits, and whether its result is exact or modulo s
 - One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
 - A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
 - Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
-- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For A357975, whose b-file is wrong, it is: see D24.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For three with a wrong b-file, it is: see D24 and D25.
 
 ### Each algorithm
 

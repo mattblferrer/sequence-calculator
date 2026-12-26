@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A402011,1,constant,,,,2*((gamma+log(2*pi))/2)
+A402034,0,constant,,,,"pi^2/2-log(2*pi)-1-2*sum((zeta(2*k)-1)/(2*k-1),1)"
 A402062,0,recurrence,proven,1 2 -2,1 2 5 8,
 A402081,0,constant,,,,sin(2)
 A402082,0,constant,,,,sin(3)
@@ -26,6 +27,8 @@ A402244,1,multiplicative,,,,coeff((1+p*x+p*x^2+p*x^3)/(1-p^4*x^4))
 A402247,1,multiplicative,,,,"sum(k,0,e,(p^k if bitand(k,e-k)<=1; 0))"
 A402248,1,multiplicative,,,,"sum(k,0,e,(p^k if bitand(k,e-k)=0 or bitand(k,e-k)%2=1; 0))"
 A402249,1,multiplicative,,,,"sum(k,0,e,(p^k if bitand(k,e-k)!=1; 0))"
+A402342,0,constant,,,,"sum(1/(2^(2^(2*k+1))-1),0)"
+A402343,1,constant,,,,"sum(1/(2^(2^(2*k))-1),0)"
 A402344,1,recurrence,proven,1 2 -2 -1 1,1 6 19 32 57,
 A402350,3,recurrence,proven,1 0 0 1 -1,3 2 4 2 5,
 A402380,0,recurrence,proven,6 -6 2,1 4 19,
@@ -41,12 +44,15 @@ A402448,1,constant,,,,pi*sqrt(10)
 A402521,1,recurrence,proven,5 -10 10 -5 1,1 2 11 42 131 338,
 A402532,1,constant,,,,1+sqrt(2)+sqrt(2+2*sqrt(2))
 A402543,0,constant,,,,1/6*pi^2-4*log(2)+7*zeta3/4
+A402545,0,constant,,,,"sum(harmonic(2*k)/(2^(2*k)*k*(2*k-1)),1)"
 A402561,0,recurrence,proven,1 1 0 0 0 4 2 -2 -3 -2 -1 -1 -2 1 2 1,1 1 2 6 24 72 124 178 286 502 972 1886 3460 6002 10298 17854 31520 56356 101024 180084 319026 563470 995672 1762960 3127274 5550748 9848184,
 A402591,1,multiplicative,,,,1 if e=2 and p=2; 0 if e=2 and p>2; 1 if e=1; 0 if e>=3
 A402604,0,recurrence,proven,2 -1,1 7 28 76 155 251 350,
 A402648,1,constant,,,,12/(1+4*arcsinh(1)^2/pi^2)
 A402662,-1,constant,,,,-log(2*pi)/2/(-1/2)+gamma*(1-gamma)-2
 A402708,0,recurrence,proven,4 3 -2,1 1 7,
+A402752,1,constant,,,,"sum(1/factorial(Fibonacci(2*k+1)),0)"
+A402782,0,constant,,,,"sum(exp(-k)*sigma(k)/k,1)"
 A402847,1,multiplicative,,,,p^e+floor(e/2)*p^(e-2)*(p^2-1)
 A402848,1,multiplicative,,,,p^e+floor(e/3)*p^(e-3)*(p^3-1)
 A402849,1,multiplicative,,,,(floor((e+1)/2)+1)*p^e-p^(e-1)-floor((e-1)/2)*p^(e-2)

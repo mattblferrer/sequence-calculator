@@ -1,0 +1,28 @@
+# Moves the branch prod to the newest commit that passed the full check and the tests. See scripts/prod.py.
+# A push from a workflow doesn't start other workflows, so publishing the site has to be another job in this file.
+name: prod
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: prod  # one at a time
+
+jobs:
+  move:
+    name: move prod to what was checked
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: python3 scripts/prod.py --github
+        env:
+          GH_TOKEN: ${{ github.token }}

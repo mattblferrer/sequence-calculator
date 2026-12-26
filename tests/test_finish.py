@@ -1,5 +1,5 @@
 """Tests in small Git repositories when a branch counts as ready to merge, and which conflicts finish.py resolves. Also
-the format of titles."""
+which sequences it checks, where the branch prod goes, and the format of titles."""
 
 import json
 import sys
@@ -8,12 +8,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import families  # noqa: E402
 import finish  # noqa: E402
+import prod  # noqa: E402
 import ready  # noqa: E402
 import titles  # noqa: E402
 
 HEADER = "sequence,status,note\n"
 LEDGER = "docs/ledger/ledger.csv"
+MANY_LINES = "".join(f"{i}\n" for i in range(1, 11))
+UNCHECKED = "finish.py has to check it"
 
 
 class Repository:
@@ -23,7 +27,7 @@ class Repository:
         for key, value in (("name", "Test"), ("email", "test@example.com")):
             self.git("config", f"user.{key}", value)
         self.git("config", "commit.gpgsign", "false")
-        self.save({"src/a.cpp": "1\n", "web/data/snapshot.json": "1\n", "docs/families/README.md": "1 native\n",
+        self.save({"src/a.cpp": MANY_LINES, "web/data/snapshot.json": "1\n", "docs/families/README.md": "1 native\n",
                    LEDGER: HEADER + "A000001,todo,\nA000002,todo,\nA000003,todo,\n"})
         self.record()
 
@@ -44,6 +48,9 @@ class Repository:
     def record(self):
         self.save({ready.RECORD: json.dumps(ready.checksums("HEAD", self.folder))})
 
+    def quick_check(self, branch):
+        self.save({f"docs/to_finish/{branch}.json": json.dumps({"changes": ready.changes("HEAD", "main", self.folder)})})
+
     def left(self, branch):
         return ready.whats_left(branch, "main", self.folder)
 
@@ -60,89 +67,156 @@ def in_repository(test):
 
 @in_repository
 def test_ready(repo):
-    assert repo.left("main") == []
-    for branch in ("notes", "code", "other-code", "steps"):
+    for branch in ("notes", "code", "other-code", "steps", "made"):
         repo.git("branch", branch)
 
     repo.git("switch", "--quiet", "notes")
     repo.save({"NOTES.md": "a note\n"})
     assert repo.left("notes") == []
 
+    repo.git("switch", "--quiet", "made")
+    repo.save({LEDGER: HEADER})
+    assert repo.left("made") == [f"only full_check.py may change {LEDGER}"]
+
     repo.git("switch", "--quiet", "steps")
     repo.save({"docs/to_finish/steps.txt": "pack_site.py x\n"})
-    assert repo.left("steps") == ["steps left in docs/to_finish/steps.txt"]
-    repo.save({"docs/to_finish/steps.txt": None})
+    assert repo.left("steps") == [UNCHECKED]
+    repo.quick_check("steps")
     assert repo.left("steps") == []
+    repo.save({"scripts/a.py": "1\n"})  # the steps could use it
+    assert repo.left("steps") == [UNCHECKED]
+    repo.quick_check("steps")
 
-    repo.git("switch", "--quiet", "code")
-    repo.save({"src/b.cpp": "2\n"})
-    assert repo.left("code") == ["the full check has to run"]
-    repo.record()
-    assert repo.left("code") == []
-    repo.git("switch", "--quiet", "other-code")
-    repo.save({"src/c.cpp": "3\n"})
-    repo.record()
-    assert repo.left("other-code") == []
+    for branch in ("code", "other-code"):  # in the same file, but without a conflict
+        repo.git("switch", "--quiet", branch)
+        repo.save({"src/a.cpp": MANY_LINES.replace("5\n", "") if branch == "code" else MANY_LINES + "11\n"})
+        assert repo.left(branch) == [UNCHECKED]
+        repo.quick_check(branch)
+        assert repo.left(branch) == []
 
-    # after one is merged, the other code has to be checked again, but the notes don't
+    # after one is merged, the others are still ready, also if they include it
     repo.git("switch", "--quiet", "main")
-    repo.git("merge", "--quiet", "--no-edit", "code")
-    assert repo.left("notes") == []
-    assert repo.left("other-code") == [f"conflicts with main in {ready.RECORD}"]
+    repo.git("merge", "--quiet", "--squash", "code")
+    repo.git("commit", "--quiet", "-m", "code")
+    for branch in ("notes", "steps", "other-code"):
+        assert repo.left(branch) == [], branch
     repo.git("switch", "--quiet", "other-code")
-    assert finish.merge("main", repo.folder) == []
-    assert repo.left("other-code") == ["the full check has to run"]
+    assert finish.merge("main", repo.folder) == [] and repo.left("other-code") == []
+    repo.save({"src/a.cpp": repo.read("src/a.cpp") + "12\n"})
+    assert repo.left("other-code") == [UNCHECKED]
+
+
+@in_repository
+def test_ready_after_full_check(repo):
+    repo.git("switch", "--quiet", "--create", "full-check-1")
+    repo.save({"docs/to_finish/code.txt": "pack_site.py x\n", "web/data/terms/000.txt": "A000002 1\n"})
     repo.record()
-    assert repo.left("other-code") == []
+    assert repo.left("full-check-1")  # steps are left
+    repo.save({"docs/to_finish/code.txt": None})
+    assert repo.left("full-check-1") == []
+    # others can be merged while it runs
+    repo.git("switch", "--quiet", "main")
+    repo.save({"src/b.cpp": "2\n", "docs/to_finish/b.json": "{}\n"})
+    assert repo.left("full-check-1") == []
+    repo.git("merge", "--quiet", "--no-edit", "full-check-1")
+    assert not ready.passed_full_check("main", repo.folder)
+    # its record is no excuse for a later branch
+    repo.git("switch", "--quiet", "--create", "later")
+    repo.save({"src/b.cpp": None, "docs/to_finish/b.json": None})
+    assert ready.passed_full_check("later", repo.folder) and repo.left("later") == [UNCHECKED]
+
+
+@in_repository
+def test_prod(repo):
+    def merge(branch):
+        repo.git("switch", "--quiet", "main")
+        repo.git("merge", "--quiet", "--no-ff", "--no-edit", branch)
+        return repo.git("rev-parse", "main")
+
+    def candidates():
+        return list(prod.candidates("main", "prod", repo.folder))
+
+    checked = repo.git("rev-parse", "main")
+    assert candidates() == [checked]  # there is no prod yet
+    repo.git("branch", "prod", checked)
+    assert candidates() == []
+
+    # the page doesn't need a full check
+    repo.git("switch", "--quiet", "--create", "page")
+    repo.save({"web/app.js": "1\n"})
+    assert candidates() == []  # it isn't merged yet
+    with_page = merge("page")
+    assert candidates() == [with_page]
+    repo.git("branch", "--force", "prod", with_page)
+
+    # code does, and so do steps
+    repo.git("switch", "--quiet", "--create", "code")
+    repo.save({"src/b.cpp": "1\n", "docs/to_finish/code.txt": "pack_site.py x\n"})
+    repo.record()
+    merge("code")
+    assert candidates() == []
+
+    # others are merged while the full check runs, so main isn't what was checked
+    repo.git("switch", "--quiet", "--create", "full-check-1")
+    repo.save({"docs/to_finish/code.txt": None, "web/data/terms/000.txt": "A000001 1\n"})
+    repo.record()
+    full_check = repo.git("rev-parse", "HEAD")
+    repo.git("switch", "--quiet", "--create", "later", "main")
+    repo.save({"src/c.cpp": "1\n"})
+    merge("later")
+    assert candidates() == []
+    merge("full-check-1")
+    assert candidates() == [full_check]
+    repo.git("merge-base", "--is-ancestor", "prod", full_check)  # fails if it isn't a step forward
 
 
 @in_repository
 def test_merge(repo):
     repo.git("switch", "--quiet", "--create", "branch")
-    repo.save({LEDGER: HEADER + "A000001,todo,\nA000002,native,\nA000003,todo,\n",
-               "docs/families/README.md": "2 native\n",
-               "web/data/tables/000.csv": HEADER + 'A000002,x,"1, 2"\n', "NOTES.md": "ours\n"})
+    repo.save({LEDGER: HEADER + "A000001,native,\n", "docs/families/README.md": "2 native\n",
+               "web/data/tables/000.csv": HEADER + "A000002,x,\n", "web/data/tables/001.csv": HEADER})
     repo.git("switch", "--quiet", "main")
-    repo.save({LEDGER: HEADER + "A000001,native,\nA000002,todo,\nA000003,native,\n",
-               "docs/families/README.md": "3 native\n",
+    repo.save({LEDGER: HEADER + "A000002,native,\n", "docs/families/README.md": None,
                "web/data/tables/000.csv": HEADER + "A000001,y,\n"})
     repo.git("switch", "--quiet", "branch")
-    assert finish.merge("main", repo.folder) == []
-    assert repo.git("status", "--porcelain") == ""
-    assert repo.read(LEDGER) == HEADER + "A000001,native,\nA000002,native,\nA000003,native,\n"
-    assert repo.read("web/data/tables/000.csv") == HEADER + 'A000001,y,\nA000002,x,"1, 2"\n'
-    assert repo.read("docs/families/README.md") == "3 native\n"  # it is written again later
+    assert finish.merge("main", repo.folder) == [] and repo.git("status", "--porcelain") == ""
+    assert repo.read(LEDGER) == HEADER + "A000002,native,\n"
+    assert repo.read("web/data/tables/000.csv") == HEADER + "A000001,y,\n"
+    assert not (repo.folder / "docs/families/README.md").exists()
+    finish.take_from_main("web/data/tables/001.csv", "main", repo.folder)
+    assert not (repo.folder / "web/data/tables/001.csv").exists()
+    repo.git("commit", "--quiet", "-m", "docs: Leave it")
 
     # a person has to look at the others, and then it goes on
+    repo.save({"NOTES.md": "ours\n"})
     repo.git("switch", "--quiet", "main")
-    repo.save({"NOTES.md": "theirs\n", LEDGER: HEADER + "A000001,native,1\nA000002,todo,\nA000003,native,\n"})
+    repo.save({"NOTES.md": "theirs\n"})
     repo.git("switch", "--quiet", "branch")
-    repo.save({LEDGER: HEADER + "A000001,native,2\nA000002,native,\nA000003,native,\n"})
-    assert finish.merge("main", repo.folder) == ["NOTES.md", LEDGER]
-    assert finish.merge("main", repo.folder) == ["NOTES.md", LEDGER]
-    for path, text in (("NOTES.md", "both\n"), (LEDGER, HEADER)):
-        (repo.folder / path).write_text(text)
-        repo.git("add", path)
-    assert finish.merge("main", repo.folder) == []
-    assert repo.git("status", "--porcelain") == "" and repo.left("branch") == ["the full check has to run"]
+    assert finish.merge("main", repo.folder) == ["NOTES.md"]
+    assert finish.merge("main", repo.folder) == ["NOTES.md"]
+    (repo.folder / "NOTES.md").write_text("both\n")
+    repo.git("add", "NOTES.md")
+    assert finish.merge("main", repo.folder) == [] and repo.git("status", "--porcelain") == ""
 
 
-def test_rows():
-    before = HEADER + "A1,a,\nA2,b,\nA3,c,\n"
-    def merged(ours, theirs):
-        return finish.merge_rows(before, HEADER + ours, HEADER + theirs)
+def test_chosen_sequences():
+    before = finish.read_rows(HEADER + 'A1,a,\nA2,"b\n2",\nA2,c,\nA3,d,\n')
+    after = finish.read_rows(HEADER + 'A1,a,\nA2,"b\n2",\nA2,x,\nA4,d,\n')
+    assert finish.different(before, before) == set() and finish.different(before, after) == {"A2", "A3", "A4"}
 
-    assert merged("A1,a,\nA3,c,\n", "A1,x,\nA2,b,\nA3,c,\nA4,d,\n") == HEADER + "A1,x,\nA3,c,\nA4,d,\n"
-    assert merged("A1,x,\n", "A1,x,\n") == HEADER + "A1,x,\n"
-    assert merged("A1,x,\n", "A1,y,\n") is None
-    assert finish.merge_rows("", HEADER + "A1,a,\n", HEADER + "A2,b,\n") == HEADER + "A1,a,\nA2,b,\n"
-    assert finish.merge_rows(before, before, "other,columns\nA1,a\n") is None
+    ledger = {id: families.Row("series", status="native") for id in range(1, 11)}
+    ledger |= {id: families.Row("formulas", status="native") for id in range(100, 200)}
+    ledger |= {id: families.Row("counting", status="native") for id in range(1000, 2000)}
+    ledger |= {id: families.Row("counting") for id in range(3000, 4000)}
+    chosen = finish.sample(ledger)
+    assert [sum(low <= int(id[1:]) < high for id in chosen) for low, high in ((1, 11), (100, 200), (1000, 2000))] \
+        == [10, 20, 40] and len(chosen) == 70
 
 
 def test_steps():
     text = "# all of MU\nfetch_bfiles.py {oeisdata} MU  # a comment\n\npack_site.py {native}/seqcalc\n"
-    assert finish.read_steps(text, "/clone") == [("fetch_bfiles.py", ["/clone", "MU"]),
-                                                 ("pack_site.py", [f"{finish.NATIVE}/seqcalc"])]
+    assert finish.read_steps(text, "/clone") == [("fetch_bfiles.py", ("/clone", "MU")),
+                                                 ("pack_site.py", (f"{finish.NATIVE}/seqcalc",))]
     for bad in ("by hand: look at A000001", "missing.py", "../tests/test_finish.py", "rm x"):
         try:
             finish.read_steps(bad, "/clone")
@@ -181,6 +255,7 @@ def test_titles_of_commits(repo):
 
 
 if __name__ == "__main__":
-    for test in (test_ready, test_merge, test_rows, test_steps, test_titles, test_titles_of_commits):
+    for test in (test_ready, test_ready_after_full_check, test_prod, test_merge, test_chosen_sequences, test_steps,
+                 test_titles, test_titles_of_commits):
         test()
     print("finish tests passed")
