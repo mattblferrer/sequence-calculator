@@ -665,6 +665,62 @@ static void test_method() {
     }
 }
 
+// --- Diagonal equations ---
+
+// The number of solutions mod n of s_1 x_1^k + ... + s_v x_v^k = t, by listing how often each k-th power comes up
+static i128 diagonal_solutions(ll n, int k, const vector<int> &signs, ll t) {
+    vector<ll> often(n);
+    for (ll x = 0; x < n; x++) {
+        ll power = 1 % n;
+        for (int i = 0; i < k; i++) power = power * x % n;
+        often[power]++;
+    }
+    vector<ll> powers;
+    for (ll v = 0; v < n; v++)
+        if (often[v]) powers.push_back(v);
+    vector<i128> ways(n);
+    ways[0] = 1;
+    for (int sign : signs) {
+        vector<i128> next(n);
+        for (ll u = 0; u < n; u++)
+            if (ways[u])
+                for (ll v : powers) next[((u + sign * v) % n + n) % n] += ways[u] * often[v];
+        ways = next;
+    }
+    return ways[t % n];
+}
+
+static void test_diagonal_equations() {
+    struct Equation {
+        int id, k;
+        vector<int> signs;
+        ll t;
+        vector<ll> further;  // beyond the b-files, which end at n = 1000 or 10000
+    };
+    const vector<Equation> equations = {
+        {63454, 3, {1, 1, -1}, 0, {10009, 3 * 3 * 7 * 163}},
+        {96020, 2, {1, 1, 1, 1, -1}, 0, {4096, 3 * 3 * 3 * 3 * 5}},
+        {254073, 3, {1, 1, 1}, 1, {10009, 3 * 3 * 7 * 163}},
+        {276919, 3, {1, 1, 1, 1}, 1, {10009}},
+        {276920, 3, {1, 1, 1, 1}, 0, {10009}},
+        {288099, 4, {1, 1, -1}, 0, {2048, 1153}},
+        {288100, 5, {1, 1, -1}, 0, {3125, 1201}},
+        {288101, 6, {1, 1, -1}, 0, {2187, 1201}},
+        {288102, 7, {1, 1, -1}, 0, {2401, 1303}},
+        {288103, 8, {1, 1, -1}, 0, {4096, 1201}},
+        {288104, 9, {1, 1, -1}, 0, {19683, 10009}},
+        {288105, 10, {1, 1, -1}, 0, {15625, 10061}},
+    };
+    for (const Equation &equation : equations) {
+        vector<ll> sizes = equation.further;
+        for (ll n = 1; n <= (equation.signs.size() > 3 ? 150 : 300); n++) sizes.push_back(n);
+        for (ll n : sizes) {
+            string at = "A" + std::to_string(equation.id) + "(" + std::to_string(n) + ") = ";
+            CHECK_EQUAL(at + value(equation.id, n), at + text(diagonal_solutions(n, equation.k, equation.signs, equation.t)));
+        }
+    }
+}
+
 int main() {
     test_method();
     test_counting();
@@ -674,5 +730,6 @@ int main() {
     test_series();
     test_curves();
     test_gauss_sums();
+    test_diagonal_equations();
     return test_result();
 }
