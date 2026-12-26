@@ -29,7 +29,7 @@ def test_rules():
         "x-dead": entry("Erroneous version of A000045.", "dead"),
         "x-complete": entry("Divisors of 12.", "nonn,fini,full"),
         "x-hard": entry("Number of groups of order n.", "nonn,hard"),
-        "x-measured": entry("Decimal expansion of electron mass (mass units).", "nonn,cons"),
+        "x-physical": entry("Decimal expansion of electron mass (mass units).", "nonn,cons"),
         "prime-search": entry("Primes of the form k^2+1."),
         "number-search": entry("Numbers k such that 2^k - 1 is prime."),
         "multiplicative": entry("Number of divisors of n.", "nonn,mult"),
@@ -79,6 +79,9 @@ def test_ledger_file():
               "A000045,linear-recurrences,LR-1,native,core fibonacci,999997,3.250\n")
         families.write_ledger(families.read_ledger())
         check("read and written again", families.LEDGER.read_text(encoding="utf-8"), text)
+        families.move(["A000001", "A000045"], "x-physical")
+        check("moved", families.LEDGER.read_text(encoding="utf-8"), "sequence,family,batch,status,topics,n,ms\n"
+              "A000001,x-physical,,todo,,,\nA000045,x-physical,,native,core fibonacci,999997,3.250\n")
     families.LEDGER = original
     timed = {id for id, row in families.read_ledger().items() if row.ms}
     check("times", timed, {id for id, row in families.read_ledger().items() if row.status == "native"})

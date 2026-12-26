@@ -237,7 +237,7 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
   | Sequences | Why |
   |---|---|
-  | A003671 Bohr radius, A003672 electron mass, A003673 fine-structure constant, A003675 neutron mass | They are measured, not calculated, so there is no algorithm. New measurements change their last digits. They are in the group "Measured" now, off the checklist |
+  | A003671 Bohr radius, A003672 electron mass, A003673 fine-structure constant, A003675 neutron mass | They are measured, not calculated, so there is no algorithm. New measurements change their last digits. They are in the group "Physical constants" now, off the checklist |
   | A004748 and A004751, "Binary expansion contains 101" and "001" | They aren't constants. They are numbers with a property (NS), found by the word "expansion" in the name |
 
 - **A row in the table is an expression and a base,** such as `22/7-pi` and 10. `src/native/constants.cpp` calculates it.
@@ -260,6 +260,9 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 - **At least 15 known digits** are needed, so that a wrong expression can't fit by accident.
 - **Offsets that don't say where the point is:** 41 entries give the digits of 10 x or x / 10, for example. Their
   expressions get a factor, such as `Gamma(1/4)^4/pi^3/10`, so that a(n) is what the OEIS has.
+- **125 physical constants are off the checklist:** measured ones, and those that are exact by definition, such as the
+  magnetic flux quantum. Unit conversions such as A224235, yards in a meter, stay, and so do the few that an expression
+  already gives, such as A356476.
 - **New in expressions:** any power, k-th roots, angles, hyperbolic functions, Gamma of a fraction, and zeta(s). Every
   one has a bound for its error. Over 5,000 random expressions were compared with mpmath, and none was off by more than
   its bound.
