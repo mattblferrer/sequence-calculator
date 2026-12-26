@@ -144,7 +144,8 @@ def batch_id(family, batch):
 LEFT_OUT = {
     "x-dead": ("Dead entries", "The OEIS marks them as mistakes or duplicates."),
     "x-complete": ("Complete", "Finite, and the OEIS already lists every term."),
-    "x-hard": ("Hard", "The OEIS marks them `hard` or `more`: even the listed terms were difficult to compute."),
+    "x-hard": ("Hard", "The OEIS marks them `hard` or `more`: even the listed terms were difficult to compute. Or no "
+               "practical way to compute them is known: NOTES.md lists those."),
 }
 
 
