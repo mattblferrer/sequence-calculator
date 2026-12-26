@@ -1,4 +1,5 @@
-// Digits of real constants, in any base. The table at the end has an expression for each constant.
+// Digits of real constants, in any base. The table at the end has an expression for each constant of CD-1. The others are in
+// web/data/tables, made by scripts/constants.py.
 //
 // The offset in the OEIS is the number of digits before the point, and n counts on from there: pi = 3.14... has offset 1, so
 // a(1) = 3. For 0.0012... it is 0, and a(0) is the first digit after the point.
@@ -140,6 +141,17 @@ static NativeSequence digits_of(const Constant &constant) {
             .compute = [constant](const Num &n, Limits &limits) { return Num(digit_of(constant, n.small(), limits)); },
             .method = method,
             .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); }};
+}
+
+// A line of web/data/tables: the base, if it isn't 10, is in the column "coefficients", and the expression in "formula"
+NativeSequence read_constant(const TableRow &row) {
+    const string &base = row.coefficients;
+    if (!row.status.empty() || !row.first_terms.empty()) throw runtime_error("a constant has no status and no first terms");
+    if (base.size() > 4 || base.find_first_not_of("0123456789") != string::npos) throw runtime_error("the base isn't a number");
+    const int number = base.empty() ? 10 : stoi(base);
+    if (number < 2 || number > 1000) throw runtime_error("the base has to be from 2 to 1000");
+    if (row.formula.empty()) throw runtime_error("it has no expression");
+    return digits_of({0, row.offset, number, row.formula});
 }
 
 // The digits of x and y in turns. Both have to start at n = 1.

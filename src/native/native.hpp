@@ -129,3 +129,4 @@ vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
+NativeSequence read_constant(const TableRow &row);

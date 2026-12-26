@@ -284,6 +284,44 @@ static void test_functions() {
     CHECK(difference.value.abs_val() < BigInt(BigInt::BASE));
 }
 
+// Rows such as those in web/data/tables
+static void test_rows() {
+    auto digits = [](const string &line, ll count) {
+        const NativeSequence sequence = read_table_row(line);
+        string text;
+        const vector<Num> listed = sequence.list(sequence.offset + count - 1, no_limits);
+        for (ll i = 0; i < count; i++) {
+            CHECK(compute_native(sequence, sequence.offset + i, no_limits) == listed[i]);
+            text += (i && sequence.offset < 0 ? " " : "") + listed[i].to_string();
+        }
+        return text;
+    };
+    CHECK_EQUAL(digits("A019609,1,constant,,,,pi*e", 20), "85397342226735670654");
+    CHECK_EQUAL(digits("A999999,1,constant,,2,,pi*e/8", 12), "100010001010");  // 1.0001000101...
+    CHECK_EQUAL(digits("A999999,-2,constant,,,,1/807", 5), "1 2 3 9 1");       // 0.00123915...
+    CHECK_EQUAL(digits("A060295,18,constant,,,,exp(pi*sqrt(163))", 32), "26253741264076874399999999999925");
+    CHECK(read_table_row("A019609,1,constant,,,,pi*e").from_oeis);
+    const string method = read_table_row("A019609,1,constant,,,,sin(1)+cos(2)").method;
+    CHECK_EQUAL(method.find("Sine and cosine"), method.rfind("Sine and cosine"));  // said once
+    // the more there is to calculate, the smaller the largest n
+    const ll one = *read_table_row("A999999,1,constant,,,,sin(1)").largest;
+    const ll two = *read_table_row("A999999,1,constant,,,,sin(1)+sin(2)+sin(3)").largest;
+    CHECK(two < one && two > one / 3);
+    CHECK_EQUAL(*read_table_row("A999999,1,constant,,,,pi+pi^2").largest, *read_table_row("A999999,1,constant,,,,pi").largest);
+    for (const char *line : {"A019609,1,constant,,1,,pi*e", "A019609,1,constant,,x,,pi*e", "A019609,1,constant,,2 3,,pi*e", "A019609,1,constant,,-2,,pi*e",
+                             "A019609,1,constant,proven,,,pi*e", "A019609,1,constant,,,8,pi*e", "A019609,1,constant,,,,"}) {
+        bool refused = false;
+        try {
+            read_table_row(line);
+        }
+        catch (const exception &) {
+            refused = true;
+        }
+        if (!refused) cerr << line << "\n";
+        CHECK(refused);
+    }
+}
+
 static void test_certain_digits() {
     const Precision precision = Precision::at_least(50, no_limits);
     auto digits = [&](const string &text, ll base, ll places) -> string {
@@ -313,6 +351,6 @@ static void test_certain_digits() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
-                                   test_counting, test_error_bounds, test_certain_digits, test_functions};
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows};
     return run_part(tests, argc, argv);
 }
