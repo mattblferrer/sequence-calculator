@@ -44,8 +44,9 @@ GROUP = 500  # sequences for one run of fit_series, so that a long run shows how
 FITTED = Path(__file__).parent.parent / "reference" / "fitted"  # the answers for the groups of long runs
 NOT_THERE = "a sequence in the formula isn't there"
 TOO_SHORT = "too much work to get to the end of the b-file"
-# With binomial(n^2, k^2) and binomial(n k, k^2). One term takes over a minute, but fit_series counts less work
-TOO_SLOW = {206851, 228905}
+# One term takes about a minute, but fit_series counts less work. The first two have binomial(n^2, k^2) and
+# binomial(n k, k^2), the others products over three numbers, such as 1 + x^(n^2 + k^2 + m^2)
+TOO_SLOW = {206851, 228905, 321429, 321432}
 USED = re.compile(r"A(\d{6})")
 # The exponential generating function of a sequence, as series_writer.py writes it
 EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
