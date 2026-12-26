@@ -20,8 +20,13 @@ from series_writer import PRODUCT, POWER, bracketed
 MOST_SUGGESTIONS = 16  # for one sequence
 TOO_MUCH = 400         # characters of a formula
 
+
 class Reader(formula_trees.Reader):
-    """Also reads x mod m and |x|."""
+    """Also reads x mod m and |x|. It leaves out the rewriting for generating functions, where F(2) isn't Fibonacci(2)."""
+
+    def __init__(self, text):
+        self.text = text.translate(formula_trees.BRACKETS)  # as long as before, which definitions_in needs
+        self.at = 0
 
     def expression(self):
         """Also x mod m, as ("%", x, m): all of what is before"""
@@ -385,6 +390,7 @@ def powers_of_root(match):
 def ways_to_read(line):
     """The line with some notation written out. Old entries often use [x] for floor(x), so that is a second way to read
     it, unless the line says so."""
+    line = line.replace("**", "^")
     line = ellipsis_sums(MODULO.sub(" mod ", GOLDEN.sub("(1+sqrt(5))/2", POWERS_OF_ROOT.sub(powers_of_root, line))))
     with_floor = FLOOR_BRACKETS.sub("", line).replace("[", "floor(").replace("]", ")")
     if FLOOR_BRACKETS.search(line):

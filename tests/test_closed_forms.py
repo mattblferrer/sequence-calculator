@@ -63,6 +63,8 @@ def test_formulas():
         "%N Powers of fourth root of 21 rounded to nearest integer.": "round(root(21,4)^n)",
         "%N Powers of 12th root of 3 rounded down.": "floor(root(3,12)^n)",
         "%F a(n) = Sum_{k=1..n} sign(n-2*k).": "sum(k=1,n,sign(n-2*k))",
+        "%F a(n) = F(2*n) + F(3).": "F(2*n)+F(3)",  # Fibonacci numbers, not hypergeometric functions
+        "%F a(n) = 2**(n+1).": "2^(n+1)",
     }.items():
         assert first(line) == expected, (line, found(line))
 
@@ -77,6 +79,8 @@ def test_definitions_and_notation():
     # [x] can be floor(x) without a note, so both are tried, but not in [x^n]
     assert found("%N a(n) = 2^(n-1) + 2^[ n/2 ] - F(n+3).") == ["2^(n-1)+2^(n/2)-F(n+3)", "2^(n-1)+2^floor(n/2)-F(n+3)"]
     assert found("%F a(n) = [x^n] (1+x)^(2*n).") == []
+    # A023864, which once never ended. fit_formula finds out that this isn't it
+    assert found("%N a(n) = k*t(n), where k=floor((n+1)/2) and t = (F(2), F(3), F(4), ...), F(n) = Fibonacci(n).") == ["F(n)"]
     assert found("%F a(n) = s_{1} + s_{2} + ... + s_{n}.") == []  # braces, which once made it fail
 
 
