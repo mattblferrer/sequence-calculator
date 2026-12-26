@@ -8,7 +8,8 @@ undo it. The steps are
   2. build, and run the tests
   3. try the steps in docs/to_finish/, get the b-files, and run check_native on the sequences that they changed, on new
      ones, and on the sample
-  4. undo what the steps wrote, and record in docs/to_finish/ that these changes were checked
+  4. undo what the steps wrote, and record in docs/to_finish/ that these changes were checked, and how many sequences of
+     each family are native now but not in the ledger yet, with those in the code of others merged before
   5. commit. It never pushes
 If anything fails, it stops and says why. Run it again after fixing that. The files that the steps make, the site data
 and the ledger only change in the next full check, see full_check.py. Otherwise, all branches would conflict in them.
@@ -25,6 +26,7 @@ import io
 import json
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import families
@@ -170,6 +172,12 @@ def sample(ledger):
     return {sequence for ids in of_family.values() for sequence in ids[::max(1, min(25, len(ids) // 20))]}
 
 
+def count_by_family(sequences, ledger):
+    """{code of the family: how many of these are in it}, such as {"FM": 9125}"""
+    names = [ledger[int(sequence[1:])].family for sequence in sequences]
+    return dict(sorted(Counter(families.CODES.get(name, name) for name in names).items()))
+
+
 def check_native(sequences):
     """Prints only what failed, because there can be thousands."""
     for start in range(0, len(sequences), AT_ONCE):
@@ -185,7 +193,7 @@ def check_native(sequences):
 
 
 def quick_check(oeisdata):
-    """Returns how many sequences it checked."""
+    """What to record: how many sequences it checked, and how many are native that the ledger doesn't have yet"""
     build(oeisdata)
     run("ctest", "--preset", "native", "--exclude-regex", "published_terms")
     ledger, before = families.read_ledger(), table_rows()
@@ -206,7 +214,7 @@ def quick_check(oeisdata):
     finally:  # there were no other changes before, so this only undoes what the steps wrote
         git("restore", "--staged", "--worktree", "--source=HEAD", "--", *MADE)
         git("clean", "--force", "--quiet", "-d", "--", *MADE)
-    return len(sequences)
+    return {"sequences_checked": len(sequences), "new": count_by_family(set(native) - known, ledger)}
 
 
 def leave_made_files():
@@ -241,7 +249,7 @@ def main():
         checked = quick_check(oeisdata)
         record = ROOT / TO_FINISH / f"{branch.replace('/', '-')}.json"
         record.parent.mkdir(exist_ok=True)
-        text = json.dumps({"changes": ready.changes(), "sequences_checked": checked}, indent=2)
+        text = json.dumps({"changes": ready.changes(), **checked}, indent=2)
         record.write_text(text + "\n", encoding="utf-8", newline="\n")
         commit("Record the quick check")
     if left := ready.whats_left():
