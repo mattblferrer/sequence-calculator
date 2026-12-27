@@ -141,6 +141,8 @@ Num primorial(const Num &n, Limits &limits) {
 
 // ---- functions of the n-th prime ----
 
+static constexpr ll LISTED_PRIMES = 1000000;  // a list of more takes longer than counting the primes for a few terms
+
 // a(n) = f(prime(n)), and the list of the first n
 static NativeSequence of_nth_prime(int id, Num (*f)(ll p), const string &method) {
     auto compute = [f](const Num &n, Limits &limits) { return f(nth_prime(n, limits).small()); };
@@ -150,7 +152,12 @@ static NativeSequence of_nth_prime(int id, Num (*f)(ll p), const string &method)
         return terms;
     };
     return {.id = id, .offset = 1, .largest = 100000000000, .compute = compute,
-            .method = "Finds the n-th prime p by counting primes" + method, .list = list};
+            .method = "Finds the n-th prime p by counting primes" + method, .list = list, .list_up_to = LISTED_PRIMES};
+}
+
+static vector<Num> list_of_primes(ll n, Limits &limits) {
+    const vector<ll> primes = first_primes(n, limits);
+    return {primes.begin(), primes.end()};
 }
 
 // A008578, 1 and the primes: https://oeis.org/A008578
@@ -195,6 +202,10 @@ static Num primorial_up_to(const Num &n, Limits &limits) {
 
 vector<NativeSequence> prime_functions() {
     return {
+        {.id = 40, .offset = 1, .largest = 100000000000, .compute = nth_prime,
+         .method = "Estimates the prime with Riemann's R function, counts the primes up to there exactly, and sieves the "
+                   "rest of the way.",
+         .list = list_of_primes, .list_up_to = LISTED_PRIMES},
         // A001223, prime gaps: https://oeis.org/A001223
         of_nth_prime(1223, [](ll p) -> Num { return next_prime(p) - p; }, ", and the next one, with the Miller-Rabin test."),
         // A001248: https://oeis.org/A001248
@@ -202,11 +213,12 @@ vector<NativeSequence> prime_functions() {
         // A006093: https://oeis.org/A006093
         of_nth_prime(6093, [](ll p) -> Num { return p - 1; }, ", and subtracts 1."),
         {.id = 8578, .offset = 1, .largest = 100000000001, .compute = one_or_prime,
-         .method = "1, and then the prime number n - 1, found by counting primes.", .list = ones_and_primes},
+         .method = "1, and then the prime number n - 1, found by counting primes.", .list = ones_and_primes,
+         .list_up_to = LISTED_PRIMES},
         {.id = 7504, .offset = 0, .largest = 10000000000, .compute = sum_of_primes,
          .method = "Finds the n-th prime, then adds up the primes to there without listing them, with the Lucy_Hedgehog "
                    "sieve.",
-         .list = sums_of_primes},
+         .list = sums_of_primes, .list_up_to = LISTED_PRIMES},
         {151800, 0, 1000000000000000000, prime_after, "Tests the numbers after n with the Miller-Rabin test."},
         {10051, 1, ANY_64_BIT, is_it_prime, "The Miller-Rabin test, with bases that make it certain for 64 bits."},
         {49084, 1, 10000000000000, index_if_prime,
