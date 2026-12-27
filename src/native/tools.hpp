@@ -39,6 +39,23 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
 vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
+// Factors the numbers in [low, high) with a sieve: visit(i, p, e) for each prime power p^e that exactly divides low + i.
+template <class Visit>
+void factor_block(ll low, ll high, Visit visit, Limits &limits) {
+    vector<ll> rest(high - low);
+    for (ll i = 0; i < high - low; i++) rest[i] = low + i;
+    for (ll p : primes_up_to(isqrt(high - 1), limits)) {
+        limits.tick(1 + (high - low) / p);
+        for (ll m = (low + p - 1) / p * p; m < high; m += p) {
+            int e = 0;
+            for (; rest[m - low] % p == 0; e++) rest[m - low] /= p;
+            visit(m - low, p, e);
+        }
+    }
+    for (ll i = 0; i < high - low; i++)
+        if (rest[i] > 1) visit(i, rest[i], 1);  // a prime above sqrt(high)
+}
+
 Num to_num(i128 value);
 
 // In constants.cpp: 10^places times the constant, off by less than 100
