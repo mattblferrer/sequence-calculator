@@ -32,12 +32,14 @@ def passed(commit, folder=ROOT):
 
 def candidates(main="origin/main", prod=PROD, folder=ROOT):
     """The commits that prod could move to, the newest first"""
-    exists = git("rev-parse", "--quiet", "--verify", prod, folder=folder, fine=(0, 1))[0] == 0
-    new = f"{prod}..{main}" if exists else main
+    missing, now = git("rev-parse", "--quiet", "--verify", prod, folder=folder, fine=(0, 1))
+    new = main if missing else f"{prod}..{main}"
     for line in git("log", "--first-parent", "--format=%H %P", new, folder=folder)[1].splitlines():
         commit, *parents = line.split(" ")
         if passed(commit, folder):
             yield commit
+        elif len(parents) == 2 and parents[1] == now:
+            return  # the merge of the full check that prod is at. The rest is older
         elif len(parents) == 2 and ready.is_full_check(parents[1], parents[0], folder):
             yield parents[1]
 
