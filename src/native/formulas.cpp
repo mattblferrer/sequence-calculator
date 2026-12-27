@@ -11,11 +11,16 @@
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   A000040(n)                          a term of a sequence that is native itself
+//   a(n-1)                              an earlier term of the sequence itself: then the formula is a recurrence
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
 // cos, tan, sinh, cosh and pi.
 // They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
+//
+// A recurrence starts from the first terms, and calculates all others in order. If it only has terms such as a(n-1) and
+// a(n-3), a fixed distance back, then older ones aren't kept. And if it only has terms such as a(floor(n/2)), it goes down
+// from n instead, so n can be as large as for a formula.
 
 #include <algorithm>
 #include <map>
@@ -42,6 +47,12 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
 
 static Num times(const Num &a, const Num &b, Limits &limits) {
     if (a.is_small() && b.is_small()) return a * b;
+    if (a.is_small() || b.is_small()) {  // the same work and limit as big_mul, but without copying the long number
+        const Num &longer = a.is_small() ? b : a;
+        limits.check_digits((double)longer.digits());
+        limits.tick(1 + longer.limbs());
+        return a * b;
+    }
     return big_mul(a.to_big(), b.to_big(), limits);
 }
 
@@ -185,6 +196,9 @@ struct Evaluation {
     Limits &limits;
     bool in_series = false;
     map<pair<int, ll>, Num> terms = {};  // of other sequences, as a formula often needs the same one many times
+    const vector<Num> *earlier = nullptr;  // for a recurrence, the terms from the offset to n - 1
+    ll offset = 0;
+    function<Num(ll)> find_earlier = nullptr;  // or how to calculate one of them
 
     Fraction exact(const Node &node) {
         limits.tick(NODE_WORK);
@@ -200,10 +214,11 @@ struct Evaluation {
             case 'R':
             case 'U': return {floor_of(node)};
             case 'a': return {term((int)node.number.small(), small_whole(exact(parts[0])))};
+            case 'T': return {earlier_term(small_whole(exact(parts[0])))};
             default: break;
         }
-        vector<Fraction> x;
-        for (const Node &part : parts) x.push_back(exact(part));
+        array<Fraction, 2> x;  // none of the others has more
+        for (size_t i = 0; i < parts.size(); i++) x[i] = exact(parts[i]);
         switch (node.kind) {
             case '0': return {node.number};
             case 'v': return {indices[node.number.small()]};
@@ -262,6 +277,14 @@ struct Evaluation {
         if (!sequence) throw EvalError(Failure::Internal, "the formula needs a sequence that isn't native");
         if (index < sequence->offset) throw EvalError(Failure::Internal, "the formula needs a term below the offset");
         return terms[{id, index}] = compute_native(*sequence, index, limits);
+    }
+
+    Num earlier_term(ll index) const {
+        if (index < offset) throw EvalError(Failure::Internal, "the recurrence needs a term below the offset");
+        if (find_earlier && Num(index) < indices[0]) return find_earlier(index);
+        if (!earlier || index - offset >= (ll)earlier->size())
+            throw EvalError(Failure::Internal, "the recurrence needs a term that isn't known yet");
+        return (*earlier)[index - offset];
     }
 
     // a sum or product from parts[0] to parts[1] of parts[2]
@@ -406,13 +429,158 @@ Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
     return Evaluation{indices, limits, true}.exact(node);
 }
 
+// One or more formulas. With several, which one depends on n mod 2, 3, ... = 0, 1, ...
+static vector<Node> read_formulas(const string &text) {
+    if (text.empty()) throw runtime_error("the formula is missing");
+    vector<Node> formulas;
+    istringstream items(text);
+    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, FORMULA_FUNCTIONS));
+    return formulas;
+}
+
+static const Node &formula_for(const vector<Node> &formulas, const Num &n) {
+    Num which = n % Num((ll)formulas.size());
+    if (which.sign() < 0) which = which + (ll)formulas.size();
+    return formulas[which.small()];
+}
+
+// ---- recurrences ----
+
+// How many terms back a recurrence needs, if it is always a fixed number. Otherwise nothing.
+static optional<ll> terms_back(const Node &node) {
+    if (node.kind == 'T') {
+        const Node &index = node.parts[0];  // n-c for a whole number c
+        const bool fixed = index.kind == '-' && index.parts[0].kind == 'v' && index.parts[0].number.is_zero() &&
+                           index.parts[1].kind == '0' && index.parts[1].number.is_small();
+        if (!fixed) return nullopt;
+        return index.parts[1].number.small();
+    }
+    ll most = 0;
+    for (const Node &part : node.parts) {
+        const optional<ll> needed = terms_back(part);
+        if (!needed) return nullopt;
+        most = max(most, *needed);
+    }
+    return most;
+}
+
+static bool is_recurrence(const Node &node) {
+    return node.kind == 'T' ||
+           any_of(node.parts.begin(), node.parts.end(), [](const Node &part) { return is_recurrence(part); });
+}
+
+bool is_recurrence(const string &formula) {
+    const vector<Node> formulas = read_formulas(formula);
+    return any_of(formulas.begin(), formulas.end(), [](const Node &node) { return is_recurrence(node); });
+}
+
+// Is every earlier term about n / 2 or further back, such as a(floor(n/2)), a(ceiling((n-1)/3)) or a(n/2)?
+static bool only_jumps(const Node &node) {
+    const auto is_n = [](const Node &x) { return x.kind == 'v' && x.number.is_zero(); };
+    if (node.kind == 'T') {
+        const Node *index = &node.parts[0];
+        if (index->kind == 'f' || index->kind == 'U') index = &index->parts[0];
+        if (index->kind != '/' || index->parts[1].kind != '0' || index->parts[1].number < Num(2)) return false;
+        const Node &top = index->parts[0];
+        return is_n(top) || (top.kind == '-' && is_n(top.parts[0]) && top.parts[1].kind == '0');
+    }
+    return all_of(node.parts.begin(), node.parts.end(), only_jumps);
+}
+
+namespace {
+
+struct Recurrence {
+    static constexpr ll MOST_LIMBS = 50000000;  // of all terms that are kept, 200 MB
+
+    vector<Node> formulas;
+    ll offset;
+    vector<Num> first;
+    optional<ll> back;  // see terms_back
+
+    Evaluation start(const vector<Num> &earlier, Limits &limits) const {
+        Evaluation evaluation{{}, limits};
+        evaluation.earlier = &earlier;
+        evaluation.offset = offset;
+        return evaluation;
+    }
+
+    // the term after the earlier ones
+    Num next(Evaluation &evaluation, Limits &limits) const {
+        const ll n = offset + (ll)evaluation.earlier->size();
+        evaluation.indices = {n};
+        Num value = whole(evaluation.exact(formula_for(formulas, n)));
+        limits.check_digits((double)value.digits());
+        return value;
+    }
+
+    // the terms up to n. Without "all", only the last one is certain to be there.
+    vector<Num> terms(ll n, bool all, Limits &limits) const {
+        const size_t count = (size_t)(n - offset + 1);
+        vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min(count, first.size()));
+        Evaluation evaluation = start(found, limits);
+        ll limbs = 0;
+        while (found.size() < count) {
+            Num value = next(evaluation, limits);
+            limbs += value.limbs();
+            found.push_back(std::move(value));
+            if (!all && back && (ll)found.size() > *back) {
+                Num &unused = found[found.size() - 1 - (size_t)*back];
+                limbs -= unused.limbs();
+                unused = 0;
+            }
+            if (limbs > MOST_LIMBS) throw EvalError(Failure::TooLarge, "the terms before it need too much memory");
+        }
+        return found;
+    }
+
+    // a(n) for a recurrence that only jumps, from the few terms that it needs
+    Num by_jumps(ll n, map<ll, Num> &known, Limits &limits) const {
+        if (n - offset < (ll)first.size()) return first[(size_t)(n - offset)];
+        if (const auto found = known.find(n); found != known.end()) return found->second;
+        Evaluation evaluation{{n}, limits};
+        evaluation.offset = offset;
+        evaluation.find_earlier = [&](ll index) { return by_jumps(index, known, limits); };
+        Num value = whole(evaluation.exact(formula_for(formulas, n)));
+        limits.check_digits((double)value.digits());
+        return known[n] = value;
+    }
+};
+
+}  // namespace
+
+static Recurrence make_recurrence(vector<Node> formulas, ll offset, const vector<Num> &first) {
+    optional<ll> back = 0;
+    for (const Node &node : formulas) {
+        const optional<ll> needed = terms_back(node);
+        back = back && needed ? optional(max(*back, *needed)) : nullopt;
+    }
+    return {std::move(formulas), offset, first, back};
+}
+
+vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
+                                       Limits &limits) {
+    const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {});
+    vector<optional<Num>> values;
+    vector<Num> earlier;
+    Evaluation evaluation = recurrence.start(earlier, limits);
+    for (size_t i = 0; i < count; i++) {
+        try {
+            values.push_back(recurrence.next(evaluation, limits));
+        }
+        catch (const EvalError &error) {
+            if (error.kind == Failure::Time) throw;
+            values.push_back(nullopt);
+        }
+        earlier.push_back(known.at(i));
+    }
+    return values;
+}
+
 // ---- the table ----
 
 NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first) {
-    if (formula.empty()) throw runtime_error("the formula is missing");
-    vector<Node> formulas;
-    istringstream items(formula);
-    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, FORMULA_FUNCTIONS));
+    const vector<Node> formulas = read_formulas(formula);
+    const bool recurrence = is_recurrence(formula), jumps = all_of(formulas.begin(), formulas.end(), only_jumps);
 
     NativeSequence sequence;
     sequence.offset = offset;
@@ -420,7 +588,9 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     sequence.from_oeis = true;
     string text = formula;
     for (size_t bar; (bar = text.find('|')) != string::npos;) text.replace(bar, 1, " or ");
-    sequence.method = "a(n) = " + text + ", with exact fractions.";
+    sequence.method = "a(n) = " + text + (!recurrence ? ", with exact fractions."
+                                        : jumps    ? ", from the few terms that this needs."
+                                                   : ", step by step from the first terms.");
     if (formulas.size() > 1)
         sequence.method += " Which one depends on n mod " + std::to_string(formulas.size()) + " = 0, 1, and so on.";
     if (text.find("F(") != string::npos || text.find("L(") != string::npos)
@@ -428,11 +598,27 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     bool real = false;
     for (const Node &node : formulas) real |= has_real(node);
     if (real) sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
+    if (recurrence) {
+        const auto rule = make_shared<const Recurrence>(make_recurrence(formulas, offset, first));
+        if (jumps) {
+            sequence.largest = ANY_64_BIT;
+            sequence.compute = [rule](const Num &n, Limits &limits) {
+                map<ll, Num> known;
+                return rule->by_jumps(n.small(), known, limits);
+            };
+            return sequence;
+        }
+        sequence.compute = [rule](const Num &n, Limits &limits) {
+            if (!n.is_small()) throw EvalError(Failure::TooLarge, "a recurrence can't go that far");
+            return rule->terms(n.small(), false, limits).back();
+        };
+        sequence.list = [rule](ll n, Limits &limits) { return rule->terms(n, true, limits); };
+        sequence.slow_alone = true;
+        return sequence;
+    }
     sequence.compute = [=](const Num &n, Limits &limits) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
-        Num which = n % Num((ll)formulas.size());
-        if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(Evaluation{{n}, limits}.exact(formulas[which.small()]));
+        Num value = whole(Evaluation{{n}, limits}.exact(formula_for(formulas, n)));
         limits.check_digits((double)value.digits());
         return value;
     };
@@ -442,6 +628,7 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
 // A row such as A005517,1,formula,,,1 2,3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
 // The first terms are those before the formula starts. With | there are several, for n mod 2, 3, ... = 0, 1, ...
 // The column of coefficients can have the largest n, as in A001146,0,formula,,30,,2^(2^n)
+// A recurrence needs both, as in A000153,0,formula,,20000,0 1,n*a(n-1)+(n-2)*a(n-2)
 NativeSequence read_formula(const TableRow &row) {
     if (!row.status.empty()) throw runtime_error("a formula has no status");
     const string &text = row.coefficients;
@@ -451,5 +638,6 @@ NativeSequence read_formula(const TableRow &row) {
         throw runtime_error("the largest n of a formula is too small or too large");
     NativeSequence sequence = formula_sequence(row.formula, row.offset, read_numbers(row.first_terms));
     if (!largest.empty()) sequence.largest = largest[0].small();
+    else if (sequence.list) throw runtime_error("a recurrence needs a largest n");
     return sequence;
 }

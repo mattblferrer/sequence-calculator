@@ -18,7 +18,7 @@ struct Node {
     // function, or
     //   'u' 'p'  a sum or product over an index from parts[0] to parts[1]
     //   '|' ':'  the same over the divisors of parts[0]
-    // A formula in n also has 'P' pi. A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of
+    // A formula in n also has 'P' pi and 'T' an earlier term a(parts[0]) of the sequence itself. A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of
     // something else, and
     //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
     //   'z'      the coefficient of x^parts[0] of A
@@ -36,8 +36,8 @@ struct FunctionName {
 };
 
 // They can have whole numbers, n and the other indices, n!, + - * / ^ % and brackets, sums and products, A000045(n) for a
-// term of a sequence, and these functions. A formula in n also has pi. A series also has x, A000045 for the series of a
-// sequence, and A or A(x^2) for the unknown series of an equation, with a(n) for its coefficients.
+// term of a sequence, and these functions. A formula in n also has pi, and a(n-1) for an earlier term of the sequence
+// itself. A series also has x, A000045 for the series of a sequence, and A or A(x^2) for the unknown series of an equation, with a(n) for its coefficients.
 // Throws a runtime_error if the text is anything else.
 Node read_expression(const string &text, const vector<FunctionName> &functions, bool series = false);
 

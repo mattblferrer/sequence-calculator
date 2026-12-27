@@ -6,6 +6,8 @@
 #include "check.hpp"
 #include "native/native.hpp"
 
+static Limits no_limits;
+
 static string value(int id, const string &n, ll max_digits = 1000000) {
     Limits limits(nullptr, 0, max_digits);
     try {
@@ -243,6 +245,43 @@ static void test_formulas() {
     CHECK(read_table_row("A000001,0,formula,,10,,n^2").largest == 10);
 }
 
+static void test_formulas_with_earlier_terms() {
+    const string factorials = "A000142,0,formula,,1000,1,n*a(n-1)";
+    CHECK_EQUAL(row_value(factorials, "0"), "1");
+    CHECK_EQUAL(row_value(factorials, "20"), "2432902008176640000");
+    CHECK_EQUAL(row_value(factorials, "1001"), "too large");
+    const vector<tuple<string, string, string>> samples{  // the row after "A000001,", n, value
+        {"5,formula,,100,3 4,a(n-1)+a(n-2)", "9", "18"},            // 3 4 7 11 18
+        {"-3,formula,,100,1,2*a(n-1)", "4", "128"},                 // a negative offset
+        {"1,formula,,1000,1 1,a(a(n-1))+a(n-a(n-1))", "100", "57"},  // places that depend on terms: A004001
+        {"0,formula,,100,1,\"sum(k=0,n-1,a(k)*a(n-1-k))\"", "10", "16796"},           // Catalan numbers
+        {"0,formula,,100,1,\"product(k=0,n-1,a(k))+1\"", "5", "1807"},                 // Sylvester's sequence
+        {"0,formula,,100,1 1,(2*n-1)*(a(n-1)+a(n-2))/n", "0", "1"},
+        {"0,formula,,100,0,a(n-1)+1|2*a(n-1)", "7", "14"},          // by n mod 2: 0 0 1 2 3 6 7 14
+        {"0,formula,,1000,1,floor(3*a(n-1)/2)+1", "8", "61"},        // 1 2 4 7 11 17 26 40 61
+        {"0,formula,,,0,a(floor(n/2))+n%2", "1000000000000000000", "24"},                // binary digits, by jumps
+        {"1,formula,,,0,n+a(floor(n/2))+a(ceiling(n/2))", "1048576", "20971520"},        // n log2(n) for powers of 2
+        {"1,formula,,,1,a(floor((n-1)/3))+a(n/2)", "2", "the recurrence needs a term below the offset"},
+        {"0,formula,,100,1,a(n)+1", "3", "the recurrence needs a term that isn't known yet"},
+        {"0,formula,,100,1,a(n+1)", "3", "the recurrence needs a term that isn't known yet"},
+        {"0,formula,,100,1,a(n-2)", "1", "the recurrence needs a term below the offset"},
+        {"0,formula,,100,1,a(n-1)/2", "1", "the formula doesn't give a whole number here"},
+        {"0,formula,,100,2,a(n-1)^2", "40", "too large"},
+    };
+    for (auto &[row, n, expected] : samples) CHECK_EQUAL(row_value("A000001," + row, n), expected);
+    // all terms at once, and the places of a term alone, where older terms aren't kept
+    for (string row : {"0,formula,,300,0 1 1,a(n-1)+n*a(n-3)", "0,formula,,300,1,1+a(n-1)+a(floor(n/2))",
+                       "1,formula,,300,1 1,a(n-a(n-1))+a(n-a(n-2))"}) {
+        const NativeSequence sequence = read_table_row("A000001," + row);
+        const vector<Num> terms = sequence.list(300, no_limits);
+        for (ll n = sequence.offset; n <= 300; n++)
+            CHECK_EQUAL(sequence.compute(n, no_limits).to_string(), terms[(size_t)(n - sequence.offset)].to_string());
+    }
+    CHECK(!read_table_row("A000001,0,formula,,,0,a(floor(n/2))+1").list);  // it doesn't need them all
+    for (string bad : {"0,formula,,,1,n*a(n-1)", "0,formula,,9,1,a(n-1", "0,formula,,9,1,a()", "0,formula,,9,1,a", ""})
+        CHECK(!reads("A000001," + bad));
+}
+
 static void test_registry() {
     const vector<NativeSequence> &all = native_sequences();
     for (size_t i = 0; i < all.size(); i++) {
@@ -337,6 +376,7 @@ int main() {
     test_linear_recurrences();
     test_generating_functions();
     test_formulas();
+    test_formulas_with_earlier_terms();
     test_against_definitions();
     test_growing_sequences();
     test_large_values();

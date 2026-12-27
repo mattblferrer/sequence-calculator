@@ -151,7 +151,14 @@ Num Calculation::compute(const Num &n) {
         }
         catch (const EvalError &error) {
             if (error.kind != Failure::TooLarge) throw;
-            listed = native->list(n.small(), limits);  // the spare ones were too large, but maybe not this one
+            // the spare ones were too large, but maybe not this one, or not if the others aren't kept
+            try {
+                listed = native->list(n.small(), limits);
+            }
+            catch (const EvalError &alone) {
+                if (alone.kind != Failure::TooLarge) throw;
+                return compute_native(*native, n, limits);
+            }
         }
     }
     return listed[index];

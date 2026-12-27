@@ -101,11 +101,11 @@ private:
             if (!series && node.kind != 'a') fail();  // a formula in n only has terms
             return node;
         }
-        if (series && accept("a(")) {
+        if (accept("a(")) {
             Node inside = sum();
             expect(")");
             if (inside.has_x) fail();
-            return {'z', 0, {inside}};
+            return {series ? 'z' : 'T', 0, {inside}};
         }
         return {'v', index(), {}};
     }
