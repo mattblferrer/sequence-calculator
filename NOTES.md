@@ -508,12 +508,13 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 
 ### CF-2 to CF-27
 
-- **1,280 more sequences,** all with the same method, so 1,359 of the 2,656. All 6,341,424 published terms match.
+- **1,284 more sequences,** all with the same method, so 1,363 of the 2,656. All 6,345,740 published terms match,
+  except for 47 in the four wrong b-files below.
 - **They need the newest table of constants,** so the step for it comes before the one for continued fractions.
 - **"Cf. A014571" is enough** to find the constant, if that sequence has digits and there are at least 30 known digits to
   compare. Many entries don't say that it is the decimal expansion.
 - **Equations need a start,** and it comes from the first 30 terms.
-- **Mistakes in the OEIS.** Another program gives the same terms as the calculator, or as far as its digits reach:
+- **Mistakes in the OEIS.** Other programs, mpmath and PARI, give the same terms as the calculator:
 
   | Sequence | What is wrong |
   |---|---|
@@ -521,8 +522,8 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   | A048296, A065645, A224579 | b-file: the last 14, 13 and 29 terms, because it was made from about 1,000 digits |
   | A078076, A078077, A078086, A078088, A386927 | entry: the last 1, 8, 6, 1 and 1 terms |
 
-  These nine aren't native.
-- **What is left:** 1,297 sequences.
+  The first four are native, with the definition (D29). The other five aren't.
+- **What is left:** 1,293 sequences.
   - Over 1,000 aren't about one constant: periods for sqrt(n), power series of continued fractions, generalized ones, and
     positions or records of terms
   - Digits written one after the other, such as Champernowne's constant in several bases: about 40
