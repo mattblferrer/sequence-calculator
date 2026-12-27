@@ -306,7 +306,8 @@ static void test_rules() {
         {"xor(n,10)*10000+bitor(n,10)*100+bitand(n,10)", "12", "61408"},
         {"xor(2^100+n,2^100+2^70)-2^70", "5", "5"},
         {"bitor(2^100,n)-2^100+bitand(2^100+6,n)", "3", "5"},
-        {"xor(n,1)", "-1", "the formula needs the bits of a negative number"},
+        {"xor(n,1)*100+bitand(n,12)", "-3", "-388"},  // two's complement, with all bits set above
+        {"xor(n,2^70)", "-1", "too large"},
         {"concat(n,concat(0,n))", "12", "1212"},
         {"rebase(n,2,10)", "10", "1010"},
         {"rebase(rebase(n^20,7,11),11,7)-n^20", "123", "0"},

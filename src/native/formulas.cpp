@@ -306,6 +306,7 @@ struct Evaluation {
         unordered_map<ll, ll> counts;
     };
     map<const Node *, Ways> all_ways = {};
+    ll most_steps = 0;  // of a search, if it isn't 0
 
     Fraction exact(const Node &node) {
         limits.tick(NODE_WORK);
@@ -428,8 +429,8 @@ struct Evaluation {
     static ll bitwise(char kind, ll a, ll b) { return kind == 'E' ? a ^ b : kind == 'V' ? a | b : a & b; }
 
     Num bitwise(char kind, const Num &a, const Num &b) {
-        if (a.sign() < 0 || b.sign() < 0) throw EvalError(Failure::Internal, "the formula needs the bits of a negative number");
-        if (a.is_small() && b.is_small()) return bitwise(kind, a.small(), b.small());
+        if (a.is_small() && b.is_small()) return bitwise(kind, a.small(), b.small());  // two's complement
+        if (a.sign() < 0 || b.sign() < 0) throw EvalError(Failure::TooLarge, "a negative number is too large for its bits");
         const ll block = 1LL << 30;  // 30 bits at once
         vector<ll> left = digits_of(a, {block}), right = digits_of(b, {block});
         const size_t count = max(left.size(), right.size());
@@ -528,8 +529,9 @@ struct Evaluation {
         variable = start;
         // the numbers from a fixed start on are all used up to some place, which only grows
         if (unused && node.kind == 'W' && start.is_small()) variable = places().first_unused(start.small(), limits);
-        for (;; variable = variable + step) {
+        for (ll steps = 1;; variable = variable + step, steps++) {
             if (is_true(condition)) break;
+            if (steps == most_steps) throw EvalError(Failure::Internal, "there is no such number nearby");
             if (node.kind == 'w' && variable.sign() < 0) throw EvalError(Failure::Internal, "there is no such number");
         }
         const Num found = variable;
@@ -542,8 +544,10 @@ struct Evaluation {
         const Num saved = variable, start = whole(exact(node.parts[0]));
         ll left = small_whole(exact(node.parts[1]));
         if (left < 1) throw EvalError(Failure::Internal, "there is no such number");
-        for (variable = start;; variable = variable + 1)
+        for (variable = start;; variable = variable + 1) {
             if (is_true(node.parts[2]) && --left == 0) break;
+            if (most_steps && variable - start == Num(most_steps)) throw EvalError(Failure::Internal, "there is no such number nearby");
+        }
         const Num found = variable;
         variable = saved;
         return found;
@@ -914,6 +918,9 @@ static Recurrence make_recurrence(vector<Node> formulas, ll offset, const vector
     return {std::move(formulas), offset, first, back};
 }
 
+constexpr size_t MOST_GIVEN = 24;
+constexpr ll STEPS_FOR_GIVEN = 20000;
+
 vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
                                        Limits &limits) {
     const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {});
@@ -921,6 +928,8 @@ vector<optional<Num>> terms_from_known(const string &formula, ll offset, const v
     vector<Num> earlier;
     Evaluation evaluation = recurrence.start(earlier, limits);
     for (size_t i = 0; i < count; i++) {
+        // one of the first terms may be given because there is no such number, and then the search has no end
+        evaluation.most_steps = i < MOST_GIVEN ? STEPS_FOR_GIVEN : 0;
         try {
             values.push_back(recurrence.next(evaluation, limits));
         }
