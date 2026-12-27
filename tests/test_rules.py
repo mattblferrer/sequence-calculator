@@ -38,6 +38,8 @@ READ = {
     # with a third case that the entry doesn't mention, it is an error and not a wrong term
     "a(1)=1; a(n) = a(n-1)*n if n is prime, a(n) = a(n-1)+n if n is composite.":
         "if(isprime(n),a(n-1)*n,if(and(n>1,not(isprime(n))),a(n-1)+n,1/0))",
+    "a(n)=7*a(n/2) for n=2,4,6,..., a(n)=6*a((n-1)/2)+1 for n=3,5,7,....": "if(n%2=0,7*a(n/2),6*a(n/2-1/2)+1)",
+    "a(n) = 9*a(n/2) for even n >= 2, and a(n) = a((n-1)/2) + n for odd n >= 3.": "if(n%2=0,9*a(n/2),a(n/2-1/2)+n)",
     "a(2*n) = 3*a(n), a(2*n+1) = a(n)+1.": "3*a(n/2)|a((n-1)/2)+1",
     "a(n) = if n<16 then n else a(floor(n/16)) XOR (n mod 16).": "if(n<16,n,xor(a(floor(n/16)),n%16))",
     # searches
