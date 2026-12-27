@@ -72,6 +72,27 @@ static void test_ntt() {
     CHECK(Integer::mul_ntt({5}, {0, 0, 7}) == Integer::mul_simple({5}, {0, 0, 7}));
 }
 
+#ifdef __EMSCRIPTEN__
+// The two versions of the NTT against each other. The limbs can be any numbers below 2^30.
+template <unsigned P>
+static void test_simd_ntt() {
+    unsigned random = 1;
+    auto limbs = [&](int count, bool largest) {
+        vector<int> result(count, (1 << 30) - 1);
+        for (int &limb : result)
+            if (!largest) limb = (int)((random = random * 1103515245u + 12345u) >> 2);
+        return result;
+    };
+    for (int n : {1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 31, 64, 65, 100, 513, 5000})
+        for (int m : {1, 3, n, n + 1, 5 * n})
+            for (bool largest : {false, true}) {
+                const vector<int> x = limbs(n, largest), y = limbs(m, largest);
+                CHECK(SimdNTT<P>::convolve(x, y) == NTT<P>::convolve(x, y));
+                CHECK(SimdNTT<P>::convolve(x, x) == NTT<P>::convolve(x, x));
+            }
+}
+#endif
+
 #ifndef __EMSCRIPTEN__  // the web build has no threads
 static void test_threads() {
     // Large products in many short threads. MinGW destroys thread_local objects after freeing their memory, so a table
@@ -190,7 +211,11 @@ int main() {
     test_adding_in_place();
     test_ntt<BigInt>();
     test_ntt<HexBigInt>();
-#ifndef __EMSCRIPTEN__
+#ifdef __EMSCRIPTEN__
+    test_simd_ntt<998244353>();
+    test_simd_ntt<167772161>();
+    test_simd_ntt<469762049>();
+#else
     test_threads();
 #endif
     test_sum_of_products();

@@ -8,7 +8,11 @@
 
 importScripts("calculator.js"); // made by Emscripten; defines createCalculator
 
-const starting = createCalculator();
+const starting = createCalculator().catch((error) => {
+  // An old browser doesn't know all the instructions in it, such as SIMD, which Safari has had since 16.4.
+  if (!String(error.message).includes("CompileError")) throw error;
+  throw new Error("This browser is too old to run the calculator. Update it, or try another one.");
+});
 fetch("data/snapshot.json")
   .then((response) => response.json())
   .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences }))

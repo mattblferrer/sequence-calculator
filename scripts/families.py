@@ -11,8 +11,8 @@ usage: python scripts/families.py assign path/to/oeisdata      give new sequence
 
 The ledger, docs/ledger/ledger.csv, has a row for every sequence: A-number, family, batch, status, topics, n and ms.
 The last two say how fast a native sequence is: a(n) took ms milliseconds, where n is the largest of 7, 97, 997, ... that
-takes at most 100 ms. "check" measures them for sequences without a time, and again if you name a batch or a list. The ledger is the
-only record; the pages in docs/families are made from it.
+takes at most 100 ms, or the largest n it has if that is less than 7. "check" measures them for sequences without a
+time, and again if you name a batch or a list. The ledger is the only record; the pages in docs/families are made from it.
 
 Every family has a code of two letters, and LR-12 is batch 12 of the family LR. Codes and batches never change. Batches
 have 100 sequences and are filled in A-number order. A sequence that has a batch keeps it. New ones go at the end, into the last batch if it has room and nothing in it is
