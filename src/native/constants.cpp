@@ -649,6 +649,84 @@ static Expansion power_of(const Expansion &x, const Expansion &exponent) {
     return x.constant && exponent.constant ? Expansion(power(*x.constant, *exponent.constant)) : power(x, exponent);
 }
 static Expansion root_of(const Expansion &x, ll k) { return x.constant ? Expansion(root(*x.constant, k)) : root(x, k); }
+
+// The terms of a sum with logarithms, such as log(k+1)/k^2 = log(k)/k^2 + log(1 + 1/k)/k^2: parts[r] is what log(k)^r is
+// multiplied by, as in expansion.hpp. Only what keeps them like that works: no log(k) in a denominator, root or other function.
+namespace {
+struct LogExpansion {
+    static constexpr size_t MOST = 6;  // at most log(k)^5
+    vector<Expansion> parts;
+
+    LogExpansion(const Real &x): parts{Expansion(x)} {}
+    explicit LogExpansion(const Expansion &x): parts{x} {}
+    bool plain() const { return parts.size() == 1; }
+    const Precision &precision() const {
+        const Expansion &x = parts[0];
+        return x.constant ? x.constant->precision : x.known[0].precision;
+    }
+};
+}  // namespace
+
+static LogExpansion operator+(const LogExpansion &a, const LogExpansion &b) {
+    LogExpansion sum = a.parts.size() >= b.parts.size() ? a : b;
+    const LogExpansion &other = a.parts.size() >= b.parts.size() ? b : a;
+    for (size_t r = 0; r < other.parts.size(); r++) sum.parts[r] = sum.parts[r] + other.parts[r];
+    return sum;
+}
+static LogExpansion operator-(const LogExpansion &a) {
+    LogExpansion negative = a;
+    for (Expansion &part : negative.parts) part = -part;
+    return negative;
+}
+static LogExpansion operator-(const LogExpansion &a, const LogExpansion &b) { return a + -b; }
+static LogExpansion operator*(const LogExpansion &a, const LogExpansion &b) {
+    if (a.parts.size() + b.parts.size() - 1 > LogExpansion::MOST) throw Unsuited();
+    vector<optional<Expansion>> parts(a.parts.size() + b.parts.size() - 1);
+    for (size_t i = 0; i < a.parts.size(); i++)
+        for (size_t j = 0; j < b.parts.size(); j++) {
+            const Expansion product = a.parts[i] * b.parts[j];
+            parts[i + j] = parts[i + j] ? *parts[i + j] + product : product;
+        }
+    LogExpansion result(*parts[0]);
+    for (size_t r = 1; r < parts.size(); r++) result.parts.push_back(*parts[r]);
+    return result;
+}
+static LogExpansion operator/(const LogExpansion &a, const LogExpansion &b) {
+    if (!b.plain()) throw Unsuited();
+    LogExpansion quotient = a;
+    for (Expansion &part : quotient.parts) part = part / b.parts[0];
+    return quotient;
+}
+static LogExpansion call(const string &name, const Function &function, const LogExpansion &x) {
+    if (!x.plain()) throw Unsuited();
+    const Expansion &f = x.parts[0];
+    try {
+        return LogExpansion(call(name, function, f));
+    }
+    catch (const Unsuited &) {
+        if (name != "log" || f.constant) throw;
+    }
+    // f = (m/k)^order (d0 + d1 m/k + ...), so log(f) = log(f k^order) - order log(k), and f k^order has order 0
+    const Expansion k = Expansion::index(f.m, (int)f.known.size(), f.parity, f.known[0].precision);
+    Expansion power(Real(1, f.known[0].precision)), y = f;
+    for (int i = 0; i < abs(f.order); i++) power = power * k;
+    y = f.order > 0 ? f * power : f / power;
+    LogExpansion result(call("log", y));
+    result.parts.push_back(Expansion(Real(-f.order, f.known[0].precision)));
+    return result;
+}
+static LogExpansion power_of(const LogExpansion &x, const LogExpansion &exponent) {
+    if (x.plain() && exponent.plain()) return LogExpansion(power_of(x.parts[0], exponent.parts[0]));
+    const optional<Real> &constant = exponent.plain() ? exponent.parts[0].constant : nullopt;
+    const optional<ll> n = constant ? constant->whole() : nullopt;
+    if (!n || *n < 1 || *n >= (ll)LogExpansion::MOST) throw Unsuited();
+    LogExpansion result = x;
+    for (ll i = 1; i < *n; i++) result = result * x;
+    return result;
+}
+static LogExpansion root_of(const LogExpansion &x, ll k) {
+    return x.plain() ? LogExpansion(root_of(x.parts[0], k)) : throw Unsuited();
+}
 static Real root_of(const Real &x, ll k) { return root(x, k); }
 static Sloped root_of(const Sloped &x, ll k) { return root(x, k); }
 static Growth root_of(const Growth &x, ll k) { return root(x, k); }
@@ -825,6 +903,9 @@ private:
     void remember(size_t start, const Expansion &value) {
         if (value.constant) remember(start, *value.constant);
     }
+    void remember(size_t start, const LogExpansion &value) {
+        if (value.plain()) remember(start, value.parts[0]);
+    }
     Number function_called(const string &name, size_t start) {  // after its first bracket
         if (name == "root") {
             const Number inside = sum();
@@ -883,6 +964,9 @@ private:
     }
     Expansion of_whole(const string &name, size_t place, const Expansion &x, ll s) {
         return x.constant ? of_whole(name, place, *x.constant, s) : throw Unsuited();
+    }
+    LogExpansion of_whole(const string &name, size_t place, const LogExpansion &x, ll s) {
+        return x.plain() ? LogExpansion(of_whole(name, place, x.parts[0], s)) : throw Unsuited();
     }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
         if (!x.is_constant() && name == "zeta") return zeta_at(x, Argument(1, 1, precision), 0);
@@ -972,6 +1056,7 @@ private:
     template <class Other>
     Real only_value(const Other &x) { return x.constant ? *x.constant : throw Unsuited(); }
     Real only_value(const Quotient &) { throw Unsuited(); }
+    Real only_value(const LogExpansion &x) { return x.plain() ? only_value(x.parts[0]) : throw Unsuited(); }
     template <class Other>
     Real zeta_at(const Other &s, const Argument &a, int m) {
         return zeta_derivatives(Argument(only_value(s)), {{a, 1}}, m, precision)[(size_t)m];
@@ -1079,10 +1164,12 @@ struct Series {
     PrimeClass which;          // with prime(k,a,q), of the primes p = a (mod q)
     int logs = 0;              // a sum of log(p)^logs times a term, which is then without them
     string full_term;          // with them
+    bool with_logs = false;    // does the expansion need powers of log(k), as LogExpansion?
 
 private:
     void find_scale(Limits &limits);
     Expansion expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
+    LogExpansion log_expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
     Real slow_value(const Precision &precision) const;
     Real value_over_primes(const Precision &precision) const;
     void find_ways(Limits &limits);
@@ -1205,20 +1292,77 @@ Expansion Series::expansion(ll m, int length, int parity, const Precision &preci
     return is_product && !f.constant ? call("log", f) : f;
 }
 
-// The smallest m that works, with steps of about a quarter. Without a (-1)^k in it, all k have the same expansion.
+LogExpansion Series::log_expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const {
+    const LogExpansion index(Expansion::index(m, length, parity, precision));
+    return ExpressionReader<LogExpansion>(term, precision, "k", index, memory).read_all();
+}
+
+// The smallest m that works, with steps of about a quarter. Without a (-1)^k in it, all k have the same expansion. Powers of
+// log(k) are only tried if nothing else works, and not in products.
 void Series::find_scale(Limits &limits) {
     const Precision rough{4, &limits};
     Memory memory;
-    for (ll m = 1; m < 1000; m += 1 + m / 4) {
-        for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
-            try {
-                for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1}) expansion(m, 8, parity, rough, memory);
-                scale = m, alternates = apart;
-                return;
+    for (bool logarithms : is_product || over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
+        for (ll m = 1; m < 1000; m += 1 + m / 4) {
+            for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
+                try {
+                    for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1})
+                        logarithms ? (void)log_expansion(m, 8, parity, rough, memory) : (void)expansion(m, 8, parity, rough, memory);
+                    scale = m, alternates = apart, with_logs = logarithms;
+                    return;
+                }
+                catch (const Unsuited &) {}
             }
-            catch (const Unsuited &) {}
         }
     }
+}
+
+// The sum of f(k) log(k)^r for k = a, a + step, a + 2 step, ..., for r >= 1. The sum of log(k)^r / k^s is (-1)^r times the
+// r-th derivative in s of step^-s zeta(s, a/step). Throws Unsuited where that doesn't work.
+static Real log_tail(const Expansion &f, int r, ll a, ll step, const Precision &result) {
+    const auto is_zero = [](const Real &x) { return x.value.is_zero() && x.error == 0; };
+    if (f.constant) {
+        if (!is_zero(*f.constant)) throw Unsuited();
+        return Real(0, result);
+    }
+    // m^s makes the errors larger, as in value_over_primes
+    const ll last = f.order + (ll)f.known.size() - 1;
+    const Precision precision = result.more(5 + (ll)((double)max(last, 0LL) * log10((double)f.m)));
+    const Real log_step = function_at("log", Real(step, precision));
+    Real sum(0, precision), m_power(1, precision);  // m^s
+    for (ll s = min(0, f.order); s <= last; s++) {
+        if (s > 0) m_power = m_power * f.m;
+        if (s < f.order) continue;
+        const Real &d = f.known[(size_t)(s - f.order)];
+        if (is_zero(d)) continue;
+        if (s <= 1) {  // log(k)^r / k doesn't converge, not even with (-1)^k
+            if (d.least_size() > 0 || s == 1) throw Unsuited();
+            continue;
+        }
+        const Argument exact_s(s, 1, precision);
+        const vector<Real> z = zeta_derivatives(exact_s, {{Argument(a, step, precision), 1}}, r, precision);
+        // the r-th derivative of step^-s zeta(s, a/step), which is the sum of binomial(r, i) (-log(step))^(r - i) times the
+        // i-th derivative of zeta, all over step^s
+        Real derivative(0, precision), factor(1, precision);
+        ll binomial = 1;
+        for (int i = r; i >= 0; i--) {
+            derivative = derivative + factor * z[(size_t)i] * binomial;
+            factor = -(factor * log_step);
+            binomial = binomial * i / (r - i + 1);
+        }
+        if (step > 1) derivative = derivative / Real(big_pow(step, s, *precision.limits).shift(precision.limbs), 0, precision);
+        const Real part = d.to(precision) * m_power * derivative;
+        sum = sum + (r % 2 ? -part : part);
+    }
+    // The rest of f is at most rest (m/k)^S, for S = last + 1. Summed with log(k)^r, that is at most rest (m/a)^S log(a)^r
+    // (1 + a / (step (S - 1) steep)), as log(x)^r / x^S falls from a on, and its integral from a on is at most
+    // a^(1 - S) log(a)^r / ((S - 1) steep).
+    const double S = (double)last + 1, log_a = log((double)a), steep = 1 - r / ((S - 1) * log_a);
+    if (S < 2 || steep < 0.1) throw Unsuited();
+    const double log2_rest = log2(f.rest + 1e-300) + S * log2((double)f.m / (double)a) + r * log2(log_a) +
+                             log2(1 + (double)a / ((double)step * (S - 1) * steep)) + (double)precision.places() * log2(10);
+    sum.error += exp2(log2_rest) * (1 + 1e-9);
+    return sum.to(result);
 }
 
 // The first terms one by one, and the rest from expansions
@@ -1236,8 +1380,11 @@ Real Series::slow_value(const Precision &result) const {
             Memory memory;
             Real sum(0, precision), leading(0, precision);
             for (int parity : alternates ? vector<int>{0, 1} : vector<int>{-1}) {
-                const Expansion f = expansion(scale, length, parity, precision, memory);
+                const LogExpansion parts = with_logs ? log_expansion(scale, length, parity, precision, memory)
+                                                     : LogExpansion(expansion(scale, length, parity, precision, memory));
+                const Expansion &f = parts.parts[0];
                 const ll a = start + max(parity, 0);
+                for (size_t r = 1; r < parts.parts.size(); r++) sum = sum + log_tail(parts.parts[r], (int)r, a, step, precision);
                 if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size())
                     bernoulli = bernoulli_over_factorials(needed, precision);
                 const Tail tail = tail_of_sum(f, a, step, bernoulli);
@@ -1374,6 +1521,7 @@ ll most_places_of_series(const string &kind, const string &term, const string &s
         return classes <= 4 ? 2100 : 1100;  // measured with mod 5 and mod 24
     }
     if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
+    if (series.with_logs) return 450;  // measured, with sum(log(k+1)/(k*(k+1)),1): 2 s at 300 places, 16 s at 600
     if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
     const double seconds = series.steady ? (series.scaled ? 2e-7 : 3e-9) : 1.1e-7;  // for each term and place

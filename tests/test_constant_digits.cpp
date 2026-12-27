@@ -601,7 +601,7 @@ static void test_slow_series() {
     }
     check_same("sum(1/(k^2+1),1)", "(pi/tanh(pi)-1)/2", 1500);
     // it can't be split into powers of 1/k, or it doesn't converge
-    for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)", "sum(log(k)/k^2,1)",
+    for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)",
                                "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)",
                                "product(1+1/k,1)", "product(2,1)"}) {
         bool refused = false;
@@ -841,11 +841,63 @@ static void test_prime_classes() {
     CHECK(*read_table_row("A999999,1,constant,,,,\"sum(log(prime(k))/prime(k)^2,1)\"").largest == 600);
 }
 
+// Sums with powers of log(k), against derivatives of zeta. With 1/(k^2 - 1) = the sum of 1/k^(2j) for j >= 1, the sum of
+// log(k)^r / (k^2 - 1) is the sum of (-1)^r zeta^(r)(2j), and with 1/(k^2 + 1), each has another (-1)^(j - 1). Each is
+// about 2^-2j, so j < 95 is enough below 50 places.
+static string zeta_series(int r, int sign, const string &scale = "") {
+    string sum = "0";
+    for (ll j = 1; j < 95; j++) {
+        const bool negative = (r % 2 == 1) != (sign < 0 && j % 2 == 0);  // (-1)^r, times (-1)^(j - 1) for 1/(k^2 + 1)
+        sum += string(negative ? "-" : "+") + "zeta(" + std::to_string(2 * j) + ",1," +
+               std::to_string(r) + ")" + (scale.empty() ? "" : "/" + scale + "^" + std::to_string(j));
+    }
+    return sum;
+}
+
+static void check_log_series(const vector<ll> &all_places) {
+    for (ll places : all_places) {
+        for (auto [series, value] : vector<pair<string, string>>{
+                 {"sum(log(k)/k^2,1)", "-zeta(2,1,1)"},
+                 {"sum(log(k)^2/k^3,1)", "zeta(3,1,2)"},
+                 {"sum(log(k)/(k+1)^2,1)", "-zeta(2,2,1)+sum(log(1-1/k)/k^2,2)"},
+                 {"sum(log(k+1)/k^2,1)", "sum(log(k)/(k-1)^2,2)"},
+                 // the sum over odd k is that of all k, minus the even ones, 2^-s times (zeta(s) + log(2) zeta(s))
+                 {"sum(log(2*k+1)/(2*k+1)^2,0)", "-(log(2)/4*pi^2/6+3/4*zeta(2,1,1))"},
+                 {"sum((-1)^(k+1)*log(k)/k^2,1)", "-(log(2)*pi^2/6+zeta(2,1,1))/2"}})
+            check_same(series, value, places);
+        if (places > 50) continue;
+        check_same("sum(log(k)/(k^2-1),2)", zeta_series(1, 1), places);
+        check_same("sum(log(k)^2/(k^2-1),2)", zeta_series(2, 1), places);
+        check_same("sum(log(k)^3/(k^2+1),1)", zeta_series(3, -1), places);
+        check_same("sum(log(k)/(4*k^2-1),1)", zeta_series(1, 1, "4"), places);
+    }
+}
+
+static void test_log_series() {
+    check_log_series({20, 50});
+    // log(k) / k doesn't converge; the others need log(k) where these expansions have none
+    for (const char *series : {"sum(log(k)/k,1)", "sum((-1)^k*log(k)/k,1)", "sum(log(k)^7/k^2,1)", "sum(1/(k^2*log(k)),2)",
+                               "sum(log(log(k))/k^2,3)", "sum(log(k)*sqrt(k)/k^3,1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(30, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(log(k+1)/k^2,1)\"").largest == 450);
+}
+
+static void test_log_series_with_many_places() { check_log_series({300}); }
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
                                    test_zeta_with_many_places, test_prime_classes,
-                                   test_prime_classes_with_many_places};
+                                   test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places};
     return run_part(tests, argc, argv);
 }
