@@ -72,6 +72,7 @@ add_library(engine STATIC
   src/native/constant_digits.cpp
   src/native/continued_fractions.cpp
   src/native/unit_fractions.cpp
+  src/native/square_roots.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
 

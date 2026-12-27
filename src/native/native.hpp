@@ -132,6 +132,7 @@ vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
+vector<NativeSequence> square_roots();       // the periods of sqrt(1), sqrt(2), ..., in the family CF
 vector<NativeSequence> formula_table();      // formula_table.cpp, the family FM
 vector<NativeSequence> formula_functions();  // formula_functions.cpp, the sequences of FM written by hand
 NativeSequence read_constant(const TableRow &row);
