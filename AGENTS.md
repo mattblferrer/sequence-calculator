@@ -248,7 +248,7 @@ for the whole family:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata CF-1
-python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/. A folder at the end makes it a trial
+python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/
 ```
 
 After adding native sequences, `full_check.py` does these three. To run them alone:
