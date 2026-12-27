@@ -316,8 +316,9 @@ static Real arctan_near_zero(const Real &y) {
 static double log10_bound(ll n, int r, ll t) {
     const double log_n = log((double)n), steep = 1 - r / (((double)t - 1) * log_n);
     if (steep <= 0.1) return INFINITY;
-    return log10(1.1 * pow((double)n, 1 - (double)t) / ((double)t - 1) / steep + pow((double)n, -(double)t)) +
-           r * log10(log_n);
+    // in logarithms, as n^(1 - t) is often below the smallest double
+    const double log10_n = log10((double)n);
+    return (1 - (double)t) * log10_n + log10(1.1 / ((double)t - 1) / steep + 1 / (double)n) + r * log10(log_n);
 }
 
 // Lambda_c(t) for each class and t = 0 to last, without the primes p <= n. Both entries 0 and 1 mean nothing.
@@ -451,7 +452,6 @@ Real sum_over_primes_above(ll n, const Expansion &f, const PrimeClass &which, in
     ll most = 2;
     while (log10_bound(n, logs, most + 1) > -places - 5 - (logs + 1) * log10((double)most + 2) - log10((double)count))
         if (++most > 100000) throw EvalError(Failure::Internal, "a sum over primes that converges too slowly");
-    most = min(most, last);
     const vector<vector<Real>> lambda = lambdas(group, primes_up_to(n, *precision.limits), logs, most, precision);
 
     // from the largest t down: Q_c(t) = Lambda_c(t) minus m^(r-1) Q_b(m t) for m >= 2 and b^m = c

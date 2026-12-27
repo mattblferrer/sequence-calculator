@@ -787,7 +787,39 @@ static void check_prime_classes(const vector<ll> &all_places) {
     }
 }
 
-static void test_prime_classes_with_many_places() { check_prime_classes({1000}); }
+// The sum of chi(p) / p^2 over the odd primes, for the character mod 4, is the sum of mu(k) log L(chi^k, 2k) / k, where
+// chi^k is chi for an odd k, and 1 at odd numbers for an even k. Each log L(..., 2k) is about 3^-2k, so k < 450 is enough
+// for 410 places. Above s = 200, L(-4, s) is written as its sum, as l_function refuses so large an s.
+static string moebius_of_l_values() {
+    string sum;
+    for (ll k = 1; k < 450; k++) {
+        ll rest = k, sign = 1;
+        for (ll d = 2; d * d <= rest; d++)
+            if (rest % d == 0) {
+                rest /= d, sign = -sign;
+                if (rest % d == 0) sign = 0;
+            }
+        if (rest > 1) sign = -sign;
+        if (sign == 0) continue;
+        const string s = std::to_string(2 * k);
+        string value;
+        if (k % 2 == 0) value = "zeta(" + s + ")*(1-1/2^" + s + ")";
+        else if (2 * k <= 200) value = "L(-4," + s + ")";
+        else {
+            value = "(1";
+            for (ll j = 3; (double)j < pow(10, 430.0 / (double)(2 * k)) + 2; j += 2) value += (j % 4 == 3 ? "-1/" : "+1/") + std::to_string(j) + "^" + s;
+            value += ")";
+        }
+        sum += (sign > 0 ? "+log(" : "-log(") + value + ")/" + std::to_string(k);
+    }
+    return "(" + sum.substr(1) + ")";  // without the first +
+}
+
+static void test_prime_classes_with_many_places() {
+    check_prime_classes({1000});
+    // past 308 places, as a bound below the smallest double once cut these sums short
+    check_same("sum(1/prime(k,1,4)^2,1)-sum(1/prime(k,3,4)^2,1)", moebius_of_l_values().c_str(), 410);
+}
 
 static void test_prime_classes() {
     check_prime_classes({30, 200});
