@@ -1,4 +1,5 @@
-"""Makes the lines of web/data/tables for the family FM, from the formulas for a(n) in the OEIS entries.
+"""Makes the lines of web/data/tables for the families FM and RC, from the formulas for a(n) in the OEIS entries. For RC,
+these can also be recurrences, such as a(n) = n*a(n-1) + 1.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM [output folder]     all batches of FM
@@ -11,6 +12,7 @@ sequence without such a formula is left out, and the script says why. Lines of o
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A001146,0,formula,,20,,2^(2^n)
+           A002627,0,formula,,20000,0,n*a(n-1)+1
            the largest n, the terms before the formula holds, and the formula. The language of the formula is
            explained in src/native/formulas.cpp
 """
@@ -26,6 +28,7 @@ from oeis_closed_forms import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
+FAMILIES = {"formulas": False, "recurrences": True}  # can a formula have earlier terms?
 GROUP = 2000  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
 
@@ -45,12 +48,12 @@ def fit(tool, questions):
     return [line.split("\t")[1:] for line in result.stdout.splitlines()]
 
 
-def rows_for(tool, entries):
+def rows_for(tool, entries, recurrences=False):
     """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
     lines, left_out, questions = [], {}, []
     for id, text in entries:
         offset, terms = known_terms(id, text)
-        found = suggestions(text)
+        found = suggestions(text, recurrences)
         if found:
             questions.append((id, offset, terms, found))
         else:
@@ -73,18 +76,15 @@ def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
-    if sys.argv[3] == "FM":
-        wanted = lambda row: row.family == "formulas"
-    else:
-        batch = families.parse_batch(sys.argv[3])
-        if batch[0] != "formulas":
-            sys.exit("only batches of FM are formulas")
-        wanted = lambda row: (row.family, row.batch) == batch
+    family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
+    if family not in FAMILIES:
+        sys.exit("only FM and RC are formulas for a(n)")
+    wanted = lambda row: row.family == family and batch in (None, row.batch)
     ids = {id for id, row in families.read_ledger().items() if wanted(row)}
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
-    lines, left_out = rows_for(sys.argv[2], entries)
+    lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family])
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)

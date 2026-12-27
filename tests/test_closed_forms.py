@@ -115,6 +115,50 @@ def test_fit():
     assert answers((999999, 0, SQUARES[:-1] + [0], ["n^2"])) == [["none", "doesn't give the terms"]]
 
 
+def test_recurrences():
+    for line, expected in {
+        "%N a(n) = n*a(n-1) + 1, a(0) = 0.": "n*a(n-1)+1",
+        "%N a(n+1) = n*a(n) + a(n-1) with a(0)=1, a(1)=0.": "(n-1)*a(n-1)+a(n-2)",
+        "%N a(n+2) = (a(n+1)^2 + 1)/a(n).": "(a(n-1)^2+1)/a(n-2)",
+        "%N a(n) = n - a(a(n-1)) - a(a(n-2)).": "n-a(a(n-1))-a(a(n-2))",
+        "%F a(n) = a(floor(n/2)) + a(ceiling(n/2)) + n.": "a(floor(n/2))+a(ceiling(n/2))+n",
+        "%F a(n) = Sum_{k=0..n-1} a(k)*a(n-1-k).": "sum(k=0,n-1,a(k)*a(n-1-k))",
+        # equations, by the term that is furthest on
+        "%F n*a(n) = 2*(2*n-1)*a(n-1).": "2*(2*n-1)*a(n-1)/n",
+        "%F D-finite with recurrence: n*a(n) - (2*n-1)*a(n-1) + 3*a(n-2) = 0.": "((2*n-1)*a(n-1)-3*a(n-2))/n",
+        "%F a(n)*a(n-3) = a(n-1)*a(n-2) + 1.": "(a(n-1)*a(n-2)+1)/a(n-3)",
+        "%F 0 = a(n) + a(n+1) - a(n+2).": "a(n-2)+a(n-1)",
+    }.items():
+        read = suggestions(entry(line), recurrences=True)
+        assert expected in read, (line, read)
+        assert expected not in found(line), line  # only if asked for
+    for line in ("%F a(n)^2 - a(n-1) = 3.", "%F Conjecture: n*a(n) = a(n-1).",
+                 "%F a(n)*(a(n)+1) = a(n-1).", "%C n*a(n) = 2*a(n-1)."):
+        assert not suggestions(entry(line), recurrences=True), line
+
+
+def test_fit_recurrences():
+    factorials = [1]
+    for n in range(1, 30):
+        factorials.append(n * factorials[-1])
+    doubled = [3]
+    while len(doubled) < 12:
+        doubled.append(doubled[-1] ** 2 - 2)
+    ones = [n.bit_count() for n in range(40)]
+    results = answers(
+        (999999, 0, factorials, ["(n+1)*a(n-1)", "a(n+1)/(n+1)", "a(n)", "n*a(n-1)"]),
+        (999998, 0, factorials[:9] + [7] + factorials[10:], ["n*a(n-1)"]),  # a wrong term, and the one after it
+        (999997, 0, doubled, ["a(n-1)^2-2"]),
+        (999996, 0, ones, ["a(floor(n/2))+n%2"]),                           # as far as a formula
+        (999995, 0, SQUARES, ["a(n-1)+2*n-1", "n^2"]),                      # the formula gets further
+    )
+    assert results[0][:3] == ["fits", "3", "1"] and int(results[0][3]) >= 5000, results[0]
+    assert results[1][:3] == ["fits", "0", "11"], results[1]
+    assert results[2][:3] == ["fits", "0", "1"] and 15 <= int(results[2][3]) < 30, results[2]
+    assert results[3] == ["fits", "0", "1", "", "a(floor(n/2))+n%2"], results[3]
+    assert results[4] == ["fits", "1", "0", "", "n^2"], results[4]
+
+
 def test_script():
     """From the entries to a table, and to the calculator."""
     catalan = [comb(2 * n, n) // (n + 1) for n in range(25)]
