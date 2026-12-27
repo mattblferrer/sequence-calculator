@@ -241,6 +241,13 @@ python scripts/fetch_bfiles.py path\to\oeisdata FM-2
 python scripts/formulas.py path\to\oeisdata build\native\fit_formula FM-2    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
+After calculations got faster, this looks for a larger n for the formulas in the table, without a new fit. It takes about
+45 minutes:
+
+```powershell
+python scripts/formulas.py --largest build\native\fit_formula
+```
+
 The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
 almost all of it to compare digits:
 

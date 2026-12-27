@@ -85,6 +85,7 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   long, but in two of three runs most times were about 1.5 times as long.
 - **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
   of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
+  P11.10 raised it, see "Larger n".
 - **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
   formulas that stay below n = 1,000, 14% is in greatest common divisors.
 - **Power series:** 28% is in the transforms modulo a prime, in regular C++.
@@ -93,6 +94,28 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 - **The ledger is out of date:** in 29 of 40 of those constants, the largest n in 100 ms is 10 times larger now. Timing all
   sequences again takes about 4 hours, one at a time, so do it once, at the end.
 - **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.
+
+## Larger n
+
+Measured for P11.10 on 2026-12-27, in the same kind of session, on 150 formulas and 120 constants from the tables. The
+page was timed in Node.js, which takes up to twice as long as the command line.
+
+- **Work counts were out of date.** Since P11.1 to P11.6, long products and divisions were counted 6 to 7 times too high,
+  and greatest common divisors 15 times too low. A unit of work was 0.1 to 21 ns in these formulas, and is 0.7 to 3.4 now.
+  `fit_series` uses the same counts, so some largest n of power series will change when it runs again.
+- **Formulas** may take 1,000,000,000 units now, up to 3 seconds here and 3.5 on the page. The typical one goes 1.5 times
+  as far, a quarter of them 3 times or more, and one 15 times. About half stop at 1,000,000 digits, not at the time.
+  `formulas.py --largest` does this without a new fit, in about 45 minutes, and never lowers a largest n.
+- **Constants** go 2.7 times as far in the middle, and up to 4 times. Those that got more places take up to 5 seconds on
+  the page. The slowest ones didn't change: 8.5 seconds for one with a slow sum.
+- **Sines and exponentials stopped working** at about 75,000 and 320,000 places, because the bound for the error got larger
+  than the largest double. No digit was wrong: none was certain. Now sines work up to 250,000 places.
+- **`zeta(5)` had become slow,** over 25 seconds for 20,000 digits, because the general zeta functions of P9.14 also took
+  over whole numbers. It takes 2 seconds again.
+- **The digits near the new ends** agree with mpmath, or with another series for zeta(3), for one example of each of 22
+  ingredients.
+- **What still fails at its largest n,** as before: some products over primes with powers of 1/(1-1/p), such as A308042,
+  because the estimate of how many terms they need overflows. And the continued fraction A123251, whose terms keep growing.
 
 ## Data
 
@@ -210,8 +233,8 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   A002144, the primes 4k + 1, uses the same function.
 - **The slow ones** are A001223, A001359, A002182 and the constants. Their largest n takes 3 to 8 seconds here, below the 10
   seconds that a calculation gets by default. A005132 and A064413 are fast, but need over 200 MB at theirs.
-- **A001620, Euler's constant,** stops at 28,400 digits. Its method works with a power of 2, and the next one takes 10
-  seconds instead of 4.
+- **A001620, Euler's constant,** stops at 56,800 digits. Its method works with a power of 2, and the next one takes twice
+  as long.
 - **A001008 and A002805, harmonic numbers,** stop at n = 180,000. The answers are short, but a number on the way there
   passes the limit of 1,000,000 digits soon after.
 - **Direct calculations** are in `tests/test_building_blocks.cpp`, in 13 parts. For the constants, they use other series,
@@ -449,7 +472,7 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
     sample had pointed to 70, and 26 minutes of processor time instead of 117. 60 random ranges took 16 seconds
     instead of 45, and printed the same.
   - **What is still slow:** `binomial(n*k,k)`, because it changes too much from one k to the next.
-  - `fit_formula` still calculates each term alone. Its largest n would come out higher now, see P11.10.
+  - `fit_formula` still calculates each term alone, because the largest n is for a single term.
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.
@@ -470,7 +493,7 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 - **Roots don't use `big_root`,** which divides. Newton's method for 1 / a^(1/k) only multiplies, so sqrt(2) to 1,000,000
   digits takes 0.7 seconds instead of 2.8. It works for every k, which the k-th roots in CD-2 to CD-8 need.
 - **Largest n** comes from the slowest part of an expression (`INGREDIENTS` in `constant_digits.cpp`), so a new row needs no
-  measuring. Each takes at most 9 seconds here.
+  measuring. P11.10 raised it for most.
 - **Speed in 100 ms:** 47 of the 94 get to n = 10^5, 38 to 10^4, 7 to 10^3, A002210 to 10^2, and A003137 to 10^18.
 - **Direct calculations** are in `tests/test_constant_digits.cpp`, in 11 parts, and go further than the b-files. For roots,
   r^k <= n < (r + 1)^k proves the digits. The others use another series.
