@@ -151,12 +151,18 @@ def test_fit_recurrences():
         (999997, 0, doubled, ["a(n-1)^2-2"]),
         (999996, 0, ones, ["a(floor(n/2))+n%2"]),                           # as far as a formula
         (999995, 0, SQUARES, ["a(n-1)+2*n-1", "n^2"]),                      # the formula gets further
+        (999994, 0, [n * n for n in range(9)] + list(range(65, 105)), ["a(n-1)+1"]),  # wrong too often at first
+        (999993, 0, [1, 2, 4, 8, 16], ["2*a(n-1)"]),                        # small terms, and only four of them given
+        (999992, 0, [3 ** 3 ** n for n in range(6)], ["a(n-1)^3"]),         # as few, but long ones
     )
     assert results[0][:3] == ["fits", "3", "1"] and int(results[0][3]) >= 5000, results[0]
     assert results[1][:3] == ["fits", "0", "11"], results[1]
     assert results[2][:3] == ["fits", "0", "1"] and 15 <= int(results[2][3]) < 30, results[2]
     assert results[3] == ["fits", "0", "1", "", "a(floor(n/2))+n%2"], results[3]
     assert results[4] == ["fits", "1", "0", "", "n^2"], results[4]
+    assert results[5] == ["none", "gives too many of the first terms wrong"], results[5]
+    assert results[6] == ["none", "gives too few terms to compare with"], results[6]
+    assert results[7][:3] == ["fits", "0", "1"], results[7]
 
 
 def test_script():

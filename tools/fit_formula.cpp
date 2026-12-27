@@ -31,6 +31,7 @@ static constexpr double WORK_AT_LARGEST = 5e8, WORK_FOR_KNOWN_TERMS = 3e9, WORK_
 static constexpr size_t COMPARED = 60;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 4;     // terms before the formula holds
 static constexpr ll MOST_GIVEN_TO_RECURRENCE = 24;  // it needs some to start from
+static constexpr ll MOST_WRONG = 6;     // of these, terms where the recurrence gives something else, and not just nothing
 static constexpr ll SPARE = 5;          // terms that the formula has to give, at the very least
 // If the terms grow fast, the OEIS has only a few. Then it is enough if the formula gives two with this many digits.
 static constexpr size_t SPARE_DIGITS = 40;
@@ -186,7 +187,10 @@ static string answer_for(const Sequence &sequence, bool quick) {
             const ll before = terms_before(values, terms);
             const ll most_given = is_recurrence(sequence.formulas[i]) ? MOST_GIVEN_TO_RECURRENCE : MOST_GIVEN;
             if (before > most_given || before == (ll)compared)
-                throw runtime_error("doesn't give a(" + std::to_string(sequence.offset + before - 1) + ")");
+                throw runtime_error("doesn't give the terms");
+            ll wrong = 0;
+            for (ll j = 0; j < before; j++) wrong += values[(size_t)j] && *values[(size_t)j] != terms[(size_t)j];
+            if (wrong > MOST_WRONG) throw runtime_error("gives too many of the first terms wrong");
             // many terms can only be given if many more are left
             if (!are_enough(terms, before) || (before > SPARE && count < 2 * before)) throw runtime_error("gives too few terms to compare with");
             candidates.push_back({i, formula, before, work});
