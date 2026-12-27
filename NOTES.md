@@ -462,7 +462,7 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 
 ### Sums and products over primes
 
-- **217 more constants,** such as Artin's constant, the product of 1-1/(p(p-1)), and the prime zeta function at 2, 3 and 5 to 9.
+- **220 more constants,** such as Artin's constant, the product of 1-1/(p(p-1)), and the prime zeta function at 2 to 9.
 - **The method:** `prime_sums.cpp` writes the term as a power series in 1/p, as above. So the rest only needs the sums of
   1/p^s over the primes above some n. Those come from log(zeta(s)), without the part of the primes up to n, by Moebius
   inversion. All zeta(s) are computed together, with the same weights.
@@ -471,7 +471,7 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   `oeis_constants.py` turns all of them into one.
 - **Mistakes in the OEIS:** the entry of A175639 is wrong from digit 100 on. Another program, with the prime zeta function,
   gives the same digits as the calculator. The last digit in the b-files of A005597 and A085964 is rounded up, and in that
-  of A179119 it is 6 instead of 3.
+  of A179119 it is 6 instead of 8. These three count with the right digit (D28).
 - **What is left:** those with log(p), about 40, with roots of p, about 8, and over the primes of a class, such as 1 mod 4,
   about 75. Four have b-files with 5,000 digits or more.
 
