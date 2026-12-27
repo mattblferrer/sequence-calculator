@@ -1,11 +1,13 @@
-# Moves the branch prod to the newest commit that passed the full check and the tests. See scripts/prod.py.
-# A push from a workflow doesn't start other workflows, so publishing the site has to be another job in this file.
+# Moves the branch prod to the newest commit that passed the full check and the tests, see scripts/prod.py, and publishes
+# the site from it. A push from a workflow doesn't start other workflows, so both are in this file.
+# "Run workflow" publishes prod again even if it didn't move, such as after turning on Pages.
 name: prod
 on:
   workflow_run:
     workflows: [tests]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,13 +18,47 @@ concurrency: prod  # one at a time
 jobs:
   move:
     name: move prod to what was checked
-    if: github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      moved: ${{ steps.prod.outputs.moved }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - run: python3 scripts/prod.py --github
+      - id: prod
+        run: python3 scripts/prod.py --github
         env:
           GH_TOKEN: ${{ github.token }}
+
+  publish:
+    name: publish the site
+    needs: move
+    if: needs.move.outputs.moved == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write  # Pages checks with it that the site comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: prod
+      - run: pip install cmake ninja
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch 7.0.5 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 7.0.5
+          "$RUNNER_TEMP/emsdk/emsdk" activate 7.0.5
+          echo "EMSDK=$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+      - run: cmake --preset web
+      - run: cmake --build --preset web --target calculator
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: pages
+        uses: actions/deploy-pages@v5

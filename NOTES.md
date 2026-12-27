@@ -67,6 +67,29 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
 
+## What to speed up next
+
+Measured for P11.8 to P11.14 on 2026-12-27, in a cloud session with 4 cores and AVX2, on random samples of 15 to 400
+sequences for each family. So the numbers are estimates. The 18,565 power series of P9.1 weren't in the tables yet.
+
+- **Checking all sequences** took about 1.5 hours of the full check, with the times of the new ones. Of the processor time
+  for checking, formulas (FM) take about 60%, although they are 15% of the sequences: about 120 minutes, against 40 for LR
+  and 17 for CD. Each term is calculated alone, so a sum over k = 1..n starts again for every n. CD, CF and most of SR
+  calculate all terms at once. On the page, ranges have the same problem: A000172, from 1000 to 1200, takes 3.2 seconds.
+  P11.8 changed this, see "Formulas".
+- **`check_native` doesn't keep its threads busy.** It uses all cores but two, so 2 of 4 here, and those worked for only
+  1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50.
+- **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
+  of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
+- **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
+  formulas that stay below n = 1,000, 14% is in greatest common divisors.
+- **Power series:** 28% is in the transforms modulo a prime, in regular C++.
+- **Short numbers:** in constants that stay below n = 1,000, products below 60 limbs take 28% of the time, as much as the
+  NTT, and memory allocations another 14%.
+- **The ledger is out of date:** in 29 of 40 of those constants, the largest n in 100 ms is 10 times larger now. Timing all
+  sequences again takes about 4 hours, one at a time, so do it once, at the end.
+- **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.
+
 ## Data
 
 - **Snapshot:** `oeisdata` at `1e1949b9` (2026-12-24), with 403,118 sequences.
@@ -79,11 +102,22 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look:** green-striped computer paper for the digits, and the rest plain. No web fonts, no requests to other sites
-  (a content security policy enforces that).
-- **Credits** are in the footer for now, because the About screen comes with the launch phase.
-- The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
-- The GitHub Actions workflow has never run.
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The question
+  is in chalk white on blackboard green, chosen by the developer, and the answer is on plain paper. Dark mode only makes
+  the paper dark.
+- **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
+  numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
+  content security policy enforces that).
+- **The first terms** below the form are computed like any others, within half a second, up to the first one with more
+  than 12 digits.
+- **Offline** (P10.2): the service worker `web/sw.js` keeps every file that was downloaded, but only uses it without a
+  connection. So a new version of the site shows up at once, and nothing in the build has to number the versions. When the
+  calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
+  new file of the page itself, such as a font, has to be added to the list in it.
+- **Credits** are on the About screen (P10.1), and in short in the footer.
+- **Accessibility** (P10.3): checked with axe-core in all states, in light and dark, and by hand with the keyboard only,
+  with text at 200% on a phone, at 320 px, and in high-contrast mode. It hasn't been tried with a real screen reader yet.
+- **Browsers:** GitHub Actions runs the browser tests in Chromium, Firefox and WebKit. CTest only runs Chromium.
 
 ## Native library
 
@@ -400,6 +434,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   mod and 321 a sum over divisors. 1,579 are quick for every n up to 10^18, and 813 give their first terms.
 - **Time:** at the largest n of each row, under 5 seconds on a cloud machine in a random sample of 500 rows of a trial.
   All batches took about 2.5 hours on 4 cores.
+- **They go on from the last value** (P11.8, `formula_memory.cpp`). Two thirds of the time was in sums with n in them, such as
+  `sum(k=0,n,binomial(n,k)*binomial(2*n+k,k))`, where every binomial was calculated from nothing.
+  - A binomial, factorial or power that is close to the last one is reached with a few small factors.
+  - A sum or product goes on where it stopped, if only its end changed. That also helps a product inside a sum.
+  - The Stirling numbers of one n are kept, and so are terms of other sequences, as a list once there are many.
+  - In a range, the next term uses all of that too (`remembering` in `native.hpp`). A list of all terms from the first on,
+    as in other families, would be far slower for `2^n-1` from n = 99,000 on.
+  - **All 9,149 formulas** still match every published term, 14,439,429 of them. Checking them took 14 minutes, where a
+    sample had pointed to 70, and 26 minutes of processor time instead of 117. 60 random ranges took 16 seconds
+    instead of 45, and printed the same.
+  - **What is still slow:** `binomial(n*k,k)`, because it changes too much from one k to the next.
+  - `fit_formula` still calculates each term alone. Its largest n would come out higher now, see P11.10.
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.
@@ -586,9 +632,58 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 | P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
 | Stay as they are | 117 | The calculator has the method, but 99 have more published terms than are practical, and for 18 a term in the OEIS is probably wrong |
 | Native after all | 13 | Four have a wrong b-file (D31). The others need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
-| UN | 4,169 | Everything else, see P9.12 |
+| UN | 3,583 | Everything else, see P9.12. At first 4,169, but the readings of P9.13 to P9.15 fit 586 of them |
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
+
+### Zeta functions, L-functions and slow sums: P9.13 to P9.15
+
+- **357 of the 560 sequences,** 342 constants and 15 continued fractions, with the seven wrong b-files below, such as
+  A257898, the sum of (-1)^k/log(log(k)), A402020, which is L'(1, chi_13)/L(1, chi_13), and A387052, where zeta'(x) is 0
+  for the second time below 0.
+- **And 599 others** that the new readings fit: 586 that P9.3 had left for UN, 570 constants and 16 continued fractions,
+  such as A020777, -Gamma'(1/4)/Gamma(1/4), and A074957, the arithmetic-geometric mean of pi and e, and 13 more in CD, such
+  as A007525, log_2(e). Their steps no longer move them, so 956 are new in all.
+- **Zeta functions,** in `zeta_functions.cpp`: zeta(s), zeta(s, a) and their derivatives, written `zeta(s,a,m)`, the
+  Stieltjes constants `stieltjes(m)` and `stieltjes(m,a)`, and `L(d,s)` and `L(d,s,m)` for the character kronecker(d, .).
+  All come from the Euler-Maclaurin formula, with a proven bound for its error, and all derivatives at once.
+- **Large s:** zeta(s, p/q) and L(d, s) need about s log10(q) more places, because q^s is large. Above 150 more, the
+  calculator refuses.
+- **Primes of a class,** such as p = 1 (mod 4): `prime_sums.cpp` takes the sums of p^-s over each class from log L(s, chi)
+  for the characters chi mod q, by Moebius inversion. With log(p)^r in the term, derivatives in s give them.
+- **Slow sums with log(k)^r,** such as the sum of log(k)/k^2: the term is a series in 1/k for each power of log(k), up to
+  log(k)^5, and the rest of each is a derivative of the zeta function. The largest n is 450.
+- **Alternating sums,** such as that of (-1)^k/log(k): with the weights of Cohen, Rodriguez Villegas and Zagier, n terms are
+  off by less than 2/5.8^n times the first one, if (-1)^k times the term is a completely monotone function. The type
+  `Shape` proves that from the expression, with the rules for such functions in Schilling, Song and Vondracek, "Bernstein
+  functions". The largest n is 1,000. 1/(k - log(k)) is completely monotone too, but the rules can't show it.
+- **Reading the programs,** in `oeis_code.py`: RealDigits and N in Mathematica, and the PARI lines, with names that
+  stand for an expression, `With`, `FindRoot` and PARI's `solve(x = a, b, f)`. And in the names: L(1, chi_{-4}) and
+  L'(1, chi_{-4}), chi3 and chi4, the Landau-Ramanujan constant, Bernoulli and harmonic numbers, and LogGamma.
+- **Zeta at numbers that aren't fractions,** such as zeta(pi), are half as fast as at fractions: 7 seconds for 5,000 places.
+- **These entries seem to be wrong,** so they aren't native. mpmath gives the same digits as the calculator:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A337606 | Its digits from number 97 on |
+  | A337608 | The last digit, number 106, is rounded up |
+  | A368645 | Its digits from number 101 on |
+
+- **And these b-files,** which the developer decided are wrong, as in D28 and D31, so they are in `tools/wrong_bfiles.csv`
+  and the seven count with our digits. mpmath gives the same digits as the calculator for all of them:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A086035, A086036, A086038 | From digit 432, 518 and 689 on. The Mathematica program in the entries stops after 60 terms of its series, because its test is the wrong way around |
+  | A266554, A266555, A266563, A271174 | The last digit is rounded up |
+
+- **Too many terms to check:** 23 constants and 3 continued fractions publish more terms than are practical, such as
+  20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 3
+  entries in the first table above.
+- **What moved to UN,** 174: 62 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
+  or with log(k) in a denominator or a power, such as 1/(k log(k)^2), which would need the integral of the term, 36 other slow
+  sums such as cos(k)/sqrt(k), 20 limits, 8 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
+  A247605, which needs Gamma at a number that isn't a fraction.
 
 ## Continued fractions
 

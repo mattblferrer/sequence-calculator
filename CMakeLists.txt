@@ -47,6 +47,7 @@ add_library(engine STATIC
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
   src/native/reals.cpp
+  src/native/formula_memory.cpp
   src/native/formulas.cpp
   src/native/formula_table.cpp
   src/native/formula_functions.cpp
@@ -69,6 +70,7 @@ add_library(engine STATIC
   src/native/structure_counts.cpp
   src/native/triangles.cpp
   src/native/constants.cpp
+  src/native/zeta_functions.cpp
   src/native/expansion.cpp
   src/native/prime_sums.cpp
   src/native/growth.cpp

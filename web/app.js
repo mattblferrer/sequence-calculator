@@ -48,8 +48,13 @@ function startWorker() {
 }
 
 function receive(message) {
-  if (message.type === "ready") $("sequence-count").textContent = message.sequences.toLocaleString("en-US");
+  if (message.type === "ready") {
+    $("sequence-count").textContent = message.sequences.toLocaleString("en-US");
+    $("snapshot").textContent = ` as of ${longDate(message.date)}`;
+  }
+  if (message.type === "downloaded") keepForOffline(message.path);
   if (message.type === "sequence") showSequence(message);
+  if (message.type === "first terms") showFirstTerms(message);
   if (message.type === "started") {
     if (message.failure) showProblem(message);
     else request.single = message.single;
@@ -60,6 +65,16 @@ function receive(message) {
     stopWaiting();
     showProblem({ failure: "Internal", detail: message.detail });
   }
+}
+
+// sw.js keeps what is downloaded through it. On the very first visit, it only takes over after the first downloads, so they
+// are repeated then. The browser usually still has them, so this costs nothing.
+const offline = navigator.serviceWorker; // missing in some private windows
+const firstVisit = offline && !offline.controller;
+const takenOver = new Promise((resolve) => offline?.addEventListener("controllerchange", resolve, { once: true }));
+
+function keepForOffline(path) {
+  if (firstVisit) takenOver.then(() => download(path)).catch(() => {});
 }
 
 // Ends the worker in the middle of whatever it does, even one huge multiplication.
@@ -86,6 +101,7 @@ function calculate() {
 
   const aNumber = "A" + id.replace(/^a/i, "").padStart(6, "0");
   $("sequence").value = aNumber;
+  fitInputs();
   request = {
     type: "calculate", id: aNumber, n: $("n").value.trim(),
     seconds: Number($("seconds").value), digits: Number($("max-digits").value),
@@ -96,13 +112,17 @@ function calculate() {
   $("legend").replaceChildren();
   $("announcement").textContent = "";
   history.replaceState(null, "", linkTo(request));
+  markFirstTerm();
 
   working = true;
   const start = performance.now();
   $("elapsed").textContent = "";
   timer = setInterval(() => {
     const seconds = (performance.now() - start) / 1000;
-    if (seconds > 0.2) $("busy").hidden = false; // don't flash it for quick ones
+    if (seconds > 0.2 && $("busy").hidden) { // don't flash it for quick ones
+      $("busy").hidden = false;
+      $("announcement").textContent = "Computing";
+    }
     $("elapsed").textContent = seconds.toFixed(1) + " s";
   }, 100);
   worker.postMessage(request);
@@ -129,6 +149,13 @@ function finish() {
   if (request.single) showResult(terms[0]);
   else showTable();
   showMethod();
+  bringIntoView($(request.single ? "result" : "table"));
+}
+
+// On a phone, the question fills the screen, so the answer would be below it.
+function bringIntoView(section) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  section.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
 }
 
 // ---- showing results ----
@@ -141,19 +168,64 @@ function count(number, noun) {
   return number.toLocaleString("en-US") + " " + noun + (number === 1 ? "" : "s");
 }
 
+// "2026-12-24" -> "December 24, 2026", in any time zone
+function longDate(date) {
+  return new Date(date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+}
+
 function showTrust(element, trust) {
   element.dataset.trust = trust;
   element.textContent = `${TRUST_SYMBOLS[trust]} ${trust}`;
 }
 
+// "a(100)", with the letter in the typeface for variables
+function showMath(element, name, rest) {
+  const variable = document.createElement("i");
+  variable.textContent = name;
+  element.replaceChildren(variable, rest);
+}
+
+// The inputs are part of the expression A000045(100) =, so they are as wide as what is in them.
+function fitInputs() {
+  const words = !/^a?\d*$/i.test($("sequence").value.trim());
+  $("sequence").classList.toggle("words", words);
+  $("sequence").style.width = words ? "" : `${Math.max($("sequence").value.length, 7) + 1}ch`;
+  $("n").style.width = `${Math.max($("n").value.length, 2) + 0.6}ch`;
+}
+
 function showSequence(info) {
+  if (info.aNumber !== sequence?.aNumber) $("first-terms").replaceChildren();
   sequence = info;
   const about = $("sequence-about");
   about.replaceChildren();
   if (info.name) about.append(info.name, " ");
-  if (info.known) about.append(`Starts at n = ${info.firstN}. `);
+  if (info.known) {
+    const start = document.createElement("span");
+    start.className = "together";
+    start.textContent = `n = ${info.firstN}`;
+    about.append("Starts at ", start, ". ");
+  }
   else about.append(`${info.aNumber} isn't available yet. `);
   about.append(oeisLink(info.aNumber));
+}
+
+function showFirstTerms({ aNumber, terms }) {
+  if (aNumber !== sequence.aNumber) return;
+  $("first-terms").replaceChildren(...terms.map(({ n, value }) => {
+    const item = document.createElement("li");
+    const index = document.createElement("small");
+    index.textContent = n;
+    item.append(index, value.replace("-", "−"));
+    return item;
+  }));
+  markFirstTerm();
+}
+
+// underlines the term that was asked for, if it is one of the first
+function markFirstTerm() {
+  for (const item of $("first-terms").children) {
+    item.classList.toggle("asked", request?.id === sequence.aNumber && item.firstChild.textContent === request.n);
+  }
 }
 
 function oeisLink(aNumber) {
@@ -165,7 +237,7 @@ function oeisLink(aNumber) {
 
 function showResult(term) {
   $("result").hidden = false; // first, because showDigits measures how much fits in a row
-  $("result-title").textContent = `a(${term.n}) =`;
+  showMath($("result-title"), "a", `(${term.n}) =`);
   showDigits(term.value, false);
   showTrust($("trust-label"), term.trust);
   $("explanation").textContent = term.explanation;
@@ -204,10 +276,12 @@ function showDigits(value, everything) {
   const print = document.createElement("pre");
   print.className = "long-value";
   print.tabIndex = 0;
+  print.role = "group"; // screen readers only read the label of something that has a role
   print.setAttribute("aria-label", `The value, ${count(digits.length, "digit")}`);
   box.replaceChildren(print);
 
   const gutter = String(digits.length).length;
+  print.style.setProperty("--gutter", gutter);
   const perRow = 10 * Math.max(1, Math.floor((widthInCharacters(print) - gutter - 2) / 11));
   const row = (at) => String(at + 1).padStart(gutter) + "  " + digits.slice(at, at + perRow).replace(/(.{10})(?=.)/g, "$1 ");
   const starts = [];
@@ -290,6 +364,7 @@ function showProblem(problem) {
     };
   }
   $("problem").hidden = false;
+  bringIntoView($("problem"));
   $("announcement").textContent = $("problem-title").textContent + ". " + $("problem-detail").textContent;
 }
 
@@ -301,6 +376,9 @@ let names = []; // [{ id, name, lower }], from the files downloaded so far
 let nameFiles = null; // the ones that are left, in A-number order
 let loading = null; // the download that is running
 let options = []; // the matches in the list
+let searching = false; // the list isn't up to date with what was typed
+let takeFirst = false; // Enter was pressed before the matches were there
+const isWords = (text) => text.length >= 2 && !/^a?\d+$/i.test(text);
 let active = -1; // the highlighted one
 
 async function download(path) {
@@ -337,7 +415,7 @@ function findNames(all, text) {
 
 async function search() {
   const text = $("sequence").value.trim();
-  if (text.length < 2 || /^a?\d+$/i.test(text)) {
+  if (!isWords(text)) {
     hideMatches();
     return;
   }
@@ -354,9 +432,11 @@ async function search() {
       found = findNames(names, text);
     }
   } catch {
+    searching = false;
     showMessage("The names couldn't be downloaded. Check your connection, or enter an A-number.");
     return;
   }
+  searching = false;
   if (found.length === 0) {
     showMessage("No available sequence has these words in its name.");
     return;
@@ -369,12 +449,15 @@ async function search() {
     item.role = "option";
     const id = document.createElement("b");
     id.textContent = entry.id;
-    item.append(id, " ", entry.name);
+    const name = document.createElement("span");
+    name.textContent = entry.name;
+    item.append(id, " ", name);
     item.onmousedown = (event) => event.preventDefault(); // keep the focus in the input
     item.onclick = () => choose(i);
     return item;
   }));
   openMatches();
+  if (takeFirst) choose(0);
 }
 
 function showMessage(text) {
@@ -401,6 +484,7 @@ function hideMatches() {
   $("sequence").removeAttribute("aria-activedescendant");
   options = [];
   active = -1;
+  searching = takeFirst = false;
 }
 
 function highlight(i) {
@@ -414,6 +498,7 @@ function highlight(i) {
 
 function choose(i) {
   $("sequence").value = options[i].id;
+  fitInputs();
   hideMatches();
   openSequence();
   $("n").focus();
@@ -456,9 +541,18 @@ function setUp() {
     calculate();
   };
   $("cancel").onclick = () => cancel(true);
+  $("open-about").onclick = () => $("about").showModal();
+  $("close-about").onclick = () => $("about").close();
 
   let waiting = 0;
+  $("n").oninput = fitInputs;
   $("sequence").oninput = () => {
+    fitInputs();
+    searching = true;
+    takeFirst = false;
+    if (active >= 0) $("matches").children[active].removeAttribute("aria-selected"); // it was for the old text
+    $("sequence").removeAttribute("aria-activedescendant");
+    active = -1;
     clearTimeout(waiting);
     waiting = setTimeout(search, 150); // wait for a pause in the typing
   };
@@ -466,6 +560,12 @@ function setUp() {
   $("sequence").onblur = hideMatches;
   $("sequence").onkeydown = (event) => {
     if (event.key === "Escape") hideMatches();
+    if (event.key === "Enter" && searching && active < 0) {
+      if (!isWords($("sequence").value.trim())) return; // an A-number needs no search
+      takeFirst = true;
+      event.preventDefault();
+      return;
+    }
     if (options.length === 0) return;
     if (event.key === "ArrowDown") highlight(active + 1);
     else if (event.key === "ArrowUp") highlight(active < 0 ? options.length - 1 : active - 1);
@@ -485,7 +585,10 @@ function setUp() {
   for (const [id, n, text] of EXAMPLES) {
     const link = document.createElement("a");
     link.href = linkTo({ id, n });
-    link.textContent = text;
+    const expression = document.createElement("span");
+    expression.className = "math";
+    expression.textContent = `${id}(${n})`;
+    link.append(expression, " ", text);
     link.onclick = (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
       event.preventDefault();
@@ -498,12 +601,18 @@ function setUp() {
     document.querySelector("#examples ul").append(item);
   }
 
+  offline?.register("sw.js").catch(() => {}); // without it, the page only needs a connection
   startWorker();
+  // How many digits fit in a row depends on the font, which can arrive after the first result.
+  document.fonts.load('1em "Page Digits"').then(() => {
+    if (!$("result").hidden) showDigits(terms[0].value, false);
+  });
 
   // a shared link has the sequence and n in it, as ?s=A000045&n=100
   const shared = new URLSearchParams(location.search);
   $("sequence").value = shared.get("s") || "A000045";
   $("n").value = shared.get("n") || "100";
+  fitInputs();
   if (shared.has("s") && shared.has("n")) calculate();
   else openSequence();
 }

@@ -83,7 +83,7 @@ The first full family, and the test of the whole approach.
 
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
-- [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.13 has the rest
+- [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.16 has the rest
 - [x] **P9.2** Multiplicative functions (MU)
 - [x] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [ ] **P9.4** Formulas (FM), then other recurrences (RC)
@@ -95,10 +95,10 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
 - [ ] **P9.12** Unsorted (UN): move each one to a family
-- [ ] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
-- [ ] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
-- [ ] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
-- [ ] **P9.13** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
+- [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
+- [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
+- [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
+- [ ] **P9.16** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
 
 **Gate** after the first batch of each family, and after each family.
 
@@ -106,11 +106,12 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 
 It doesn't depend on P6 to P9, so it can move up (decision D12).
 
-- [ ] **P10.1** About screen with credits, licenses, snapshot date and what the labels mean
-- [ ] **P10.2** Works offline for sequences already opened
-- [ ] **P10.3** Accessibility check, and tests in Chromium, WebKit and Firefox
-- [ ] **P10.4** README with a screenshot, and a code license
+- [x] **P10.1** About screen with credits, licenses, snapshot date and what the labels mean
+- [x] **P10.2** Works offline for sequences already opened
+- [x] **P10.3** Accessibility check, and tests in Chromium, WebKit and Firefox
+- [x] **P10.4** README with a screenshot. The code has no license for now, because it isn't open source, see PLAN.md, section 7
 - [ ] **P10.5** GitHub Actions workflow that builds and deploys to Pages from the branch `prod` (D27). It has to be another job in `prod.yml`, because a push from a workflow starts no others
+- [x] **P10.6** Overhaul the design of the page, so that it has a look of its own
 
 **Gate.** The developer makes the repo public and turns on Pages. Before that, check the whole history for anything that shouldn't be public.
 
@@ -128,6 +129,16 @@ It doesn't depend on the other phases, so it can be done at any time.
 - [x] **P11.5** SIMD128 for the web page
 - [x] **P11.6** AVX2 for the command line, chosen when the program starts. Test it on Windows: GCC has a known bug there with AVX data on the stack
 - [x] **P11.7** Tests that compare all versions of the NTT with each other, added together with P11.5 and P11.6
+
+What to speed up next, the most useful first. The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next".
+
+- [x] **P11.8** Formulas: go on from the last value, within a sum and from one term of a range to the next. They took about 60% of the time of checking all sequences, and ranges on the page get faster too
+- [ ] **P11.9** `check_native`: don't wait for the slowest sequence after every 50, and use more of the cores
+- [ ] **P11.10** Larger n: raise the largest n of formulas and constants, because most now take far less time there than allowed. Measure it on the page too, which is slower
+- [ ] **P11.11** Continued fractions: Euclid's algorithm in halves (half-GCD), so that its time no longer grows with the square of the length. Fractions in lowest terms use it too
+- [ ] **P11.12** Power series: SIMD for the transforms modulo a prime, like in `BigInt`
+- [ ] **P11.13** Short numbers in `BigInt`: fewer memory allocations, and faster products below 60 limbs
+- [ ] **P11.14** Time all native sequences again for the ledger, after the steps above: most of its times are from before P11.1
 
 ## Later
 
