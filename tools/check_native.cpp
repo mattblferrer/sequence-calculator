@@ -215,8 +215,9 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
 static void print_time(const NativeSequence &native) {
     static constexpr double MAX_MS = 100;
     vector<ll> candidates;
-    ll power = 10;
-    for (int k = 1; k <= 18; k++, power *= 10) {
+    ll power = 1;
+    for (int k = 1; k <= 18; k++) {
+        power *= 10;  // not after the last step, because 10^19 is too large
         ll n = power - 3;
         if (n >= native.offset && (!native.largest || n <= *native.largest)) candidates.push_back(n);
     }
