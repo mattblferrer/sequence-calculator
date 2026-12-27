@@ -180,6 +180,7 @@ A100579 Numerator of the best rational approximation to the decimal representati
 A100583 Number of triangles in an n X n grid of squares with diagonals.
 A100601 Denominator of the best rational approximation to the decimal representation of the digital roots of m^n, m=1,2,..
 A100606 a(n) = n^4 + n^3 + n.
+A100611 Continued fraction expansion of (Khinchin + (4+Khinchin*Khinchin)^(1/2))/2 [A100485], where Khinchin is Khinchin's constant (A002210).
 A100627 a(n) = 3^(2*prime(n) + 1).
 A100628 a(n) = 2^(3*prime(n) + 1).
 A100629 a(n) = 2^(5*prime(n) + 1).
@@ -224,8 +225,12 @@ A100887 Expansion of (-1+2x+2x^2)/((1+x+x^2)(1-x-x^2)).
 A100892 a(n) = (2*n-1) XOR (2*n+1), bitwise.
 A100931 F(n!) * L(n!) where F(n) are Fibonacci numbers and L(n) are Lucas numbers.
 A100939 Decimal expansion of the root of x^Pi - x - 1.
+A100940 Continued fraction expansion of constant defined in A100939.
 A100941 Decimal expansion of the nested surd sqrt(Pi + sqrt(Pi + sqrt(Pi + ...))).
+A100942 Continued fraction of constant in A100941: solution of y^2-y-Pi=0.
 A100943 Decimal expansion of the nested surd sqrt(e + sqrt(e + sqrt(e + ...))).
+A100944 Continued fraction of constant in A100943: positive solution of y^2-y-e=0.
+A100947 Continued fraction of the solution of x^x=Pi (A030437).
 A100954 Decimal expansion of 7/2 - sqrt(2)/4.
 A100990 a(n) = n^21 mod 100.
 A101000 Period 3: repeat [0, 1, 3].
@@ -269,6 +274,7 @@ A101291 Sum of all numbers with n digits.
 A101293 a(n) = Lucas(n!).
 A101304 a(n) = 2^(prime(n) + 1) + 1.
 A101310 Sum(prime(k)*10^(k),k=1..n).
+A101314 Decimal expansion of constant K, the unique solution > 1 to 2*Pi*log(k) == Pi*(1 - 1/k).
 A101334 a(n) = n^n - (n+1)^(n-1).
 A101338 Antidiagonal sums in A101321.
 A101339 a(n) = prime(n)^prime(n)-prime(n).
@@ -359,6 +365,7 @@ A101990 a(1) = a(2) = 1, a(3) = 9; for n > 3, a(n) = 3*a(n-1) - 3*a(n-2) + 9*a(n
 A102000 a(0),...,a(3) = 1, 2, 4, 8; thereafter a(n) = a(n-1) + 2*a(n-2) + 4*a(n-3) + 8*a(n-4), n>3.
 A102001 A weighted tribonacci, (1,2,4).
 A102002 Weighted tribonacci (1,2,4), companion to A102001.
+A102015 Continued fraction expansion of smallest positive root of tan(x) = x.
 A102026 Number of n-bit strings that contain no more than 4 zeros and no more than 2 leading and 2 trailing zeros.
 A102039 a(n) = a(n-1) + last digit of a(n-1), starting at 1.
 A102040 a(n) = a(n-1) + last digit of a(n-1), starting at 3.
@@ -579,6 +586,7 @@ A103885 a(n) = [x^(2*n)] ((1 + x)/(1 - x))^n.
 A103889 Odd and even positive integers swapped.
 A103897 a(n) = 3*2^(n-1)*(2^n-1).
 A103904 a(n) = n*(n-1)/2 * 2^(n*(n-1)/2).
+A103922 Continued fraction expansion of the twelfth root of two, 2^(1/12).
 A103947 a(n) is the number of distinct n-th powers of functions {1, 2} -> {1, 2}.
 A103948 a(n) is the number of distinct n-th powers of functions {1, 2, 3} -> {1, 2, 3}.
 A103949 a(n) is the number of distinct n-th powers of functions {1, 2, 3, 4} -> {1, 2, 3, 4}.
@@ -769,6 +777,7 @@ A105395 A simple "Fractal Jump Sequence" (FJS).
 A105396 A simple "Fractal Jump Sequence" (FJS).
 A105397 Periodic with period 2: repeat [4,2].
 A105398 A simple "Fractal Jump Sequence" (FJS).
+A105419 Decimal expansion of the arc length of the sine or cosine curve for one full period.
 A105423 Number of compositions of n+2 having exactly two parts equal to 1.
 A105426 a(0)=1, a(1)=5, a(n)=8*a(n-1)-a(n-2).
 A105450 a(n) = binomial(n+5,6) + binomial(n+3,3) + binomial(n+2,3) + binomial(n-1,1).
@@ -1133,6 +1142,7 @@ A108079 a(n) = Sum_{i=0..n} C(2n+i,n+i).
 A108080 a(n) = Sum_{i=0..n} binomial(2*n+i,n-i).
 A108081 a(n) = Sum_{i=0..n} binomial(2*n-i, n+i).
 A108082 a(n) = Sum_{i=0..n} binomial(2n+i,2i).
+A108088 Decimal expansion of 1/(1+1/(1+2/(1+3/(1+4/(1+5/(1+...)))))).
 A108099 a(n) = 8*n^2 + 8*n + 4.
 A108100 a(n) = (2*n-1)^2 + (2*n+1)^2.
 A108104 Sequence A000930 with terms repeated.
@@ -1225,6 +1235,7 @@ A108681 a(n) = (n+1)*(n+2)^2*(n+3)*(n+4)*(n+5)*(2*n+3)/720.
 A108682 a(n) = (n+1)*(n+2)^2*(n+3)*(n+4)*(4*n^2+15*n+15)/720.
 A108683 a(n) = (n+1)*(n+2)*(n+3)*(n+4)*(7*n^2 + 20*n + 15)/360.
 A108684 a(n) = (n+1)*(n+2)*(n+3)*(19*n^3 + 111*n^2 + 200*n + 120)/720.
+A108691 Continued fraction expansion of Pi^2/exp(gamma).
 A108716 a(n) = tan(Pi/14)^(-2n) + tan(3*Pi/14)^(-2n) + tan(5*Pi/14)^(-2n).
 A108732 a(0)=22; if n odd, a(n) = a(n-1)/2, otherwise a(n) = 4*a(n-1).
 A108741 Member r=100 of the family of Chebyshev sequences S_r(n) defined in A092184.

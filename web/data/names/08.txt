@@ -13,6 +13,8 @@ A080011 Number of permutations satisfying -k<=p(i)-i<=r and p(i)-i not in I, i=1
 A080012 Number of permutations satisfying -k<=p(i)-i<=r and p(i)-i not in I, i=1..n, with k=2, r=3, I={0}.
 A080013 Number of permutations satisfying -k<=p(i)-i<=r and p(i)-i not in I, i=1..n, with k=2, r=2, I={0,1}.
 A080014 Number of permutations satisfying -k<=p(i)-i<=r and p(i)-i not in I, i=1..n, with k=2, r=2, I={1}.
+A080016 Numerators of the convergents to the continued fraction of Pi^2/6.
+A080017 Denominators of the convergents to the continued fraction of Pi^2/6.
 A080032 a(n) is taken to be the smallest positive integer not already present which is consistent with the condition "n is a member of the sequence if and only if a(n) is even".
 A080036 a(n) = n + round(sqrt(2*n)) + 1.
 A080037 a(0)=2; for n > 0, a(n) = n + floor(sqrt(4n-3)) + 2.
@@ -342,6 +344,13 @@ A081749 Continued fraction for e/5.
 A081750 Simple continued fraction of 2*e.
 A081753 a(n) = floor(n/12) if n == 2 (mod 12); a(n) = floor(n/12) + 1 otherwise.
 A081760 Decimal expansion of Gamma(1/3)*Gamma(5/6)/Gamma(1/6).
+A081771 Continued fraction for Sum_{k>=0} 1/3^(2^k-1).
+A081772 Continued fraction for Sum_{k>=0} 1/4^(2^k-1).
+A081773 Continued fraction for Sum_{k>=0} 1/5^(2^k-1).
+A081774 Continued fraction for Sum_{k>=0} 1/6^(2^k-1).
+A081775 Continued fraction for Sum_{k>=0} 1/7^(2^k-1).
+A081776 Continued fraction for Sum_{k>=0} 1/8^(2^k-1).
+A081777 Continued fraction for Sum_{k>=0} 1/9^(2^k-1).
 A081798 a(n) = Sum_{k = 0..n} C(n,k) * C(n+k,k) * C(n+2*k,k).
 A081808 Numbers m such that the largest prime power in the factorization of m equals phi(m).
 A081845 Decimal expansion of Product_{k>=0} (1 + 1/2^k).
@@ -461,6 +470,7 @@ A082532 a(n) = n^2 - 2*floor(n/sqrt(2))^2.
 A082541 a(n) = (7*3^n - 4*0^n)/3.
 A082542 a(n) = prime(n) + 2 - (prime(n) mod 4).
 A082562 a(n) = number of values of m such that m can be expressed as the sum of distinct odd numbers with largest odd number in the sum = 2n+1.
+A082571 Continued fraction expansion of common logarithm of 7 = log_10 7.
 A082574 a(1)=1, a(n) = ceiling(r(3)*a(n-1)) where r(3) = (1/2)*(3 + sqrt(13)) is the positive root of X^2 = 3*X + 1.
 A082578 a(n) = Sum_{k=0..n} binomial(2*k, k) * binomial(2*k+1,k).
 A082585 a(1)=1, a(n) = ceiling(r(5)*a(n-1)) where r(5) = (1/2)*(5 + sqrt(29)) is the positive root of X^2 = 5*X + 1.
@@ -476,6 +486,7 @@ A082667 a(n) = floor(2n/3) * ceiling(2n/3) / 2.
 A082679 Number of LEGO towers, one piece per floor, where every floor is perpendicular to the one below it (so we have a kind of 3-dimensional zigzag pattern).
 A082685 a(n) = (2*5^n + 2^n)/3.
 A082695 Decimal expansion of zeta(2)*zeta(3)/zeta(6).
+A082696 Continued fraction expansion of Product_{p prime} (1+1/(p*(p-1))).
 A082724 a(n) = (3*11^n + 3^n)/4.
 A082742 Indices of occurrences of 2 in A004738.
 A082759 a(n) = Sum_{k = 0..n} binomial(n,k)*trinomial(n,k), where trinomial(n,k) = trinomial coefficients.
@@ -544,6 +555,7 @@ A083101 a(n) = 2*a(n-1) + 10*a(n-2), with a(0) = 1, a(1) = 12.
 A083102 a(n) = 2*a(n-1) + 10*a(n-2), with a(0) = 1, a(1) = 2.
 A083105 Second-order linear recurrence sequence with a(n) = a(n-1) + a(n-2), with initial terms 62638280004239857, 49463435743205655.
 A083120 Numbers that are congruent to {0, 2, 4, 5, 7, 9, 10} mod 12.
+A083124 Continued fraction expansion of tanh(Pi/2).
 A083127 a(n) = 3*n^3 + n^2 - 4*n.
 A083196 a(n) = 8*n^4 + 9*n^2 + 2.
 A083200 Polynexus numbers of order 7.
@@ -709,9 +721,11 @@ A084101 Expansion of (1+x)^2/((1-x)*(1+x^2)).
 A084102 Inverse binomial transform of A084101.
 A084103 Expansion of (1+x)^3/(1+x^3).
 A084104 A period 6 sequence.
+A084118 Continued fraction expansion of Product_{k>=0} (1 - 1/(2^k+1)).
 A084119 Decimal expansion of the Fibonacci binary number, Sum_{k>0} 1/2^F(k), where F(k) = A000045(k).
 A084120 a(n) = 6*a(n-1) - 3*a(n-2), a(0)=1, a(1)=3.
 A084128 a(n) = 4*a(n-1) + 4*a(n-2), a(0)=1, a(1)=2.
+A084129 Continued fraction expansion of 4*Product_{k>=0} (1 - 1/(2^k+1)).
 A084130 a(n) = 8*a(n-1) - 8*a(n-2), a(0)=1, a(1)=4.
 A084131 a(n) = 10*a(n-1) - 17*a(n-2), a(0) = 1, a(1) = 5.
 A084132 a(n) = 4*a(n-1) + 6*a(n-2), a(0)=1, a(1)=2.
@@ -770,6 +784,8 @@ A084264 Binomial transform of A084263.
 A084265 a(n) = (n^2 + 3*n + 1 + (-1)^n) / 2.
 A084266 Binomial transform of A084265.
 A084267 Partial sums of a binomial quotient.
+A084304 Continued fraction expansion of tanh(Pi^2).
+A084305 Continued fraction expansion of tanh(tanh(1)).
 A084326 a(0)=0, a(1)=1; for n>1, a(n) = 6*a(n-1)-4*a(n-2).
 A084328 a(0)=0, a(1)=1; a(n) = 13*a(n-1) - 11*a(n-2).
 A084329 a(0)=0, a(1)=1, a(n) = 20*a(n-1) - 20*a(n-2).
@@ -797,10 +813,12 @@ A084509 Number of ground-state 3-ball juggling sequences of period n.
 A084518 Partial sums of A084519. Positions of ones in the first differences of A084516.
 A084519 Number of indecomposable ground-state 3-ball juggling sequences of period n.
 A084535 a(n) = floor(n^2 - n^(3/2)).
+A084539 Continued fraction expansion of (negative of) Kinkelin constant.
 A084567 Binomial transform of (1,-1,4,-16,64,-256,1024,...) = (3*0^n-(-4)^n)/4.
 A084568 a(0)=1, a(1)=5, a(n+2)=4a(n), n>0.
 A084569 Partial sums of A084570.
 A084570 Partial sums of A084263.
+A084574 Continued fraction expansion of e^(1/e).
 A084587 Integer floor of the reciprocal of Gauss-Kuzmin distribution of n: a(n) = floor( log(2)/log(1 + 1/(n*(n+2))) ).
 A084594 a(n) = Sum_{r=0..2^(n-1)} Binomial(2^n,2r)*3^r.
 A084595 For n > 0: a(n) = Sum_{r=0..2^(n-1)-1} binomial(2^n, 2r+1)*3^r.
@@ -838,12 +856,16 @@ A084858 Binomial transform of A001651.
 A084859 Binomial transform of Cullen numbers A002064.
 A084860 Expansion of (1 - 2*x + 2*x^2 - x^3)/(1 - 2*x)^2.
 A084861 Expansion of (1-3*x+4*x^2-3*x^3+x^4)/(1-2*x)^2.
+A084862 Continued fraction expansion of Sum_{n>=1} zeta( 2*n ) / n!.
 A084869 Number of 2-multiantichains of an n-set.
 A084870 Number of 3-multiantichains of an n-set.
 A084874 Number of (k,m,n)-antichains of multisets with k=3 and m=2.
 A084875 Number of (k,m,n)-antichains of multisets with k=3 and m=3.
 A084879 Number of (k,m,n)-multiantichains of multisets with k=3 and m=2.
 A084880 Number of (k,m,n)-multiantichains of multisets with k=3 and m=3.
+A084895 Decimal expansion of agm(1, 3), the arithmetic-geometric mean of 1 and 3.
+A084896 Decimal expansion of agm(1,4), the arithmetic-geometric mean of 1 and 4.
+A084897 Decimal expansion of agm(1,5), the arithmetic-geometric mean of 1 and 5.
 A084899 Binomial transform of heptagonal numbers A000566.
 A084900 a(n) = 3^(n-2)*n*(5*n+1)/2.
 A084901 a(n) = 4^(n-2)*n*(5*n+3)/2.
@@ -906,6 +928,7 @@ A085377 a(n) = 15*n^2 + 13*n^3.
 A085384 Ramanujan sum c_n(4).
 A085385 Binomial transform of hexagonal pyramidal numbers A002412.
 A085389 a(1) = 1; for n >= 2, a(n) = (n*(n+1)^(n-1))/(n+1).
+A085394 Numerators of convergents to Thue-Morse constant.
 A085409 Sum of three solutions of the Diophantine equation x^2 - y^2 = z^3.
 A085431 a(n) = (2^(n-1) + prime(n+1)-prime(n))/2.
 A085435 Resultant of the polynomial x^n-1 and the Chebyshev polynomial of the second kind U_2(x).
@@ -1086,6 +1109,7 @@ A086348 On a 3 X 3 board, number of n-move routes of chess king ending in the ce
 A086351 Row T(n,3) of square array A086350.
 A086358 Digital root of n!.
 A086369 Number of factors over Q in the factorization of T_n(x) - 1 where T_n(x) is the Chebyshev polynomial of the first kind.
+A086403 Numerators in the convergents of the continued fraction representation of (e-1)/(e+1).
 A086405 Row T(n,3) of number array A086404.
 A086443 Expansion of x^2/((1-4*x)*(1-3*x)^2).
 A086444 Sequence associated with palindromic structures.
@@ -1125,6 +1149,7 @@ A086689 a(n) = Sum_{i=1..n} i^2*t(i), where t = A000217.
 A086695 a(n) = 100^n - 10^n - 1.
 A086701 n-th prime number raised to the n-th composite number.
 A086702 Decimal expansion of Lévy's constant.
+A086703 Continued fraction expansion of Levy's constant.
 A086705 Decimal expansion of a constant related to Niven numbers.
 A086724 Decimal expansion of L(2, chi3) = g(1)-g(2)+g(4)-g(5), where g(k) = Sum_{m>=0} (1/(6*m+k)^2).
 A086726 Decimal expansion of Sum_{m>=1} 1/(6*m)^2.
@@ -1148,6 +1173,7 @@ A086804 a(0)=0; for n > 0, a(n) = (n+1)^(n-2)*2^(n^2).
 A086814 a(n) = ceiling( (1 + n + 2*n^2 + 4*n^3)/(1 + 2*n + n^2) ).
 A086815 a(n)=(n-1)*n^(2*n).
 A086819 Decimal expansion of Lochs's constant.
+A086820 Continued fraction expansion of Lochs constant.
 A086822 a(n) = floor((6*n^0+5*n^1+4*n^2+3*n^3) / (1*n^0+1*n^1+1*n^2)).
 A086831 Ramanujan sum c_n(2).
 A086848 First differences are formed by interleaving {2^k - 1, k = 1, 2, 3, ...} and {11*k, k = 5, 4, 3, ...}.
@@ -1271,6 +1297,7 @@ A087478 Decimal expansion of (sqrt(20467) - sqrt(19578) + sqrt(10177) - sqrt(955
 A087483 Row 0 of the order array of 3/2, i.e., row 0 of the transposable dispersion in A087465.
 A087487 a(n) = 4*(2^(n^2-n+1)*(n^2-n)-n+3).
 A087491 Decimal expansion of the Khinchin harmonic mean K_{-1}.
+A087501 Continued fraction expansion of the Glaisher-Kinkelin constant.
 A087503 a(n) = 3*(a(n-2) + 1), with a(0) = 1, a(1) = 3.
 A087504 Composition length of the n-th symmetric power of the natural representation of a finite subgroup of SL(2,C) of type E_7 (binary octahedral group).
 A087507 #{0<=k<=n: k*n is divisible by 3}.
@@ -1397,6 +1424,7 @@ A088893 Polynexus numbers of order 15.
 A088911 Period 6: repeat [1, 1, 1, 0, 0, 0].
 A088920 Solutions k to the Diophantine equation k = 2n^2 = m^2+1.
 A088924 Number of "9ish numbers" with n digits.
+A088928 Decimal expansion of Pi/LambertW(Pi).
 A088932 G.f.: 1/((1-x)^2*(1-x^2)*(1-x^4)*(1-x^8)).
 A088941 a(n)=12*sum(1<=i<=j<=k<=n,i*j/k).
 A088942 a(n)=60*sum(1<=i<=j<=k<=n,i^2*j/k).
@@ -1418,6 +1446,7 @@ A089068 a(n) = a(n-1)+a(n-2)+a(n-3)+2 with a(0)=0, a(1)=0 and a(2)=1.
 A089071 Number of liberties a big eye of size n gives in the game of Go.
 A089074 Expansion of x*(1 + x + x^2)/(1 - 2*x + x^5).
 A089076 Expansion of -x - x^3*(2 -2*x^4 +x^5)/((1-x^2)*(1+x+x^4)).
+A089078 Continued fraction for sqrt(2) + sqrt(3).
 A089081 26th powers: a(n) = n^26.
 A089089 Convoluted convolved Fibonacci numbers G_j^(2).
 A089098 Sign twisted convoluted convolved Fibonacci numbers H_j^(2).
