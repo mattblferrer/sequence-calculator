@@ -366,8 +366,102 @@ static Num coprime_chains(const Num &n, Limits &limits) {
 // A003140, the same with largest member prime(n): https://oeis.org/A003140
 static Num prime_coprime_chains(const Num &n, Limits &limits) { return coprime_chains(nth_prime(n, limits), limits); }
 
+// ---- real quadratic fields ----
+
+// A003649, the class number of Q(sqrt f) for the n-th squarefree f (A005117), from n = 2 on: https://oeis.org/A003649
+//
+// The discriminant D is f if f = 1 mod 4 and 4f otherwise. The forms a x^2 + b xy + c y^2 with b^2 - 4ac = D that are
+// reduced, 0 < b < sqrt(D) and sqrt(D) - b < 2|a| < sqrt(D) + b, fall into cycles under the step from (a, b, c) to
+// (c, b', a') with b' = -b mod 2|c| and sqrt(D) - 2|c| < b' < sqrt(D). The cycles are the classes in the narrow sense
+// (Gauss; Buchmann and Vollmer, Binary Quadratic Forms, 2007). Their number is the class number if the fundamental unit
+// has norm -1, which is when (-1, b, c) is in the cycle of (1, b, c), and twice the class number otherwise. As sqrt(D)
+// isn't whole, x < sqrt(D) is the same as x <= s for whole x, with s = floor(sqrt(D)).
+static Num real_class_number(const Num &n, Limits &limits) {
+    const ll f = compute_native(*find_native(5117), n, limits).small(), d = f % 4 == 1 ? f : 4 * f, s = isqrt(d);
+    map<pair<ll, ll>, bool> seen;  // the reduced forms (a, b), and whether they are in a cycle that was counted
+    for (ll b = 2 - d % 2; b <= s; b += 2) {
+        const ll ac = (b * b - d) / 4;  // below 0
+        for (ll a : divisors_of(-ac, limits))
+            if (s < b + 2 * a && 2 * a <= s + b)  // sqrt(D) - b < 2a < sqrt(D) + b
+                seen[{a, b}] = false, seen[{-a, b}] = false;
+    }
+    limits.tick(10 * (ll)seen.size());
+    ll cycles = 0;
+    bool minus_one = false;  // is (-1, b, c) in the cycle of (1, b, c)?
+    for (auto &[form, counted] : seen) {
+        if (counted) continue;
+        cycles++;
+        bool one = false, minus = false;
+        for (auto [a, b] = form;;) {
+            seen[{a, b}] = true;
+            one |= a == 1, minus |= a == -1;
+            const ll c = (b * b - d) / (4 * a), m = 2 * llabs(c), next = s - ((s + b) % m + m) % m;
+            a = c, b = next;
+            limits.tick(20);
+            if (pair{a, b} == form) break;
+        }
+        if (one) minus_one = minus;
+    }
+    return minus_one ? cycles : cycles / 2;
+}
+
+// ---- tournaments ----
+
+// The number of tournaments on n nodes up to isomorphism, A000568, by Davis's formula (Proc. AMS 4 (1953)): the sum over
+// the partitions of n into odd parts, with m_k parts k, of 2^t / z, where z is the product of k^m_k m_k!, and t is the
+// sum of (k - 1) / 2 over the parts plus the sum of gcd(k, l) over the pairs of parts. n! / z is a whole number.
+static BigInt tournaments(ll n, Limits &limits) {
+    const BigInt all = product_range(1, n, limits);
+    vector<BigInt> twos{1};  // 2^t
+    for (ll t = 1; t <= n * (n - 1) / 2; t++) twos.push_back(twos.back() * 2);
+    SumOfProducts sum;
+    vector<ll> parts;
+    auto visit = [&](auto &self, ll left, ll most, ll t) -> void {
+        if (left == 0) {
+            BigInt z = 1;
+            for (size_t i = 0; i < parts.size();) {
+                size_t j = i;
+                while (j < parts.size() && parts[j] == parts[i]) j++;
+                z = z * big_pow(parts[i], (ll)(j - i), limits) * product_range(1, (ll)(j - i), limits);
+                i = j;
+            }
+            sum.add(twos[t], all / z, limits);
+            limits.tick(10 + (ll)twos[t].a.size());
+            return;
+        }
+        for (ll k = min(most, left - (left % 2 == 0)); k >= 1; k -= 2) {
+            ll more = (k - 1) / 2;
+            for (ll l : parts) more += gcd(k, l);
+            parts.push_back(k);
+            self(self, left - k, k, t + more);
+            parts.pop_back();
+        }
+    };
+    visit(visit, n, n, 0);
+    return sum.value() / all;
+}
+
+// A002638, prime tournaments that aren't transitive, minus mu(n): https://oeis.org/A002638
+// From the entry's "Formula" section (Irvine): a(1) = -1, and a(n) = T(n) - the sum of a(d) T(n / d) over the divisors d
+// of n other than 1 and n, where T is A000568.
+static Num prime_tournaments(const Num &n, Limits &limits) {
+    const ll m = n.small();
+    map<ll, BigInt> a;
+    for (ll d : divisors_of(m, limits)) {  // increasing, so each needs only those before it
+        if (d == 1) {
+            a[1] = -1;
+            continue;
+        }
+        BigInt value = tournaments(d, limits);
+        for (ll e : divisors_of(d, limits))
+            if (e != 1 && e != d) value -= a[e] * tournaments(d / e, limits);
+        a[d] = value;
+    }
+    return a[m];
+}
+
 vector<NativeSequence> factor_sequences() {
-    return {
+    vector<NativeSequence> all{
         {1826, 1, ANY_64_BIT, divisors_1_mod_4, "Factors n with Pollard's rho, lists the divisors, and counts."},
         {1842, 0, ANY_64_BIT, divisors_3_mod_4, "Factors n with Pollard's rho, lists the divisors, and counts."},
         {1876, 0, ANY_64_BIT, divisors_1_mod_5, "Factors n with Pollard's rho, lists the divisors, and counts."},
@@ -399,5 +493,12 @@ vector<NativeSequence> factor_sequences() {
          "Goes through the primes above sqrt(n), keeping the number of ways for each set of smaller primes still free."},
         {3140, 1, 430, prime_coprime_chains,
          "Goes through the primes above sqrt(p), keeping the number of ways for each set of smaller primes still free."},
+        {3649, 2, 100000000000, real_class_number,
+         "Lists the reduced quadratic forms of the discriminant, and counts their cycles."},
+        {2638, 1, 100, prime_tournaments,
+         "Counts tournaments with Davis's formula, a sum over the partitions of n into odd parts."},
     };
+    for (NativeSequence &sequence : all)  // a recursion or formula from the entry's "Formula" section
+        if (sequence.id == 2716 || sequence.id == 2638) sequence.from_oeis = true;
+    return all;
 }

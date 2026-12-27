@@ -5,6 +5,9 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
+#include <map>
+#include <set>
 
 #include "native_checks.hpp"
 
@@ -582,6 +585,108 @@ static void test_records() {
     }
 }
 
+// ---- real quadratic fields and tournaments ----
+
+// A second method for the class number of Q(sqrt f): the narrow classes are the cycles of Zagier's reduced forms,
+// a > 0, c > 0, b > a + c, under (a, b, c) -> (c, 2kc - b, a - bk + ck^2) with k = ceil((b + sqrt(D)) / 2c) (Zagier,
+// Zetafunktionen und quadratische Körper, 1981). The fundamental unit has norm -1 exactly when the continued fraction
+// of sqrt(f), or of (1 + sqrt(f)) / 2 for f = 1 mod 4, has a period of odd length.
+static ll zagier_class_number(ll f) {
+    const ll d = f % 4 == 1 ? f : 4 * f;
+    auto root = [](ll x) {
+        ll r = (ll)sqrt((double)x);
+        while (r * r > x) r--;
+        while ((r + 1) * (r + 1) <= x) r++;
+        return r;
+    };
+    const ll s = root(d);
+    // b >= a + c + 1 and b^2 = D + 4ac give D >= (a - c)^2 + 2(a + c) + 1: |a - c| < sqrt(D), a + c <= (D - 1) / 2
+    set<tuple<ll, ll, ll>> forms;
+    for (ll a = 1; a <= (d - 1) / 2; a++)
+        for (ll c = max(1LL, a - s); c <= a + s && a + c <= (d - 1) / 2; c++) {
+            const ll b = root(d + 4 * a * c);
+            if (b * b == d + 4 * a * c && b > a + c) forms.insert({a, b, c});
+        }
+    ll cycles = 0;
+    while (!forms.empty()) {
+        cycles++;
+        const auto start = *forms.begin();
+        for (auto form = start;;) {
+            forms.erase(form);
+            auto [a, b, c] = form;
+            const ll k = (b + s) / (2 * c) + 1;  // ceil((b + sqrt(D)) / 2c), as sqrt(D) isn't whole
+            form = {c, 2 * k * c - b, a - b * k + c * k * k};
+            if (form == start) break;
+        }
+    }
+    // the period of (p + sqrt(D')) / q, with D' = f and (p, q) = (0, 1), or (1, 2) for f = 1 mod 4
+    ll p = f % 4 == 1 ? 1 : 0, q = f % 4 == 1 ? 2 : 1, period = 0;
+    const ll r = root(f);
+    set<pair<ll, ll>> states;
+    vector<pair<ll, ll>> order;
+    while (!states.count({p, q})) {
+        states.insert({p, q});
+        order.push_back({p, q});
+        const ll a = (p + r) / q;
+        p = a * q - p;
+        q = (f - p * p) / q;
+    }
+    period = (ll)(order.end() - find(order.begin(), order.end(), pair{p, q}));
+    return period % 2 ? cycles : cycles / 2;
+}
+
+static void test_real_class_numbers() {
+    vector<Num> expected;
+    for (ll f = 2; f <= 1500; f++)
+        if (squarefree_slow(f)) expected.push_back(zagier_class_number(f));
+    check_terms(3649, expected);
+    ll n = 0;  // and a few beyond the b-file, which ends at f = 9998
+    for (ll f = 1; f <= 20040; f++) {
+        if (!squarefree_slow(f)) continue;
+        n++;
+        if (f >= 20000) CHECK_EQUAL(term(3649, n).to_string(), Num(zagier_class_number(f)).to_string());
+    }
+}
+
+// tournaments on n <= 6 nodes up to isomorphism, by trying all relabelings
+static ll tournaments_by_search(int n) {
+    vector<pair<int, int>> pairs;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) pairs.push_back({i, j});
+    vector<int> order(n);
+    set<ll> classes;
+    for (ll mask = 0; mask < 1LL << pairs.size(); mask++) {
+        vector<vector<int>> beats(n, vector<int>(n));  // does i beat j?
+        for (size_t k = 0; k < pairs.size(); k++) {
+            const int bit = (mask >> k) & 1;
+            beats[pairs[k].first][pairs[k].second] = bit, beats[pairs[k].second][pairs[k].first] = !bit;
+        }
+        ll smallest = LLONG_MAX;
+        iota(order.begin(), order.end(), 0);
+        do {
+            ll code = 0;
+            for (size_t k = 0; k < pairs.size(); k++) code |= (ll)beats[order[pairs[k].first]][order[pairs[k].second]] << k;
+            smallest = min(smallest, code);
+        } while (next_permutation(order.begin(), order.end()));
+        classes.insert(smallest);
+    }
+    return (ll)classes.size();
+}
+
+static void test_tournaments() {
+    vector<ll> count{0};
+    for (int n = 1; n <= 6; n++) count.push_back(tournaments_by_search(n));
+    check_function(2638, 6, [&](ll n) -> Num {  // Irvine's formula with the counted tournaments
+        map<ll, ll> a{{1, -1}};
+        for (ll d = 2; d <= n; d++) {
+            a[d] = count[d];
+            for (ll e = 2; e < d; e++)
+                if (d % e == 0) a[d] -= a[e] * count[d / e];
+        }
+        return a[n];
+    });
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_factorials_and_products, test_divisors_and_totients, test_macmahon,
                                    test_divisor_classes,         test_coprime,               test_sums,
@@ -589,6 +694,7 @@ int main(int argc, char **argv) {
                                    test_residue_runs,            test_binomial_rows,         test_class_numbers,
                                    test_coprime_chains,          test_coprime_chains_far,    test_sweeps,
                                    test_stormer,                 test_values,                test_lambda,
-                                   test_other_sets,              test_records};
+                                   test_other_sets,              test_records,               test_real_class_numbers,
+                                   test_tournaments};
     return run_part(tests, argc, argv);
 }
