@@ -79,6 +79,9 @@ add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
          $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
+add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
+         ${CMAKE_CURRENT_SOURCE_DIR}/test_continued_fractions.py $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
+
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
 

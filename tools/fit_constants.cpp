@@ -1,11 +1,14 @@
 // fit_constants: finds out which of the expressions suggested for a constant gives all known digits. For
-// scripts/constants.py, which reads the expressions from the entries of the OEIS.
+// scripts/constants.py and scripts/continued_fractions.py, which read the expressions from the entries of the OEIS.
 //
 // Each line of the input has these columns, with tabs between them:
 //   A-number, offset, known digits with spaces between them, base, and then expressions, in the language of
 //   src/native/constants.hpp
+// For continued fractions, the known terms are in place of the digits, and "terms", "numerators" or "denominators" in place
+// of the base.
 // It prints one line for each, in the same order:
 //   A-number  fits   number of the expression, counted from 0   the expression for web/data/tables
+//   the same for a continued fraction, and then its start, for the column "coefficients", such as "numerators -2"
 //   A-number  wrong  for each expression what is wrong with it
 // With --list, it prints the A-numbers of the sequences in the code.
 // The digits of a negative number are those without its sign, so then the expression gets a minus. Some entries have an
@@ -134,14 +137,43 @@ static string fitting(const string &suggested, const Known &known) {
     return expression;
 }
 
+// The same for a continued fraction, with its start. Entries begin with any of the first few, because the first terms can
+// be left out if they are 0, and the convergents can begin with 0/1 and 1/0. Some take the terms of a negative number
+// without its sign.
+static string fitting_fraction(const string &suggested, const string &part, const Known &known) {
+    static constexpr size_t FIRST = 12;  // these decide
+    const size_t count = min(FIRST, known.digits.size());
+    string problem;
+    for (const string &expression : {suggested, "-(" + suggested + ")"}) {
+        for (int start = part == "terms" ? 0 : -2; start <= 2; start++) {
+            const string what = part + " " + std::to_string(start);
+            const NativeSequence sequence = read_continued_fraction({known.offset, "", what, "", expression});
+            Limits limits(now_ms, 10000, 100000);
+            const vector<Num> first = sequence.list(known.offset + (ll)count - 1, limits);
+            if (!equal(first.begin(), first.end(), known.digits.begin())) continue;
+            const ll last = known.offset + (ll)known.digits.size() - 1;
+            if (last > *sequence.largest)
+                throw runtime_error("the OEIS has " + std::to_string(known.digits.size()) + " terms, more than are practical");
+            Limits more(now_ms, 60000, 2000000);
+            const vector<Num> terms = sequence.list(last, more);
+            const size_t same = mismatch(terms.begin(), terms.end(), known.digits.begin()).first - terms.begin();
+            if (same == terms.size()) return expression + "\t" + what;
+            problem = "different from term " + std::to_string(same + 1) + " of " + std::to_string(terms.size());
+        }
+    }
+    throw runtime_error(problem.empty() ? "the first terms are different" : problem);
+}
+
 static string answer(const string &line) {
     const vector<string> columns = split(line);
     if (columns.size() < 5) throw runtime_error("a line needs at least 5 columns");
-    const Known known{stoll(columns[1]), stoll(columns[3]), read_numbers(columns[2])};
+    const string &part = columns[3];
+    const bool is_fraction = part == "terms" || part == "numerators" || part == "denominators";
+    const Known known{stoll(columns[1]), is_fraction ? 10 : stoll(part), read_numbers(columns[2])};
     string problems;
     for (size_t i = 4; i < columns.size(); i++) {
         try {
-            const string expression = fitting(columns[i], known);
+            const string expression = is_fraction ? fitting_fraction(columns[i], part, known) : fitting(columns[i], known);
             return columns[0] + "\tfits\t" + std::to_string(i - 4) + "\t" + expression;
         }
         catch (const exception &error) {
