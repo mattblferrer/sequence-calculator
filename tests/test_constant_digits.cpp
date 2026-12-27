@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <map>
+#include <regex>
 
 #include "native/constants.hpp"
 #include "native/growth.hpp"
@@ -893,11 +894,80 @@ static void test_log_series() {
 
 static void test_log_series_with_many_places() { check_log_series({300}); }
 
+// An alternating sum from the averages of its partial sums, which is Euler's transform: for (-1)^k f(k) with a completely
+// monotone f, n rounds of averages are off by less than f(first) / 2^n. It takes far more terms than the calculator.
+static Real averaged_sum(const string &term, ll first, ll places) {
+    const Precision precision = Precision::at_least(places + 10, no_limits);
+    const ll rounds = (ll)((double)(places + 5) * log2(10.0)) + 2;
+    vector<Real> sums;
+    Real sum(0, precision);
+    for (ll k = first; k <= first + rounds; k++) {
+        sum = sum + evaluate(regex_replace(term, regex("k"), "(" + std::to_string(k) + ")"), precision);
+        sums.push_back(sum);
+    }
+    for (ll round = 0; round < rounds; round++)
+        for (size_t i = 0; i + 1 + round < sums.size(); i++) sums[i] = (sums[i] + sums[i + 1]) / 2;
+    return sums[0];
+}
+
+static void check_accelerated_series(const vector<ll> &all_places) {
+    for (ll places : all_places)
+        for (auto [term, first] : vector<pair<string, ll>>{{"(-1)^k/log(k)", 2},
+                                                            {"(-1)^(k-1)/(k+log(k))", 1},
+                                                            {"(-1)^k/(k*log(k))", 2},
+                                                            {"(-1)^k/log(log(log(k)))", 16},
+                                                            {"(-1)^k/log(k*(k+1)/2)", 2},
+                                                            {"-(-1)^k*3/sqrt(log(k)+k)", 1}}) {
+            const Precision precision = Precision::at_least(places, no_limits);
+            const Real fast = evaluate("sum(" + term + "," + std::to_string(first) + ")", precision);
+            const Real difference = fast - averaged_sum(term, first, places).to(precision);
+            const bool same = difference.error < 1e15 && (difference.value.is_zero() || (int)difference.value.a.size() <= 2);
+            if (!same) cerr << term << " from " << first << "\n";
+            CHECK(same);
+        }
+}
+
+// A number such as -8.749 as an expression, with parts of 15 digits, because the calculator reads no decimal points
+static string decimal(const string &number) {
+    const bool negative = number[0] == '-';
+    const size_t point = number.find('.');
+    string sum = number.substr(negative, point - negative);
+    for (size_t at = point + 1; at < number.size(); at += 15)
+        sum += "+" + number.substr(at, 15) + "/10^" + std::to_string(min(at + 15, number.size()) - point - 1);
+    return negative ? "-(" + sum + ")" : sum;
+}
+
+// Sums of (-1)^k times a completely monotone function, as Shape proves
+static void test_accelerated_series() {
+    check_accelerated_series({20, 50});
+    // from mpmath, nsum with the method "alternating"
+    check_same("sum((-1)^k/log(k),2)", decimal("0.92429989722293885595957018135959005377331939788692"), 45);
+    check_same("sum((-1)^k/log(log(k)),3)", decimal("-8.7495512410859260857908629690645254143127437536626"), 45);
+    check_same("sum((-1)^(k-1)/(k+log(k)),1)", decimal("0.76940215028080048412212697194600531557620553203354"), 45);
+    // k - log(k) and k^log(k) aren't of a kind that the rules know, and log(k) isn't completely monotone
+    for (const char *series : {"sum((-1)^(k-1)/(k-log(k)),1)", "sum((-1)^k/k^log(k),1)", "sum((-1)^k*log(k),2)",
+                               "sum((-1)^k*log(k)/(k+log(k)),2)", "sum((-1)^k/log(k-1),2)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(30, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum((-1)^k/log(k),2)\"").largest == 1000);
+}
+
+static void test_accelerated_series_with_many_places() { check_accelerated_series({300}); }
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
                                    test_zeta_with_many_places, test_prime_classes,
-                                   test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places};
+                                   test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
+                                   test_accelerated_series, test_accelerated_series_with_many_places};
     return run_part(tests, argc, argv);
 }

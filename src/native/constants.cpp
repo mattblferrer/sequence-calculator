@@ -728,6 +728,122 @@ static LogExpansion root_of(const LogExpansion &x, ll k) {
     return x.plain() ? LogExpansion(root_of(x.parts[0], k)) : throw Unsuited();
 }
 static Real root_of(const Real &x, ll k) { return root(x, k); }
+
+// What is known of a term f(k) for all k >= K: enough to prove that a sum of it can be accelerated, see
+// Series::accelerated_value. A function is completely monotone if (-1)^n f^(n)(k) >= 0 for all n >= 0, as 1/k and 1/log(k).
+// The rules are those of Schilling, Song and Vondracek, "Bernstein functions", 2012, chapter 3: sums and products of these
+// are such functions too, and so is g(h) for a completely monotone g and an h whose derivative is completely monotone.
+namespace {
+struct Shape {
+    Real at;                   // f(K)
+    optional<Real> constant;   // f(k), if it is always the same number
+    bool monotone = false;     // f is completely monotone
+    bool rising = false;       // f' is completely monotone, as for log(k), sqrt(k) and -1/k
+    bool log_rising = false;   // f > 0 and log(f) is rising, as for k^2
+    bool alternating = false;  // (-1)^k f(k) or -(-1)^k f(k) is completely monotone
+    optional<ll> shift;        // f(k) = k + shift
+
+    Shape(const Real &x): at(x), constant(x) {}
+    static Shape index(ll first, const Precision &precision) {
+        Shape k = varying(Real(first, precision));
+        k.rising = true, k.shift = 0;
+        return k;
+    }
+    static Shape varying(const Real &at) {
+        Shape f(at);
+        f.constant.reset();
+        return f;
+    }
+};
+}  // namespace
+
+static bool positive(const Real &x) { return x.value.sign > 0 && x.least_size() > 0; }
+static bool not_zero(const Shape &x) { return x.constant && x.at.least_size() > 0; }
+// A positive constant is completely monotone, and one with a sign has a derivative of 0, which is.
+static bool is_monotone(const Shape &x) { return x.monotone || (x.constant && positive(x.at)); }
+static bool is_rising(const Shape &x) { return x.rising || x.constant; }
+// A rising function that is positive at K stays positive, and log(f)' = f'/f is a product of two completely monotone ones.
+static bool is_log_rising(const Shape &x) { return x.log_rising || (is_rising(x) && positive(x.at)); }
+static optional<ll> shifted(const Shape &a, const Shape &b, ll sign) {
+    const optional<ll> n = b.constant ? b.constant->whole() : nullopt;
+    if (a.shift && n) return *a.shift + sign * *n;
+    return nullopt;
+}
+
+static Shape operator+(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant + *b.constant};
+    Shape sum = Shape::varying(a.at + b.at);
+    sum.monotone = is_monotone(a) && is_monotone(b);
+    sum.rising = is_rising(a) && is_rising(b);
+    sum.shift = a.shift ? shifted(a, b, 1) : shifted(b, a, 1);
+    return sum;
+}
+static Shape operator-(const Shape &a) {
+    if (a.constant) return {-*a.constant};
+    Shape negative = Shape::varying(-a.at);
+    negative.rising = a.monotone;  // (-f)' = -f' is completely monotone
+    negative.alternating = a.alternating;
+    return negative;
+}
+static Shape operator-(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant - *b.constant};
+    Shape difference = Shape::varying(a.at - b.at);
+    difference.monotone = a.monotone && b.constant && positive(-b.at);
+    difference.rising = is_rising(a) && (b.constant || b.monotone);
+    difference.shift = shifted(a, b, -1);
+    return difference;
+}
+static Shape operator*(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant * *b.constant};
+    Shape product = Shape::varying(a.at * b.at);
+    product.monotone = is_monotone(a) && is_monotone(b);
+    product.log_rising = is_log_rising(a) && is_log_rising(b);
+    product.rising = (a.rising && b.constant && positive(b.at)) || (b.rising && a.constant && positive(a.at));
+    product.alternating = (a.alternating && (b.monotone || not_zero(b))) || (b.alternating && (a.monotone || not_zero(a)));
+    return product;
+}
+// 1/g is completely monotone for a log-rising g, as 1/g = exp(-log(g)) and exp(-x) is completely monotone.
+static Shape operator/(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant / *b.constant};
+    Shape quotient = Shape::varying(a.at / b.at);
+    const bool by_positive = b.constant && positive(b.at);
+    quotient.monotone = is_monotone(a) && is_log_rising(b);
+    quotient.log_rising = is_log_rising(a) && by_positive;
+    quotient.rising = a.rising && by_positive;
+    quotient.alternating = a.alternating && (is_log_rising(b) || not_zero(b));
+    return quotient;
+}
+static Shape power_of(const Shape &x, const Shape &exponent) {
+    if (x.constant && exponent.constant) return {power(*x.constant, *exponent.constant)};
+    if (x.constant && x.constant->whole() == -1 && exponent.shift) {  // (-1)^(k + shift)
+        const optional<ll> n = exponent.at.whole();
+        if (!n) throw Unsuited();
+        Shape sign = Shape::varying(Real(*n % 2 ? -1 : 1, x.at.precision));
+        sign.alternating = true;
+        return sign;
+    }
+    Shape result = Shape::varying(power(x.at, exponent.at));
+    if (!exponent.constant) return result;
+    const Real &s = *exponent.constant;
+    const optional<ll> n = s.whole();
+    result.monotone = (x.monotone && n && *n >= 1) || (is_log_rising(x) && positive(-s));
+    result.log_rising = is_log_rising(x) && positive(s);
+    // x^s for 0 < s <= 1 has a derivative s x^(s - 1) x', a product of two completely monotone functions
+    result.rising = x.rising && positive(x.at) && positive(s) && (n == 1 || positive(Real(1, s.precision) - s));
+    return result;
+}
+static Shape root_of(const Shape &x, ll k) {
+    return power_of(x, Shape(Real(1, x.at.precision) / k));
+}
+static Shape call(const string &name, const Function &function, const Shape &x) {
+    if (x.constant) return {function.value(*x.constant)};
+    if (name == "sqrt") return root_of(x, 2);
+    if (name == "cbrt") return root_of(x, 3);
+    Shape y = Shape::varying(function.value(x.at));
+    if (name == "log") y.rising = is_log_rising(x);  // log(x)' = x'/x
+    if (name == "exp") y.monotone = x.monotone;     // a sum of powers of x
+    return y;
+}
 static Sloped root_of(const Sloped &x, ll k) { return root(x, k); }
 static Growth root_of(const Growth &x, ll k) { return root(x, k); }
 Real function_at(const string &name, const Real &x) { return FUNCTIONS.at(name).value(x); }
@@ -906,6 +1022,9 @@ private:
     void remember(size_t start, const LogExpansion &value) {
         if (value.plain()) remember(start, value.parts[0]);
     }
+    void remember(size_t start, const Shape &value) {
+        if (value.constant) remember(start, *value.constant);
+    }
     Number function_called(const string &name, size_t start) {  // after its first bracket
         if (name == "root") {
             const Number inside = sum();
@@ -967,6 +1086,9 @@ private:
     }
     LogExpansion of_whole(const string &name, size_t place, const LogExpansion &x, ll s) {
         return x.plain() ? LogExpansion(of_whole(name, place, x.parts[0], s)) : throw Unsuited();
+    }
+    Shape of_whole(const string &name, size_t place, const Shape &x, ll s) {
+        return x.constant ? Shape(of_whole(name, place, *x.constant, s)) : throw Unsuited();
     }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
         if (!x.is_constant() && name == "zeta") return zeta_at(x, Argument(1, 1, precision), 0);
@@ -1165,12 +1287,15 @@ struct Series {
     int logs = 0;              // a sum of log(p)^logs times a term, which is then without them
     string full_term;          // with them
     bool with_logs = false;    // does the expansion need powers of log(k), as LogExpansion?
+    ll accelerated = 0;        // the k from which on Shape proves that the terms can be accelerated, or 0
 
 private:
     void find_scale(Limits &limits);
     Expansion expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
     LogExpansion log_expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
     Real slow_value(const Precision &precision) const;
+    void find_acceleration(Limits &limits);
+    Real accelerated_value(const Precision &precision) const;
     Real value_over_primes(const Precision &precision) const;
     void find_ways(Limits &limits);
     bool stays_small(ll k, double places, Memory &memory, Limits &limits) const;
@@ -1272,7 +1397,8 @@ Series::Series(const string &kind, const string &term, const string &start, Limi
             find_ways(limits);
         }
         find_scale(limits);
-        if (scale == 0) throw;
+        if (scale == 0 && !over_primes && !is_product) find_acceleration(limits);
+        if (scale == 0 && !accelerated) throw;
     }
 }
 
@@ -1410,6 +1536,63 @@ Real Series::slow_value(const Precision &result) const {
     throw EvalError(Failure::Internal, "no expansion of " + term + " is good enough");
 }
 
+// The first k from which on the term is (-1)^k times a completely monotone function, or the opposite. Shape only needs
+// f(k) to be positive at that k for the rules, so it tries a few.
+void Series::find_acceleration(Limits &limits) {
+    const Precision rough{4, &limits};
+    for (ll k = max(first, 1LL); k < first + 1000; k += k < first + 16 ? 1 : k - first) {
+        try {
+            Memory memory;
+            if (ExpressionReader<Shape>(term, rough, "k", Shape::index(k, rough), memory).read_all().alternating) {
+                accelerated = k;
+                return;
+            }
+        }
+        catch (const Unsuited &) {
+            return;
+        }
+        catch (const EvalError &) {}  // such as the logarithm of a negative number, before k is large enough
+    }
+}
+
+// Cohen, Rodriguez Villegas and Zagier, "Convergence acceleration of alternating series", 2000, algorithm 1, as in zeta(s):
+// the sum of (-1)^j a(j) for j >= 0, where a(j) are the moments of a positive measure on [0, 1], is off by at most 2 a(0) / d
+// with n terms and their weights. Here d >= (3 + sqrt(8))^n / 2. A completely monotone a is such a function, by Bernstein's
+// theorem: a(x) is the integral of e^(-x t) over a positive measure, so a(j) is that of y^j with y = e^-t.
+Real Series::accelerated_value(const Precision &result) const {
+    const Precision precision = result.more(10);
+    Limits &limits = *precision.limits;
+    Memory memory;
+    Real total(0, precision);
+    for (ll k = first; k < accelerated; k++) total = total + alone(k, precision, memory);
+    const ll terms = (ll)((double)(precision.places() + 5) / log10(3 + sqrt(8.0))) + 5;
+    BigInt d = 1, next = 3;  // d = ((3 + sqrt(8))^n + (3 - sqrt(8))^n) / 2, from d(n + 1) = 6 d(n) - d(n - 1)
+    for (ll i = 0; i < terms; i++) {
+        BigInt after = next * 6 - d;
+        d = std::move(next);
+        next = std::move(after);
+        limits.tick(4 * (1 + (ll)d.a.size()));
+    }
+    // The weights are c / d. Each is at most 1, while c is as large as d, too large for the error of a Real.
+    const Real whole_d(d.shift(precision.limbs), 0, precision);
+    BigInt b = -1, c = -d;
+    Real tail(0, precision);
+    double first_size = 0;
+    for (ll j = 0; j < terms; j++) {
+        c = b - c;
+        // The term is (-1)^j a(j) or -(-1)^j a(j), and the weights are for a(j), so they need the sign (-1)^j.
+        const Real term = alone(accelerated + j, precision, memory);
+        if (j == 0) first_size = term.size();
+        const Real weighted = Real(c.shift(precision.limbs), 0, precision) / whole_d * term;
+        tail = j % 2 ? tail - weighted : tail + weighted;
+        b = b * (2 * (j + terms)) * (j - terms) / ((2 * j + 1) * (j + 1));
+        limits.tick(20 * (1 + (ll)d.a.size()));
+    }
+    const double log2_bound = 1 + log2(first_size + 1e-300) - ((double)terms * log2(3 + sqrt(8.0)) - 1);
+    tail.error += exp2(log2_bound + (double)precision.places() * log2(10)) * (1 + 1e-9);
+    return (total + tail).to(result);
+}
+
 // The first primes one by one, and the rest from an expansion
 Real Series::value_over_primes(const Precision &result) const {
     Limits &limits = *result.limits;
@@ -1493,6 +1676,7 @@ catch (const Unsuited &) {
 
 Real Series::value(const Precision &precision) const {
     if (over_primes) return value_over_primes(precision);
+    if (accelerated) return accelerated_value(precision);
     if (scale > 0) return slow_value(precision);
     const ll stop = end((double)precision.places(), *precision.limits);
     Memory memory;
@@ -1521,6 +1705,7 @@ ll most_places_of_series(const string &kind, const string &term, const string &s
         return classes <= 4 ? 2100 : 1100;  // measured with mod 5 and mod 24
     }
     if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
+    if (series.accelerated) return 1000;  // measured, with sum((-1)^k/log(log(log(k))),16): 7 s at 1,000 places, 36 s at 2,000
     if (series.with_logs) return 450;  // measured, with sum(log(k+1)/(k*(k+1)),1): 2 s at 300 places, 16 s at 600
     if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
