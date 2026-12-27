@@ -457,6 +457,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?: \(or Euler-Mascheroni constant\))?(?:,? \(?gamma\)?)?", "gamma"),
     (r"(\(1 ?\+ ?sqrt\(5\)\)/2)(?: is|,| =)? \(?(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?A001622\)?)?\)?", r"\1"),
     (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
+    (r"\bCatalan's constant,? (?=L\(2, ?chi)", ""),  # Catalan's constant L(2, chi4) is one constant with two names
     (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
     (r"\b(?:the )?Landau-Ramanujan constant(?:,? \(?(?:K|A064533)\)?)?", "LandauRamanujan"),
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
@@ -464,6 +465,8 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\bApery's constant|\bApéry's constant", "zeta(3)"),
     # L(1, chi_{-4}) and its derivative L'(1, chi_{-4}), for the character kronecker(-4, .)
     (r"\bL('*)\((\d+(?:/\d+)?), ?chi_\{?(-?\d+)\}?\)", lambda m: f"lfun({m[3]},{m[2]},{len(m[1])})"),
+    # chi3 and chi4, without a _, are the only characters mod 3 and mod 4 that aren't 1 everywhere
+    (r"\bL('*)\((\d+(?:/\d+)?), ?chi([34])\)", lambda m: f"lfun(-{m[3]},{m[2]},{len(m[1])})"),
     (rf"\b(?:the )?({'|'.join(ROOTS)}|\d+(?:st|nd|rd|th)) root of {VALUE}",
      lambda m: f"({m[2]})^(1/{ROOTS.get(m[1].lower()) or int(re.match(r'[0-9]+', m[1])[0])})"),
     (rf"\b(?:the )?(?:base[- ]10 (?:logarithm|log) of|common logarithm of|logarithm to(?: the)? base 10 of) {VALUE}", r"(log(\1)/log(10))"),

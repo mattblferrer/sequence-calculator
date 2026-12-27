@@ -96,6 +96,8 @@ def test_names():
         "Decimal expansion of 3*K, a constant related to an asymptotic count.": "3*catalan",
         "Decimal expansion of L'(1,chi_{-8})/L(1,chi_{-8}) negated, where chi_{-8} is a character.": "L(-8,1,1)/L(-8,1,0)",
         "Decimal expansion of L(2, chi_5).": "L(5,2,0)",
+        "Decimal expansion of L(3, chi3), where chi3 is the non-principal character modulo 3.": "L(-3,3,0)",
+        "Decimal expansion of Catalan's constant L(2, chi4).": "L(-4,2,0)",
         "Continued fraction expansion of Pi^2.": None,
         "Engel expansion of Pi^2.": None,
         "Numbers k such that k*Pi is near an integer.": None,
