@@ -26,6 +26,7 @@ add_test_in_parts(formulas 10)
 add_test_in_parts(constant_digits 16)
 add_test_in_parts(continued_fractions 10)
 add_test_in_parts(square_roots 8)
+add_test_in_parts(rational_fractions 8)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
