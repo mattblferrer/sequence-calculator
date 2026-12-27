@@ -25,9 +25,9 @@ struct Lanes {
         return _mm256_blend_epi32(_mm256_srli_epi64(even, 32), odd, 0b10101010);
     }
 
-    // For K = 4: of the 16 numbers in x and y, the first 4 go to x, the next 4 to y, and so on. For K = 2 and 1, it is
-    // the same with the first K, except that most instructions work on each half of x and y alone. So the order in x and
-    // y is another one, but it is the same in both, and sort_back undoes it.
+    // Of the 16 numbers in x and y, the first K go to x, the next K to y, the next K to x, and so on. For K = 2 and 1,
+    // they aren't in order there, because most instructions work on each half of x and y alone. But the order is the
+    // same in x and y, and sort_back undoes it.
     template <size_t K>
     static void sort(Numbers &x, Numbers &y) {
         const Numbers left = x, right = y;
