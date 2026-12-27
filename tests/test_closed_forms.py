@@ -143,6 +143,28 @@ def test_script():
             assert result.stdout.strip() == str(expected), (id, result.stdout, result.stderr)
 
 
+def test_larger():
+    """--largest keeps the formulas and other rows, and only makes the largest n larger, if that is practical."""
+    rows = {"A999000": [0, "recurrence", "proven", "2", "1", ""],
+            "A999001": [0, "formula", "", "20", "7 7", "binomial(2*n,n)"],  # practical far beyond 20
+            "A999002": [0, "formula", "", "19", "", "2^(2^n)"],             # 2^(2^30) has far too many digits
+            "A999003": [0, "formula", "", "", "", "n^2"],                   # no largest n
+            "A999004": [0, "formula", "", "50", "", "n+1"]}                 # none is needed any more
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        write_table(folder, [(int(id[1:]), csv_line([id, *row])) for id, row in rows.items()], stays=lambda row: True)
+        formulas.OUTPUT = folder
+        formulas.raise_largest(sys.argv[1], folder)
+        with (folder / "999.csv").open(encoding="utf-8", newline="") as file:
+            after = {row["sequence"]: list(row.values())[1:] for row in csv.DictReader(file)}
+    largest = {id: row[3] for id, row in after.items()}
+    assert int(largest.pop("A999001")) >= 100000, after
+    assert int(largest.pop("A999002")) in (19, 20, 21), after
+    assert largest == {"A999000": "2", "A999003": "", "A999004": ""}, after
+    for id, row in rows.items():
+        assert after[id][:3] + after[id][4:] == [str(cell) for cell in row[:3] + row[4:]], (id, after[id])
+
+
 def main():
     for name, test in list(globals().items()):
         if name.startswith("test_"):

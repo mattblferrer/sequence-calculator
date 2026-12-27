@@ -10,6 +10,11 @@
 //     A001146<tab>fits<tab>0<tab>0<tab>30<tab>2^(2^n)     which formula, how many terms come first, the largest n
 //     A000001<tab>none<tab>the reason for each formula, with tabs in between
 // The largest n is empty if the formula is quick for every n up to 10^18.
+//
+// usage: fit_formula --largest < rows      for formulas that are in the table already: looks for a larger n
+//
+// Each line has the A-number, the offset, the first terms that come before the formula holds, the largest n, and the
+// formula. The answer is the A-number and the largest n, which never gets smaller.
 
 #include <algorithm>
 #include <atomic>
@@ -20,9 +25,9 @@
 #include "native/native.hpp"
 #include "num/a_number.hpp"
 
-// Limits count the work, not the time, so that the result is the same on every computer. A unit of work is 1 to 10 ns,
-// so the first is a few seconds at most.
-static constexpr double WORK_AT_LARGEST = 5e8, WORK_FOR_KNOWN_TERMS = 3e9, WORK_TO_COMPARE = 3e8;
+// Limits count the work, not the time, so that the result is the same on every computer. A unit of work is 0.7 to
+// 3.4 ns, and up to twice that on the page, so the first is 1 to 7 seconds.
+static constexpr double WORK_AT_LARGEST = 1e9, WORK_FOR_KNOWN_TERMS = 3e9, WORK_TO_COMPARE = 3e8;
 static constexpr size_t COMPARED = 60;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 4;     // terms before the formula holds
 static constexpr ll SPARE = 5;          // terms that the formula has to give, at the very least
@@ -81,13 +86,13 @@ static ll terms_before(const vector<optional<Num>> &values, const vector<Num> &t
     return before;
 }
 
-// 1, 2 or 5 times a power of ten: the largest one that doesn't take too much work, but at least n = known. Empty if
-// even 10^18 is quick.
+// A number such as 10, 15, 20, 30, 50, 70, 100, 150: the largest one that doesn't take too much work, but at least
+// n = known. Empty if even 10^18 is quick.
 static string find_largest(const NativeSequence &formula, ll known) {
     ll largest = known;
     double before = 0, latest = 0;  // the work for the last two
-    for (ll power = 10; power <= 1000000000000000000; power *= 10) {
-        for (ll n : {power, 2 * power, 5 * power}) {
+    for (ll power = 1; power <= 100000000000000000; power *= 10) {
+        for (ll n : {10 * power, 15 * power, 20 * power, 30 * power, 50 * power, 70 * power}) {
             if (n > 1000000000000000000) return "";
             if (n <= known) continue;
             // if the work grows as it did, the next n would be too much
@@ -174,10 +179,18 @@ static string answer_for(const Sequence &sequence, bool quick) {
     return "none" + reasons;
 }
 
+// The answer for a row of the table: here, the terms are only those before the formula holds
+static string larger(const Sequence &row) {
+    if (row.formulas.size() != 2) throw runtime_error("a row has its largest n and one formula");
+    return find_largest(formula_sequence(row.formulas[1], row.offset, row.terms), stoll(row.formulas[0]));
+}
+
 int main(int argc, char **argv) {
-    const bool quick = argc == 2 && string(argv[1]) == "--quick";
-    if (argc > 1 && !quick) {
-        cerr << "usage: fit_formula [--quick] < suggestions\n";
+    const string option = argc > 1 ? argv[1] : "";
+    const bool quick = option == "--quick", only_largest = option == "--largest";
+    if (argc > 2 || (argc == 2 && !quick && !only_largest)) {
+        cerr << "usage: fit_formula [--quick] < suggestions\n"
+                "       fit_formula --largest < rows\n";
         return 2;
     }
     ios::sync_with_stdio(false);
@@ -187,7 +200,8 @@ int main(int argc, char **argv) {
     vector<thread> workers;
     for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++) {
         workers.emplace_back([&] {
-            for (size_t at; (at = next++) < sequences.size();) sequences[at].answer = answer_for(sequences[at], quick);
+            for (size_t at; (at = next++) < sequences.size();) 
+                sequences[at].answer = only_largest ? larger(sequences[at]) : answer_for(sequences[at], quick);
         });
     }
     for (thread &worker : workers) worker.join();
