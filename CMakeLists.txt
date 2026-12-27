@@ -62,6 +62,8 @@ add_library(engine STATIC
   src/native/structure_counts.cpp
   src/native/triangles.cpp
   src/native/constants.cpp
+  src/native/expansion.cpp
+  src/native/prime_sums.cpp
   src/native/growth.cpp
   src/native/terms.cpp
   src/native/constant_digits.cpp

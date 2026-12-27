@@ -211,6 +211,8 @@ def test_chosen_sequences():
     chosen = finish.sample(ledger)
     assert [sum(low <= int(id[1:]) < high for id in chosen) for low, high in ((1, 11), (100, 200), (1000, 2000))] \
         == [10, 20, 40] and len(chosen) == 70
+    ledger[5000] = families.Row("x-hard")
+    assert finish.count_by_family({"A000100", "A000001", "A000101", "A005000"}, ledger) == {"FM": 2, "SR": 1, "x-hard": 1}
 
 
 def test_steps():

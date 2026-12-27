@@ -62,8 +62,10 @@ static const vector<Ingredient> INGREDIENTS{
      "Zagier."},
     {"solve", 500000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
      "there is exactly one."},
-    {"series", 0, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on, and it ends when a bound for "
-     "their size proves that the rest doesn't matter."},
+    {"series", 0, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on. If they get small fast, it "
+     "ends when a bound for their size proves that the rest doesn't matter. If not, the rest comes from a power series in 1/k "
+     "and the Euler-Maclaurin formula, with a bound for the error. If k only stands in prime(k), it comes from a power series "
+     "in 1/p and values of the zeta function."},
 };
 
 static size_t end_of_brackets(const string &expression, size_t start) {  // start is after the first one

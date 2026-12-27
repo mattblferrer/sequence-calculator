@@ -7,7 +7,9 @@
 #include <map>
 #include <set>
 
+#include "native/expansion.hpp"
 #include "native/growth.hpp"
+#include "native/prime_sums.hpp"
 #include "native/terms.hpp"
 #include "native/tools.hpp"
 
@@ -622,11 +624,11 @@ static Real power_of(const Real &x, const Real &exponent) { return power(x, expo
 static Sloped power_of(const Sloped &x, const Sloped &exponent) { return power(x, exponent); }
 
 // The two in terms.hpp are for the terms of sums too.
-static Quotient root(const Quotient &, ll) { throw Unsuited(); }
+static Quotient root_of(const Quotient &, ll) { throw Unsuited(); }
 static Quotient call(const string &, const Function &, const Quotient &) { throw Unsuited(); }
 static Quotient power_of(const Quotient &x, const Quotient &exponent) { return power(x, exponent.whole()); }
 
-static TermStep root(const TermStep &x, ll k) { return x.constant ? TermStep(root(*x.constant, k)) : throw Unsuited(); }
+static TermStep root_of(const TermStep &x, ll k) { return x.constant ? TermStep(root(*x.constant, k)) : throw Unsuited(); }
 static TermStep call(const string &, const Function &function, const TermStep &x) {
     return x.constant ? TermStep(function.value(*x.constant)) : throw Unsuited();
 }
@@ -637,6 +639,19 @@ static TermStep power_of(const TermStep &x, const TermStep &exponent) {
         step.now = step.before = power(*x.now, exponent.now->whole());
     return step;
 }
+
+// And the one in expansion.hpp
+static Expansion call(const string &name, const Function &function, const Expansion &x) {
+    return x.constant ? Expansion(function.value(*x.constant)) : call(name, x);
+}
+static Expansion power_of(const Expansion &x, const Expansion &exponent) {
+    return x.constant && exponent.constant ? Expansion(power(*x.constant, *exponent.constant)) : power(x, exponent);
+}
+static Expansion root_of(const Expansion &x, ll k) { return x.constant ? Expansion(root(*x.constant, k)) : root(x, k); }
+static Real root_of(const Real &x, ll k) { return root(x, k); }
+static Sloped root_of(const Sloped &x, ll k) { return root(x, k); }
+static Growth root_of(const Growth &x, ll k) { return root(x, k); }
+Real function_at(const string &name, const Real &x) { return FUNCTIONS.at(name).value(x); }
 
 static Real solve(const string &equation, const string &start, const Precision &precision);
 static Real series(const string &kind, const string &term, const string &start, const Precision &precision);
@@ -711,7 +726,7 @@ static const set<string> OF_WHOLE{"factorial", "zeta", "Fibonacci", "Lucas", "pr
                                   "sigma", "harmonic"};
 
 // Calculates while it reads, with one function for each rank of operators. Number is Real, or for the slope of an
-// equation Sloped, or for the terms of a sum Growth, Quotient or TermStep.
+// equation Sloped, or for the terms of a sum Growth, Quotient, TermStep or Expansion.
 template <class Number>
 class ExpressionReader {
 public:
@@ -806,13 +821,16 @@ private:
     void remember(size_t start, const Growth &value) {
         if (value.constant) remember(start, *value.constant);
     }
+    void remember(size_t start, const Expansion &value) {
+        if (value.constant) remember(start, *value.constant);
+    }
     Number function_called(const string &name, size_t start) {  // after its first bracket
         if (name == "root") {
             const Number inside = sum();
             if (!accept(',')) fail();
             const ll k = whole_number();
             if (k < 1 || k > 250 || !accept(')')) fail();
-            return root(inside, k);
+            return root_of(inside, k);
         }
         if (name == "solve") {
             const string equation = up_to(','), start = up_to(')');
@@ -860,6 +878,9 @@ private:
     TermStep of_whole(const string &name, size_t place, const TermStep &x, ll s) {
         if (x.constant) return of_whole(name, place, *x.constant, s);
         return name == "factorial" ? factorial(x) : throw Unsuited();
+    }
+    Expansion of_whole(const string &name, size_t place, const Expansion &x, ll s) {
+        return x.constant ? of_whole(name, place, *x.constant, s) : throw Unsuited();
     }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
         if (!x.is_constant()) fail();
@@ -963,8 +984,16 @@ struct Series {
     Series(const string &kind, const string &term, const string &start, Limits &limits);
     ll end(double places, Limits &limits) const;
     Real value(const Precision &precision) const;
+    ll scale = 0;  // m in expansion.hpp, if the sum converges too slowly to add up all terms that matter
+    bool alternates = false;  // does it need one expansion for even k and one for odd ones?
+    bool over_primes = false;  // then the term has "k" where it had "prime(k)"
 
 private:
+    void find_scale(Limits &limits);
+    Expansion expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
+    Real slow_value(const Precision &precision) const;
+    Real value_over_primes(const Precision &precision) const;
+    void find_ways(Limits &limits);
     bool stays_small(ll k, double places, Memory &memory, Limits &limits) const;
     Real alone(ll k, const Precision &precision, Memory &memory) const;
     optional<Real> after(const Real &last, ll k, Memory &memory) const;
@@ -984,11 +1013,39 @@ static bool works(ll first, const Try &f) {
     }
 }
 
+// The term with p, written as k, instead of prime(k); or "" if it isn't a function of p
+static string with_p(const string &term) {
+    static const string PRIME = "prime(k)";
+    string result;
+    for (size_t at = 0; at < term.size();) {
+        const bool in_name = at > 0 && isalpha(term[at - 1]);
+        if (!in_name && term.compare(at, PRIME.size(), PRIME) == 0) result += 'k', at += PRIME.size();
+        else if (!in_name && term[at] == 'k' && (at + 1 == term.size() || !isalpha(term[at + 1]))) return "";
+        else result += term[at++];
+    }
+    return result == term ? "" : result;
+}
+
 Series::Series(const string &kind, const string &term, const string &start, Limits &limits)
     : is_product(kind == "product"), term(term) {
     if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
         throw EvalError(Failure::Internal, "a sum needs a number to start at");
     first = stoll(start);
+    find_ways(limits);
+    try {
+        end(100, limits);
+        return;
+    }
+    catch (const EvalError &) {
+        const string over_p = with_p(term);
+        over_primes = !over_p.empty();
+        if (over_primes) this->term = over_p, find_ways(limits);
+        find_scale(limits);
+        if (scale == 0) throw;
+    }
+}
+
+void Series::find_ways(Limits &limits) {
     const Precision precision{4, &limits};
     Memory memory;
     exact = works(first, [&](ll k) { ExpressionReader<Quotient>(term, precision, "k", Real(k, precision), memory).read_all(); });
@@ -996,6 +1053,97 @@ Series::Series(const string &kind, const string &term, const string &start, Limi
         const TermStep step = ExpressionReader<TermStep>(term, precision, "k", TermStep::index(k, limits), memory).read_all();
         scaled = scaled || step.scale;
     });
+}
+
+// The term, or its logarithm for a product
+Expansion Series::expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const {
+    const Expansion f = ExpressionReader<Expansion>(term, precision, "k", Expansion::index(m, length, parity, precision), memory).read_all();
+    return is_product && !f.constant ? call("log", f) : f;
+}
+
+// The smallest m that works, with steps of about a quarter. Without a (-1)^k in it, all k have the same expansion.
+void Series::find_scale(Limits &limits) {
+    const Precision rough{4, &limits};
+    Memory memory;
+    for (ll m = 1; m < 1000; m += 1 + m / 4) {
+        for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
+            try {
+                for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1}) expansion(m, 8, parity, rough, memory);
+                scale = m, alternates = apart;
+                return;
+            }
+            catch (const Unsuited &) {}
+        }
+    }
+}
+
+// The first terms one by one, and the rest from expansions
+Real Series::slow_value(const Precision &result) const {
+    const Precision precision = result.more(15);
+    const double places = (double)precision.places();
+    const ll step = alternates ? 2 : 1;
+    vector<Real> bernoulli;  // B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+    // More of the first terms make the rest shorter. That is worth it if they are fast.
+    const double directly = places * (exact ? 3 : 0.6);
+    for (ll start = max(first + 2, max((ll)directly, 10 * scale) * step); start < 10000000; start *= 2) {
+        start += start % 2;
+        const int length = 6 + (int)(places / log10((double)start / (double)scale));
+        try {
+            Memory memory;
+            Real sum(0, precision), leading(0, precision);
+            for (int parity : alternates ? vector<int>{0, 1} : vector<int>{-1}) {
+                const Expansion f = expansion(scale, length, parity, precision, memory);
+                const ll a = start + max(parity, 0);
+                if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size()) {
+                    bernoulli = even_zeta_values((ll)needed, precision);
+                    const Real circle = from(pi, precision) * 2, square = circle * circle;
+                    Real power = Real(2, precision) / square;
+                    for (Real &value : bernoulli) value = value * power, power = -power / square;
+                }
+                const Tail tail = tail_of_sum(f, a, step, bernoulli);
+                sum = sum + tail.sum;
+                // sums of (-1)^k / k converge
+                leading = leading + tail.leading;
+                if (parity == 0 && !tail.leading.value.is_zero()) {
+                    Real rest = -function_at("log", Real(2, precision));
+                    for (ll k = 1; k < start; k++) rest = rest + Real(k % 2 ? 1 : -1, precision) / k;
+                    sum = sum + tail.leading * rest;
+                }
+            }
+            if (leading.least_size() > 0) throw EvalError(Failure::Internal, "the sum of " + term + " doesn't converge");
+            Real total(is_product ? 1 : 0, precision);
+            for (ll k = first; k < start; k++) {
+                const Real value = alone(k, precision, memory);
+                total = total + (is_product ? total * value : value);
+            }
+            return (is_product ? total * exp(sum) : total + sum).to(result);
+        }
+        catch (const Unsuited &) {}
+    }
+    throw EvalError(Failure::Internal, "no expansion of " + term + " is good enough");
+}
+
+// The first primes one by one, and the rest from an expansion
+Real Series::value_over_primes(const Precision &result) const {
+    Limits &limits = *result.limits;
+    const double places = (double)result.places() + 10;
+    // More of the first primes make the expansion shorter. That is worth it if they are fast.
+    const ll largest = max((ll)(places * (exact ? 10 : 3)), 30 * scale) + 100;
+    // The coefficients can grow like scale^s, so their errors do too.
+    const double more_places = log10((double)scale), length = places / (log10((double)largest) - more_places) + 6;
+    const Precision precision = result.more(10 + (ll)(length * more_places));
+    Memory memory;
+    const Expansion f = expansion(scale, (int)length, -1, precision, memory);
+    const Real rest = sum_over_primes_above(largest, f);
+    Real total(is_product ? 1 : 0, precision);
+    ll index = 0;
+    for (ll p : primes_up_to(largest, limits)) {
+        if (++index < first) continue;
+        const Real value = alone(p, precision, memory);
+        total = total + (is_product ? total * value : value);
+    }
+    if (index < first - 1) throw EvalError(Failure::Internal, "a sum over primes that starts too late");
+    return (is_product ? total * exp(rest) : total + rest).to(result);
 }
 
 // Does growth.cpp prove that all terms from k on, without their signs, add up to less than 1 / 10^places? For a product,
@@ -1055,6 +1203,8 @@ catch (const Unsuited &) {
 }
 
 Real Series::value(const Precision &precision) const {
+    if (over_primes) return value_over_primes(precision);
+    if (scale > 0) return slow_value(precision);
     const ll stop = end((double)precision.places(), *precision.limits);
     Memory memory;
     Real total(is_product ? 1 : 0, precision);
@@ -1075,6 +1225,8 @@ static Real series(const string &kind, const string &term, const string &start, 
 // How long a term takes depends on how it is calculated, and it grows about like the number of places.
 ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits) {
     const Series series(kind, term, start, limits);
+    if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
+    if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
     const double seconds = series.steady ? (series.scaled ? 2e-7 : 3e-9) : 1.1e-7;  // for each term and place
     // From two points on, assume that the logarithm of the time is a line.

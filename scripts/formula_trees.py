@@ -225,10 +225,17 @@ class Reader:
             number = self.expression()
             self.expect(close)
             return kind, index, number, "divisors", self.term()
-        if index == "p" and relation == "prime":  # the k-th prime for k = 1, 2, 3, ...
+        if index == "p" and relation == "prime":  # the k-th prime for k = 1, 2, 3, ..., or from a number on
+            first = 1
+            if self.peek() in (">=", ">"):
+                relation, least = self.take(), self.take()
+                if not re.fullmatch(r"\d{1,3}", least):
+                    raise Unreadable("bounds of a sum")
+                least = int(least) + (relation == ">")
+                first += sum(all(n % d for d in range(2, n)) for n in range(2, least))
             self.expect(close)
             prime = "call", "prime", [("name", "k")]
-            return kind, "k", ("number", 1), None, replaced(self.term(), ("name", "p"), prime)
+            return kind, "k", ("number", first), None, replaced(without_calls(self.term(), "p"), ("name", "p"), prime)
         if not index.isalpha():
             raise Unreadable("a sum without an index")
         if self.accept("-"):
@@ -347,6 +354,13 @@ def with_parts(tree, change):
 
 def replaced(tree, old, new):
     return new if tree == old else with_parts(tree, lambda part: replaced(part, old, new))
+
+
+def without_calls(tree, name):
+    """p(p + 2) is a product if p is a number."""
+    if tree[0] == "call" and tree[1] == name and len(tree[2]) == 1:
+        tree = "*", ("name", name), tree[2][0]
+    return with_parts(tree, lambda part: without_calls(part, name))
 
 
 def names_in(tree):
