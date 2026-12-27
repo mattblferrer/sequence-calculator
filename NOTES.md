@@ -586,14 +586,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 | P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
 | Stay as they are | 117 | The calculator has the method, but 99 have more published terms than are practical, and for 18 a term in the OEIS is probably wrong |
 | Native after all | 13 | Four have a wrong b-file (D31). The others need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
-| UN | 4,169 | Everything else, see P9.12 |
+| UN | 3,583 | Everything else, see P9.12. At first 4,169, but the readings of P9.13 to P9.15 fit 586 of them |
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
 
 ### Zeta functions, L-functions and slow sums: P9.13 to P9.15
 
-- **344 of the 560 sequences,** 329 constants and 15 continued fractions, such as A257898, the sum of (-1)^k/log(log(k)),
-  A402020, which is L'(1, chi_13)/L(1, chi_13), and A387052, where zeta'(x) is 0 for the second time below 0.
+- **357 of the 560 sequences,** 342 constants and 15 continued fractions, with the seven wrong b-files below, such as
+  A257898, the sum of (-1)^k/log(log(k)), A402020, which is L'(1, chi_13)/L(1, chi_13), and A387052, where zeta'(x) is 0
+  for the second time below 0.
+- **And 599 others** that the new readings fit: 586 that P9.3 had left for UN, 570 constants and 16 continued fractions,
+  such as A020777, -Gamma'(1/4)/Gamma(1/4), and A074957, the arithmetic-geometric mean of pi and e, and 13 more in CD, such
+  as A007525, log_2(e). Their steps no longer move them, so 956 are new in all.
 - **Zeta functions,** in `zeta_functions.cpp`: zeta(s), zeta(s, a) and their derivatives, written `zeta(s,a,m)`, the
   Stieltjes constants `stieltjes(m)` and `stieltjes(m,a)`, and `L(d,s)` and `L(d,s,m)` for the character kronecker(d, .).
   All come from the Euler-Maclaurin formula, with a proven bound for its error, and all derivatives at once.
@@ -630,9 +634,9 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 - **Too many terms to check:** 23 constants and 3 continued fractions publish more terms than are practical, such as
   20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 3
   entries in the first table above.
-- **What moved to UN,** 180: 66 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
+- **What moved to UN,** 174: 62 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
   or with log(k) in a denominator or a power, such as 1/(k log(k)^2), which would need the integral of the term, 36 other slow
-  sums such as cos(k)/sqrt(k), 20 limits, 10 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
+  sums such as cos(k)/sqrt(k), 20 limits, 8 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
   A247605, which needs Gamma at a number that isn't a fraction.
 
 ## Continued fractions
