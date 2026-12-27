@@ -8,7 +8,7 @@ public:
         : text(text), functions(functions), series(series) {}
 
     Node read_all() {
-        Node node = sum();
+        Node node = value();
         if (at < text.size()) fail();
         return node;
     }
@@ -44,6 +44,19 @@ private:
         }
         return left;
     }
+    // In a formula in n, also a condition such as n<=5, which is 1 or 0
+    Node value() {
+        Node left = sum();
+        if (series) return left;
+        const auto opposite = [](Node node) { return combine('N', {std::move(node)}); };
+        if (accept("<>")) return opposite(combine('=', {left, sum()}));
+        if (accept("<=")) return opposite(combine('<', {sum(), left}));
+        if (accept(">=")) return opposite(combine('<', {left, sum()}));
+        if (accept("<")) return combine('<', {left, sum()});
+        if (accept(">")) return combine('<', {sum(), left});
+        if (accept("=")) return combine('=', {left, sum()});
+        return left;
+    }
     Node sum() { return chain("+-", &Reader::product); }
     Node product() { return chain("*/%", &Reader::sign); }
     Node sign() {
@@ -74,16 +87,16 @@ private:
     Node single() {
         if (string number = digits(); !number.empty()) return {'0', Num(number), {}};
         if (accept("(")) {
-            Node inside = sum();
+            Node inside = value();
             expect(")");
             return inside;
         }
         for (const FunctionName &function : functions) {
             if (!accept(function.opening)) continue;
-            vector<Node> arguments{sum()};
+            vector<Node> arguments{value()};
             for (char separator : function.separators) {
                 expect(string(1, separator));
-                arguments.push_back(sum());
+                arguments.push_back(value());
             }
             expect(")");
             Node node = combine(function.kind, std::move(arguments));
@@ -93,7 +106,15 @@ private:
         if (series && accept("x")) return {'x', 0, {}, true};
         if (!series && accept("sumdiv(")) return over_divisors('|');
         if (!series && accept("proddiv(")) return over_divisors(':');
+        if (!series && accept("sumdigits(")) return over_digits(';');
+        if (!series && accept("proddigits(")) return over_digits('.');
+        if (!series && accept("least(")) return search('W');
+        if (!series && accept("greatest(")) return search('w');
+        if (!series && accept("nth(")) return search('k');
+        if (!series && accept("ways(")) return ways();
         if (!series && accept("pi")) return {'P', 0, {}};
+        if (!series && accept("maxof(")) return large_operator("$]");
+        if (!series && accept("minof(")) return large_operator("$[");
         if (accept("sum(")) return large_operator("&u|");
         if (accept("product(")) return large_operator("$p:");
         if (series && accept("dirichlet(")) return large_operator("X");
@@ -112,7 +133,7 @@ private:
     }
     ll index() {
         const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
-        if (which == string::npos || (!series && string("nkj").find(text[at]) == string::npos)) fail();
+        if (which == string::npos || (!series && string("nkjmi").find(text[at]) == string::npos)) fail();
         at++;
         return (ll)which;
     }
@@ -126,7 +147,7 @@ private:
         expect(",");
         parts.push_back(sum());
         const bool ends = !divisors && accept(",");
-        if (ends) parts.push_back(sum());
+        if (ends) parts.push_back(value());
         if (!series && !ends) fail();
         expect(")");
         for (size_t i = 0; i + 1 < parts.size(); i++)
@@ -145,9 +166,57 @@ private:
         expect(",");
         vector<Node> parts{sum()};
         expect(",");
-        parts.push_back(sum());
+        parts.push_back(value());
         expect(")");
         return {kind, which, std::move(parts)};
+    }
+    // after "sumdigits(" or "proddigits(": k,n,10,y is y for each digit k of n in base 10
+    Node over_digits(char kind) {
+        const ll which = index();
+        if (which == 0) fail();
+        vector<Node> parts;
+        for (int i = 0; i < 3; i++) {
+            expect(",");
+            parts.push_back(value());
+        }
+        expect(")");
+        return {kind, which, std::move(parts)};
+    }
+    // after "least(" or "greatest(": k=n,c is the first k from n on, up or down, for which c is true. After "nth(":
+    // k=n,m,c is the m-th one
+    Node search(char kind) {
+        const ll which = index();
+        if (which == 0) fail();
+        expect("=");
+        vector<Node> parts{sum()};
+        expect(",");
+        if (kind == 'k') {
+            parts.push_back(sum());
+            expect(",");
+        }
+        parts.push_back(value());
+        expect(")");
+        return {kind, which, std::move(parts)};
+    }
+    // after "ways(": x,i<j<=k,y counts for how many i, j and k less than n the value y is x. With i:j, the order is free.
+    Node ways() {
+        vector<Node> parts{sum()}, indices;
+        expect(",");
+        vector<Node> relation;
+        do {
+            const ll which = index();
+            if (which == 0) fail();
+            indices.push_back({'v', which, relation});
+            if (accept("<=")) relation = {{'~', 0, {}}};
+            else if (accept("<")) relation = {{'<', 0, {}}};
+            else if (accept(":")) relation = {};
+            else break;
+        } while (true);
+        expect(",");
+        parts.push_back(sum());
+        expect(")");
+        parts.insert(parts.end(), indices.begin(), indices.end());
+        return {'o', 0, std::move(parts)};
     }
 };
 

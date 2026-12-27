@@ -30,8 +30,10 @@
 static constexpr double WORK_AT_LARGEST = 5e8, WORK_FOR_KNOWN_TERMS = 3e9, WORK_TO_COMPARE = 3e8;
 static constexpr size_t COMPARED = 60;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 4;     // terms before the formula holds
-static constexpr ll MOST_GIVEN_TO_RECURRENCE = 12;  // it needs some to start from
+static constexpr ll MOST_GIVEN_TO_RECURRENCE = 24;  // it needs some to start from
 static constexpr ll SPARE = 5;          // terms that the formula has to give, at the very least
+// If the terms grow fast, the OEIS has only a few. Then it is enough if the formula gives two with this many digits.
+static constexpr size_t SPARE_DIGITS = 40;
 
 struct Sequence {
     int id;
@@ -90,6 +92,15 @@ static ll terms_before(const vector<optional<Num>> &values, const vector<Num> &t
     return before;
 }
 
+// Are the terms after the first ones enough to tell that the formula isn't right by chance?
+static bool are_enough(const vector<Num> &terms, ll before) {
+    const ll after = (ll)terms.size() - before;
+    if (after >= SPARE) return true;
+    size_t digits = 0;
+    for (size_t i = (size_t)before; i < terms.size(); i++) digits += terms[i].to_string().size();
+    return after >= 2 && digits >= SPARE_DIGITS;
+}
+
 // The largest n that doesn't take too much work, between one that is fine and one that isn't
 static ll search_between(const NativeSequence &formula, ll fine, ll too_much) {
     while (too_much - fine > 1) {
@@ -142,7 +153,7 @@ struct Candidate {
 
 static string answer_for(const Sequence &sequence, bool quick) {
     if (find_native(sequence.id)) return "none\tbuilt in already";
-    if ((ll)sequence.terms.size() < SPARE) return "none\ttoo few terms to compare with";
+    if (!are_enough(sequence.terms, 0)) return "none\ttoo few terms to compare with";
     const vector<Num> &terms = sequence.terms;
     const ll count = (ll)terms.size(), last = sequence.offset + count - 1;
     vector<Candidate> candidates;
@@ -173,8 +184,11 @@ static string answer_for(const Sequence &sequence, bool quick) {
                 return found;
             });
             const ll before = terms_before(values, terms);
-            if (before > (is_recurrence(sequence.formulas[i]) ? MOST_GIVEN_TO_RECURRENCE : MOST_GIVEN) || before > (ll)compared - SPARE) throw runtime_error("doesn't give the terms");
-            if (count - before < SPARE) throw runtime_error("gives too few terms to compare with");
+            const ll most_given = is_recurrence(sequence.formulas[i]) ? MOST_GIVEN_TO_RECURRENCE : MOST_GIVEN;
+            if (before > most_given || before == (ll)compared)
+                throw runtime_error("doesn't give a(" + std::to_string(sequence.offset + before - 1) + ")");
+            // many terms can only be given if many more are left
+            if (!are_enough(terms, before) || (before > SPARE && count < 2 * before)) throw runtime_error("gives too few terms to compare with");
             candidates.push_back({i, formula, before, work});
         });
     }
