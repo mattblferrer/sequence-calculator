@@ -1,4 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A265011,0,constant,,,,"sum((-1)^k*arctan(1/(k+1)),0)"
 A265021,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 32 1056 8832 41600 141600 390432,
 A265035,0,recurrence,unproven,3 -4 3 -1,1 3 6 9 11 14 17 21 25,
 A265036,0,recurrence,unproven,4 -8 10 -8 4 -1,1 4 6 7 10 14 20 24 24 23,
@@ -39,8 +40,14 @@ A265075,0,recurrence,proven,0 1 2 1 0 -1,1 3 6 11 18 29 46,
 A265076,0,recurrence,proven,1 0 2 0 1 -1,1 3 6 11 20 35 60,
 A265077,0,recurrence,proven,1 1 0 1 1 -1,1 3 6 11 20 37 66,
 A265078,0,recurrence,proven,2 -1 0 0 1 -2 1,1 4 9 16 25 37 52,
+A265101,0,formula,,500000,,"binomial(6*n+5,3*n+1)/(6*n+5)"
+A265102,0,formula,,200000,,"binomial(8*n+6,4*n+1)/(8*n+6)"
+A265103,0,formula,,200000,,"binomial(10*n+7,5*n+1)/(10*n+7)"
 A265106,0,recurrence,proven,3 -2 1 -1,0 1 2 6 16 36,
 A265107,0,recurrence,proven,2 1,0 1 2 6 16,
+A265127,1,formula,,2000000,,A000040(n)*2^n
+A265133,1,formula,,,,floor(n*log(2))
+A265160,1,formula,,2000000,,2^n+A000040(n)
 A265185,0,recurrence,proven,4 -2,4 8,
 A265187,1,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,0 1 2 4 5 6 7 9 10 11,
 A265188,1,recurrence,proven,1 0 0 0 1 -1,0 1 5 6 10 11,
@@ -59,6 +66,7 @@ A265390,1,multiplicative,,,,"sum(k,1,e+1,1/k)*A003418(e+1)"
 A265398,1,multiplicative,,,,2^e if p=2; 3^e if p=3; (A000040(primepi(p)-1)*A000040(primepi(p)-2))^e if primepi(p)>2
 A265399,1,multiplicative,,,,p^e if p<=3; (a(prevprime(p))*a(prevprime(prevprime(p))))^e
 A265423,0,recurrence,proven,1 0 0 1 -1,1 49 151 199 201,
+A265424,0,formula,,,,((-1)^n-1)/2+25*floor(3*n/2)-50*floor(n/4)
 A265611,0,recurrence,proven,2 0 -2 1,1 3 4 8 10,
 A265645,0,recurrence,proven,1 3 -3 -3 3 1 -1,0 0 4 9 32 50 108,
 A265667,0,recurrence,proven,0 0 2 0 0 -1,0 1 2 4 3 6,
@@ -77,3 +85,4 @@ A265803,0,recurrence,proven,2 2 -1,-7 -29 -67,
 A265804,0,recurrence,proven,2 2 -1,1 19 29,
 A265805,0,recurrence,proven,2 2 -1,-9 -47 -105,
 A265888,0,recurrence,proven,0 1 0 1 0 -1,0 1 2 3 5 4,
+A265944,0,formula,,100,,"product(k=0,n,binomial(n,k))*product(k=1,n,F(k)^(n-k+1))^2"

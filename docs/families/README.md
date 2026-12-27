@@ -4,13 +4,13 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**50,371 of 365,000 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
+**59,827 of 365,000 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
 | ID | Family | Native | Sequences | Batches |
 |---|---|---|---|---|
 | [LR](01-linear-recurrences.md) | Linear recurrences | 37,170 | 37,170 | 372 |
 | [RC](02-recurrences.md) | Other recurrences | 8 | 6,151 | 63 |
-| [FM](03-formulas.md) | Formulas | 24 | 18,654 | 188 |
+| [FM](03-formulas.md) | Formulas | 9,149 | 18,654 | 188 |
 | [SR](04-series.md) | Power series | 99 | 25,432 | 255 |
 | [MU](05-multiplicative.md) | Multiplicative functions | 3,009 | 3,009 | 32 |
 | [FF](06-factor-functions.md) | Divisors and factors | 27 | 12,321 | 125 |
@@ -28,7 +28,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
 | [CT](19-counting.md) | Graphs, trees and other counts | 23 | 19,122 | 193 |
 | [CA](20-cellular-automata.md) | Cellular automata | 0 | 4,033 | 41 |
-| [CD](21-constant-digits.md) | Digits of constants | 9,899 | 14,676 | 149 |
+| [CD](21-constant-digits.md) | Digits of constants | 10,230 | 14,676 | 149 |
 | [CF](22-continued-fractions.md) | Continued fractions | 0 | 2,656 | 27 |
 | [UN](23-unsorted.md) | Unsorted | 0 | 10,412 | 105 |
 

@@ -15,8 +15,15 @@ A381154,0,constant,,,,pi/(9*tan(pi/9))
 A381155,0,constant,,,,pi/(10*tan(pi/10))
 A381156,0,constant,,,,pi/(11*tan(pi/11))
 A381157,0,constant,,,,pi/(12*tan(pi/12))
+A381161,0,formula,,100000,,"binomial(10*n,5*n)*binomial(5*n,n)*binomial(4*n,n)*binomial(3*n,n)"
+A381162,0,formula,,20000,,(8*n)!/((n!)^4*(4*n)!)
+A381163,0,formula,,500,,"sum(k=0,n,binomial(n,k)*(4*k)!*(2*k)!/(k!)^6)"
+A381164,0,formula,,500,,"sum(k=0,n,binomial(n,k)*(5*k)!/(k!)^5)"
+A381165,0,formula,,500,,"sum(k=0,n,binomial(2*n,n)*binomial(n,k)*(5*k)!/((k!)^3*(2*k)!))"
 A381193,1,recurrence,proven,6 -15 20 -15 6 -1,5 6 12 33 77 153,
 A381196,0,recurrence,proven,3 -3 1,1 29 97,
+A381199,0,formula,,2000,,"(4*n)!/((n!)^2*(2*n)!)*sum(k=0,n,binomial(n,k)^2*binomial(2*k,k))"
+A381219,1,formula,,100000,,(6^n+2^n-2*3^n)*(n-1)!/2
 A381264,0,constant,,,,"solve(9*x^4-36*x^2+16,0.71)"
 A381289,7,recurrence,proven,2 1 -3 -1 1 4 -3 -3 4 1 -1 -3 1 2 -1,1 3 10 20 42 76 132 212 335 497 728 1028 1428 1932 2586,
 A381290,7,recurrence,proven,2 1 -3 -1 1 4 -3 -3 4 1 -1 -3 1 2 -1,1 4 9 22 42 78 132 217 333 504 728 1035 1428 1944 2583,
@@ -29,8 +36,10 @@ A381390,0,recurrence,proven,3 -3 1,1 17 57,
 A381421,0,recurrence,proven,4 -2 0 -11 0 -2 4 -1,1 2 5 22 68 206 631 1870,
 A381424,0,recurrence,proven,3 -3 1,1 31 109,
 A381456,1,constant,,,,exp(-(pi^2/6*(gamma+log(2*pi)-12*log(glaisher)))/(1/6*pi^2))
+A381459,0,formula,,1000,,"1/2^n*sum(k=0,n,(n-2*k)^(2*n)*binomial(n,k))"
 A381473,1,constant,,,,"solve(2*x-tan(x),1.1)"
 A381481,1,multiplicative,,,,1 if e=1; 0 if e=2; -1
+A381482,0,formula,,5000,,"sum(k=0,floor(n/2),binomial(n,k)^2*binomial(n-k,k)*2^k)"
 A381485,0,constant,,,,sqrt(13)/6
 A381513,0,recurrence,proven,84 -1974 12916 -11025,1 84 5082 273988,
 A381517,0,recurrence,proven,11 -24,4 16,
@@ -48,6 +57,8 @@ A381657,0,constant,,,,23*(1/945*pi^6)/16-(zeta3/8+(7*zeta3/8))^2
 A381671,0,constant,,,,pi/(6*sqrt(3))
 A381672,0,constant,,,,pi*phi^4/(15*sqrt(3))
 A381673,2,constant,,,,(720*e^7-4320*e^6+9000*e^5-7680*e^4+2430*e^3-192*e^2+e)/720
+A381675,1,formula,,10000,,A000040(n)*2^(A000040(n)-1)*(A000040(n)-1)!
+A381676,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*(binomial(n,k)-binomial(n,k-1))^2)"
 A381684,0,constant,,,,529*pi/(2058*sqrt(3))
 A381685,0,constant,,,,25*pi/(3+sqrt(3))^3
 A381686,0,constant,,,,49*pi*(17+12*sqrt(2))/(2*(6+6*sqrt(2)+sqrt(3))^3)

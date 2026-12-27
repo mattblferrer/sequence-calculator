@@ -1,15 +1,26 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A268044,1,recurrence,proven,1 1 -1,3 9 13,
+A268046,0,constant,,,,"sum((k+1)/(k*((k+1)^2+1)),1)"
+A268062,1,formula,,500,,"sum(k=1,n,A000040(k+1)^A000040(k))"
+A268085,0,formula,,500000,,A000108(n)^2*n
+A268086,0,constant,,,,"sum(1/(k*((k+1)^2+1)),1)"
 A268099,0,recurrence,proven,1 10 -10,4 9 49,
 A268100,0,recurrence,proven,0 10,1 5,
 A268147,0,recurrence,proven,32 -256,0 16,
 A268148,0,recurrence,proven,48 -768 4096,0 8 768,
 A268151,0,recurrence,proven,48 -768 4096,0 40 2816,
 A268152,0,recurrence,proven,80 -2560 40960 -327680 1048576,0 8 8832 1228800 79364096,
+A268173,0,formula,,,,floor(sqrt(n))*(-1)^n/2-((-1)^(floor(sqrt(n))+1)+1)/4
+A268196,0,formula,,500,,"product(k=0,n,binomial(3*k,k))"
 A268201,1,recurrence,proven,4 -6 4 -1,0 13 62 171,
+A268218,0,formula,,500,,"n!/3!*sum(k=1,n-3,1/k!)"
+A268219,0,formula,,500,,"n!/4!*sum(k=1,n-4,1/k!)"
+A268220,0,formula,,500,,"n!/5!*sum(k=1,n-5,1/k!)"
 A268226,1,recurrence,proven,1 0 0 0 1 -1,2 3 5 6 8 11,
+A268235,1,formula,,100000,,"sum(k=1,n,2^floor(n/k)-1)"
 A268251,0,recurrence,proven,0 99 0 -99 0 1,0 1 2 3 50 243 4802 23763,
 A268284,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,18 20 28 20 20 22 18 22 20 16 12 22 18 40 18,
+A268286,1,formula,,200,,A000110(A000040(n))
 A268291,0,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 1 -1,0 1 3 6 10 15 21 28 36 45 55 66 78 78,
 A268306,1,recurrence,proven,2 -1 2 -1 0 -1,1 1 2 4 7 12,
 A268315,1,recurrence,proven,0 0 1,9 4 8 1,
@@ -31,6 +42,9 @@ A268428,0,recurrence,proven,3 -4 4 -3 1,149 151 157 167 179,
 A268462,0,recurrence,proven,8 -24 32 -16,0 0 0 0 10 56 224,
 A268484,0,recurrence,proven,4 -6 4 -1,3 18 53 116,
 A268488,1,recurrence,proven,0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 -1,1 19 29 13 49 59 23 79 89 11 109 119 43 139 149 53 169 179,
+A268504,0,formula,,200,,"product(k=0,n,(3*k)!)"
+A268505,0,formula,,200,,"product(k=0,n,(4*k)!)"
+A268506,0,formula,,200,,"product(k=0,n,(5*k)!)"
 A268508,0,constant,,,,pi*sqrt(3)/8
 A268539,1,recurrence,proven,3 -5 7 -7 5 -3 1,0 2 3 7 17 25 28,
 A268579,0,recurrence,proven,1 3 -3 -3 3 1 -1,1 7 11 41 48 120 130,
@@ -38,6 +52,8 @@ A268580,1,constant,,,,(pi+sqrt(pi^2+4*pi))/2
 A268581,0,recurrence,proven,3 -3 1,5 15 29,
 A268586,0,recurrence,proven,6 -12 8,0 0 0 2 9,
 A268587,0,recurrence,proven,8 -24 32 -16,0 0 0 0 5 24 85,
+A268589,4,formula,,50000,,"(2*binomial(3*A000040(n),A000040(n))-9*binomial(2*A000040(n),A000040(n))+12)/A000040(n)^5"
+A268590,5,formula,,50000,,"(3*binomial(4*A000040(n),A000040(n))-20*binomial(3*A000040(n),A000040(n))+54*binomial(2*A000040(n),A000040(n))-60)/A000040(n)^7"
 A268598,0,recurrence,proven,8 -24 32 -16,0 0 0 0 0 4 27,
 A268599,0,recurrence,proven,10 -40 80 -80 32,0 0 0 0 0 0 8 60 294,
 A268604,1,constant,,,,6/sqrt(sqrt(3))
@@ -46,6 +62,7 @@ A268682,0,constant,,,,1-1/sqrt(2)
 A268683,0,constant,,,,(sqrt(2)-1)/2
 A268684,0,recurrence,proven,4 -6 4 -1,0 2 14 44,
 A268685,0,recurrence,proven,5 -10 10 -5 1,6 126 630 1950 4680,
+A268730,0,formula,,20000,,"product(k=0,n,2*(8*k+5))"
 A268741,0,recurrence,proven,-1 2,4 5,
 A268742,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 1 2 20 30 31 44 98 120,
 A268810,0,recurrence,proven,3 -4 4 -3 1,0 2 8 18 30,

@@ -15,13 +15,17 @@ A080012,0,recurrence,proven,0 2 3 4 5 1 -2 -1 -1 -1,1 0 1 2 6 11 23 51 113 244,
 A080013,0,recurrence,proven,0 1 1 1 0 -1,1 0 0 1 1 1,
 A080014,0,recurrence,proven,1 1 1 1 -1 -1,1 1 1 3 6 10,
 A080032,0,recurrence,proven,0 0 0 2 0 0 0 -1,0 2 4 1 6 7 8 10 12 11 14 16,
+A080036,0,formula,,,,n+round(sqrt(2*n))+1
+A080037,0,formula,,,2,n+floor(sqrt(4*n-3))+2
 A080039,0,recurrence,proven,2 2 -2 -1,1 2 5 14,
 A080040,0,recurrence,proven,2 2,2 2,
 A080041,0,recurrence,proven,2 3 -2 -2,1 2 7 20,
 A080042,0,recurrence,proven,4 3,2 4,
 A080043,0,recurrence,proven,4 4 -4 -3,1 4 21 100,
 A080097,0,recurrence,proven,3 0 -3 1,0 3 8 24,
+A080108,1,formula,,2000,,"sum(k=1,n,k^(n-k)*binomial(n-1,k-1))"
 A080130,0,constant,,,,exp(-gamma)
+A080141,1,formula,,100000,,3^(n-1)*(n!)^2
 A080143,0,recurrence,proven,3 0 -3 1,0 5 13 39,
 A080144,0,recurrence,proven,3 0 -3 1,0 8 21 63,
 A080145,0,recurrence,proven,4 -3 -3 4 -1,0 1 4 13 37,
@@ -30,12 +34,16 @@ A080204,1,recurrence,proven,3 -2 1 -1,1 3 10 23,
 A080239,1,recurrence,proven,1 1 0 1 -1 -1,1 1 2 3 6 9,
 A080250,0,recurrence,proven,35 -354 1120 -800,1 35 871 19215,
 A080260,0,recurrence,proven,5 -10 10 -5 1,1 3 6 7 1,
+A080267,1,formula,,500000,,"sumdiv(k,n,k*2^(n-n/k))"
 A080275,0,recurrence,proven,-5 -10 -10 -5 -1,1 1 -6 17 -39,
 A080278,1,multiplicative,,,,(3^(e+1)-1)/2 if p=3; 1 if p!=3
+A080290,1,formula,,100000,,n^n*(n+2-1/12*(n^2-1))
+A080291,1,formula,,100000,,(-1)^(n+1)*n^n*(n+1/12*(n^2-1))
 A080322,2,recurrence,proven,3 -6 7 -6 3 -1,-3 -9 -1 24 36 1,
 A080335,0,recurrence,proven,2 0 -2 1,1 5 9 17,
 A080340,0,recurrence,proven,2 -1,7629217 18814027,
 A080341,1,recurrence,proven,2 -1 1 -2 1,1 5 10 17 27,
+A080343,0,formula,,,,round(sqrt(2*n))-floor(sqrt(2*n))
 A080412,0,recurrence,proven,1 0 0 1 -1,0 2 1 3 4,
 A080413,0,recurrence,proven,1 0 0 0 0 0 0 1 -1,0 2 4 6 1 3 5 7 8,
 A080414,0,recurrence,proven,1 0 0 0 0 0 0 1 -1,0 4 1 5 2 6 3 7 8,
@@ -54,6 +62,8 @@ A080476,1,recurrence,proven,2 0 -2 1,1 2 4 8 12,
 A080512,1,recurrence,proven,0 2 0 -1,1 3 3 6,
 A080513,0,recurrence,proven,1 1 -1,1 2 2,
 A080522,1,recurrence,proven,5 -9 7 -2,1 3 5 10 22,
+A080523,1,formula,,100000,,n^n-n*(n-1)/2
+A080600,0,formula,,,0,ceiling(n*(3+sqrt(13))/2)
 A080610,0,recurrence,proven,0 5 0 -4,0 1 4 5,
 A080643,0,recurrence,proven,7 -12,0 2 10,
 A080663,1,recurrence,proven,3 -3 1,2 11 26,
@@ -61,8 +71,13 @@ A080671,1,recurrence,proven,2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 -2 2 
 A080674,0,recurrence,proven,5 -4,0 4,
 A080675,1,recurrence,proven,5 -4,2 12,
 A080679,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,0 0 0 0 1 0 0 1 1 0 1 0 1 1 1 1,
+A080680,1,formula,,500000000,,A000196(A002144(n))
+A080696,1,formula,,2000,,"product(k=1,n,A000040(A000040(k)))"
 A080709,1,recurrence,proven,0 0 0 0 0 0 0 1,4 16 37 58 89 145 42 20,
 A080736,1,multiplicative,,,,0 if p=2 and e=1; 2^(e-1) if p=2 and e>=2; (p-1)*p^(e-1) if p>2
+A080754,1,formula,,,,ceiling(n*(1+sqrt(2)))
+A080755,1,formula,,,,ceiling(n*(1+1/sqrt(2)))
+A080770,1,formula,,,17,n^3+7*n^2+17*n+16
 A080782,1,recurrence,proven,1 0 1 -1,1 3 2 4,
 A080806,1,recurrence,proven,0 10 0 -1,1 3 7 29,
 A080827,1,recurrence,proven,2 0 -2 1,1 3 5 9,
@@ -88,6 +103,7 @@ A080880,0,recurrence,proven,0 5 0 -4,1 2 2 5,
 A080881,0,recurrence,proven,0 11 0 -4,1 2 10 21,
 A080882,0,recurrence,proven,0 8 0 -4,1 3 7 22,
 A080891,0,recurrence,proven,-1 -1 -1 -1,0 1 -1 -1,
+A080911,1,formula,,10,,"binomial(n!,(n-1)!)"
 A080920,0,recurrence,proven,2 35,0 1,
 A080923,0,recurrence,proven,3,1 3 8,
 A080924,0,recurrence,proven,-1 4 4,0 1 3,
@@ -101,6 +117,7 @@ A080951,0,recurrence,proven,10 -40 80 -80 32,1 5 30 140 560 2016,
 A080952,0,recurrence,proven,12 -60 160 -240 192 -64,3 21 112 504 2016 7392,
 A080956,0,recurrence,proven,3 -3 1,1 1 0,
 A080957,0,recurrence,proven,4 -6 4 -1,5 11 20 34,
+A080958,1,formula,,50000,2,n!*((1-(-1)^n)/2+(A001008(n)/A002805(n))-(A001008(floor(n/2))/A002805(floor(n/2))))
 A080960,0,recurrence,proven,6 -8,1 7,
 A080961,0,recurrence,proven,8 -15,1 9,
 A080962,0,recurrence,proven,10 -24,1 11,

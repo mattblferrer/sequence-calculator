@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A111003,1,constant,,,,pi^2/8
+A111075,1,formula,,500000,,"F(n)*sumdiv(k,n,1/F(k))"
 A111080,0,recurrence,proven,4 -6 4 -1,11 44 110 220,
 A111085,0,recurrence,proven,7 -19 21 6 -42 42 -6 -21 19 -7 1,1 12 132 847 3921 14286 43687 116757 280656 619219 1273125,
 A111086,0,recurrence,proven,3 1 -10 3 14 -6 -13 7 10 -10 -7 13 6 -14 -3 10 -1 -3 1,1 153 6297 82161 582377 2823169 10577681 32908425 88984025 215645185 478631121 988480025 1922282689 3552547017 6284626217 10704205425 17636581137 28219457161 43991281193,
@@ -7,7 +8,12 @@ A111108,1,recurrence,proven,0 5 2,0 5 3,
 A111110,0,recurrence,proven,5 -9 8 -2 1,0 1 2 5 14 40,
 A111112,0,recurrence,proven,6 -14 14 0 -14 14 -6 1,0 0 0 118560 991680 4465920 14587200 38887200,
 A111120,1,constant,,,,"sum(1/2^(prime(k)-k),1)"
+A111136,1,formula,,2000,,"sum(k=1,n,F(A000040(k)))"
+A111139,0,formula,,500,,"n!*sum(k=0,n,F(k)/k!)"
+A111140,0,formula,,500,1,"n!/(n+1)*sum(k=0,n,binomial(n+k-1,k)/k!)"
 A111144,0,recurrence,proven,4 -6 4 -1,0 35 80 136,
+A111179,1,formula,,500,,"sum(k=1,n,A000040(k)!)"
+A111181,1,formula,,20000000000,,A000040(n)-A000720(n)
 A111182,1,constant,,,,"sum(pi^(-k)*prime(k),1)"
 A111216,0,recurrence,proven,31 -1,1 30,
 A111217,1,multiplicative,,,,"binomial(e+6,6)"
@@ -15,6 +21,7 @@ A111218,1,multiplicative,,,,"binomial(e+7,7)"
 A111219,1,multiplicative,,,,"binomial(e+8,8)"
 A111220,1,multiplicative,,,,"binomial(e+9,9)"
 A111221,1,multiplicative,,,,"binomial(e+10,10)"
+A111254,1,formula,,10000000000,,A000040(n+2)+A000040(n)+1
 A111258,1,recurrence,proven,1 0 6 -6 0 -1 1,0 539 560 1803 4740 4859 12020,
 A111262,1,recurrence,proven,10 -23 10 -1,3 12 65 403,
 A111277,0,recurrence,proven,5 -7 3,1 1 2,
@@ -35,6 +42,9 @@ A111384,0,recurrence,proven,2 1 -4 1 2 -1,0 0 0 1 4 9,
 A111385,0,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 0 0 0 1 5 15 34,
 A111396,0,recurrence,proven,4 -6 4 -1,0 12 30 55,
 A111400,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 3 31 251 1485 6665 24073 73486 196626,
+A111403,0,formula,,20,,(2^(2^n))*((2^(2^n))-1)
+A111420,0,formula,,200,,"sum(k=0,n,stirling2(n+1,k)^2*k!)"
+A111454,4,formula,,100000,,(n-4)^(n-3)-(n-3)^(n-4)+1
 A111460,0,constant,,,,sqrt(sin(pi/180))
 A111461,0,constant,,,,"1/(root(1/sin(pi/180),4))"
 A111466,1,recurrence,proven,0 0 4 0 0 1,1 0 2 5 0 8,
@@ -66,6 +76,10 @@ A111586,0,recurrence,proven,1 2 1 1,0 1 2 5 12 28 62 136 299 661 1456,
 A111587,0,recurrence,proven,2 0 2 1,1 4 9 20,
 A111590,0,constant,,,,cos(pi/180)^2
 A111591,0,constant,,,,cos(pi/180)^3
+A111597,7,formula,,200000,,"n!*binomial(n-1,6)/7!"
+A111598,8,formula,,200000,,"n!*binomial(n-1,7)/8!"
+A111599,9,formula,,200000,,"n!*binomial(n-1,8)/9!"
+A111600,10,formula,,200000,,"n!*binomial(n-1,9)/10!"
 A111613,0,constant,,,,cos(pi/180)^4
 A111623,0,constant,,,,cos(pi/180)^5
 A111639,0,recurrence,proven,-6 -8 2 1,-3 10 -33 114,
@@ -78,6 +92,8 @@ A111645,0,recurrence,proven,-6 -8 2 1,-1 8 -37 156,
 A111647,0,recurrence,proven,204 -1190 204 -1,1 105 20213 3998709,
 A111648,0,recurrence,unproven,35 -35 1,3 83 2811,
 A111649,0,recurrence,unproven,35 -35 1,3 71 2379,
+A111651,1,formula,,,,A002024(ceiling(n/3))
+A111652,1,formula,,,,3*A002024(n)
 A111659,0,constant,,,,1/(sqrt(1/cos(pi/180)))
 A111661,1,multiplicative,,,,(-4)^e if p=2; 1 if p=3; ((p^2)^(e+1)-1)/(p^2-1) if p%6=1; (1-(-p^2)^(e+1))/(p^2+1) if p%6=5
 A111662,0,recurrence,proven,2 0 1 -2 0 -1 2 0 2 -4,0 0 1 2 4 9 18 36 72 144 288 576,
@@ -85,6 +101,7 @@ A111663,0,recurrence,proven,2 0 1 -2 0 -1 2 0 1 -2,1 2 4 8 16 32 62 124 248 494,
 A111664,0,constant,,,,1/(cbrt(1/cos(pi/180)))
 A111665,0,recurrence,proven,3 -1 0 1 -3 1,1 2 3 4 5 10,
 A111666,0,recurrence,proven,3 -1 0 1 -3 1,2 3 4 5 10 27,
+A111682,1,formula,,20000,,(2*n)^(2*n)-(2*n-1)!*(3*n)!/((n-1)!*(2*n)!)
 A111691,0,constant,,,,"1/(root(1/cos(pi/180),4))"
 A111692,0,constant,,,,"1/(root(1/cos(pi/180),5))"
 A111694,1,recurrence,proven,4 -6 4 -1,0 8 26 57,
@@ -115,7 +132,9 @@ A111767,1,constant,,,,-log(tan(pi/180))
 A111769,1,constant,,,,-log(tan(pi/180))/log(10)
 A111770,0,constant,,,,-1/(log(tan(pi/180))/log(10))
 A111802,1,recurrence,proven,3 -3 1,1 2 3 11 19 29,
+A111868,1,formula,,100000,,n^n*(n^2-1)/3
 A111889,0,recurrence,proven,0 0 0 0 0 0 0 0 1,0 1 5 3 4 8 6 7 2,
+A111911,0,formula,,500000,,"binomial(4*n+1,2*n+1)*binomial(2*n,n)/(n+1)^2"
 A111912,0,recurrence,proven,0 1 0 1 0 -1 0 -1 0 1,0 2 3 3 3 5 4 6 3 5,
 A111913,0,recurrence,proven,0 1 0 1 0 -1 0 -1 0 1,0 2 3 3 3 3 6 4 5 1,
 A111914,0,recurrence,proven,1 0 0 1 -1 0 0 -1 1,0 0 1 1 -1 -3 -4 -4 -5,
@@ -130,6 +149,7 @@ A111952,0,recurrence,proven,0 0 0 0 0 0 1,0 3 6 2 5 1 4,
 A111954,0,recurrence,proven,1 3 1,1 0 3,
 A111955,0,recurrence,proven,1 3 1,0 1 4,
 A111958,0,recurrence,proven,1 -1 1 -1 1 -1 1 -1 1 -1 1,2 1 3 4 7 3 2 5 7 4 3,
+A111968,0,formula,,2000,,"sum(k=0,n,binomial(n,k)^2*binomial(n+k,k)^3)"
 A111973,1,multiplicative,,,,2 if p=2 and e=1; 6 if p=2 and e>1; (p^(e+1)-1)/(p-1) if p>2
 A111989,0,recurrence,proven,6 0 -8,1 6 36,
 A111990,0,recurrence,proven,12 -36 -16 96 0 -64,1 12 108 848 6192 43200,

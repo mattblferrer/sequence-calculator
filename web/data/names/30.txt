@@ -8,8 +8,10 @@ A300073 Decimal expansion of the member z of a triple (x, y, z) satisfying a cer
 A300074 Decimal expansion of 1/(2*sin(Pi/5)) = A121570/2.
 A300075 Period 6: repeat [0, 1, 1, 2, 2, 2].
 A300076 A sequence based on the period 6 sequence A300075.
+A300116 a(n) = Sum_{k=0..n} binomial(2k,k)^3 * binomial(2n-2k,n-k) * 2^(4*(n-k)).
 A300254 a(n) = 25*(n + 1)*(4*n + 3)*(5*n + 4)/3.
 A300284 Decimal expansion of the probability that a bullet, shot randomly at a cube that is thrown into the air, will pass through the opposite side.
+A300287 a(n) = floor((1/n) * Sum_{k=1..n} sqrt(k)).
 A300290 Period 6: repeat [0, 1, 2, 2, 3, 3].
 A300293 A sequence based on the period 6 sequence A151899.
 A300295 Denominator of (1/3)*n*(n + 2)/((1 + 2*n)*(3 + 2*n)).
@@ -17,8 +19,10 @@ A300304 Decimal expansion of the solution to 2*(1-x)^x = x^x.
 A300382 Dirichlet series for a cubic module of rank 6.
 A300438 Expansion of (1+x)^3/(1-x-2*x^2-x^3+x^4).
 A300451 a(n) = (3*n^2 - 3*n + 8)*2^(n - 3).
+A300484 a(n) = 2 * Integral_{t>=0} T_n(t/2+1) * exp(-t) * dt, n>=0, where T_n(x) is n-th Chebyshev polynomial of first kind.
 A300522 a(n) = (5*n + 3)*(5*n + 4)*(5*n + 5)/6.
 A300523 a(n) = (5*n + 5)*(5*n + 6)*(5*n + 7)/6.
+A300559 a(n) = n*(n+1)!/2 + 1.
 A300576 Number of nights required in the worst case to find the princess in a castle with n rooms arranged in a line (Castle and princess puzzle).
 A300624 Figurate numbers based on the 11-dimensional regular convex polytope called the 11-dimensional cross-polytope, or 11-dimensional hyperoctahedron.
 A300659 Product of digits of n!.
@@ -42,6 +46,7 @@ A300846 a(n) = 3*(n - 1)^2*n^3.
 A300847 a(n) = 12*binomial(n, 5).
 A300853 L.g.f.: log(Product_{k>=1} (1 + x^(k^2))) = Sum_{n>=1} a(n)*x^n/n.
 A300894 L.g.f.: log(Product_{k>=1} (1 + mu(k)^2*x^k)) = Sum_{n>=1} a(n)*x^n/n, where mu() is the Moebius function (A008683).
+A300902 a(n) = n! / Product_{p prime < n}.
 A300904 Decimal expansion of the positive solution to Pi^x = Pi + x.
 A300909 Sum of 4th powers dividing n.
 A300915 Order of the group PSL(2,Z_n).
@@ -50,6 +55,7 @@ A301141 Coordination sequence T2 for Zeolite Code NSI.
 A301150 Coordination sequence T1 for Zeolite Code OWE.
 A301152 Coordination sequence T3 for Zeolite Code OWE.
 A301272 Number of derangements of S_n with exactly one peak.
+A301277 Nearest integer to mean of first n primes.
 A301287 Coordination sequence for node of type 3.12.12 in "cph" 2-D tiling (or net).
 A301288 Partial sums of A301287.
 A301289 Coordination sequence for a tetravalent node of type 3.4.3.12 in "cph" 2-D tiling (or net).
@@ -64,6 +70,7 @@ A301300 Partial sums of A301299.
 A301301 Coordination sequence for node of type V2 in "krq" 2-D tiling (or net).
 A301302 Partial sums of A301301.
 A301315 Multiplicative with a(p^e) = prime(p) ^ a(e) (where prime(k) denotes the k-th prime number).
+A301347 a(n) = n^(n-1) + (n-1)!.
 A301383 Expansion of (1 + 3*x - 2*x^2)/(1 - 7*x + 7*x^2 - x^3).
 A301417 Sums of positive coefficients in generalized Chebyshev polynomials of the first kind, for a family of 4 data.
 A301451 Numbers congruent to {1, 7} mod 9.
@@ -71,6 +78,8 @@ A301454 Number of strictly log-concave permutations of {1,...,n}.
 A301459 Number of 6-cycles in the n-folded cube graph.
 A301484 Decimal expansion of J_0(2)/J_1(2) = 1 - 1/(2 - 1/(3 - 1/(4 - ...))).
 A301571 Number of vertices at distance 2 from a given vertex in the n-Keller graph.
+A301600 a(n) = Primorial(n) / Product_{k prime<n} k.
+A301616 a(n) = Product_{k=1..n} (k^2+(n-k+1)^2).
 A301617 Numbers not divisible by 2, 3 or 5 (A007775) with digital root 1.
 A301621 Numbers not divisible by 2, 3 or 5 (A007775) with digital root 2.
 A301622 Numbers not divisible by 2, 3 or 5 (A007775) with digital root 4.
@@ -141,12 +150,14 @@ A301772 Number of odd chordless cycles in the n-antiprism graph.
 A301773 Number of odd chordless cycles in the 2n-Moebius ladder graph.
 A301774 Number of odd chordless cycles in the (2n+1)-prism graph.
 A301775 Number of odd chordless cycles in the (2n+1)-web graph.
+A301797 a(n) = (4^prime(n) - 1)/3.
 A301803 a(n) is the number of n-digit numbers divisible by their last digit.
 A301809 Group the natural numbers such that the first group is (1) then (2),(3),(4,5),(6,7,8),... with the n-th group containing F(n) sequential terms where F(n) is the n-th Fibonacci number (A000045(n)). Sequence gives the sum of terms in the n-th group.
 A301813 Decimal expansion of Integral_{-infinity..infinity} -log((z^2+1/4)^(1/4))* sech(Pi*z)^2 dz.
 A301815 Decimal expansion of gamma / (2*Pi), where gamma is Euler's constant A001620.
 A301862 Decimal expansion of the probability of intersection of 2 random chords in a circle, where each chord is selected by a random point within the circle and a random direction.
 A301865 Decimal expansion of the probability that 2 planes, each passes through 3 random points inside a sphere, will intersect within the sphere.
+A301898 a(n) = (2*n + 1)! if n is even, a(n) = 2*(2*n + 1)! if n is odd.
 A301926 a(n+3) = a(n) + 24*n + 32, a(0)=0, a(1)=3, a(2)=13.
 A301973 a(n) = (n^2 - 3*n + 6)*binomial(n+2,3)/4.
 A301985 a(n) = n^2 + 2329*n + 1697.
@@ -156,6 +167,8 @@ A302126 Interleaved Fibonacci and Lucas numbers.
 A302130 a(n) = a(a(n-3)) + a(n-a(n-2)) with a(1) = a(2) = a(3) = a(4) = 1, a(5) = 2, a(6) = 5.
 A302138 Period of Kronecker symbol modulo n.
 A302139 Numbers k such that A111336(k) = 4.
+A302156 a(n) = Product_{k=1..n} prime(k+1)^(n-k+1).
+A302203 a(n) = floor(sin(n)) + 1.
 A302254 Exponent of the group of the Gaussian integers in a reduced system modulo (1+i)^n.
 A302255 Total domination number of the n-antiprism graph.
 A302256 Hyper-Wiener index of rows of unit cells on the face-centered cubic lattice.
@@ -166,6 +179,8 @@ A302331 a(0)=1, a(1)=141; for n>1, a(n) = 142*a(n-1) - a(n-2).
 A302332 a(0)=1, a(1)=193; for n>1, a(n) = 194*a(n-1) - a(n-2).
 A302341 Triameter of the n X n knight graph.
 A302351 Hyper-Wiener index of body-centered cubic grid cells in a row.
+A302352 a(n) = Sum_{k=0..n} k^4*binomial(2*n-k,n).
+A302353 a(n) = Sum_{k=0..n} k^n*binomial(2*n-k,n).
 A302390 Triameter of the n-cube-connected cycle graph.
 A302402 Total domination number of the n-ladder graph.
 A302404 Total domination number of the n-Moebius ladder.
@@ -183,6 +198,7 @@ A302560 Partial sums of icosahedral numbers (A006564).
 A302561 Partial sums of A092182.
 A302562 Partial sums of A092181.
 A302576 Numbers k such that k/10 + 1 is a square.
+A302583 a(n) = ((n + 1)^n - (n - 1)^n)/2.
 A302588 a(n) = a(n-3) + 7*(n-2), a(0)=1, a(1)=2, a(2)=4.
 A302603 Number of total dominating sets in the wheel graph on n nodes.
 A302612 a(n) = (n+1)*(n^4-4*n^3+11*n^2-8*n+12)/12.
@@ -196,6 +212,7 @@ A302653 Number of minimum total dominating sets in the n-cycle graph.
 A302654 Number of minimum total dominating sets in the n-path graph.
 A302655 Number of minimal total dominating sets in the n-path graph.
 A302658 Number of minimal total dominating sets in the wheel graph on n nodes.
+A302660 a(n) = (prime(n) mod 9) + (prime(n) mod 10).
 A302689 a(n) = 4 + 2^n - 4*n.
 A302695 Number of 6-cycles in the (n+5)-path complement graph.
 A302708 Constant of a logarithmic spiral interpolating the centers of regular hexagons: (-6/Pi)*log(-1 + sqrt(3)).
@@ -217,11 +234,16 @@ A302763 Number of minimal total dominating sets in the n-antiprism graph.
 A302765 Decimal expansion of constant: B = Sum_{n>=1} (-1)^(n-1) / (2^n - 1)^n.
 A302766 a(n) = n*((4*n + 1)*(7*n - 4) + 15*n*(-1)^n)/48.
 A302773 Numerators of (3*n + 2)/12.
+A302827 a(n) = (n!)^2 * Sum_{k=1..n-1} 1/(k*(n-k))^2.
 A302906 a(0) = 0; for n > 0, a(n) = a(n-1) + 5*n + 4.
+A302910 Determinant of n X n matrix whose main diagonal consists of the first n 6-gonal numbers and all other elements are 1's.
 A302941 Number of total dominating sets in the 2n-crossed prism graph.
 A302942 a(n) = (2^n-1)^2*(2^n + 2).
 A302946 Number of minimal (and minimum) total dominating sets in the 2n-crossed prism graph.
 A302973 Decimal expansion of the solution to (1 + x)*x^x = (1 - x)^x.
+A302976 a(n) = tau(n)^n mod n^tau(n).
+A302989 a(n) = n^n + n*n + n.
+A302999 a(n) = Product_{k=1..n} (Fibonacci(k+2) - 1).
 A303005 Number of dominating sets in the n-pan graph.
 A303046 Number of minimum total dominating sets in the n-Moebius ladder.
 A303050 Number of 2n-digit decimal numbers without leading zeros where each digit appears an even number of times.
@@ -234,6 +256,8 @@ A303212 Number of minimum total dominating sets in the n X n rook complement gra
 A303226 Number of minimal total dominating sets in the n-gear graph.
 A303272 Multiples of 1852.
 A303274 Decimal expansion of 1200/3937.
+A303277 If n = Product (p_j^k_j) then a(n) = (Sum (k_j))^(Sum (p_j)).
+A303278 If n = Product_j p_j^k_j where the p_j are distinct primes then a(n) = (Product_j k_j)^(Product_j p_j).
 A303295 a(n) is the maximum water retention of a height-3 length-n number parallelogram with maximum water area.
 A303296 Digital roots of fourth powers A000583.
 A303298 Generalized 21-gonal (or icosihenagonal) numbers: m*(19*m - 17)/2 with m = 0, +1, -1, +2, -2, +3, -3, ...
@@ -247,11 +271,13 @@ A303383 Total volume of all cubes with side length q such that n = p + q and p <
 A303427 Interleaved Lucas and Fibonacci numbers.
 A303560 Decimal expansion of constant A = Sum_{n>=1} 1 / (2^n - 1)^n.
 A303561 Binary expansion of constant A = Sum_{n>=1} 1 / (2^n - 1)^n.
+A303602 a(n) = Sum_{k = 0..n} k*binomial(2*n+1, k).
 A303609 a(n) = 2*n^3 + 9*n^2 + 9*n.
 A303611 a(n) = (-1 - (-2)^(n-2)) mod 2^n.
 A303649 Number of involutions of [n] having exactly one peak.
 A303658 Decimal expansion of the alternating sum of the reciprocals of the triangular numbers.
 A303692 a(n) = n^2*(2*n - 3 - (-1)^n)/4.
+A303734 a(n) = ((2n+1)^(2n^2+2n)+(2n^2+2n)^(2n+1))/(2n^2+2n+1).
 A303809 Multiplicative with a(p^k) = 2^a(k).
 A303812 Generalized 28-gonal (or icosioctagonal) numbers: m*(13*m - 12) with m = 0, +1, -1, +2, -2, +3, -3, ...
 A303813 Generalized 19-gonal (or enneadecagonal) numbers: m*(17*m - 15)/2 with m = 0, +1, -1, +2, -2, +3, -3, ...
@@ -270,9 +296,11 @@ A303985 Decimal expansion of 2*sin(45*Pi/128).
 A304022 Decimal expansion of the solution to (1 - x)*(1 + x)^x = x^x.
 A304029 Decimal expansion of positive root of cos(x) - cosh(x) + 1.
 A304117 If n = Product (p_j^k_j) then a(n) = Product (pi(p_j)*k_j), where pi() = A000720.
+A304126 a(n) = (6*n)!*(4*n)!/((2*n)!*(3*n)!*(5*n)!).
 A304157 a(n) is the first Zagreb index of the linear phenylene G[n], defined pictorially in the Darafsheh reference.
 A304158 a(n) is the second Zagreb index of the linear phenylene G[n], defined pictorially in the Darafsheh reference (Fig. 3).
 A304159 a(n) = 2*n^3 - 4*n^2 + 6*n - 2 (n>=1).
+A304160 a(n) = n^4 - 3*n^3 + 6*n^2 - 5*n + 2 (n >= 1).
 A304161 a(n) = 2*n^3 - 4*n^2 + 10*n - 2 (n>=1).
 A304162 a(n) = n^4 - 3*n^3 + 9*n^2 - 7*n + 5 (n>=1).
 A304163 a(n) = 9*n^2 - 3*n + 1 with n>0.
@@ -286,6 +314,7 @@ A304170 a(n) = 32*3^n + 18*2^n - 116 (n>=1).
 A304171 a(n) = 87*2^n - 38 (n>=0).
 A304172 a(n) = 99*2^n - 45 (n>=0).
 A304182 Number of primitive inequivalent mirror-symmetric sublattices of rectangular lattice of index n.
+A304202 a(n) = (2*n-3)*4^(n-1) - 2*binomial(2*n, n-1).
 A304203 If n = Product (p_j^k_j) then a(n) = Product (p_j^prime(k_j)).
 A304205 Numbers k such that 24*k + 6 is congruent to 0 (mod 49).
 A304293 Number of points of a Koblitz curve E: y^2 + x*y = x^3 + a*x^2 + 1 over a field with 2^n elements.
@@ -336,6 +365,7 @@ A304578 a(n) = (n^2 + 1) * 5^n + (n^2 + 2) * 3^n.
 A304579 a(n) = (n^2 + 1)*(n^2 + 2).
 A304580 Period 16: repeat 1,8,3,6,5,4,7,2,9,0,7,2,5,4,3,6.
 A304583 Period 18: repeat 1,8,3,6,5,4,7,2,9,0,9,2,7,4,5,6,3,8.
+A304589 a(n) = (n!)^3 * Sum_{k=1..n-1} 1/(k*(n-k))^3.
 A304605 a(n) = 48*2^n + 26 (n>=1).
 A304606 a(n) = 54*2^n + 28 (n >= 1).
 A304607 a(n) = 252*2^n + 140 (n>=1).
@@ -351,6 +381,8 @@ A304616 a(n) = 81*n^2 - 69*n + 24.
 A304617 a(n) = 324*n^2 - 564*n + 321 (n>=1).
 A304618 a(n) = 108*n^2 - 228*n + 114 (n>=2).
 A304619 a(n) = 324*n^2 - 804*n + 468 (n>=2).
+A304654 a(n) = (n!)^2 * Sum_{k=1..n-1} 1/(k^2*(n-k)).
+A304655 a(n) = (n!)^3 * Sum_{k=1..n-1} 1/(k^3*(n-k)^2).
 A304656 Decimal expansion of Pi*sqrt(3).
 A304659 a(n) = n*(n + 1)*(16*n - 1)/6.
 A304723 a(n) = 5^(n-1)*(3^n - 1)/2.
@@ -379,6 +411,7 @@ A304973 Number of achiral color patterns (set partitions) for a row or loop of l
 A304974 Number of achiral color patterns (set partitions) for a row or loop of length n using exactly 4 colors (sets).
 A304975 Number of achiral color patterns (set partitions) for a row or loop of length n using exactly 5 colors (sets).
 A304976 Number of achiral color patterns (set partitions) for a row or loop of length n using exactly 6 colors (sets).
+A304980 a(n) = 4^n * (1 - 4^n) * Bernoulli(2*n) / (2*n) + EulerE(2*n).
 A304993 a(n) = n*(n + 1)*(7*n + 5)/6.
 A304995 Expansion of g.f. (1 + 6*x + 6*x^2 + 6*x^3 + x^4 + 6*x^5)/((1 - x)*(1 + x^4)).
 A305002 Expansion of (1 + 20*x + 30*x^2 + 50*x^3 + 7*x^4 + 10*x^5)/((1 - x)*(1 + x^4)).
@@ -443,6 +476,8 @@ A305412 a(n) = F(n)*F(n+1) + F(n+2), where F = A000045 (Fibonacci numbers).
 A305413 a(n) = Fibonacci(11*n)/89.
 A305444 a(n) = Product_{p is odd and prime and divisor of n} (p - 2).
 A305461 The number of one-digit numbers, k, in base n such that k^2 and k^3 end in the same digit.
+A305465 a(n) = Sum_{k=0..floor(n/2)} ((n-k)!/k!)*binomial(n-k,k)*n^(n-2*k).
+A305467 a(n) = Sum_{k=0..floor(n/2)} ((n-k)!/k!)*binomial(n-k,k)*n^(n-2*k)*(-1)^k.
 A305492 a(n) = ((1 + y)^n - (1 - y)^n)/y with y = sqrt(8).
 A305539 a(n) is a generalized pentagonal number such that 2*a(n) is also a generalized pentagonal number.
 A305548 a(n) = 27*n.
@@ -453,10 +488,12 @@ A305624 Number of chiral pairs of rows of n colors with exactly 4 different colo
 A305625 Number of chiral pairs of rows of n colors with exactly 5 different colors.
 A305626 Number of chiral pairs of rows of n colors with exactly 6 different colors.
 A305650 a(n) = -1/3 * (u^n-1)*(v^n-1) with u = 1+sqrt(3), v = 1-sqrt(3).
+A305693 a(n) = binomial(4*n, 2*n) - 4*n*binomial(2*n-2, n-1).
 A305721 Crystal ball sequence for the lattice C_7.
 A305722 Crystal ball sequence for the lattice C_8.
 A305723 Crystal ball sequence for the lattice C_9.
 A305724 Crystal ball sequence for the lattice C_10.
+A305739 a(n) = n!*T(n) - 1, where T(n) is the n-th triangular number.
 A305750 Number of achiral color patterns (set partitions) in a row or cycle of length n with 4 or fewer colors (subsets).
 A305751 Number of achiral color patterns (set partitions) in a row or cycle of length n with 5 or fewer colors (subsets).
 A305752 Number of achiral color patterns (set partitions) in a row or cycle of length n with 6 or fewer colors (subsets).
@@ -473,22 +510,37 @@ A305863 a(n) = 6144*5^n - 12288*4^n + 7616*3^n - 1472*2^n + 41.
 A305880 A base 3/2 reverse sorted Fibonacci sequence that starts with terms 2211 and 2211. The terms are interpreted as numbers written in base 3/2. To get a(n+2), add a(n) and a(n+1), write the result in base 3/2 and sort the digits into decreasing order, omitting all zeros.
 A305889 a(n) = 3*a(n-2) + a(n-4), a(0)=a(1)=0, a(2)=1, a(3)=2.
 A306016 Decimal expansion of -zeta'(2)/zeta(2).
+A306071 Decimal expansion of Sum_{n>=1} (-1)^omega(n) phi(n)^2/n^4, where omega(n) is the number of distinct prime factors of n (A001221) and phi is Euler's totient function (A000010).
+A306174 a(n) = (prime(n)^6 - 1)/504.
+A306190 a(n) = p^2 - p - 1 where p = prime(n), the n-th prime.
+A306192 a(n) = (n - 1)*prime(n + 1).
+A306193 a(n) = Product_{k=0..n} (1 + n!/k!).
 A306198 Multiplicative with a(p^e) = p^(e-1)*(p^2 - p - 1).
+A306206 a(n) = Sum_{k=0..n} (n^2)!/((n^2-n*k)!*n!^k).
+A306207 a(n) = Sum_{k=0..n} (n^2)!/((n^2-n*k)!*k!^n).
+A306237 a(n) = primorial prime(n)#/prime(n - 1).
+A306241 a(n) = Sum_{k=0..n} (k*n)!/n!^k.
 A306243 Decimal expansion of Sum_{n>=2} log(n)/n!.
+A306258 a(n) = floor(n^2/4)*n!.
 A306262 Difference between maximum and minimum sum of products of successive pairs in permutations of [n].
 A306277 Numbers congruent to 1 or 8 mod 10.
 A306278 Numbers congruent to 2 or 11 mod 14.
 A306279 Numbers congruent to 3 or 18 mod 22.
+A306280 a(n) = Sum_{k=0..n} binomial(n,k)*binomial(n^2+k,k).
 A306285 Numbers congruent to 4 or 21 mod 26.
+A306290 a(n) = 1/(Integral_{x=0..1} (x^3 - x^4)^n dx).
 A306293 Number of binary words of length n such that in every prefix and in every suffix the number of 0's and the number of 1's differ by at most two.
 A306306 Number of binary words of length n such that in every prefix and in every suffix the difference between the number of 1's and the number of 0's is in the interval [-2,3].
 A306315 Number of binary words of length n such that the difference between the number of 1's and the number of 0's is in the interval [-2,3] for every prefix and in the interval [-3,2] for every suffix.
 A306324 Decimal expansion of 2*Pi*tanh(sqrt(5/3)*Pi/2)/sqrt(15).
+A306328 If n = Product (p_j^k_j) then a(n) = Sum (p_j)^Product (k_j).
+A306329 If n = Product (p_j^k_j) then a(n) = Product (p_j)^Sum (k_j).
 A306331 Numbers congruent to 6 or 31 mod 38.
 A306334 a(n) is the number of different linear hydrocarbon molecules with n carbon atoms.
 A306351 Number of ways to split an n-cycle into connected subgraphs all having at least 4 vertices.
 A306357 Number of nonempty subsets of {1, ..., n} containing no three cyclically successive elements.
 A306368 a(n) = numerator of (n + 3)*(n + 4)/((n + 1)*(n + 2)).
+A306377 a(n) = n^(n+1) - Sum_{k=1..n-1} k^(k+1).
 A306379 Dirichlet convolution of psi(n) with itself.
 A306380 Squares of the form 5*k^2 + 5.
 A306381 a(n) is the number of semimagic 4 X 3 matrices whose entries are nonnegative integers, with row sum = 3*n and column sum = 4*n.
@@ -496,30 +548,40 @@ A306399 a(1)=1; a(n) = number of occurrences of a(n-1) if a(n-1) is odd; a(n) = 
 A306408 a(n) = Sum_{d|n} (-1)^omega(n/d) * d.
 A306411 a(n) = phi(n^6) = n^5*phi(n).
 A306412 a(n) = phi(n^8) = n^7*phi(n).
+A306426 Sum of the smallest side lengths of all integer-sided triangles with perimeter n whose largest side length is prime.
 A306447 Number of (undirected) Hamiltonian cycles in the n-antiprism graph.
+A306464 Sum of the largest side lengths of all integer-sided triangles with perimeter n whose largest side length is prime.
 A306472 a(n) = 37*27^n.
 A306504 Expansion of 1/(x^6+2*x^5-x^4-4*x^3-x^2-2*x+1).
 A306545 Number of permutations p of [2n+2] such that min_{j=1..2n+2} |p(j)-j| = n.
 A306561 Square numbers that are also central polygonal numbers (i.e., square numbers found in the Lazy Caterer's sequence).
 A306603 a(n) = (2 cos(Pi/15))^n + (2 cos(7 Pi/15))^n + (2 cos(11 Pi/15))^n + (2 cos(13 Pi/15))^n.
+A306609 a(n) = Sum_{k=0..n} k*binomial(4*n+2,2*k).
 A306610 a(n) = (2*cos(Pi/15))^(-n) + (2*cos(7*Pi/15))^(-n) + (2*cos(11*Pi/15))^(-n) + (2*cos(13*Pi/15))^(-n), for n >= 1.
 A306611 The middle coefficient in the minimal polynomial for (2*cos(Pi/15))^n.
 A306633 Decimal expansion of zeta(2)/zeta(3).
 A306637 a(n) = Fibonacci(n) * A128834(n).
+A306644 a(n) = Sum_{k=0..n} (n^2)!/(k! * (n-k)!)^n.
 A306648 Decimal expansion of 3 + 36/(5*sqrt(3)*Pi) + 48/(5*Pi^2).
 A306672 Partial sums of the even Lucas numbers (A014448).
 A306712 Decimal expansion of 3*sqrt(3)/Pi.
 A306721 a(n) = Sum_{k=0..n} binomial(k, 7*(n-k)).
+A306728 a(n) = Product_{i=1..n, j=1..n} (i*(i+1) + j*(j+1)).
+A306729 a(n) = Product_{i=0..n, j=0..n} (i! + j!).
 A306752 a(n) = Sum_{k=0..n} binomial(k, 8*(n-k)).
 A306753 a(n) = Sum_{k=0..n} binomial(k, 9*(n-k)).
 A306755 a(n) = a(n-6) + a(n-7) with a(0)=7, a(1)=...=a(5)=0, a(6)=6.
 A306756 a(n) = a(n-7) + a(n-8) with a(0)=8, a(1)=...=a(6)=0, a(7)=7.
 A306757 a(n) = a(n-8) + a(n-9) with a(0)=9, a(1)=...=a(7)=0, a(8)=8.
 A306758 a(n) = a(n-9) + a(n-10) with a(0)=10, a(1)=...=a(8)=0, a(9)=9.
+A306760 a(n) = Product_{i=1..n, j=1..n} (i*j + 1).
 A306764 a(n) is a sequence of period 12: repeat [1, 1, 6, 2, 1, 3, 2, 2, 3, 1, 2, 6].
 A306770 Decimal expansion of Sum_{k>=0} 1/(k! + (k+1)! + (k+2)!).
 A306771 Numbers m such that m = i + j = i * k and phi(m) = phi(i) + phi(j) = phi(i) * phi(k) for some i, j, k, where phi is the Euler totient function A000010.
+A306789 a(n) = Product_{k=0..n} binomial(n + k, n).
 A306811 Decimal expansion of Pi/(Pi - 1) = 1 + 1/Pi + 1/Pi^2 + ... .
+A306842 a(n) = Sum_{d|n} binomial(n,d)*binomial(n,n/d).
+A306843 a(n) = Sum_{d|n} binomial(n,d)^3.
 A306847 a(n) = Sum_{k=0..floor(n/6)} binomial(n,6*k).
 A306852 a(n) = Sum_{k=0..floor(n/7)} binomial(n,7*k).
 A306858 Decimal expansion of 1 - 1/(1*3) + 1/(1*3*5) - 1/(1*3*5*7) + ...
@@ -540,6 +602,7 @@ A307000 Number of unitary rings with additive group (Z/nZ)^2. Equivalently, numb
 A307018 Total number of parts of size 3 in the partitions of n into parts of size 2 and 3.
 A307028 Longest path length in the stacked book graph S_{n+1} square P_n.
 A307029 Decimal expansion of the average distance of a point from a line that passes through another 2 points, when the 3 points are randomly selected within a unit-radius disk.
+A307031 n to the power n double factorial, n^(n!!).
 A307036 Decimal expansion of Sum_{k >= 1} sigma_3(k)/k!, where sigma_3(k) is the sum of cubes of the divisors of k (A001158).
 A307037 The unitary analog of the alternating sum-of-divisors function (A206369).
 A307040 a(n) = Sum_{k=0..floor(n/6)} (-1)^k*binomial(n,6*k).
@@ -548,8 +611,14 @@ A307044 a(n) = Sum_{k=0..floor(n/8)} (-1)^k*binomial(n,8*k).
 A307045 a(n) = Sum_{k=0..floor(n/9)} (-1)^k*binomial(n,9*k).
 A307053 Decimal expansion of e + Pi + e*Pi + e^Pi + Pi^e + Pi*sqrt(e) + e*sqrt(Pi).
 A307054 Decimal expansion of Pi*sqrt(e) + e*sqrt(Pi).
+A307066 a(n) = exp(-1) * Sum_{k>=0} (n*k + 1)^n/k!.
+A307080 a(n) = exp(1) * Sum_{k>=0} (-1)^k*(n*k + 1)^n/k!.
 A307086 Decimal expansion of 4*(5 - sqrt(5)*log(phi))/25, where phi is the golden ratio (A001622).
 A307089 Expansion of (1 - x)^4/((1 - x)^6 + x^6).
+A307091 a(n) = Sum_{k=0..floor(n/2)} (-1)^k * binomial(n,2*k)^2.
+A307093 a(n) = Sum_{k=0..n} (-1)^k * binomial(n,k^2).
+A307094 a(n) = Sum_{k=0..n} (-1)^k * binomial(n^2,k^2).
+A307158 a(n) = Sum_{k=0..floor(n/3)} (-1)^k * binomial(n,3*k)^2.
 A307168 First class of all proper positive solutions x1(n) = a(n) of the Pell equation x^2 - 7*y^2 = 9.
 A307169 First class of all proper positive solutions y1(n) = a(n) of the Pell equation x^2 - 7*y^2 = 9.
 A307172 Second class of all proper positive solutions x2(n) of the Pell equation x^2 - 7*y^2 = 9.
@@ -561,7 +630,9 @@ A307202 Coordination sequence for trivalent node of type alpha' in the first Moo
 A307203 Coordination sequence for trivalent node of type alpha'' in the first Moore pentagonal tiling.
 A307204 Coordination sequence for trivalent node of type alpha'''' in the first Moore pentagonal tiling.
 A307205 Coordination sequence for tetravalent node in the first Moore pentagonal tiling.
+A307210 a(n) = Product_{i=1..n, j=1..n} (i^3 + j^3 + 1).
 A307229 Decimal expansion of (3*exp(1/2) - 1)/2.
+A307233 a(n) = Product_{k=1..n} (k^2 + k + 1) mod n.
 A307234 Decimal expansion of 2/3 + Pi/6 + sqrt(3)/4.
 A307235 Decimal expansion of sqrt(2) + sqrt((3-3*sqrt(3)+Pi)/3).
 A307237 Decimal expansion of 2 + (-6 + (1+sqrt(3))*Pi)*sqrt(2/(15*(2*Pi-3 +(Pi-3)*sqrt(3)))).
@@ -574,7 +645,10 @@ A307273 Partial sums of A307203.
 A307274 Partial sums of A307204.
 A307275 Partial sums of A307205.
 A307276 Partial sums of A307270.
+A307354 a(n) = Sum_{0<=i<=j<=n} (-1)^(i+j) * (i+j)!/(i!*j!).
 A307370 Number of integer partitions of n with 2 distinct parts, none appearing more than twice.
+A307376 a(n) = 1/n! * Sum_{k=0..n} (2*n+k)!/((n-k)!*k!*2^k).
+A307379 Decimal expansion of Sum_{n >= 1} 2/(k(n)*(k(n) + 1)), with k = A018252 (nonprime numbers).
 A307380 Number of quintic primitive Dirichlet characters modulo n.
 A307381 Number of sextic primitive Dirichlet characters modulo n.
 A307382 Number of septic primitive Dirichlet characters modulo n.
@@ -594,18 +668,27 @@ A307465 Number of Catalan words of length n avoiding the pattern 110.
 A307466 Number of Catalan words of length n avoiding the pattern 210.
 A307469 a(n) = 2*a(n-1) + 6*a(n-2) for n >= 2, a(0) = 1, a(1) = 5.
 A307559 a(n) = floor(n/3)*(n - floor(n/3))*(n - floor(n/3) - 1).
+A307618 A Calabi-Yau period integral: a(n) = C(4*n,2*n)*C(2*n,n)^3.
 A307621 Number of cycles in the n-dipyramidal graph.
+A307642 a(n) = n!*Sum_{i=1..n} (Sum_{j=1..i} (i/j)).
 A307654 a(n) = Product_{p|n, p prime} (1 - p^p).
+A307663 a(n) = (n-1)!*(Sum_{i=1..n} Sum_{j=1..i} binomial(i,j)*i/j).
 A307677 a(0) = a(1) = a(2) = a(3) = 1; thereafter a(n) = a(n-1) + a(n-2) + a(n-4).
 A307681 Difference between the number of diagonals and the number of sides for a convex n-gon.
 A307685 Clique covering number of the n-Sierpinski gasket graph.
+A307686 Sum of the smallest side lengths of all integer-sided triangles with perimeter n.
 A307688 a(n) = 2*a(n-1)-2*a(n-2)+a(n-3)+2*a(n-4) with a(0)=a(1)=0, a(2)=2, a(3)=3.
 A307702 Clique covering number of the n-Sierpinski tetrahedron graph.
 A307715 Decimal expansion of Sum_{t>0} log((t + 1)/t)^2.
 A307717 Number of palindromic squares, k^2, of length n such that k is also palindromic.
+A307728 Sum of the perimeters of all acute integer triangles with perimeter n.
+A307729 Sum of the smallest sides of all acute integer triangles with perimeter n.
+A307736 Sum of the largest sides of all acute integer triangles with perimeter n.
 A307813 a(n) = (5/32)*4^n - floor((n^2 + 1)/2)*2^(n - 2).
 A307848 The number of exponential infinitary divisors of n.
 A307849 Number of ways to pay n dollars using Canadian coins, that is: nickels (5 cents), dimes (10 cents), quarters (25 cents), loonies (100 cents or $1 coins) and toonies ($2 coins).
+A307868 Decimal expansion of the asymptotic mean of phi(k)/psi(k), where phi(k) is Euler totient function (A000010) and psi(k) is Dedekind psi function (A001615).
+A307869 Decimal expansion of the asymptotic mean of d(k)/2^omega(k), where d(k) is the number of divisors of k (A000005) and omega(k) is the number of its distinct prime divisors (A001221).
 A307918 Number of (undirected) paths in the n-dipyramidal graph.
 A307921 Number of (undirected) paths in the n-book graph.
 A307939 Number of (undirected) Hamiltonian paths in the n-dipyramidal graph.
@@ -613,19 +696,33 @@ A307983 Consider a pentagonal bipyramid with its seven vertices P_1, ..., P_7 ly
 A307985 Number of integer-sided triangles with perimeter n and sides a, b, and c such that a <= b <= c and b|n.
 A308025 a(n) = n*(2*n - 3 - (-1)^n)*(5*n - 2 + (-1)^n)/16.
 A308026 a(n) = n*(2*n - 3 - (-1)^n)*(11*n + (-1)^n)/24.
+A308037 a(n) = Sum_{d|n} Stirling2(n,d).
 A308038 a(n) = Sum_{i=1..floor((n-1)/2)} i * (n-i)^2.
+A308042 Decimal expansion of the asymptotic mean of d_3(k)/ud_3(k), where d_3(k) is the number of ordered factorizations of k as product of 3 divisors (A007425) and ud_3(k) = 3^omega(k) is the unitary analog of d_3 (A074816).
+A308043 Decimal expansion of the asymptotic mean of 2^omega(k)/d(k), where omega(k) is the number of distinct prime divisors of k (A001221) and d(k) is its number of divisors (A000005).
 A308056 a(1) = 1, a(n) is the sum of the divisors d of n such that d and n are exponentially coprime.
 A308066 Number of triangles with perimeter n whose side lengths are even.
 A308067 Number of integer-sided triangles with perimeter n whose longest side length is odd.
 A308089 Sum of the perimeters of all integer-sided triangles with perimeter n.
+A308100 Sum of the largest sides of all integer-sided triangles with prime sides and perimeter n.
+A308102 Sum of the perimeters of all integer-sided scalene triangles with perimeter n.
+A308107 Sum of the smallest side lengths of all integer-sided scalene triangles with perimeter n.
+A308108 Sum of the largest side lengths of all integer-sided scalene triangles with perimeter n.
 A308123 Sum of the perimeters of all integer-sided isosceles triangles with perimeter n.
 A308124 a(n) = (2 + 7*4^n)/3.
 A308134 Number of (undirected) Hamiltonian paths in the n-Hanoi graph.
 A308136 Number of (undirected) Hamiltonian paths in the 2n-crossed prism graph.
 A308137 Number of (undirected) Hamiltonian paths on the n-prism graph.
+A308157 Sum of the perimeters of all integer-sided obtuse triangles with perimeter n.
+A308165 Sum of the perimeters of all integer-sided triangles with perimeter n and prime sides.
 A308189 Numbers of the form t_n or t_n + t_{n+1} where {t_n} are the tribonacci numbers A000073.
 A308196 Partial sums of A063808.
+A308214 Sum of the smallest side lengths of all integer-sided obtuse triangles with perimeter n.
+A308216 Sum of the largest side lengths of all integer-sided obtuse triangles with perimeter n.
 A308217 a(n) is the multiplicative inverse of A001844(n) modulo A001844(n+1); where A001844 is the sequence of centered square numbers.
+A308275 Sum of the perimeters of the integer-sided triangles with perimeter n whose sides lengths are square numbers.
+A308276 Sum of the smallest side lengths of all integer-sided triangles with perimeter n whose sides are square numbers.
+A308277 Sum of the largest side lengths of all integer-sided triangles with perimeter n whose sides are square numbers.
 A308303 Number of integer-sided triangles with perimeter n and at least one even side length.
 A308305 a(n) = s(n,n) + s(n,n-1) + s(n,n-2), where s(n,k) are the unsigned Stirling numbers of the first kind (see A132393).
 A308314 Decimal expansion of Sum_{k>=1} (1/A055642(k)^A055642(k)) where A055642(k) is the number of digits of the integer k.
@@ -637,15 +734,25 @@ A308350 Number of maximum irredundant sets in the n-web graph.
 A308385 a(n) is the last square visited by fers moves on a spirally numbered (2n-1) X (2n-1) board, moving to the lowest available unvisited square at each step.
 A308401 Number of bracelets (turnover necklaces) of length n that have no reflection symmetry and consist of 6 white beads and n-6 black beads.
 A308422 a(n) = n^2 if n odd, 3*n^2/4 if n even.
+A308434 a(n) = n! + n!!.
 A308436 Expansion of 1/((1-2*x)*(1-4*x)*(1-8*x)*(1-16*x)*(1-32*x)).
+A308490 a(0) = 1, a(n) = Sum_{k=1..n} stirling2(n,k) * k^(2*k).
+A308491 a(0) = 1, a(n) = Sum_{k=1..n} stirling2(n,k) * k^(3*k).
 A308492 Expansion of Sum_{i>=1} mu(i) * x^i * Product_{j>=1} (1 - x^(i*j))^24.
 A308511 Decimal expansion of Sum_{k>=1} (k^(1/k^k) - 1).
+A308512 Sum of the smallest side lengths of all integer-sided triangles with perimeter n whose smallest side length is prime.
+A308513 Sum of the largest side lengths of all integer-sided triangles with perimeter n whose smallest side length is prime.
+A308538 a(n) = exp(1) * Sum_{k>=0} (-1)^k*(k*(k + 1))^n/k!.
+A308565 a(n) = Sum_{k=0..n} binomial(n,k) * Stirling1(n,k) * k!.
+A308572 a(n) = Fibonacci(2*prime(n)).
 A308579 a(n) = (9*2^n - 6*n - 10)/2.
 A308580 a(n) = 3*2^n + n^2 - n.
 A308585 a(n) = 2^(n + 3) - 10*n - 6.
 A308589 Number of minimal edge covers in the (2n-1)-triangular snake graph.
 A308591 Number of minimal total dominating sets in the (2n-1)-triangular snake graph.
 A308592 Number of total dominating sets in the (2n-1)-triangular snake (for n > 1).
+A308593 a(n) = Sum_{d|n} d^(n^2/d).
+A308594 a(n) = Sum_{d|n} d^(d+n).
 A308600 Number of (not necessarily maximal) cliques in the n X n antelope graph.
 A308602 Number of (not necessarily maximal) cliques in the n-cycle graph.
 A308604 Number of (not necessarily maximal) cliques in the n X n fiveleaper graph.
@@ -656,8 +763,20 @@ A308626 Van Eck sequence on a square spiral on a 2-D grid.
 A308628 A Van Eck-type sequence on the triangular lattice.
 A308637 Decimal expansion of Pi^3/Zeta(3).
 A308642 Decimal expansion of cosh(sqrt(13/3)*Pi/2)*sech(sqrt(5/3)*Pi/2).
+A308647 a(n) = exp(1) * Sum_{k>=0} (-1)^k*k^(2*n+1)/k!.
 A308659 a(1)=1; for n > 1, a(n) is the length of the longest palindromic suffix of (a(1), ..., a(n-1)).
 A308666 Decimal expansion of sinh(sqrt(2)*Pi)/(3*sqrt(2)*Pi).
+A308668 a(n) = Sum_{d|n} d^(n/d+n).
+A308670 a(n) = Sum_{d|n} d^(d*n).
+A308671 a(n) = Sum_{d|n} d^(d^2).
+A308672 a(n) = Sum_{d|n} d^(d^3).
+A308675 a(n) = Sum_{d|n} d^(d^2 * n).
+A308688 a(n) = Sum_{d|n} d^(2*n/d - 1).
+A308689 a(n) = Sum_{d|n} d^(3*n/d - 2).
+A308692 a(n) = Sum_{d|n} d^(2*(n/d - 1)).
+A308693 a(n) = Sum_{d|n} d^(3*(n/d - 1)).
+A308696 a(n) = Sum_{d|n} d^(2*d).
+A308697 a(n) = Sum_{d|n} d^(3*d).
 A308700 a(n) = n * 2^(n - 2) * (2^(n - 1) - 1).
 A308709 Start with 3, divide by 3, multiply by 2, multiply by 3, multiply by 2, repeat.
 A308713 Decimal expansion of sqrt(2)*sinh(sqrt(2)*Pi)/(33*Pi).
@@ -666,9 +785,22 @@ A308715 Decimal expansion of cosh(Pi/2).
 A308716 Decimal expansion of 2*sinh(Pi/2)/Pi.
 A308717 Decimal expansion of cosh(sqrt(3)*Pi/2)*sech(Pi/2).
 A308718 Decimal expansion of Pi*sech(Pi/2)/2.
+A308753 a(n) = Sum_{d|n} d^(2*(d-1)).
+A308755 a(n) = Sum_{d|n} d^(d-2).
+A308756 a(n) = Sum_{d|n} d^(2*(d-2)).
+A308757 a(n) = Sum_{d|n} d^(3*(d-2)).
+A308763 a(n) = Sum_{d|n} d^(n-2).
 A308807 a(n) = 4*5^(n-1) + n.
+A308814 a(n) = Sum_{d|n} n^(d-1).
+A308820 a(n) = Product_{k=1..n} ceiling(n/k)!.
+A308864 a(n) = Sum_{k>=0} (n*k + 1)^n/2^(k+1).
+A308865 a(n) = Sum_{k>=0} k^(2*n+1)/2^(k+1).
+A308866 a(n) = Sum_{k>=0} k^(2^n)/2^(k+1).
 A308900 An explicit example of an infinite sequence with a(1)=1 and, for n >= 2, a(n) and S(n) = Sum_{i=1..n} a(i) have no digit in common.
 A308914 Number of unordered pairs of disjoint self-avoiding paths with nodes that cover all vertices of a convex n-gon; one node paths are not allowed.
+A308941 a(n) = Product_{k=1..n} |Stirling1(n,k)| * k!.
+A308942 a(n) = Product_{k=1..n} Stirling2(n,k) * k!.
+A308943 a(n) = Product_{d|n} binomial(n,d).
 A308973 Langton's ant on a truncated square tiling: number of black cells after n moves of the ant when starting on an octagon and looking towards an edge where the tile meets another octagon.
 A308993 Multiplicative with a(p) = 1 and a(p^e) = p^a(e) for any e > 1 and prime number p.
 A309000 Number of strings of length n from a 3-symbol alphabet (A,B,C, say) containing at least one "A" and at least two "B"s.
@@ -676,14 +808,21 @@ A309002 Multiplicative with a(p) = p^2 and a(p^e) = p^a(e) for any e > 1 and pri
 A309037 Exponential Demlo sequence, like 12345...54321, but for powers of 2 instead.
 A309070 a(n) is the number of tiles of a chosen color on the front side of the Rubik Cube after n repetitions of the following procedure: rotate the right side by a 1/4 turn clockwise, then rotate the whole cube around the front-back axis by a 1/4 turn clockwise.
 A309075 Total number of black cells after n iterations of Langton's ant with two ants on the grid placed side-by-side on neighboring squares and initially looking in the same direction.
+A309081 a(n) = n - floor(n/2^2) + floor(n/3^2) - floor(n/4^2) + ...
+A309082 a(n) = n - floor(n/2^3) + floor(n/3^3) - floor(n/4^3) + ...
+A309083 a(n) = n - floor(n/2^4) + floor(n/3^4) - floor(n/4^4) + ...
 A309091 Decimal expansion of 4/(Pi-2).
 A309117 Number of perfect matchings on a triangular lattice of width 4 and length n.
 A309118 Number of tiles added at iteration n when successively, layer by layer, building a symmetric patch of a rhombille tiling around a central star of six rhombs.
 A309153 a(n) = A000203(n)*A001227(n).
+A309169 a(n) = Product_{d|n} |Stirling1(n,d)|.
+A309171 a(n) = Product_{d|n} Stirling2(n,d).
 A309211 Decimal expansion of a solution to x = 3*tanh(x).
+A309212 Nearest integer to (4/3)^n.
 A309214 a(0)=0; thereafter a(n) = a(n-1)+n if a(n-1) even, otherwise a(n) = a(n-1)-n.
 A309215 a(0)=0; thereafter a(n) = a(n-1)+n if a(n-1) odd, otherwise a(n) = a(n-1)-n.
 A309243 Completely multiplicative with a(p) = p * a(p-1) for any prime number p.
+A309255 a(n) = n + 1 - Sum_{k=0..n} (Stirling1(n,k) mod 2).
 A309294 (1/2) times the sum of the elements of all subsets of [n] whose sum is divisible by two.
 A309295 (1/3) times the sum of the elements of all subsets of [n] whose sum is divisible by three.
 A309296 (1/4) times the sum of the elements of all subsets of [n] whose sum is divisible by four.
@@ -693,17 +832,21 @@ A309299 (1/7) times the sum of the elements of all subsets of [n] whose sum is d
 A309300 (1/8) times the sum of the elements of all subsets of [n] whose sum is divisible by eight.
 A309315 Number of 5-colorings of an n-wheel graph.
 A309324 Expansion of Sum_{k>=1} psi(k) * x^k/(1 + x^k), where psi = Dedekind psi function (A001615).
+A309327 a(n) = Product_{k=1..n-1} (4^k + 1).
 A309330 Numbers k such that 10*k^2 + 40 is a square.
 A309331 Expansion of (x+x^3+x^5)/(1-x-3*x^3-x^5).
 A309335 a(n) = n^3 if n odd, 7*n^3/8 if n even.
 A309336 a(n) = n^4 if n odd, 15*n^4/16 if n even.
 A309337 a(n) = n^3 if n odd, 3*n^3/4 if n even.
 A309338 a(n) = n^4 if n odd, 7*n^4/8 if n even.
+A309368 a(n) = Sum_{d|n} prime(n/d)^d.
 A309372 a(n) = n^2 - n^3 + n^4.
 A309379 Number of unordered pairs of 4-colorings of an n-wheel that differ in the coloring of exactly one vertex.
 A309380 Number of unordered pairs of 5-colorings of an n-wheel that differ in the coloring of exactly one vertex.
+A309398 a(n) is the nearest integer to log(log(10^n)).
 A309419 Decimal expansion of e/(e-2).
 A309420 Decimal expansion of 4/(3*Pi-8).
+A309472 a(n) = n^n - n * n!.
 A309492 a(1) = a(2) = 1, a(3) = 3, a(4) = 5, a(5) = 2; a(n) = a(n-a(n-2)) + a(n-a(n-3)) for n > 5.
 A309494 a(1) = a(2) = a(3) = a(5) = 1, a(4) = 2; a(n) = a(n-a(n-3)) + a(n-a(n-4)) for n > 5.
 A309496 a(1) = 1, a(2) = 3, a(3) = a(4) = a(6) = 6, a(5) = 2, a(7) = 4; a(n) = a(n-a(n-4)) + a(n-a(n-5)) for n > 7.
@@ -712,6 +855,9 @@ A309512 Sum of the odd parts in the partitions of n into 3 parts.
 A309513 Number of even parts in the partitions of n into 3 parts.
 A309523 Start with a(1) = 1 and apply certain patterns of operations on a(n-1) to obtain a(n) as described in comments.
 A309554 a(1) = a(6) = 1, a(2) = a(3) = a(8) = 2, a(4) = a(7) = 7, a(5) = 5; a(n) = a(n-a(n-1)) + a(n-a(n-3)) for n > 8.
+A309618 a(n) = Sum_{k=0..floor(n/2)} k! * 2^k * (n - 2*k)!.
+A309619 a(n) = Sum_{k=0..floor(n/2)} k! * (n - 2*k)!.
+A309675 a(n) = 4^n^2 + n!.
 A309683 Number of odd parts appearing among the smallest parts of the partitions of n into 3 parts.
 A309684 Sum of the odd parts appearing among the smallest parts of the partitions of n into 3 parts.
 A309685 Number of even parts appearing among the smallest parts of the partitions of n into 3 parts.
@@ -749,10 +895,14 @@ A309880 Sum of the odd parts appearing among the fourth largest parts in the par
 A309881 Number of even parts appearing among the fourth largest parts of the partitions of n into 5 parts.
 A309882 Sum of the even parts appearing among the fourth largest parts of the partitions of n into 5 parts.
 A309907 a(n) is the square of the number consisting of one 1 and n 3's: (133...3)^2.
+A309910 a(n) = Sum_{k=1..n} (-1)^(n-k) * Stirling1(n,k) * floor(n/k).
+A309911 a(n) = Sum_{k=1..n} Stirling2(n,k) * floor(n/k).
+A309912 a(n) = Product_{p prime, p <= n} floor(n/p).
 A309926 Decimal expansion of Pi^5/Zeta(5).
 A309927 Decimal expansion of Pi^7/Zeta(7).
 A309928 Decimal expansion of Pi^9/Zeta(9).
 A309929 Decimal expansion of Pi^11/Zeta(11).
+A309945 a(n) = floor(n - sqrt(2*n-1)).
 A309949 Decimal expansion of the imaginary part of the square root of 1 + i.
 A309967 a(1) = a(2) = 1, a(3) = 2, a(4) = 3, a(5) = 8, a(6) = 6, a(7) = a(8) = 4; a(n) = a(n-a(n-1)) + a(n-a(n-4)) for n > 8.
 A309970 Period 12: repeat [1, 1, 0, 0, -1, -1, -1, -1, 0, 0, 1, 1].

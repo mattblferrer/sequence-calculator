@@ -1,4 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A326011,0,formula,,1000,,(n+1)*(2^n+1)^n
+A326012,0,formula,,1000,,(n+1)*(n+2)/2*(2^n+1)^n
+A326013,0,formula,,1000,,(n+1)*(3^n+1)^n
 A326034,0,recurrence,proven,-1 0 1 1,0 0 0 1 1 2 1 2 2 2 2 3,
 A326041,1,multiplicative,,,,1 if p=2; ((prevprime(p))^(e+1)-1)/((prevprime(p))-1) if p>2
 A326042,1,multiplicative,,,,A064989(((nextprime(p))^(e+1)-1)/((nextprime(p))-1))
@@ -7,10 +10,12 @@ A326118,0,recurrence,proven,2 -1 0 1 -2 1,0 1 2 5 6 9 14 21 24,
 A326125,1,multiplicative,,,,2^e if p=2; p^e*(p^(e+1)-1)/(p-1) if p>2
 A326238,1,multiplicative,,,,2^e*(3-2^(e+1)) if p=2; p^e*(p^(e+1)-1)/(p-1) if p>2
 A326244,0,recurrence,proven,6 -8 4,1 1 2,
+A326289,0,formula,,2000,0,"2^binomial(n,2)-2^(n-1)"
 A326297,1,multiplicative,,,,(p-1)^(e-1)
 A326304,1,multiplicative,,,,a(p-1)^e+1
 A326305,1,multiplicative,,,,0 if p=2 and e=1; 2^(e-2) if p=2; (p-1)*p^(e-1) if p>2
 A326306,1,multiplicative,,,,1+(p^e-1)/(p-1)
+A326328,0,formula,,500,,(-1)^n/2*(A000364(n)+A000364(n+1))
 A326329,0,recurrence,proven,3 1 1,1 0 1,
 A326347,3,recurrence,proven,4 2 -12 -9,36 240 780 2952,
 A326355,0,recurrence,proven,10 -40 82 -91 52 -12,1 1 2 6 23 93,
@@ -21,13 +26,16 @@ A326401,1,multiplicative,,,,3^e if p=3; (p^(e+1)-1)/(p-1) if p%3=1; (p^(e+1)+(-1
 A326415,1,multiplicative,,,,-3 if e=1; 4*(-1)^e
 A326417,1,multiplicative,,,,(e+1)*(e+2)/2 if p=2; (e+1)*(e+2)*(e+3)/6 if p>2
 A326422,1,recurrence,proven,1 0 0 1 -1,3 4 6 7 13,
+A326501,0,formula,,2000,,"sum(k=0,n,(-k)^k)"
 A326503,1,multiplicative,,,,1 if p=3; (p^(e+1)-1)/(p-1) if p%3=1; ((-p)^(e+1)-1)/(-p-1) if p%3=2
 A326504,3,recurrence,proven,1 2 -2 0 0 -2 2 1 -1,1 1 2 4 6 8 12 16 23,
 A326505,4,recurrence,proven,1 2 -2 1 -1 -4 4 1 -1 2 -2 -1 1,1 1 2 5 7 11 17 27 34 50 65 94 110,
 A326506,5,recurrence,proven,1 2 -2 2 -2 -6 6 0 0 6 -6 -2 2 -2 2 1 -1,1 1 2 5 8 13 24 34 52 74 116 145 211 270 392 460 643,
 A326507,6,recurrence,proven,1 2 -2 3 -3 -8 8 -2 2 12 -12 -2 2 -8 8 3 -3 2 -2 -1 1,1 1 2 5 9 16 27 44 68 114 156 236 325 500 622 900 1143 1659 1954 2731 3277,
 A326508,7,recurrence,proven,1 2 -2 3 -3 -8 8 -1 1 10 -10 -5 5 0 0 5 -5 -10 10 1 -1 8 -8 -3 3 -2 2 1 -1,1 1 2 5 10 18 32 54 94 140 222 329 532 708 1060 1432 2175 2691 3878 4905 7110 8398 11740 14150 19788 22622 30826 35845 48712,
+A326555,0,formula,,1000,,(2^n+3^n)^n
 A326575,1,multiplicative,,,,p^e if p<5; (p^(e+1)-(-1)^(e+1))/(p+1) if p%6=5; (p^(e+1)-1)/(p-1) if p%6=1
+A326618,0,formula,,,,n^18+n^9+1
 A326657,0,recurrence,proven,2 0 -2 1,1 0 5 6,
 A326658,0,recurrence,proven,2 0 -2 1,1 0 7 8,
 A326725,0,recurrence,proven,3 -3 1,0 -1 3,
@@ -37,3 +45,4 @@ A326815,1,multiplicative,,,,coeff((1-2*x)/(1-x)^3)
 A326919,1,constant,,,,pi/sqrt(7)
 A326937,1,multiplicative,,,,-1 if e=1 and p=2; -p if e=1 and p>2; 0 if e>1
 A326938,1,multiplicative,,,,-2 if p=2 and e=1; 0 if p=2; -(p+1) if e=1; p if e=2; 0 if e>2
+A326998,0,formula,,500000,4,"1+binomial(3*n-1,n)+binomial(3*n-1,n-1)*(binomial(2*n-1,n)+1)"
