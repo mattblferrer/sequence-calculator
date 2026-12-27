@@ -4,8 +4,8 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Numbers and engine
 
-- **Installed outside the repo:** Emscripten 7.0.5 in `C:\Users\mattb\emsdk`, and a shallow clone in
-  `C:\Users\mattb\GitHub\oeisdata`. Inside the repo, `.venv` (ignored by Git) has CMake, Ninja and Playwright.
+- **Installed outside the repo:** Emscripten 7.0.5 in `$HOME\emsdk`, and a shallow clone in
+  `$HOME\GitHub\oeisdata`. Inside the repo, `.venv` (ignored by Git) has CMake, Ninja and Playwright.
 - **`BigInt` changes** are all marked `changed:` in `src/num/big_integer.hpp`. A `long long` operand that is too large
   for the fast path now takes the slow path by itself instead of overflowing.
 - **The NTT tables** were `static`, so two threads multiplying at once would have corrupted each other. They are now built
