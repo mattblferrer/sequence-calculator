@@ -479,8 +479,8 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 
 ### RC-2 to RC-63, from the entries
 
-- **The table has 4,088 rows** for the 6,151 sequences of RC, 66 percent, in 267 KB. That includes those of RC-1. All of
-  their terms match the OEIS, b-files included: 11.3 million terms.
+- **The table has 4,101 rows** for the 6,151 sequences of RC, 67 percent, in 268 KB. That includes those of RC-1. All of
+  their terms match the OEIS, b-files included: 11.4 million terms.
 - **Rules in words:** `scripts/oeis_rules.py` reads them, such as "a(n) = a(n-1)/2 if a(n-1) is even, otherwise
   3*a(n-1)+1" or "a(n) = smallest prime not yet in the sequence such that ...". It also reads "complementary equations"
   with a second sequence b(n), and has a row for all 247 of them.
@@ -492,11 +492,12 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 - **First terms:** up to 24 can be given, but the rule may be wrong for at most 6 of them. With more, a rule that is wrong
   could still pass.
 - **Speed:** whole numbers below 2^63 have their own way through a formula, without `BigInt`, which is up to 10 times as
-  fast for sums and searches. If anything overflows, that term is calculated the exact way.
-- **Of the rows:** 1,095 have a sum or product, 591 use other sequences, 412 an "if", 268 the complement of a sequence,
-  205 a search for the least or greatest number, 183 need to know which numbers were used, and 117 the digits.
-- **Time:** at the largest n of each row, 2,818 of them take under a second on a cloud machine with four at a time, and
-  88 over 5 seconds. 29 of these take over 10, so the calculator stops at its time limit there, such as A182559 at
+  fast for sums and searches. If anything overflows, that term is calculated the exact way. Sums also go on from those of
+  the term before, as in FM, but not if they need which numbers were used, because that changes with each term.
+- **Of the rows:** 1,112 have a sum or product, 596 use other sequences, 414 an "if", 268 the complement of a sequence,
+  205 a search for the least or greatest number, 184 need to know which numbers were used, and 117 the digits.
+- **Time:** at the largest n of each row, 3,005 of them take under a second on a cloud machine with four at a time, and
+  89 over 5 seconds. 26 of these take over 10, so the calculator stops at its time limit there, such as A182559 at
   n = 100,000. Their work is counted too low, mostly for square roots and gcds of numbers with many digits. All batches
   took about an hour on 4 cores.
 
@@ -504,7 +505,7 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   |---|---|
   | a rule or formula, but it doesn't give the terms | 1,144 |
   | no rule or formula for a(n) that can be read | 717 |
-  | too much work for all known terms | 105 |
+  | too much work for all known terms | 92 |
   | too few terms to compare with | 57 |
   | gives only the first terms | 22 |
   | built in already | 17 |
@@ -512,7 +513,7 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 
 - **Why they don't give the terms:** many need primes or prime factors of numbers above 2^63, such as A007497,
   a(n) = sigma(a(n-1)). Others were read in part, or use a sequence that isn't in the code. By their names, 729 of all
-  that are left out are about a smallest or least number, 467 have a condition, and 367 are about digits. These overlap.
+  that are left out are about a smallest or least number, 466 have a condition, and 367 are about digits. These overlap.
 
 ## Digits of constants
 

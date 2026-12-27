@@ -99,7 +99,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
 - [ ] **P9.16** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
-- [ ] **P9.17** The about 9,500 formulas and 2,050 recurrences that P9.4 left out. Many need rules or formulas that the scripts can't read yet, and others need prime factors of numbers above 2^63. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
+- [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. Many need rules or formulas that the scripts can't read yet, and others need prime factors of numbers above 2^63. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
 
 **Gate** after the first batch of each family, and after each family.
 
