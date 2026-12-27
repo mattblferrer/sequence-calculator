@@ -26,6 +26,9 @@
 #include <vector>
 
 #include "num/ntt.hpp"
+#ifdef __wasm__
+#include "num/ntt_simd128.hpp"
+#endif
 using namespace std;
 using ll = long long;
 using ld = long double;
@@ -258,11 +261,17 @@ struct BigIntBase {
 
     // changed: with the faster NTT above. It keeps one array of residues for each prime, and only uses 64-bit numbers.
     // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs
+#ifdef __wasm__
+    template <unsigned P> using FastNTT = SimdNTT<P>;
+#else
+    template <unsigned P> using FastNTT = NTT<P>;
+#endif
     static vector<int> mul_ntt(const vector<int> &x, const vector<int> &y) {
         constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
         using Mod2 = Montgomery<M2>;
         using Mod3 = Montgomery<M3>;
-        const vector<unsigned> r1 = NTT<M1>::convolve(x, y), r2 = NTT<M2>::convolve(x, y), r3 = NTT<M3>::convolve(x, y);
+        const vector<unsigned> r1 = FastNTT<M1>::convolve(x, y), r2 = FastNTT<M2>::convolve(x, y),
+                               r3 = FastNTT<M3>::convolve(x, y);
         constexpr unsigned M1_MOD_M3 = Mod3::from(M1), INV1 = Mod2::inverse(Mod2::from(M1)),
                            INV12 = Mod3::inverse(Mod3::multiply(M1_MOD_M3, Mod3::from(M2)));
 

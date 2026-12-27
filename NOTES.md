@@ -42,16 +42,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
   about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
 - **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
-- **SIMD could add more** (P11.5, P11.6). An earlier prototype was this much faster than the old NTT, for 900 to 999,000
-  digits. For the command line, that is the old NTT without its problem with `-O3`:
-
-  | Version | Multiply | Square |
-  |---|---|---|
-  | Page, regular C++ | 1.3 to 1.9 times | 1.7 to 2.5 times |
-  | Page, SIMD128 | 1.7 to 2.2 times | 2.2 to 3.2 times |
-  | Command line, AVX2 | 2.1 to 4.0 times | 2.7 to 4.4 times |
-
-  The NTT in regular C++ is now faster than in that prototype, so measure again what SIMD adds to it.
+- **SIMD128 makes the page faster again** (P11.5), measured in Node.js: products and squares take 1.6 to 2.0 times less
+  time than with the regular NTT, from 549 digits on, and Fibonacci(4,000,000) 1.9 times. Whole calculations in
+  `seqcalc`, such as 100,000 digits of pi, take about 1.5 to 1.7 times less. `ntt_simd128.hpp` has what was needed:
+  - Clang replaces the fast product of two 32-bit numbers with a slow 64-bit one if it knows that a factor is constant.
+    With that, SIMD only gained 15%.
+  - Products with roots use Shoup's method instead of Montgomery reduction. That was 1.3 times faster.
+  - `-msimd128` for the whole program made the regular NTT 13% slower, and other sequences no faster.
+- **The page needs a browser with SIMD128:** Chrome 95, Firefox 100 or Safari 16.4 (March 2023). Before, Safari 15.2
+  was enough. Older ones can't load the calculator, and the page says so. A second build without SIMD would fix that.
+- **AVX2 for the command line** (P11.6): an earlier prototype was 2.1 to 4.0 times faster than the old NTT for products
+  and 2.7 to 4.4 times for squares, not counting the old one's problem with `-O3`. The regular NTT is faster now, so
+  measure again what AVX2 adds. Shoup's method probably helps there too.
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
 

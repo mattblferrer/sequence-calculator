@@ -61,8 +61,8 @@ struct NTT {
     }
 
     // x + y mod P, below 2P if x is; y can be 2P. If x + y is less than 2P, subtracting that wraps around to a large
-    // number. With x + y >= 2 * P ? ..., GCC can make a jump that the processor can't predict, which made squares 4 times
-    // slower.
+    // number. With x + y >= 2 * P ? ..., GCC can make a jump that the processor can't predict, which made squares 4
+    // times slower.
     static unsigned add(unsigned x, unsigned y) { return min(x + y, x + y - 2 * P); }
 
     // The level with k = 1: its only root is 1, so it needs no multiplication. This makes the transform twice as fast
