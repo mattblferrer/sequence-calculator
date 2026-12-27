@@ -583,6 +583,261 @@ static long double sigma_critical(ll p, ll k) {
 }
 static vector<Num> colossally_abundant(ll n, Limits &limits) { return by_critical_values(n, sigma_critical, limits); }
 
+// ---- FF-2: sets of numbers ----
+
+// A007304, sphenic numbers, the products of three distinct primes: https://oeis.org/A007304
+static Blocks sphenic(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<int> primes(high - low), parts(high - low);
+        factor_block(low, high, [&](ll i, ll, int e) { primes[i]++, parts[i] += e; }, limits);
+        vector<char> marks(high - low);
+        for (ll i = 0; i < high - low; i++) marks[i] = primes[i] == 3 && parts[i] == 3;
+        return marks;
+    };
+}
+
+// A008367, composite numbers without a prime factor below 17: https://oeis.org/A008367
+static Blocks rough_composite(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<ll> least(high - low);
+        vector<int> parts(high - low);
+        factor_block(low, high, [&](ll i, ll p, int e) {
+            if (!least[i] || p < least[i]) least[i] = p;
+            parts[i] += e;
+        }, limits);
+        vector<char> marks(high - low);
+        for (ll i = 0; i < high - low; i++) marks[i] = parts[i] >= 2 && least[i] >= 17;
+        return marks;
+    };
+}
+
+// A008365, 13-rough numbers, without a prime factor below 13: those coprime to 2310 = 2 3 5 7 11, which repeat with that
+// period: https://oeis.org/A008365
+static Num rough_13(const Num &n, Limits &) {
+    static const vector<ll> residues = [] {
+        vector<ll> coprime;
+        for (ll r = 1; r <= 2310; r++)
+            if (gcd(r, 2310LL) == 1) coprime.push_back(r);
+        return coprime;
+    }();
+    const ll i = n.small() - 1, count = (ll)residues.size();
+    return 2310 * (i / count) + residues[i % count];
+}
+
+// phi(m) + shift divides sigma(m + shift), for A015784 and A015785: it factors the block up to high + shift.
+static vector<char> shifted_divisors(ll low, ll high, ll shift, Limits &limits) {
+    vector<ll> phi(high + shift - low, 1), sigma(high + shift - low, 1);
+    factor_block(low, high + shift, [&](ll i, ll p, int e) {
+        ll q = 1, sum = 1;
+        for (int j = 0; j < e; j++) sum += q *= p;
+        phi[i] *= q / p * (p - 1);
+        sigma[i] *= sum;
+    }, limits);
+    vector<char> marks(high - low);
+    for (ll i = 0; i < high - low; i++) marks[i] = sigma[i + shift] % (phi[i] + shift) == 0;
+    return marks;
+}
+
+// A015784: https://oeis.org/A015784
+static Blocks shifted_by_5(Limits &limits) {
+    return [&limits](ll low, ll high) { return shifted_divisors(low, high, 5, limits); };
+}
+
+// A015785: https://oeis.org/A015785
+static Blocks shifted_by_6(Limits &limits) {
+    return [&limits](ll low, ll high) { return shifted_divisors(low, high, 6, limits); };
+}
+
+static bool squarefree_number(ll m, Limits &limits) {
+    for (auto [p, e] : factorize(m, limits))
+        if (e > 1) return false;
+    return true;
+}
+
+// The partial sums s(k) of the numbers m that are squarefree (or not), and the k or m for which s(k) is squarefree too
+// (or not): A013930, A013931 and A013935.
+static vector<Num> squarefree_sums(ll n, bool squarefree, bool the_number, Limits &limits) {
+    vector<Num> found;
+    ll k = 0, sum = 0;
+    for (ll m = 1; (ll)found.size() < n; m++) {
+        if (squarefree_number(m, limits) != squarefree) continue;
+        k++;
+        if (__builtin_add_overflow(sum, m, &sum)) throw EvalError(Failure::TooLarge, "the sums got too large");
+        if (squarefree_number(sum, limits) == squarefree) found.push_back(the_number ? m : k);
+    }
+    return found;
+}
+
+// A013930: https://oeis.org/A013930
+static vector<Num> squarefree_sum_places(ll n, Limits &limits) { return squarefree_sums(n, true, false, limits); }
+
+// A013931: https://oeis.org/A013931
+static vector<Num> squarefree_sum_ends(ll n, Limits &limits) { return squarefree_sums(n, true, true, limits); }
+
+// A013935, the sums themselves: https://oeis.org/A013935
+static vector<Num> nonsquarefree_sums(ll n, Limits &limits) {
+    vector<Num> found;
+    ll sum = 0;
+    for (ll m = 2; (ll)found.size() < n; m++) {
+        if (squarefree_number(m, limits)) continue;
+        if (__builtin_add_overflow(sum, m, &sum)) throw EvalError(Failure::TooLarge, "the sums got too large");
+        if (!squarefree_number(sum, limits)) found.push_back(sum);
+    }
+    return found;
+}
+
+// ---- FF-2: values of phi and sigma with repeats ----
+
+// how many m have phi(m) = v, for each v <= bound. For each odd prime p, it multiplies by (p - 1) p^(e - 1) for each e,
+// going down through v so that p is used once. Then 2^e, where e = 0 and e = 1 give the same.
+static vector<ll> totient_counts(ll bound, Limits &limits) {
+    vector<ll> count(bound + 1);
+    count[1] = 1;
+    for (ll p : primes_up_to(bound + 1, limits)) {
+        if (p == 2) continue;
+        limits.tick(1 + bound / (p - 1));
+        for (ll v = bound / (p - 1); v >= 1; v--) {
+            if (!count[v]) continue;
+            for (i128 w = (i128)v * (p - 1); w <= bound; w *= p) count[(ll)w] += count[v];
+        }
+    }
+    vector<ll> total(bound + 1);
+    for (ll v = 1; v <= bound; v++) {
+        total[v] = 2 * count[v];
+        for (ll power = 2; v % power == 0; power *= 2) total[v] += count[v / power];  // 2^e with e >= 2
+    }
+    return total;
+}
+
+// A014197, how many m have phi(m) = n: https://oeis.org/A014197
+static vector<Num> totient_multiplicities(ll n, Limits &limits) {
+    const vector<ll> total = totient_counts(n, limits);
+    return {total.begin() + 1, total.end()};
+}
+
+// A007614, the values of phi with repeats, in increasing order: https://oeis.org/A007614
+static vector<Num> totients_with_repeats(ll n, Limits &limits) {
+    for (ll bound = n / 2 + 100;; bound *= 2) {
+        const vector<ll> total = totient_counts(bound, limits);
+        vector<Num> found;
+        for (ll v = 1; v <= bound && (ll)found.size() < n; v++)
+            for (ll i = 0; i < total[v] && (ll)found.size() < n; i++) found.push_back(v);
+        if ((ll)found.size() == n) return found;
+    }
+}
+
+// A007609, the values of sigma with repeats, in increasing order: m < sigma(m) for m > 1, so it sieves sigma up to a
+// bound: https://oeis.org/A007609
+static vector<Num> divisor_sums_with_repeats(ll n, Limits &limits) {
+    for (ll bound = n + 100;; bound *= 2) {
+        vector<ll> sigma(bound + 1);
+        for (ll d = 1; d <= bound; d++) {
+            limits.tick(1 + bound / d);
+            for (ll m = d; m <= bound; m += d) sigma[m] += d;
+        }
+        vector<ll> values;
+        for (ll m = 1; m <= bound; m++)
+            if (sigma[m] <= bound) values.push_back(sigma[m]);
+        if ((ll)values.size() < n) continue;
+        sort(values.begin(), values.end());
+        return {values.begin(), values.begin() + n};
+    }
+}
+
+// ---- FF-2: least numbers ----
+
+// A015808, the least k with phi(k) + n dividing sigma(k): https://oeis.org/A015808
+static Num least_divisible_sum(const Num &n, Limits &limits) {
+    for (ll k = 1;; k++)
+        if (divisor_sum(k, limits) % (euler_phi(k, limits) + n) == Num(0)) return k;
+}
+
+// A015971, the least k with phi(k + n) dividing sigma(k): https://oeis.org/A015971
+static Num least_divisible_shifted(const Num &n, Limits &limits) {
+    for (ll k = 1;; k++)
+        if (divisor_sum(k, limits) % euler_phi(k + n, limits) == Num(0)) return k;
+}
+
+// A015975, the least k > n with n^k = -1 mod k, where k is not a power of a prime factor of n + 1:
+// https://oeis.org/A015975
+static Num least_power_divisor(const Num &n, Limits &limits) {
+    const ll m = n.small();
+    const vector<Factor> factors = factorize(m + 1, limits);
+    auto is_power = [](ll k, ll base) {
+        while (k % base == 0) k /= base;
+        return k == 1;
+    };
+    auto excluded = [&](ll k) {
+        if (is_power(k, m + 1)) return true;
+        for (auto [p, e] : factors)
+            if (is_power(k, p)) return true;
+        return false;
+    };
+    for (ll k = m + 1;; k++) {
+        limits.tick(64);
+        if (k < (1LL << 32)) {  // then the products fit in 64 bits, which is several times faster
+            unsigned long long result = 1, base = (unsigned long long)m % k;
+            for (ll e = k; e; e >>= 1, base = base * base % k)
+                if (e & 1) result = result * base % k;
+            if ((ll)result == k - 1 && !excluded(k)) return k;
+        } else if (power_mod(m, k, k) == k - 1 && !excluded(k)) {
+            return k;
+        }
+    }
+}
+
+// ---- FF-2: records ----
+
+// A005934, highly powerful numbers, where the product of the exponents is larger than for all smaller numbers:
+// https://oeis.org/A005934
+//
+// The search of A002182 with this product in place of the number of divisors: it is multiplicative too. Exponents of 1
+// don't change the product, so a record has none. All primes of a record are below r, the smallest prime that doesn't
+// divide it. If p^j > r^2 and the exponent e of p were 2j or more, p^(e - j) r^2 would be smaller and have a product
+// 2 (e - j) >= e, so e <= 2j - 1.
+struct Powerful {
+    BigInt number;
+    Num product;
+};
+
+static vector<Powerful> highly_powerful_up_to(const BigInt &bound, Limits &limits) {
+    ll r = 2;
+    for (BigInt product = 4; product <= bound; product *= r * r) r = next_prime(r);
+    vector<Powerful> best{{1, 1}};
+    for (ll p : primes_up_to(r - 1, limits)) {
+        int j = 1;
+        for (BigInt q = p; q <= BigInt(r) * r; q *= p) j++;
+        vector<Powerful> all = best;
+        BigInt factor = p;
+        for (int e = 2; e <= 2 * j - 1; e++) {
+            factor *= p;
+            const size_t before = all.size();
+            for (const Powerful &c : best) {
+                BigInt number = c.number * factor;
+                if (number > bound) break;
+                limits.tick(10 + 4 * (ll)number.a.size());
+                all.push_back({std::move(number), c.product * e});
+            }
+            inplace_merge(all.begin(), all.begin() + (ll)before, all.end(),
+                          [](const Powerful &x, const Powerful &y) { return x.number < y.number; });
+        }
+        best.clear();
+        for (Powerful &c : all)
+            if (best.empty() || c.product > best.back().product) best.push_back(std::move(c));
+    }
+    return best;
+}
+
+static vector<Num> highly_powerful(ll n, Limits &limits) {
+    for (ll digits = 20;; digits += digits / 2) {
+        vector<Powerful> found = highly_powerful_up_to(big_pow(10, digits, limits), limits);
+        if ((ll)found.size() < n) continue;
+        vector<Num> numbers;
+        for (ll i = 0; i < n; i++) numbers.push_back(found[i].number);
+        return numbers;
+    }
+}
+
 vector<NativeSequence> factor_searches() {
     return {
         by_sweep(28, 20000000, 1, odd_exponent_bits,
@@ -618,5 +873,25 @@ vector<NativeSequence> factor_searches() {
                   "Multiplies the primes of the largest critical values log(1 + 1/k) / log p, in order."),
         listed(4490, 1, 30000, colossally_abundant,
                   "Multiplies the primes of the largest critical values log(1 + 1/(p + ... + p^k)) / log p, in order."),
+        // FF-2
+        by_sweep(7304, 20000000, 1, sphenic, "Factors the numbers block by block with a sieve, and counts the primes."),
+        by_sweep(8367, 10000000, 1, rough_composite,
+                 "Factors the numbers block by block with a sieve, and keeps the composite ones with no prime below 17."),
+        {8365, 1, 1000000000000000000, rough_13, "The numbers coprime to 2310 repeat with the period 2310."},
+        by_sweep(15784, 100000, 1, shifted_by_5, "Sieves phi and sigma block by block."),
+        by_sweep(15785, 100000, 1, shifted_by_6, "Sieves phi and sigma block by block."),
+        listed(13930, 1, 100000, squarefree_sum_places, "Adds up the squarefree numbers, and factors each sum."),
+        listed(13931, 1, 100000, squarefree_sum_ends, "Adds up the squarefree numbers, and factors each sum."),
+        listed(13935, 1, 100000, nonsquarefree_sums, "Adds up the numbers that aren't squarefree, and factors each sum."),
+        from_list(14197, 1, 5000000, totient_multiplicities,
+                  "Counts the m with phi(m) = v for all v at once, one prime after the other."),
+        listed(7614, 1, 5000000, totients_with_repeats,
+               "Counts the m with phi(m) = v for all v up to a bound, one prime after the other."),
+        listed(7609, 1, 5000000, divisor_sums_with_repeats, "Sieves sigma up to a bound and sorts its values."),
+        {15808, 0, 1000, least_divisible_sum, "Tries k = 1, 2, 3, ..., factoring each with Pollard's rho."},
+        {15971, 0, 1000, least_divisible_shifted, "Tries k = 1, 2, 3, ..., factoring each with Pollard's rho."},
+        {15975, 2, 50, least_power_divisor, "Tries k = n + 1, n + 2, ..., computing n^k mod k by repeated squaring."},
+        listed(5934, 1, 10000, highly_powerful,
+               "Builds products of prime powers one prime at a time, and drops those that a smaller one beats."),
     };
 }

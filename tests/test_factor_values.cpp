@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <bit>
 #include <map>
+#include <numeric>
 #include <set>
 
 #include "native_checks.hpp"
@@ -31,7 +32,21 @@ ll mu(ll n) {
     return factors.size() % 2 ? -1 : 1;
 }
 
-bool squarefree(ll n) { return mu(n) != 0; }
+bool squarefree(ll n) {  // by trial division up to sqrt(n)
+    for (ll d = 2; d * d <= n; d++)
+        if (n % (d * d) == 0) return false;
+    return true;
+}
+
+// a long list: all of it at once, and only a few of its terms alone, because each of those builds the list again
+void check_list(int id, const vector<ll> &expected) {
+    const NativeSequence &sequence = *find_native(id);
+    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
+    CHECK_EQUAL(listed.size(), expected.size());
+    for (size_t i = 0; i < expected.size(); i++) CHECK_EQUAL(listed[i].to_string(), Num(expected[i]).to_string());
+    for (size_t i : {(size_t)0, expected.size() / 3, expected.size() - 1})
+        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), Num(expected[i]).to_string());
+}
 
 set<ll> primes_of(ll n) {
     vector<ll> factors = prime_factors_of(n);
@@ -120,6 +135,10 @@ static void test_formulas() {
     auto prime_divisor_sum = [&](ll n) -> Num { return divisor_total(n, [&](ll d) { return primes[d - 1]; }); };
     check_function(7445, 2000, prime_divisor_sum);
     for (ll n = 5000; n <= 5050; n++) CHECK_EQUAL(term(7445, n).to_string(), prime_divisor_sum(n).to_string());
+}
+
+static void test_formulas_2() {
+    const vector<ll> primes = primes_by_trial(10100);
     check_function(7517, 3000, [](ll n) -> Num { return phi(n) * (sigma(n) - n); });
     check_function(7956, 1500, [](ll n) -> Num {
         BigInt product = 1;
@@ -397,8 +416,117 @@ static void test_divisor_orders() {
     });
 }
 
+static void test_sets() {
+    check_search(7304, 1, 5000, [](ll k) {
+        const vector<ll> f = prime_factors_of(k);
+        return f.size() == 3 && f[0] < f[1] && f[1] < f[2];
+    });
+    check_search(8367, 1, 20000, [](ll k) {
+        const vector<ll> f = prime_factors_of(k);
+        return f.size() >= 2 && f[0] >= 17;
+    });
+    check_search(8365, 1, 20000, [](ll k) { return gcd(k, 2310LL) == 1; });
+    for (ll n : {1000000000LL, 123456789012345LL, 1000000000000000000LL}) {  // n numbers coprime to 2310 up to a(n)
+        const ll x = term(8365, n).small();
+        auto coprime_up_to = [](ll y) {  // inclusion and exclusion over the divisors of 2310
+            ll count = 0;
+            for (ll d : divisors_of(2310)) count += mu(d) * (y / d);
+            return count;
+        };
+        CHECK(gcd(x, 2310LL) == 1);
+        CHECK_EQUAL(coprime_up_to(x), n);
+    }
+    check_search(15784, 1, 3000, [](ll k) { return sigma(k + 5) % (phi(k) + 5) == 0; });
+    check_search(15785, 1, 3000, [](ll k) { return sigma(k + 6) % (phi(k) + 6) == 0; });
+    // squarefree sums, by trial division
+    vector<ll> places, ends, sums;
+    ll k = 0, sum = 0, other_sum = 0;
+    for (ll m = 1; m <= 20000; m++) {
+        if (squarefree(m)) {
+            k++, sum += m;
+            if (squarefree(sum)) places.push_back(k), ends.push_back(m);
+        } else {
+            other_sum += m;
+            if (!squarefree(other_sum)) sums.push_back(other_sum);
+        }
+    }
+    check_list(13930, places);
+    check_list(13931, ends);
+    check_list(13935, sums);
+}
+
+static void test_values_with_repeats() {
+    const ll V = 500, M = 2 * V * V;  // phi(m) >= sqrt(m / 2), so phi(m) <= V needs m <= 2 V^2
+    vector<ll> phis(M + 1);
+    iota(phis.begin(), phis.end(), 0LL);
+    for (ll p = 2; p <= M; p++)
+        if (phis[p] == p)
+            for (ll m = p; m <= M; m += p) phis[m] -= phis[m] / p;
+    vector<ll> totients, sums;
+    for (ll m = 1; m <= M; m++)
+        if (phis[m] <= V) totients.push_back(phis[m]);
+    sort(totients.begin(), totients.end());
+    check_list(7614, totients);
+    check_function(14197, V, [&](ll n) -> Num { return count(totients.begin(), totients.end(), n); });
+    for (ll m = 1; m <= 3000; m++)
+        if (sigma(m) <= 3000) sums.push_back(sigma(m));
+    sort(sums.begin(), sums.end());
+    check_list(7609, sums);
+}
+
+static void test_least() {
+    check_function(15808, 40, [](ll n) -> Num {
+        for (ll k = 1;; k++)
+            if (sigma(k) % (phi(k) + n) == 0) return k;
+    });
+    check_function(15971, 60, [](ll n) -> Num {
+        for (ll k = 1;; k++)
+            if (sigma(k) % phi(k + n) == 0) return k;
+    });
+    check_function(15975, 40, [](ll n) -> Num {
+        auto power_of = [](ll k, ll base) {
+            for (ll q = 1; q <= k; q *= base)
+                if (q == k) return true;
+            return false;
+        };
+        for (ll k = n + 1;; k++) {
+            __int128 result = 1;
+            for (ll i = 0, b = n % k; k >> i; i++, b = (ll)((__int128)b * b % k))
+                if (k >> i & 1) result = result * b % k;
+            if (result != k - 1 || power_of(k, n + 1)) continue;
+            bool excluded = false;
+            for (ll p : primes_of(n + 1)) excluded = excluded || power_of(k, p);
+            if (!excluded) return k;
+        }
+    });
+}
+
+// A005934, by factoring every number up to a bound with a table of least prime factors
+static void test_highly_powerful() {
+    const ll BOUND = 5000000;
+    vector<ll> least(BOUND + 1);
+    for (ll p = 2; p <= BOUND; p++)
+        if (!least[p])
+            for (ll m = p; m <= BOUND; m += p)
+                if (!least[m]) least[m] = p;
+    ll record = 0;
+    vector<ll> found;
+    for (ll m = 1; m <= BOUND; m++) {
+        ll product = 1;
+        for (ll rest = m; rest > 1;) {
+            const ll p = least[rest];
+            ll e = 0;
+            for (; rest % p == 0; rest /= p) e++;
+            product *= e;
+        }
+        if (product > record) record = product, found.push_back(m);
+    }
+    check_list(5934, found);
+}
+
 int main(int argc, char **argv) {
-    const vector<void (*)()> tests{test_formulas, test_pairs, test_functions, test_recursions, test_words,
-                                   test_divisor_orders};
+    const vector<void (*)()> tests{test_formulas, test_formulas_2,      test_pairs, test_functions,
+                                   test_recursions, test_words,         test_divisor_orders, test_sets,
+                                   test_values_with_repeats, test_least, test_highly_powerful};
     return run_part(tests, argc, argv);
 }
