@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "native/native.hpp"
+#include "native/tools.hpp"
 #include "num/big_math.hpp"
 
 // {F(n), F(n + 1)}: F(2k) = F(k) (2 F(k + 1) - F(k)) and F(2k + 1) = F(k)^2 + F(k + 1)^2
@@ -184,6 +184,67 @@ static vector<Num> hofstadter_conway_list(ll n, Limits &limits) {
     return {a.begin() + 1, a.end()};
 }
 
+// A002987, a(1) = 1, a(2) = 2 and a(n) = a(k) mod n - k for all k from 1 to n - 1: https://oeis.org/A002987
+// a(n) is the smallest such number above 0. It is enough to look at n - k = q for the largest power q <= n - 1 of each
+// prime p. For any other m = n - k that p^f divides, the places n - q and n - m are a multiple of p^f apart, so the terms
+// there are equal mod p^f already. The Chinese remainder theorem gives a(n).
+static vector<Num> congruent_list(ll n, Limits &limits) {
+    vector<Num> a{0, 1, 2};  // a[0] isn't used
+    const vector<ll> primes = primes_up_to(n, limits);
+    for (ll i = 3; i <= n; i++) {
+        Num x = 0, product = 1;  // x is right mod all q so far, and product is the product of these
+        for (ll p : primes) {
+            if (p > i - 1) break;
+            ll q = p;
+            while (q * p <= i - 1) q *= p;
+            const ll wanted = (a[(size_t)(i - q)] % Num(q)).small(), found = (x % Num(q)).small();
+            const ll step = (product % Num(q)).small();
+            ll times = 0;
+            for (ll value = found; value != wanted; value = (value + step) % q) times++;
+            x = x + product * Num(times);
+            product = product * Num(q);
+            limits.tick(times + 4 * product.limbs() + 20);
+        }
+        a.push_back(x.is_zero() ? product : x);
+    }
+    a.erase(a.begin());
+    a.resize((size_t)n);
+    return a;
+}
+
+// A003318, a(n+1) = 1 + a(floor(n/1)) + a(floor(n/2)) + ... + a(floor(n/n)): https://oeis.org/A003318
+// From n to n + 1, floor(n/k) only changes where k divides n. So the difference d(n+1) = a(n+1) - a(n) is the sum of
+// d(n/k) for these k, where d(1) = a(1) = 1.
+static vector<Num> floor_sums_list(ll n, Limits &limits) {
+    vector<Num> d((size_t)n + 2, Num(0));
+    d[1] = 1;
+    for (ll i = 1; i < n; i++) {
+        for (ll multiple = i; multiple < n; multiple += i) d[(size_t)multiple + 1] = d[(size_t)multiple + 1] + d[(size_t)i];
+        limits.tick(10 * (n / i));
+    }
+    vector<Num> a{1};
+    for (ll i = 2; i <= n; i++) a.push_back(a.back() + d[(size_t)i]);
+    return a;
+}
+
+// RC-1: these are recurrences that formulas.cpp can evaluate, but that can't be read from the entry. The rows of the
+// others are in web/data/tables.
+struct RecurrenceRow {
+    int id;
+    ll offset, largest;
+    const char *formula;
+    vector<Num> first;
+};
+
+static const vector<RecurrenceRow> RECURRENCES{
+    // a(1) = 0 and a(2) = -1, then the primes from 3 on: https://oeis.org/A002121
+    {2121, 0, 10000, "sum(k=2,A000720(n),a(n-A000040(k)))-a(n-2)", {1, 0, -1}},
+    {3687, 0, 45, "a(n-1)-a(n-2)^2+a(n-1)*a(n-2)", {1, 2, 1}},  // https://oeis.org/A003687, Comments, Somos
+    {3820, 1, 12, "(a(n-1)^5+1)/a(n-2)", {1, 1}},               // https://oeis.org/A003820
+    {3821, 1, 11, "(a(n-1)^6+1)/a(n-2)", {1, 1}},               // https://oeis.org/A003821
+    {4208, 1, 500, "n*A001147(n)-sum(k=1,n-1,a(k)*A001147(n-k))", {}},  // https://oeis.org/A004208
+};
+
 vector<NativeSequence> other_recurrences() {
     vector<NativeSequence> sequences{
         {58, 0, nullopt, sylvester, "a(n+1) = a(n)^2 - a(n) + 1, step by step."},
@@ -195,12 +256,21 @@ vector<NativeSequence> other_recurrences() {
          "Dijkstra's method: goes through the binary digits of n once, with two numbers."},
         {5230, 1, 200000, stern_sequence,
          "Each term is a sum of the ones before it, found as the difference of two running totals."},
+        from_list(2987, 1, 2000, congruent_list, "The Chinese remainder theorem, step by step, for the powers of primes."),
+        from_list(3318, 1, 1000000, floor_sums_list,
+                  "a(n+1) - a(n) is the sum of the earlier differences at the divisors of n, step by step."),
         {.id = 4001, .offset = 1, .largest = 50000000, .compute = hofstadter_conway,
          .method = "a(n) = a(a(n-1)) + a(n-a(n-1)), step by step, with all terms kept.", .list = hofstadter_conway_list},
     };
     for (const TwoTerms &rule : TWO_TERMS) {
         auto compute = [&rule](const Num &n, Limits &limits) { return two_terms(rule, n.small(), limits); };
         sequences.push_back({rule.id, 0, rule.largest, compute, string(rule.formula) + ", step by step."});
+    }
+    for (const RecurrenceRow &row : RECURRENCES) {
+        NativeSequence sequence = formula_sequence(row.formula, row.offset, row.first);
+        sequence.id = row.id;
+        sequence.largest = row.largest;
+        sequences.push_back(std::move(sequence));
     }
     return sequences;
 }
