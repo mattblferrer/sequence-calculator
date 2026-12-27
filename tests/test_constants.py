@@ -89,6 +89,11 @@ def test_names():
         "Decimal expansion of 2*K/Pi, where K is the constant A123456.": None,
         "Decimal expansion of 1 + log(gamma), where gamma is Euler's constant A001620.": "1+log(gamma)",
         "Decimal expansion of arccos(-1/r), where r = (1+sqrt(5))/2 (the golden ratio).": "arccos(-1/((1+sqrt(5))/2))",
+        "Decimal expansion of 4*K/Pi, where K is the Landau-Ramanujan constant.":
+            "4*(product(1/sqrt(1-1/prime(k,3,4)^2),1)/sqrt(2))/pi",
+        "Decimal expansion of 6*K/Pi^2, a constant related to squarefree sums of two squares, where K is Catalan's constant.":
+            "6*catalan/pi^2",
+        "Decimal expansion of 3*K, a constant related to an asymptotic count.": "3*catalan",
         "Continued fraction expansion of Pi^2.": None,
         "Engel expansion of Pi^2.": None,
         "Numbers k such that k*Pi is near an integer.": None,

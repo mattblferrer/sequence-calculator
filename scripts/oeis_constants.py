@@ -30,6 +30,9 @@ NAMES = {
     "phi": "phi", "Phi": "phi", "PHI": "phi", "GoldenRatio": "phi", "tau": "phi", "G": "catalan", "Catalan": "catalan", "K": "catalan", "C": "catalan",
     "A": "glaisher", "Glaisher": "glaisher", "Khinchin": "khinchin", "KhinchinConstant": "khinchin",
 }
+# Landau and Ramanujan: K = 2^(-1/2) times the product of (1 - 1/p^2)^(-1/2) over the primes p = 3 (mod 4)
+NAMES["LandauRamanujan"] = "(product(1/sqrt(1-1/prime(k,3,4)^2),1)/sqrt(2))"
+
 NAMED_SEQUENCES = {796: "pi", 1113: "e", 1620: "gamma", 1622: "phi", 2210: "khinchin", 6752: "catalan", 74962: "glaisher"}
 SAME = {"ln": "log", "Log": "log", "Ln": "log", "asin": "arcsin", "acos": "arccos", "atan": "arctan", "asinh": "arcsinh",
         "acosh": "arccosh", "atanh": "arctanh", "acot": "arccot", "asec": "arcsec", "acsc": "arccsc", "cotan": "cot",
@@ -436,6 +439,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"(\(1 ?\+ ?sqrt\(5\)\)/2)(?: is|,| =)? \(?(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?A001622\)?)?\)?", r"\1"),
     (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
     (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
+    (r"\b(?:the )?Landau-Ramanujan constant(?:,? \(?(?:K|A064533)\)?)?", "LandauRamanujan"),
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
     (r"\bKhin?tchin(?:e)?'s constant|\bKhinchin's constant", "Khinchin"),
     (r"\bApery's constant|\bApéry's constant", "zeta(3)"),
@@ -490,6 +494,8 @@ DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
 A_NUMBER = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?= )(?:(?! is | are | and | where )[^;])*?\b(A\d{6})\b")
 A_ROOT = re.compile(r"\b([A-Za-z]\w*) (?:is|=)(?: -?[\d.]+| \(A\d{6}\)| is)*(?: an?| the)?(?: [\w-]+)*? "
                     r"(?=(?:root|zero|solution)s? )")
+# K is the Landau-Ramanujan constant, after in_symbols has written it as LandauRamanujan
+A_CONSTANT = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?: the)? (LandauRamanujan|Catalan|Glaisher|Khinchin)\b")
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
                     r"(?:Equals|equals|is equal to|equal to|also equals|=|is)(?: to)?:? +|^ *(?:Also|Or),? (?:equals?|=) +|"
@@ -533,6 +539,9 @@ def definitions_in(line, unknown=()):
                     found[match[1]] = "expression", expression
                 break
     for match in A_NUMBER.finditer(line, where.end()) if where else ():
+        if match[1] not in found and match[1] not in ("Pi", "e", "pi"):
+            found[match[1]] = "name", match[2]
+    for match in A_CONSTANT.finditer(line, where.end()) if where else ():
         if match[1] not in found and match[1] not in ("Pi", "e", "pi"):
             found[match[1]] = "name", match[2]
     return {name: tree for name, tree in found.items() if replaced(tree, ("name", name), ONE) == tree}
@@ -607,8 +616,8 @@ def equations(line, names, known):
 def lines_of(text):
     """(base, [the parts of the entry that can say what the constant is], [the name and formulas]), or None if it isn't
     about digits"""
-    # What a constant is used for says nothing about its value, even if that is a conjecture.
-    text = re.sub(r"^(%N .*), a constant related to .*$", r"\1.", text, flags=re.MULTILINE)
+    # What a constant is used for says nothing about its value, even if that is a conjecture. A "where" after it does.
+    text = re.sub(r"^(%N .*?), a constant related to .*?(, where .*)?$", lambda m: m[1] + (m[2] or "."), text, flags=re.MULTILINE)
     text = OWN_COMMENT.sub(r"%F\1", text)
     facts, _, _ = split_lines(text)
     if not facts:
