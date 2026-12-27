@@ -67,6 +67,29 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
 
+## What to speed up next
+
+Measured for P11.8 to P11.14 on 2026-12-27, in a cloud session with 4 cores and AVX2, on random samples of 15 to 400
+sequences for each family. So the numbers are estimates. The 18,565 power series of P9.1 weren't in the tables yet.
+
+- **Checking all sequences** took about 1.5 hours of the full check, with the times of the new ones. Of the processor time
+  for checking, formulas (FM) take about 60%, although they are 15% of the sequences: about 120 minutes, against 40 for LR
+  and 17 for CD. Each term is calculated alone, so a sum over k = 1..n starts again for every n. CD, CF and most of SR
+  calculate all terms at once. On the page, ranges have the same problem: A001008, from 1000 to 1200, takes 200 ms, and
+  its term 1200 takes 1.
+- **`check_native` doesn't keep its threads busy.** It uses all cores but two, so 2 of 4 here, and those worked for only
+  1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50.
+- **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
+  of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
+- **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
+  formulas that stay below n = 1,000, 14% is in greatest common divisors.
+- **Power series:** 28% is in the transforms modulo a prime, in regular C++.
+- **Short numbers:** in constants that stay below n = 1,000, products below 60 limbs take 28% of the time, as much as the
+  NTT, and memory allocations another 14%.
+- **The ledger is out of date:** in 29 of 40 of those constants, the largest n in 100 ms is 10 times larger now. Timing all
+  sequences again takes about 4 hours, one at a time, so do it once, at the end.
+- **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.
+
 ## Data
 
 - **Snapshot:** `oeisdata` at `1e1949b9` (2026-12-24), with 403,118 sequences.
