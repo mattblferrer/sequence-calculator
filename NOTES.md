@@ -604,6 +604,55 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - Constants that aren't native yet, such as Feigenbaum's
   - Seven with b-files that are longer than practical: A051007, A062072, A062093, A069285, A076391, A159672 and A230767
 
+## Divisors and factors
+
+- **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
+  them in b-files.
+- **Three files, so that `formulas.cpp` stays as it is:**
+  - `src/native/factor_formulas.cpp`: 33 formulas as text, such as `n!*A003418(n+1)`, and four generating functions for
+    MacMahon's generalized sums of divisors, A002127 to A002132. Newton's identities write them with sums of powers of
+    x^m / (1 - x^m)^2.
+  - `src/native/factor_sequences.cpp`: 25 functions for one term at a time: divisors in residue classes, products and
+    counts of numbers coprime to n, the sums of phi and mu with a sieve up to n^(2/3), Wallis's numerators, Cotes's
+    denominators, the longest runs of quadratic residues, Kummer's theorem for the rows of Pascal's triangle, class
+    numbers and genera of quadratic fields, coprime chains, and prime tournaments.
+  - `src/native/factor_searches.cpp`: 20 searches and lists: sweeps with a sieve that factors block by block, Størmer's
+    numbers, the values of phi, sigma, lambda and m - phi(m), superabundant numbers, and superior highly composite and
+    colossally abundant numbers.
+- **Formulas from the entries:** A000441, A000477 and A000499 are sums of k^e sigma(k) sigma(n - k). They use the closed
+  forms with sigma and sigma_3 (Oudra), so they reach 2^63 instead of about 10^6. A002716 uses the recursion in its
+  "Formula" section (Somos), and A002638 Irvine's formula with the number of tournaments. They are marked as from the
+  OEIS.
+- **Records:** superabundant numbers use the search of A002182 with sigma(n) / n. The same argument bounds the
+  exponents, as the comment in the code shows. Superior highly composite and colossally abundant numbers multiply the
+  primes of the critical values of epsilon in order. If two of these were too close to tell apart, it would stop with an
+  error. Up to n = 30,000 that doesn't happen.
+- **Lists:** most searches have a list of all terms too, and the lists that start over for each term are marked
+  `slow_alone`. Without that, `check_native` swept once for each term: A005236 alone took over a minute.
+- **Time:** at the largest n, under 6 seconds for every row on a cloud machine, most under 1. The searches stop at n =
+  10^5 to 2 x 10^7, the factorials where a number passes 10^6 digits, and A002088 and A002321 at n = 10^10, because the
+  sieve up to n^(2/3) takes memory.
+- **Direct calculations** are in `tests/test_factor_sequences.cpp`, in 22 parts. Second methods: Dirichlet's class
+  number formula, Zagier's reduced forms for real quadratic fields, Gaussian elimination for the Newton-Cotes weights,
+  Neder's sums for coprime chains, all tournaments on up to 6 nodes, and known values of the sums of phi and of
+  Mertens's function up to 10^10.
+- **A lesson:** a global `struct Fraction` in a test broke the engine, because `expressions.hpp` has one too, and the
+  linker kept one of the two constructors. Helpers in tests go in an anonymous namespace.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000946 Euclid-Mullin | needs the factors of numbers with over 100 digits |
+  | A001599, A001600 harmonic numbers | the b-file goes to 6 x 10^19 |
+  | A002025 amicable pairs | the b-file goes to 10^17 |
+  | A002093 highly abundant numbers | the b-file goes to 7 x 10^27, and their primes don't have to be the first ones |
+  | A002189 pseudosquares | the b-file goes to 2 x 10^26 |
+  | A002975 primitive weird numbers | the b-file goes to 1.6 x 10^12 |
+  | A003421 records of L(1) | needs L-functions to high precision; the entry says its table is incomplete after 1654 |
+  | A003458 Erdős-Selfridge function | the b-file goes to 6 x 10^31 |
+  | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
+  | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
