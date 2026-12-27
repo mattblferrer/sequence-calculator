@@ -141,7 +141,7 @@ string Calculation::explain(const Answer &answer, const Num &n) const {
 
 // For a range, a sequence that can compute all terms at once does so, with some to spare for the next ones.
 Num Calculation::compute(const Num &n) {
-    bool alone = !asked || !native->list || n > Num(*native->largest);
+    bool alone = !asked || !native->list || n > Num(min(*native->largest, native->list_up_to));
     asked = true;
     if (alone) return compute_native(*native, n, limits);
     ll index = (n - Num(native->offset)).small();

@@ -2,8 +2,6 @@
 
 static vector<NativeSequence> single_sequences() {
     return {
-        {40, 1, 100000000000, nth_prime,
-         "Estimates the prime with Riemann's R function, counts the primes up to there exactly, and sieves the rest of the way."},
         {720, 1, 10000000000000, prime_count, "Counts primes without listing them, with the Lucy_Hedgehog sieve."},
         {2110, 0, 10000000, primorial, "Sieves the first n primes and multiplies them in pairs of similar size."},
         {5, 1, ANY_64_BIT, divisor_count, "Factors n with Pollard's rho, then multiplies (exponent + 1) over its primes."},
