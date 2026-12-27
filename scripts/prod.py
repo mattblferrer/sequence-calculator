@@ -60,6 +60,8 @@ def main():
     if on_github:
         git("push", "origin", f"{commit}:refs/heads/prod")  # Git refuses this if it isn't a step forward
         print("moved it there")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write("moved=true\n")  # then the workflow publishes the site
 
 
 if __name__ == "__main__":

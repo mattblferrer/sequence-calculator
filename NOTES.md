@@ -79,11 +79,22 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look:** green-striped computer paper for the digits, and the rest plain. No web fonts, no requests to other sites
-  (a content security policy enforces that).
-- **Credits** are in the footer for now, because the About screen comes with the launch phase.
-- The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
-- The GitHub Actions workflow has never run.
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The question
+  is in chalk white on blackboard green, chosen by the developer, and the answer is on plain paper. Dark mode only makes
+  the paper dark.
+- **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
+  numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
+  content security policy enforces that).
+- **The first terms** below the form are computed like any others, within half a second, up to the first one with more
+  than 12 digits.
+- **Offline** (P10.2): the service worker `web/sw.js` keeps every file that was downloaded, but only uses it without a
+  connection. So a new version of the site shows up at once, and nothing in the build has to number the versions. When the
+  calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
+  new file of the page itself, such as a font, has to be added to the list in it.
+- **Credits** are on the About screen (P10.1), and in short in the footer.
+- **Accessibility** (P10.3): checked with axe-core in all states, in light and dark, and by hand with the keyboard only,
+  with text at 200% on a phone, at 320 px, and in high-contrast mode. It hasn't been tried with a real screen reader yet.
+- **Browsers:** GitHub Actions runs the browser tests in Chromium, Firefox and WebKit. CTest only runs Chromium.
 
 ## Native library
 
@@ -711,13 +722,63 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 - **More for the same code:** about 520 sequences in NS are numbers k where the period of sqrt(k) has a given length, a given
   number of ones, or a given least or central term.
 
+## Divisors and factors
+
+- **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
+  them in b-files.
+- **Three files, so that `formulas.cpp` stays as it is:**
+  - `src/native/factor_formulas.cpp`: 33 formulas as text, such as `n!*A003418(n+1)`, and four generating functions for
+    MacMahon's generalized sums of divisors, A002127 to A002132. Newton's identities write them with sums of powers of
+    x^m / (1 - x^m)^2.
+  - `src/native/factor_sequences.cpp`: 25 functions for one term at a time: divisors in residue classes, products and
+    counts of numbers coprime to n, the sums of phi and mu with a sieve up to n^(2/3), Wallis's numerators, Cotes's
+    denominators, the longest runs of quadratic residues, Kummer's theorem for the rows of Pascal's triangle, class
+    numbers and genera of quadratic fields, coprime chains, and prime tournaments.
+  - `src/native/factor_searches.cpp`: 20 searches and lists: sweeps with a sieve that factors block by block, Størmer's
+    numbers, the values of phi, sigma, lambda and m - phi(m), superabundant numbers, and superior highly composite and
+    colossally abundant numbers.
+- **Formulas from the entries:** A000441, A000477 and A000499 are sums of k^e sigma(k) sigma(n - k). They use the closed
+  forms with sigma and sigma_3 (Oudra), so they reach 2^63 instead of about 10^6. A002716 uses the recursion in its
+  "Formula" section (Somos), and A002638 Irvine's formula with the number of tournaments. They are marked as from the
+  OEIS.
+- **Records:** superabundant numbers use the search of A002182 with sigma(n) / n. The same argument bounds the
+  exponents, as the comment in the code shows. Superior highly composite and colossally abundant numbers multiply the
+  primes of the critical values of epsilon in order. If two of these were too close to tell apart, it would stop with an
+  error. Up to n = 30,000 that doesn't happen.
+- **Lists:** most searches have a list of all terms too, and the lists that start over for each term are marked
+  `slow_alone`. Without that, `check_native` swept once for each term: A005236 alone took over a minute.
+- **Time:** at the largest n, under 6 seconds for every row on a cloud machine, most under 1. The searches stop at n =
+  10^5 to 2 x 10^7, the factorials where a number passes 10^6 digits, and A002088 and A002321 at n = 10^10, because the
+  sieve up to n^(2/3) takes memory.
+- **Direct calculations** are in `tests/test_factor_sequences.cpp`, in 22 parts. Second methods: Dirichlet's class
+  number formula, Zagier's reduced forms for real quadratic fields, Gaussian elimination for the Newton-Cotes weights,
+  Neder's sums for coprime chains, all tournaments on up to 6 nodes, and known values of the sums of phi and of
+  Mertens's function up to 10^10.
+- **A lesson:** a global `struct Fraction` in a test broke the engine, because `expressions.hpp` has one too, and the
+  linker kept one of the two constructors. Helpers in tests go in an anonymous namespace.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000946 Euclid-Mullin | needs the factors of numbers with over 100 digits |
+  | A001599, A001600 harmonic numbers | the b-file goes to 6 x 10^19 |
+  | A002025 amicable pairs | the b-file goes to 10^17 |
+  | A002093 highly abundant numbers | the b-file goes to 7 x 10^27, and their primes don't have to be the first ones |
+  | A002189 pseudosquares | the b-file goes to 2 x 10^26 |
+  | A002975 primitive weird numbers | the b-file goes to 1.6 x 10^12 |
+  | A003421 records of L(1) | needs L-functions to high precision; the entry says its table is incomplete after 1654 |
+  | A003458 Erdős-Selfridge function | the b-file goes to 6 x 10^31 |
+  | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
+  | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
+
 ## Digit functions
 
 - **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of
   them in b-files. `check_native` takes 15 seconds for them.
 - **All in `src/native/digit_sequences.cpp`,** so that `digits.cpp` stays as it is:
   - **34 digit sums and reversals** of 2^n, n^k, F(n), Catalan, Bell and up/down numbers, n!, phi(n) and figurate
-    numbers, and n! without its zeros at the end, from one table. The Bell numbers come from the Bell triangle as a list, because a single one takes as long.
+    numbers, and n! without its zeros at the end, from one table. The Bell numbers come from the Bell triangle as a
+    list, because a single one takes as long.
   - **Places in a stream of digits,** such as the digits of the squares (A001191) or the labels of a ruler (A001073),
     count the numbers with 1, 2, 3, ... digits first, so they reach n = 10^17 without writing the stream.
   - **Numbers with some digits** are a number in another base: n in bijective base 6 for the digits without loops, and

@@ -1,0 +1,622 @@
+// The family FF, divisors and factors: sets of numbers, found by going through all numbers or by listing them, and record
+// holders. Each one cites its entry, https://oeis.org/A..., for the definition.
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <numeric>
+#include <queue>
+
+#include "native/tools.hpp"
+#include "num/big_math.hpp"
+
+// Factors the numbers in [low, high) with a sieve: visit(i, p, e) for each prime power p^e that exactly divides low + i.
+template <class Visit>
+static void factor_block(ll low, ll high, Visit visit, Limits &limits) {
+    vector<ll> rest(high - low);
+    for (ll i = 0; i < high - low; i++) rest[i] = low + i;
+    for (ll p : primes_up_to(isqrt(high - 1), limits)) {
+        limits.tick(1 + (high - low) / p);
+        for (ll m = (low + p - 1) / p * p; m < high; m += p) {
+            int e = 0;
+            for (; rest[m - low] % p == 0; e++) rest[m - low] /= p;
+            visit(m - low, p, e);
+        }
+    }
+    for (ll i = 0; i < high - low; i++)
+        if (rest[i] > 1) visit(i, rest[i], 1);  // a prime above sqrt(high)
+}
+
+static ll power_mod(ll base, ll exponent, ll modulus) {
+    i128 result = 1, b = base % modulus;
+    for (; exponent; exponent >>= 1, b = b * b % modulus)
+        if (exponent & 1) result = result * b % modulus;
+    return (ll)result;
+}
+
+// ---- by going through all numbers ----
+
+// A new in_block for nth_by_sweep and list_by_sweep, which may keep what it needs from one block to the next.
+using Blocks = function<vector<char>(ll low, ll high)>;
+using MakeBlocks = Blocks (*)(Limits &limits);
+
+// a sequence of the numbers from "first" on that in_block marks, one at a time or all at once
+static NativeSequence by_sweep(int id, ll largest, ll first, MakeBlocks blocks, const string &method) {
+    auto one = [=](const Num &n, Limits &limits) -> Num { return nth_by_sweep(n.small(), first, blocks(limits), limits); };
+    auto all = [=](ll n, Limits &limits) { return list_by_sweep(n, first, blocks(limits), limits); };
+    return {.id = id, .offset = 1, .largest = largest, .compute = one, .method = method, .list = all};
+}
+
+// from_list, for a list where each term alone takes as long as all up to it
+static NativeSequence listed(int id, ll offset, ll largest, ComputeAll list, const string &method) {
+    NativeSequence sequence = from_list(id, offset, largest, std::move(list), method);
+    sequence.slow_alone = true;
+    return sequence;
+}
+
+// A000028, numbers whose exponents together have an odd number of ones in binary: https://oeis.org/A000028
+static Blocks odd_exponent_bits(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<char> marks(high - low);
+        factor_block(low, high, [&](ll i, ll, int e) { marks[i] ^= popcount((unsigned)e) & 1; }, limits);
+        return marks;
+    };
+}
+
+// A003624, Duffinian numbers: composite numbers k coprime to sigma(k): https://oeis.org/A003624
+static Blocks duffinian(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<ll> sigma(high - low, 1), parts(high - low);
+        factor_block(low, high, [&](ll i, ll p, int e) {
+            ll sum = 1, q = 1;
+            for (int j = 0; j < e; j++) sum += q *= p;
+            sigma[i] *= sum;
+            parts[i] += e;
+        }, limits);
+        vector<char> marks(high - low);
+        for (ll i = 0; i < high - low; i++) marks[i] = parts[i] > 1 && gcd(low + i, sigma[i]) == 1;
+        return marks;
+    };
+}
+
+// A003658, 1 and the fundamental discriminants above 0: the squarefree k = 1 mod 4, and 4k for the squarefree k = 2 or 3
+// mod 4: https://oeis.org/A003658
+static Blocks real_fundamental_discriminant(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<char> squarefree(high - low, 1);  // of k, or of k / 4 if 4 divides k
+        factor_block(low, high, [&](ll i, ll p, int e) {
+            if (e >= 2 + 2 * (p == 2) || (p == 2 && e == 1)) squarefree[i] = 0;
+        }, limits);
+        vector<char> marks(high - low);
+        for (ll i = 0; i < high - low; i++) {
+            const ll k = low + i;
+            marks[i] = squarefree[i] && (k % 4 == 1 || (k % 4 == 0 && k / 4 % 4 >= 2));
+        }
+        return marks;
+    };
+}
+
+// A005236, barriers for omega: numbers n with m + omega(m) <= n for all m < n: https://oeis.org/A005236
+// The blocks come in order, so it keeps the largest m + omega(m) so far.
+static Blocks omega_barrier(Limits &limits) {
+    return [&limits, reach = 1LL](ll low, ll high) mutable {  // reach starts with 1 + omega(1)
+        vector<ll> omega(high - low);
+        factor_block(low, high, [&](ll i, ll, int) { omega[i]++; }, limits);
+        vector<char> marks(high - low);
+        for (ll i = 0; i < high - low; i++) {
+            marks[i] = reach <= low + i;
+            reach = max(reach, low + i + omega[i]);
+        }
+        return marks;
+    };
+}
+
+// ---- k^2 + 1 ----
+
+// Størmer: k is "reducible" if the largest prime factor of k^2 + 1 is below 2k. Otherwise k^2 + 1 has exactly one prime
+// factor q >= 2k, because q^2 > k^2 + 1, and it is primitive: it divides no m^2 + 1 with m < k, because the two roots of
+// -1 mod q are k and q - k > k. A prime p < 2k divides k^2 + 1 exactly when k = r or -r mod p, for a square root r of -1.
+// Then k^2 + 1 with all primes p < 2k divided out is 1 or that q. The roots are kept from one block to the next.
+class Stormer {
+public:
+    explicit Stormer(Limits &limits): limits(limits) {}
+
+    // for each k in [low, high), the primitive prime factor of k^2 + 1, or 1; high <= 3e9
+    vector<ll> primitive_factors(ll low, ll high) {
+        const ll most = 2 * high;
+        if (most > known) add_roots(most);
+        vector<ll> rest(high - low);
+        for (ll k = low; k < high; k++) rest[k - low] = k * k + 1;
+        for (auto [p, r] : roots) {
+            limits.tick(1 + 2 * (high - low) / p);
+            for (ll root : {r, p - r}) {
+                const ll start = max(low, p / 2 + 1);  // p < 2k
+                for (ll k = start + ((root - start) % p + p) % p; k < high; k += p)
+                    while (rest[k - low] % p == 0) rest[k - low] /= p;
+                if (p == 2) break;  // 1 is the only root
+            }
+        }
+        return rest;
+    }
+
+private:
+    Limits &limits;
+    vector<pair<ll, ll>> roots;  // p and a root r of -1 mod p, for p = 2 and the primes 4k + 1 up to "known"
+    ll known = 0;
+
+    void add_roots(ll most) {
+        for (ll p : primes_between(known + 1, most, limits)) {
+            if (p == 2) roots.push_back({2, 1});
+            if (p % 4 != 1) continue;
+            for (ll c = 2;; c++)  // c^((p - 1) / 4) for a nonresidue c is a root
+                if (jacobi(c, p) == -1) {
+                    roots.push_back({p, power_mod(c, (p - 1) / 4, p)});
+                    break;
+                }
+            limits.tick(60);
+        }
+        known = most;
+    }
+};
+
+// A002312, the k whose k^2 + 1 has no prime factor >= 2k: https://oeis.org/A002312
+static vector<Num> stormer_reducible(ll n, Limits &limits) {
+    Stormer stormer(limits);
+    vector<Num> found;
+    for (ll low = 1, size = 1024; (ll)found.size() < n; low += size, size = min(2 * size, 1LL << 20))
+        for (ll k = low; ll q : stormer.primitive_factors(low, low + size)) {
+            if (q == 1 && (ll)found.size() < n) found.push_back(k);
+            k++;
+        }
+    return found;
+}
+
+// A005529, the primitive prime factors of k^2 + 1, k = 1, 2, 3, ...: https://oeis.org/A005529
+static vector<Num> primitive_factors_of_squares(ll n, Limits &limits) {
+    Stormer stormer(limits);
+    vector<Num> found;
+    for (ll low = 1, size = 1024; (ll)found.size() < n; low += size, size = min(2 * size, 1LL << 20))
+        for (ll q : stormer.primitive_factors(low, low + size))
+            if (q > 1 && (ll)found.size() < n) found.push_back(q);
+    return found;
+}
+
+// ---- primes ----
+
+// A001914, 2 and the primes p for which 10 is a quadratic residue and 1/p has the period (p - 1) / 2:
+// https://oeis.org/A001914
+// So 10 has the order (p - 1) / 2 mod p. The entry starts with 2; 3 and 5 aren't in it.
+static Blocks half_period_primes(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<char> marks(high - low);
+        for (ll p : primes_between(low, high - 1, limits)) {
+            if (p < 7) {  // 2 is in it, 3 and 5 aren't
+                marks[p - low] = p == 2;
+                continue;
+            }
+            const ll half = (p - 1) / 2;
+            bool order = power_mod(10, half, p) == 1;
+            for (auto [q, e] : factorize(half, limits))
+                if (order && power_mod(10, half / q, p) == 1) order = false;
+            marks[p - low] = order;
+            limits.tick(100);
+        }
+        return marks;
+    };
+}
+
+// ---- values of functions ----
+
+// All values phi(m) <= bound, from the products of p^(e - 1) (p - 1) over distinct primes p.
+static vector<char> totient_values(ll bound, Limits &limits) {
+    vector<char> seen(bound + 1);
+    const vector<ll> primes = primes_up_to(bound + 1, limits);
+    auto visit = [&](auto &self, size_t first, ll value) -> void {
+        seen[value] = 1;
+        limits.tick(1);
+        for (size_t i = first; i < primes.size() && value <= bound / (primes[i] - 1); i++)
+            for (ll v = value * (primes[i] - 1); ; v *= primes[i]) {
+                self(self, i + 1, v);
+                if (v > bound / primes[i]) break;
+            }
+    };
+    visit(visit, 0, 1);
+    return seen;
+}
+
+// the first n numbers k >= first with keep(seen, k), for the values "seen" up to a bound that grows
+static vector<Num> first_values(ll n, ll first, vector<char> (*values)(ll, Limits &),
+                                bool (*keep)(const vector<char> &, ll), Limits &limits) {
+    for (ll bound = 1000;; bound *= 2) {
+        const vector<char> seen = values(bound, limits);
+        vector<Num> found;
+        for (ll k = first; k <= bound && (ll)found.size() < n; k++)
+            if (keep(seen, k)) found.push_back(k);
+        if ((ll)found.size() == n) return found;
+    }
+}
+
+static bool is_seen(const vector<char> &seen, ll k) { return seen[k]; }
+static bool even_unseen(const vector<char> &seen, ll k) { return k % 2 == 0 && !seen[k]; }
+
+// A002202, the values of phi: https://oeis.org/A002202
+static vector<Num> totients(ll n, Limits &limits) { return first_values(n, 1, totient_values, is_seen, limits); }
+
+// A002180, the values of phi(m) / 2, from n = 2 on: https://oeis.org/A002180
+static vector<Num> half_totients(ll n, Limits &limits) {
+    vector<Num> found = first_values(n, 1, totient_values, is_seen, limits);  // A002202(1), ..., A002202(n)
+    found.erase(found.begin());
+    for (Num &value : found) value = value / 2;
+    return found;
+}
+
+// A005277, nontotients, the even numbers that aren't values of phi: https://oeis.org/A005277
+static vector<Num> nontotients(ll n, Limits &limits) { return first_values(n, 2, totient_values, even_unseen, limits); }
+
+// All values sigma(m) <= bound: m < sigma(m), so it sieves sigma up to the bound.
+static vector<char> divisor_sum_values(ll bound, Limits &limits) {
+    vector<ll> sigma(bound + 1);
+    for (ll d = 1; d <= bound; d++) {
+        limits.tick(1 + bound / d);
+        for (ll m = d; m <= bound; m += d) sigma[m] += d;
+    }
+    vector<char> seen(bound + 1);
+    for (ll m = 1; m <= bound; m++)
+        if (sigma[m] <= bound) seen[sigma[m]] = 1;
+    return seen;
+}
+
+// A002191, the values of sigma: https://oeis.org/A002191
+static vector<Num> divisor_sums(ll n, Limits &limits) { return first_values(n, 1, divisor_sum_values, is_seen, limits); }
+
+// All values m - phi(m) <= bound. 0 is m = 1, and 1 is the primes. A composite m = p y, with p its least prime factor and
+// y >= p, has more than y numbers up to m that aren't coprime to it, the multiples of p. So m - phi(m) >= y, and y <= bound.
+// With y prime, m - phi(m) = p + y - 1 (or p if y = p); otherwise y >= p^2.
+static vector<char> cototient_values(ll bound, Limits &limits) {
+    vector<char> seen(bound + 1);
+    seen[0] = seen[1] = 1;
+    vector<ll> phi(bound + 1), least(bound + 1);
+    iota(phi.begin(), phi.end(), 0LL);
+    for (ll p = 2; p <= bound; p++)
+        if (!least[p])
+            for (ll m = p; m <= bound; m += p) {
+                if (!least[m]) least[m] = p;
+                phi[m] -= phi[m] / p;
+            }
+    const vector<ll> primes = primes_up_to(bound, limits);
+    auto mark = [&](ll p, ll y) {
+        const ll value = p * y - (y % p ? (p - 1) * phi[y] : p * phi[y]);
+        if (value <= bound) seen[value] = 1;
+    };
+    for (size_t i = 0; i < primes.size(); i++) {
+        const ll p = primes[i];
+        mark(p, p);
+        for (size_t j = i + 1; j < primes.size() && p + primes[j] - 1 <= bound; j++) mark(p, primes[j]);
+        limits.tick((ll)(primes.size() - i));
+        if (p > bound / p) continue;
+        for (ll y = p * p; y <= bound; y++)
+            if (least[y] >= p && least[y] != y) mark(p, y);
+        limits.tick(bound);
+    }
+    return seen;
+}
+
+// A005278, noncototients: https://oeis.org/A005278
+static vector<Num> noncototients(ll n, Limits &limits) {
+    return first_values(n, 2, cototient_values, [](const vector<char> &seen, ll k) { return !seen[k]; }, limits);
+}
+
+// ---- values of the reduced totient lambda (Carmichael) ----
+
+// lambda(m) is the least common multiple of lambda(p^e) over the prime powers of m: p^(e - 1) (p - 1) for odd p, and 1, 2,
+// 2^(e - 2) for 2, 4, 2^e (e >= 3). So v is a value exactly when the lambda(p^e) that divide v have the least common
+// multiple v. Those cover all of the power of 2 in v, with 2^(a + 2). An odd prime power q^b of v is covered if q^b
+// divides some divisor d of v with d + 1 prime, or if q - 1 divides v, with q^(b + 1).
+static bool is_lambda_value(ll v, const vector<Factor> &factors, const function<bool(ll)> &prime) {
+    if (v == 1) return true;
+    if (v % 2) return false;
+    vector<ll> divisors{1};
+    for (auto [p, e] : factors) {
+        const size_t before = divisors.size();
+        for (size_t i = 0; i < before * e; i++) divisors.push_back(divisors[i] * p);
+    }
+    for (auto [q, b] : factors) {
+        if (q == 2 || v % (q - 1) == 0) continue;
+        const ll part = power(q, b);
+        if (none_of(divisors.begin(), divisors.end(), [&](ll d) { return d % part == 0 && prime(d + 1); })) return false;
+    }
+    return true;
+}
+
+static vector<ll> sorted_divisors(ll n, Limits &limits) {
+    vector<ll> divisors{1};
+    for (auto [p, e] : factorize(n, limits)) {
+        const size_t before = divisors.size();
+        for (size_t i = 0; i < before * e; i++) divisors.push_back(divisors[i] * p);
+    }
+    sort(divisors.begin(), divisors.end());
+    limits.tick(3 * (ll)divisors.size());
+    return divisors;
+}
+
+// A002174, the values of lambda: https://oeis.org/A002174
+static Blocks lambda_values(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        vector<int> least(high + 1);  // the least prime factor, up to high, for d + 1 <= v + 1
+        for (ll p = 2; p <= high; p++)
+            if (!least[p])
+                for (ll m = p; m <= high; m += p)
+                    if (!least[m]) least[m] = (int)p;
+        limits.tick(3 * high);
+        auto prime = [&](ll x) { return x >= 2 && least[x] == x; };
+        vector<char> marks(high - low);
+        for (ll v = low; v < high; v++) {
+            if (v > 1 && v % 2) continue;
+            vector<Factor> factors;
+            for (ll rest = v; rest > 1;) {
+                const int p = least[rest];
+                int e = 0;
+                for (; rest % p == 0; e++) rest /= p;
+                factors.push_back({p, e});
+            }
+            marks[v - low] = is_lambda_value(v, factors, prime);
+            limits.tick(10 * (1 + (ll)factors.size()));
+        }
+        return marks;
+    };
+}
+
+// A002396, the least m with lambda(m) = A002174(n): https://oeis.org/A002396
+// It chooses for each prime at most one power p^e whose lambda divides v. Each choice covers some of the prime powers of
+// v, and together they must cover all. For each set of prime powers of v, it keeps the least product that covers it.
+static Num least_with_lambda_value(ll v, Limits &limits) {
+    const vector<Factor> parts = factorize(v, limits);
+    const size_t all = (size_t{1} << parts.size()) - 1;
+    auto covers = [&](ll value) {  // the set of prime powers of v that divide value
+        size_t set = 0;
+        for (size_t i = 0; i < parts.size(); i++)
+            if (value % power(parts[i].prime, parts[i].exponent) == 0) set |= size_t{1} << i;
+        return set;
+    };
+    constexpr i128 NONE = -1, MOST = (i128)1 << 120;
+    vector<i128> least(all + 1, NONE);
+    least[0] = 1;
+    auto choose = [&](const vector<pair<ll, ll>> &options) {  // the powers p^e of one prime, and their lambda
+        vector<i128> next = least;
+        for (size_t set = 0; set <= all; set++) {
+            if (least[set] == NONE) continue;
+            for (auto [p_e, lambda] : options) {
+                const size_t to = set | covers(lambda);
+                if (least[set] > MOST / p_e) continue;
+                const i128 product = least[set] * p_e;
+                if (next[to] == NONE || product < next[to]) next[to] = product;
+            }
+        }
+        least = std::move(next);
+        limits.tick((ll)(all + 1) * (ll)options.size());
+    };
+    vector<pair<ll, ll>> twos{{4, 2}};  // 2 has lambda 1 and never helps
+    for (ll e = 3, lambda = 2; v % lambda == 0 && e < 62; e++, lambda *= 2) twos.push_back({1LL << e, lambda});
+    choose(twos);
+    for (ll d : sorted_divisors(v, limits)) {
+        const ll p = d + 1;
+        if (p < 3 || !is_prime(p)) continue;
+        vector<pair<ll, ll>> options;
+        for (ll p_e = p, lambda = d; v % lambda == 0; p_e *= p, lambda *= p) {
+            options.push_back({p_e, lambda});
+            if (p_e > LLONG_MAX / p) break;
+        }
+        choose(options);
+    }
+    if (least[all] == NONE) throw EvalError(Failure::TooLarge, "the least m is beyond 2^120");
+    return to_num(least[all]);
+}
+
+static Num least_with_lambda(const Num &n, Limits &limits) {
+    return least_with_lambda_value(nth_by_sweep(n.small(), 1, lambda_values(limits), limits), limits);
+}
+
+static vector<Num> all_least_with_lambda(ll n, Limits &limits) {
+    vector<Num> found = list_by_sweep(n, 1, lambda_values(limits), limits);
+    for (Num &value : found) value = least_with_lambda_value(value.small(), limits);
+    return found;
+}
+
+// ---- other sets ----
+
+// A002473, 7-smooth numbers 2^a 3^b 5^c 7^d: https://oeis.org/A002473
+// There are 80,421 of them below 2^63. It lists them all and sorts them.
+static vector<Num> smooth_7(ll n, Limits &limits) {
+    vector<ll> found;
+    for (ll a = 1;; a *= 2) {
+        for (ll b = a;; b *= 3) {
+            for (ll c = b;; c *= 5) {
+                for (ll d = c;; d *= 7) {
+                    found.push_back(d);
+                    if (d > LLONG_MAX / 7) break;
+                }
+                if (c > LLONG_MAX / 5) break;
+            }
+            if (b > LLONG_MAX / 3) break;
+        }
+        if (a > LLONG_MAX / 2) break;
+    }
+    limits.tick(20 * (ll)found.size());
+    sort(found.begin(), found.end());
+    return vector<Num>(found.begin(), found.begin() + n);
+}
+
+// A001598, how many of the first n perfect powers b(1), ..., b(n) (A001597) are coprime to b(n): https://oeis.org/A001598
+static Num coprime_perfect_powers(const Num &n, Limits &limits) {
+    const ll count = n.small();
+    for (ll bound = 4 * count * count + 100;; bound *= 4) {
+        vector<ll> powers{1};
+        for (ll base = 2; base * base <= bound; base++)
+            for (ll x = base * base; x <= bound; x *= base) {
+                powers.push_back(x);
+                if (x > bound / base) break;
+            }
+        sort(powers.begin(), powers.end());
+        powers.erase(unique(powers.begin(), powers.end()), powers.end());
+        limits.tick(4 * (ll)powers.size());
+        if ((ll)powers.size() < count) continue;
+        const ll last = powers[count - 1];
+        ll coprime = 0;
+        for (ll i = 0; i < count; i++) coprime += gcd(powers[i], last) == 1;
+        limits.tick(20 * count);
+        return coprime;
+    }
+}
+
+// ---- record holders ----
+
+// A002183, the number of divisors of the n-th highly composite number (A002182): https://oeis.org/A002183
+// Its primes are the first few, so dividing by 2, 3, 5, ... in turn factors it.
+static vector<Num> highly_composite_divisors(ll n, Limits &limits) {
+    vector<Num> found;
+    for (const Num &number : find_native(2182)->list(n, limits)) {
+        BigInt rest = number.to_big();
+        Num count = 1;
+        for (ll p = 2; rest != BigInt(1); p = next_prime(p)) count = count * (remove_factor(rest, p, limits) + 1);
+        found.push_back(count);
+    }
+    return found;
+}
+
+// A004394, superabundant numbers, where sigma(n) / n is larger than for all smaller numbers: https://oeis.org/A004394
+//
+// This is the search of A002182 in number_searches.cpp with sigma(n) / n in place of the number of divisors. Both are
+// multiplicative, so the same arguments hold. If r is the smallest prime that doesn't divide such a number, a larger
+// prime q^e in it could be replaced by r^e. For p^m > r, the exponent e of p is at most 2m - 2: with e >= 2m - 1, r in
+// place of p^m makes the number smaller, and multiplies sigma(n) / n by (1 + 1/r) sigma(p^(e - m)) p^m / sigma(p^e), which
+// is above 1 because sigma(p^e) / (p^m sigma(p^(e - m))) - 1 = (1 - p^-m) / (p^(e - m + 1) - 1) < 1 / r.
+// Of two products of powers of the primes so far, the larger one is out if its ratio is not larger.
+struct Abundant {
+    BigInt number, sigma;
+};
+
+static vector<Abundant> superabundant_up_to(const BigInt &bound, Limits &limits) {
+    ll r = 2;
+    for (BigInt product = 2; product <= bound; product *= r) r = next_prime(r);
+    vector<Abundant> best{{1, 1}};
+    for (ll p : primes_up_to(r - 1, limits)) {
+        int m = 1;
+        for (ll q = p; q <= r; q *= p) m++;
+        vector<Abundant> all = best;
+        BigInt factor = 1, sum = 1;  // p^e and sigma(p^e)
+        for (int e = 1; e <= 2 * m - 2; e++) {
+            factor *= p;
+            sum += factor;
+            const size_t before = all.size();
+            for (const Abundant &a : best) {
+                BigInt number = a.number * factor;
+                if (number > bound) break;
+                limits.tick(10 + 6 * (ll)number.a.size());
+                all.push_back({std::move(number), a.sigma * sum});
+            }
+            inplace_merge(all.begin(), all.begin() + (ll)before, all.end(),
+                          [](const Abundant &x, const Abundant &y) { return x.number < y.number; });
+        }
+        best.clear();
+        for (Abundant &a : all) {  // sigma(a) / a > sigma(b) / b for the last b kept
+            if (!best.empty()) limits.tick(4 * (ll)a.number.a.size());
+            if (best.empty() || a.sigma * best.back().number > best.back().sigma * a.number) best.push_back(std::move(a));
+        }
+    }
+    return best;
+}
+
+static vector<Num> superabundant(ll n, Limits &limits) {
+    for (ll digits = 20;; digits += digits / 2) {
+        vector<Abundant> found = superabundant_up_to(big_pow(10, digits, limits), limits);
+        if ((ll)found.size() < n) continue;
+        vector<Num> numbers;
+        for (ll i = 0; i < n; i++) numbers.push_back(found[i].number);
+        return numbers;
+    }
+}
+
+// Superior highly composite and colossally abundant numbers: for each epsilon > 0, the n that maximizes f(n) / n^epsilon
+// has the exponent k of p exactly when epsilon is between two critical values c(p, k + 1) < epsilon < c(p, k). Both
+// decrease in p and in k. So the numbers are the products of the primes of the first critical values, from the largest
+// down (Ramanujan; Alaoglu and Erdős). If two critical values were equal, two primes would come at once: the entries
+// assume that this doesn't happen, and this stops if two values are too close to tell apart with long doubles.
+static vector<Num> by_critical_values(ll n, long double (*critical)(ll p, ll k), Limits &limits) {
+    using Item = tuple<long double, ll, ll>;  // c(p, k), p and k
+    priority_queue<Item> next;
+    next.push({critical(2, 1), 2, 1});
+    vector<ll> primes;
+    vector<Num> found;
+    while ((ll)primes.size() < n) {
+        auto [c, p, k] = next.top();
+        next.pop();
+        next.push({critical(p, k + 1), p, k + 1});
+        if (k == 1) {
+            const ll q = next_prime(p);
+            next.push({critical(q, 1), q, 1});
+        }
+        if (get<0>(next.top()) > c * (1 - 1e-15L))
+            throw EvalError(Failure::TooLarge, "two critical values are too close to tell apart");
+        primes.push_back(p);
+        limits.tick(50);
+    }
+    BigInt product = 1;
+    for (ll p : primes) {
+        product *= p;
+        limits.tick(1 + (ll)product.a.size());
+        limits.check_digits((double)product.size());
+        found.push_back(product);
+    }
+    return found;
+}
+
+// A002201, superior highly composite numbers, with f = the number of divisors: c(p, k) = log(1 + 1/k) / log p
+// https://oeis.org/A002201
+static long double divisor_critical(ll p, ll k) { return log1pl(1.0L / (long double)k) / logl((long double)p); }
+static vector<Num> superior_highly_composite(ll n, Limits &limits) { return by_critical_values(n, divisor_critical, limits); }
+
+// A004490, colossally abundant numbers, with f = sigma: c(p, k) = log(1 + 1/(p + p^2 + ... + p^k)) / log p
+// https://oeis.org/A004490
+static long double sigma_critical(ll p, ll k) {
+    const long double x = (long double)p, sum = x * (powl(x, (long double)k) - 1) / (x - 1);
+    return log1pl(1 / sum) / logl(x);
+}
+static vector<Num> colossally_abundant(ll n, Limits &limits) { return by_critical_values(n, sigma_critical, limits); }
+
+vector<NativeSequence> factor_searches() {
+    return {
+        by_sweep(28, 20000000, 1, odd_exponent_bits,
+                 "Factors the numbers block by block with a sieve, and adds up the bits."),
+        by_sweep(3624, 5000000, 4, duffinian, "Sieves sigma block by block, and takes the gcd with each number."),
+        by_sweep(3658, 20000000, 1, real_fundamental_discriminant,
+                 "Sieves the squarefree numbers block by block, and keeps those with the right remainder mod 4."),
+        by_sweep(5236, 100000, 2, omega_barrier,
+                 "Sieves omega block by block, and keeps the largest m + omega(m) so far."),
+        listed(2312, 1, 1000000, stormer_reducible,
+                  "Divides k^2 + 1 by the primes p < 2k with a sieve on k, from the square roots of -1 mod p."),
+        listed(5529, 1, 1000000, primitive_factors_of_squares,
+                  "Divides k^2 + 1 by the primes p < 2k with a sieve on k, from the square roots of -1 mod p."),
+        by_sweep(1914, 300000, 2, half_period_primes, "Goes through the primes and finds the order of 10 mod p."),
+        listed(2202, 1, 1000000, totients, "Lists all values of phi up to a bound, from the prime powers."),
+        listed(2180, 2, 1000000, half_totients, "Lists all values of phi up to a bound, from the prime powers."),
+        listed(5277, 1, 1000000, nontotients, "Lists all values of phi up to a bound, from the prime powers."),
+        listed(2191, 1, 1000000, divisor_sums, "Sieves sigma up to a bound and marks its values."),
+        listed(5278, 1, 30000, noncototients,
+                  "Lists all values of m - phi(m) up to a bound, from m = p y with p the least prime factor."),
+        by_sweep(2174, 1000000, 1, lambda_values,
+                 "Checks for each number that the lambda(p^e) that divide it have it as their least common multiple."),
+        {.id = 2396, .offset = 1, .largest = 1000000, .compute = least_with_lambda,
+         .method = "Chooses a prime power for each prime, keeping the least product for each set of prime powers covered.",
+         .list = all_least_with_lambda},
+        listed(2473, 1, 80421, smooth_7, "Lists all 2^a 3^b 5^c 7^d below 2^63 and sorts them."),
+        {1598, 1, 1000000, coprime_perfect_powers, "Lists the perfect powers, and takes the gcd of each with b(n)."},
+        listed(2183, 1, 10000, highly_composite_divisors,
+                  "Finds the highly composite numbers as for A002182, and divides each by its primes."),
+        listed(4394, 1, 2000, superabundant,
+                  "Builds products of prime powers one prime at a time, and drops those that a smaller one beats."),
+        listed(2201, 1, 30000, superior_highly_composite,
+                  "Multiplies the primes of the largest critical values log(1 + 1/k) / log p, in order."),
+        listed(4490, 1, 30000, colossally_abundant,
+                  "Multiplies the primes of the largest critical values log(1 + 1/(p + ... + p^k)) / log p, in order."),
+    };
+}
