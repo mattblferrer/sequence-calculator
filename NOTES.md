@@ -806,6 +806,44 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
   | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
 
+### FF-2
+
+- **91 of the 98 to do are native,** so 93 of the 100 in the batch. All 975,765 published terms match, 970,042 of them
+  in b-files.
+- **Where:**
+  - `factor_formulas.cpp`: 32 more formulas, such as `A000005(A000040(n)-1)` and the Moebius transform of A000670. Four
+    are from the "Formula" sections: A005681 (Irvine), A006580, A007817 and A013928.
+  - `factor_values.cpp`, new: the gcd and lcm of two of n, d(n), sigma(n) and phi(n), the numerators and denominators
+    of sigma_{-k}(n), other functions of the prime factors, recursions over divisors, three squarefree words from
+    substitutions, and A016021, the orders of 1 to n in which each number comes after its divisors.
+  - `factor_searches.cpp`: 15 sweeps, lists and least numbers, and the highly powerful numbers, A005934.
+  - `factor_sequences.cpp`: A006643, a class number.
+- **Highly powerful numbers** use the search of A002182 with the product of the exponents. A record has no exponent 1,
+  and if r is the smallest prime it lacks and p^j > r^2, the exponent of p is at most 2j - 1: otherwise p^(e - j) r^2
+  would be smaller with a product at least as large.
+- **The values of phi with repeats** (A007614, A014197) come from a count for all values at once: one odd prime after
+  the other, it adds count(v) to count(v (p - 1) p^(e - 1)), going down through v. Then the powers of 2.
+- **A016021** goes through the sets of numbers up to n / 2 that hold the divisors of each member. The larger numbers
+  divide none, so it only keeps how many of them are placed: each one can come at any time after its divisors. n = 45,
+  the end of the b-file, takes 0.8 seconds.
+- **Time:** under 6 seconds for each row at its largest n. The slowest are A013928 at n = 2 x 10^12, 5.5 seconds, and
+  A015975 at n = 48, 5 seconds, where the least k is 34,591,207. Recursions with 128-bit numbers stop where the terms
+  pass 2^120: A007551 at 200,000 and A007557 at 180,000.
+- **Direct calculations** are in `tests/test_factor_values.cpp`, in 11 parts. Second methods: Dirichlet's class number
+  formula, a Dirichlet series multiplied out factor by factor for A007896, the orders of all subsets for A016021, and
+  the words letter by letter through the lengths of the images. Long lists are compared all at once, because
+  `check_function` computes each term alone, which builds the list again.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A005680 a squarefree ternary word | no definition: the entry only says it is "apparently essentially the same" as A036582 |
+  | A006145, A006146 Ruth-Aaron numbers | the b-file goes to 2 x 10^9, too far for a sweep |
+  | A007592 hyperperfect numbers | the b-file goes to 10^13, and a search would need a proof that it misses none |
+  | A007626 sigma of superabundant numbers | the b-file needs those of up to 1,000 digits: over a minute |
+  | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
+  | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
