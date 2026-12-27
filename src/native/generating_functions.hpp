@@ -27,6 +27,9 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 //   scaled(y,n!)        y with each coefficient multiplied by a number, where n is the exponent of x
 //   solve(A=1+x*A^2,1)  the series A for which this equation holds, and what it starts with. A(x^2) is A of something
 //                       else, and a(n) one of its coefficients
+//   dirichlet(n=2,y)    the product over n = 2, 3, 4, ... for a Dirichlet series: in y, which starts with 1, x stands for
+//                       n^(-s), and in the result, x^n does. So dirichlet(n=2,1/(1-x)) counts the ways to write n as a
+//                       product
 //   zero((1+x)^(N^2)/A,1)   the series A for which the coefficient of x^N in this is 0 for each N, after what it starts
 //                       with. It has to say so with an N, because otherwise all of it would be 0
 //
@@ -36,7 +39,9 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 //
 // sqrt(2) and other square roots of numbers work if they cancel in the end.
 // With an N in it, there is another series for each term: a(n) is a coefficient of the one for N = n, as in (1+x+x^2)^N.
-// If all of it is in numerator(...) or denominator(...), a(n) is that part of the coefficient, in lowest terms.
+// If all of it is in numerator(...) or denominator(...), a(n) is that part of the coefficient, in lowest terms. In
+// mod(...,2), a(n) is the remainder of the coefficient, a whole number, when it is divided by 2, or by another number.
+bool is_exact_part(const string &text);    // is all of it in one of these three?
 SeriesMaker read_series(const string &text, ll term = 0);
 bool uses_term_index(const string &text);  // is there an N in it?
 

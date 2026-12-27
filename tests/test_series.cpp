@@ -765,6 +765,50 @@ static void test_fractions() {
     CHECK_EQUAL(solved("1+numerator(x)", 1), "the generating function has something that isn't a series");
 }
 
+static void test_remainders() {
+    // 1/(1+x+x^4) modulo 2 is a shift register: a(n) = a(n - 1) + a(n - 4)
+    vector<int> a;
+    for (int n = 0; n < 300; n++) a.push_back(n ? (a[n - 1] + (n > 3 ? a[n - 4] : 0)) % 2 : 1);
+    for (int n : {0, 1, 2, 3, 4, 5, 50, 173, 299})
+        CHECK_EQUAL(solved("mod(1/(1+x+x^4),2)", n), std::to_string(a[n]));
+    CHECK_EQUAL(solved("mod(1/(1+x),3)", 7), "2");  // of -1
+    CHECK_EQUAL(solved("mod(1/(1-10*x),7)", 1000), "4");  // 10^6 leaves 1, so this is 10^4
+    CHECK_EQUAL(solved("mod(1/(1-x),0)", 3), "mod needs a whole number above 0");
+}
+
+// c(1), c(2), ... of the product of (1 + factor(k) k^(-s))^exponent(k), or of its inverse, by choosing the factors k of n
+// one after the other
+static vector<ll> dirichlet_product(int size, const function<ll(ll)> &factor, const function<ll(ll)> &exponent) {
+    vector<ll> c(size);
+    c[1] = 1;
+    for (int k = 2; k < size; k++)
+        for (ll time = 0; time < abs(exponent(k)); time++) {
+            if (exponent(k) > 0)
+                for (int n = (size - 1) / k * k; n > 0; n -= k) c[n] += factor(k) * c[n / k];
+            else
+                for (int n = k; n < size; n += k) c[n] -= factor(k) * c[n / k];
+        }
+    return c;
+}
+
+static void test_dirichlet_products() {
+    static constexpr int SIZE = 130;
+    auto one = [](ll) { return 1LL; };
+    auto compare = [](const string &text, const vector<ll> &c) {
+        for (int n = 0; n < SIZE; n++) CHECK_EQUAL(solved(text, n), std::to_string(c[n]));
+    };
+    compare("dirichlet(n=2,1/(1-x))", dirichlet_product(SIZE, [](ll) { return -1LL; }, [](ll) { return -1LL; }));
+    compare("dirichlet(n=2,(1+x)^n)", dirichlet_product(SIZE, one, [](ll k) { return k; }));
+    compare("dirichlet(n=2,1-n*x)", dirichlet_product(SIZE, [](ll k) { return -k; }, one));
+    compare("dirichlet(k=2,1/(1+2*x)^2)", dirichlet_product(SIZE, [](ll) { return 2LL; }, [](ll) { return -2LL; }));
+    Limits limits;
+    CHECK_EQUAL(solved("dirichlet(n=2,(1+x)^(2^(n-1)))", 101), big_pow(BigInt(2), 100, limits).to_string());  // a prime
+    const string method = from_generating_function({.id = 1, .offset = 1, .largest = 9, .text = "dirichlet(n=2,1+x)"}).method;
+    CHECK(method.find("with x for n^(-s)") != string::npos);
+    CHECK_EQUAL(solved("dirichlet(n=1,1+x)", 5), "the product for a Dirichlet series has to start at 2");
+    CHECK_EQUAL(solved("dirichlet(n=2,5,1+x)", 5), "cannot read the formula dirichlet(n=2,5,1+x)");
+}
+
 // The terms of sums and products are calculated in y = x^d if all powers of x in them are multiples of some d. With
 // compose(..., x) around them, they aren't, and the result has to be the same.
 static void test_terms_in_higher_powers() {
@@ -861,6 +905,8 @@ static void test_more_functions() {
     test_roots();
     test_term_index();
     test_fractions();
+    test_remainders();
+    test_dirichlet_products();
     CHECK_EQUAL(solved("arcsin(1+x)", 3), "an inverse function needs a series that starts with 0");
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");

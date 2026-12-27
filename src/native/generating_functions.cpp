@@ -17,6 +17,7 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
     {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
     {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
     {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'},
+    {"mod(", 'M', ","},
     {"scaled(", 'W', ","}, {"zero(", 'Z', ",", true}};
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
@@ -451,7 +452,7 @@ struct Evaluator {
     // Does it depend on another index than this one? Those of sums and products in it don't count.
     static bool uses_others(const Node &node, set<ll> allowed) {
         if (node.kind == 'v') return !allowed.count(node.number.small());
-        if (string("&$up|:").find(node.kind) != string::npos) {
+        if (string("&$up|:X").find(node.kind) != string::npos) {
             for (size_t i = 0; i + 1 < node.parts.size(); i++)
                 if (uses_others(node.parts[i], allowed)) return true;
             allowed.insert(node.number.small());
@@ -636,6 +637,34 @@ struct Evaluator {
         return now.result;
     }
 
+    // The product of y over n = 2, 3, ... for a Dirichlet series, where x^j in y stands for n^(-j s). Multiplying by it adds
+    // the coefficient of x^j times c(m / n^j) to c(m). From the highest m down, those c aren't changed yet.
+    Dual dirichlet(const Node &node) const {
+        const ll first = exponent(node.parts[0]).first;
+        if (first < 2) throw EvalError(Failure::Internal, "the product for a Dirichlet series has to start at 2");
+        Series c(size);
+        if (size > 1) c[1] = f.one();
+        Evaluator inside = without_partial();
+        inside.stride = 1;
+        for (ll n = first; n < size; n++) {
+            inside.size = 1;
+            for (ll power = n; power < size; power *= n) inside.size++;
+            inside.indices[node.number.small()] = n;
+            Dual logarithm{Series(inside.size)};
+            inside.add_term(node.parts[1], true, f.one(), &logarithm);
+            const Series y = exp(f, without_slope(logarithm));
+            for (ll m = (size - 1) / n * n; m > 0; m -= n) {
+                ll rest = m;
+                for (ll j = 1; j < inside.size && rest % n == 0; j++) {
+                    rest /= n;
+                    c[m] = f.add(c[m], f.mul(y[j], c[rest]));
+                }
+            }
+            f.limits.tick(2 * (size / n));
+        }
+        return {c};
+    }
+
     // ---- equations ----
 
     // left - right, with these coefficients of A, as far as "count" coefficients or a few less
@@ -811,6 +840,7 @@ struct Evaluator {
             case ':': return over_divisors(node, true);
             case 'u': return finite(node, false);
             case 'p': return finite(node, true);
+            case 'X': return dirichlet(node);
             case '=': return {solve(node)};
             case 'Z': return {solve_term_by_term(node)};
             case 'A': {
@@ -900,9 +930,20 @@ static bool has_term_index(const Node &node) {
 }
 bool uses_term_index(const string &text) { return has_term_index(read_text(text)); }
 
+static bool is_exact_part(char kind) { return kind == 'U' || kind == 'D' || kind == 'M'; }
+bool is_exact_part(const string &text) { return is_exact_part(read_text(text).kind); }
+
+// what the coefficients are divided by, for mod(...,2)
+static BigInt modulus_of(const Node &node) {
+    const Node &modulus = node.parts[1];
+    if (modulus.kind != '0' || !(modulus.number > Num(0)))
+        throw EvalError(Failure::Internal, "mod needs a whole number above 0");
+    return modulus.number.to_big();
+}
+
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
-    if (node.kind == 'U' || node.kind == 'D') node = Node(node.parts[0]);  // terms() does this part
+    if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
     indices[TERM_INDEX] = term;
@@ -935,7 +976,8 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
         }
         return wanted;
     };
-    const char part = row.maker ? ' ' : read_text(row.text).kind;
+    const Node whole = row.maker ? Node{' ', 0, {}} : read_text(row.text);
+    const char part = whole.kind;
     if (part == 'U' || part == 'D') {  // numerators or denominators
         vector<Num> wanted;
         for (auto &[top, bottom] : fractions(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits))
@@ -945,6 +987,10 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
     vector<BigInt> values = whole_numbers(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits);
     for (size_t i = 0; i < denominators.size(); i++)
         values[i] = values[i] / big_gcd(values[i], denominators[i], limits);
+    if (part == 'M') {
+        const BigInt modulus = modulus_of(whole);
+        for (BigInt &value : values) value = (value % modulus + modulus) % modulus;  // -1 leaves 1 when divided by 2
+    }
     return {values.begin(), values.end()};
 }
 
@@ -969,6 +1015,8 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
     sequence.method = string(row.denominator ? "The numerator of the" : "The") + " coefficient of x^" +
                       (index == "n" ? index : "(" + index + ")") + factor + " in " + row.text +
                       (one_series ? "" : ", where N is n") +
+                      (row.text.find("dirichlet(") == string::npos ? "" :
+                       ", where dirichlet(n=2,...) is the product over n = 2, 3, 4, ... with x for n^(-s)") +
                       ". Calculates the power series modulo many primes, then puts the whole number back together.";
     // This reads the text again for each calculation, because threads can't share the terms that a maker keeps.
     sequence.compute = [=](const Num &n, Limits &limits) { return terms_of(row, n.small(), n.small(), limits)[0]; };
