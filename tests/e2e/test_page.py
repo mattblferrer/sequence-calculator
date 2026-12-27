@@ -227,6 +227,8 @@ def test_about(page):
     expect(about.locator("#snapshot")).to_contain_text(f", {year}")
     for label in ("Published", "Native", "Unproven"):
         expect(about.locator(f"dt[data-trust={label}]")).to_be_visible()
+    expect(about.get_by_role("link", name="GNU General Public License, version 3")).to_be_visible()
+    expect(about.get_by_role("link", name="source code")).to_be_visible()
     for link in about.get_by_role("link").all():  # the licenses are files of this site
         href = link.get_attribute("href")
         assert href.startswith("https://") or (WEB / href).exists(), href
