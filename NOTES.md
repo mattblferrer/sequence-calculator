@@ -79,11 +79,22 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look:** green-striped computer paper for the digits, and the rest plain. No web fonts, no requests to other sites
-  (a content security policy enforces that).
-- **Credits** are in the footer for now, because the About screen comes with the launch phase.
-- The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
-- The GitHub Actions workflow has never run.
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The question
+  is in chalk white on blackboard green, chosen by the developer, and the answer is on plain paper. Dark mode only makes
+  the paper dark.
+- **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
+  numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
+  content security policy enforces that).
+- **The first terms** below the form are computed like any others, within half a second, up to the first one with more
+  than 12 digits.
+- **Offline** (P10.2): the service worker `web/sw.js` keeps every file that was downloaded, but only uses it without a
+  connection. So a new version of the site shows up at once, and nothing in the build has to number the versions. When the
+  calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
+  new file of the page itself, such as a font, has to be added to the list in it.
+- **Credits** are on the About screen (P10.1), and in short in the footer.
+- **Accessibility** (P10.3): checked with axe-core in all states, in light and dark, and by hand with the keyboard only,
+  with text at 200% on a phone, at 320 px, and in high-contrast mode. It hasn't been tried with a real screen reader yet.
+- **Browsers:** GitHub Actions runs the browser tests in Chromium, Firefox and WebKit. CTest only runs Chromium.
 
 ## Native library
 
@@ -650,9 +661,58 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 | P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
 | Stay as they are | 117 | The calculator has the method, but 99 have more published terms than are practical, and for 18 a term in the OEIS is probably wrong |
 | Native after all | 13 | Four have a wrong b-file (D31). The others need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
-| UN | 4,169 | Everything else, see P9.12 |
+| UN | 3,583 | Everything else, see P9.12. At first 4,169, but the readings of P9.13 to P9.15 fit 586 of them |
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
+
+### Zeta functions, L-functions and slow sums: P9.13 to P9.15
+
+- **357 of the 560 sequences,** 342 constants and 15 continued fractions, with the seven wrong b-files below, such as
+  A257898, the sum of (-1)^k/log(log(k)), A402020, which is L'(1, chi_13)/L(1, chi_13), and A387052, where zeta'(x) is 0
+  for the second time below 0.
+- **And 599 others** that the new readings fit: 586 that P9.3 had left for UN, 570 constants and 16 continued fractions,
+  such as A020777, -Gamma'(1/4)/Gamma(1/4), and A074957, the arithmetic-geometric mean of pi and e, and 13 more in CD, such
+  as A007525, log_2(e). Their steps no longer move them, so 956 are new in all.
+- **Zeta functions,** in `zeta_functions.cpp`: zeta(s), zeta(s, a) and their derivatives, written `zeta(s,a,m)`, the
+  Stieltjes constants `stieltjes(m)` and `stieltjes(m,a)`, and `L(d,s)` and `L(d,s,m)` for the character kronecker(d, .).
+  All come from the Euler-Maclaurin formula, with a proven bound for its error, and all derivatives at once.
+- **Large s:** zeta(s, p/q) and L(d, s) need about s log10(q) more places, because q^s is large. Above 150 more, the
+  calculator refuses.
+- **Primes of a class,** such as p = 1 (mod 4): `prime_sums.cpp` takes the sums of p^-s over each class from log L(s, chi)
+  for the characters chi mod q, by Moebius inversion. With log(p)^r in the term, derivatives in s give them.
+- **Slow sums with log(k)^r,** such as the sum of log(k)/k^2: the term is a series in 1/k for each power of log(k), up to
+  log(k)^5, and the rest of each is a derivative of the zeta function. The largest n is 450.
+- **Alternating sums,** such as that of (-1)^k/log(k): with the weights of Cohen, Rodriguez Villegas and Zagier, n terms are
+  off by less than 2/5.8^n times the first one, if (-1)^k times the term is a completely monotone function. The type
+  `Shape` proves that from the expression, with the rules for such functions in Schilling, Song and Vondracek, "Bernstein
+  functions". The largest n is 1,000. 1/(k - log(k)) is completely monotone too, but the rules can't show it.
+- **Reading the programs,** in `oeis_code.py`: RealDigits and N in Mathematica, and the PARI lines, with names that
+  stand for an expression, `With`, `FindRoot` and PARI's `solve(x = a, b, f)`. And in the names: L(1, chi_{-4}) and
+  L'(1, chi_{-4}), chi3 and chi4, the Landau-Ramanujan constant, Bernoulli and harmonic numbers, and LogGamma.
+- **Zeta at numbers that aren't fractions,** such as zeta(pi), are half as fast as at fractions: 7 seconds for 5,000 places.
+- **These entries seem to be wrong,** so they aren't native. mpmath gives the same digits as the calculator:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A337606 | Its digits from number 97 on |
+  | A337608 | The last digit, number 106, is rounded up |
+  | A368645 | Its digits from number 101 on |
+
+- **And these b-files,** which the developer decided are wrong, as in D28 and D31, so they are in `tools/wrong_bfiles.csv`
+  and the seven count with our digits. mpmath gives the same digits as the calculator for all of them:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A086035, A086036, A086038 | From digit 432, 518 and 689 on. The Mathematica program in the entries stops after 60 terms of its series, because its test is the wrong way around |
+  | A266554, A266555, A266563, A271174 | The last digit is rounded up |
+
+- **Too many terms to check:** 23 constants and 3 continued fractions publish more terms than are practical, such as
+  20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 3
+  entries in the first table above.
+- **What moved to UN,** 174: 62 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
+  or with log(k) in a denominator or a power, such as 1/(k log(k)^2), which would need the integral of the term, 36 other slow
+  sums such as cos(k)/sqrt(k), 20 limits, 8 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
+  A247605, which needs Gamma at a number that isn't a fraction.
 
 ## Continued fractions
 
@@ -725,6 +785,55 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   out in a search.
 - **More for the same code:** about 520 sequences in NS are numbers k where the period of sqrt(k) has a given length, a given
   number of ones, or a given least or central term.
+
+## Divisors and factors
+
+- **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
+  them in b-files.
+- **Three files, so that `formulas.cpp` stays as it is:**
+  - `src/native/factor_formulas.cpp`: 33 formulas as text, such as `n!*A003418(n+1)`, and four generating functions for
+    MacMahon's generalized sums of divisors, A002127 to A002132. Newton's identities write them with sums of powers of
+    x^m / (1 - x^m)^2.
+  - `src/native/factor_sequences.cpp`: 25 functions for one term at a time: divisors in residue classes, products and
+    counts of numbers coprime to n, the sums of phi and mu with a sieve up to n^(2/3), Wallis's numerators, Cotes's
+    denominators, the longest runs of quadratic residues, Kummer's theorem for the rows of Pascal's triangle, class
+    numbers and genera of quadratic fields, coprime chains, and prime tournaments.
+  - `src/native/factor_searches.cpp`: 20 searches and lists: sweeps with a sieve that factors block by block, Størmer's
+    numbers, the values of phi, sigma, lambda and m - phi(m), superabundant numbers, and superior highly composite and
+    colossally abundant numbers.
+- **Formulas from the entries:** A000441, A000477 and A000499 are sums of k^e sigma(k) sigma(n - k). They use the closed
+  forms with sigma and sigma_3 (Oudra), so they reach 2^63 instead of about 10^6. A002716 uses the recursion in its
+  "Formula" section (Somos), and A002638 Irvine's formula with the number of tournaments. They are marked as from the
+  OEIS.
+- **Records:** superabundant numbers use the search of A002182 with sigma(n) / n. The same argument bounds the
+  exponents, as the comment in the code shows. Superior highly composite and colossally abundant numbers multiply the
+  primes of the critical values of epsilon in order. If two of these were too close to tell apart, it would stop with an
+  error. Up to n = 30,000 that doesn't happen.
+- **Lists:** most searches have a list of all terms too, and the lists that start over for each term are marked
+  `slow_alone`. Without that, `check_native` swept once for each term: A005236 alone took over a minute.
+- **Time:** at the largest n, under 6 seconds for every row on a cloud machine, most under 1. The searches stop at n =
+  10^5 to 2 x 10^7, the factorials where a number passes 10^6 digits, and A002088 and A002321 at n = 10^10, because the
+  sieve up to n^(2/3) takes memory.
+- **Direct calculations** are in `tests/test_factor_sequences.cpp`, in 22 parts. Second methods: Dirichlet's class
+  number formula, Zagier's reduced forms for real quadratic fields, Gaussian elimination for the Newton-Cotes weights,
+  Neder's sums for coprime chains, all tournaments on up to 6 nodes, and known values of the sums of phi and of
+  Mertens's function up to 10^10.
+- **A lesson:** a global `struct Fraction` in a test broke the engine, because `expressions.hpp` has one too, and the
+  linker kept one of the two constructors. Helpers in tests go in an anonymous namespace.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000946 Euclid-Mullin | needs the factors of numbers with over 100 digits |
+  | A001599, A001600 harmonic numbers | the b-file goes to 6 x 10^19 |
+  | A002025 amicable pairs | the b-file goes to 10^17 |
+  | A002093 highly abundant numbers | the b-file goes to 7 x 10^27, and their primes don't have to be the first ones |
+  | A002189 pseudosquares | the b-file goes to 2 x 10^26 |
+  | A002975 primitive weird numbers | the b-file goes to 1.6 x 10^12 |
+  | A003421 records of L(1) | needs L-functions to high precision; the entry says its table is incomplete after 1654 |
+  | A003458 Erdős-Selfridge function | the b-file goes to 6 x 10^31 |
+  | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
+  | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
 
 ## b-files
 

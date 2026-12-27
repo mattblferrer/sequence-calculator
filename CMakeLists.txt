@@ -56,6 +56,9 @@ add_library(engine STATIC
   src/native/digits.cpp
   src/native/modular_forms.cpp
   src/native/factor_functions.cpp
+  src/native/factor_formulas.cpp
+  src/native/factor_sequences.cpp
+  src/native/factor_searches.cpp
   src/native/partition_counts.cpp
   src/native/number_searches.cpp
   src/native/greedy_sequences.cpp
@@ -65,6 +68,7 @@ add_library(engine STATIC
   src/native/structure_counts.cpp
   src/native/triangles.cpp
   src/native/constants.cpp
+  src/native/zeta_functions.cpp
   src/native/expansion.cpp
   src/native/prime_sums.cpp
   src/native/growth.cpp

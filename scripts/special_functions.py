@@ -196,8 +196,10 @@ def polylogarithm(s, x):
 def hurwitz(s, a):
     """zeta(s, p/q) = q^s Sum_{k>=0} 1/(q k + p)^s"""
     n, value = whole(s, 2), constant(a)
-    if value is None or value <= 0:
-        raise Unreadable("a function that is only known for fractions")
+    if value is None:
+        return "call", "zeta", [s, a]
+    if value <= 0:
+        raise Unreadable("a function that is only known for positive numbers")
     p, q = value.numerator, value.denominator
     return times(q ** n, series(over(1, power(plus(times(q, K), p), n))))
 
@@ -205,7 +207,9 @@ def hurwitz(s, a):
 def digamma(x):
     """psi(p/q), from Gauss's theorem"""
     value = constant(x)
-    if value is None or not 0 < abs(value) <= 20 or value.denominator > 24:
+    if value is None or 0 < value <= 20 and value.denominator > 24:
+        return "negative", ("call", "stieltjes", [number(0), x])
+    if not 0 < abs(value) <= 20 or value.denominator > 24:
         raise Unreadable("the digamma function of that number")
     if value.denominator == 1 and value < 0:
         raise Unreadable("the digamma function of that number")
@@ -296,7 +300,8 @@ SAME = {"Erf": "erf", "Erfc": "erfc", "Erfi": "erfi", "ExpIntegralEi": "Ei", "Li
         "SinIntegral": "Si", "sinIntegral": "Si", "CosIntegral": "Ci", "cosIntegral": "Ci",
         "SinhIntegral": "Shi", "CoshIntegral": "Chi",
         "LambertW": "W", "LambertW_0": "W", "W_0": "W", "ProductLog": "W", "AGM": "agm", "PolyLog": "polylog",
-        "psi": "digamma", "Psi": "digamma", "PolyGamma": "polygamma", "Polygamma": "polygamma", "HurwitzZeta": "hurwitz"}
+        "psi": "digamma", "Psi": "digamma", "PolyGamma": "polygamma", "Polygamma": "polygamma", "HurwitzZeta": "hurwitz",
+        "zetahurwitz": "hurwitz"}
 
 
 def special_function(name, arguments):

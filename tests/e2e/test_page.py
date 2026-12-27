@@ -55,6 +55,19 @@ def test_opens_ready_to_use(page):
     expect(page.get_by_role("link", name="A000045 in the OEIS")).to_have_attribute("href", "https://oeis.org/A000045")
 
 
+def test_first_terms(page):
+    first = page.locator("#first-terms li")
+    expect(first.nth(7)).to_have_text("713")  # n = 7, and the 7th Fibonacci number
+    calculate(page, "A000045", "7")
+    expect(page.locator("#first-terms li.asked")).to_have_text("713")
+    calculate(page, "A000001", "5")  # not available
+    expect(page.locator("#problem")).to_be_visible()
+    expect(first).to_have_count(0)
+    calculate(page, "A000045", "100")
+    expect(first.nth(7)).to_have_text("713")
+    expect(page.locator("#first-terms li.asked")).to_have_count(0)
+
+
 def test_published_term(page):
     calculate(page, "A000045", "10")
     expect(page.locator("#result-title")).to_have_text("a(10) =")
@@ -122,7 +135,9 @@ def test_search(page):
     field.fill("numbers")  # plenty of these in the first file, so it doesn't need another one
     expect(page.get_by_role("option")).to_have_count(20)
     assert len(downloaded()) == 1, downloaded()
+    before = page.get_by_role("button", name="Calculate").bounding_box()
     field.fill("partition numbers")
+    assert page.get_by_role("button", name="Calculate").bounding_box() == before, "the form moved while typing"
     expect(page.get_by_role("option").first).to_contain_text("A000041")
     field.press("ArrowDown")
     expect(field).to_have_attribute("aria-activedescendant", "match-0")
@@ -196,10 +211,82 @@ def test_old_browser(page):
     # an old browser refuses the calculator because of instructions that it doesn't know, like this one
     unknown = b"\0asm\1\0\0\0" + b"\1\4\1\x60\0\0" + b"\3\2\1\0" + b"\x0a\5\1\3\0\xff\x0b"
     page.expected_errors += "CompileError", "falling back to ArrayBuffer"
+    # only reload when everything is there: WebKit reports downloads that a reload cuts off as errors
+    expect(page.locator("#first-terms li").first).to_be_visible()
     page.route("**/calculator.wasm", lambda route: route.fulfill(body=unknown, content_type="application/wasm"))
     page.reload()
     calculate(page, "A000045", "10")
     expect(page.locator("#problem-detail")).to_contain_text("This browser is too old to run the calculator.")
+
+
+def test_about(page):
+    page.get_by_role("button", name="About").click()
+    about = page.get_by_role("dialog", name="About Sequence Calculator")
+    expect(about).to_contain_text("not affiliated with the OEIS")
+    year = json.loads((WEB / "data" / "snapshot.json").read_text())["oeis_date"][:4]
+    expect(about.locator("#snapshot")).to_contain_text(f", {year}")
+    for label in ("Published", "Native", "Unproven"):
+        expect(about.locator(f"dt[data-trust={label}]")).to_be_visible()
+    for link in about.get_by_role("link").all():  # the licenses are files of this site
+        href = link.get_attribute("href")
+        assert href.startswith("https://") or (WEB / href).exists(), href
+    page.keyboard.press("Escape")
+    expect(about).to_be_hidden()
+    expect(page.get_by_role("button", name="About")).to_be_focused()
+
+
+def test_offline(page):
+    # with a server of its own, which then stops
+    server = start_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    context = page.context.browser.new_context(service_workers="allow")
+    page = context.new_page()
+    page.goto(server.address)
+    expect(page.locator("#first-terms li").first).to_be_visible()  # A000045, opened before the service worker started
+    calculate(page, "A000073", "1000")
+    expect(page.locator("#result")).to_be_visible()
+    tribonacci = value(page)
+    # Every file is kept shortly after it arrives. These two sequences are in the same files.
+    kept = "caches.open('sequence-calculator').then(cache => cache.keys()).then(all => all.map(request => request.url))"
+    deadline = time.monotonic() + 10
+    while not any(url.endswith("/terms/000.txt") for url in page.evaluate(kept)):
+        assert time.monotonic() < deadline, page.evaluate(kept)
+        page.wait_for_timeout(50)
+    server.shutdown()
+    server.server_close()
+
+    page.goto(server.address + "?s=A000073&n=1000")
+    expect(page.locator("#result")).to_be_visible()
+    assert value(page) == tribonacci
+    expect(page.locator("#sequence-count")).not_to_have_text("many")
+    assert page.evaluate("document.fonts.load('1em \"Page Math\"').then(fonts => fonts.length)") == 1
+    calculate(page, "A000045", "10")
+    expect(page.locator("#result-title")).to_have_text("a(10) =")
+    calculate(page, "A300000", "5")  # never opened
+    expect(page.locator("#problem")).to_contain_text("Check your connection")
+    context.close()
+
+
+def test_new_version_renews_the_kept_data(page):
+    address = page.url
+    context = page.context.browser.new_context(service_workers="allow")
+    page = context.new_page()
+    page.goto(address)
+    page.evaluate("navigator.serviceWorker.ready.then(() => {})")
+    # as if an older version had been here, with a data file that nothing asks for now
+    page.evaluate("""async () => {
+        const cache = await caches.open("sequence-calculator");
+        await cache.put("calculator.wasm", new Response("old", { headers: { etag: "old" } }));
+        await cache.put("data/terms/123.txt", new Response("old"));
+    }""")
+    page.reload()
+    kept = "caches.match('data/terms/123.txt').then(file => file ? file.text() : 'old')"
+    deadline = time.monotonic() + 10
+    while page.evaluate(kept) == "old":
+        assert time.monotonic() < deadline, "the old data file is still there"
+        page.wait_for_timeout(50)
+    assert page.evaluate(kept) == (WEB / "data" / "terms" / "123.txt").read_text(encoding="utf-8")
+    context.close()
 
 
 def test_shared_link(page):
@@ -217,6 +304,72 @@ def test_narrow_screen(page):
         expect(page.locator("#result, #table").locator("visible=true")).to_have_count(1)
         width = page.evaluate("document.documentElement.scrollWidth")
         assert width <= 360, f"{sequence}: the page is {width} px wide"
+        expect(page.locator("#result-title, #table-title").locator("visible=true")).to_be_in_viewport()
+
+
+def test_large_text(page):
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.evaluate("document.documentElement.style.fontSize = '200%'")
+    for sequence, n in (("A000045", "10000"), ("A000142", "0..40"), ("A000040", "0")):
+        calculate(page, sequence, n)
+        expect(page.locator("#result, #table, #problem").locator("visible=true")).to_have_count(1)
+        width = page.evaluate("document.documentElement.scrollWidth")
+        assert width <= 360, f"{sequence}: the page is {width} px wide"
+        cut = page.locator("#sequence").evaluate("input => input.scrollWidth - input.clientWidth")
+        assert cut <= 0, f"{cut} px of the A-number are cut off"
+
+
+def test_easy_to_tap(page):
+    page.get_by_text("Limits", exact=True).click()
+    calculate(page, "A000045", "10000")
+    expect(page.locator("#result")).to_be_visible()
+    for control in page.locator("button, input, summary").locator("visible=true").all():
+        box = control.bounding_box()
+        assert min(box["width"], box["height"]) >= 43.5, f"{control.evaluate('e => e.outerHTML')[:60]} is {box}"
+
+
+def test_keyboard_only(page):
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")  # About
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("Sequence", exact=True)).to_be_focused()
+    page.keyboard.press("ControlOrMeta+A")
+    page.keyboard.type("prime numbers")
+    expect(page.get_by_role("option").first).to_be_visible()
+    page.keyboard.press("Enter")  # takes the first match, and goes on to n
+    expect(page.get_by_label("n", exact=True)).to_be_focused()
+    page.keyboard.type("5")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Calculate")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("#result-title")).to_have_text("a(5) =")
+
+
+def test_enter_before_the_search_is_done(page):
+    sequence, n = page.get_by_label("Sequence", exact=True), page.get_by_label("n", exact=True)
+    page.route("**/data/names/*", lambda route: None)  # no answer until unroute
+    sequence.fill("fibonacci numbers")
+    expect(page.get_by_role("option")).to_have_text("Searching…")
+    sequence.press("Enter")
+    expect(page.locator("#problem")).to_be_hidden()
+    page.unroute("**/data/names/*")
+    expect(n).to_be_focused()
+    expect(sequence).to_have_value("A000045")
+
+    sequence.fill("prime numbers")  # now the names are there, but Enter comes before the pause that starts the search
+    sequence.press("Enter")
+    expect(n).to_be_focused()
+    expect(sequence).to_have_value("A000040")
+
+    sequence.fill("fibonacci numbers")
+    expect(page.get_by_role("option").first).to_contain_text("A000045")
+    sequence.press("ArrowDown")
+    sequence.fill("A000142")  # the list still has the matches of the words
+    sequence.press("Enter")
+    expect(page.locator("#result")).to_be_visible()
+    expect(sequence).to_have_value("A000142")
 
 
 def take_screenshots(page, address, folder):
@@ -255,7 +408,8 @@ def main():
             return
         tests = [(title, test) for title, test in globals().items() if title.startswith("test_")]
         for title, test in tests:
-            context = browser.new_context()
+            # Requests through a service worker can't be changed on their way, which many tests do.
+            context = browser.new_context(service_workers="block")
             page = context.new_page()
             page.set_default_timeout(10000)
             page.requested, page.expected_errors, complaints = [], ["404"], []
