@@ -12,13 +12,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import constants  # noqa: E402
 import multiplicative  # noqa: E402
-from constants import fit, rows_for  # noqa: E402
+from constants import fit, rows_for, with_start  # noqa: E402
 from oeis_constants import suggestions  # noqa: E402
 from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
 
 # The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
 multiplicative.longer_list = lambda *_: None
+SHIFTED = 999008  # except for this one: its b-file starts at n = 2, and the entry at n = 1
+constants.read_bfile = lambda id, most: [(n + 2, int(digit)) for n, digit in enumerate(PI[:most])] if id == SHIFTED else None
 
 PI = "3141592653589793238462643383279502884197"
 E = "2718281828459045235360287471352662497757"
@@ -80,12 +83,17 @@ def test_names():
         "Decimal expansion of Sum_{k>=1} 1/k^k.": "sum(1/k^k,1)",
         "Decimal expansion of zeta(Pi).": None,
         "Decimal expansion of A123456/2.": None,
-        "Decimal expansion of 123456789012345678901/Pi.": None,
+        "Decimal expansion of 123456789012345678901/Pi.": "(123*10^18+456789012345678901)/pi",
+        "Decimal expansion of t^2 + 1, where t is the constant A058265.": "phi^2+1",
+        "Decimal expansion of 2*K/Pi, where K is the constant (A058265).": "2*phi/pi",
+        "Decimal expansion of 2*K/Pi, where K is the constant A123456.": None,
+        "Decimal expansion of 1 + log(gamma), where gamma is Euler's constant A001620.": "1+log(gamma)",
+        "Decimal expansion of arccos(-1/r), where r = (1+sqrt(5))/2 (the golden ratio).": "arccos(-1/((1+sqrt(5))/2))",
         "Continued fraction expansion of Pi^2.": None,
         "Engel expansion of Pi^2.": None,
         "Numbers k such that k*Pi is near an integer.": None,
     }.items():
-        assert next(iter(found(name)), None) == expected, (name, found(name), expected)
+        assert next(iter(found(name, known={58265: "phi"})), None) == expected, (name, found(name), expected)
 
 
 def test_bases():
@@ -103,8 +111,8 @@ def test_formulas():
     assert found(name, "Conjecture: Equals Pi^2.", "It seems that this equals Pi^2.") == []
     assert found(name, "Conjectures from _Some One_: (Start)", "Equals Pi^2.", "(End)") == []
     assert found("Decimal expansion of Pi (conjectured).") == []
-    assert found(name, "Equals 2*A000796.") == []
-    assert found(name, "Equals 2*A000796.", known={796: "pi+1"}) == ["2*(pi+1)"]
+    assert found(name, "Equals 2*A123456.") == []
+    assert found(name, "Equals 2*A123456.", known={123456: "pi+1"}) == ["2*(pi+1)"]
 
 
 def test_series():
@@ -172,6 +180,89 @@ def test_equations():
     assert found("Binary expansion of the root of x^2 - 7.") == []  # the start is only known in decimal
 
 
+def test_functions_of_roots(tool):
+    """An equation inside of an expression, whose start can't come from the digits"""
+    name = "Decimal expansion of an angle."
+    formula = "Equals 2*arccos(c), where c is the largest root of 4*x^3 - 3*x - 1/2."
+    assert found(name, formula)[0] == "2*arccos(solve(4*x^3-3*x-1/2,?))"
+    third = "6981317007977318307694763073954450853"  # c = cos(Pi/9), and the others are cos(5 Pi/9) and cos(7 Pi/9)
+    assert fit(tool, [(1, 0, list(map(int, third)), 10, found(name, formula))]) == [
+        ["fits", "0", "2*arccos(solve(4*x^3-3*x-1/2,0.94))"]]
+    assert fit(tool, [(1, 0, [3, 3] + list(map(int, third)), 10, found(name, formula))])[0][0] == "wrong"
+    assert with_start("1+2*solve(x^2-2,?)", "-(1+2*solve(x^2-2,-1.4))*10") == "1+2*solve(x^2-2,-1.4)"
+
+
+def test_special_functions(tool):
+    values = {  # from mpmath
+        "erf(1/2)": (0, "520499877813046537682746653891964528"),
+        "erfc(sqrt(2))": (-1, "455002638963584144005652743330668749"),
+        "erfi(1/3)": (0, "390533904393396573948616184215548520"),
+        "Ei(1)": (1, "189511781635593675546652093433163426"),
+        "-Ei(-1)": (0, "219383934395520273677163775460121649"),
+        "li(2)": (1, "104516378011749278484458888919461313"),
+        "E1(Pi)": (-1, "109063008992739526354701113478775539"),
+        "SinIntegral(Pi)": (1, "185193705198246617036105337015799136"),
+        "Ci(1)": (0, "337403922900968134662646203889150769"),
+        "Shi(1)": (1, "105725087537572851457184235489587795"),
+        "Chi(1)": (0, "837866940980208240894678579435756309"),
+        "BesselI(1,2)": (1, "159063685463732906338225442499966624"),
+        "BesselJ(0,1)": (0, "765197686557966551449717526102663220"),
+        "BesselI(0, sqrt(2))": (1, "156608292975635053729238691269277178"),
+        "LambertW(1)": (0, "567143290409783872999968662210355549"),
+        "LambertW(-1/3)": (0, "619061286735945112152326994020922233"),
+        "LambertW(-1, -1/4)": (1, "215329236411034964916909915009298137"),
+        "LambertW(100)": (1, "338563014029005018488824436452972686"),
+        "AGM(1,sqrt(2))": (1, "119814023473559220743992249228032387"),
+        "AGM(1,10)": (1, "425040709493227486172816431837313486"),
+        "EllipticK(1/2)": (1, "185407467730137191843385034719526004"),
+        "EllipticE(-1)": (1, "191009889451385600895238104108572164"),
+        "K(1/3)": (1, "161738673562473242657900624910024152"),
+        "polylog(3,1/2)": (0, "537213193608040200940623225594965826"),
+        "Li_2(-1/3)": (0, "309033126487808472317033009392816704"),
+        "zeta(3,1/4)": (2, "646638699687684601666689835894219949"),
+        "Psi(1/3)": (1, "313203378002080632299641907428726885"),
+        "Psi(-3/8)": (1, "121395790209010009945588505464328937"),
+        "Psi(7/2)": (1, "110315664064524318722569033366791109"),
+        "PolyGamma(1,2/5)": (1, "727535659052959743753702754900995663"),
+        "PolyGamma(2,1/6)": (3, "433592142630315565131315419194739767"),
+        "2F1(1,1/4;5/4;-1/4)": (0, "955933837005570345158722563395815429"),
+        "3F2(1/2,1/2,3/2; 1,2; x) at x = 1/4": (1, "105337959641476007603489294391637715"),
+        "hypergeom([1/3,2/3],[3/2],1/4)": (1, "104188906600158209311029976061588877"),
+        "hypergeom([1/6,5/6],[1],1/2)": (1, "109843069683986206894293516160869882"),
+        "hypergeom([],[1,2],2)": (1, "217616051844796688362836509166110708"),
+        "Gamma(5/2)*erf(1)/Pi": (0, "356582257072247722092645646512876462"),
+    }
+    questions = [(1, offset, list(map(int, digits)), 10, found(f"Decimal expansion of {name}."))
+                 for name, (offset, digits) in values.items()]
+    for name, question, answer in zip(values, questions, fit(tool, questions)):
+        assert answer[0] == "fits", (name, question[-1], answer)
+    for name in ("BesselJ(1/2,1)", "EllipticK(2)", "LambertW(-1)", "Psi(Pi)", "Li_2(3)", "hypergeom([1/5],[2/7],1/2)", "erf(1,2,3)"):
+        assert not any("sum(" in text or "solve(" in text for text in found(f"Decimal expansion of {name}.")), name
+
+
+def test_calculus(tool):
+    for name, offset, digits in (
+            ("maximum of (cos(x))^2+(sin(4x))^2", 1, "18583307"), ("the least x > 0 that gives the absolute minimum of f(x)+f(2x), "
+             "where f(x)=sin(x)-cos(x)", 1, "58127321691378844454928718300"), ("maximum value of x - x^2", 0, "25"),
+            ("shortest distance from x axis through (1,8) to y axis", 2, "1118033988749894848204586834365638117"),
+            ("x-intercept of the shortest segment from the x axis through (3,0+4) to the line y=x/2", 0, None),
+            ("shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths "
+             "(a,b,c)=(5,12,13)", 1, "40792156108742278640225792872"),
+            ("shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths "
+             "(a,b,c)=(2,5,sqrt(29))", 1, "1950125706520658825338557607820143"),
+            ("xo, where P=(xo,yo) is the point nearest O=(0,0) in which a line y=mx meets the curve y=1+cos(x) orthogonally",
+             1, "12488014367215508560475125020128"),
+            ("the solution s of s/c = Pi/2, where s = arclength and c = chord length on the unit circle", 1, PI)):
+        expressions = found(f"Decimal expansion of {name}.")
+        if digits is None:
+            assert expressions == [], name
+        elif len(digits) > 15:
+            answer = fit(tool, [(1, offset, list(map(int, digits)), 10, expressions)])[0]
+            assert answer[0] == "fits", (name, expressions, answer)
+        else:
+            assert expressions, name
+
+
 def test_fit(tool):
     def answer(digits, base, *expressions, offset=1):
         return fit(tool, [(1, offset, [int(digit) for digit in digits], base, list(expressions))])[0]
@@ -209,6 +300,7 @@ def test_rows(tool, seqcalc):
         (999005, entry("Decimal expansion of Pi.", id=999005, digits=PI[:10])),
         (999006, entry("Decimal expansion of Pi.", id=999006, digits=E)),
         (999007, entry("Decimal expansion of the area of something.", id=999007)),
+        (SHIFTED, entry("Decimal expansion of Pi.", id=SHIFTED)),
         (796, entry("Decimal expansion of Pi.", id=796)),  # in the code
         (8, entry("Decimal expansion of A000796.", id=8)),
     ]
@@ -217,7 +309,8 @@ def test_rows(tool, seqcalc):
                            3: 'A000003,1,constant,,,,"sum(pi/2^k,1)"\n', 4: "A000004,1,constant,,,,pi\n",
                            8: "A000008,1,constant,,,,pi\n"}, lines
     assert left_out[999005] == "too few known digits" and "doesn't fit" in left_out[999006], left_out
-    assert left_out.keys() == {999005, 999006, 999007}, left_out
+    assert left_out[SHIFTED] == "the b-file starts at another n than the entry", left_out
+    assert left_out.keys() == {999005, 999006, 999007, SHIFTED}, left_out
 
     with tempfile.TemporaryDirectory() as folder:
         tables = Path(folder) / "tables"
@@ -239,6 +332,9 @@ def main():
     test_formulas()
     test_series()
     test_equations()
+    test_functions_of_roots(tool)
+    test_special_functions(tool)
+    test_calculus(tool)
     test_fit(tool)
     test_rows(tool, seqcalc)
     print("constants tests passed")

@@ -486,6 +486,34 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **What is left:** those with log(p), about 40, with roots of p, about 8, and over the primes of a class, such as 1 mod 4,
   about 75. Four have b-files with 5,000 digits or more.
 
+### Constants that the first passes left over
+
+- **556 more constants,** by reading the 4,446 entries that were left over better. 347 are solutions of equations, 189 sums or
+  products, and 20 neither.
+- **Special functions** become sums, products or equations that the calculator already knows, in `special_functions.py`: erf,
+  the exponential, sine and cosine integrals, Bessel functions I and J, Lambert's W, elliptic integrals, the
+  arithmetic-geometric mean, polylogarithms, zeta(s, a), polygamma functions at fractions, and hypergeometric functions
+  with simple fractions. The tests compare 37 values with mpmath.
+- **Elliptic integrals are ambiguous:** K(x) can mean the modulus x or the parameter x. The script tries both, and the
+  digits decide.
+- **Maxima, minima and shortest segments,** in `calculus.py`: it writes the derivative, and the place is where that is 0.
+- **Definitions in words:** "where t is the constant A058265", "where c is the largest root of 4*x^3-3*x-1/2", or "the solution s of
+  s/c = 3/2, where s = arclength and c = chord length on the unit circle".
+- **Equations inside of an expression,** such as `2*arccos(solve(f,?))`: the digits don't show the solution, so
+  `fit_constants` looks for all of them between -1000 and 1000, and keeps the one that gives every digit.
+- **A195471** isn't native: its entry starts at n = 0 and its b-file at n = 1, so both can't be right. The digits agree.
+- **Probably wrong in the OEIS,** so these aren't native:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A197013, A197030 | The last digit, number 100 |
+  | A195289 | The digits are those of the triangle 5, 12, 13 |
+  | A195368, A195380, A195389, A195398, A195406, A195410, A195498 | The sums don't fit their definition |
+
+- **What is left,** 3,890, by their names or the reason: 260 sums and products that converge too slowly, 150 of them with
+  logarithms or roots, about 380 limits and asymptotic constants, 200 integrals, 140 Engel and Pierce expansions, 120 with
+  primes in classes or L-functions, and 50 derivatives of zeta. 335 entries state no formula that looks like one.
+
 ## Continued fractions
 
 - **CF-1: 79 of 100 sequences,** such as A001203, the terms for pi, and A002485, the numerators of its convergents. All
