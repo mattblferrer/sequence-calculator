@@ -72,7 +72,7 @@ static void test_ntt() {
     CHECK(Integer::mul_ntt({5}, {0, 0, 7}) == Integer::mul_simple({5}, {0, 0, 7}));
 }
 
-#ifdef __EMSCRIPTEN__
+#ifdef HAS_SIMD_NTT
 // The two versions of the NTT against each other. The limbs can be any numbers below 2^30.
 template <unsigned P>
 static void test_simd_ntt() {
@@ -192,7 +192,8 @@ static void test_long_division() {
     Limits no_limits;
     mt19937 random(1);
     // on both sides of the length from which on it uses Newton's method
-    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1500, 700}, {2100, 1000}, {2100, 1001}, {1500, 1101}, {1501, 1101}, {2600, 1100}}) {
+    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1200, 500}, {1200, 501}, {749, 600}, {750, 600},
+                                                     {1500, 700}, {2100, 1001}, {2600, 1100}}) {
         const BigInt a = random_number(random, top), b = random_number(random, bottom), q = a / b, r = a % b;
         CHECK(q * b + r == a && r.sign >= 0 && r < b);
     }
@@ -211,11 +212,16 @@ int main() {
     test_adding_in_place();
     test_ntt<BigInt>();
     test_ntt<HexBigInt>();
-#ifdef __EMSCRIPTEN__
-    test_simd_ntt<998244353>();
-    test_simd_ntt<167772161>();
-    test_simd_ntt<469762049>();
-#else
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd()) {
+        test_simd_ntt<998244353>();
+        test_simd_ntt<167772161>();
+        test_simd_ntt<469762049>();
+    } else {
+        cout << "This processor has no AVX2, so the NTT with SIMD isn't tested.\n";
+    }
+#endif
+#ifndef __EMSCRIPTEN__
     test_threads();
 #endif
     test_sum_of_products();

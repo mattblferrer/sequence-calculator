@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 FLAGS = "-std=c++20", "-O3", "-DNDEBUG"  # as in a release build with CMake
 WEB_FLAGS = "-fwasm-exceptions", "-sALLOW_MEMORY_GROWTH", "-sSTACK_SIZE=8MB", "-sENVIRONMENT=node", "-sEXIT_RUNTIME"
+WINDOWS_FLAGS = "-static", "-Wa,-muse-unaligned-vector-move"
 RUNS = 3
 
 
@@ -36,7 +37,7 @@ def build(source, folder, web):
     folder.mkdir()
     program = folder / ("bench.js" if web else "bench.exe")
     compiler, node = emscripten() if web else (["g++"], [])
-    flags = WEB_FLAGS if web else ["-static"] if os.name == "nt" else []
+    flags = WEB_FLAGS if web else WINDOWS_FLAGS if os.name == "nt" else []
     subprocess.run([*compiler, *FLAGS, *flags, "-I", source, ROOT / "tools" / "bench_bigint.cpp", "-o", program],
                    check=True)
     return [*node, program]
