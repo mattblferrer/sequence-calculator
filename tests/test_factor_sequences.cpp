@@ -4,6 +4,7 @@
 // usage: test_factor_sequences [part] [parts]    runs every test, or only part 0, 1, ... of them
 
 #include <algorithm>
+#include <bit>
 
 #include "native_checks.hpp"
 
@@ -414,11 +415,180 @@ static void test_coprime_chains_far() {
     CHECK_EQUAL(term(3139, 2999).to_string(), sum.to_string());
 }
 
+// ---- the searches of factor_searches.cpp ----
+
+static ll omega_of(ll n) {
+    vector<ll> f = prime_factors_of(n);
+    return unique(f.begin(), f.end()) - f.begin();
+}
+
+static bool squarefree_slow(ll n) {
+    vector<ll> f = prime_factors_of(n);
+    return adjacent_find(f.begin(), f.end()) == f.end();
+}
+
+static void test_sweeps() {
+    check_search(28, 1, 3000, [](ll n) {
+        ll bits = 0;
+        vector<ll> f = prime_factors_of(n);
+        for (size_t i = 0; i < f.size();) {
+            size_t j = i;
+            while (j < f.size() && f[j] == f[i]) j++;
+            bits += popcount((unsigned)(j - i));
+            i = j;
+        }
+        return bits % 2 == 1;
+    });
+    check_search(3624, 1, 3000, [](ll n) { return n > 1 && !prime(n) && gcd(n, sigma(n)) == 1; });
+    check_search(3658, 1, 3000, [](ll n) {
+        return (n % 4 == 1 && squarefree_slow(n)) || (n % 4 == 0 && n / 4 % 4 >= 2 && squarefree_slow(n / 4));
+    });
+    check_search(5236, 2, 3000, [](ll n) {
+        for (ll m = 1; m < n; m++)
+            if (m + omega_of(m) > n) return false;
+        return true;
+    });
+    check_search(1914, 1, 3000, [](ll p) {
+        if (p == 2) return true;
+        if (!prime(p) || p == 3 || p == 5) return false;
+        ll order = 1;
+        for (ll x = 10 % p; x != 1; x = x * 10 % p) order++;
+        return order == (p - 1) / 2;
+    });
+}
+
+static void test_stormer() {
+    check_search(2312, 1, 2000, [](ll k) { return prime_factors_of(k * k + 1).back() < 2 * k; });
+    vector<Num> primitive;  // the prime factors of k^2 + 1 that divide no m^2 + 1 with m < k
+    for (ll k = 1; primitive.size() < 300; k++)
+        for (ll p : prime_factors_of(k * k + 1)) {
+            bool earlier = false;
+            for (ll m = 1; m < k && !earlier; m++) earlier = (m * m + 1) % p == 0;
+            if (!earlier && (primitive.empty() || primitive.back() != Num(p))) primitive.push_back(p);
+        }
+    check_terms(5529, primitive);
+}
+
+// the values of f up to "bound", for f(m) with m up to "last"
+static vector<char> values_of(ll bound, ll last, const function<ll(ll)> &f) {
+    vector<char> seen(bound + 1);
+    for (ll m = 1; m <= last; m++)
+        if (f(m) <= bound) seen[f(m)] = 1;
+    return seen;
+}
+
+static vector<ll> phi_table(ll last) {
+    vector<ll> phi(last + 1);
+    iota(phi.begin(), phi.end(), 0LL);
+    for (ll p = 2; p <= last; p++)
+        if (phi[p] == p)
+            for (ll m = p; m <= last; m += p) phi[m] -= phi[m] / p;
+    return phi;
+}
+
+static void test_values() {
+    const ll bound = 2000;
+    const vector<ll> phi = phi_table(2 * bound * bound);  // phi(m) >= sqrt(m / 2)
+    const vector<char> totient = values_of(bound, 2 * bound * bound, [&](ll m) { return phi[m]; });
+    check_search(2202, 1, bound, [&](ll v) { return totient[v]; });
+    check_search(5277, 1, bound, [&](ll v) { return v % 2 == 0 && !totient[v]; });
+    vector<Num> halves;
+    for (ll v = 2; v <= bound; v++)
+        if (totient[v]) halves.push_back(v / 2);
+    check_terms(2180, halves);
+    const vector<char> sums = values_of(bound, bound, sigma);
+    check_search(2191, 1, bound, [&](ll v) { return sums[v]; });
+    const ll small = 300;  // m - phi(m) >= sqrt(m) for composite m
+    const vector<char> cototient = values_of(small, small * small, [&](ll m) { return m - phi[m]; });
+    check_search(5278, 1, small, [&](ll v) { return !cototient[v]; });
+}
+
+// Carmichael's lambda from the factorization, and its values: both ways, the values up to 1000 of lambda(m) for m up to
+// 200,000 are A002174; and A002396 is the least m with each value, where that is in range
+static ll lambda_of(ll m, const vector<ll> &least) {  // least: the least prime factors
+    vector<ll> f;
+    for (; m > 1; m /= least[m]) f.push_back(least[m]);
+    ll result = 1;
+    for (size_t i = 0; i < f.size();) {
+        size_t j = i;
+        ll q = 1;
+        while (j < f.size() && f[j] == f[i]) q *= f[j++];
+        const ll e = (ll)(j - i), p = f[i];
+        const ll part = p == 2 ? (e <= 2 ? e : q / 4) : q / p * (p - 1);
+        result = lcm(result, part);
+        i = j;
+    }
+    return result;
+}
+
+static void test_lambda() {
+    const ll last = 200000, bound = 1000;
+    vector<ll> factor(last + 1);
+    for (ll p = 2; p <= last; p++)
+        if (!factor[p])
+            for (ll m = p; m <= last; m += p)
+                if (!factor[m]) factor[m] = p;
+    vector<ll> least(bound + 1);
+    for (ll m = last; m >= 1; m--) {
+        const ll v = lambda_of(m, factor);
+        if (v <= bound) least[v] = m;
+    }
+    check_search(2174, 1, bound, [&](ll v) { return least[v] > 0; });
+    for (ll n = 1; term(2174, n) <= Num(bound); n++) {
+        const ll v = term(2174, n).small();
+        CHECK_EQUAL(term(2396, n).to_string(), Num(least[v]).to_string());
+    }
+    for (ll n = 1; n <= 1000; n += 37) {
+        const ll m = term(2396, n).small();
+        CHECK_EQUAL(m <= last ? lambda_of(m, factor) : term(2174, n).small(), term(2174, n).small());
+    }
+}
+
+static void test_other_sets() {
+    check_search(2473, 1, 5000, [](ll n) { return prime_factors_of(n).empty() || prime_factors_of(n).back() <= 7; });
+    CHECK(term(2473, 80421) > Num(LLONG_MAX / 7));  // the largest below 2^63
+    check_function(1598, 400, [](ll n) -> Num {
+        vector<ll> powers{1};
+        for (ll x = 2; (ll)powers.size() < n; x++) {
+            bool perfect = false;
+            for (ll b = 2; b * b <= x && !perfect; b++)
+                for (ll y = b * b; y <= x; y *= b) perfect |= y == x;
+            if (perfect) powers.push_back(x);
+        }
+        ll count = 0;
+        for (ll b : powers) count += gcd(b, powers.back()) == 1;
+        return count;
+    });
+}
+
+static void test_records() {
+    check_function(2183, 60, [](ll n) -> Num { return (ll)divisors_of(term(2182, n).small()).size(); });
+    // superabundant: sigma(n) / n above all before, by a sieve of sigma
+    const ll last = 200000;
+    vector<ll> sums(last + 1);
+    for (ll d = 1; d <= last; d++)
+        for (ll m = d; m <= last; m += d) sums[m] += d;
+    ll best = 1;  // the number with the best ratio so far
+    vector<Num> records;
+    for (ll m = 1; m <= last; m++)
+        if (m == 1 || (__int128)sums[m] * best > (__int128)sums[best] * m) records.push_back(m), best = m;
+    check_terms(4394, records);
+    // the first 15 of A002201 and A004490 agree (Terr), and they are highly composite and superabundant
+    for (ll n = 1; n <= 15; n++) CHECK_EQUAL(term(2201, n).to_string(), term(4490, n).to_string());
+    vector<Num> composite = find_native(2182)->list(3000, no_limits), abundant = find_native(4394)->list(2000, no_limits);
+    for (ll n = 1; n <= 60; n++) {
+        CHECK(find(composite.begin(), composite.end(), term(2201, n)) != composite.end());
+        CHECK(find(abundant.begin(), abundant.end(), term(4490, n)) != abundant.end());
+    }
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_factorials_and_products, test_divisors_and_totients, test_macmahon,
                                    test_divisor_classes,         test_coprime,               test_sums,
                                    test_iterations,              test_wallis,                test_cotes,
                                    test_residue_runs,            test_binomial_rows,         test_class_numbers,
-                                   test_coprime_chains,          test_coprime_chains_far};
+                                   test_coprime_chains,          test_coprime_chains_far,    test_sweeps,
+                                   test_stormer,                 test_values,                test_lambda,
+                                   test_other_sets,              test_records};
     return run_part(tests, argc, argv);
 }
