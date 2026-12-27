@@ -1,5 +1,5 @@
-# Times BigInt on Windows, with the GCC from MSYS2, against an older commit. It isn't a test, so it only runs by hand:
-# Actions, benchmark, "Run workflow". It also runs when this file changes, to see that it still works.
+# Times BigInt on Windows, with the GCC from MSYS2, against an older commit, and runs its tests there. It only runs by
+# hand: Actions, benchmark, "Run workflow". It also runs when this file changes, to see that it still works.
 name: benchmark
 on:
   workflow_dispatch:
@@ -25,6 +25,9 @@ jobs:
           C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-x86_64-gcc
           "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
       - run: g++ --version
+      - run: cmake --preset native
+      - run: cmake --build --preset native --target test_num
+      - run: build\native\tests\test_num.exe
       - run: python scripts/benchmark.py $env:COMMIT
         env:
           COMMIT: ${{ inputs.commit || '9dbe483' }}
