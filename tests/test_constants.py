@@ -81,7 +81,7 @@ def test_names():
         "Decimal expansion of | log(gamma) |.": None,
         "Decimal expansion of x satisfying x^2 = cos(x).": "solve(x^2-cos(x),?)",
         "Decimal expansion of Sum_{k>=1} 1/k^k.": "sum(1/k^k,1)",
-        "Decimal expansion of zeta(Pi).": None,
+        "Decimal expansion of zeta(Pi).": "zeta(pi)",
         "Decimal expansion of A123456/2.": None,
         "Decimal expansion of 123456789012345678901/Pi.": "(123*10^18+456789012345678901)/pi",
         "Decimal expansion of t^2 + 1, where t is the constant A058265.": "phi^2+1",
@@ -89,11 +89,25 @@ def test_names():
         "Decimal expansion of 2*K/Pi, where K is the constant A123456.": None,
         "Decimal expansion of 1 + log(gamma), where gamma is Euler's constant A001620.": "1+log(gamma)",
         "Decimal expansion of arccos(-1/r), where r = (1+sqrt(5))/2 (the golden ratio).": "arccos(-1/((1+sqrt(5))/2))",
+        "Decimal expansion of 4*K/Pi, where K is the Landau-Ramanujan constant.":
+            "4*(product(1/sqrt(1-1/prime(k,3,4)^2),1)/sqrt(2))/pi",
+        "Decimal expansion of 6*K/Pi^2, a constant related to squarefree sums of two squares, where K is Catalan's constant.":
+            "6*catalan/pi^2",
+        "Decimal expansion of 3*K, a constant related to an asymptotic count.": "3*catalan",
+        "Decimal expansion of L'(1,chi_{-8})/L(1,chi_{-8}) negated, where chi_{-8} is a character.": "L(-8,1,1)/L(-8,1,0)",
+        "Decimal expansion of L(2, chi_5).": "L(5,2,0)",
+        "Decimal expansion of L(3, chi3), where chi3 is the non-principal character modulo 3.": "L(-3,3,0)",
+        "Decimal expansion of Catalan's constant L(2, chi4).": "L(-4,2,0)",
         "Continued fraction expansion of Pi^2.": None,
         "Engel expansion of Pi^2.": None,
         "Numbers k such that k*Pi is near an integer.": None,
     }.items():
         assert next(iter(found(name, known={58265: "phi"})), None) == expected, (name, found(name), expected)
+    # a formula that starts with the name of the constant
+    for formula, expected in [("A(6) = exp(-zeta'(-6)).", "exp(-zeta(-6,1,1))"),
+                              ("log(A(7)) = (1/8)*HarmonicNumber(7)*Bernoulli(8) - RiemannZeta'(-7).",
+                               "1/8*363/140*(-1/30)-zeta(-7,1,1)")]:
+        assert suggestions(entry("Decimal expansion of the constant A(6).", formula), {})[1][:1] == [expected], formula
 
 
 def test_bases():
@@ -136,9 +150,16 @@ def test_series():
         "the sum of 1/(p-1)^2 over all primes p.": "sum(1/(prime(k)-1)^2,1)",
         "the prime zeta function at 3.": "sum(1/prime(k)^3,1)",
         "P(4)/zeta(4), where P is the prime zeta function.": "sum(1/prime(k)^4,1)/(1/90*pi^4)",
-        "Sum 1/p^2 over primes == 2 (mod 3).": None,
-        "Product_{primes p == 1 (mod 4)} 1/(1-1/p^2).": None,
-        "Sum_{p prime, p == 3 (mod 4)} 1/p^2.": None,
+        "Sum 1/p^2 over primes == 2 (mod 3).": "sum(1/prime(k,2,3)^2,1)",
+        "Product_{primes p == 1 (mod 4)} 1/(1-1/p^2).": "product(1/(1-1/prime(k,1,4)^2),1)",
+        "Sum_{p prime, p == 3 (mod 4)} 1/p^2.": "sum(1/prime(k,3,4)^2,1)",
+        "Product_{p == 2 (mod 3), p prime} (1 - p^(-2))^(-1/2).": "product(1/sqrt(1-1/prime(k,2,3)^2),1)",
+        "Sum_{p in A002145} 1/p^6.": "sum(1/prime(k,3,4)^6,1)",
+        "Sum_{k>=1} 1/A002144(k)^3.": "sum(1/prime(k,1,4)^3,1)",
+        "Product_{primes p == 5, 7 (mod 12)} 1/(1 - 1/p^2).":
+            "product(1/(1-1/prime(k,5,12)^2),1)*product(1/(1-1/prime(k,7,12)^2),1)",
+        "Sum_{p prime, p == 2 (mod 4)} 1/p^2.": None,  # only 2
+        "Sum_{p prime, p == 1 (mod 101)} 1/p^2.": None,  # too many classes
         "Sum_{k>=1} mu(k)/2^k, where mu is the Moebius function (A008683).": "sum(mu(k)/2^k,1)",
         "Sum_{k>=1} sigma_2(k)*H(k)/k!.": "sum(sigma(k,2)*harmonic(k)/factorial(k),1)",
         "Sum_{n>=0} r^n/n!, where r = golden ratio.": "sum(phi^k/factorial(k),0)",
@@ -152,6 +173,38 @@ def test_series():
     }.items():
         series = next((text for text in found(f"Decimal expansion of {name}") if text.count("sum(") + text.count("product(")), None)
         assert series == expected, (name, series)
+
+
+def test_code():
+    """Mathematica (%t) and PARI (%o) lines of an entry"""
+    for kind, line, expected in [
+            ("t", "RealDigits[Zeta'[3], 10, 100][[1]]", "zeta(3,1,1)"),
+            ("t", "RealDigits[N[Sum[1/(Prime[k]^2), {k, 1, Infinity}], 100]][[1]] (* _A. Author_, Jan 01 2020 *)",
+             "sum(1/prime(k)^2,1)"),
+            ("t", "RealDigits[-StieltjesGamma[1], 10, 105][[1]]", "-stieltjes(1)"),
+            ("t", "RealDigits[N[PolyLog[2, 1/3], 100]][[1]]", "sum((1/3)^k/k^2,1)"),
+            ("o", "(PARI) zeta'(2)", "pi^2/6*(gamma+log(2*pi)-12*log(glaisher))"),
+            ("o", "(PARI) lfun(-4, 3)", "L(-4,3)"),
+            ("o", "(PARI) zetahurwitz(2, 1/3, 1)", "zeta(2,1/3,1)"),
+            ("o", "(PARI) suminf(k=1, 1/(k^2+1))", "sum(1/(k^2+1),1)"),
+            ("o", "(PARI) prodeulerrat(1-1/p^2)", "product(1-1/prime(k)^2,1)"),
+            ("t", "Exp[N[(BernoulliB[6]/4)*(Zeta[7]/Zeta[6]), 200]]", "exp(1/42/4*zeta(7)/(1/945*pi^6))"),
+            ("t", "RealDigits[HarmonicNumber[7]*BernoulliB[8]/8, 10, 50][[1]]", "363/140*(-1/30)/8"),
+            ("o", "(PARI) bernfrac(12)/12", "-691/2730/12"),
+            ("t", "RealDigits[With[{e = EulerGamma, g = StieltjesGamma}, 1 + e - 2 g[1] - Log[4 Pi]], 10, 110][[1]]",
+             "1+gamma-2*stieltjes(1)-log(4*pi)"),
+            ("t", "lambda[2] = Pi^2/8 + EulerGamma; RealDigits[lambda[2], 10, 102] // First", "pi^2/8+gamma"),
+            ("t", "First[RealDigits[EulerGamma - 2*(LogGamma[1/4] - LogGamma[3/4]), 10, 100]]",
+             "gamma-2*(log(Gamma(1/4))-log(Gamma(3/4)))"),
+            ("t", "RealDigits[x /. FindRoot[Zeta'[x] == 0, {x, -5}, WorkingPrecision -> 110]][[1]]", "solve(zeta(x,1,1)-0,-5)"),
+            ("t", "rho = x /. FindRoot[Zeta[x] == 2, {x, 2}]; RealDigits[-1/Zeta'[rho], 10, 100] // First",
+             "-1/zeta(solve(zeta(x)-2,2),1,1)"),
+            ("o", "(PARI) zeta'(solve(x=1.5, 2, zeta(x)-x))", "zeta(solve(zeta(x)-x-0,1.75),1,1)"),
+            ("o", "(Magma) SetDefaultRealField(RealField(100)); Pi;", None)]:
+        text = entry("Decimal expansion of a constant.").replace("%O A999999", f"%{kind} A999999 {line}\n%O A999999")
+        readings = suggestions(text, {})[1]
+        # with a name, as rho = ...; f[rho], the expression with it comes after that of the name
+        assert (expected in readings if "; " in line and expected else next(iter(readings), None) == expected), (line, readings)
 
 
 def test_equations():
@@ -231,6 +284,17 @@ def test_special_functions(tool):
         "hypergeom([1/6,5/6],[1],1/2)": (1, "109843069683986206894293516160869882"),
         "hypergeom([],[1,2],2)": (1, "217616051844796688362836509166110708"),
         "Gamma(5/2)*erf(1)/Pi": (0, "356582257072247722092645646512876462"),
+        "zeta(5/2)": (1, "134148725725091717975676969334861213"),
+        "-zeta'(3)": (0, "198126242885636853330681821503285796"),
+        "zeta''(2)": (1, "198928023429890102342085868742151638"),
+        "-Zeta(1/2, 1/3)": (0, "118083327934221719094454170794102733"),
+        "-StieltjesGamma(1)": (-1, "728158454836767248605863758749013191"),
+        "-StieltjesGamma(1, 1/2)": (1, "135345968080494151770868716917806440"),
+        "DirichletBeta(3)": (0, "968946146259369380483634845846918600"),
+        "DirichletEta(1/2)": (0, "604898643421630370247265914235955499"),
+        "BarnesG(1/2)": (0, "603244281209446206191429224534702079"),
+        "-zetahurwitz(1/2, 1/3, 1)": (1, "213199508553675204288720350827087290"),
+        "lfun(5, 2)": (0, "706211403259740969931003175762564027"),
     }
     questions = [(1, offset, list(map(int, digits)), 10, found(f"Decimal expansion of {name}."))
                  for name, (offset, digits) in values.items()]
@@ -331,6 +395,7 @@ def main():
     test_bases()
     test_formulas()
     test_series()
+    test_code()
     test_equations()
     test_functions_of_roots(tool)
     test_special_functions(tool)

@@ -2,8 +2,9 @@
 
 usage: python scripts/continued_fractions.py path/to/oeisdata path/to/fit_constants CF-1 [output folder]
 
-CF-1 stands for a batch, a list such as A001203,A002485, or CF for the whole family. The names say what a sequence has,
-such as "Numerators of convergents to Pi.", and what the constant is. If an entry names the sequence with the decimal
+CF-1 stands for a batch, a list such as A001203,A002485, or CF for the whole family. "expansions" stands for the Engel,
+Pierce and Egyptian expansions in the family CD, such as "Engel expansion of Pi.". The names say what a sequence has, such
+as "Numerators of convergents to Pi.", and what the constant is. If an entry names the sequence with the decimal
 expansion of the constant, its expression in web/data/tables is used too, or else one from its entry, see constants.py.
 So the steps for the digits have to run before this. A sequence that is only listed as related counts too, if it has
 digits and gives twice as many known digits of the constant as needed otherwise.
@@ -21,6 +22,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 """
 
 import csv
+import math
 import re
 import sys
 from collections import defaultdict
@@ -30,7 +32,7 @@ from pathlib import Path
 import families
 from constants import FEWEST_DIGITS, fit
 from import_oeis import entries_at_head, read_entry
-from oeis_constants import expressions_in, has_series, suggestions
+from oeis_constants import MOST_SUGGESTIONS, expressions_in, has_series, suggestions
 from oeis_formulas import split_lines
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
@@ -42,7 +44,11 @@ PARTS = {
     "terms": rf"(?:(?:terms|coefficients|elements|(?:partial )?quotients|partial denominators){OF})?{FRACTION}(?: terms)?{OF}",
     **{part: rf"{part[:-1]}s?{OF}(?:{FRACTION} |successive |principal |n-th )?convergents?{OF}(?:{FRACTION}{OF})?"
        for part in ("numerators", "denominators")},
+    "Engel": r"Engel expansion (?:of|for) (?:the )?",
+    "Pierce": r"Pierce expansion (?:of|for) (?:the )?",
+    "Egyptian": r"(?:denominators of )?(?:\(?greedy\)? )?Egyptian fraction expansion (?:of|for) (?:the )?",
 }
+EXPANSIONS = ("Engel", "Pierce", "Egyptian")
 SEQUENCE = r"(A\d{6})"
 DECIMAL = r"\(?(?:(?:is|gives|for|has|=) )?(?:the )?decimal expansion"
 DIGITS = re.compile(rf"{SEQUENCE}[ ,:]*{DECIMAL}|{DECIMAL[3:]}(?: (?:is|given|in|by|see|of the constant))*[ :=(]*{SEQUENCE}", re.IGNORECASE)
@@ -92,6 +98,8 @@ def with_starts(expressions, part, terms):
 def digits_known(part, terms):
     """How many digits of the constant follow from the terms. A convergent p / q is off by less than 1 / q^2, so it gives
     twice as many digits as q has."""
+    if part in EXPANSIONS:  # off by less than the last product, or term
+        return len(str(terms[-1] if part == "Egyptian" else math.prod(terms)))
     if part == "terms":
         before, last = 0, 1
         for term in terms[1:]:
@@ -99,6 +107,13 @@ def digits_known(part, terms):
     else:
         last = terms[-1]
     return 2 * len(str(last))
+
+
+def with_powers_of_e(expression):
+    """The same with (e^2-1)/(e^2+1) for tanh(1), and so on. e to many places is a lot faster than these functions."""
+    formulas = {"tanh": "(({0}^2-1)/({0}^2+1))", "sinh": "(({0}-1/{0})/2)", "cosh": "(({0}+1/{0})/2)"}
+    return re.sub(r"\b(tanh|sinh|cosh)\((\d+)\)",
+                  lambda match: formulas[match[1]].format("e" if match[2] == "1" else f"(e^{match[2]})"), expression)
 
 
 def longest_list(id, entry):
@@ -143,10 +158,13 @@ def rows_for(tool, entries, read_entries=lambda ids: [], has_digits=lambda id: F
             continue
         part, constant = read
         found, problems = expressions_in([constant], [constant], known)
+        found = found[:MOST_SUGGESTIONS]
         offset, terms = read_entry(text)["offset"], longest_list(id, read_entry(text))
         enough = digits_known(part, terms)
         found = list(with_starts(found, part, terms))
         found += [known[other] for other in digits[id] + (others[id] if enough >= 2 * FEWEST_DIGITS else []) if other in known]
+        if part in EXPANSIONS:  # these need far more places than a continued fraction with as many terms
+            found = [with_powers_of_e(expression) for expression in found]
         found = sorted(dict.fromkeys(found), key=has_series)  # a closed form is a lot faster than a sum
         if not found:
             left_out[id] = f"no expression ({problems[0] if problems else 'nothing to read'})"
@@ -172,10 +190,15 @@ def wanted_ids(what):
     return {id for id, row in families.read_ledger().items() if row.family == family and batch in (None, row.batch)}
 
 
+def has_expansion(text):
+    read = part_and_constant(read_entry(text)["name"])
+    return read is not None and read[0] in EXPANSIONS
+
+
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
-    ids, ledger = wanted_ids(sys.argv[3]), families.read_ledger()
+    ledger = families.read_ledger()
 
     def read_entries(wanted):
         files = [f"seq/A{id // 1000:03}/A{id:06}.seq" for id in sorted(wanted)]
@@ -184,8 +207,13 @@ def main():
     def has_digits(id):
         return id in ledger and ledger[id].family == "constant-digits"
 
+    if sys.argv[3] == "expansions":
+        entries = [(id, text) for id, text in read_entries(filter(has_digits, ledger)) if has_expansion(text)]
+    else:
+        entries = read_entries(wanted_ids(sys.argv[3]))
+    ids = {id for id, _ in entries}
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
-    lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries, has_digits, output)
+    lines, left_out = rows_for(sys.argv[2], entries, read_entries, has_digits, output)
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes. {len(left_out)} are left out:")
     reasons = defaultdict(list)

@@ -4,6 +4,7 @@
 
 #include "num/big_integer.hpp"
 #include "num/limits.hpp"
+#include "num/num.hpp"
 
 BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits);  // checks the size before multiplying
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits);  // the work of a / b or a % b
@@ -18,6 +19,10 @@ struct EuclidSteps {
 };
 // a >= b > 0. If q is 0, b is too small, so divide instead. The quotients of the steps go to the end of the list.
 EuclidSteps euclid_steps(const BigInt &a, const BigInt &b, vector<ll> *quotients = nullptr);
+
+// All quotients of Euclid's algorithm for a and b >= 0 until b is 0 or "most" are found, or a few more. The first can be
+// negative. Long numbers take about n log(n)^2 steps instead of n^2.
+vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits);
 
 BigInt big_root(const BigInt &a, ll k, Limits &limits);            // floor of the k-th root, a >= 0, k >= 1
 ll big_log(const BigInt &a, const BigInt &base, Limits &limits);   // floor of the logarithm, a >= 1, base >= 2

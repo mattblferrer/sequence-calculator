@@ -207,6 +207,40 @@ static void test_long_division() {
     }
 }
 
+// euclid_quotients against one division at a time: random numbers, some with a common factor, and some made from their
+// quotients, which can be long or a row of ones.
+static void test_euclid_quotients() {
+    Limits no_limits;
+    mt19937 random(2);
+    for (int round = 0; round < 700; round++) {
+        const int limbs = 1 + (int)(random() % (round % 50 ? 300 : 1500));
+        BigInt a = random_number(random, limbs), b = random_number(random, round % 3 ? 1 + (int)(random() % limbs) : limbs);
+        if (round % 5 == 0) {
+            const BigInt factor = random_number(random, 1 + (int)(random() % 200));
+            a = a * factor, b = b * factor;
+        }
+        if (round % 7 == 0) {
+            a = 1, b = 0;
+            for (int i = 0; i < 300; i++) {
+                const BigInt quotient = random() % 20 == 0 ? random_number(random, 1 + (int)(random() % 60)) : BigInt(1 + (ll)(random() % 2));
+                b = exchange(a, a * quotient + b);
+            }
+        }
+        if (round % 11 == 0) a = -a;
+        const vector<Num> found = euclid_quotients(a, b, SIZE_MAX, no_limits), some = euclid_quotients(a, b, 50, no_limits);
+        vector<Num> expected;
+        while (!b.is_zero()) {
+            BigInt quotient = a / b, rest = a - quotient * b;
+            if (rest.sign < 0) quotient -= BigInt(1), rest += b;
+            expected.push_back(quotient);
+            a = exchange(b, rest);
+        }
+        CHECK(found == expected);
+        CHECK(some.size() >= min<size_t>(50, expected.size()) && some.size() <= expected.size());
+        CHECK(equal(some.begin(), some.end(), expected.begin()));
+    }
+}
+
 int main() {
     test_big_int_traps();
     test_adding_in_place();
@@ -230,5 +264,6 @@ int main() {
     test_comparing();
     test_real_numbers();
     test_long_division();
+    test_euclid_quotients();
     return test_result();
 }

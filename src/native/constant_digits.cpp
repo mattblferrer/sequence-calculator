@@ -60,12 +60,16 @@ static const vector<Ingredient> INGREDIENTS{
     {"Gamma", 30000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
     {"zeta", 20000, "The zeta function comes from an alternating series, with the method of Cohen, Rodriguez Villegas and "
      "Zagier."},
+    {"zeta(s,a,m)", 10010, "Zeta functions and their derivatives come from the Euler-Maclaurin formula, with a bound for the "
+     "error."},
     {"solve", 500000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
      "there is exactly one."},
     {"series", 0, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on. If they get small fast, it "
      "ends when a bound for their size proves that the rest doesn't matter. If not, the rest comes from a power series in 1/k "
-     "and the Euler-Maclaurin formula, with a bound for the error. If k only stands in prime(k), it comes from a power series "
-     "in 1/p and values of the zeta function."},
+     "and the Euler-Maclaurin formula, with a bound for the error, and with powers of log(k) from derivatives of the zeta "
+     "function. If k only stands in prime(k), it comes from a power series in 1/p and values of the zeta function, or for the "
+     "primes of a class, of L-functions. An alternating sum of a completely monotone function of k, such as (-1)^k/log(k), "
+     "uses the weights of Cohen, Rodriguez Villegas and Zagier, which are off by less than the first term over 5.8^n."},
 };
 
 static size_t end_of_brackets(const string &expression, size_t start) {  // start is after the first one
@@ -89,10 +93,12 @@ static vector<Ingredient> ingredients_of(const string &expression) {
     vector<Ingredient> used;
     set<string> constants;
     size_t equation_end = 0;  // where the last solve(...) ends
+    double slower = 1;        // a factor for the number of places
     auto add = [&](const string &word, bool called, size_t at) {
         for (Ingredient ingredient : INGREDIENTS) {
             if (ingredient.name != word || !(called || constants.insert(word).second)) continue;
             if (at < equation_end) ingredient.places = (ll)(0.55 * (double)ingredient.places);
+            ingredient.places = (ll)(slower * (double)ingredient.places);
             used.push_back(ingredient);
         }
     };
@@ -110,7 +116,18 @@ static vector<Ingredient> ingredients_of(const string &expression) {
             end = after - 1;
             continue;
         }
+        if (called && (word == "zeta" || word == "stieltjes" || word == "L")) {
+            const string inside = expression.substr(end + 1, end_of_brackets(expression, end + 1) - end - 2);
+            if (word != "zeta" || inside.find_first_not_of("0123456789") != string::npos) {
+                word = "zeta(s,a,m)";
+                // without fractions, each term needs a logarithm and a power, and L(d,s) needs one sum for each k below |d|.
+                // Measured: zeta(pi) takes 7 s with 5,000 places.
+                if (inside.find_first_not_of("0123456789,/-") != string::npos) slower = 0.5;
+                else if (expression[start] == 'L') slower = pow(4 / max(4.0, abs(stod(inside))), 0.6);
+            }
+        }
         add(word, called, start);
+        slower = 1;
         if (word == "solve" && start >= equation_end) equation_end = end_of_brackets(expression, end + 1);
         if (end + 1 < expression.size() && expression[end] == '^') {
             const size_t exponent = expression[end + 1] == '-' ? end + 2 : end + 1;

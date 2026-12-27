@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <numeric>
+#include <regex>
 #include <set>
 
 #include "native/expansion.hpp"
@@ -12,6 +14,7 @@
 #include "native/prime_sums.hpp"
 #include "native/terms.hpp"
 #include "native/tools.hpp"
+#include "native/zeta_functions.hpp"
 
 static BigInt power_of_10(ll exponent, Limits &limits) {
     limits.check_time();
@@ -248,36 +251,25 @@ static BigInt log_10(ll places, Limits &limits) {
            artanh_of_inverse(161, places, limits) * 20;
 }
 
-// The logarithms of whole numbers. Each prime is only calculated once, in the same way as in alternating_log_sum: log(p) is
-// half the logarithms of p - 1 and p + 1, which only have smaller primes in them, plus artanh(1 / (2 p^2 - 1)).
-class Logarithms {
-public:
-    explicit Logarithms(const Precision &precision): precision(precision) {}
+Real Logarithms::operator()(ll n) {
+    if (n == 10) return {log_10(precision.places(), *precision.limits), 200, precision};
+    Real sum(0, precision);
+    for (auto [p, exponent] : factorize(n, *precision.limits)) sum = sum + of_prime(p) * exponent;
+    return sum;
+}
 
-    Real operator()(ll n) {
-        if (n == 10) return {log_10(precision.places(), *precision.limits), 200, precision};
-        Real sum(0, precision);
-        for (auto [p, exponent] : factorize(n, *precision.limits)) sum = sum + of_prime(p) * exponent;
-        return sum;
+Real Logarithms::of_prime(ll p) {
+    if (auto found = known.find(p); found != known.end()) return found->second;
+    Real result(0, precision);
+    if (p == 2) result = from(log_2, precision);
+    else {
+        // off by less than 1 because the series ends, and by less than 1 from rounding
+        const BigInt rest = artanh_of_inverse(2 * p * p - 1, precision.places(), *precision.limits);
+        result = ((*this)(p - 1) + (*this)(p + 1)) / 2 + Real(rest, 2, precision);
     }
-
-private:
-    Precision precision;
-    map<ll, Real> known;
-
-    Real of_prime(ll p) {
-        if (auto found = known.find(p); found != known.end()) return found->second;
-        Real result(0, precision);
-        if (p == 2) result = from(log_2, precision);
-        else {
-            // off by less than 1 because the series ends, and by less than 1 from rounding
-            const BigInt rest = artanh_of_inverse(2 * p * p - 1, precision.places(), *precision.limits);
-            result = ((*this)(p - 1) + (*this)(p + 1)) / 2 + Real(rest, 2, precision);
-        }
-        known.emplace(p, result);
-        return result;
-    }
-};
+    known.emplace(p, result);
+    return result;
+}
 
 // The arithmetic-geometric mean of 1 and k, for k = small / BASE^limbs between 10^-1000000 and 1, with two limbs more than
 // the precision has.
@@ -383,6 +375,15 @@ static vector<Real> even_zeta_values(ll count, const Precision &precision) {
         values.push_back(odd + Real(odd.value / (power - BigInt(1)), odd.error + 1, precision));
     }
     return values;
+}
+
+// B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+vector<Real> bernoulli_over_factorials(size_t count, const Precision &precision) {
+    vector<Real> result = even_zeta_values((ll)max(count, (size_t)1), precision);
+    const Real circle = from(pi, precision) * 2, square = circle * circle;
+    Real power = Real(2, precision) / square;
+    for (Real &value : result) value = value * power, power = -power / square;
+    return result;
 }
 
 // A002210, Khinchin's constant K: https://oeis.org/A002210
@@ -648,7 +649,201 @@ static Expansion power_of(const Expansion &x, const Expansion &exponent) {
     return x.constant && exponent.constant ? Expansion(power(*x.constant, *exponent.constant)) : power(x, exponent);
 }
 static Expansion root_of(const Expansion &x, ll k) { return x.constant ? Expansion(root(*x.constant, k)) : root(x, k); }
+
+// The terms of a sum with logarithms, such as log(k+1)/k^2 = log(k)/k^2 + log(1 + 1/k)/k^2: parts[r] is what log(k)^r is
+// multiplied by, as in expansion.hpp. Only what keeps them like that works: no log(k) in a denominator, root or other function.
+namespace {
+struct LogExpansion {
+    static constexpr size_t MOST = 6;  // at most log(k)^5
+    vector<Expansion> parts;
+
+    LogExpansion(const Real &x): parts{Expansion(x)} {}
+    explicit LogExpansion(const Expansion &x): parts{x} {}
+    bool plain() const { return parts.size() == 1; }
+    const Precision &precision() const {
+        const Expansion &x = parts[0];
+        return x.constant ? x.constant->precision : x.known[0].precision;
+    }
+};
+}  // namespace
+
+static LogExpansion operator+(const LogExpansion &a, const LogExpansion &b) {
+    LogExpansion sum = a.parts.size() >= b.parts.size() ? a : b;
+    const LogExpansion &other = a.parts.size() >= b.parts.size() ? b : a;
+    for (size_t r = 0; r < other.parts.size(); r++) sum.parts[r] = sum.parts[r] + other.parts[r];
+    return sum;
+}
+static LogExpansion operator-(const LogExpansion &a) {
+    LogExpansion negative = a;
+    for (Expansion &part : negative.parts) part = -part;
+    return negative;
+}
+static LogExpansion operator-(const LogExpansion &a, const LogExpansion &b) { return a + -b; }
+static LogExpansion operator*(const LogExpansion &a, const LogExpansion &b) {
+    if (a.parts.size() + b.parts.size() - 1 > LogExpansion::MOST) throw Unsuited();
+    vector<optional<Expansion>> parts(a.parts.size() + b.parts.size() - 1);
+    for (size_t i = 0; i < a.parts.size(); i++)
+        for (size_t j = 0; j < b.parts.size(); j++) {
+            const Expansion product = a.parts[i] * b.parts[j];
+            parts[i + j] = parts[i + j] ? *parts[i + j] + product : product;
+        }
+    LogExpansion result(*parts[0]);
+    for (size_t r = 1; r < parts.size(); r++) result.parts.push_back(*parts[r]);
+    return result;
+}
+static LogExpansion operator/(const LogExpansion &a, const LogExpansion &b) {
+    if (!b.plain()) throw Unsuited();
+    LogExpansion quotient = a;
+    for (Expansion &part : quotient.parts) part = part / b.parts[0];
+    return quotient;
+}
+static LogExpansion call(const string &name, const Function &function, const LogExpansion &x) {
+    if (!x.plain()) throw Unsuited();
+    const Expansion &f = x.parts[0];
+    try {
+        return LogExpansion(call(name, function, f));
+    }
+    catch (const Unsuited &) {
+        if (name != "log" || f.constant) throw;
+    }
+    // f = (m/k)^order (d0 + d1 m/k + ...), so log(f) = log(f k^order) - order log(k), and f k^order has order 0
+    const Expansion k = Expansion::index(f.m, (int)f.known.size(), f.parity, f.known[0].precision);
+    Expansion power(Real(1, f.known[0].precision)), y = f;
+    for (int i = 0; i < abs(f.order); i++) power = power * k;
+    y = f.order > 0 ? f * power : f / power;
+    LogExpansion result(call("log", y));
+    result.parts.push_back(Expansion(Real(-f.order, f.known[0].precision)));
+    return result;
+}
+static LogExpansion power_of(const LogExpansion &x, const LogExpansion &exponent) {
+    if (x.plain() && exponent.plain()) return LogExpansion(power_of(x.parts[0], exponent.parts[0]));
+    const optional<Real> &constant = exponent.plain() ? exponent.parts[0].constant : nullopt;
+    const optional<ll> n = constant ? constant->whole() : nullopt;
+    if (!n || *n < 1 || *n >= (ll)LogExpansion::MOST) throw Unsuited();
+    LogExpansion result = x;
+    for (ll i = 1; i < *n; i++) result = result * x;
+    return result;
+}
+static LogExpansion root_of(const LogExpansion &x, ll k) {
+    return x.plain() ? LogExpansion(root_of(x.parts[0], k)) : throw Unsuited();
+}
 static Real root_of(const Real &x, ll k) { return root(x, k); }
+
+// What is known of a term f(k) for all k >= K: enough to prove that a sum of it can be accelerated, see
+// Series::accelerated_value. A function is completely monotone if (-1)^n f^(n)(k) >= 0 for all n >= 0, as 1/k and 1/log(k).
+// The rules are those of Schilling, Song and Vondracek, "Bernstein functions", 2012, chapter 3: sums and products of these
+// are such functions too, and so is g(h) for a completely monotone g and an h whose derivative is completely monotone.
+namespace {
+struct Shape {
+    Real at;                   // f(K)
+    optional<Real> constant;   // f(k), if it is always the same number
+    bool monotone = false;     // f is completely monotone
+    bool rising = false;       // f' is completely monotone, as for log(k), sqrt(k) and -1/k
+    bool log_rising = false;   // f > 0 and log(f) is rising, as for k^2
+    bool alternating = false;  // (-1)^k f(k) or -(-1)^k f(k) is completely monotone
+    optional<ll> shift;        // f(k) = k + shift
+
+    Shape(const Real &x): at(x), constant(x) {}
+    static Shape index(ll first, const Precision &precision) {
+        Shape k = varying(Real(first, precision));
+        k.rising = true, k.shift = 0;
+        return k;
+    }
+    static Shape varying(const Real &at) {
+        Shape f(at);
+        f.constant.reset();
+        return f;
+    }
+};
+}  // namespace
+
+static bool positive(const Real &x) { return x.value.sign > 0 && x.least_size() > 0; }
+static bool not_zero(const Shape &x) { return x.constant && x.at.least_size() > 0; }
+// A positive constant is completely monotone, and one with a sign has a derivative of 0, which is.
+static bool is_monotone(const Shape &x) { return x.monotone || (x.constant && positive(x.at)); }
+static bool is_rising(const Shape &x) { return x.rising || x.constant; }
+// A rising function that is positive at K stays positive, and log(f)' = f'/f is a product of two completely monotone ones.
+static bool is_log_rising(const Shape &x) { return x.log_rising || (is_rising(x) && positive(x.at)); }
+static optional<ll> shifted(const Shape &a, const Shape &b, ll sign) {
+    const optional<ll> n = b.constant ? b.constant->whole() : nullopt;
+    if (a.shift && n) return *a.shift + sign * *n;
+    return nullopt;
+}
+
+static Shape operator+(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant + *b.constant};
+    Shape sum = Shape::varying(a.at + b.at);
+    sum.monotone = is_monotone(a) && is_monotone(b);
+    sum.rising = is_rising(a) && is_rising(b);
+    sum.shift = a.shift ? shifted(a, b, 1) : shifted(b, a, 1);
+    return sum;
+}
+static Shape operator-(const Shape &a) {
+    if (a.constant) return {-*a.constant};
+    Shape negative = Shape::varying(-a.at);
+    negative.rising = a.monotone;  // (-f)' = -f' is completely monotone
+    negative.alternating = a.alternating;
+    return negative;
+}
+static Shape operator-(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant - *b.constant};
+    Shape difference = Shape::varying(a.at - b.at);
+    difference.monotone = a.monotone && b.constant && positive(-b.at);
+    difference.rising = is_rising(a) && (b.constant || b.monotone);
+    difference.shift = shifted(a, b, -1);
+    return difference;
+}
+static Shape operator*(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant * *b.constant};
+    Shape product = Shape::varying(a.at * b.at);
+    product.monotone = is_monotone(a) && is_monotone(b);
+    product.log_rising = is_log_rising(a) && is_log_rising(b);
+    product.rising = (a.rising && b.constant && positive(b.at)) || (b.rising && a.constant && positive(a.at));
+    product.alternating = (a.alternating && (b.monotone || not_zero(b))) || (b.alternating && (a.monotone || not_zero(a)));
+    return product;
+}
+// 1/g is completely monotone for a log-rising g, as 1/g = exp(-log(g)) and exp(-x) is completely monotone.
+static Shape operator/(const Shape &a, const Shape &b) {
+    if (a.constant && b.constant) return {*a.constant / *b.constant};
+    Shape quotient = Shape::varying(a.at / b.at);
+    const bool by_positive = b.constant && positive(b.at);
+    quotient.monotone = is_monotone(a) && is_log_rising(b);
+    quotient.log_rising = is_log_rising(a) && by_positive;
+    quotient.rising = a.rising && by_positive;
+    quotient.alternating = a.alternating && (is_log_rising(b) || not_zero(b));
+    return quotient;
+}
+static Shape power_of(const Shape &x, const Shape &exponent) {
+    if (x.constant && exponent.constant) return {power(*x.constant, *exponent.constant)};
+    if (x.constant && x.constant->whole() == -1 && exponent.shift) {  // (-1)^(k + shift)
+        const optional<ll> n = exponent.at.whole();
+        if (!n) throw Unsuited();
+        Shape sign = Shape::varying(Real(*n % 2 ? -1 : 1, x.at.precision));
+        sign.alternating = true;
+        return sign;
+    }
+    Shape result = Shape::varying(power(x.at, exponent.at));
+    if (!exponent.constant) return result;
+    const Real &s = *exponent.constant;
+    const optional<ll> n = s.whole();
+    result.monotone = (x.monotone && n && *n >= 1) || (is_log_rising(x) && positive(-s));
+    result.log_rising = is_log_rising(x) && positive(s);
+    // x^s for 0 < s <= 1 has a derivative s x^(s - 1) x', a product of two completely monotone functions
+    result.rising = x.rising && positive(x.at) && positive(s) && (n == 1 || positive(Real(1, s.precision) - s));
+    return result;
+}
+static Shape root_of(const Shape &x, ll k) {
+    return power_of(x, Shape(Real(1, x.at.precision) / k));
+}
+static Shape call(const string &name, const Function &function, const Shape &x) {
+    if (x.constant) return {function.value(*x.constant)};
+    if (name == "sqrt") return root_of(x, 2);
+    if (name == "cbrt") return root_of(x, 3);
+    Shape y = Shape::varying(function.value(x.at));
+    if (name == "log") y.rising = is_log_rising(x);  // log(x)' = x'/x
+    if (name == "exp") y.monotone = x.monotone;     // a sum of powers of x
+    return y;
+}
 static Sloped root_of(const Sloped &x, ll k) { return root(x, k); }
 static Growth root_of(const Growth &x, ll k) { return root(x, k); }
 Real function_at(const string &name, const Real &x) { return FUNCTIONS.at(name).value(x); }
@@ -824,6 +1019,12 @@ private:
     void remember(size_t start, const Expansion &value) {
         if (value.constant) remember(start, *value.constant);
     }
+    void remember(size_t start, const LogExpansion &value) {
+        if (value.plain()) remember(start, value.parts[0]);
+    }
+    void remember(size_t start, const Shape &value) {
+        if (value.constant) remember(start, *value.constant);
+    }
     Number function_called(const string &name, size_t start) {  // after its first bracket
         if (name == "root") {
             const Number inside = sum();
@@ -845,6 +1046,7 @@ private:
             if (!accept(')')) fail();
             return gamma_function(top, bottom, precision);
         }
+        if (name == "L" || name == "stieltjes" || (name == "zeta" && (exact_fraction() || has_comma()))) return zeta_function(name);
         if (OF_WHOLE.count(name)) {
             const Number n = sum();
             const ll s = (name == "sigma" || name == "harmonic") && accept(',') ? whole_number() : 1;
@@ -858,8 +1060,8 @@ private:
     Real of_whole(const string &name, size_t place, const Real &x, ll s) {
         const optional<ll> n = x.whole();
         if (name == "zeta") {
-            if (!n || *n < 2) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 on");
-            return zeta(*n, precision);
+            if (n && *n >= 2) return zeta(*n, precision);
+            return zeta_derivatives(Argument(x), {{Argument(1, 1, precision), 1}}, 0, precision)[0];
         }
         if (name == "harmonic" && n && *n > 0)
             return harmonic(*n, s, memory.harmonic.try_emplace(place, 0, Real(0, precision)).first->second);
@@ -882,7 +1084,14 @@ private:
     Expansion of_whole(const string &name, size_t place, const Expansion &x, ll s) {
         return x.constant ? of_whole(name, place, *x.constant, s) : throw Unsuited();
     }
+    LogExpansion of_whole(const string &name, size_t place, const LogExpansion &x, ll s) {
+        return x.plain() ? LogExpansion(of_whole(name, place, x.parts[0], s)) : throw Unsuited();
+    }
+    Shape of_whole(const string &name, size_t place, const Shape &x, ll s) {
+        return x.constant ? Shape(of_whole(name, place, *x.constant, s)) : throw Unsuited();
+    }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
+        if (!x.is_constant() && name == "zeta") return zeta_at(x, Argument(1, 1, precision), 0);
         if (!x.is_constant()) fail();
         return of_whole(name, place, x.value, s);
     }
@@ -895,6 +1104,93 @@ private:
             f.complete();
         }
         return f;
+    }
+    // Such as 1/3 or -2 before a comma or the last bracket, without reading it
+    optional<pair<ll, ll>> exact_fraction() const {
+        size_t place = at;
+        auto number = [&]() -> ll {
+            const size_t start = place;
+            while (place < text.size() && isdigit((unsigned char)text[place])) place++;
+            return place == start || place - start > 9 ? -1 : stoll(text.substr(start, place - start));
+        };
+        const bool negative = text[place] == '-';
+        if (negative) place++;
+        const ll top = number();
+        ll bottom = 1;
+        if (place < text.size() && text[place] == '/') place++, bottom = number();
+        if (top < 0 || bottom < 1 || place >= text.size() || (text[place] != ',' && text[place] != ')')) return {};
+        return make_pair(negative ? -top : top, bottom);
+    }
+    bool has_comma() const {  // before the bracket ends
+        int depth = 0;
+        for (size_t i = at; i < text.size() && depth >= 0; i++) {
+            if (text[i] == ',' && depth == 0) return true;
+            depth += (text[i] == '(') - (text[i] == ')');
+        }
+        return false;
+    }
+    void skip_argument() {
+        while (text[at] != ',' && text[at] != ')') at++;
+    }
+    // zeta(s,a,m), stieltjes(m,a) and L(d,s,m), where a = 1 and m = 0 can be left out
+    Number zeta_function(const string &name) {
+        ll first = 0;
+        if (name != "zeta") {
+            const bool negative = accept('-');
+            first = negative ? -whole_number() : whole_number();
+            if (name == "stieltjes") {
+                const Argument a = accept(',') ? constant_argument() : Argument(1, 1, precision);
+                if (first < 0 || first > 100 || !accept(')')) fail();
+                const Real value = zeta_derivatives(Argument(1, 1, precision), {{a, 1}}, (int)first, precision)[(size_t)first];
+                return first % 2 ? -value : value;
+            }
+            if (!accept(',')) fail();
+        }
+        const optional<pair<ll, ll>> fraction = exact_fraction();
+        optional<Number> s;
+        if (fraction) skip_argument();
+        else s = sum();
+        const Argument a = name == "zeta" && accept(',') ? constant_argument() : Argument(1, 1, precision);
+        const ll m = accept(',') ? whole_number() : 0;
+        if (m > 50 || !accept(')')) fail();
+        if (fraction) {
+            if (fraction->first == fraction->second && name == "zeta") fail();
+            const Argument exact(fraction->first, fraction->second, precision);
+            if (name == "L") return l_function(first, exact, (int)m, precision);
+            return zeta_derivatives(exact, {{a, 1}}, (int)m, precision)[(size_t)m];
+        }
+        return name == "L" ? l_at(first, *s, (int)m) : zeta_at(*s, a, (int)m);
+    }
+    Argument constant_argument() {
+        const optional<pair<ll, ll>> fraction = exact_fraction();
+        if (fraction && fraction->first > 0) {
+            skip_argument();
+            return {fraction->first, fraction->second, precision};
+        }
+        const Argument a(only_value(sum()));
+        if (a.value.value.sign < 0 || !(a.value.least_size() > 0)) fail();
+        return a;
+    }
+    Real only_value(const Real &x) { return x; }
+    Real only_value(const Sloped &x) { return x.is_constant() ? x.value : throw no_letter(); }
+    Real only_value(const Growth &x) { return x.constant ? *x.constant : throw no_letter(); }
+    static EvalError no_letter() { return {Failure::Internal, "a zeta function of the index of a sum has no bound"}; }
+    template <class Other>
+    Real only_value(const Other &x) { return x.constant ? *x.constant : throw Unsuited(); }
+    Real only_value(const Quotient &) { throw Unsuited(); }
+    Real only_value(const LogExpansion &x) { return x.plain() ? only_value(x.parts[0]) : throw Unsuited(); }
+    template <class Other>
+    Real zeta_at(const Other &s, const Argument &a, int m) {
+        return zeta_derivatives(Argument(only_value(s)), {{a, 1}}, m, precision)[(size_t)m];
+    }
+    Sloped zeta_at(const Sloped &s, const Argument &a, int m) {
+        const vector<Real> values = zeta_derivatives(Argument(s.value), {{a, 1}}, m + 1, precision);
+        return {values[(size_t)m], values[(size_t)m + 1] * s.slope};
+    }
+    template <class Other>
+    Real l_at(ll d, const Other &s, int m) { return l_function(d, Argument(only_value(s)), m, precision); }
+    Sloped l_at(ll d, const Sloped &s, int m) {
+        return {l_function(d, Argument(s.value), m, precision), l_function(d, Argument(s.value), m + 1, precision) * s.slope};
     }
     string up_to(char end) {  // not counting those inside of brackets
         const size_t start = at;
@@ -936,8 +1232,8 @@ static double in_units(const Real &x) {
 //
 // D has the slope of f everywhere within "reach" of y. If it can't be 0, and all of y - f(y) / D is within reach too, then
 // f has exactly one zero within reach, and that is in y - f(y) / D (the interval Newton method). f(y) needs all places,
-// but the slope only half of them, because f(y) starts with that many zeros.
-static Real newton_step(const string &f, const Real &y, double slope) {
+// but the slope only half of them, because f(y) starts with that many zeros. Nothing if that isn't certain.
+static optional<Real> newton_step(const string &f, const Real &y, double slope) {
     const Precision &precision = y.precision, half{precision.limbs / 2 + 2, precision.limits};
     const Real exact(y.value, 0, precision), value = ExpressionReader<Real>(f, precision, "x", exact).read_all();
     const double reach = 2 * in_units(value.to(half)) / slope + 2;
@@ -947,8 +1243,7 @@ static Real newton_step(const string &f, const Real &y, double slope) {
     // The same whole numbers stand for a number that is larger by the places in between. That undoes itself here.
     const Real step = Real(value.value, value.error, half) / slopes;
     const Real full_step(step.value, step.error, precision);
-    if (!(slopes.least_size() > 0) || !(in_units(full_step.to(half)) < reach))
-        throw EvalError(Failure::Internal, "it isn't certain that " + f + " has exactly one zero there");
+    if (!(slopes.least_size() > 0) || !(in_units(full_step.to(half)) < reach)) return {};
     return exact - full_step;
 }
 
@@ -965,10 +1260,17 @@ static Real solve(const string &f, const string &start, const Precision &precisi
         slope = at_y.slope.size();
         if ((int)step.value.a.size() <= 4) break;  // below 1 / 10^36
     }
-    vector<int> limbs{precision.limbs + 2};
-    while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
-    for (; !limbs.empty(); limbs.pop_back()) y = newton_step(f, y.to({limbs.back(), precision.limits}), slope);
-    return y.to(precision);
+    // The slope everywhere near y can have a far larger error than f(y), if f has large parts that cancel, as zeta(1 - x)
+    // near x = 19 does. Then more places make the range near y smaller, and the same zero certain.
+    for (int most = precision.limbs + 2;; most *= 2) {
+        vector<int> limbs{most};
+        while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
+        optional<Real> z = y;
+        for (; z && !limbs.empty(); limbs.pop_back()) z = newton_step(f, z->to({limbs.back(), precision.limits}), slope);
+        if (z) return z->to(precision);
+        if (most > max(16, 4 * (precision.limbs + 2)))
+            throw EvalError(Failure::Internal, "it isn't certain that " + f + " has exactly one zero there");
+    }
 }
 
 // ---- infinite sums and products ----
@@ -987,11 +1289,19 @@ struct Series {
     ll scale = 0;  // m in expansion.hpp, if the sum converges too slowly to add up all terms that matter
     bool alternates = false;  // does it need one expansion for even k and one for odd ones?
     bool over_primes = false;  // then the term has "k" where it had "prime(k)"
+    PrimeClass which;          // with prime(k,a,q), of the primes p = a (mod q)
+    int logs = 0;              // a sum of log(p)^logs times a term, which is then without them
+    string full_term;          // with them
+    bool with_logs = false;    // does the expansion need powers of log(k), as LogExpansion?
+    ll accelerated = 0;        // the k from which on Shape proves that the terms can be accelerated, or 0
 
 private:
     void find_scale(Limits &limits);
     Expansion expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
+    LogExpansion log_expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
     Real slow_value(const Precision &precision) const;
+    void find_acceleration(Limits &limits);
+    Real accelerated_value(const Precision &precision) const;
     Real value_over_primes(const Precision &precision) const;
     void find_ways(Limits &limits);
     bool stays_small(ll k, double places, Memory &memory, Limits &limits) const;
@@ -1013,17 +1323,62 @@ static bool works(ll first, const Try &f) {
     }
 }
 
-// The term with p, written as k, instead of prime(k); or "" if it isn't a function of p
-static string with_p(const string &term) {
-    static const string PRIME = "prime(k)";
+// The term with p, written as k, instead of prime(k) or prime(k,a,q); or "" if it isn't a function of p. All of them have
+// to be of the same class.
+static string with_p(const string &term, PrimeClass &which) {
+    static const regex PRIME(R"(^prime\(k(?:,(\d{1,3}),(\d{1,3}))?\))");
     string result;
+    optional<pair<ll, ll>> found;
     for (size_t at = 0; at < term.size();) {
         const bool in_name = at > 0 && isalpha(term[at - 1]);
-        if (!in_name && term.compare(at, PRIME.size(), PRIME) == 0) result += 'k', at += PRIME.size();
+        smatch match;
+        const string rest = term.substr(at, 20);
+        if (!in_name && regex_search(rest, match, PRIME)) {
+            const pair<ll, ll> kind = match[1].matched ? pair{stoll(match[1].str()), stoll(match[2].str())} : pair{1LL, 1LL};
+            if (found && *found != kind) return "";
+            found = kind, result += 'k', at += match.length();
+        }
         else if (!in_name && term[at] == 'k' && (at + 1 == term.size() || !isalpha(term[at + 1]))) return "";
         else result += term[at++];
     }
-    return result == term ? "" : result;
+    if (!found) return "";
+    which = {found->first, found->second};
+    return result;
+}
+
+// The term without its factors log(k) and log(k)^r, as in log(k)^2/(k^2-1), and r; or nothing if it has log(k) elsewhere.
+static optional<pair<string, int>> without_logs(const string &term) {
+    static const string LOG = "log(k)";
+    vector<string> factors{""};  // what is between * and / outside of brackets, with the sign before each one
+    int depth = 0;
+    for (char letter : term) {
+        if (depth == 0 && (letter == '*' || letter == '/')) factors.push_back(string(1, letter));
+        else if (depth == 0 && (letter == '+' || (letter == '-' && !factors.back().empty() && factors.back() != "*" && factors.back() != "/" && factors.back().back() != '^')))
+            return nullopt;
+        else factors.back() += letter;
+        depth += (letter == '(') - (letter == ')');
+    }
+    int logs = 0;
+    string rest;
+    for (const string &factor : factors) {
+        const bool divides = factor[0] == '/', first = factor[0] != '*' && !divides;
+        string inside = first ? factor : factor.substr(1);
+        bool negative = !inside.empty() && inside[0] == '-';
+        if (negative) inside = inside.substr(1);
+        int power = 0;
+        if (inside == LOG) power = 1;
+        else if (inside.size() == LOG.size() + 2 && inside.compare(0, LOG.size() + 1, LOG + "^") == 0 && isdigit((unsigned char)inside.back()))
+            power = inside.back() - '0';
+        if (power > 0 && !divides) {
+            logs += power;
+            if (negative) rest += rest.empty() ? "-1" : "*(-1)";
+            continue;
+        }
+        if (factor.find(LOG) != string::npos) return nullopt;
+        rest += rest.empty() && !first ? (divides ? "1" + factor : factor.substr(1)) : factor;
+    }
+    if (logs == 0) return nullopt;
+    return pair{rest.empty() ? "1" : rest, logs};
 }
 
 Series::Series(const string &kind, const string &term, const string &start, Limits &limits)
@@ -1031,17 +1386,25 @@ Series::Series(const string &kind, const string &term, const string &start, Limi
     if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
         throw EvalError(Failure::Internal, "a sum needs a number to start at");
     first = stoll(start);
-    find_ways(limits);
+    PrimeClass of_class;
+    const bool has_class = !with_p(term, of_class).empty() && of_class.q > 1;  // these can only be summed like that
+    if (!has_class) find_ways(limits);
     try {
+        if (has_class) throw EvalError(Failure::Internal, "primes of a class");
         end(100, limits);
         return;
     }
     catch (const EvalError &) {
-        const string over_p = with_p(term);
+        const string over_p = with_p(term, which);
         over_primes = !over_p.empty();
-        if (over_primes) this->term = over_p, find_ways(limits);
+        if (over_primes) {
+            this->term = full_term = over_p;
+            if (const auto without = without_logs(over_p); without && !is_product) this->term = without->first, logs = without->second;
+            find_ways(limits);
+        }
         find_scale(limits);
-        if (scale == 0) throw;
+        if (scale == 0 && !over_primes && !is_product) find_acceleration(limits);
+        if (scale == 0 && !accelerated) throw;
     }
 }
 
@@ -1061,20 +1424,77 @@ Expansion Series::expansion(ll m, int length, int parity, const Precision &preci
     return is_product && !f.constant ? call("log", f) : f;
 }
 
-// The smallest m that works, with steps of about a quarter. Without a (-1)^k in it, all k have the same expansion.
+LogExpansion Series::log_expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const {
+    const LogExpansion index(Expansion::index(m, length, parity, precision));
+    return ExpressionReader<LogExpansion>(term, precision, "k", index, memory).read_all();
+}
+
+// The smallest m that works, with steps of about a quarter. Without a (-1)^k in it, all k have the same expansion. Powers of
+// log(k) are only tried if nothing else works, and not in products.
 void Series::find_scale(Limits &limits) {
     const Precision rough{4, &limits};
     Memory memory;
-    for (ll m = 1; m < 1000; m += 1 + m / 4) {
-        for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
-            try {
-                for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1}) expansion(m, 8, parity, rough, memory);
-                scale = m, alternates = apart;
-                return;
+    for (bool logarithms : is_product || over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
+        for (ll m = 1; m < 1000; m += 1 + m / 4) {
+            for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
+                try {
+                    for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1})
+                        logarithms ? (void)log_expansion(m, 8, parity, rough, memory) : (void)expansion(m, 8, parity, rough, memory);
+                    scale = m, alternates = apart, with_logs = logarithms;
+                    return;
+                }
+                catch (const Unsuited &) {}
             }
-            catch (const Unsuited &) {}
         }
     }
+}
+
+// The sum of f(k) log(k)^r for k = a, a + step, a + 2 step, ..., for r >= 1. The sum of log(k)^r / k^s is (-1)^r times the
+// r-th derivative in s of step^-s zeta(s, a/step). Throws Unsuited where that doesn't work.
+static Real log_tail(const Expansion &f, int r, ll a, ll step, const Precision &result) {
+    const auto is_zero = [](const Real &x) { return x.value.is_zero() && x.error == 0; };
+    if (f.constant) {
+        if (!is_zero(*f.constant)) throw Unsuited();
+        return Real(0, result);
+    }
+    // m^s makes the errors larger, as in value_over_primes
+    const ll last = f.order + (ll)f.known.size() - 1;
+    const Precision precision = result.more(5 + (ll)((double)max(last, 0LL) * log10((double)f.m)));
+    const Real log_step = function_at("log", Real(step, precision));
+    Real sum(0, precision), m_power(1, precision);  // m^s
+    for (ll s = min(0, f.order); s <= last; s++) {
+        if (s > 0) m_power = m_power * f.m;
+        if (s < f.order) continue;
+        const Real &d = f.known[(size_t)(s - f.order)];
+        if (is_zero(d)) continue;
+        if (s <= 1) {  // log(k)^r / k doesn't converge, not even with (-1)^k
+            if (d.least_size() > 0 || s == 1) throw Unsuited();
+            continue;
+        }
+        const Argument exact_s(s, 1, precision);
+        const vector<Real> z = zeta_derivatives(exact_s, {{Argument(a, step, precision), 1}}, r, precision);
+        // the r-th derivative of step^-s zeta(s, a/step), which is the sum of binomial(r, i) (-log(step))^(r - i) times the
+        // i-th derivative of zeta, all over step^s
+        Real derivative(0, precision), factor(1, precision);
+        ll binomial = 1;
+        for (int i = r; i >= 0; i--) {
+            derivative = derivative + factor * z[(size_t)i] * binomial;
+            factor = -(factor * log_step);
+            binomial = binomial * i / (r - i + 1);
+        }
+        if (step > 1) derivative = derivative / Real(big_pow(step, s, *precision.limits).shift(precision.limbs), 0, precision);
+        const Real part = d.to(precision) * m_power * derivative;
+        sum = sum + (r % 2 ? -part : part);
+    }
+    // The rest of f is at most rest (m/k)^S, for S = last + 1. Summed with log(k)^r, that is at most rest (m/a)^S log(a)^r
+    // (1 + a / (step (S - 1) steep)), as log(x)^r / x^S falls from a on, and its integral from a on is at most
+    // a^(1 - S) log(a)^r / ((S - 1) steep).
+    const double S = (double)last + 1, log_a = log((double)a), steep = 1 - r / ((S - 1) * log_a);
+    if (S < 2 || steep < 0.1) throw Unsuited();
+    const double log2_rest = log2(f.rest + 1e-300) + S * log2((double)f.m / (double)a) + r * log2(log_a) +
+                             log2(1 + (double)a / ((double)step * (S - 1) * steep)) + (double)precision.places() * log2(10);
+    sum.error += exp2(log2_rest) * (1 + 1e-9);
+    return sum.to(result);
 }
 
 // The first terms one by one, and the rest from expansions
@@ -1082,7 +1502,7 @@ Real Series::slow_value(const Precision &result) const {
     const Precision precision = result.more(15);
     const double places = (double)precision.places();
     const ll step = alternates ? 2 : 1;
-    vector<Real> bernoulli;  // B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+    vector<Real> bernoulli;
     // More of the first terms make the rest shorter. That is worth it if they are fast.
     const double directly = places * (exact ? 3 : 0.6);
     for (ll start = max(first + 2, max((ll)directly, 10 * scale) * step); start < 10000000; start *= 2) {
@@ -1092,14 +1512,13 @@ Real Series::slow_value(const Precision &result) const {
             Memory memory;
             Real sum(0, precision), leading(0, precision);
             for (int parity : alternates ? vector<int>{0, 1} : vector<int>{-1}) {
-                const Expansion f = expansion(scale, length, parity, precision, memory);
+                const LogExpansion parts = with_logs ? log_expansion(scale, length, parity, precision, memory)
+                                                     : LogExpansion(expansion(scale, length, parity, precision, memory));
+                const Expansion &f = parts.parts[0];
                 const ll a = start + max(parity, 0);
-                if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size()) {
-                    bernoulli = even_zeta_values((ll)needed, precision);
-                    const Real circle = from(pi, precision) * 2, square = circle * circle;
-                    Real power = Real(2, precision) / square;
-                    for (Real &value : bernoulli) value = value * power, power = -power / square;
-                }
+                for (size_t r = 1; r < parts.parts.size(); r++) sum = sum + log_tail(parts.parts[r], (int)r, a, step, precision);
+                if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size())
+                    bernoulli = bernoulli_over_factorials(needed, precision);
                 const Tail tail = tail_of_sum(f, a, step, bernoulli);
                 sum = sum + tail.sum;
                 // sums of (-1)^k / k converge
@@ -1123,6 +1542,63 @@ Real Series::slow_value(const Precision &result) const {
     throw EvalError(Failure::Internal, "no expansion of " + term + " is good enough");
 }
 
+// The first k from which on the term is (-1)^k times a completely monotone function, or the opposite. Shape only needs
+// f(k) to be positive at that k for the rules, so it tries a few.
+void Series::find_acceleration(Limits &limits) {
+    const Precision rough{4, &limits};
+    for (ll k = max(first, 1LL); k < first + 1000; k += k < first + 16 ? 1 : k - first) {
+        try {
+            Memory memory;
+            if (ExpressionReader<Shape>(term, rough, "k", Shape::index(k, rough), memory).read_all().alternating) {
+                accelerated = k;
+                return;
+            }
+        }
+        catch (const Unsuited &) {
+            return;
+        }
+        catch (const EvalError &) {}  // such as the logarithm of a negative number, before k is large enough
+    }
+}
+
+// Cohen, Rodriguez Villegas and Zagier, "Convergence acceleration of alternating series", 2000, algorithm 1, as in zeta(s):
+// the sum of (-1)^j a(j) for j >= 0, where a(j) are the moments of a positive measure on [0, 1], is off by at most 2 a(0) / d
+// with n terms and their weights. Here d >= (3 + sqrt(8))^n / 2. A completely monotone a is such a function, by Bernstein's
+// theorem: a(x) is the integral of e^(-x t) over a positive measure, so a(j) is that of y^j with y = e^-t.
+Real Series::accelerated_value(const Precision &result) const {
+    const Precision precision = result.more(10);
+    Limits &limits = *precision.limits;
+    Memory memory;
+    Real total(0, precision);
+    for (ll k = first; k < accelerated; k++) total = total + alone(k, precision, memory);
+    const ll terms = (ll)((double)(precision.places() + 5) / log10(3 + sqrt(8.0))) + 5;
+    BigInt d = 1, next = 3;  // d = ((3 + sqrt(8))^n + (3 - sqrt(8))^n) / 2, from d(n + 1) = 6 d(n) - d(n - 1)
+    for (ll i = 0; i < terms; i++) {
+        BigInt after = next * 6 - d;
+        d = std::move(next);
+        next = std::move(after);
+        limits.tick(4 * (1 + (ll)d.a.size()));
+    }
+    // The weights are c / d. Each is at most 1, while c is as large as d, too large for the error of a Real.
+    const Real whole_d(d.shift(precision.limbs), 0, precision);
+    BigInt b = -1, c = -d;
+    Real tail(0, precision);
+    double first_size = 0;
+    for (ll j = 0; j < terms; j++) {
+        c = b - c;
+        // The term is (-1)^j a(j) or -(-1)^j a(j), and the weights are for a(j), so they need the sign (-1)^j.
+        const Real term = alone(accelerated + j, precision, memory);
+        if (j == 0) first_size = term.size();
+        const Real weighted = Real(c.shift(precision.limbs), 0, precision) / whole_d * term;
+        tail = j % 2 ? tail - weighted : tail + weighted;
+        b = b * (2 * (j + terms)) * (j - terms) / ((2 * j + 1) * (j + 1));
+        limits.tick(20 * (1 + (ll)d.a.size()));
+    }
+    const double log2_bound = 1 + log2(first_size + 1e-300) - ((double)terms * log2(3 + sqrt(8.0)) - 1);
+    tail.error += exp2(log2_bound + (double)precision.places() * log2(10)) * (1 + 1e-9);
+    return (total + tail).to(result);
+}
+
 // The first primes one by one, and the rest from an expansion
 Real Series::value_over_primes(const Precision &result) const {
     Limits &limits = *result.limits;
@@ -1134,12 +1610,14 @@ Real Series::value_over_primes(const Precision &result) const {
     const Precision precision = result.more(10 + (ll)(length * more_places));
     Memory memory;
     const Expansion f = expansion(scale, (int)length, -1, precision, memory);
-    const Real rest = sum_over_primes_above(largest, f);
+    const Real rest = sum_over_primes_above(largest, f, which, logs);
     Real total(is_product ? 1 : 0, precision);
     ll index = 0;
     for (ll p : primes_up_to(largest, limits)) {
+        if (which.q > 2 && p % which.q != which.a % which.q) continue;
         if (++index < first) continue;
-        const Real value = alone(p, precision, memory);
+        const Real value = logs ? ExpressionReader<Real>(full_term, precision, "k", Real(p, precision), memory).read_all()
+                                : alone(p, precision, memory);
         total = total + (is_product ? total * value : value);
     }
     if (index < first - 1) throw EvalError(Failure::Internal, "a sum over primes that starts too late");
@@ -1204,6 +1682,7 @@ catch (const Unsuited &) {
 
 Real Series::value(const Precision &precision) const {
     if (over_primes) return value_over_primes(precision);
+    if (accelerated) return accelerated_value(precision);
     if (scale > 0) return slow_value(precision);
     const ll stop = end((double)precision.places(), *precision.limits);
     Memory memory;
@@ -1225,7 +1704,15 @@ static Real series(const string &kind, const string &term, const string &start, 
 // How long a term takes depends on how it is calculated, and it grows about like the number of places.
 ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits) {
     const Series series(kind, term, start, limits);
+    if (series.over_primes && series.logs) return 600;  // measured, with sum(log(prime(k))^3/prime(k)^3,1)
+    if (series.over_primes && series.which.q > 2) {  // with sums for each class, so it depends on how many there are
+        ll classes = 0;
+        for (ll r = 1; r < series.which.q; r++) classes += gcd(r, series.which.q) == 1;
+        return classes <= 4 ? 2100 : 1100;  // measured with mod 5 and mod 24
+    }
     if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
+    if (series.accelerated) return 1000;  // measured, with sum((-1)^k/log(log(log(k))),16): 7 s at 1,000 places, 36 s at 2,000
+    if (series.with_logs) return 450;  // measured, with sum(log(k+1)/(k*(k+1)),1): 2 s at 300 places, 16 s at 600
     if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
     const double seconds = series.steady ? (series.scaled ? 2e-7 : 3e-9) : 1.1e-7;  // for each term and place
