@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <map>
+#include <regex>
 
 #include "native/constants.hpp"
 #include "native/growth.hpp"
@@ -183,7 +184,9 @@ static void test_error_bounds() {
                              "log(1+1/10^15)", "sin(1)", "sin(-100)", "sin(1/10^12)", "tan(11/7)",
                              "arctan(1/10^12)", "arctan(-2)", "arctan(10^40)", "arcsin(1-1/10^12)", "arccos(-1/3)", "sinh(30)", "tanh(1/7)",
                              "arcsinh(-1/9)", "arccosh(1+1/10^12)", "arctanh(99/100)", "root(10^30+1,30)", "2^sqrt(2)", "pi^-pi",
-                             "(1/7)^(pi^3)", "Gamma(1/1000)", "Gamma(999/1000)", "Gamma(1)", "zeta(2)", "zeta(99)", "exp(log(7))", "log(exp(5))", "khinchin", "dottie", "glaisher", "log(gamma)*e"}) {
+                             "(1/7)^(pi^3)", "Gamma(1/1000)", "Gamma(999/1000)", "Gamma(1)", "zeta(2)", "zeta(99)", "exp(log(7))", "log(exp(5))", "khinchin", "dottie", "glaisher", "log(gamma)*e",
+                             "zeta(3/2)", "zeta(-7/2)", "zeta(sqrt(2))", "zeta(2,1/100)", "zeta(40,1/7,2)", "zeta(-9,1,1)", "zeta(-3,pi,1)",
+                             "zeta(1+1/10^12)", "stieltjes(1)", "stieltjes(9,1/7)", "L(-4,1/2)", "L(-23,2,1)", "L(12,-3,1)"}) {
         const Real reference = evaluate(text, Precision::at_least(400, no_limits));
         CHECK(reference.error < 1e60);
         for (ll places : {1, 10, 20, 35, 60, 100, 170}) {
@@ -394,7 +397,7 @@ static void test_certain_digits() {
     CHECK_EQUAL(digits("pi", 10, 80), "?");      // too few places
     CHECK_EQUAL(digits("1/(1/3-1/3)", 10, 5), "?");
     for (const char *text : {"", "pi+", "pie", "sqrt2", "sqrt(2", "2)", "log", "pi^", "1..2", "log(-1)", "sqrt(-1)", "(-2)^pi",
-                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "zeta(5/2)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
+                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
         bool refused = false;
         try {
             evaluate(text, precision);
@@ -599,7 +602,7 @@ static void test_slow_series() {
     }
     check_same("sum(1/(k^2+1),1)", "(pi/tanh(pi)-1)/2", 1500);
     // it can't be split into powers of 1/k, or it doesn't converge
-    for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)", "sum(log(k)/k^2,1)",
+    for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)",
                                "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)",
                                "product(1+1/k,1)", "product(2,1)"}) {
         bool refused = false;
@@ -658,9 +661,321 @@ static void test_prime_series() {
     CHECK(*read_table_row("A999999,1,constant,,,,\"product(cos(pi/prime(k)),2)\"").largest == 1100);
 }
 
+// The sum of (-1)^k f(k) for k >= 0, by Cohen, Rodriguez Villegas and Zagier, "Convergence acceleration of alternating
+// series", 2000, algorithm 1. Every term gives 0.77 digits. f is an expression with k in it.
+static Real alternating(const string &f, ll places) {
+    const Precision precision = Precision::at_least(places + 20, no_limits);
+    const ll n = (ll)((double)places / 0.76) + 5;
+    BigInt d = 1, before = 3;  // d = ((3 + sqrt(8))^n + (3 - sqrt(8))^n) / 2, from a recurrence
+    for (ll i = 0; i < n; i++) {
+        const BigInt next = i == 0 ? BigInt(3) : before * 6 - d;
+        d = i == 0 ? d : before, before = next;
+    }
+    d = before;
+    BigInt b = -1, c = -d;
+    Real sum(0, precision);
+    for (ll k = 0; k < n; k++) {
+        c = b - c;
+        string term;
+        for (char letter : f) term += letter == 'k' ? "(" + to_string(k) + ")" : string(1, letter);
+        sum = sum + evaluate(term, precision) * Real(c.shift(precision.limbs), 0, precision);
+        b = b * (2 * (k + n) * (k - n)) / ((2 * k + 1) * (k + 1));
+    }
+    return sum / Real(d.shift(precision.limbs), 0, precision);
+}
+
+static void test_zeta() {
+    // with large s, where 1/(1/q)^s once lost s log10(q) places. These sums need only the terms up to 1/100^100.
+    string by_sevens = "(1", alternating_l = "(1";
+    for (ll j = 1; 7 * j + 1 < 110; j++) by_sevens += "+1/" + std::to_string(7 * j + 1) + "^100";
+    for (ll j = 3; j < 110; j += 2) alternating_l += (j % 4 == 3 ? "-1/" : "+1/") + std::to_string(j) + "^100";
+    check_same("zeta(100,1/7)/7^100", by_sevens + ")", 200);
+    check_same("L(-4,100)", alternating_l + ")", 200);
+    // against another method. The sum of (-1)^k / (k + 1)^s is (1 - 2^(1 - s)) zeta(s)
+    for (auto [f, value] : vector<pair<const char *, const char *>>{
+             {"1/root(k+1,2)^3", "(1-1/sqrt(2))*zeta(3/2)"},
+             {"1/root(k+1,3)", "(1-root(2,3)^2)*zeta(1/3)"},
+             {"log(k+1)/(k+1)^3", "-(3/4*zeta(3,1,1)+log(2)/4*zeta3)"},
+             {"log(k+1)^2/(k+1)^2", "zeta(2,1,2)/2+log(2)*zeta(2,1,1)-log(2)^2/2*zeta(2)"},
+             {"log(k+1)/(k+1)", "log(2)^2/2-gamma*log(2)"},
+             {"1/(2*k+1)^2", "L(-4,2)"}, {"1/root(2*k+1,2)", "L(-4,1/2)"},
+             {"log(2*k+1)/(2*k+1)^2", "-L(-4,2,1)"}, {"log(2*k+1)^2/(2*k+1)", "L(-4,1,2)"}}) {
+        const Real x = alternating(f, 200), y = evaluate(value, x.precision);
+        CHECK(y.error < 1e9);
+        const Real difference = x - y;
+        if (difference.value.a.size() > 3) cerr << f << " isn't " << value << "\n";  // so equal in 200 places or more
+        CHECK(difference.value.a.size() <= 3);
+    }
+    for (const char *refused_one : {"zeta(1)", "zeta(1,2)", "zeta(1,1,1)", "zeta(2,0)", "zeta(2,-1/2)", "zeta(2,1,-1)", "zeta(2,1,1/2)", "stieltjes(-1)",
+                                    "stieltjes(1/2)", "L(1,1)", "L(3,2)", "L(1/2,2)", "sum(zeta(k+2,1,1),1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(refused_one, Precision::at_least(50, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << refused_one << "\n";
+        CHECK(refused);
+    }
+    // 1 / 10^400 is too large for a double, but still known
+    const Precision many = Precision::at_least(500, no_limits);
+    const Real small = Real(1, many) / Real(power_of(10, 400).shift(many.limbs), 0, many);
+    CHECK(small.error < 5 && small.value == power_of(10, many.places() - 400));
+
+    CHECK(*read_table_row("A999999,1,constant,,,,\"stieltjes(1)/2\"").largest == 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest > 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 5005);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
+}
+
+static void check_zeta(ll places) {
+    for (auto [x, y] : vector<pair<const char *, const char *>>{
+             {"zeta(-1/2)", "-zeta(3/2)/(4*pi)"},  // from the functional equation
+             {"zeta(-1,1,1)", "1/12-log(glaisher)"}, {"zeta(-2,1,1)", "-zeta3/(4*pi^2)"}, {"zeta(0,1,1)", "-log(2*pi)/2"},
+             {"zeta(-4,1,1)", "3*zeta(5)/(4*pi^4)"}, {"zeta(-3,1,1)", "-11/720+(gamma+log(2*pi))/120-3*zeta(4,1,1)/(4*pi^4)"},
+             {"zeta(5/2,1/2)", "(4*sqrt(2)-1)*zeta(5/2)"}, {"zeta(2,1/4)", "pi^2+8*catalan"},
+             {"zeta(0,1/3,1)", "log(Gamma(1/3))-log(2*pi)/2"},
+             {"zeta(-1,1/4,1)", "catalan/(4*pi)-zeta(-1,1,1)/8"},
+             {"stieltjes(0)", "gamma"}, {"stieltjes(0,1/2)", "gamma+2*log(2)"},
+             {"stieltjes(1,1/2)", "stieltjes(1)-2*gamma*log(2)-log(2)^2"},
+             {"stieltjes(1)", "(stieltjes(1,1/3)+stieltjes(1,2/3)+stieltjes(1))/3+gamma*log(3)+log(3)^2/2"},
+             {"stieltjes(2,3)", "stieltjes(2)-log(2)^2/2"},
+             {"L(-4,2)", "catalan"}, {"L(-4,3)", "pi^3/32"}, {"L(-7,1)", "pi/sqrt(7)"}, {"L(5,1)", "2*log((1+sqrt(5))/2)/sqrt(5)"},
+             {"L(5,2)", "4*pi^2/(25*sqrt(5))"}, {"L(8,1)", "log(3+2*sqrt(2))/sqrt(8)"}, {"L(-23,0)", "3"},
+             {"L(-4,0,1)", "2*log(Gamma(1/4))-log(2*pi)-log(2)/2"}, {"L(-4,-1,1)", "2*catalan/pi"},
+             {"zeta(solve(zeta(x)-2,1.7))", "2"}})
+        check_same(x, y, places);
+    if (places <= 700)  // these take longer, as every term needs its own power
+        for (auto [x, y] : vector<pair<const char *, const char *>>{
+                 {"zeta(sqrt(2),1/2)", "(2^sqrt(2)-1)*zeta(sqrt(2))"}, {"zeta(sqrt(2),sqrt(3))-zeta(sqrt(2),sqrt(3)+1)", "1/sqrt(3)^sqrt(2)"},
+                 {"zeta(0,sqrt(2)+1,1)-zeta(0,sqrt(2),1)", "log(2)/2"}, {"stieltjes(3)", "stieltjes(3,2)"},
+                 {"zeta(4,1/2,3)", "15*zeta(4,1,3)+48*log(2)*zeta(4,1,2)+48*log(2)^2*zeta(4,1,1)+16*log(2)^3*zeta(4)"}})
+            check_same(x, y, places);
+}
+
+static void test_zeta_identities() {
+    for (ll places : {20, 100, 700}) check_zeta(places);
+}
+
+// This is where Bernoulli numbers with fewer places come in.
+static void test_zeta_with_many_places() { check_zeta(2600); }
+
+// Sums over the primes of a class, and with log(p), against Euler products of other functions
+static void check_prime_classes(const vector<ll> &all_places) {
+    for (ll places : all_places) {
+        for (auto [series, value] : vector<pair<const char *, const char *>>{
+                 {"product(1/(1-1/prime(k,1,4)^2),1)*product(1/(1+1/prime(k,3,4)^2),1)", "catalan"},
+                 {"product(1/(1-1/prime(k,1,4)^2),1)*product(1/(1-1/prime(k,3,4)^2),1)*4/3", "pi^2/6"},
+                 {"product(1/(1-1/prime(k,1,3)^3),1)*product(1/(1+1/prime(k,2,3)^3),1)", "L(-3,3)"},
+                 // (5/p) is 1 for p = 1 or 4 (mod 5), and -1 for 2 or 3
+                 {"product(1/(1-1/prime(k,1,5)^2),1)*product(1/(1-1/prime(k,4,5)^2),1)*product(1/(1+1/prime(k,2,5)^2),1)*"
+                  "product(1/(1+1/prime(k,3,5)^2),1)", "L(5,2)"},
+                 {"product(1/(1-1/prime(k,1,8)^2),1)*product(1/(1+1/prime(k,3,8)^2),1)*product(1/(1+1/prime(k,5,8)^2),1)*"
+                  "product(1/(1-1/prime(k,7,8)^2),1)", "L(8,2)"},
+                 // |L(2, chi)|^2 for the character mod 5 with chi(2) = i, which isn't real
+                 {"product(1/(1-1/prime(k,1,5)^2)^2,1)*product(1/(1+1/prime(k,4,5)^2)^2,1)*product(1/(1+1/prime(k,2,5)^4),1)*"
+                  "product(1/(1+1/prime(k,3,5)^4),1)", "((zeta(2,1/5)-zeta(2,4/5))^2+(zeta(2,2/5)-zeta(2,3/5))^2)/625"},
+                 {"sum(1/prime(k,1,7)^3,1)+sum(1/prime(k,2,7)^3,1)+sum(1/prime(k,3,7)^3,1)+sum(1/prime(k,4,7)^3,1)+"
+                  "sum(1/prime(k,5,7)^3,1)+sum(1/prime(k,6,7)^3,1)+1/7^3", "sum(1/prime(k)^3,1)"},
+                 {"sum(1/prime(k,1,4)^2,2)", "sum(1/prime(k,1,4)^2,1)-1/25"},
+                 // the sum of log(p) / p^(m s) over all m is that of Lambda(n) / n^s, which is -zeta'(s) / zeta(s)
+                 {"sum(log(prime(k))/(prime(k)^2-1),1)", "-zeta(2,1,1)/zeta(2)"},
+                 {"sum(-log(prime(k))*2/(prime(k)^3-1),1)", "2*zeta(3,1,1)/zeta(3)"},
+                 {"sum(log(prime(k))^2*prime(k)^2/(prime(k)^2-1)^2,1)", "(zeta(2,1,2)*zeta(2)-zeta(2,1,1)^2)/zeta(2)^2"},
+                 {"sum(log(prime(k))/prime(k)^2,2)", "sum(log(prime(k))/prime(k)^2,1)-log(2)/4"}})
+            if (places <= 200 || series[0] == 'p') check_same(series, value, places);
+    }
+}
+
+// The sum of chi(p) / p^2 over the odd primes, for the character mod 4, is the sum of mu(k) log L(chi^k, 2k) / k, where
+// chi^k is chi for an odd k, and 1 at odd numbers for an even k. Each log L(..., 2k) is about 3^-2k, so k < 450 is enough
+// for 410 places. Above s = 200, L(-4, s) is written as its sum, as l_function refuses so large an s.
+static string moebius_of_l_values() {
+    string sum;
+    for (ll k = 1; k < 450; k++) {
+        ll rest = k, sign = 1;
+        for (ll d = 2; d * d <= rest; d++)
+            if (rest % d == 0) {
+                rest /= d, sign = -sign;
+                if (rest % d == 0) sign = 0;
+            }
+        if (rest > 1) sign = -sign;
+        if (sign == 0) continue;
+        const string s = std::to_string(2 * k);
+        string value;
+        if (k % 2 == 0) value = "zeta(" + s + ")*(1-1/2^" + s + ")";
+        else if (2 * k <= 200) value = "L(-4," + s + ")";
+        else {
+            value = "(1";
+            for (ll j = 3; (double)j < pow(10, 430.0 / (double)(2 * k)) + 2; j += 2) value += (j % 4 == 3 ? "-1/" : "+1/") + std::to_string(j) + "^" + s;
+            value += ")";
+        }
+        sum += (sign > 0 ? "+log(" : "-log(") + value + ")/" + std::to_string(k);
+    }
+    return "(" + sum.substr(1) + ")";  // without the first +
+}
+
+static void test_prime_classes_with_many_places() {
+    check_prime_classes({1000});
+    // past 308 places, as a bound below the smallest double once cut these sums short
+    check_same("sum(1/prime(k,1,4)^2,1)-sum(1/prime(k,3,4)^2,1)", moebius_of_l_values().c_str(), 410);
+}
+
+static void test_prime_classes() {
+    check_prime_classes({30, 200});
+    for (const char *series : {"sum(1/prime(k,2,4)^2,1)", "sum(1/prime(k,1,4),1)", "sum(log(prime(k))/prime(k),1)",
+                               "sum(1/prime(k,1,101)^2,1)", "sum(log(prime(k,1,4))/prime(k,1,4)^2,1)",
+                               "sum(1/(prime(k,1,4)*prime(k,3,4)),1)", "sum((1+log(prime(k)))/prime(k)^2,1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(50, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/prime(k,1,4)^2,1)\"").largest == 2100);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/prime(k,1,24)^2,1)\"").largest == 1100);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(log(prime(k))/prime(k)^2,1)\"").largest == 600);
+}
+
+// Sums with powers of log(k), against derivatives of zeta. With 1/(k^2 - 1) = the sum of 1/k^(2j) for j >= 1, the sum of
+// log(k)^r / (k^2 - 1) is the sum of (-1)^r zeta^(r)(2j), and with 1/(k^2 + 1), each has another (-1)^(j - 1). Each is
+// about 2^-2j, so j < 95 is enough below 50 places.
+static string zeta_series(int r, int sign, const string &scale = "") {
+    string sum = "0";
+    for (ll j = 1; j < 95; j++) {
+        const bool negative = (r % 2 == 1) != (sign < 0 && j % 2 == 0);  // (-1)^r, times (-1)^(j - 1) for 1/(k^2 + 1)
+        sum += string(negative ? "-" : "+") + "zeta(" + std::to_string(2 * j) + ",1," +
+               std::to_string(r) + ")" + (scale.empty() ? "" : "/" + scale + "^" + std::to_string(j));
+    }
+    return sum;
+}
+
+static void check_log_series(const vector<ll> &all_places) {
+    for (ll places : all_places) {
+        for (auto [series, value] : vector<pair<string, string>>{
+                 {"sum(log(k)/k^2,1)", "-zeta(2,1,1)"},
+                 {"sum(log(k)^2/k^3,1)", "zeta(3,1,2)"},
+                 {"sum(log(k)/(k+1)^2,1)", "-zeta(2,2,1)+sum(log(1-1/k)/k^2,2)"},
+                 {"sum(log(k+1)/k^2,1)", "sum(log(k)/(k-1)^2,2)"},
+                 // the sum over odd k is that of all k, minus the even ones, 2^-s times (zeta(s) + log(2) zeta(s))
+                 {"sum(log(2*k+1)/(2*k+1)^2,0)", "-(log(2)/4*pi^2/6+3/4*zeta(2,1,1))"},
+                 {"sum((-1)^(k+1)*log(k)/k^2,1)", "-(log(2)*pi^2/6+zeta(2,1,1))/2"}})
+            check_same(series, value, places);
+        if (places > 50) continue;
+        check_same("sum(log(k)/(k^2-1),2)", zeta_series(1, 1), places);
+        check_same("sum(log(k)^2/(k^2-1),2)", zeta_series(2, 1), places);
+        check_same("sum(log(k)^3/(k^2+1),1)", zeta_series(3, -1), places);
+        check_same("sum(log(k)/(4*k^2-1),1)", zeta_series(1, 1, "4"), places);
+    }
+}
+
+static void test_log_series() {
+    check_log_series({20, 50});
+    // log(k) / k doesn't converge; the others need log(k) where these expansions have none
+    for (const char *series : {"sum(log(k)/k,1)", "sum((-1)^k*log(k)/k,1)", "sum(log(k)^7/k^2,1)", "sum(1/(k^2*log(k)),2)",
+                               "sum(log(log(k))/k^2,3)", "sum(log(k)*sqrt(k)/k^3,1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(30, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(log(k+1)/k^2,1)\"").largest == 450);
+}
+
+static void test_log_series_with_many_places() { check_log_series({300}); }
+
+// An alternating sum from the averages of its partial sums, which is Euler's transform: for (-1)^k f(k) with a completely
+// monotone f, n rounds of averages are off by less than f(first) / 2^n. It takes far more terms than the calculator.
+static Real averaged_sum(const string &term, ll first, ll places) {
+    const Precision precision = Precision::at_least(places + 10, no_limits);
+    const ll rounds = (ll)((double)(places + 5) * log2(10.0)) + 2;
+    vector<Real> sums;
+    Real sum(0, precision);
+    for (ll k = first; k <= first + rounds; k++) {
+        sum = sum + evaluate(regex_replace(term, regex("k"), "(" + std::to_string(k) + ")"), precision);
+        sums.push_back(sum);
+    }
+    for (ll round = 0; round < rounds; round++)
+        for (size_t i = 0; i + 1 + round < sums.size(); i++) sums[i] = (sums[i] + sums[i + 1]) / 2;
+    return sums[0];
+}
+
+static void check_accelerated_series(const vector<ll> &all_places) {
+    for (ll places : all_places)
+        for (auto [term, first] : vector<pair<string, ll>>{{"(-1)^k/log(k)", 2},
+                                                            {"(-1)^(k-1)/(k+log(k))", 1},
+                                                            {"(-1)^k/(k*log(k))", 2},
+                                                            {"(-1)^k/log(log(log(k)))", 16},
+                                                            {"(-1)^k/log(k*(k+1)/2)", 2},
+                                                            {"-(-1)^k*3/sqrt(log(k)+k)", 1}}) {
+            const Precision precision = Precision::at_least(places, no_limits);
+            const Real fast = evaluate("sum(" + term + "," + std::to_string(first) + ")", precision);
+            const Real difference = fast - averaged_sum(term, first, places).to(precision);
+            const bool same = difference.error < 1e15 && (difference.value.is_zero() || (int)difference.value.a.size() <= 2);
+            if (!same) cerr << term << " from " << first << "\n";
+            CHECK(same);
+        }
+}
+
+// A number such as -8.749 as an expression, with parts of 15 digits, because the calculator reads no decimal points
+static string decimal(const string &number) {
+    const bool negative = number[0] == '-';
+    const size_t point = number.find('.');
+    string sum = number.substr(negative, point - negative);
+    for (size_t at = point + 1; at < number.size(); at += 15)
+        sum += "+" + number.substr(at, 15) + "/10^" + std::to_string(min(at + 15, number.size()) - point - 1);
+    return negative ? "-(" + sum + ")" : sum;
+}
+
+// Sums of (-1)^k times a completely monotone function, as Shape proves
+static void test_accelerated_series() {
+    check_accelerated_series({20, 50});
+    // from mpmath, nsum with the method "alternating"
+    check_same("sum((-1)^k/log(k),2)", decimal("0.92429989722293885595957018135959005377331939788692"), 45);
+    check_same("sum((-1)^k/log(log(k)),3)", decimal("-8.7495512410859260857908629690645254143127437536626"), 45);
+    check_same("sum((-1)^(k-1)/(k+log(k)),1)", decimal("0.76940215028080048412212697194600531557620553203354"), 45);
+    // k - log(k) and k^log(k) aren't of a kind that the rules know, and log(k) isn't completely monotone
+    for (const char *series : {"sum((-1)^(k-1)/(k-log(k)),1)", "sum((-1)^k/k^log(k),1)", "sum((-1)^k*log(k),2)",
+                               "sum((-1)^k*log(k)/(k+log(k)),2)", "sum((-1)^k/log(k-1),2)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(30, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum((-1)^k/log(k),2)\"").largest == 1000);
+}
+
+static void test_accelerated_series_with_many_places() { check_accelerated_series({300}); }
+
+// zeta(1 - x) near x = 19 is a sum of large parts that cancel, so the slope near a solution needs more places than the
+// solution, to prove that there is only one there.
+static void test_equations_with_few_places() {
+    const string root = decimal("19.067750847069662072791458365623447303384201732658539833474617785436");
+    for (ll places : {5, 10, 25, 60}) check_same("solve(zeta(x)-zeta(1-x),19)", root, places);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
-                                   test_series, test_slow_series, test_prime_series};
+                                   test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
+                                   test_zeta_with_many_places, test_prime_classes,
+                                   test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
+                                   test_accelerated_series, test_accelerated_series_with_many_places,
+                                   test_equations_with_few_places};
     return run_part(tests, argc, argv);
 }

@@ -6,6 +6,7 @@ to series_writer.py. The formulas are data, and never run as code. Anything else
 
 import re
 from fractions import Fraction
+from math import gcd
 
 
 class Unreadable(Exception):
@@ -245,9 +246,17 @@ class Reader:
                     raise Unreadable("bounds of a sum")
                 least = int(least) + (relation == ">")
                 first += sum(all(n % d for d in range(2, n)) for n in range(2, least))
+            classes = self.prime_classes() if self.accept(",") else [None]
             self.expect(close)
-            prime = "call", "prime", [("name", "k")]
-            return kind, "k", ("number", first), None, replaced(without_calls(self.term(), "p"), ("name", "p"), prime)
+            term = without_calls(self.term(), "p")
+            trees = []
+            for which in classes:  # a sum or product for each class
+                prime = "call", "prime", [("name", "k"), *[("number", n) for n in which or ()]]
+                trees.append((kind, "k", ("number", first if which is None else 1), None, replaced(term, ("name", "p"), prime)))
+            tree = trees[0]
+            for other in trees[1:]:
+                tree = "+" if kind == "sum" else "*", tree, other
+            return tree
         if not index.isalpha():
             raise Unreadable("a sum without an index")
         if self.accept("-"):
@@ -271,6 +280,28 @@ class Reader:
         for other in reversed(others):
             tree = kind, *other, tree
         return kind, index, first, last, tree
+
+    def prime_classes(self):
+        """[(a, q)] after "p prime," in "p prime, p == 1, 3 (mod 8)" """
+        self.expect("p")
+        self.expect("=")
+        self.accept("=")
+        residues = [self.take()]
+        while self.accept(","):
+            residues.append(self.take())
+        bracket = self.accept("(")
+        if self.take() != "mod":
+            raise Unreadable("a class of primes")
+        modulus = self.take()
+        if bracket:
+            self.expect(")")
+        if not all(map(str.isdigit, [*residues, modulus])) or not 3 <= int(modulus) <= 100:
+            raise Unreadable("a class of primes")
+        q = int(modulus)
+        found = sorted({int(a) % q for a in residues})
+        if any(gcd(a, q) != 1 for a in found):
+            raise Unreadable("a class of primes")
+        return [(a, q) for a in found]
 
     def bounds(self, relation):
         """(first, last) after "n =", "n >=" or "n >" """

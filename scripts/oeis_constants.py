@@ -17,10 +17,11 @@ from math import comb, factorial, prod
 
 from calculus import extremes, perpendiculars, segments
 from formula_trees import CONSTANTS, Unreadable, constant, names_in, polynomial, read_whole, replaced
+from oeis_code import trees_in
 from oeis_formulas import split_lines
 from special_functions import special_function
 
-MOST_SUGGESTIONS = 8  # for one sequence
+MOST_SUGGESTIONS = 12  # for one sequence
 TOO_LONG = 1500       # characters of an expression
 LARGEST_NUMBER = 10 ** 18  # the calculator reads numbers with up to 18 digits
 
@@ -29,6 +30,9 @@ NAMES = {
     "phi": "phi", "Phi": "phi", "PHI": "phi", "GoldenRatio": "phi", "tau": "phi", "G": "catalan", "Catalan": "catalan", "K": "catalan", "C": "catalan",
     "A": "glaisher", "Glaisher": "glaisher", "Khinchin": "khinchin", "KhinchinConstant": "khinchin",
 }
+# Landau and Ramanujan: K = 2^(-1/2) times the product of (1 - 1/p^2)^(-1/2) over the primes p = 3 (mod 4)
+NAMES["LandauRamanujan"] = "(product(1/sqrt(1-1/prime(k,3,4)^2),1)/sqrt(2))"
+
 NAMED_SEQUENCES = {796: "pi", 1113: "e", 1620: "gamma", 1622: "phi", 2210: "khinchin", 6752: "catalan", 74962: "glaisher"}
 SAME = {"ln": "log", "Log": "log", "Ln": "log", "asin": "arcsin", "acos": "arccos", "atan": "arctan", "asinh": "arcsinh",
         "acosh": "arccosh", "atanh": "arctanh", "acot": "arccot", "asec": "arcsec", "acsc": "arccsc", "cotan": "cot",
@@ -139,8 +143,10 @@ def bernoulli(n):
 
 
 def zeta_at(s):
-    if s.denominator != 1 or s == 1 or not -20 <= s <= 100:
+    if s == 1 or not -50 <= s <= 100 or s.denominator > 1000:
         raise Unreadable("zeta of that number")
+    if s.denominator != 1:
+        return call("zeta", fraction(s))
     s = int(s)
     if s <= 0:
         return fraction(Fraction(-1, 2) if s == 0 else -bernoulli(1 - s) / (1 - s))
@@ -153,6 +159,16 @@ def zeta_at(s):
     return call("zeta", whole(s))
 
 
+def derivative_of_zeta(m, s, a):
+    """The m-th derivative of zeta(s,a) in s"""
+    arguments = [s]
+    if a or m:
+        arguments.append(a or whole(1))
+    if m:
+        arguments.append(whole(m))
+    return call("zeta", *arguments)
+
+
 def zeta_slope_at(s):
     """zeta'(s), from Glaisher's constant A: log(A) = 1/12 - zeta'(-1), and see "glaisher" in constants.cpp for s = 2"""
     if s == 2:
@@ -161,7 +177,9 @@ def zeta_slope_at(s):
         return "1/12-log(glaisher)", 0
     if s == 0:
         return "-log(2*pi)/2", 1
-    raise Unreadable("the slope of zeta")
+    if s == 1 or not -50 <= s <= 100 or s.denominator > 1000:
+        raise Unreadable("the slope of zeta")
+    return derivative_of_zeta(1, fraction(s), None)
 
 
 # Functions of the index of a sum, with the names in the calculator. Some names have several meanings, and fit_constants finds
@@ -184,6 +202,9 @@ def double_factorial(tree, index):
     even = "*", ("^", ("number", 2), half), ("factorial", half)
     return even if b % 2 == 0 else ("/", ("factorial", ("*", ("number", 2), half)), even)
 
+
+# The sequences of the primes p = a (mod q) that entries use, as (a, q)
+PRIME_CLASSES = {"A002144": (1, 4), "A002145": (3, 4), "A002476": (1, 6), "A007528": (5, 6), "A003627": (2, 3)}
 
 ELLIPTIC = {"K": "EllipticK", "E": "EllipticE", "EllipticK": "EllipticK", "EllipticE": "EllipticE"}
 
@@ -263,8 +284,12 @@ class Writer:
             return call(OF_INDEX[name], self.write(arguments[0]), self.write(arguments[1]))
         if match := re.fullmatch(r"sigma_(\d+)", name):
             return call("sigma", self.write(arguments[0]), whole(int(match[1])))
+        if name == "prime" and len(arguments) == 3:  # the k-th prime p = a (mod q), from formula_trees.py
+            return call("prime", *map(self.write, arguments))
         if len(arguments) != 1:
             return None
+        if name in PRIME_CLASSES:  # the k-th prime of a class
+            return call("prime", self.write(arguments[0]), *map(whole, PRIME_CLASSES[name]))
         if name == "double_factorial":
             return self.write(double_factorial(arguments[0], self.index))
         if name in ("Gamma", "GAMMA"):
@@ -300,6 +325,63 @@ class Writer:
             return rational_power(self.write(base), value)
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
+    def exact_number(self, name, arguments):
+        """Bernoulli numbers B(n) and harmonic numbers H(n) or H(n, r) as fractions, or None"""
+        values = [constant(x) for x in arguments]
+        if any(value is None or value.denominator != 1 for value in values):
+            return None
+        n, r = int(values[0]), int(values[1]) if len(values) == 2 else 1
+        if name in ("BernoulliB", "Bernoulli", "bernfrac") and len(values) == 1 and 0 <= n <= 500:
+            return fraction(bernoulli(n))
+        if name in ("HarmonicNumber", "Harmonic") and len(values) in (1, 2) and 0 <= n <= 5000 and 1 <= r <= 20:
+            return fraction(sum((Fraction(1, k ** r) for k in range(1, n + 1)), start=Fraction(0)))
+        return None
+
+    def zeta_function(self, name, arguments):
+        """zeta(s), zeta(s, a), their derivatives in s, and others that come from them; or None"""
+        values = [constant(x) for x in arguments]
+        written = lambda i: fraction(values[i]) if values[i] is not None else self.write(arguments[i])
+        if match := re.fullmatch(r"(?:zeta|Zeta|RiemannZeta|HurwitzZeta|zetahurwitz)('*)", name):
+            m = len(match[1])
+            if name == "zetahurwitz" and len(arguments) == 3 and values[2] is not None:
+                m = int(values[2])
+            if len(arguments) == 1 and m <= 1 and values[0] is not None:
+                return zeta_slope_at(values[0]) if m else zeta_at(values[0])
+            if len(arguments) == 1:
+                return derivative_of_zeta(m, written(0), None)
+            if m == 0 and values[1] is not None and values[0] is not None and values[0].denominator == 1 and values[0] > 1:
+                return None  # a sum of fractions is faster
+            return derivative_of_zeta(m, written(0), written(1))
+        if match := re.fullmatch(r"(?:StieltjesGamma|Stieltjes|stieltjes)(?:_(\d+))?|gamma_(\d+)", name):
+            index = match[1] or match[2]
+            return call("stieltjes", *([whole(int(index))] if index else []), *map(written, range(len(arguments))))
+        if name in ("lfun", "KroneckerL") and len(arguments) in (2, 3) and values[0] is not None:
+            return call("L", *map(written, range(len(arguments))))
+        if name in ("DirichletBeta", "beta", "Beta") and len(arguments) == 1:
+            return call("L", whole(-4), written(0))
+        if name in ("DirichletEta", "eta") and len(arguments) == 1:
+            return self.write(("*", ("-", ("number", 1), ("^", ("number", 2), ("-", ("number", 1), arguments[0]))),
+                               ("call", "zeta", arguments)))
+        if name in ("BarnesG", "LogBarnesG", "G") and len(arguments) == 1 and values[0] is not None and 0 < values[0] < 20:
+            return self.barnes(values[0], name == "LogBarnesG")
+        return None
+
+    def barnes(self, z, logarithm):
+        """Adamchik: log G(1 + z) = z log(Gamma(z)) + zeta'(-1) - zeta'(-1, z), and G(1 + z) = Gamma(z) G(z)"""
+        factors = []
+        while z > 1:
+            z -= 1
+            factors.append(gamma_at(z))
+        value = whole(0) if z == 1 else (f"({fraction(z - 1)[0]})*log({gamma_at(z)[0]})+1/12-log(glaisher)-zeta(-1,{fraction(z)[0]},1)", 0)
+        if logarithm:
+            for factor in factors:
+                value = plus(value, call("log", factor))
+            return value
+        result = call("exp", value) if z != 1 else whole(1)
+        for factor in factors:
+            result = times(result, factor)
+        return result
+
     def call(self, name, arguments):
         if any(map(self.has_index, arguments)):
             sequence = self.names.get(name, ("",))
@@ -322,6 +404,15 @@ class Writer:
             raise Unreadable("a binomial coefficient")
         if match := re.fullmatch(r"[Ll]og_?(\d+)", name):
             return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
+        if (value := self.exact_number(name, arguments)) is not None:
+            return value
+        if name == "root" and len(arguments) == 3 and arguments[1][0] == "name":  # from oeis_code.py
+            start = constant(arguments[2])
+            if start is None or abs(start) > 10 ** 6:
+                raise Unreadable("an equation without a number to start at")
+            return self.solve(arguments[0], arguments[1][1], f"{float(start):.12g}")
+        if (value := self.zeta_function(name, arguments)) is not None:
+            return value
         if (as_sum := special_function(name, arguments)) is not None:
             return self.write(as_sum)
         if len(arguments) != 1:
@@ -333,8 +424,6 @@ class Writer:
             return zeta_at(self.number(x))
         if name in ("primezeta", "P") and (s := self.number(x)).denominator == 1 and 2 <= s <= 100:
             return f"sum(1/prime(k)^{s},1)", 3
-        if name == "zeta'":
-            return zeta_slope_at(self.number(x))
         if name == "sqrt":
             return rational_power(self.write(x), Fraction(1, 2))
         if name in ("cbrt", "cuberoot"):
@@ -348,7 +437,7 @@ class Writer:
             return over(whole(1), call(ONE_OVER[name], self.write(x)))
         if name in OF_ONE_OVER:
             return call(OF_ONE_OVER[name], over(whole(1), self.write(x)))
-        if name == "lgamma" or name == "lngamma":
+        if name in ("lgamma", "lngamma", "LogGamma"):
             return call("log", gamma_at(self.number(x)))
         raise Unreadable(f"the function {name}")
 
@@ -368,10 +457,16 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?: \(or Euler-Mascheroni constant\))?(?:,? \(?gamma\)?)?", "gamma"),
     (r"(\(1 ?\+ ?sqrt\(5\)\)/2)(?: is|,| =)? \(?(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?A001622\)?)?\)?", r"\1"),
     (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
+    (r"\bCatalan's constant,? (?=L\(2, ?chi)", ""),  # Catalan's constant L(2, chi4) is one constant with two names
     (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
+    (r"\b(?:the )?Landau-Ramanujan constant(?:,? \(?(?:K|A064533)\)?)?", "LandauRamanujan"),
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
     (r"\bKhin?tchin(?:e)?'s constant|\bKhinchin's constant", "Khinchin"),
     (r"\bApery's constant|\bApéry's constant", "zeta(3)"),
+    # L(1, chi_{-4}) and its derivative L'(1, chi_{-4}), for the character kronecker(-4, .)
+    (r"\bL('*)\((\d+(?:/\d+)?), ?chi_\{?(-?\d+)\}?\)", lambda m: f"lfun({m[3]},{m[2]},{len(m[1])})"),
+    # chi3 and chi4, without a _, are the only characters mod 3 and mod 4 that aren't 1 everywhere
+    (r"\bL('*)\((\d+(?:/\d+)?), ?chi([34])\)", lambda m: f"lfun(-{m[3]},{m[2]},{len(m[1])})"),
     (rf"\b(?:the )?({'|'.join(ROOTS)}|\d+(?:st|nd|rd|th)) root of {VALUE}",
      lambda m: f"({m[2]})^(1/{ROOTS.get(m[1].lower()) or int(re.match(r'[0-9]+', m[1])[0])})"),
     (rf"\b(?:the )?(?:base[- ]10 (?:logarithm|log) of|common logarithm of|logarithm to(?: the)? base 10 of) {VALUE}", r"(log(\1)/log(10))"),
@@ -395,8 +490,18 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_(\d+) (\d+)\b", r"log_\1(\2)"), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
     (r"\b(zeta|Gamma) (?=\(\d)", r"\1"),
 ]]
-# All ways to write a set of primes become {p prime} or {p prime >= 5}
+def of_class(match):
+    a, q = PRIME_CLASSES.get(match[1], (None, None))
+    return f"_{{p prime, p == {a} (mod {q})}}" if a else match[0]
+
+
+# All ways to write a set of primes become {p prime}, {p prime >= 5} or {p prime, p == 1, 3 (mod 8)}
+CLASS = r"(?:==|=|≡|is congruent to|congruent to) ?(\d+(?: ?,? ?(?:and |or )?\d+)*) ?\(? ?mod(?:ulo)? ?(\d+) ?\)?"
 PRIMES = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
+    (r"_ ?[({] ?(?:primes? p|p ?,? ?(?:is )?(?:an? )?primes?) ?,? ?(?:p ?)?" + CLASS + r" ?[)}]", r"_{p prime, p == \1 (mod \2)}"),
+    (r"_ ?[({] ?p ?" + CLASS + r" ?,? ?(?:p ?)?(?:is )?(?:an? )?primes? ?[)}]", r"_{p prime, p == \1 (mod \2)}"),
+    (r"_ ?[({] ?p ?(?:in|∈) ?(A\d{6}) ?[)}]", of_class),
+    (r"^(.*?)\bsum (?:of )?([^_{}]*?\bp\b[^_{}]*?),? over (?:all |the )*primes(?: p)? ?" + CLASS, r"\1Sum_{p prime, p == \3 (mod \4)} (\2)"),
     (r"_ ?[({] ?(?:all )?primes? ?p ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
     (r"_ ?[({] ?p ?(?:=|:|is|in)? ?(?:an? |the )?primes? ?,? ?p? ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
     (r"_ ?[({] ?(?:p odd primes?|odd primes? p) ?[)}]", "_{p prime > 2}"),
@@ -413,10 +518,13 @@ DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
 A_NUMBER = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?= )(?:(?! is | are | and | where )[^;])*?\b(A\d{6})\b")
 A_ROOT = re.compile(r"\b([A-Za-z]\w*) (?:is|=)(?: -?[\d.]+| \(A\d{6}\)| is)*(?: an?| the)?(?: [\w-]+)*? "
                     r"(?=(?:root|zero|solution)s? )")
+# K is the Landau-Ramanujan constant, after in_symbols has written it as LandauRamanujan
+A_CONSTANT = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?: the)? (LandauRamanujan|Catalan|Glaisher|Khinchin)\b")
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
                     r"(?:Equals|equals|is equal to|equal to|also equals|=|is)(?: to)?:? +|^ *(?:Also|Or),? (?:equals?|=) +|"
-                    r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +")
+                    r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +|"
+                    r"^ *(?:log ?\()?[A-Z]\w*\(\d+\)\)? = +")  # A(6) = or log(A(7)) =, for the constant A(6)
 
 
 NO_BRACKETS = re.compile(r"(Product_\{[^{}]*\}) *(1 ?[-+][^=]*?)[ .]*")  # Product_{k>=0} 1-1/2^k, for all of it
@@ -427,7 +535,7 @@ OWN_COMMENT = re.compile(r"^%C( A\d+ (?:The minimal polynomial of this|This cons
 
 
 def in_symbols(text):
-    text = re.sub(r",? *[(\[]negated[)\]]|, negated", "", re.sub(r"\s+", " ", text))  # the digits have no sign
+    text = re.sub(r",? *[(\[]negated[)\]]|, negated|(?<=[\w)}]) negated\b", "", re.sub(r"\s+", " ", text))  # the digits have no sign
     for pattern, written in PRIMES:
         text = pattern.sub(written, text)
     for _ in range(3):  # square root of the golden ratio
@@ -456,6 +564,9 @@ def definitions_in(line, unknown=()):
                     found[match[1]] = "expression", expression
                 break
     for match in A_NUMBER.finditer(line, where.end()) if where else ():
+        if match[1] not in found and match[1] not in ("Pi", "e", "pi"):
+            found[match[1]] = "name", match[2]
+    for match in A_CONSTANT.finditer(line, where.end()) if where else ():
         if match[1] not in found and match[1] not in ("Pi", "e", "pi"):
             found[match[1]] = "name", match[2]
     return {name: tree for name, tree in found.items() if replaced(tree, ("name", name), ONE) == tree}
@@ -530,8 +641,8 @@ def equations(line, names, known):
 def lines_of(text):
     """(base, [the parts of the entry that can say what the constant is], [the name and formulas]), or None if it isn't
     about digits"""
-    # What a constant is used for says nothing about its value, even if that is a conjecture.
-    text = re.sub(r"^(%N .*), a constant related to .*$", r"\1.", text, flags=re.MULTILINE)
+    # What a constant is used for says nothing about its value, even if that is a conjecture. A "where" after it does.
+    text = re.sub(r"^(%N .*?), a constant related to .*?(, where .*)?$", lambda m: m[1] + (m[2] or "."), text, flags=re.MULTILINE)
     text = OWN_COMMENT.sub(r"%F\1", text)
     facts, _, _ = split_lines(text)
     if not facts:
@@ -587,7 +698,16 @@ def has_series(expression):
 def suggestions(text, known):
     """(base, [expressions], why there are no more)"""
     base, lines, all_lines = lines_of(text) or (10, [], [])
-    return base, *expressions_in(lines, all_lines if base == 10 else [], known)
+    found, problems = expressions_in(lines, all_lines if base == 10 else [], known)
+    if lines or all_lines:
+        for tree, names in trees_in(text):
+            for expression, problem in with_functions(tree, names, known):
+                if problem or len(expression) > TOO_LONG:
+                    problems.append(problem or "a long expression")
+                elif expression not in found and not re.fullmatch(r"-?\d+(/\d+)?|\w+", expression):
+                    found.append(expression)
+    found.sort(key=has_series)  # the slowest ones last
+    return base, found[:MOST_SUGGESTIONS], problems
 
 
 def with_functions(tree, names, known):
@@ -642,5 +762,4 @@ def expressions_in(lines, with_equations, known):
                 problems.append(problem)
             elif expression not in found and len(expression) <= TOO_LONG:
                 found.append(expression)
-    found.sort(key=has_series)  # the slowest ones last
-    return found[:MOST_SUGGESTIONS], problems
+    return found, problems
