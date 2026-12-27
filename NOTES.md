@@ -75,8 +75,8 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 - **Checking all sequences** took about 1.5 hours of the full check, with the times of the new ones. Of the processor time
   for checking, formulas (FM) take about 60%, although they are 15% of the sequences: about 120 minutes, against 40 for LR
   and 17 for CD. Each term is calculated alone, so a sum over k = 1..n starts again for every n. CD, CF and most of SR
-  calculate all terms at once. On the page, ranges have the same problem: A001008, from 1000 to 1200, takes 200 ms, and
-  its term 1200 takes 1.
+  calculate all terms at once. On the page, ranges have the same problem: A000172, from 1000 to 1200, takes 3.2 seconds.
+  P11.8 changed this, see "Formulas".
 - **`check_native` doesn't keep its threads busy.** It uses all cores but two, so 2 of 4 here, and those worked for only
   1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50.
 - **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
