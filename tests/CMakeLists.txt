@@ -76,6 +76,9 @@ add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_closed_forms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
+add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
+         $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+
 add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
          $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
