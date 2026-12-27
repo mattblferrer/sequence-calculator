@@ -123,6 +123,9 @@ vector<NativeSequence> digit_functions();
 // one file each, with the same name
 vector<NativeSequence> modular_forms();
 vector<NativeSequence> factor_functions();
+vector<NativeSequence> factor_formulas();
+vector<NativeSequence> factor_sequences();
+vector<NativeSequence> factor_searches();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
