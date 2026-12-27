@@ -183,7 +183,9 @@ static void test_error_bounds() {
                              "log(1+1/10^15)", "sin(1)", "sin(-100)", "sin(1/10^12)", "tan(11/7)",
                              "arctan(1/10^12)", "arctan(-2)", "arctan(10^40)", "arcsin(1-1/10^12)", "arccos(-1/3)", "sinh(30)", "tanh(1/7)",
                              "arcsinh(-1/9)", "arccosh(1+1/10^12)", "arctanh(99/100)", "root(10^30+1,30)", "2^sqrt(2)", "pi^-pi",
-                             "(1/7)^(pi^3)", "Gamma(1/1000)", "Gamma(999/1000)", "Gamma(1)", "zeta(2)", "zeta(99)", "exp(log(7))", "log(exp(5))", "khinchin", "dottie", "glaisher", "log(gamma)*e"}) {
+                             "(1/7)^(pi^3)", "Gamma(1/1000)", "Gamma(999/1000)", "Gamma(1)", "zeta(2)", "zeta(99)", "exp(log(7))", "log(exp(5))", "khinchin", "dottie", "glaisher", "log(gamma)*e",
+                             "zeta(3/2)", "zeta(-7/2)", "zeta(sqrt(2))", "zeta(2,1/100)", "zeta(40,1/7,2)", "zeta(-9,1,1)", "zeta(-3,pi,1)",
+                             "zeta(1+1/10^12)", "stieltjes(1)", "stieltjes(9,1/7)", "L(-4,1/2)", "L(-23,2,1)", "L(12,-3,1)"}) {
         const Real reference = evaluate(text, Precision::at_least(400, no_limits));
         CHECK(reference.error < 1e60);
         for (ll places : {1, 10, 20, 35, 60, 100, 170}) {
@@ -658,9 +660,104 @@ static void test_prime_series() {
     CHECK(*read_table_row("A999999,1,constant,,,,\"product(cos(pi/prime(k)),2)\"").largest == 1100);
 }
 
+// The sum of (-1)^k f(k) for k >= 0, by Cohen, Rodriguez Villegas and Zagier, "Convergence acceleration of alternating
+// series", 2000, algorithm 1. Every term gives 0.77 digits. f is an expression with k in it.
+static Real alternating(const string &f, ll places) {
+    const Precision precision = Precision::at_least(places + 20, no_limits);
+    const ll n = (ll)((double)places / 0.76) + 5;
+    BigInt d = 1, before = 3;  // d = ((3 + sqrt(8))^n + (3 - sqrt(8))^n) / 2, from a recurrence
+    for (ll i = 0; i < n; i++) {
+        const BigInt next = i == 0 ? BigInt(3) : before * 6 - d;
+        d = i == 0 ? d : before, before = next;
+    }
+    d = before;
+    BigInt b = -1, c = -d;
+    Real sum(0, precision);
+    for (ll k = 0; k < n; k++) {
+        c = b - c;
+        string term;
+        for (char letter : f) term += letter == 'k' ? "(" + to_string(k) + ")" : string(1, letter);
+        sum = sum + evaluate(term, precision) * Real(c.shift(precision.limbs), 0, precision);
+        b = b * (2 * (k + n) * (k - n)) / ((2 * k + 1) * (k + 1));
+    }
+    return sum / Real(d.shift(precision.limbs), 0, precision);
+}
+
+static void test_zeta() {
+    // against another method. The sum of (-1)^k / (k + 1)^s is (1 - 2^(1 - s)) zeta(s)
+    for (auto [f, value] : vector<pair<const char *, const char *>>{
+             {"1/root(k+1,2)^3", "(1-1/sqrt(2))*zeta(3/2)"},
+             {"1/root(k+1,3)", "(1-root(2,3)^2)*zeta(1/3)"},
+             {"log(k+1)/(k+1)^3", "-(3/4*zeta(3,1,1)+log(2)/4*zeta3)"},
+             {"log(k+1)^2/(k+1)^2", "zeta(2,1,2)/2+log(2)*zeta(2,1,1)-log(2)^2/2*zeta(2)"},
+             {"log(k+1)/(k+1)", "log(2)^2/2-gamma*log(2)"},
+             {"1/(2*k+1)^2", "L(-4,2)"}, {"1/root(2*k+1,2)", "L(-4,1/2)"},
+             {"log(2*k+1)/(2*k+1)^2", "-L(-4,2,1)"}, {"log(2*k+1)^2/(2*k+1)", "L(-4,1,2)"}}) {
+        const Real x = alternating(f, 200), y = evaluate(value, x.precision);
+        CHECK(y.error < 1e9);
+        const Real difference = x - y;
+        if (difference.value.a.size() > 3) cerr << f << " isn't " << value << "\n";  // so equal in 200 places or more
+        CHECK(difference.value.a.size() <= 3);
+    }
+    for (const char *refused_one : {"zeta(1)", "zeta(1,2)", "zeta(1,1,1)", "zeta(2,0)", "zeta(2,-1/2)", "zeta(2,1,-1)", "zeta(2,1,1/2)", "stieltjes(-1)",
+                                    "stieltjes(1/2)", "L(1,1)", "L(3,2)", "L(1/2,2)", "sum(zeta(k+2,1,1),1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(refused_one, Precision::at_least(50, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << refused_one << "\n";
+        CHECK(refused);
+    }
+    // 1 / 10^400 is too large for a double, but still known
+    const Precision many = Precision::at_least(500, no_limits);
+    const Real small = Real(1, many) / Real(power_of(10, 400).shift(many.limbs), 0, many);
+    CHECK(small.error < 5 && small.value == power_of(10, many.places() - 400));
+
+    CHECK(*read_table_row("A999999,1,constant,,,,\"stieltjes(1)/2\"").largest == 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest > 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 3003);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
+}
+
+static void check_zeta(ll places) {
+    for (auto [x, y] : vector<pair<const char *, const char *>>{
+             {"zeta(-1/2)", "-zeta(3/2)/(4*pi)"},  // from the functional equation
+             {"zeta(-1,1,1)", "1/12-log(glaisher)"}, {"zeta(-2,1,1)", "-zeta3/(4*pi^2)"}, {"zeta(0,1,1)", "-log(2*pi)/2"},
+             {"zeta(-4,1,1)", "3*zeta(5)/(4*pi^4)"}, {"zeta(-3,1,1)", "-11/720+(gamma+log(2*pi))/120-3*zeta(4,1,1)/(4*pi^4)"},
+             {"zeta(5/2,1/2)", "(4*sqrt(2)-1)*zeta(5/2)"}, {"zeta(2,1/4)", "pi^2+8*catalan"},
+             {"zeta(0,1/3,1)", "log(Gamma(1/3))-log(2*pi)/2"},
+             {"zeta(-1,1/4,1)", "catalan/(4*pi)-zeta(-1,1,1)/8"},
+             {"stieltjes(0)", "gamma"}, {"stieltjes(0,1/2)", "gamma+2*log(2)"},
+             {"stieltjes(1,1/2)", "stieltjes(1)-2*gamma*log(2)-log(2)^2"},
+             {"stieltjes(1)", "(stieltjes(1,1/3)+stieltjes(1,2/3)+stieltjes(1))/3+gamma*log(3)+log(3)^2/2"},
+             {"stieltjes(2,3)", "stieltjes(2)-log(2)^2/2"},
+             {"L(-4,2)", "catalan"}, {"L(-4,3)", "pi^3/32"}, {"L(-7,1)", "pi/sqrt(7)"}, {"L(5,1)", "2*log((1+sqrt(5))/2)/sqrt(5)"},
+             {"L(5,2)", "4*pi^2/(25*sqrt(5))"}, {"L(8,1)", "log(3+2*sqrt(2))/sqrt(8)"}, {"L(-23,0)", "3"},
+             {"L(-4,0,1)", "2*log(Gamma(1/4))-log(2*pi)-log(2)/2"}, {"L(-4,-1,1)", "2*catalan/pi"},
+             {"zeta(solve(zeta(x)-2,1.7))", "2"}})
+        check_same(x, y, places);
+    if (places <= 700)  // these take longer, as every term needs its own power
+        for (auto [x, y] : vector<pair<const char *, const char *>>{
+                 {"zeta(sqrt(2),1/2)", "(2^sqrt(2)-1)*zeta(sqrt(2))"}, {"zeta(sqrt(2),sqrt(3))-zeta(sqrt(2),sqrt(3)+1)", "1/sqrt(3)^sqrt(2)"},
+                 {"zeta(0,sqrt(2)+1,1)-zeta(0,sqrt(2),1)", "log(2)/2"}, {"stieltjes(3)", "stieltjes(3,2)"},
+                 {"zeta(4,1/2,3)", "15*zeta(4,1,3)+48*log(2)*zeta(4,1,2)+48*log(2)^2*zeta(4,1,1)+16*log(2)^3*zeta(4)"}})
+            check_same(x, y, places);
+}
+
+static void test_zeta_identities() {
+    for (ll places : {20, 100, 700}) check_zeta(places);
+}
+
+// This is where Bernoulli numbers with fewer places come in.
+static void test_zeta_with_many_places() { check_zeta(2600); }
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
-                                   test_series, test_slow_series, test_prime_series};
+                                   test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
+                                   test_zeta_with_many_places};
     return run_part(tests, argc, argv);
 }

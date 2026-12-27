@@ -12,6 +12,7 @@
 #include "native/prime_sums.hpp"
 #include "native/terms.hpp"
 #include "native/tools.hpp"
+#include "native/zeta_functions.hpp"
 
 static BigInt power_of_10(ll exponent, Limits &limits) {
     limits.check_time();
@@ -248,36 +249,25 @@ static BigInt log_10(ll places, Limits &limits) {
            artanh_of_inverse(161, places, limits) * 20;
 }
 
-// The logarithms of whole numbers. Each prime is only calculated once, in the same way as in alternating_log_sum: log(p) is
-// half the logarithms of p - 1 and p + 1, which only have smaller primes in them, plus artanh(1 / (2 p^2 - 1)).
-class Logarithms {
-public:
-    explicit Logarithms(const Precision &precision): precision(precision) {}
+Real Logarithms::operator()(ll n) {
+    if (n == 10) return {log_10(precision.places(), *precision.limits), 200, precision};
+    Real sum(0, precision);
+    for (auto [p, exponent] : factorize(n, *precision.limits)) sum = sum + of_prime(p) * exponent;
+    return sum;
+}
 
-    Real operator()(ll n) {
-        if (n == 10) return {log_10(precision.places(), *precision.limits), 200, precision};
-        Real sum(0, precision);
-        for (auto [p, exponent] : factorize(n, *precision.limits)) sum = sum + of_prime(p) * exponent;
-        return sum;
+Real Logarithms::of_prime(ll p) {
+    if (auto found = known.find(p); found != known.end()) return found->second;
+    Real result(0, precision);
+    if (p == 2) result = from(log_2, precision);
+    else {
+        // off by less than 1 because the series ends, and by less than 1 from rounding
+        const BigInt rest = artanh_of_inverse(2 * p * p - 1, precision.places(), *precision.limits);
+        result = ((*this)(p - 1) + (*this)(p + 1)) / 2 + Real(rest, 2, precision);
     }
-
-private:
-    Precision precision;
-    map<ll, Real> known;
-
-    Real of_prime(ll p) {
-        if (auto found = known.find(p); found != known.end()) return found->second;
-        Real result(0, precision);
-        if (p == 2) result = from(log_2, precision);
-        else {
-            // off by less than 1 because the series ends, and by less than 1 from rounding
-            const BigInt rest = artanh_of_inverse(2 * p * p - 1, precision.places(), *precision.limits);
-            result = ((*this)(p - 1) + (*this)(p + 1)) / 2 + Real(rest, 2, precision);
-        }
-        known.emplace(p, result);
-        return result;
-    }
-};
+    known.emplace(p, result);
+    return result;
+}
 
 // The arithmetic-geometric mean of 1 and k, for k = small / BASE^limbs between 10^-1000000 and 1, with two limbs more than
 // the precision has.
@@ -383,6 +373,15 @@ static vector<Real> even_zeta_values(ll count, const Precision &precision) {
         values.push_back(odd + Real(odd.value / (power - BigInt(1)), odd.error + 1, precision));
     }
     return values;
+}
+
+// B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+vector<Real> bernoulli_over_factorials(size_t count, const Precision &precision) {
+    vector<Real> result = even_zeta_values((ll)max(count, (size_t)1), precision);
+    const Real circle = from(pi, precision) * 2, square = circle * circle;
+    Real power = Real(2, precision) / square;
+    for (Real &value : result) value = value * power, power = -power / square;
+    return result;
 }
 
 // A002210, Khinchin's constant K: https://oeis.org/A002210
@@ -845,6 +844,7 @@ private:
             if (!accept(')')) fail();
             return gamma_function(top, bottom, precision);
         }
+        if (name == "L" || name == "stieltjes" || (name == "zeta" && (exact_fraction() || has_comma()))) return zeta_function(name);
         if (OF_WHOLE.count(name)) {
             const Number n = sum();
             const ll s = (name == "sigma" || name == "harmonic") && accept(',') ? whole_number() : 1;
@@ -858,8 +858,8 @@ private:
     Real of_whole(const string &name, size_t place, const Real &x, ll s) {
         const optional<ll> n = x.whole();
         if (name == "zeta") {
-            if (!n || *n < 2) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 on");
-            return zeta(*n, precision);
+            if (n && *n >= 2) return zeta(*n, precision);
+            return zeta_derivatives(Argument(x), {{Argument(1, 1, precision), 1}}, 0, precision)[0];
         }
         if (name == "harmonic" && n && *n > 0)
             return harmonic(*n, s, memory.harmonic.try_emplace(place, 0, Real(0, precision)).first->second);
@@ -883,6 +883,7 @@ private:
         return x.constant ? of_whole(name, place, *x.constant, s) : throw Unsuited();
     }
     Sloped of_whole(const string &name, size_t place, const Sloped &x, ll s) {
+        if (!x.is_constant() && name == "zeta") return zeta_at(x, Argument(1, 1, precision), 0);
         if (!x.is_constant()) fail();
         return of_whole(name, place, x.value, s);
     }
@@ -895,6 +896,92 @@ private:
             f.complete();
         }
         return f;
+    }
+    // Such as 1/3 or -2 before a comma or the last bracket, without reading it
+    optional<pair<ll, ll>> exact_fraction() const {
+        size_t place = at;
+        auto number = [&]() -> ll {
+            const size_t start = place;
+            while (place < text.size() && isdigit((unsigned char)text[place])) place++;
+            return place == start || place - start > 9 ? -1 : stoll(text.substr(start, place - start));
+        };
+        const bool negative = text[place] == '-';
+        if (negative) place++;
+        const ll top = number();
+        ll bottom = 1;
+        if (place < text.size() && text[place] == '/') place++, bottom = number();
+        if (top < 0 || bottom < 1 || place >= text.size() || (text[place] != ',' && text[place] != ')')) return {};
+        return make_pair(negative ? -top : top, bottom);
+    }
+    bool has_comma() const {  // before the bracket ends
+        int depth = 0;
+        for (size_t i = at; i < text.size() && depth >= 0; i++) {
+            if (text[i] == ',' && depth == 0) return true;
+            depth += (text[i] == '(') - (text[i] == ')');
+        }
+        return false;
+    }
+    void skip_argument() {
+        while (text[at] != ',' && text[at] != ')') at++;
+    }
+    // zeta(s,a,m), stieltjes(m,a) and L(d,s,m), where a = 1 and m = 0 can be left out
+    Number zeta_function(const string &name) {
+        ll first = 0;
+        if (name != "zeta") {
+            const bool negative = accept('-');
+            first = negative ? -whole_number() : whole_number();
+            if (name == "stieltjes") {
+                const Argument a = accept(',') ? constant_argument() : Argument(1, 1, precision);
+                if (first < 0 || first > 100 || !accept(')')) fail();
+                const Real value = zeta_derivatives(Argument(1, 1, precision), {{a, 1}}, (int)first, precision)[(size_t)first];
+                return first % 2 ? -value : value;
+            }
+            if (!accept(',')) fail();
+        }
+        const optional<pair<ll, ll>> fraction = exact_fraction();
+        optional<Number> s;
+        if (fraction) skip_argument();
+        else s = sum();
+        const Argument a = name == "zeta" && accept(',') ? constant_argument() : Argument(1, 1, precision);
+        const ll m = accept(',') ? whole_number() : 0;
+        if (m > 50 || !accept(')')) fail();
+        if (fraction) {
+            if (fraction->first == fraction->second && name == "zeta") fail();
+            const Argument exact(fraction->first, fraction->second, precision);
+            if (name == "L") return l_function(first, exact, (int)m, precision);
+            return zeta_derivatives(exact, {{a, 1}}, (int)m, precision)[(size_t)m];
+        }
+        return name == "L" ? l_at(first, *s, (int)m) : zeta_at(*s, a, (int)m);
+    }
+    Argument constant_argument() {
+        const optional<pair<ll, ll>> fraction = exact_fraction();
+        if (fraction && fraction->first > 0) {
+            skip_argument();
+            return {fraction->first, fraction->second, precision};
+        }
+        const Argument a(only_value(sum()));
+        if (a.value.value.sign < 0 || !(a.value.least_size() > 0)) fail();
+        return a;
+    }
+    Real only_value(const Real &x) { return x; }
+    Real only_value(const Sloped &x) { return x.is_constant() ? x.value : throw no_letter(); }
+    Real only_value(const Growth &x) { return x.constant ? *x.constant : throw no_letter(); }
+    static EvalError no_letter() { return {Failure::Internal, "a zeta function of the index of a sum has no bound"}; }
+    template <class Other>
+    Real only_value(const Other &x) { return x.constant ? *x.constant : throw Unsuited(); }
+    Real only_value(const Quotient &) { throw Unsuited(); }
+    template <class Other>
+    Real zeta_at(const Other &s, const Argument &a, int m) {
+        return zeta_derivatives(Argument(only_value(s)), {{a, 1}}, m, precision)[(size_t)m];
+    }
+    Sloped zeta_at(const Sloped &s, const Argument &a, int m) {
+        const vector<Real> values = zeta_derivatives(Argument(s.value), {{a, 1}}, m + 1, precision);
+        return {values[(size_t)m], values[(size_t)m + 1] * s.slope};
+    }
+    template <class Other>
+    Real l_at(ll d, const Other &s, int m) { return l_function(d, Argument(only_value(s)), m, precision); }
+    Sloped l_at(ll d, const Sloped &s, int m) {
+        return {l_function(d, Argument(s.value), m, precision), l_function(d, Argument(s.value), m + 1, precision) * s.slope};
     }
     string up_to(char end) {  // not counting those inside of brackets
         const size_t start = at;
@@ -1082,7 +1169,7 @@ Real Series::slow_value(const Precision &result) const {
     const Precision precision = result.more(15);
     const double places = (double)precision.places();
     const ll step = alternates ? 2 : 1;
-    vector<Real> bernoulli;  // B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+    vector<Real> bernoulli;
     // More of the first terms make the rest shorter. That is worth it if they are fast.
     const double directly = places * (exact ? 3 : 0.6);
     for (ll start = max(first + 2, max((ll)directly, 10 * scale) * step); start < 10000000; start *= 2) {
@@ -1094,12 +1181,8 @@ Real Series::slow_value(const Precision &result) const {
             for (int parity : alternates ? vector<int>{0, 1} : vector<int>{-1}) {
                 const Expansion f = expansion(scale, length, parity, precision, memory);
                 const ll a = start + max(parity, 0);
-                if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size()) {
-                    bernoulli = even_zeta_values((ll)needed, precision);
-                    const Real circle = from(pi, precision) * 2, square = circle * circle;
-                    Real power = Real(2, precision) / square;
-                    for (Real &value : bernoulli) value = value * power, power = -power / square;
-                }
+                if (const size_t needed = bernoulli_needed(f, a, step); needed > bernoulli.size())
+                    bernoulli = bernoulli_over_factorials(needed, precision);
                 const Tail tail = tail_of_sum(f, a, step, bernoulli);
                 sum = sum + tail.sum;
                 // sums of (-1)^k / k converge

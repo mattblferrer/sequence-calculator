@@ -15,7 +15,7 @@ static double scaled(const BigInt &value, const Precision &precision) {
     double result = 0;
     const int length = (int)value.a.size();
     for (int i = length - 1; i >= max(0, length - 3); i--)
-        result += value.a[i] * pow((double)BigInt::BASE, i - precision.limbs);
+        if (value.a[i] != 0) result += value.a[i] * pow((double)BigInt::BASE, i - precision.limbs);  // 0 infinity isn't 0
     return result;
 }
 
