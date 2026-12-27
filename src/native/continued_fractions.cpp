@@ -1,19 +1,22 @@
 // The family CF: the terms of the continued fraction of a constant, a0 + 1/(a1 + 1/(a2 + ...)), and the numerators and
-// denominators of its convergents. The rows are in web/data/tables, made by scripts/continued_fractions.py.
+// denominators of its convergents. The rows are in web/data/tables, made by scripts/continued_fractions.py. The same rows
+// can have an expansion into unit fractions instead, see unit_fractions.cpp.
 
 #include <cmath>
 #include <regex>
 
 #include "native/constants.hpp"
 #include "native/native.hpp"
+#include "native/unit_fractions.hpp"
 
-enum class Part { Terms, Numerators, Denominators };
+enum class Part { Terms, Numerators, Denominators, UnitFractions };
 
 struct ContinuedFraction {
     Part part;
     ll offset;
     ll start;  // which one is the first in the sequence: 0 for a0, or for a0 / 1. The convergents can start at -2.
     string expression;  // see constants.hpp
+    UnitFractions kind = UnitFractions::Engel;  // for unit fractions
 };
 
 // Lochs: a decimal place gives 0.97 terms of the continued fraction for almost all numbers, so a term needs this many.
@@ -73,9 +76,18 @@ static void convergents(const ContinuedFraction &fraction, ll last, const functi
     }
 }
 
+static bool has_terms(const ContinuedFraction &fraction) {
+    return fraction.part == Part::Terms || fraction.part == Part::UnitFractions;
+}
+
+static vector<Num> first_terms(const ContinuedFraction &fraction, ll count, Limits &limits) {
+    if (fraction.part == Part::Terms) return terms_of(fraction.expression, count, limits);
+    return unit_fractions(fraction.expression, fraction.kind, count, limits);
+}
+
 static Num one(const ContinuedFraction &fraction, ll n, Limits &limits) {
     const ll index = index_of(fraction, n);
-    if (fraction.part == Part::Terms) return terms_of(fraction.expression, index + 1, limits).back();
+    if (has_terms(fraction)) return first_terms(fraction, index + 1, limits).back();
     Num result;
     convergents(fraction, index, [&](ll k, Num &&p) { if (k == index) result = std::move(p); }, limits);
     return result;
@@ -83,8 +95,8 @@ static Num one(const ContinuedFraction &fraction, ll n, Limits &limits) {
 
 static vector<Num> all(const ContinuedFraction &fraction, ll n, Limits &limits) {
     const ll index = index_of(fraction, n);
-    if (fraction.part == Part::Terms) {
-        vector<Num> terms = terms_of(fraction.expression, index + 1, limits);
+    if (has_terms(fraction)) {
+        vector<Num> terms = first_terms(fraction, index + 1, limits);
         terms.erase(terms.begin(), terms.begin() + fraction.start);
         return terms;
     }
@@ -101,11 +113,15 @@ static void read_part(const string &text, ContinuedFraction &fraction) {
     if (name == "terms") fraction.part = Part::Terms;
     else if (name == "numerators") fraction.part = Part::Numerators;
     else if (name == "denominators") fraction.part = Part::Denominators;
+    else if (name == "Engel" || name == "Pierce" || name == "Egyptian") {
+        fraction.part = Part::UnitFractions;
+        fraction.kind = name == "Engel" ? UnitFractions::Engel : name == "Pierce" ? UnitFractions::Pierce : UnitFractions::Egyptian;
+    }
     else throw runtime_error("a continued fraction needs terms, numerators or denominators");
     size_t used = 0;
     const string start = space == string::npos ? "" : text.substr(space + 1);
     if (!start.empty()) fraction.start = stoll(start, &used);
-    if (start.empty() || used != start.size() || fraction.start < (fraction.part == Part::Terms ? 0 : -2) || fraction.start > 9)
+    if (start.empty() || used != start.size() || fraction.start < (has_terms(fraction) ? 0 : -2) || fraction.start > 9)
         throw runtime_error("the start of a continued fraction isn't practical");
 }
 
@@ -116,12 +132,21 @@ NativeSequence read_continued_fraction(const TableRow &row) {
     ContinuedFraction fraction{Part::Terms, row.offset, 0, row.formula};
     read_part(row.coefficients, fraction);
     const Practical known = practical(row.formula);
-    const bool is_terms = fraction.part == Part::Terms;
-    const ll most = is_terms ? most_terms(row.formula, known.places) : min(most_terms(row.formula, known.places), MOST_CONVERGENTS);
-    string method = "Computes " + row.formula + " with a bound for the error, and the continued fractions of both bounds with "
-                    "Euclid's algorithm. The terms that both have in common are certain. If they are too few, it starts again "
-                    "with more places.";
-    if (!is_terms) method += " The convergents follow from the terms.";
+    ll most = most_terms(row.formula, known.places);
+    string method = "Computes " + row.formula + " with a bound for the error, ";
+    if (fraction.part == Part::UnitFractions) {
+        most = most_unit_fractions(row.formula, fraction.kind, known.places);
+        method += "and expands it into unit fractions as long as all numbers within the bounds have the same terms. If they "
+                  "are too few, it starts again with more places.";
+    }
+    else {
+        method += "and the continued fractions of both bounds with Euclid's algorithm. The terms that both have in common are "
+                  "certain. If they are too few, it starts again with more places.";
+    }
+    if (!has_terms(fraction)) {
+        most = min(most, MOST_CONVERGENTS);
+        method += " The convergents follow from the terms.";
+    }
     return {.offset = row.offset, .largest = row.offset - fraction.start + most - 1,
             .compute = [fraction](const Num &n, Limits &limits) { return one(fraction, n.small(), limits); },
             .method = method + known.method,

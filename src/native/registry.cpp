@@ -29,7 +29,8 @@ static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
     for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts,
                        number_searches, greedy_sequences, power_series, structure_counts, triangles,
-                       constant_digits, formula_table, formula_functions, digit_functions, other_recurrences, products_and_permutations})
+                       constant_digits, formula_table, formula_functions, digit_functions, other_recurrences, products_and_permutations,
+                       square_roots, rational_fractions})
         for (NativeSequence &sequence : table()) all.push_back(std::move(sequence));
     sort(all.begin(), all.end(), [](const auto &x, const auto &y) { return x.id < y.id; });
     return all;
