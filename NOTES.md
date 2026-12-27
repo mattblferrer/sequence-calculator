@@ -417,14 +417,13 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   `n*a(n) - (2*n-1)*a(n-1) + 3*a(n-2) = 0`, which it solves for the term that is furthest on. It only does that for RC, so
   the table of FM stays the same.
 - **Choosing one:** `fit_formula` compares each term with what the known ones before it give. If an entry has both a
-  recurrence and a formula without earlier terms, it takes the one that gets further. A recurrence can have up to 12 first
+  recurrence and a formula without earlier terms, it takes the one that gets further. A recurrence can have up to 24 first
   terms, and a formula 4.
 - **The largest n** is exact up to 100, because the terms can double their length with each n. A000278 ends at n = 45.
 - **In the code:** A003687, A003820, A003821, A004208 and A002121 are formulas too, but they couldn't be read, or there
   are too few terms to choose one by. A002987, A003318, A003044, A003045 and A004978 have a few lines each.
 - **A002987:** the name says "for all 1 < k < n", but the terms also need k = 1. Without it, a(4) would be 2, not 4.
-- **Time:** at the largest n of each row, under 5 seconds on a cloud machine.
-- **Left out:**
+- **Left out of RC-1:**
 
   | Sequence | Why |
   |---|---|
@@ -432,10 +431,42 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   | A003508 a(n-1) + 1 + its distinct prime factors | the last 253 terms of its b-file are above 2^63, too large for `factorize` |
   | A000916 smallest number with n + 2 letters in English | not a recurrence, and it needs the names of numbers |
 
-- **The other 62 batches:** of 160 random sequences, 53 could be read, without comparing their b-files. Most of the others
-  are rules in words. By their names, 943 of the 6,051 take the smallest or least number with a property, 899 have a
-  condition with "if" or "otherwise", 521 are about digits, and 247 are "complementary equations" with a second sequence
-  b(n). These overlap.
+### RC-2 to RC-63, from the entries
+
+- **The table has 4,088 rows** for the 6,151 sequences of RC, 66 percent, in 267 KB. That includes those of RC-1. All of
+  their terms match the OEIS, b-files included: 11.3 million terms.
+- **Rules in words:** `scripts/oeis_rules.py` reads them, such as "a(n) = a(n-1)/2 if a(n-1) is even, otherwise
+  3*a(n-1)+1" or "a(n) = smallest prime not yet in the sequence such that ...". It also reads "complementary equations"
+  with a second sequence b(n), and has a row for all 247 of them.
+- **A rule only counts if all of its sentence is understood.** Words that it doesn't know make it unreadable, so a
+  condition can't get lost. Where a rule can mean several things, there are several suggestions, and `fit_formula` keeps
+  only one that gives every known term.
+- **The language** has conditions, searches such as `least(k=1,not(used(k)))`, and functions of all earlier terms for it.
+  The header of `src/native/formulas.cpp` lists it all.
+- **First terms:** up to 24 can be given, but the rule may be wrong for at most 6 of them. With more, a rule that is wrong
+  could still pass.
+- **Speed:** whole numbers below 2^63 have their own way through a formula, without `BigInt`, which is up to 10 times as
+  fast for sums and searches. If anything overflows, that term is calculated the exact way.
+- **Of the rows:** 1,095 have a sum or product, 591 use other sequences, 412 an "if", 268 the complement of a sequence,
+  205 a search for the least or greatest number, 183 need to know which numbers were used, and 117 the digits.
+- **Time:** at the largest n of each row, 2,818 of them take under a second on a cloud machine with four at a time, and
+  88 over 5 seconds. 29 of these take over 10, so the calculator stops at its time limit there, such as A182559 at
+  n = 100,000. Their work is counted too low, mostly for square roots and gcds of numbers with many digits. All batches
+  took about an hour on 4 cores.
+
+  | Left out | Sequences |
+  |---|---|
+  | a rule or formula, but it doesn't give the terms | 1,144 |
+  | no rule or formula for a(n) that can be read | 717 |
+  | too much work for all known terms | 105 |
+  | too few terms to compare with | 57 |
+  | gives only the first terms | 22 |
+  | built in already | 17 |
+  | wrong for too many of the first terms | 1 |
+
+- **Why they don't give the terms:** many need primes or prime factors of numbers above 2^63, such as A007497,
+  a(n) = sigma(a(n-1)). Others were read in part, or use a sequence that isn't in the code. By their names, 729 of all
+  that are left out are about a smallest or least number, 467 have a condition, and 367 are about digits. These overlap.
 
 ## Digits of constants
 

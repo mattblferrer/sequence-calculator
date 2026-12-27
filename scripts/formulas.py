@@ -2,14 +2,15 @@
 these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
-       python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM [output folder]     all batches of FM
+       python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
-state as a fact, and for RC oeis_rules.py also rules such as "smallest number that ...". The program fit_formula (made by the native build) keeps the one that gives every known term with
-the least work. Those are the terms in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A
-sequence without such a formula is left out, and the script says why. Lines of other sequences stay as they are.
+state as a fact, and for RC oeis_rules.py also rules in words, such as "smallest number that ...". The program
+fit_formula (made by the native build) keeps the one that gives every known term with the least work. Those are the terms
+in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without such a formula is left out,
+and the script says why. Lines of other sequences stay as they are.
 
-A whole family takes 2 to 3 hours. The answers of fit_formula are kept in reference/fitted, so if the run is interrupted,
+A whole family takes 1 to 3 hours. The answers of fit_formula are kept in reference/fitted, so if the run is interrupted,
 the same command goes on where it stopped.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:

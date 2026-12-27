@@ -86,7 +86,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.13 has the rest
 - [x] **P9.2** Multiplicative functions (MU)
 - [ ] **P9.3** Digits of constants (CD), then continued fractions (CF)
-- [ ] **P9.4** Formulas (FM), then other recurrences (RC)
+- [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.14 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
@@ -96,6 +96,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
 - [ ] **P9.12** Unsorted (UN): move each one to a family
 - [ ] **P9.13** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
+- [ ] **P9.14** The about 9,500 formulas and 2,050 recurrences that P9.4 left out. Many need rules or formulas that the scripts can't read yet, and others need prime factors of numbers above 2^63. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
 
 **Gate** after the first batch of each family, and after each family.
 
