@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import power_series  # noqa: E402
+from lattices import theta_series  # noqa: E402
 from oeis_series import suggestions  # noqa: E402
 from power_series import as_series, fit, from_recurrence, put_in, rows_for  # noqa: E402
 from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
@@ -185,6 +186,9 @@ def test_modular_forms():
             "0 1 0 x^2*(1-24*sum(n=1,n*x^n/(1-x^n)))*(eta(x)^24)^2",
         "Expansion of 1/j where j is the elliptic modular invariant (A000521).":
             "0 1 0 x*1/((1+240*sum(n=1,n^3*x^n/(1-x^n)))^3/eta(x)^24)",
+        "Coefficients of series whose 12th power is E_2.": "0 1 0 (1-24*sum(n=1,n*x^n/(1-x^n)))^(1/12)",
+        "G.f.: cube root of theta series of D_4 lattice (cf. A004011).":
+            "0 1 0 ((theta(x,x)^4+theta(-x,-x)^4)/2)^(1/3)",
         # E_2 has no k in it, so it isn't a part of the product, but 1/2 is
         "Expansion of Product_{k>=1} (1 - x^k)^2 * E_2(x).":
             "0 1 0 product(n=1,(1-x^n)^2)*(1-24*sum(n=1,n*x^n/(1-x^n)))",
@@ -330,6 +334,60 @@ def test_sequences_in_formulas():
     assert [id for id, _ in lines] == [999001, 999002, 999003], lines
     assert lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines[0]
     assert left_out.keys() == {999004, 999005}
+
+
+def times(a, b):
+    return [sum(a[i] * b[k - i] for i in range(k + 1)) for k in range(min(len(a), len(b)))]
+
+
+def squares(shifted, dimension, count):
+    """How many points have each sum of squares. The points are whole, or shifted by 1/2 in every coordinate, and then
+    it is 4 times the sum."""
+    steps = range(-count, count + 1)
+    one = [0] * count
+    for k in steps:
+        square = (2 * k + 1) ** 2 if shifted else k * k
+        if square < count:
+            one[square] += 1
+    result = [1] + [0] * (count - 1)
+    for _ in range(dimension):
+        result = times(result, one)
+    return result
+
+
+def niemeier_terms(coxeter, count):
+    """E_12 + (24 h - 65520/691) Delta, while lattices.py has E_4^3 in it"""
+    tau = [1] + [0] * (count - 1)
+    for n in range(1, count):
+        for _ in range(24):
+            tau = [c - (tau[k - n] if k >= n else 0) for k, c in enumerate(tau)]
+    first = Fraction(65520, 691)
+    return [1] + [int(first * sum(d ** 11 for d in range(1, n + 1) if n % d == 0) + (24 * coxeter - first) * tau[n - 1])
+                  for n in range(1, count)]
+
+
+def test_lattices():
+    whole = squares(False, 19, 24)
+    fours = squares(False, 7, 12)
+    dual = [a + (fours[k // 4] if k % 4 == 0 else 0) for k, a in enumerate(squares(True, 7, 40))]
+    hexagonal = [sum(1 for a in range(-9, 10) for b in range(-9, 10) if a * a + a * b + b * b == n) for n in range(20)]
+    e_8 = [0 if n % 2 else 240 * sum(d ** 3 for d in range(1, n) if n % (2 * d) == 0) if n else 1 for n in range(20)]
+    lattices = {
+        "D_19 lattice.": whole[::2],
+        "D*_7 lattice.": dual,
+        "{D_7}* lattice.": dual,
+        "Niemeier lattice of type A_17 E_7.": niemeier_terms(18, 12),
+        "24-dimensional Leech lattice (see A008408).": niemeier_terms(0, 12),
+        "extremal even unimodular lattice in dimension 24.": niemeier_terms(0, 12),
+        "9-dimensional odd unimodular lattice E_8 + Z.": times(e_8, squares(False, 1, 20)),
+        "direct sum of 2 copies of hexagonal lattice.": times(hexagonal, hexagonal),
+    }
+    results = answers(*((999999, 0, terms, found(f"%N Theta series of {name}", terms=terms))
+                        for name, terms in lattices.items()))
+    assert [row[0] for row in results] == ["fits"] * len(lattices), results
+    for name in ("A_5 lattice.", "Niemeier lattice of type A_17 E_8.", "b.c.c. lattice with respect to deep hole.",
+                 "extremal even unimodular lattice in dimension 33."):
+        assert theta_series(name) is None and found(f"%N Theta series of {name}") == [], name
 
 
 def test_groups():

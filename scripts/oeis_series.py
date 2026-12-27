@@ -13,6 +13,7 @@ from itertools import chain
 from math import factorial
 
 from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
+from lattices import theta_series
 from oeis_formulas import split_lines
 from series_writer import PRODUCT, Writer, bracketed, exponential, product_of
 
@@ -326,6 +327,49 @@ def condition(line, formula, terms, offset, factorials):
     return made
 
 
+# ---- roots and lattices, in words ----
+
+ORDINALS = {"square": 2, "cube": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+            "tenth": 10, "twelfth": 12}
+ORDINAL = r"(\d+(?=st|nd|rd|th)|" + "|".join(ORDINALS) + r")(?:st|nd|rd|th)?"
+ROOTS = [
+    re.compile(rf"(?:coefficients of |expansion of )?(?:the )?(?:power )?series whose {ORDINAL} power (?:is|equals)"
+               r"(?: the)? (?P<of>.*)", re.IGNORECASE),
+    re.compile(rf"(?:g\.f\.: |coefficients of |expansion of )?(?:the )?{ORDINAL} root of (?:the )?(?:series )?"
+               r"(?P<of>.*)", re.IGNORECASE),
+]
+LATTICE = re.compile(r"(?:expansion of )?(?:the )?(?P<over>reciprocal of (?:the )?)?theta series of (?P<name>.*)",
+                     re.IGNORECASE)
+EXPLAINED = re.compile(r" *(?:\((?:see|cf\.?)|[(,]? *where |, a power series).*$", re.IGNORECASE)
+ITS_NUMBER = re.compile(r"\((?:see |cf\. ?)?(A\d{6})\)")
+
+
+def named_series(line):
+    """The line with a formula in place of the words, as in "Expansion of (theta_3(q)^7+theta_4(q)^7)/2 in powers of q."
+    for "Theta series of D_7 lattice". The name of a root says which series it is, or the sequence after "see" does."""
+    line, order = SIGNED.sub("", line), 1
+    for pattern in ROOTS:
+        if match := pattern.match(line):
+            word = match[1].lower()
+            order, line = ORDINALS.get(word) or int(word), match["of"]
+            break
+    number, formula = ITS_NUMBER.search(line), None
+    if match := LATTICE.match(line):
+        formula = theta_series(match["name"])
+        if formula and match["over"]:
+            formula = f"1/{formula}"
+    elif order > 1:
+        formula = re.sub(r"^(?:the )?Eisenstein series ", "", EXPLAINED.sub("", line).rstrip(" ."))
+    found = [formula] if formula else []
+    if order > 1 and number:
+        found.append(number[1])
+    context = " E_4" if order > 1 else ""  # these are about modular forms
+    for formula in found:
+        variable = variable_of(formula) if not re.fullmatch(r"A\d{6}", formula) else "q"
+        yield f"Expansion of ({formula})^(1/{order}) in powers of {variable}.{context}" if order > 1 else (
+            f"Expansion of {formula} in powers of {variable}.")
+
+
 # ---- sequences made from another one, in words ----
 
 INVERSE_EULER = "sum(n=1,A008683(n)/n*log(compose({},x^n)))"
@@ -510,6 +554,8 @@ def with_theta_functions(line):
 
 def of_line(line, exponential_name, terms, offset):
     """The suggestions for one line, one after the other"""
+    for other in named_series(line):
+        yield from of_line(other, False, terms, offset)
     yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
     for factorials, text in in_words(line) + reversion(line):
         yield f"{factorials} 1 0 {text}"
