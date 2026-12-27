@@ -87,6 +87,9 @@ else is waiting for one.
 **Merge with "Create a merge commit".** With "Squash and merge", the commit that was checked wouldn't be in `main`, and
 `prod` couldn't move to it.
 
+When `prod` moves, GitHub Actions also publishes the site from it. To publish it again without a move, such as right after
+turning on Pages: Actions, prod, "Run workflow".
+
 `python scripts/prod.py` says where `prod` should be. `git log --oneline origin/prod..origin/main` lists what isn't checked
 yet.
 
