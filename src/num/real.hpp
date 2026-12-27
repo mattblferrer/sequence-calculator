@@ -24,6 +24,8 @@ BigInt multiply(const BigInt &a, const BigInt &b, Limits &limits);
 // a BASE^limbs / b, off by less than 1 + 1e-8. It only uses the digits of b that matter for this.
 BigInt quotient(const BigInt &a, const BigInt &b, int limbs, Limits &limits);
 
+BigInt rounded_up(double x);  // a whole number that is at least x, for an error below 1e290
+
 class Real {
 public:
     // The number is between (value - error) and (value + error), both divided by 10^places. An error of infinity means
@@ -59,6 +61,9 @@ Real cos(const Real &x);
 // The first terms of the continued fraction of x, up to "most" of them: those that are certain. The first one can be
 // negative, and the others are at least 1.
 vector<Num> continued_fraction(const Real &x, size_t most);
+
+// All terms for a / b with b > 0. The last one is at least 2, except for the number 1.
+vector<Num> continued_fraction(const BigInt &a, const BigInt &b, Limits &limits);
 
 // floor(x * base^places), where places can be negative; or nothing if x isn't known well enough. x >= 0.
 optional<BigInt> digits_up_to(const Real &x, ll base, ll places);
