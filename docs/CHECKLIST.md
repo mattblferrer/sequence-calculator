@@ -103,12 +103,12 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 
 It doesn't depend on P6 to P9, so it can move up (decision D12).
 
-- [x] **P10.6** Overhaul the design of the page, so that it has a look of its own. It comes first, because P10.1 and P10.3 build on it
 - [x] **P10.1** About screen with credits, licenses, snapshot date and what the labels mean
 - [x] **P10.2** Works offline for sequences already opened
 - [x] **P10.3** Accessibility check, and tests in Chromium, WebKit and Firefox
 - [x] **P10.4** README with a screenshot. The code has no license for now, because it isn't open source, see PLAN.md, section 7
 - [ ] **P10.5** GitHub Actions workflow that builds and deploys to Pages from the branch `prod` (D27). It has to be another job in `prod.yml`, because a push from a workflow starts no others
+- [x] **P10.6** Overhaul the design of the page, so that it has a look of its own
 
 **Gate.** The developer makes the repo public and turns on Pages. Before that, check the whole history for anything that shouldn't be public.
 
