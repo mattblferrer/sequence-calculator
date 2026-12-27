@@ -1,20 +1,34 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A359004,1,formula,,2000000,,"sumdiv(k,n,k^(n/k-1)*(n/k)^(k-1))"
+A359018,1,formula,,2000000,,"sumdiv(k,n,k*3^(k-1))"
 A359019,0,recurrence,proven,1 3 0 0 -3 -3 -3 -2 -1,1 1 2 3 6 10 21 39 82,
 A359020,0,recurrence,proven,3 5 -13 -9 3 3 27 18 6 0 -12 -6 -12 -6 0 1 3 1 1,1 1 4 6 13 39 115 295 861 2403 7048 20377 60008 175978 519589 1532455 4531277 13395656 39639758 117301153 347248981 1028011708 3043852214 9012879842,
 A359037,1,multiplicative,,,,3*e^2+4*e+1
 A359038,1,multiplicative,,,,7*e^2/2+9*e/2+1
 A359057,1,constant,,,,1/(1-exp(-gamma))
 A359060,2,constant,,,,"sum(sigma(k,4)/factorial(k),1)"
+A359066,1,formula,,5000,,"sum(k=0,floor((n-1)/2),binomial(n,k)*binomial(n-1-k,floor((n-1)/2)-k))"
 A359096,1,recurrence,proven,4 -6 4 -1,1 11 46 121 252,
 A359099,1,multiplicative,,,,coeff(((1)/(1-x) if p=7; 1)/(1-p*x))
 A359100,1,multiplicative,,,,coeff(((1)/(1-x) if p=5; 1)/(1-p*x))
 A359101,1,multiplicative,,,,5^e if p=5; (p-1)*p^(e-1) if p!=5
 A359102,1,multiplicative,,,,7^e if p=7; (p-1)*p^(e-1) if p!=7
+A359103,1,formula,,5000000,,"sumdiv(k,n,k*(n/k)^k)"
 A359104,0,constant,,,,(16*sqrt(3)-27)*pi/3
 A359106,1,constant,,,,pi^2/6-gamma
+A359112,1,formula,,100000,,"sumdiv(k,n,n/k*k^(n-k))"
+A359134,1,formula,,2000000,,"sumdiv(k,n,(2*k)^(n/k-1))"
 A359154,1,multiplicative,,,,(-1)^(p*e)
 A359155,1,multiplicative,,,,(-1)^(1+p) if e=1; 0 if e>1
 A359166,1,multiplicative,,,,A008836(p^e)*A008836(A000203(p^e))
+A359175,3,formula,,1000000,,"binomial(2*n-2,n)-2*(n-1)"
+A359176,1,formula,,1000000,,A000984(n-1)-n
+A359186,1,formula,,1000000,,"sumdiv(k,n,k*4^(k-1))"
+A359189,1,formula,,2000000,,"sumdiv(k,n,k*3^(n/k-1))"
+A359190,1,formula,,1000000,,"sumdiv(k,n,k*4^(n/k-1))"
+A359203,1,formula,,200000,,"sumdiv(k,n,n/k*3^(n-k))"
+A359204,1,formula,,200000,,"sumdiv(k,n,n/k*4^(n-k))"
+A359206,1,formula,,200000,,"sumdiv(k,n,4^(n-k))"
 A359271,1,recurrence,proven,20 -100,5 95,
 A359282,1,constant,,,,"sum(1/(2*k-1)^k,1)"
 A359284,1,constant,,,,"sum(1/(3*k-2)^k,1)"
@@ -34,12 +48,17 @@ A359411,1,multiplicative,,,,"sum(k,1,e,(e%k=0 and bitand(k,e)=k))"
 A359422,1,multiplicative,,,,"coeff(1/sum(k,0,e,at(p^k,coeff(((1-x) if p=3; 1)*((1-x+x^2) if p=2; 1)/(1-x)))*x^k))"
 A359432,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; p if k>=p; 1)*x^k))"
 A359433,1,multiplicative,,,,(-1)^e*(1-p)^(floor(e/2))
+A359435,3,formula,,1000000,,"binomial(2*n-1,n)-n^2-1"
+A359438,0,formula,,2000000000,1,A000005(2*n^2-1)
+A359442,1,formula,,100000,,"sumdiv(k,n,k^(n+1-k-n/k))"
 A359452,0,recurrence,proven,16 80,1 8,
 A359453,0,recurrence,proven,16 80,0 12,
 A359473,1,multiplicative,,,,"((e+1)=2^valuation(e+1,2))"
 A359484,1,multiplicative,,,,-3 if p=2 and e=1; 2 if p=2 and e=2; 0 if p=2 and e>2; -p if e=1; 0 if e>1 and p>2
 A359485,1,multiplicative,,,,-5 if p=2 and e=1; 4 if p=2 and e=2; 0 if p=2 and e>2; -p^2 if e=1; 0 if e>1 and p>2
 A359498,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 205 12207 180150 1345210 6698715 25491585 80090332 217992420,
+A359499,0,formula,,,,((2*n+1)^16-1)/64
+A359500,1,formula,,20,,(7^(2^n)-1)/2^(n+3)
 A359530,1,multiplicative,,,,(p+4)^e
 A359531,1,multiplicative,,,,-9 if p=2 and e=1; 8 if p=2 and e=2; 0 if p=2 and e>2; -p^3 if e=1; 0 if e>1 and p>2
 A359532,0,constant,,,,2*log(2)/pi
@@ -67,8 +86,24 @@ A359621,0,recurrence,proven,20 -146 488 -777 612 -228 32,1 4 31 314 3013 27060 2
 A359622,1,recurrence,proven,20 -146 488 -777 612 -228 32,1 26 307 3004 27049 232658 1947103,
 A359626,1,recurrence,proven,4 -7 7 -4 1,1 4 9 15 21,
 A359632,1,recurrence,proven,0 0 0 0 0 0 0 1,12 7 4 7 4 7 12 3,
+A359643,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*binomial(4*k,k))"
+A359646,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*binomial(5*n+k,k))"
+A359658,0,formula,,200,,"sum(k=0,n,k^(k*(n-k)+1))"
+A359659,0,formula,,200,,"sum(k=0,n,k^(k*(n-k+1)))"
+A359660,0,formula,,2000,,"sum(k=0,n,k^(2*(n-k)+1))"
+A359665,0,formula,,200,,"sum(k=0,n,binomial(k^3,k))"
+A359700,1,formula,,100000,,"sumdiv(k,n,k^(k+n/k-1))"
+A359701,1,formula,,100000,,"sumdiv(k,n,k^(k+n/k-2))"
+A359730,1,formula,,2000000,,"sumdiv(k,n,2^(k-1)*k^(n/k))"
+A359731,1,formula,,100000,,"1/2*sumdiv(k,n,(2*k)^k)"
+A359732,1,formula,,100000,,"sumdiv(k,n,k^(2*k-1))"
+A359733,1,formula,,2000000,,"1/2*sumdiv(k,n,(2*k)^(n/k))"
 A359738,0,recurrence,proven,0 -1,1 1 1 1 1,
+A359761,0,formula,,50000,,"binomial(4*n,2*n)*(2*n)!/(2^n*n!)"
+A359796,1,formula,,100000,,"sumdiv(k,n,(2*k)^(k-1))"
 A359809,1,constant,,,,"solve(tanh(x)-x/2,1.9)"
+A359811,1,formula,,2000000,,"sumdiv(k,n,2^(k-1)*k^(n/k-1))"
+A359812,1,formula,,5000000,,"sumdiv(k,n,(-1)^(k-1)*k^(n/k-1))"
 A359818,1,multiplicative,,,,(-1)^e if p=2; 0 if p>2 and e%2=1; (-1)^(e/2) if e%2=0
 A359819,1,multiplicative,,,,"coeff(1/sum(k,0,e,(1 if k=0; 1 if p=2 and (k%3) in {0,2}; 0 if p=2; 1 if p>2 and k=1; 0)*x^k))"
 A359832,1,multiplicative,,,,((p^e)+A048675(p^e))%2
@@ -76,7 +111,11 @@ A359833,1,multiplicative,,,,(-1)^e*A000045(e) if p=2; -1 if p>2 and e=1; 0
 A359834,1,multiplicative,,,,1 if p=2 and e%3!=0; 0 if p=2; 1 if p>2 and e=1; 0
 A359837,0,constant,,,,sin(pi/18)/cos(pi/9)
 A359841,1,recurrence,proven,2 -1,10 11 12 13 14 15 16 17 18 19 20 22 24 26 28 30 33 36 39 40 44 48 50 55 60 66 70 77 80 88 90 99 100 110,
+A359842,0,formula,,500,,"sum(k=0,n,binomial(n*k,n+k))"
 A359844,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 3281 195313 2882401 21523361 107179441 407865361 1281445313 3487878721,
+A359863,1,formula,,2000000,,"sumdiv(k,n,k^(n/k)*(n/k)^k)"
+A359882,1,formula,,50000,,"sumdiv(k,n,k^n*(n/k)^k)"
+A359883,1,formula,,50000,,"sumdiv(k,n,k^(n-k)*(n/k)^k)"
 A359884,0,recurrence,proven,5 9 -14,1 3 24,
 A359885,0,recurrence,proven,60 -128,1 44,
 A359886,0,recurrence,proven,2 1 58 72 32 -128,1 1 3 49 231 789,

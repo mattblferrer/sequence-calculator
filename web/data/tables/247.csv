@@ -6,6 +6,7 @@ A247018,1,recurrence,proven,1 2 -2 -1 1,3 5 7 13 17,
 A247035,0,recurrence,proven,0 0 18 0 0 -1,2 14 22 58 266 398,
 A247036,0,constant,,,,2*catalan/(pi*log(2))
 A247037,0,constant,,,,pi^2/16-catalan/2
+A247038,0,constant,,,,"-sum(log(1-1/k)*log(1+1/k),2)"
 A247039,1,constant,,,,exp(pi^2/(12*log(phi)))
 A247060,1,recurrence,proven,1 0 0 0 1 -1,1 5 8 12 16 17,
 A247061,1,recurrence,proven,1 0 1 -1,1 8 16 17,
@@ -23,10 +24,14 @@ A247128,1,recurrence,proven,1 0 0 0 1 -1,5 9 13 17 22 27,
 A247155,0,recurrence,proven,3 -3 1,1 32 125,
 A247160,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -1,1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 17,
 A247161,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 1 -1,1 2 4 5 6 8 9 11 12 13 16 17,
+A247179,3,formula,,,,floor(n/tan(pi/n)-pi*(n/2-1))
 A247188,0,recurrence,proven,4 -5 2,0 0 0 3 9 22,
+A247194,0,formula,,,0,ceiling(pi*n^3)
 A247198,1,multiplicative,,,,"coeff(1/(1-(curve(1,0,1,0,0))*x+(0 if p in {2,13}; p)*x^2))"
+A247207,0,formula,,20,,4^(2^n)+3^(2^n)+2^(2^n)+1
 A247215,1,recurrence,proven,35 -35 1,0 8 280,
 A247217,1,constant,,,,"root(4*pi*sqrt(2)+6*pi,4)/(2*Gamma(3/4))"
+A247238,1,formula,,1000,,"stirling2(2*n+1,n)"
 A247257,1,multiplicative,,,,"p^(min(e-1,4)) if p=2; gcd(8,p-1) if p>2"
 A247274,0,constant,,,,(3/2)^(1-log(6)/log(3))
 A247281,0,recurrence,proven,3 4,0 5,
@@ -43,7 +48,10 @@ A247435,2,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 1,156 39 78 52 156 156 52 39
 A247436,2,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 1,43 84 43 84 29 15 15 42 85 42 85 28 15 14,
 A247444,0,constant,,,,81/512*pi*exp(7*zeta3/(2*pi^2))
 A247446,0,constant,,,,pi*sqrt(3)/16
+A247452,0,formula,,1000,,3^n*A000110(n)
+A247485,1,formula,,20000000000,,floor(2*sqrt(A000040(n))+1)
 A247487,0,recurrence,proven,0 0 0 1 0 0 0 -16,2 1 1 1 1 -1 -3 -7,
+A247499,0,formula,,1000,,"sum(k=0,n,n!/k!*binomial(n+2,k+1)/(n+2))"
 A247503,1,multiplicative,,,,(A000040(primepi(p))^(primepi(p)%2))^e
 A247508,1,constant,,,,"-(log(2)*(8*catalan+pi*log(2))/8-2*sqrt(2)*(sum(factorial(2*k)/(factorial(k)*factorial(2*k-k))/(2^(3*k)*(2*k+1)^3),0)))"
 A247513,1,multiplicative,,,,6*e
