@@ -9,6 +9,9 @@ import tempfile
 from pathlib import Path
 
 
+TABLE_HEADER = "sequence,offset,kind,status,coefficients,first_terms,formula\n"
+
+
 def fibonacci(n):
     a, b = 0, 1
     for _ in range(n):
@@ -33,6 +36,17 @@ def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045
     return result.returncode, result.stdout
 
 
+def test_time(folder):
+    """Every sequence gets a time, also n^(n^n), which has too many digits at n = 7."""
+    (folder / "tables").mkdir()
+    (folder / "tables" / "002.csv").write_text(TABLE_HEADER + "A002488,-1,formula,,4,,n^(n^n)\n")
+    command = [sys.argv[1], "--time", "A000045,A002488", "--tables", str(folder)]
+    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    times = {line.split()[0]: line.split()[1:] for line in result.stdout.splitlines()}
+    assert int(times["A000045"][0]) >= 97 and times["A002488"][0] == "4", result.stdout
+    assert all(float(ms) >= 0 for _, ms in times.values()), result.stdout
+
+
 def main():
     good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
     bad, known = good.replace("2 1 #", "2 5 #"), 'A000045,2,1,"why, in words"\n'
@@ -55,6 +69,7 @@ def main():
         ):
             code, output = run(folder, **options)
             assert code == expected and text in output, (options, code, output)
+        test_time(folder)
     print("check_native tests passed")
 
 
