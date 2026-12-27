@@ -1,6 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A380001,0,recurrence,proven,9 -8,0 1 13,
 A380002,1,constant,,,,"solve(31*x^6-122*x^5+177*x^4-128*x^3+51*x^2-11*x+1,1.7)"
+A380003,1,constant,,,,"arccos(solve(64*x^6-384*x^5+384*x^4+888*x^3+168*x^2-128*x-31,0.38))"
+A380004,1,constant,,,,"arccos(solve(64*x^6-128*x^5+64*x^4+24*x^3-24*x^2+1,-0.47))"
 A380005,0,constant,,,,7/3*log(log(12))-exp(gamma)*log(log(12))^2
 A380024,0,recurrence,proven,13 -63 135 -108,0 1 6 28,
 A380085,1,multiplicative,,,,p^e if e<=primepi(p) and primepi(p)=primepi(p); 1
@@ -22,6 +24,7 @@ A380163,1,multiplicative,,,,p-1 if e%2=1; 1
 A380164,1,multiplicative,,,,(p-1)*p^(e-1) if e%2=0; 1
 A380165,1,multiplicative,,,,(p-1)*p^(e-1) if e%2=1; 1
 A380187,1,recurrence,proven,1 0 0 0 0 0 0 1 -1,1 3 4 5 7 2 9 6 8 11,
+A380206,1,constant,,,,"-1/108*(-11*pi^3+24*sqrt(3)*pi^2*log(3/2)-180*pi*log(3/2)^2-36*sqrt(3)*log(3/2)*9*sum(1/(3*k+1)^2,0))"
 A380249,0,recurrence,proven,13 -63 135 -108,1 4 15 55,
 A380286,1,recurrence,proven,2 -2 2 -1,1 1 2 3 5 5 5 6,
 A380322,1,multiplicative,,,,(p^(2*e+1)-p)/(p^2-1)+1
@@ -67,12 +70,12 @@ A380737,0,constant,,,,arccos(3/4-sqrt(2)/8)
 A380738,1,constant,,,,arccos(1/6-sqrt(2)/12)
 A380741,1,constant,,,,"sum(prime(k)/2^factorial(k),1)"
 A380775,1,constant,,,,"solve(4*x^3-8*x^2+4*x-1,1.4)"
-A380776,1,constant,,,,arccos(2-(1/3*(1+cbrt(19+3*sqrt(33))+cbrt(19-3*sqrt(33)))))
-A380777,1,constant,,,,arccos((1-(1/3*(1+cbrt(19+3*sqrt(33))+cbrt(19-3*sqrt(33)))))/2)
-A380793,0,constant,,,,arccos(((1+sqrt(5))/2+7)/10)
-A380794,1,constant,,,,arccos(-3*((1+sqrt(5))/2)/10)
-A380795,0,constant,,,,arccos((5-((1+sqrt(5))/2))/6)
-A380796,1,constant,,,,arccos((9*((1+sqrt(5))/2)-8)/18)
+A380776,1,constant,,,,"arccos(solve(x^3-5*x^2+7*x-1,0.16))"
+A380777,1,constant,,,,"arccos(solve(4*x^3-4*x^2+1,-0.42))"
+A380793,0,constant,,,,arccos((phi+7)/10)
+A380794,1,constant,,,,arccos(-3*phi/10)
+A380795,0,constant,,,,arccos((5-phi)/6)
+A380796,1,constant,,,,arccos((9*phi-8)/18)
 A380820,0,recurrence,proven,0 0 0 0 0 0 2 0 0 0 0 0 0 -1,0 1 1 2 3 5 8 1 9 0 9 9 18 5 23 8 31 14 45 26 6 32 10 42 18 60,
 A380821,0,recurrence,proven,2 0 -1,5 3 7,
 A380823,0,recurrence,proven,4 -2 -6 4 2 -1,15 6 28 45 120 276,
@@ -89,9 +92,9 @@ A380898,1,constant,,,,cbrt(2)^8
 A380907,0,constant,,,,"1/(root(2,4)*sqrt(1+pi/4))"
 A380908,0,constant,,,,-(gamma-log(4*pi))/2
 A380922,1,multiplicative,,,,2 if e<=2; 3
-A380940,0,constant,,,,arccos((2+5*((1+sqrt(5))/2))/12)
-A380941,1,constant,,,,arccos((17-4*((1+sqrt(5))/2))/20)
-A380942,1,constant,,,,arccos((7-4*((1+sqrt(5))/2))/30)
+A380940,0,constant,,,,arccos((2+5*phi)/12)
+A380941,1,constant,,,,arccos((17-4*phi)/20)
+A380942,1,constant,,,,arccos((7-4*phi)/30)
 A380965,0,constant,,,,(pi-e*log(pi))/(log(pi)-1)
 A380981,1,constant,,,,3/10*(3+sqrt(5))
 A380982,1,constant,,,,1/sqrt(5)+7/5

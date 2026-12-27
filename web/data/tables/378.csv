@@ -1,10 +1,10 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
-A378003,0,constant,,,,pi*((4*catalan)/4)-7*zeta3/4
+A378003,0,constant,,,,pi*catalan-7*zeta3/4
 A378005,0,recurrence,proven,0 0 1 0 0 2 3 0 -2 -2 0 -1 -2 -3 1 1 1 0 0 0 1,1 0 0 0 0 0 1 1 0 0 0 0 1 3 1 0 0 0 1 6 6,
 A378013,1,constant,,,,Gamma(1/4)^4/(32*pi)
-A378021,0,constant,,,,pi*((4*catalan)/4)-33*zeta3/16
+A378021,0,constant,,,,pi*catalan-33*zeta3/16
 A378023,1,recurrence,proven,5 -10 10 -5 1,1 7 24 66 155,
-A378025,0,constant,,,,1/2-log(2)/4-((4*catalan)/4)/pi
+A378025,0,constant,,,,1/2-log(2)/4-catalan/pi
 A378027,1,formula,,50000000,,A000040(A000040(A000040(n)))-A000040(A000040(n))
 A378031,0,recurrence,proven,7 -19 189 216,1 1 2 85 926,
 A378064,0,recurrence,proven,5 -10 10 -5 1,1 0 57 352 1185,
@@ -82,7 +82,7 @@ A378565,0,formula,,2000,1,"sum(k=0,n,binomial(n+k-1,k)*binomial(n+k-1,n-k))"
 A378566,0,formula,,2000,1,"sum(k=0,n,binomial(n+k-1,k)*binomial(n+2*k-1,n-k))"
 A378567,0,formula,,2000,1,"sum(k=0,n,binomial(n+k-1,k)*binomial(n+3*k-1,n-k))"
 A378569,0,recurrence,proven,3 -3 1,7 13 25,
-A378589,0,constant,,,,(1-2*(-((pi^2-6*log(2)*(-3+2*gamma+log(2)+24*log(glaisher)-2*log(pi)))/pi^2)))/4
+A378589,0,constant,,,,(1+2*(pi^2-6*log(2)*(24*log(glaisher)+2*gamma+log(2)-2*log(pi)-3))/pi^2)/4
 A378606,1,multiplicative,,,,"sum(k,0,e,at(p^k,sum(k,0,e,(p^k)*A008683(p^k)*A008683((p^e)/(p^k))))*A003961(p^(e-k)))"
 A378607,1,multiplicative,,,,(p^(e+1)-nextprime(p)*(p^e-1)-1)/(p-1)
 A378611,0,formula,,2000,1,"sum(k=0,n,binomial(2*n+k-1,k)*binomial(n-1,n-k))"
@@ -124,22 +124,24 @@ A378823,2,constant,,,,"solve(x^6-3060*x^4+185328*x^2-39517632,54)"
 A378824,2,constant,,,,"solve(x^6-1269*x^4-649*x^2-121,35)"
 A378825,1,constant,,,,"solve(448*x^6-1712*x^4+28*x^2-1,1.9)"
 A378826,1,constant,,,,"solve(32*x^6-144*x^4+12*x^2-1,2.1)"
+A378827,1,constant,,,,"arccos(solve(7*x^3-x^2-3*x+1,-0.72))"
 A378848,0,recurrence,proven,11 -24 -21 33 34 8,26 263 2187 17304 133369 1015455,
 A378864,0,constant,,,,11*pi/360
 A378909,1,constant,,,,1/sqrt(tanh(1))
-A378910,0,constant,,,,2*(catalan/pi)
-A378911,1,constant,,,,sqrt(2)*exp(2*((4*catalan)/4)/pi)
+A378910,0,constant,,,,2*catalan/pi
+A378911,1,constant,,,,sqrt(2)*exp(2*catalan/pi)
 A378922,0,recurrence,proven,5 -10 10 -5 1,1 1 7 28 81,
 A378923,3,recurrence,proven,4 -5 2,0 2 10 22 49 111 237,
 A378924,0,recurrence,proven,5 -9 7 -2,12 22 38 65,
 A378933,1,recurrence,proven,6 -14 16 -9 2,2 15 53 146 356,
 A378934,1,recurrence,proven,10 -37 59 -27 -25 21 5 -4 -1,3 28 146 627 2471 9292 33878 120771 423251,
 A378937,1,recurrence,proven,10 -35 50 -24,1 6 22 84,
+A378942,1,constant,,,,"(1/sqrt(pi)+e*(1-2/sqrt(pi)*(-1)*sum((-1)^k*1^k/(factorial(k)*(2*k+1)),0)))/2"
 A378943,1,recurrence,proven,1 2 0 -1 -1,2 3 7 13 25,
 A378965,0,recurrence,proven,41 -246 246 -41 1,1 91 3321 114003 3879505,
 A378966,0,recurrence,proven,239 -8365 48995 -48995 8365 -239 1,0 546 132840 27132714 5400270960 1070181351954 211922939930520,
 A378967,0,constant,,,,4*sqrt(2)-6*sqrt(6)/pi
-A378968,0,constant,,,,log(4-((1+sqrt(5))/2))
+A378968,0,constant,,,,log(4-phi)
 A378969,0,constant,,,,1/(phi*log(4-phi))
 A378973,2,constant,,,,3*sqrt((173-9*sqrt(5))/2)
 A378974,2,constant,,,,(19+13*sqrt(5))/4

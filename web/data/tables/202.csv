@@ -33,28 +33,28 @@ A202305,0,formula,,,,floor(sqrt(5*n))
 A202306,0,formula,,,,floor(sqrt(7*n))
 A202307,0,formula,,,,floor(sqrt(11*n))
 A202308,0,formula,,,,floor(sqrt(13*n))
-A202320,1,constant,,,,"-solve(x+2-exp(x),-1.8)"
+A202320,1,constant,,,,"-(-solve(x*exp(x)-(-(1/e^2)),-0.158594)-2)"
 A202321,1,constant,,,,"solve(x+2-exp(x),1.1)"
-A202322,0,constant,,,,"-solve(x+2-exp(-x),-0.44)"
+A202322,0,constant,,,,"-(solve(x*exp(x)-e^2,1.557146)-2)"
 A202323,0,constant,,,,"-solve(x+3-exp(-x),-0.79)"
-A202324,1,constant,,,,"-solve(x+3-exp(x),-2.9)"
+A202324,1,constant,,,,"-(-3-solve(x*exp(x)-(-(1/e^3)),-0.052469))"
 A202325,1,constant,,,,"solve(x+3-exp(x),1.5)"
 A202337,1,recurrence,proven,3,1 2 6 12,
 A202343,1,constant,,,,"solve(2*x+1-exp(x),1.2)"
 A202344,1,constant,,,,"solve(3*x+1-exp(x),1.9)"
 A202345,0,constant,,,,"-solve(2*x+2-exp(x),-0.76)"
 A202346,1,constant,,,,"solve(2*x+2-exp(x),1.6)"
-A202347,1,constant,,,,"-solve(x+e-exp(x),-2.6)"
-A202348,0,constant,,,,"solve(x-exp(x-2),0.15)"
+A202347,1,constant,,,,"-(-e-solve(x*exp(x)-(-exp(-e)),-0.070832))"
+A202348,0,constant,,,,"-solve(x*exp(x)-(-(1/e^2)),-0.158594)"
 A202349,1,recurrence,proven,3 -3 2,1 3 9,
-A202350,1,constant,,,,"solve(e*x+1-exp(x),1.7)"
+A202350,1,constant,,,,"-solve(x*exp(x)-(-1/exp(1+1/e)),-2.118666)-1/e"
 A202351,0,constant,,,,"solve(3*x-exp(x),0.61)"
-A202352,1,constant,,,,"solve(3*x-exp(x),1.5)"
-A202353,0,constant,,,,"-solve(2*x+2-exp(-x),-0.31)"
+A202352,1,constant,,,,"-solve(x*exp(x)-(-1/3),-1.512135)"
+A202353,0,constant,,,,"-(solve(x*exp(x)-e/2,0.685077)-1)"
 A202354,0,constant,,,,"-solve(x+e-exp(-x),-0.70)"
 A202355,1,constant,,,,"solve(x-1-exp(-x),1.2)"
 A202356,0,constant,,,,"solve(2*x-exp(-x),0.35)"
-A202357,0,constant,,,,"solve(e*x-exp(-x),0.27)"
+A202357,0,constant,,,,"solve(x*exp(x)-1/e,0.278465)"
 A202391,1,recurrence,proven,7 -7 1,5 39 237,
 A202392,0,constant,,,,"solve(3*x-exp(-x),0.25)"
 A202411,0,formula,,20000,1,"sum(k=floor(n/4),((n+(n+1)%2-3)/2),binomial(k,(n+1)%2*k-(-1)^n*(((n+(n+1)%2-3)/2)-k))*binomial(k+1,(n+1)%2*(k+2)-(-1)^n*(((n+(n+1)%2-3)/2)-k+1)))"
@@ -63,7 +63,7 @@ A202473,1,constant,,,,8*pi-18*arccos(1/3)
 A202481,0,recurrence,proven,8 -24 32 -16,1 10 55 231 833,
 A202493,0,recurrence,proven,10 -40 80 -80 32,1 15 105 532 2241 8361,
 A202494,-1,constant,,,,"solve(x-exp(x-3),0.052)"
-A202495,0,constant,,,,"solve(x-exp(-2*pi*x),0.23)"
+A202495,0,constant,,,,"solve(x*exp(x)-2*pi,1.459668)/(2*pi)"
 A202496,0,constant,,,,"solve(x-exp(-x-2),0.12)"
 A202497,0,constant,,,,"solve(x-exp(-2*x-2),0.10)"
 A202498,0,constant,,,,"solve(x-exp(-2*x),0.42)"
@@ -78,7 +78,7 @@ A202539,0,constant,,,,log((cbrt(108+12*sqrt(69))^2+12)/(6*cbrt(108+12*sqrt(69)))
 A202540,0,constant,,,,"solve(exp(3*x)-exp(-x)-1,0.19)"
 A202541,0,constant,,,,arctanh(sqrt(5)-2)
 A202542,0,constant,,,,"solve(exp(3*x)-exp(-3*x)-1,0.16)"
-A202543,0,constant,,,,2*arcsinh(1/2)
+A202543,0,constant,,,,log(1+phi)
 A202563,1,recurrence,proven,9603 -9603 1,1 12376 118837251,
 A202564,1,recurrence,proven,99 -99 1,1 91 8901,
 A202565,1,recurrence,proven,99 -99 1,1 56 5451,

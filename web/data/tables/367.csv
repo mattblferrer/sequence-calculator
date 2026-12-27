@@ -50,16 +50,18 @@ A367516,1,multiplicative,,,,(2-A010060(e))
 A367542,1,formula,,200,,"product(k=1,n,product(j=1,n,k^2+k*j+j^2))"
 A367543,1,formula,,200,,"product(k=1,n,product(j=1,n,k^2-k*j+j^2))"
 A367548,0,formula,,2000,,"sum(k=0,n,(-1)^k*3^(n-k)*binomial(2*n,k))"
+A367549,0,constant,,,,"1-sqrt(pi/4)*2/sqrt(pi)*1/2*sum((1/4)^k/(factorial(k)*(2*k+1)),0)/root(e,4)"
 A367550,1,formula,,100,,"product(k=1,n,product(j=1,n,k^4+k^2*j^2+j^4))"
 A367551,1,formula,,50000,,"sumdiv(k,n,(k^2+1)^n)"
 A367552,1,formula,,50000,,"sumdiv(k,n,(k^2-1)^n)"
 A367553,1,formula,,50000,,"sumdiv(k,n,(k+n/k)^n)"
+A367563,0,constant,,,,"2/sqrt(pi)*1/2*sum((1/4)^k/(factorial(k)*(2*k+1)),0)"
 A367567,0,formula,,500,,"product(k=0,n,(3*k)!/(k!)^3)"
 A367568,0,formula,,200,,"product(k=0,n,(4*k)!/(k!)^4)"
 A367569,0,formula,,200,,"product(k=0,n,(5*k)!/(k!)^5)"
 A367570,0,formula,,200,,"product(k=0,n,(6*k)!/(k!)^6)"
 A367571,0,formula,,200,,"product(k=0,n,(7*k)!/(k!)^7)"
-A367574,1,constant,,,,"sum(2^k/factorial(k)^2,0)"
+A367574,1,constant,,,,"sum(((2*sqrt(2))^2/4)^k/(factorial(k)*factorial(k)),0)"
 A367591,0,recurrence,proven,10 -36 54 -27,1 10 64 334,
 A367592,0,recurrence,proven,13 -60 112 -64,1 13 109 749,
 A367629,1,formula,,20,,2^(2^(n+1))-2^(n+2)
@@ -77,11 +79,11 @@ A367702,1,recurrence,proven,32 -275 724 -480,0 144 2784 57552,
 A367705,0,recurrence,proven,0 0 2 0 0 -1,1 5 11 7 17 23,
 A367706,1,recurrence,proven,32 -275 724 -480,0 24 1272 27192,
 A367707,1,recurrence,proven,32 -275 724 -480,0 8 456 14312,
-A367709,0,constant,,,,"-sum((-2)^k/factorial(k)^2,0)"
-A367710,1,constant,,,,"sum(3^k/factorial(k)^2,0)"
-A367712,0,constant,,,,"-sum((-3)^k/factorial(k)^2,0)"
-A367729,1,constant,,,,"sum(1/(3^k*factorial(k)^2),0)"
-A367730,0,constant,,,,"sum(1/((-3)^k*factorial(k)^2),0)"
+A367709,0,constant,,,,"-sum((-1)^k*((2*sqrt(2))^2/4)^k/(factorial(k)*factorial(k)),0)"
+A367710,1,constant,,,,"sum(((2*sqrt(3))^2/4)^k/(factorial(k)*factorial(k)),0)"
+A367712,0,constant,,,,"-sum((-1)^k*((2*sqrt(3))^2/4)^k/(factorial(k)*factorial(k)),0)"
+A367729,1,constant,,,,"sum(((2/sqrt(3))^2/4)^k/(factorial(k)*factorial(k)),0)"
+A367730,0,constant,,,,"sum((-1)^k*((2/sqrt(3))^2/4)^k/(factorial(k)*factorial(k)),0)"
 A367731,1,constant,,,,"sum(1/(k^2*factorial(k)),1)"
 A367732,0,constant,,,,"sum((-1)^(k+1)/(k^2*factorial(k)),1)"
 A367758,1,recurrence,proven,1 -1 1 0 0 0 0 1 -1 1 -1,1 1 2 1 2 2 3 2 3 3 4 2 4 4 5 3,
