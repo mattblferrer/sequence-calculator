@@ -187,6 +187,9 @@ def test_code():
             ("t", "Exp[N[(BernoulliB[6]/4)*(Zeta[7]/Zeta[6]), 200]]", "exp(1/42/4*zeta(7)/(1/945*pi^6))"),
             ("t", "RealDigits[HarmonicNumber[7]*BernoulliB[8]/8, 10, 50][[1]]", "363/140*(-1/30)/8"),
             ("o", "(PARI) bernfrac(12)/12", "-691/2730/12"),
+            ("t", "RealDigits[With[{e = EulerGamma, g = StieltjesGamma}, 1 + e - 2 g[1] - Log[4 Pi]], 10, 110][[1]]",
+             "1+gamma-2*stieltjes(1)-log(4*pi)"),
+            ("t", "lambda[2] = Pi^2/8 + EulerGamma; RealDigits[lambda[2], 10, 102] // First", "pi^2/8+gamma"),
             ("o", "(Magma) SetDefaultRealField(RealField(100)); Pi;", None)]:
         text = entry("Decimal expansion of a constant.").replace("%O A999999", f"%{kind} A999999 {line}\n%O A999999")
         assert next(iter(suggestions(text, {})[1]), None) == expected, (line, suggestions(text, {})[1])

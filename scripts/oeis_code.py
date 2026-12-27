@@ -14,7 +14,7 @@ LARGEST = 3000  # characters of a program. Longer ones aren't about one expressi
 COMMENT = re.compile(r"\(\*.*?\*\)", re.DOTALL)
 SIGNATURE = re.compile(r" *(?:\\\\.*|- ?_[A-Z][^_]*_.*)$", re.MULTILINE)
 LANGUAGE = re.compile(r"^\((\w[\w ./+]*)\)")
-ASSIGNED = re.compile(r"^\s*([A-Za-z]\w*)\s*:?=(?!=)\s*(.+)$", re.DOTALL)
+ASSIGNED = re.compile(r"^\s*([A-Za-z]\w*)(\[[^\[\]]*\])?\s*:?=(?!=)\s*(.+)$", re.DOTALL)  # lambda[2] = ... too
 # What only says how many digits, or how to print them
 AROUND = {"N", "Re", "Abs", "Chop", "First", "Flatten", "SetPrecision", "SetAccuracy", "abs", "real", "precision", "Print", "print",
           "RealDigits", "bitprecision", "FullSimplify", "Simplify", "ReleaseHold", "digits", "bestappr", "Rationalize", "Evaluate"}
@@ -70,6 +70,15 @@ def mathematica(name, arguments):
         if len(arguments) > 2 and arguments[2].startswith("{"):
             raise Unreadable("a sum in a sum")
         return f"({SUMS[name]}_{{{bounds[0]}>={bounds[1]}}} ({arguments[0]}))"
+    if name == "With" and len(arguments) == 2 and arguments[0][:1] == "{":  # With[{e = EulerGamma}, 1 + e]
+        body = arguments[1]
+        for definition in parts(arguments[0][1:-1]):
+            letter, _, value = definition.partition("=")
+            if not re.fullmatch(r"[A-Za-z]\w*", letter.strip()) or not value.strip():
+                raise Unreadable("a With")
+            value = value.strip() if re.fullmatch(r"\w+", value.strip()) else f"({value.strip()})"
+            body = re.sub(rf"(?<![\w']){letter.strip()}(?![\w'])", value, body)
+        return f"({body})"
     if name == "Log" and len(arguments) == 2:
         return f"(log({arguments[1]})/log({arguments[0]}))"
     if name == "Surd" or name == "CubeRoot":
@@ -133,6 +142,8 @@ def statements(translate, program):
     program = SIGNATURE.sub("", COMMENT.sub(" ", program))
     if translate is mathematica:
         program = re.sub(r"\n\s+", " ", program)
+        # a space between two factors multiplies, as in Log[4 Pi] or 2 g[1]
+        program = re.sub(r"(?<=[\w)\]])[ \t]+(?=[A-Za-z0-9(])", "*", program)
     for statement in parts(program, ";\n:" if translate is pari else ";\n"):
         statement = re.sub(r"^\{|\}$", "", statement.strip())
         if translate is mathematica:  # x // N[#, 100]& // RealDigits
@@ -140,7 +151,10 @@ def statements(translate, program):
             # {digits, exponent} = RealDigits[...]
             statement = re.sub(r"^\{?[\w, ]*\}\s*=\s*(?=RealDigits)", "", statement)
         match = ASSIGNED.match(statement)
-        yield (match[1], match[2]) if match else (None, statement)
+        if match and match[2]:  # the value of a function at a number, which stands for nothing else here
+            yield None, match[3]
+        else:
+            yield (match[1], match[3]) if match else (None, statement)
 
 
 def trees_in(text):
