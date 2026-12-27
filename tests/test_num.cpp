@@ -72,7 +72,7 @@ static void test_ntt() {
     CHECK(Integer::mul_ntt({5}, {0, 0, 7}) == Integer::mul_simple({5}, {0, 0, 7}));
 }
 
-#ifdef __EMSCRIPTEN__
+#ifdef HAS_SIMD_NTT
 // The two versions of the NTT against each other. The limbs can be any numbers below 2^30.
 template <unsigned P>
 static void test_simd_ntt() {
@@ -211,11 +211,16 @@ int main() {
     test_adding_in_place();
     test_ntt<BigInt>();
     test_ntt<HexBigInt>();
-#ifdef __EMSCRIPTEN__
-    test_simd_ntt<998244353>();
-    test_simd_ntt<167772161>();
-    test_simd_ntt<469762049>();
-#else
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd()) {
+        test_simd_ntt<998244353>();
+        test_simd_ntt<167772161>();
+        test_simd_ntt<469762049>();
+    } else {
+        cout << "This processor has no AVX2, so the NTT with SIMD isn't tested.\n";
+    }
+#endif
+#ifndef __EMSCRIPTEN__
     test_threads();
 #endif
     test_sum_of_products();

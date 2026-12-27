@@ -28,6 +28,9 @@ if(EMSCRIPTEN)
   add_link_options(-fwasm-exceptions -sALLOW_MEMORY_GROWTH -sMAXIMUM_MEMORY=2GB -sABORTING_MALLOC=0 -sSTACK_SIZE=8MB)
 endif()
 if(MINGW)
+  # The stack is only aligned to 16 bytes on Windows, but GCC may use instructions for data from AVX2 that need 32 there,
+  # and crash (GCC bug 54412). With this, the assembler writes instructions that work with any address.
+  add_compile_options(-Wa,-muse-unaligned-vector-move)
   add_link_options(-static)  # so the programs run without the compiler's DLLs on the PATH
 endif()
 
