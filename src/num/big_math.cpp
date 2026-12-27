@@ -49,7 +49,7 @@ static pair<ll, ll> leading_digits(const BigInt &a, const BigInt &b) {
     return {digits(a), digits(b)};
 }
 
-EuclidSteps euclid_steps(const BigInt &a, const BigInt &b) {
+EuclidSteps euclid_steps(const BigInt &a, const BigInt &b, vector<ll> *quotients) {
     EuclidSteps now;
     if (a.a.size() < 2 || b.a.size() + 1 < a.a.size()) return now;
     auto [high, low] = leading_digits(a, b);
@@ -59,6 +59,7 @@ EuclidSteps euclid_steps(const BigInt &a, const BigInt &b) {
         const __int128 r = now.p - (__int128)quotient * now.r, s = now.q - (__int128)quotient * now.s;
         if (max(r < 0 ? -r : r, s < 0 ? -s : s) >= BigInt::BASE) break;
         now = {now.r, now.s, (ll)r, (ll)s};
+        if (quotients) quotients->push_back(quotient);
         const ll rest = high - quotient * low;
         high = low;
         low = rest;
