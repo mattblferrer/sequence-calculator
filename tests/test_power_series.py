@@ -96,6 +96,66 @@ def test_other_notation():
         assert first(name) == expected, (name, first(name), expected)
 
 
+def test_dots():
+    for name, expected in {
+        "Expansion of 1/((1-x)^2*(1-x^2)*(1-x^3)*...*(1-x^9)).": "0 1 0 1/((1-x)^2*product(k=0,7,1-x^(2+k)))",
+        "G.f.: 1/((1-x)*(1-x^3)*(1-x^5)*(1-x^7)*...).": "0 1 0 1/product(n=0,1-x^(1+2*n))",
+        "G.f. A(x) satisfies: A(x) = x*exp(A(x) + A(x^2)/2 + A(x^3)/3 + ...).":
+            "0 1 0 solve(A=x*exp(sum(n=0,A(x^(1+n))/(1+n))),0)",
+        "a(n) = coefficient of x^n in Product_{k=0..n} (1 + 2x + 3x^2 +...+ (k+1)*x^k).":
+            "0 1 0 product(k=0,N,sum(n=0,k,(n+1)*x^n))",
+    }.items():
+        assert first(name, terms=[0, 1, 1]) == expected, (name, first(name, terms=[0, 1, 1]), expected)
+    for name in ("G.f.: 1 + x + 2*x^2 + 5*x^3 + 14*x^4 + ...", "G.f.: 1/((1-x)*(1-x^2)*(1-x^4)*(1-x^7)*...).",
+                 "G.f.: x + x^2 + ...", "Expansion of (1-x)*(1-x^2)*(1-x^3)*...*(1+x^9)."):
+        assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
+
+
+def test_other_ways_to_write():
+    for name, expected in {
+        "G.f. is the polynomial (1-x^3) * (1-x^6) / (1-x)^2.": "0 1 0 (1-x^3)*(1-x^6)/(1-x)^2",
+        "G.f.: theta_3(q)*theta_4(q).": "0 1 0 theta(x,x)*theta(-x,-x)",  # and not "the" and "ta_3(q)"
+        "Expansion of e.g.f. = cosh(tan(x).exp(x)).": "1 1 0 cosh(tan(x)*exp(x))",
+        "E.g.f. (even powers only) cos(x)^(cos(x)-1).": "1 1 0 cos(x)^(cos(x)-1)",
+        "E.g.f. 1 - cos(3*x)^(1/3). (even powers only).": "1 1 0 1-cos(3*x)^(1/3)",
+        "Denominators of the coefficients in exp(x/(1-x)) power series.": "0 1 0 denominator(exp(x/(1-x)))",
+        "Numerators of terms in series expansion of tan(sin(x)).": "0 1 0 numerator(tan(sin(x)))",
+        "Denominators of numbers with g.f. exp(1-(1-x)^(1/2)).": "0 1 0 denominator(exp(1-(1-x)^(1/2)))",
+        "E.g.f. A(x) satisfies A'(x) = 1 + A(log(1+x)).": "1 1 0 solve(A=1+integral(1+A(log(1+x))),1)",
+        "G.f.: A(x) satisfies: A(x) = 1 + x*A(x)^2.": "0 1 0 solve(A=1+x*A^2,1)",
+        "G.f.: exp(Sum_{n>=1} sigma_n(2*n)*x^n/n).": "0 1 0 exp(sum(n=1,sum(d|2*n,d^n)*x^n/n))",
+        "Expansion of Product_{k>=1} (1 + x^k)^(mod(k,3)).": "0 1 0 product(n=1,(1+x^n)^(n%3))",
+        "Expansion of e.g.f. arccosh(exp(x^2)).": "1 1 0 2*arcsinh(sqrt((exp(x^2)-1)/2))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+    # Is k*x a part of the product? fit_series finds out which one is meant.
+    assert "0 1 0 sum(n=0,x^n*product(k=1,n,n+1-k+k*x))" in found(
+        "%N G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (n+1-k) + k*x.")
+
+
+def test_remainders():
+    for name, expected in {
+        "A binary m-sequence: expansion of reciprocal of x^4+x+1.": "0 1 0 mod(x^3/(x^4+x+1),2)",
+        "A binary m-sequence: expansion of reciprocal of x^12+x^3 + 1 (mod 2, shifted by 11 initial 0's).":
+            "0 1 0 mod(x^11/(x^12+x^3+1),2)",
+        "Expansion of 1/(1-3*x+x^2) mod 5.": "0 1 0 mod(1/(1-3*x+x^2),5)",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+
+
+def test_dirichlet_products():
+    for name, expected in {
+        "Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^3.": "0 1 0 dirichlet(n=2,1/(1-x)^3)",
+        "Dirichlet g.f.: Product_{k>=2} (1 + k^(1-s)).": "0 1 0 dirichlet(n=2,1+n*x)",
+        "Dirichlet g.f.: Product_{k>=2} (1 - 1/k^s)^k.": "0 1 0 dirichlet(n=2,(1-x)^n)",
+        "Dirichlet g.f.: Product_{k>=2} (1 + mu(k) * k^(-s)).": "0 1 0 dirichlet(n=2,1+A008683(n)*x)",
+    }.items():
+        assert first(name, offset=1) == expected, (name, first(name, offset=1), expected)
+    for name in ("Dirichlet g.f.: zeta(s)/(1-2^(-s)).", "Dirichlet g.f.: Product_{k>=1} (1 + k^(-s)).",
+                 "Dirichlet g.f.: Product_{k>=2} (1 + s*k^(-s)).", "Dirichlet g.f.: Product_{p prime} (1 + p^(-s))."):
+        assert found(f"%N {name}", offset=1) == [], (name, found(f"%N {name}", offset=1))
+
+
 def test_other_series():
     """Series that an entry only names by the number of their sequence"""
     for name, expected in {
@@ -279,6 +339,20 @@ def test_fit():
         "too few terms to compare with", "is only a list of the terms", "the sum doesn't end", "built in already"]
     # The coefficients 1, 2, 3, ... and 0, 2, 4, ... both give these terms, but not the same ones after that.
     assert answers((999999, 0, [0] * 8 + [1], ["0 1 0 x^9+x^16+x^18"])) == [["none", "fits in several ways"]]
+
+
+def test_fit_new_functions():
+    register = [1]
+    for n in range(1, 40):
+        register.append((register[n - 1] + (register[n - 4] if n > 3 else 0)) % 2)
+    ways = [0, 1] + [0] * 38  # to write n as a product of numbers above 1, in any order
+    for k in range(2, 40):
+        for n in range(k, 40, k):
+            ways[n] += ways[n // k]
+    results = answers((999999, 0, register, ["0 1 0 mod(1/(1-x+x^4),2)"]),
+                      (999998, 1, ways[1:], ["0 1 0 dirichlet(n=2,1/(1-x))"]),
+                      (999997, 1, ways[1:-1] + [7], ["0 1 0 dirichlet(n=2,1/(1-x))"]))
+    assert [row[0] for row in results] == ["fits", "fits", "none"], results
 
 
 def test_fit_other_kinds():

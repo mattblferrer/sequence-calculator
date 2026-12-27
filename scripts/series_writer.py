@@ -318,6 +318,10 @@ class Writer:
             power = int(constant(arguments[1]))
             number = {0: "A000005", 1: "A000203"}.get(power, f"A{1155 + power:06}")
             return zero, f"{number}({self.text(only)})"
+        if name == "sigma" and len(arguments) == 2:
+            return zero, self.text(("sum", "d", only, "divisors", ("^", ("name", "d"), arguments[1])))
+        if name == "mod" and len(arguments) == 2:
+            return zero, f"({'%'.join(bracketed(self.text(argument), POWER) for argument in arguments)})"
         if match := re.fullmatch(r"sigma_(\d+)", name):
             return zero, self.text(("sum", "d", only, "divisors", ("^", ("name", "d"), ("number", int(match[1])))))
         if name.lower() == "sqrt":
@@ -388,6 +392,8 @@ class Writer:
         name = name.lower()
         if name in SAME:
             return zero, f"{SAME[name]}({self.text(only)})"
+        if name in ("arccosh", "acosh"):  # of a series that starts with 1
+            return zero, f"2*arcsinh(sqrt(({self.text(only)}-1)/2))"
         if name in ONE_OVER:
             y = self.text(only)
             if ONE_OVER[name] in ("cos", "cosh"):

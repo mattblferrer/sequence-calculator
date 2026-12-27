@@ -12,7 +12,8 @@ from fractions import Fraction
 from itertools import chain
 from math import factorial
 
-from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
+from formula_trees import (END, LONG, Unreadable, names_in, normal, polynomial, read, read_whole, tree_of,
+                           with_parts)
 from lattices import theta_series
 from oeis_formulas import split_lines
 from series_writer import PRODUCT, Writer, bracketed, exponential, product_of
@@ -27,9 +28,10 @@ GF = r"(?P<kind>(?:l\. *|e\. *|o\. *)?g\. ?f\b\.?|(?:exponential |ordinary )?gen
 START = [
     re.compile(r"(?:(?:Taylor |Maclaurin |power )?(?:series )?Expansion of |"
                r"Coefficients (?:in|of) (?:the )?(?:power series |q-)?(?:expansion of )?)(?:the )?"
-               rf"(?:{GF}(?:,? *[A-Z]\([a-z]\) *(?:satisfying|satisfies|=))?)?:?\s*", re.IGNORECASE),
-    re.compile(rf"(?:The )?{GF}(?:,? *[A-Z]\([a-z]\))?(?: = Sum_\{{n>=\d\}} *a\(n\) *\*? *x\^n(?: */ *n!?)?)?,? *"
-               r"(?:satisfies|satisfying|is|defined by)?(?: the)?(?: functional)?(?: equation)?:? *=? *(?:\(\w+\) *)?",
+               rf"(?:{GF}(?: of)?(?:,? *[A-Z]\([a-z]\) *(?:satisfying|satisfies|=))?)?:?\s*=?\s*", re.IGNORECASE),
+    re.compile(rf"(?:The )?{GF}(?:,? *[A-Z]\([a-z]\)|: *[A-Z]\([a-z]\)(?=:? *satisf))?(?: = Sum_\{{n>=\d\}} *a\(n\) *\*? *x\^n(?: */ *n!?)?)?,? *"
+               r":?(?: (?=satisf))?(?:satisfies|satisfying|is|defined by)?(?: the\b)?(?: polynomial)?(?: functional)?"
+               r"(?: equation)?:? *=? *(?:\(\w+\) *)?",
                re.IGNORECASE),
     re.compile(r"(?:\(\w+(?:\.\w)?\) *|_ *|\. *)?(?=[A-Z]\([a-z]\) *=)(?P<kind>)"),
     re.compile(r"a\(n\) *= *(?P<kind>(?:n! *\*? *)?)\[[a-z]\^n\] *"),
@@ -47,8 +49,8 @@ OLD_PRODUCT = re.compile(r"\bProduct *\(?_?\{?(?=\()(.*?)\)?[;,] *([a-z]) *= *(\
 # Numerators of coefficients in the expansion of f(x)
 PART = re.compile(r"(?:a\(n\) *(?:=|is) *)?(?:the )?(numerator|denominator)s?,? *(?:of|in|\()(?: the)?"
                   r"(?: (?:reduced|nonzero))?"
-                  r"(?: (?:rational )?coefficients?(?: (?:of|in))?)?(?: the)?(?: (?:odd|even) powers of x (?:of|in))?"
-                  r"(?: the)? *(?!of [a-z]\^)", re.IGNORECASE)
+                  r"(?: (?:rational )?(?:coefficients?|terms|numbers)(?: (?:of|in|with))?)?(?: the)?"
+                  r"(?: (?:odd|even) powers of x (?:of|in))?(?: the)? *(?!of [a-z]\^)", re.IGNORECASE)
 EXPANSION = r"(?:(?:the )?(?:Taylor |Maclaurin |power )?(?:series )?(?:expansion )?(?:of |in )?(?:the )?)?"
 COEFFICIENT = re.compile(
     r"(?:a\(n\) *(?:=|is|equals) *)?(?:the )?(?P<factor>(?:[-\d(n][^\[=]*?\*? *)?)(?:the )?(?:times (?:the )?)?"
@@ -468,7 +470,7 @@ def in_words(line):
 
 def find_unknown(line, formula, trees, variable):
     """The name of the series that the formula is an equation for, or None if it isn't an equation"""
-    names = re.search(r"\b([A-Z])\([a-z]\)", formula)
+    names = re.search(r"\b([A-Z])'*\([a-z]\)", formula)
     if not names:
         return None
     if any(is_unknown(tree, names[1], variable) for tree in trees):
@@ -581,6 +583,10 @@ def of_line(line, exponential_name, terms, offset):
     for other in named_series(line):
         yield from of_line(other, False, terms, offset)
     yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
+    try:
+        yield from remainders(line, terms, offset)
+    except (Unreadable, RecursionError):
+        pass
     for factorials, text in in_words(line) + reversion(line):
         yield f"{factorials} 1 0 {text}"
     for text in condition(line, line, terms, offset, exponential_name):  # with no "G.f." before it
@@ -597,6 +603,73 @@ def of_line(line, exponential_name, terms, offset):
                 pass
 
 
+OF_SOME_POWERS = re.compile(r"\.? *\((?:odd|even|nonzero|only)[^()]*(?:powers|terms|coefficients|only)[^()]*\)|"
+                            r" power series\.?$")
+LONG_PRODUCT = re.compile(r"\bProduct_(?=\{[^}]*\} *(?:[^\s(]|\([^()]*\)[^()]*[-+]))")
+
+
+def long_products(line):
+    """Product_{k=1..n} (n+1-k) + k*x can also be the product of all of (n+1-k) + k*x."""
+    if (changed := LONG_PRODUCT.sub(LONG + "_", line)) != line:
+        yield changed
+
+
+REMAINDERS = re.compile(r"(?P<of>.*?),? *\(?\b(?:reduced )?mod(?:ulo)? (?P<by>\d+)\b", re.IGNORECASE)
+SHIFT_REGISTER = re.compile(r"A binary m-sequence: expansion of reciprocal of (?P<of>[-+x^\d ]+)", re.IGNORECASE)
+
+
+def remainders(line, terms, offset):
+    """For "expansion of 1/(1+x+x^4) mod 2", and for the binary m-sequences, which start with many zeros"""
+    if match := SHIFT_REGISTER.match(line):
+        tree, _ = read_whole(match["of"].strip())
+        degree = max(int(number) for number in re.findall(r"\^(\d+)", match["of"]))
+        yield f"0 1 0 mod(x^{degree - 1}/({Writer().text(tree)}),2)"
+    elif (match := REMAINDERS.match(line)) and re.match(r"(?:g\. ?f|expansion|coefficients)", line, re.IGNORECASE):
+        for made in of_line(match["of"], False, terms, offset):
+            factorials, step, shift, formula = made.split(" ", 3)
+            if "N" not in formula and "mod(" not in formula:
+                yield f"{factorials} {step} {shift} mod({formula},{match['by']})"
+
+
+DIRICHLET = re.compile(r"Dirichlet g\. ?f\.(?: of a\(n\))?:? *=? *(?=Product_)", re.IGNORECASE)
+
+
+def of_index(tree, index):
+    """The tree with x for index^(-s), so also with index*x for index^(1-s) and x for 1/index^s"""
+    def power(part):  # x^a index^b as (a, tree), for index^(b - a s)
+        if part[0] != "^" or part[1] != ("name", index) or not (found := polynomial(part[2], "s")) or len(found) != 2:
+            return None
+        rest = ("^", part[1], tree_of(found[:1], "s")) if found[0] else ("number", 1)
+        return -found[1], rest
+
+    if tree[0] == "/" and (found := power(tree[2])):
+        exponent, other = found
+        top = product_of(of_index(tree[1], index), normal(("^", ("name", "x"), tree_of([-exponent], "s"))))
+        return top if other == ("number", 1) else ("/", top, other)
+    if found := power(tree):
+        exponent, other = found
+        return product_of(other, normal(("^", ("name", "x"), tree_of([exponent], "s"))))
+    return with_parts(tree, lambda part: of_index(part, index))
+
+
+def dirichlet_product(line):
+    """For "Dirichlet g.f.: Product_{k>=2} 1/(1 - k^(-s))" """
+    if not (match := DIRICHLET.match(line)):
+        return
+    try:
+        tree, _ = read_whole(line[match.end():])
+        if tree[0] != "product" or tree[2] != ("number", 2) or tree[3] is not None:
+            return
+        body = of_index(tree[4], tree[1])
+        if "s" in names_in(body):
+            return
+        writer = Writer()
+        writer.indices[tree[1]] = "n"
+        yield f"0 1 0 dirichlet(n=2,{writer.text(body)})"
+    except (Unreadable, RecursionError):
+        return
+
+
 def suggestions(text, terms, offset):
     """All generating functions that an entry states as a fact, the name first. text: the entry in the OEIS format."""
     facts, _, _ = split_lines(text)
@@ -605,7 +678,10 @@ def suggestions(text, terms, offset):
     found = {}
     for line in facts:
         if "dirichlet" in line.lower():
+            for made in dirichlet_product(line):
+                found.setdefault(made)
             continue
+        line = OF_SOME_POWERS.sub("", line)
         part = PART.match(line)
         if part:  # what comes after it is written in the same ways as for whole numbers
             line = line[part.end():]
@@ -613,7 +689,7 @@ def suggestions(text, terms, offset):
                             re.IGNORECASE):
                 line = "Expansion of " + line
         for made in chain.from_iterable(of_line(written_so, exponential_name, terms, offset)
-                                        for written_so in with_theta_functions(line)):
+                                        for written_so in chain(with_theta_functions(line), long_products(line))):
             factorials, step, shift, formula = made.split(" ", 3)
             if part:
                 made = f"{factorials} {step} {shift} {part[1].lower()}({formula})"
