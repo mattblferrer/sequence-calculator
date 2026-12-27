@@ -423,6 +423,18 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   mod and 321 a sum over divisors. 1,579 are quick for every n up to 10^18, and 813 give their first terms.
 - **Time:** at the largest n of each row, under 5 seconds on a cloud machine in a random sample of 500 rows of a trial.
   All batches took about 2.5 hours on 4 cores.
+- **They go on from the last value** (P11.8, `formula_memory.cpp`). Two thirds of the time was in sums with n in them, such as
+  `sum(k=0,n,binomial(n,k)*binomial(2*n+k,k))`, where every binomial was calculated from nothing.
+  - A binomial, factorial or power that is close to the last one is reached with a few small factors.
+  - A sum or product goes on where it stopped, if only its end changed. That also helps a product inside a sum.
+  - The Stirling numbers of one n are kept, and so are terms of other sequences, as a list once there are many.
+  - In a range, the next term uses all of that too (`remembering` in `native.hpp`). A list of all terms from the first on,
+    as in other families, would be far slower for `2^n-1` from n = 99,000 on.
+  - **All 9,149 formulas** still match every published term, 14,439,429 of them. Checking them took 14 minutes, where a
+    sample had pointed to 70, and 26 minutes of processor time instead of 117. 60 random ranges took 16 seconds
+    instead of 45, and printed the same.
+  - **What is still slow:** `binomial(n*k,k)`, because it changes too much from one k to the next.
+  - `fit_formula` still calculates each term alone. Its largest n would come out higher now, see P11.10.
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.

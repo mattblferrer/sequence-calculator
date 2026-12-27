@@ -128,7 +128,7 @@ It doesn't depend on the other phases, so it can be done at any time.
 
 What to speed up next, the most useful first. The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next".
 
-- [ ] **P11.8** Formulas: calculate all terms of a range at once, such as sums that go on from the last term. They take about 60% of the time of checking all sequences, and ranges on the page get faster too
+- [x] **P11.8** Formulas: go on from the last value, within a sum and from one term of a range to the next. They took about 60% of the time of checking all sequences, and ranges on the page get faster too
 - [ ] **P11.9** `check_native`: don't wait for the slowest sequence after every 50, and use more of the cores
 - [ ] **P11.10** Larger n: raise the largest n of formulas and constants, because most now take far less time there than allowed. Measure it on the page too, which is slower
 - [ ] **P11.11** Continued fractions: Euclid's algorithm in halves (half-GCD), so that its time no longer grows with the square of the length. Fractions in lowest terms use it too
