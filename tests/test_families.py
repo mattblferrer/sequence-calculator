@@ -99,6 +99,19 @@ def test_ids():
             pass
 
 
+def test_waiting():
+    original = families.TO_FINISH
+    with tempfile.TemporaryDirectory() as folder:
+        families.TO_FINISH = Path(folder)
+        check("nothing waits", families.waiting("formulas"), [])
+        for branch, text in {"a": '{"new": {"FM": 9125, "MU": 2}}', "b": '{"new": {"CD": 1}}', "old": "{}"}.items():
+            (Path(folder) / f"{branch}.json").write_text(text, encoding="utf-8")
+        (Path(folder) / "a.txt").write_text("formulas.py x\n", encoding="utf-8")
+        check("waiting", families.waiting("formulas"), [("a", 9125)])
+        check("another family", families.waiting("series"), [])
+    families.TO_FINISH = original
+
+
 def test_pages():
     ledger = {id: Row("partitions", 1 + (id > 2), "native" if id < 4 else "todo") for id in range(1, 5)}
     page = next(text for file, text in families.render(ledger).items() if file.endswith("-partitions.md"))
@@ -118,6 +131,7 @@ test_rules()
 test_ledger_file()
 test_batches()
 test_ids()
+test_waiting()
 test_pages()
 print(f"{failures} failures")
 sys.exit(1 if failures else 0)

@@ -5,7 +5,8 @@ usage: python scripts/families.py assign path/to/oeisdata      give new sequence
                                                                run it, for all, a batch or a list, and record what passed
        python scripts/families.py move A000123 PT              correct the family of a sequence or a list, or leave
                                                                them out, such as with x-physical
-       python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt)
+       python scripts/families.py list PT-1                    print A-numbers and names (needs reference/names.txt), and
+                                                               warn if some wait for the full check
        python scripts/families.py pages                        write docs/families again from the ledger
 
 The ledger, docs/ledger/ledger.csv, has a row for every sequence: A-number, family, batch, status, topics, n and ms.
@@ -19,6 +20,7 @@ native yet, and then into new batches.
 """
 
 import csv
+import json
 import re
 import subprocess
 import sys
@@ -31,6 +33,7 @@ LEDGER = ROOT / "docs" / "ledger" / "ledger.csv"
 COLUMNS = ["sequence", "family", "batch", "status", "topics", "n", "ms"]  # topics are separated by spaces
 PAGES = ROOT / "docs" / "families"
 REFERENCE = ROOT / "reference"
+TO_FINISH = ROOT / "docs" / "to_finish"
 BATCH_SIZE = 100
 
 
@@ -500,7 +503,17 @@ def write_pages(ledger):
     print(f"{len(pages)} pages in {PAGES}")
 
 
+def waiting(family):
+    """[(branch, new native sequences)] of what was merged since the last full check, from the records of finish.py"""
+    records = [(file.stem, json.loads(file.read_text(encoding="utf-8"))) for file in sorted(TO_FINISH.glob("*.json"))]
+    counts = [(branch, record.get("new", {}).get(CODES[family], 0)) for branch, record in records]
+    return [(branch, count) for branch, count in counts if count]
+
+
 def print_list(family, batch):
+    for branch, count in waiting(family):  # not in the output itself, so that it stays a list
+        print(f"Not up to date: {count:,} more sequences of {CODES[family]} are native with the branch {branch}. The next "
+              "full check marks them. See NOTES.md for which ones.", file=sys.stderr, flush=True)
     names = {}
     for line in (REFERENCE / "names.txt").read_text(encoding="utf-8").splitlines():
         names[int(line[1:7])] = line[8:]
