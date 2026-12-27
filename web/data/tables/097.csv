@@ -93,7 +93,7 @@ A097430,1,formula,,,,floor(sqrt(n/pi))
 A097431,1,formula,,10000000000,,floor(sqrt(A000040(n)^2+A000040(n+1)^2))
 A097432,1,formula,,,,floor(sqrt(n^2+(n+1)^2))
 A097454,1,formula,,1000000000000,,n-2*A000720(n)
-A097469,1,constant,,,,exp(catalan/pi)
+A097469,1,constant,,,,sqrt(exp(2*catalan/pi))
 A097472,0,recurrence,proven,3 1 -2 -1,1 3 10 31,
 A097476,1,formula,,200,,"product(k=0,n-1,((2*k)!)^2)"
 A097494,1,formula,,10000000000,,floor(A000040(n+1)*A000040(n+2)/A000040(n))
@@ -126,20 +126,20 @@ A097632,1,formula,,100000,,2^n*L(n)*(n-1)!
 A097637,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,0 1 1 1 1 1 1 2 1 1 1 2 1 2 2 3 1 1 1 2 1 2 2 3 1 2 2 3 2 3 3 5,
 A097657,0,recurrence,proven,1 1,11 23,
 A097659,0,recurrence,proven,1001,1,
-A097663,0,constant,,,,exp(-pi/sqrt(12))/sqrt(3)
-A097664,1,constant,,,,1/sqrt(3)*exp(pi/sqrt(12))
-A097665,0,constant,,,,1/2*exp(-pi/2)
-A097666,1,constant,,,,1/2*exp(pi/2)
-A097667,0,constant,,,,"((sqrt(5)+1)/2)^(-sqrt(5)/2)/root(5,4)*exp(-pi/2*sqrt(1+2/sqrt(5)))"
-A097668,0,constant,,,,"((sqrt(5)+1)/2)^(sqrt(5)/2)/root(5,4)*exp(-pi/2*sqrt(1-2/sqrt(5)))"
-A097669,1,constant,,,,"((sqrt(5)+1)/2)^(sqrt(5)/2)/root(5,4)*exp(pi/2*sqrt(1-2/sqrt(5)))"
-A097670,1,constant,,,,"((sqrt(5)+1)/2)^(-sqrt(5)/2)/root(5,4)*exp(pi/2*sqrt(1+2/sqrt(5)))"
-A097671,0,constant,,,,1/sqrt(12)*exp(-pi/2*sqrt(3))
-A097672,1,constant,,,,1/sqrt(12)*exp(pi/2*sqrt(3))
-A097673,0,constant,,,,(1+sqrt(2))^(-sqrt(2))/2*exp(-pi/2*(1+sqrt(2)))
-A097674,0,constant,,,,(1+sqrt(2))^sqrt(2)/2*exp(-pi/2*(sqrt(2)-1))
-A097675,1,constant,,,,(1+sqrt(2))^sqrt(2)/2*exp(pi/2*(sqrt(2)-1))
-A097676,1,constant,,,,(1+sqrt(2))^(-sqrt(2))/2*exp(pi/2*(1+sqrt(2)))
+A097663,0,constant,,,,3*exp(-gamma-log(6)-pi/2*1/tan(1/3*pi)+2*cos(2/3*pi)*log(sin(1/3*pi))+gamma)
+A097664,1,constant,,,,3*exp(-gamma-log(6)-pi/2*1/tan(2/3*pi)+2*cos(4/3*pi)*log(sin(1/3*pi))+gamma)
+A097665,0,constant,,,,4*exp(-gamma-log(8)-pi/2*1/tan(1/4*pi)+2*cos(1/2*pi)*log(sin(1/4*pi))+gamma)
+A097666,1,constant,,,,4*exp(-gamma-log(8)-pi/2*1/tan(3/4*pi)+2*cos(3/2*pi)*log(sin(1/4*pi))+gamma)
+A097667,0,constant,,,,5*exp(-gamma-log(10)-pi/2*1/tan(1/5*pi)+2*cos(2/5*pi)*log(sin(1/5*pi))+2*cos(4/5*pi)*log(sin(2/5*pi))+gamma)
+A097668,0,constant,,,,5*exp(-gamma-log(10)-pi/2*1/tan(2/5*pi)+2*cos(4/5*pi)*log(sin(1/5*pi))+2*cos(8/5*pi)*log(sin(2/5*pi))+gamma)
+A097669,1,constant,,,,5*exp(-gamma-log(10)-pi/2*1/tan(3/5*pi)+2*cos(6/5*pi)*log(sin(1/5*pi))+2*cos(2/5*pi)*log(sin(2/5*pi))+gamma)
+A097670,1,constant,,,,5*exp(-gamma-log(10)-pi/2*1/tan(4/5*pi)+2*cos(8/5*pi)*log(sin(1/5*pi))+2*cos(6/5*pi)*log(sin(2/5*pi))+gamma)
+A097671,0,constant,,,,6*exp(-gamma-log(12)-pi/2*1/tan(1/6*pi)+2*cos(1/3*pi)*log(sin(1/6*pi))+2*cos(2/3*pi)*log(sin(1/3*pi))+gamma)
+A097672,1,constant,,,,6*exp(-gamma-log(12)-pi/2*1/tan(5/6*pi)+2*cos(5/3*pi)*log(sin(1/6*pi))+2*cos(4/3*pi)*log(sin(1/3*pi))+gamma)
+A097673,0,constant,,,,8*exp(-gamma-log(16)-pi/2*1/tan(1/8*pi)+2*cos(1/4*pi)*log(sin(1/8*pi))+2*cos(1/2*pi)*log(sin(1/4*pi))+2*cos(3/4*pi)*log(sin(3/8*pi))+gamma)
+A097674,0,constant,,,,8*exp(-gamma-log(16)-pi/2*1/tan(3/8*pi)+2*cos(3/4*pi)*log(sin(1/8*pi))+2*cos(3/2*pi)*log(sin(1/4*pi))+2*cos(1/4*pi)*log(sin(3/8*pi))+gamma)
+A097675,1,constant,,,,8*exp(-gamma-log(16)-pi/2*1/tan(5/8*pi)+2*cos(5/4*pi)*log(sin(1/8*pi))+2*cos(1/2*pi)*log(sin(1/4*pi))+2*cos(7/4*pi)*log(sin(3/8*pi))+gamma)
+A097676,1,constant,,,,8*exp(-gamma-log(16)-pi/2*1/tan(7/8*pi)+2*cos(7/4*pi)*log(sin(1/8*pi))+2*cos(3/2*pi)*log(sin(1/4*pi))+2*cos(5/4*pi)*log(sin(3/8*pi))+gamma)
 A097693,4,recurrence,proven,4 -6 4 -1,86 216 438 776,
 A097701,0,recurrence,proven,2 1 -3 -1 1 3 -1 -2 1,1 2 5 9 16 25 39 56 80,
 A097705,1,recurrence,proven,4 17,1 4,
