@@ -237,7 +237,7 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 ## 7. Licenses
 
 - **OEIS names and terms:** CC BY-SA 4.0. Credit The On-Line Encyclopedia of Integer Sequences, link to oeis.org and the sequence page, state that the data was repackaged, and keep the data files under the same license.
-- **This project's code:** none for now, chosen by the developer, because it isn't meant to be open source. Without a license, others have no right to use it. But if the repo is public, everyone can read it, and GitHub's terms let its users fork it there.
+- **This project's code:** none for now, chosen by the developer, because it isn't meant to be open source. Without a license, others have no right to use it. The repo is public all the same (D4), so everyone can read it, and GitHub's terms let its users fork it there.
 - **The fonts:** SIL Open Font License, in `web/fonts/OFL.txt`.
 
 So there is no `LICENSE` file for the whole repo. `web/data/LICENSES.md` is only about the data. Repeat the credits on the About screen.
