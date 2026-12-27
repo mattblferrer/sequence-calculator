@@ -120,6 +120,11 @@ leave them alone. What has to run, such as a script that makes tables, goes into
 as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and checking don't have to be
 in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off in it.
 
+**So `docs/families/` and the ledger only show what the last full check found.** Before choosing a batch, look at what was
+merged since: the files in `docs/to_finish/` say how many new sequences each branch has in each family, and `families.py
+list` warns about them. The section of the family in `NOTES.md` says which sequences were tried and why some were left out,
+because these stay unticked after the full check too.
+
 ### Finishing a pull request
 
 To do this in a cloud session, tell it "Finish PR 8". On your computer or in the session, on the branch of the pull request:
