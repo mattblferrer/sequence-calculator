@@ -328,7 +328,7 @@ ROOTS = {"square": 2, "cube": 3, "cubic": 3, "third": 3, "fourth": 4, "fifth": 5
          "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12}
 VALUE = r"((?:\w+ *)?\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:\^\d+)?|[A-Za-z0-9]+(?:/\d+)?(?!\w)(?! *\())"
 WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
-    (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?:,? \(?gamma\)?)?", "gamma"),
+    (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?: \(or Euler-Mascheroni constant\))?(?:,? \(?gamma\)?)?", "gamma"),
     (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
     (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
@@ -354,7 +354,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"(?<=[\w)]) divided by (?=\w|\()", "/"), (r"(?<=[\w)]) minus (?=\w|\()", " - "), (r"(?<=[\w)]) plus (?=\w|\()", " + "),
     (rf"\b(\w+|\([^()]*\)) squared\b", r"\1^2"), (rf"\b(\w+|\([^()]*\)) cubed\b", r"\1^3"),
     (r"\b(cos|sin|tan|cot|sec|csc)\^(\d)\(([^()]*(?:\([^()]*\)[^()]*)*)\)", r"\1(\3)^\2"),
-    (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
+    (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_(\d+) (\d+)\b", r"log_\1(\2)"), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
     (r"\b(zeta|Gamma) (?=\(\d)", r"\1"),
 ]]
 # All ways to write a set of primes become {p prime} or {p prime >= 5}
@@ -517,8 +517,14 @@ def has_series(expression):
 
 def suggestions(text, known):
     """(base, [expressions], why there are no more)"""
-    found, problems = [], []
     base, lines, all_lines = lines_of(text) or (10, [], [])
+    return base, *expressions_in(lines, all_lines if base == 10 else [], known)
+
+
+def expressions_in(lines, with_equations, known):
+    """([expressions], why there are no more), from lines that say what a constant is, and others that can have an equation
+    for it"""
+    found, problems = [], []
     for line in lines:
         line = in_symbols(SIGNED.sub("", line))
         names = definitions_in(line)
@@ -544,7 +550,7 @@ def suggestions(text, known):
                         found.append(expression)
                 except (Unreadable, RecursionError, ZeroDivisionError) as problem:
                     problems.append(str(problem) or "it is too deep")
-    for line in all_lines if base == 10 else ():
+    for line in with_equations:
         line = in_symbols(SIGNED.sub("", line))
         for expression, problem in equations(line, definitions_in(line), known):
             if problem:
@@ -552,4 +558,4 @@ def suggestions(text, known):
             elif expression not in found and len(expression) <= TOO_LONG:
                 found.append(expression)
     found.sort(key=has_series)  # the slowest ones last
-    return base, found[:MOST_SUGGESTIONS], problems
+    return found[:MOST_SUGGESTIONS], problems

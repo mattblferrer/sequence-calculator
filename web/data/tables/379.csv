@@ -2,7 +2,14 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A379007,1,multiplicative,,,,2^(1+2*e)-1 if p=2; 1 if p>2
 A379012,1,multiplicative,,,,2 if e>1; 0
 A379016,0,constant,,,,50*pi/1296
+A379022,0,formula,,2000,1,"sum(k=0,n,binomial(2*n+k-1,k)*binomial(2*n+k,n-k))"
+A379025,0,formula,,2000,1,"sum(k=0,n,binomial(3*n+k-1,k)*binomial(3*n+k,n-k))"
+A379026,0,formula,,2000,1,"sum(k=0,n,binomial(4*n+k-1,k)*binomial(4*n+k,n-k))"
 A379028,1,multiplicative,,,,A000005(e+1)
+A379084,0,formula,,5000,1,"sum(k=0,floor(n/2),binomial(2*n+k-1,k)*binomial(2*n+k,n-2*k))"
+A379085,0,formula,,5000,1,"sum(k=0,floor(n/3),binomial(2*n+k-1,k)*binomial(2*n+k,n-3*k))"
+A379086,0,formula,,5000,1,"sum(k=0,floor(n/2),binomial(3*n+k-1,k)*binomial(3*n+k,n-2*k))"
+A379087,0,formula,,5000,1,"sum(k=0,floor(n/3),binomial(3*n+k-1,k)*binomial(3*n+k,n-3*k))"
 A379092,1,constant,,,,sqrt(3)*sqrt(Gamma(1/3))^3/(2*pi)
 A379101,0,constant,,,,log(2)/4
 A379108,1,multiplicative,,,,"sum(k,0,e,A000203(p^k)*(1 if e-k=0; -1 if p=2 and (e-k)=1; 0 if p=2 and (e-k)>1 and p>2; (-((p)+1=2^valuation((p)+1,2)))^(e-k)))"
@@ -15,6 +22,7 @@ A379134,1,constant,,,,sqrt(477/436+97*sqrt(5)/218)
 A379135,1,constant,,,,(11+3*sqrt(5))/12
 A379136,1,constant,,,,arccos(-(80+9*sqrt(5))/109)
 A379182,0,recurrence,proven,4 0 -2 -21 8 8 34 -12 20 -28 6 -24 20 -13 12 -4 2 -1,0 1 21 58 149 566 1676 5482 18021 59665 199700 670517 2259384 7624878 25759564 87078065 294452965 995889190,
+A379207,1,formula,,10000000000,,2*A000040(n+1)-A001223(n)^2
 A379210,1,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 3 4 11 19 32 35 52 68,
 A379211,1,recurrence,proven,1 0 0 1 -1,2 7 8 13 17,
 A379214,0,constant,,,,(sqrt(3)+sqrt(5)+2*sqrt(6))/(8*sqrt(2))
@@ -35,6 +43,18 @@ A379389,1,constant,,,,arccos(-(19+8*sqrt(5))/41)
 A379391,0,constant,,,,sqrt(pi^2-4)/(2*pi^2)
 A379392,0,constant,,,,3*sqrt(3)/(4*pi^2)
 A379394,0,constant,,,,(sqrt(pi^2-4)+pi-2*arccos(2/pi))/(4*pi^2)
+A379411,1,formula,,,,n+floor(n*exp(1/4))+floor(n*exp(1/4)^2)
+A379412,1,formula,,,,n+floor(n/exp(1/4))+floor(n*exp(1/4))
+A379413,1,formula,,,,n+floor(n*exp(1/4)/exp(3/4))+floor(n*exp(1/2)/exp(3/4))
+A379414,1,formula,,,,"n+floor(n*root(3,4))+floor(n*root(3,4)^2)"
+A379415,1,formula,,,,"n+floor(n/root(3,4))+floor(n*root(3,4))"
+A379416,1,formula,,,,"n+floor(n/root(3,4))+floor(n/root(3,4)^2)"
+A379417,1,formula,,,,"n+floor(n*root(3/2,4))+floor(n*root(3/2,4)^2)"
+A379418,1,formula,,,,"n+floor(n/root(3/2,4))+floor(n*root(3/2,4))"
+A379419,1,formula,,,,"n+floor(n/root(3/2,4))+floor(n/root(3/2,4)^2)"
+A379420,1,formula,,,,"n+floor(n*root(5,4))+floor(n*root(5,4)^2)"
+A379421,1,formula,,,,"n+floor(n/root(5,4))+floor(n*root(5,4))"
+A379422,1,formula,,,,"n+floor(n/root(5,4))+floor(n/root(5,4)^2)"
 A379457,1,multiplicative,,,,"root(p,e)"
 A379467,0,constant,,,,(1+sqrt(3))/3
 A379468,0,constant,,,,sqrt(3)/(4-sqrt(2))
@@ -46,6 +66,8 @@ A379484,1,multiplicative,,,,"3^valuation(((nextprime(p))^(2*e+1)-1)/((nextprime(
 A379497,1,multiplicative,,,,-3*(-2)^(e-1) if p=2; -(p+1) if e=1 and p>2; p if e=2; 0 if e>=3
 A379508,0,recurrence,proven,35 -35 1,1 97 3361,
 A379509,0,recurrence,proven,40 -206 40 -1,7 127 3527 115199,
+A379510,1,formula,,,,"n+floor(n/root(2,4))+floor(n/root(2,4)^2)"
+A379511,1,formula,,,,"floor(n*(root(2,4)+root(2,4)^(-1)))"
 A379530,0,recurrence,proven,0 7 0 8,1 3 8 23,
 A379531,0,constant,,,,(3*sqrt(6)-7)*pi/3
 A379533,0,constant,,,,(sqrt(13)-1)/36
@@ -53,7 +75,12 @@ A379534,0,constant,,,,(9*sqrt(65)-55)/320
 A379540,0,recurrence,proven,5 -10 10 -5 1,0 0 3 16 60 168,
 A379550,1,recurrence,proven,13 -72 229 -489 797 -1075 1219 -1188 1028 -772 519 -315 158 -82 27 -13 2 -1,1 9 49 189 651 2138 6847 21805 69781 225260 734119 2413746 7995417 26639534 89150537 299309821 1007213417 3394930835,
 A379556,2,constant,,,,sqrt(5312)
+A379577,0,formula,,500,,(n!)^n+n^n
 A379601,2,constant,,,,(120*e^6-600*e^5+960*e^4-540*e^3+80*e^2-e)/120
+A379610,0,formula,,500,,"sum(k=0,n,binomial(2*k,k)^4*binomial(n,k)^2*sum(j=0,n,binomial(j+k,j-k)^2*binomial(2*k,n-j)*binomial(2*k,j-k)))"
+A379612,0,formula,,100000,2 1,(n+2)*(n+1)^(n-2)
+A379613,0,formula,,100000,0,n^(n-1)-2*(n+1)^(n-2)
+A379681,1,formula,,10000000000000,,A056239(n)+A003963(n)
 A379703,0,recurrence,proven,1 3 -3 -3 3 1 -1,0 0 0 6 18 31 57 80 125,
 A379708,2,constant,,,,sqrt(22626/5+9738/sqrt(5))
 A379709,2,constant,,,,sqrt(88590+39612*sqrt(5))/5
@@ -65,6 +92,8 @@ A379745,1,recurrence,proven,10 -38 68 -57 18,0 0 3 20 95,
 A379766,2,recurrence,proven,1 0 2 -2 0 -1 1,4 9 16 16 24 36 36,
 A379799,1,constant,,,,"solve(2^x+x-5,1.7)"
 A379800,1,constant,,,,(1+sqrt(6))/2
+A379801,0,formula,,,,round(n*(1+sqrt(6))/2)
+A379805,0,formula,,,0,floor(n*(1+sqrt(6))/2)
 A379812,1,multiplicative,,,,(p^(e+1)-1)*(p^(2*e+2)-1)/((p-1)*(p^2-1))
 A379813,1,multiplicative,,,,(p^(e+1)-1)*(p^(3*e+3)-1)/((p-1)*(p^3-1))
 A379814,1,multiplicative,,,,(p^(2*e+2)-1)*(p^(3*e+3)-1)/((p^2-1)*(p^3-1))

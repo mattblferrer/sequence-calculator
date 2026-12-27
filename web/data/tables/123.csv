@@ -15,6 +15,7 @@ A123020,0,recurrence,proven,6 -9 2,1 1 2,
 A123056,0,recurrence,proven,40 -206 40 -1,0 4 108 3500,
 A123057,0,recurrence,proven,40 -206 40 -1,0 8 216 7000,
 A123092,0,constant,,,,(pi^2-8)/16
+A123094,0,formula,,,,n*(n+1)*(2*n+1)*(105*n^10+525*n^9+525*n^8-1050*n^7-1190*n^6+2310*n^5+1420*n^4-3285*n^3-287*n^2+2073*n-691)/2730
 A123095,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 1 2049 179196 4373500 53201625 415998681 2393325424 10983260016 42364319625 142364319625 427675990236 1170684360924,
 A123102,0,recurrence,proven,1 1 3,1 0 1,
 A123108,0,recurrence,proven,1 1 -1,1 0 1 1,
@@ -24,6 +25,8 @@ A123115,0,recurrence,proven,40 -206 40 -1,0 2 96 3430,
 A123116,0,recurrence,proven,40 -206 40 -1,0 4 192 6860,
 A123122,1,recurrence,proven,2 -1,0 5 7 10 12 14 15 17 19 20 21 22 24 25,
 A123127,1,recurrence,proven,-1 -2 -3 -3 6 -1 1 0 1 -1,-1 -3 -4 1 49 -42 -57 -31 140 497,
+A123129,1,formula,,100000,,(n+A001223(n))^(n-1)
+A123134,1,formula,,10000000000,,A000040(n)*(A000040(n+1)+1)
 A123138,1,recurrence,proven,0 1,263514 513642,
 A123166,0,recurrence,proven,5 -4,1 2 5,
 A123167,1,formula,,,,2*n-1|4*n-2
@@ -48,6 +51,7 @@ A123236,1,recurrence,proven,10 44 -370 -240 2400,1 1 31 134 2094,
 A123259,0,recurrence,proven,-13 -74 -74 -13 -1,3 -7 11 233 -3357,
 A123268,0,recurrence,proven,208 -2718 208 -1,0 8 1372 263640,
 A123270,0,recurrence,proven,5 4,1 1,
+A123276,0,formula,,10,,2^(4^n+(n+1)*2^n-3*2^n+1)
 A123278,0,recurrence,proven,108 -982 108 -1,0 6 500 48114,
 A123282,0,recurrence,proven,208 -2718 208 -1,0 16 2744 527280,
 A123283,0,recurrence,proven,108 -982 108 -1,0 12 1000 96228,
@@ -55,6 +59,9 @@ A123290,2,recurrence,proven,7 -14 8,2 8 36,
 A123296,0,recurrence,proven,3 -3 1,0 25 75,
 A123304,0,recurrence,proven,5 9 1 -2,4 5 43 263,
 A123331,1,multiplicative,,,,(3-(-1)^e)/2 if p=2; 1 if p=3; e+1 if p%6=1; (1+(-1)^e)/2 if p%6=5
+A123332,1,formula,,2000,,"2^n*(product(k=0,n-1,k+1/2)+(n-1)!)"
+A123333,1,formula,,1000,,"3^n*(product(k=0,n-1,k+1/3)+(n-1)!)"
+A123334,1,formula,,1000,,"4^n*(product(k=0,n-1,k+1/4)+(n-1)!)"
 A123335,0,recurrence,proven,-2 1,1 -1,
 A123336,0,recurrence,proven,18 -58 18 -1,0 3 32 405,
 A123344,0,recurrence,proven,-2,1 1,
@@ -65,11 +72,14 @@ A123357,0,recurrence,proven,8 -8,1 6,
 A123358,0,recurrence,proven,15 -25,1 10,
 A123362,0,recurrence,proven,6 5,1 1,
 A123363,0,recurrence,proven,3 -2 -2 3 -1,-1 2 7 28 63,
+A123367,4,formula,,200000,,(n!-2^n)/8
+A123373,1,formula,,100,,"sum(k=1,n,sum(j=1,n,A000040(k)^A000040(j)))"
 A123377,0,recurrence,proven,340 -5798 340 -1,0 10 2916 933470,
 A123378,0,recurrence,proven,1480 -54798 1480 -1,0 60 82308 118528020,
 A123379,0,recurrence,proven,340 -5798 340 -1,0 20 5832 1866940,
 A123380,0,recurrence,proven,1480 -54798 1480 -1,0 120 164616 237056040,
 A123381,0,recurrence,proven,340 -5798 340 -1,0 40 11664 3733880,
+A123385,2,formula,,100000,,(n!)^2/2
 A123392,-3,recurrence,proven,1 2 2 1,0 0 0 1,
 A123393,0,recurrence,proven,928 -26942 928 -1,0 32 27000 24193888,
 A123394,0,recurrence,proven,928 -26942 928 -1,0 64 54000 48387776,
@@ -89,20 +99,34 @@ A123552,0,recurrence,proven,1 0 1 0 -1,1 1 1 2 3,
 A123565,1,multiplicative,,,,0 if p=2; (p-3)*p^(e-1) if p>2
 A123569,0,recurrence,proven,1 1 0 2 -3 -1 -1 -2 2 1 1 1,1 2 3 5 7 12 17 26 37 57 80 119,
 A123589,1,recurrence,proven,1 15 19 -20,1 4 18 93 416,
+A123591,0,formula,,10,,((2^n-1)^(2^n)-1)/(2^n)^2
 A123596,0,recurrence,proven,0 3 0 -3 0 1,0 0 1 1 4 3,
 A123613,0,recurrence,proven,4 -6 6 -9 12 -9 6 -6 4 -1,1 4 20 68 175 392 786 1440 2475 4036,
 A123614,0,recurrence,proven,4 -4 -4 12 -12 4 12 -22 12 4 -12 12 -4 -4 4 -1,1 5 39 175 618 1764 4420 9900 20439 39325 71603 124215 207076 333200 520272 790704,
 A123620,0,recurrence,proven,3 3,1 4 16,
+A123636,0,formula,,1000,,"1+sum(k=2,n,floor((k+1)/2)!*n!/(n-floor(k/2))!)"
+A123637,0,formula,,500,,"sum(k=0,2*n,floor((k+2)/2)!*n!/(n-floor((k+1)/2))!)"
+A123642,0,formula,,200000,,n!-2^n
 A123650,1,recurrence,proven,6 -15 20 -15 6 -1,4 45 280 1105 3276 8029,
+A123651,1,formula,,,,1+n^2+n^3+n^5+n^7+n^11+n^13+n^17
+A123652,1,formula,,,,1+n^2+n^3+n^5+n^7+n^11+n^13+n^17+n^19+n^23+n^29+n^31+n^37+n^41
 A123654,1,recurrence,proven,1 0 6 -6 0 -1 1,0 264 1491 2427 3811 10764 16180,
 A123656,1,recurrence,proven,7 -21 35 -35 21 -7 1,3 81 811 4353 16251 47953 120051,
 A123657,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,4 593 20494 266497 1969376 10125649 40473658 134483969 387958492 1001010001,
 A123658,1,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,5 1617 79543 1315073 11735001 70591825 322948907 1208225793 3874742893 11001010001 28297158495,
+A123659,1,formula,,,,1+n^4+n^6+n^9+n^10+n^14
 A123667,1,multiplicative,,,,(2*p)^e
+A123680,0,formula,,2000,1,"sum(k=0,n,binomial(n+k-1,k)*k!)"
 A123684,1,recurrence,proven,0 2 0 -1,1 1 4 2,
+A123691,1,formula,,50000,,6*(3*n-2)!/(n!*(n-1)!*(n+2)!)
 A123720,1,recurrence,proven,4 -5 2,2 4 9,
+A123732,1,constant,,,,"product(1+(prime(k)^3-prime(k)^2+1)/((prime(k)-1)^2*(prime(k)+1)*(prime(k)^2+prime(k)+1)),1)"
+A123733,1,constant,,,,"product(1+(prime(k)^4-prime(k)^3+1)/((prime(k)-1)^2*(prime(k)^2+prime(k)+1)*(prime(k)^3+prime(k)^2+prime(k)+1)),1)"
+A123734,1,constant,,,,"product(1+(prime(k)^5-prime(k)^4+1)/((prime(k)-1)^2*(prime(k)^3+prime(k)^2+prime(k)+1)*(prime(k)^4+prime(k)^3+prime(k)^2+prime(k)+1)),1)"
 A123752,0,recurrence,proven,0 7,1 2,
 A123761,0,recurrence,proven,0 0 0 0 0 120,1 2 3 12 15 60 60,
+A123855,1,formula,,200,,"sum(k=1,n,sum(j=1,n,A000040(j)^k))"
+A123860,-2,formula,,,,ceiling((7+sqrt(49+24*n))/2)
 A123863,1,multiplicative,,,,-1 if p=2; 0^e if p=3; e+1 if p%6=1; (1+(-1)^e)/2 if p%6=5
 A123864,0,multiplicative,,,1,"1 if p in {3,5}; e+1 if kronecker(-15,p)=1; 1-(e%2) if kronecker(-15,p)=-1"
 A123865,1,recurrence,proven,5 -10 10 -5 1,0 15 80 255 624,
@@ -121,6 +145,7 @@ A123892,0,recurrence,proven,3 -3 6 -2 2,1 3 9 24 63,
 A123893,0,recurrence,proven,4 -6 18 -11 22 -6 6,1 4 16 58 208 750 2708,
 A123894,0,recurrence,proven,5 -10 40 -35 105 -50 100 -24 24,1 5 25 115 525 2405 11025 50525 231525,
 A123908,0,recurrence,proven,0 1 2 2 1,1 1 2 3 6,
+A123918,0,formula,,20,,A000045(A000032(n))-A000032(A000045(n))
 A123919,1,recurrence,proven,1 0 0 0 0 1 -1,0 1 1 2 2 2 2,
 A123920,1,recurrence,proven,1 0 0 0 0 1 -1,1 2 1 2 2 2 3,
 A123932,0,recurrence,proven,1,1 4,
@@ -138,4 +163,5 @@ A123959,1,recurrence,proven,0 4 8 -8 -8,1 0 4 8 8,
 A123960,1,recurrence,proven,11 -45 80 -49,0 0 0 2,
 A123968,1,recurrence,proven,3 -3 1,-2 1 6,
 A123972,0,recurrence,proven,4 -6 4 -1,1 -1 1 13,
+A123989,0,formula,,20000,0,(A001008(2*n)/A002805(2*n))*(2*n)!/n!
 A123991,0,recurrence,proven,2 3 -4 -10 0 24 12 -27 -34 11 48 11 -34 -27 12 24 0 -10 -4 3 2 -1,1 2 6 14 29 56 107 186 320 530 851 1332 2051 3074 4544 6602 9444 13322 18579 25564 34827 46954,

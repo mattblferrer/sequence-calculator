@@ -135,3 +135,4 @@ vector<NativeSequence> constant_digits();
 vector<NativeSequence> formula_table();      // formula_table.cpp, the family FM
 vector<NativeSequence> formula_functions();  // formula_functions.cpp, the sequences of FM written by hand
 NativeSequence read_constant(const TableRow &row);
+NativeSequence read_continued_fraction(const TableRow &row);  // continued_fractions.cpp, the family CF

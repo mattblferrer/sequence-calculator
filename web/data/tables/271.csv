@@ -7,21 +7,30 @@ A271114,0,recurrence,proven,2 -1,2 7 13,
 A271115,1,recurrence,proven,0 0 80640398 0 0 -1,1 50049 410924801 491565199 4035971329551 33137139500710799,
 A271176,0,recurrence,proven,5 -8 5 -2,1 1 4 13,
 A271180,0,recurrence,proven,5 -7 1 4 -4 1,1 1 5 15 45 125,
+A271182,1,formula,,12,,A000203(A000040(n)^n)*A000010(A000040(n)^n)
 A271208,0,recurrence,proven,6 -15 20 -15 6 -1,-1 1 33 245 1027 3129,
 A271209,0,recurrence,proven,6 -15 20 -15 6 -1,1 3 35 247 1029 3131,
+A271213,0,formula,,100000,1,2^(n-2)*(n!+floor(n/2)!)
+A271216,0,formula,,200000,,2^n*floor(n/2)!
 A271220,0,recurrence,proven,1,6 66 1236,
 A271231,0,multiplicative,,,0,"coeff(1/(1-(curve(0,1,0,1,0))*x+(0 if p in {2,3}; p)*x^2))"
+A271266,0,formula,,20000,,"product(k=1,n,k^2+21)"
 A271268,0,recurrence,proven,0 0 0 0 1,8 88 1664 17144 17112 1214,
 A271324,0,recurrence,proven,1 0 0 1 -1,0 2 4 6 5,
 A271346,1,recurrence,proven,1 0 0 0 0 1 -1,4 6 8 12 14 16 24,
 A271350,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 3 9 27 81 77 65 29 4 12 36 25 75 59 11 33 16 48 61 17 51 70 44 49 64 26 78 68 38 31 10 30 7 21 63 23 69 41 40 37 28,
+A271351,0,formula,,2000000,,3^n%131
+A271352,0,formula,,2000000,,3^n%211
 A271357,0,recurrence,proven,3 -1,3 10,
 A271358,0,recurrence,proven,3 -1,4 13,
 A271359,0,recurrence,proven,3 -1,5 16,
 A271378,0,recurrence,proven,0 0 1,1 5 25,
 A271379,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 5 25 24 19 95 71 52 58 88 36 79 92 56 78 87 31 54 68 37 84 16 80 97 81,
+A271380,0,formula,,1000000,,5^n%163
+A271385,0,formula,,500,,"product(k=0,floor((n-1)/2),(n-2*k)^(n-2*k))"
 A271388,0,recurrence,proven,6 -8 2 1,0 1 2 6,
 A271389,0,recurrence,proven,5 -8 4 1 -1,0 1 6 22 66,
+A271390,0,formula,,100000,,(2*n+1)^(2*floor((n-1)/2)+1)
 A271391,0,recurrence,proven,0 3 0 -3 0 1,1 1 5 9 13 25,
 A271427,0,recurrence,proven,6 7,0 7,
 A271470,1,recurrence,proven,1 0 80640398 -80640398 0 -1 1,1 2241 18395521 22005481 180674890281 1483422094617961 1774530705782041,
@@ -35,6 +44,7 @@ A271528,0,recurrence,proven,111 -1110 1000,0 6 726,
 A271529,1,constant,,,,sqrt(e)*(sqrt(e)+sqrt(e+4))/2
 A271532,0,recurrence,proven,-4 -6 -4 -1,1 -32 123 -304,
 A271535,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 25 196 900 3025 8281,
+A271547,0,constant,,,,"product((1+1/(2*prime(k)))*sqrt(1-1/prime(k)),1)"
 A271563,0,constant,,,,(pi-2*sqrt(1+sqrt(2))*arctan(2*sqrt(2+10*sqrt(2))/7))/sqrt(2)
 A271566,1,recurrence,proven,0 0 2 0 0 -1,2 3 1 1 3 1 2 4,
 A271567,0,recurrence,proven,6 -15 20 -15 6 -1,1 17 87 287 742 1638,
@@ -45,12 +55,14 @@ A271625,1,recurrence,proven,3 -3 1,3 13 27,
 A271636,0,recurrence,proven,4 -6 4 -1,0 28 152 468,
 A271638,1,recurrence,proven,6 -13 12 -4,1 10 48 170,
 A271649,1,recurrence,proven,3 -3 1,4 8 16,
+A271654,1,formula,,1000000,,"sumdiv(k,n,binomial(n-1,k-1))"
 A271662,0,recurrence,proven,6 -15 20 -15 6 -1,1 10 49 164 434 980,
 A271663,0,recurrence,proven,6 -15 20 -15 6 -1,1 9 41 131 336 742,
 A271675,1,recurrence,proven,1 2 -2 -1 1,0 4 7 15 20,
 A271713,1,recurrence,proven,1 2 -2 -1 1,2 3 7 10 18,
 A271723,1,recurrence,proven,1 2 -2 -1 1,3 4 8 11 19,
 A271740,0,recurrence,proven,3 -3 1,2 3 10,
+A271742,0,constant,,,,"product(1/(1-1/prime(k))^7*(1-7/prime(k)),5)"
 A271743,4,recurrence,proven,6 -11 6,10 15 29 63,
 A271744,5,recurrence,proven,10 -35 50 -24,30 59 139 365 1039,
 A271745,6,recurrence,proven,15 -85 225 -274 120,104 250 692 2110 6932 24190,
@@ -59,10 +71,14 @@ A271747,8,recurrence,proven,28 -322 1960 -6769 13132 -13068 5040,1754 5649 20085
 A271748,9,recurrence,proven,36 -546 4536 -22449 67284 -118124 109584 -40320,8280 29874 117488 495408 2215148 10419024 51235748 262138728 1389893708,
 A271749,10,recurrence,proven,45 -870 9450 -63273 269325 -723680 1172700 -1026576 362880,42294 168509 724731 3321545 16075611 81602489 432156891 2377526345 13540170651 79588371929,
 A271751,0,recurrence,proven,1 0 0 0 -1 1,0 1 2 3 4 5,
+A271777,0,formula,,2000,,"sum(k=1,n,(-1)^(n-k)*k/((n+1)^2+(k-1)*(n+1))*binomial(n+1,k+1)*binomial(n+k,k)^2)"
 A271779,0,recurrence,proven,4 -6 4 -1,11 19 37 71,
+A271780,0,constant,,,,"product(1-2/(prime(k)*(prime(k)-1)),2)"
 A271785,0,recurrence,proven,2 1 -2 -1,0 3 4 9,
 A271786,0,recurrence,proven,2 1 -2 -1,2 10 18 38,
+A271798,0,constant,,,,"product(1-(prime(k)^2-(prime(k)-1)^2)/(prime(k)^2*(prime(k)-1)),1)"
 A271800,0,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,0 1 2 3 4 5 4 3 2 1,
+A271823,1,formula,,1000000,4,"binomial(2*n-4,n-1)*(n+3)/n"
 A271827,0,recurrence,proven,3 -3 2 -1,1 2 3 7 13 23,
 A271828,1,recurrence,proven,4 -6 4 -1,1 2 15 64,
 A271830,0,recurrence,proven,2 -2 2 -2 2 -1,3 2 1 4 5 6,
@@ -70,7 +86,9 @@ A271832,0,recurrence,proven,1 0 0 0 0 -1 1,0 1 2 3 4 5 6,
 A271833,0,recurrence,proven,1 0 0 0 0 0 0 1 -1,1 3 5 7 2 4 6 8 9,
 A271836,1,constant,,,,"cbrt(3)/root(2,6)"
 A271859,0,recurrence,proven,1 0 0 0 0 0 0 0 0 0 1 -1,0 1 2 3 4 5 6 5 4 3 2 1,
+A271869,0,constant,,,,"product(1-(prime(k)^3-(prime(k)-1)^3)/(prime(k)^3*(prime(k)-1)),1)"
 A271870,0,recurrence,proven,6 -15 20 -15 6 -1,1 12 66 236 651 1512,
+A271877,0,constant,,,,"product(1-(prime(k)^4-(prime(k)-1)^4)/(prime(k)^4*(prime(k)-1)),1)"
 A271893,0,recurrence,proven,2 4 -6,1 3 8,
 A271894,0,recurrence,proven,2 4 -6,1 3 7,
 A271895,0,recurrence,proven,2 4 -6,1 2 6,
@@ -87,7 +105,10 @@ A271937,0,recurrence,proven,2 0 -2 1,1 5 13 24,
 A271939,1,recurrence,proven,11 -24,8 88,
 A271944,0,recurrence,proven,1 9 -1,0 2 4,
 A271945,0,recurrence,proven,1 9 -1,0 0 4,
+A271946,0,formula,,200,,"product(k=0,n,(6*k)!)"
+A271947,0,formula,,200,,"product(k=0,n,(7*k)!)"
 A271970,1,recurrence,proven,1 0 1 0 1,1 0 1 0 1,
+A271971,0,constant,,,,"6/pi^2*sum(1/(prime(k)*(prime(k)+1)),1)"
 A271972,0,recurrence,proven,4 -7,1 7,
 A271994,2,recurrence,proven,2 1 -4 1 2 -1,8 16 34 52 84 116,
 A271995,2,recurrence,proven,2 1 -4 1 2 -1,7 15 33 51 83 115,

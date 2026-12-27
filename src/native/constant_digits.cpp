@@ -133,6 +133,15 @@ static double most_places(const vector<Ingredient> &ingredients) {
     return min(least, floor(places / unit) * unit);  // two digits are enough
 }
 
+Practical practical(const string &expression) {
+    const vector<Ingredient> ingredients = ingredients_of(expression);
+    string method;
+    set<string> said;
+    for (const Ingredient &ingredient : ingredients)
+        if (said.insert(ingredient.method).second) method += " " + ingredient.method;
+    return {(ll)most_places(ingredients), method};
+}
+
 // All digits up to this many places after the point (or before it, if negative), as one whole number in that base. Starts
 // again with more places until it is certain. sum(1/10^(3^k),0) needs the most, because it has 118,097 zeros in a row.
 static BigInt certain_digits(const Constant &constant, ll places, Limits &limits) {
@@ -162,17 +171,14 @@ static vector<Num> digits_until(const Constant &constant, ll n, Limits &limits) 
 }
 
 static NativeSequence digits_of(const Constant &constant) {
-    const vector<Ingredient> ingredients = ingredients_of(constant.expression);
+    const Practical known = practical(constant.expression);
     string method = "Computes " + constant.expression + " with a bound for the error, and with more places until the digit is "
                     "certain.";
     if (constant.base != 10) method += " Then converts it to base " + std::to_string(constant.base) + ".";
-    set<string> said;
-    for (const Ingredient &ingredient : ingredients)
-        if (said.insert(ingredient.method).second) method += " " + ingredient.method;
     return {.id = constant.id, .offset = constant.offset,
-            .largest = (ll)(most_places(ingredients) / log10(constant.base)),
+            .largest = (ll)((double)known.places / log10(constant.base)),
             .compute = [constant](const Num &n, Limits &limits) { return Num(digit_of(constant, n.small(), limits)); },
-            .method = method,
+            .method = method + known.method,
             .list = [constant](ll n, Limits &limits) { return digits_until(constant, n, limits); },
             .slow_alone = true};
 }

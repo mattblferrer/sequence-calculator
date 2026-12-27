@@ -1,8 +1,12 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A366012,0,formula,,500,,"1/(n+1)*sum(k=0,n,binomial(n+k,k)*binomial(n*(n+1),n-k))"
 A366019,0,constant,,,,cbrt(3)*(sqrt(2)/7-37*pi/315+4/15*arctan(sqrt(2))+113*log(3)/(210*sqrt(2)))
+A366038,0,formula,,500,,"1/(n+1)*sum(k=0,n,binomial(n+k,k)*binomial(n*(n+1),n-k)*n^k)"
 A366043,1,recurrence,proven,0 1 2 1,1 2 1 4,
 A366044,1,recurrence,proven,0 1 2 3 2 1,0 1 3 7 10 19,
 A366045,1,recurrence,proven,0 1 2 3 2 1,1 2 4 4 11 20,
+A366108,3,formula,,2000000,,"floor(binomial(n-1,floor((n-1)/2))/2)"
+A366109,3,formula,,100000,,floor(n!*(3*floor(n/2)!*ceiling(n/2)!+3*floor((n+2)/2)!*ceiling((n-2)/2)!-6*floor(n/2)!*ceiling((n-2)/2)!)^(-1))
 A366126,1,multiplicative,,,,p^e if e%3=0; 1
 A366131,0,recurrence,proven,2 3 -6,0 0 2 2,
 A366143,0,recurrence,proven,0 1 0 2 0 0 0 0 0 -1,1 1 1 1 1 2 3 5 6 9,
@@ -13,14 +17,23 @@ A366148,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e<=2; 1
 A366151,0,recurrence,proven,4 -6 4 -1,0 4 20 54,
 A366166,1,constant,,,,sqrt(pi)/(3*sqrt(3))*(Gamma(1/3)/Gamma(5/6))^3
 A366185,0,constant,,,,"solve(x^5+3*x^4+4*x^3+x-1,0.45)"
+A366203,1,formula,,2000,,"1/n*sum(k=0,n-1,binomial(n+k-1,k)*binomial(3*n,n-k-1)*(n-3)^k)"
+A366204,1,formula,,2000,,"1/n*sum(k=0,n-1,binomial(n+k-1,k)*binomial(4*n,n-k-1)*(n-3)^k)"
 A366244,1,multiplicative,,,,"p^sum(k,0,log(e,4),bitand(e,4^k))"
 A366245,1,multiplicative,,,,"p^sum(k,0,log(e,4),bitand(e,2*4^k))"
 A366248,2,constant,,,,sqrt(666)
+A366305,1,formula,,200,,"product(k=1,n,k^n+(k-1)^n)"
+A366306,1,formula,,200,,"product(k=1,n,k^n-(k-1)^n)"
 A366308,1,multiplicative,,,,"2^sum(k,0,log(e,4),bitand(e,4^k)!=0)"
 A366309,1,multiplicative,,,,"2^sum(k,0,log(e,4),bitand(e,2*4^k)!=0)"
+A366313,0,formula,,10000,,"product(k=0,2*n,n^2+k^2)"
 A366314,0,recurrence,proven,1 3 9,0 1 4,
 A366316,0,constant,,,,Gamma(1/10)/(Gamma(2/15)*Gamma(7/15))
+A366329,1,formula,,200,,"product(k=1,n,sum(j=1,k,j^n))"
+A366342,1,formula,,200,,"product(k=1,n,sum(j=1,k,j^k))"
 A366349,0,constant,,,,(3*log(2)^2-2*gamma*log(2))/4
+A366355,0,formula,,200,1,"(1-1/n)^n*product(k=1,n,sum(j=1,k,n^j))"
+A366369,0,formula,,2000000,,A003418(n)/A003418(floor(n/2))
 A366415,4,recurrence,proven,1 7 -7 -18 18 20 -20 -8 8,10 34 78 222 362 938 1326 3246 4242,
 A366423,1,multiplicative,,,,p^(e+1-p) if e%p=0; p^(e+1)
 A366424,0,recurrence,proven,0 0 0 0 0 1,3 3 2 2 2 4,
@@ -29,6 +42,8 @@ A366458,0,recurrence,proven,3 -3 1,-81 3 89,
 A366478,0,recurrence,proven,5 -10 10 -5 1,1 2 8 40 137,
 A366488,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,0 0 186 16104 381300 4438920 32981550 179756976 780903144 2852823600 9090909090 25937424600,
 A366489,0,recurrence,proven,14 -91 364 -1001 2002 -3003 3432 -3003 2002 -1001 364 -91 14 -1,0 0 630 122640 5162220 93900240 1004668770 7453000800 42288908760 195528140640 769230769230 2655593241840 8230246567620 23298085122480,
+A366490,0,formula,,,,(n^17-n)/17
+A366491,0,formula,,,,(n^19-n)/19
 A366506,1,recurrence,proven,2 0 -1,4 6 7,
 A366508,1,recurrence,proven,3 0 -3 1,2 10 17 50,
 A366511,1,recurrence,proven,6 -12 9 -2,8 16 35 80,
@@ -36,11 +51,14 @@ A366515,1,recurrence,proven,27 227 -1679 36 4614 600 -1008 -144,27 1183 33033 11
 A366516,1,recurrence,proven,4 14 -18 -36 22 17 -6 -2,4 44 178 1112 6114 35426 201870 1157984,
 A366542,1,recurrence,proven,5 -9 7 -2,2 6 14 30 56 100,
 A366565,0,constant,,,,"solve(x*2^(1/x)-e,0.32)"
+A366586,1,constant,,,,"product(1+1/(2*prime(k)^2),1)"
+A366587,0,constant,,,,"product(1-1/(3*prime(k)^2),1)"
 A366599,1,constant,,,,arcsinh(e)
 A366619,1,recurrence,proven,0 1 1 0 -1,4 1 2 5 6,
 A366626,1,recurrence,proven,2 -2 2 -2 2 -2 2 -2 2 -2 2 -1,5 2 1 4 7 10 3 6 9 12 11 8,
 A366643,1,multiplicative,,,,"1 if p in {2,3,5,149}; e+1"
 A366717,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,11 11 11 5 11 7 11 5 11 11 11 5,
+A366723,1,formula,,1000000,,"sum(k=1,n,(-1)^(k-1)*binomial(floor(n/k)+4,5))"
 A366742,1,multiplicative,,,,A006519(e)+1
 A366743,1,multiplicative,,,,p^(A006519(e))+1
 A366744,1,multiplicative,,,,(p^(A006519(e)+1)-1)/(p-1)
@@ -48,6 +66,8 @@ A366763,1,multiplicative,,,,"max(e,2)"
 A366764,1,multiplicative,,,,p+1 if e=1; (p^(e+1)-1)/(p-1)-p^2 if e>=2
 A366765,1,multiplicative,,,,p if e<=2; p^e
 A366789,1,multiplicative,,,,(A000265(primepi(p)))^e
+A366813,1,formula,,,,"sumdiv(k,n,(-1)^(n/k-1)*binomial(k+2,3))"
+A366814,1,formula,,,,"sumdiv(k,n,(-1)^(n/k-1)*binomial(k+3,4))"
 A366815,1,recurrence,proven,5 -10 10 -5 1,448 3544 14294 40420 92348,
 A366816,1,recurrence,proven,4 -6 4 -1,232 1296 3868 8624,
 A366817,1,recurrence,proven,4 -6 4 -1,64 298 752 1476,
@@ -60,10 +80,25 @@ A366903,1,multiplicative,,,,"1+sum(k,1,e,(p^k if A000120(k)%2=1; 0))"
 A366904,1,multiplicative,,,,"1+sum(k,1,e,(p^k if A000120(k)%2=0; 0))"
 A366905,1,multiplicative,,,,"p^last(k,e,A000120(k)%2=1)"
 A366906,1,multiplicative,,,,"p^last(k,e,A000120(k)%2=0)"
+A366915,1,formula,,1000000,,"sum(k=1,n,(-1)^k*k^2*floor(n/k))"
+A366919,1,formula,,2000,,"sum(k=1,n,(-1)^k*k^n*floor(n/k))"
 A366932,0,recurrence,proven,5 -10 10 -5 1,3 9 51 255 855,
+A366937,1,formula,,1000000,,"sum(k=1,n,(-1)^(k-1)*binomial(k+1,2)*floor(n/k))"
+A366938,1,formula,,1000000,,"sum(k=1,n,(-1)^(k-1)*binomial(k+2,3)*floor(n/k))"
+A366939,1,formula,,1000000,,"sum(k=1,n,(-1)^(k-1)*binomial(k+3,4)*floor(n/k))"
 A366940,1,recurrence,proven,1,3 6 13 36 66 96 123 97 83 87 0,
 A366941,1,recurrence,proven,0 25,7 25,
+A366967,1,formula,,2000000,,"sum(k=2,n,binomial(k,2)*floor(n/k))"
+A366968,1,formula,,10000000000000000,,A006218(n)-n-floor(n/2)
+A366969,1,formula,,2000000,,"sum(k=3,n,(k-2)*floor(n/k))"
+A366970,1,formula,,2000000,,"sum(k=3,n,binomial(k-1,2)*floor(n/k))"
+A366971,1,formula,,2000000,,"sum(k=3,n,binomial(k,3)*floor(n/k))"
+A366972,1,formula,,10000000000000000,,A006218(n)-n-floor(n/2)-floor(n/3)
+A366978,1,formula,,50000,,"sum(k=1,n,binomial(floor(n/k)+n,n+1))"
 A366981,1,recurrence,proven,-2 -3 -3 -2 0 2 3 3 2 1,0 0 1 1 1 1 0 1 1 1,
+A366983,1,formula,,2000000,,"sum(k=1,n,(k+1)*floor(n/k))"
+A366984,1,formula,,2000000,,"sum(k=1,n,binomial(k+2,2)*floor(n/k))"
+A366985,1,formula,,2000000,,"sum(k=1,n,binomial(k+3,3)*floor(n/k))"
 A366990,1,multiplicative,,,,"1+sum(k,2,e,(p^k if A010051(k)=1; 0))"
 A366991,1,multiplicative,,,,primepi(e)+2
 A366992,1,multiplicative,,,,"1+p+sum(k,2,e,(p^k if A010051(k)=1; 0))"

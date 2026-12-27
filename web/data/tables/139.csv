@@ -2,7 +2,41 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A139011,0,recurrence,proven,4 -5,1 2,
 A139030,0,recurrence,proven,8 -25,1 4,
 A139031,1,recurrence,proven,8 -25,3 24,
+A139049,1,formula,,20000000000,,A000040(n)+6
+A139089,4,formula,,10000,,A000040(n)!/9+1
 A139098,0,recurrence,proven,3 -3 1,0 8 32,
+A139149,2,formula,,200000,,(n!+2)/2
+A139150,3,formula,,200000,,(n!+3)/3
+A139151,4,formula,,200000,,(n!+4)/4
+A139152,5,formula,,200000,,(n!+5)/5
+A139153,3,formula,,200000,,(n!+6)/6
+A139154,7,formula,,200000,,(n!+7)/7
+A139155,4,formula,,200000,,(n!+8)/8
+A139156,6,formula,,200000,,(n!+9)/9
+A139157,5,formula,,200000,,(n!+10)/10
+A139159,1,formula,,10000,,A000040(n)!+1
+A139160,1,formula,,10000,,(A000040(n)!+2)/2
+A139161,2,formula,,10000,,A000040(n)!/3+1
+A139162,3,formula,,10000,,(A000040(n)!+4)/4
+A139163,3,formula,,10000,,(A000040(n)!+5)/5
+A139164,2,formula,,10000,,(A000040(n)!+6)/6
+A139165,4,formula,,10000,,A000040(n)!/7+1
+A139166,3,formula,,10000,,(A000040(n)!+8)/8
+A139168,3,formula,,10000,,(A000040(n)!+10)/10
+A139172,2,formula,,200000,,n!/2-1
+A139173,3,formula,,200000,,n!/3-1
+A139174,4,formula,,200000,,(n!-4)/4
+A139175,5,formula,,200000,,(n!-5)/5
+A139176,3,formula,,200000,,(n!-6)/6
+A139177,7,formula,,200000,,(n!-7)/7
+A139183,4,formula,,200000,,(n!-8)/8
+A139184,6,formula,,200000,,(n!-9)/9
+A139185,5,formula,,200000,,(n!-10)/10
+A139189,1,formula,,10000,,A000040(n)!-1
+A139190,1,formula,,10000,,(A000040(n)!-2)/2
+A139192,3,formula,,10000,,(A000040(n)!-4)/4
+A139196,3,formula,,10000,,(A000040(n)!-8)/8
+A139198,3,formula,,10000,,A000040(n)!/10-1
 A139209,0,recurrence,proven,5 -7 2,-1 -1 -1,
 A139222,1,recurrence,proven,2 -1,3 33,
 A139245,1,recurrence,proven,2 -1,4 24,
@@ -20,6 +54,8 @@ A139277,0,recurrence,proven,3 -3 1,0 13 42,
 A139278,0,recurrence,proven,3 -3 1,0 15 46,
 A139279,1,recurrence,proven,2 -1,8 48,
 A139280,1,recurrence,proven,2 -1,9 99,
+A139286,1,formula,,100000,,2^(2*A000040(n)-1)
+A139291,1,formula,,100000,,2^(2*A000040(n)-3)-1
 A139339,1,constant,,,,sqrt(phi)
 A139340,1,constant,,,,cbrt(phi)
 A139341,1,constant,,,,exp((1+sqrt(5))/2)
@@ -30,11 +66,17 @@ A139347,2,constant,,,,-tan((1+sqrt(5))/2)
 A139348,0,constant,,,,-1/tan((1+sqrt(5))/2)
 A139349,2,constant,,,,-1/cos((1+sqrt(5))/2)
 A139350,1,constant,,,,1/sin((1+sqrt(5))/2)
+A139388,1,formula,,,,round((log(744+(12*(n^2-1))^3)/pi)^2)
 A139398,0,recurrence,proven,5 -10 10 -5 2,1 1 1 1 1,
 A139434,0,recurrence,proven,1 -1 1 -1 1 -1 1 -1 1 -1 1 -1 1 -1 1 -1 1 -1 1,1 1 1 1 1 2 3 1 1 2 1 1 1 1 2 1 1 3 2,
 A139438,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 2 3 1 1 3 5 2 1 1 2 1 1 1,
 A139458,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 1 1 1 1 2 3 4 1 1 2 3 1 1 1 2 1 2 1 1 1 3 2 1 1 4 3 2 1,
+A139464,1,formula,,200000,,n!+2*n-1
+A139468,0,formula,,10000,,"sum(k=0,n,binomial(n,3*k+1)^2)"
+A139469,0,formula,,10000,,"sum(k=0,n,binomial(n,3*k+2)^2)"
 A139482,1,recurrence,proven,3 -3 1,1 2 5 11,
+A139486,0,formula,,1000,,"product(k=0,n-1,2^k+2)"
+A139541,0,formula,,50000,,A001147(n)*A001147(2*n)
 A139544,1,recurrence,proven,2 -1,1 2 4 6 10,
 A139566,1,recurrence,proven,0 0 0 0 0 0 0 1,15 26 40 16 37 58 89 145 42 20 4,
 A139570,0,recurrence,proven,3 -3 1,0 8 20,
@@ -76,6 +118,17 @@ A139698,1,recurrence,proven,3 -2,1 26,
 A139700,1,recurrence,proven,3 -2,1 31,
 A139701,1,recurrence,proven,3 -2,1 101,
 A139714,0,recurrence,proven,5 -10 10 -5 2,0 0 1 3 6,
+A139729,0,formula,,1000000,,9^n%4^n
+A139730,0,formula,,1000000,,9^n%5^n
+A139731,0,formula,,1000000,,9^n%6^n
+A139732,0,formula,,1000000,,9^n%7^n
+A139733,0,formula,,1000000,,9^n%8^n
+A139734,0,formula,,500000,,10^n%3^n
+A139735,0,formula,,500000,,10^n%4^n
+A139736,0,formula,,500000,,10^n%6^n
+A139737,0,formula,,500000,,10^n%7^n
+A139738,0,formula,,500000,,10^n%8^n
+A139739,0,formula,,500000,,10^n%9^n
 A139740,0,recurrence,proven,13 -22,0 9,
 A139741,0,recurrence,proven,14 -33,0 8,
 A139742,0,recurrence,proven,15 -44,0 7,
@@ -85,6 +138,7 @@ A139745,0,recurrence,proven,18 -77,0 4,
 A139746,0,recurrence,proven,19 -88,0 3,
 A139747,0,recurrence,proven,20 -99,0 2,
 A139748,0,recurrence,proven,5 -10 10 -5 2,0 0 0 1 4,
+A139754,1,formula,,2000000,,floor(n*2*(3^n-2^n)/2^n)
 A139756,0,recurrence,proven,4 -4,0 0 1,
 A139757,0,recurrence,proven,4 -6 4 -1,1 18 75 196,
 A139760,0,recurrence,proven,17 -16,1 9,
@@ -92,6 +146,7 @@ A139761,0,recurrence,proven,5 -10 10 -5 2,0 0 0 0 1,
 A139763,0,recurrence,proven,1 1 1 2,1 2 3 4,
 A139782,0,recurrence,proven,4 -4 3,1 2 5,
 A139784,0,recurrence,proven,2 0 0 5 -10 0 0 -4 8,0 0 0 0 1 2 4 8 19,
+A139786,0,formula,,1000000,,7^n%6^n
 A139788,0,recurrence,proven,0 0 0 0 1,1 7 3 9 5,
 A139790,0,recurrence,proven,3 0 -4,1 2 3,
 A139792,0,recurrence,proven,17 -16,1 11,

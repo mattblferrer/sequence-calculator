@@ -6,16 +6,30 @@ A372026,3,recurrence,proven,2 -1,12 33 51 86 116 147 178 210,
 A372027,3,recurrence,proven,3 -3 1,12 33 61 96 135 181 233,
 A372047,1,constant,,,,sqrt(3)*Gamma(1/3)/4
 A372048,1,recurrence,proven,2 -2 2 -1,2 3 3 2 4 5 4,
+A372054,0,formula,,20000000000,1,(n+1)*A000040(n)+1
 A372070,1,recurrence,proven,1 2 -2 -1 1,6 10 66 78 190,
 A372076,0,recurrence,proven,3 -3 4,0 1 2,
 A372077,0,recurrence,proven,3 -3 4,0 0 1,
 A372093,1,recurrence,proven,24 -219 988 -2407 3181 -2042 292 280 -96,64 308 2116 16892 143224 1250228 11091536 99371772 895878604,
+A372116,0,formula,,50,,"product(k=0,n,((n+k)!)^k)"
+A372117,0,formula,,50,,"product(k=0,n,binomial(n+k,k)^k)"
 A372148,1,recurrence,proven,6 -11 6,1 14 86 374,
+A372150,0,formula,,20,,"product(k=1,n,(k!)^(k^2))"
+A372184,1,formula,,50000,,2^(1-3*n)*((2*n)!)^2/n
+A372199,1,formula,,50000,,n!*F(n)*(A001008(n)/A002805(n))
 A372225,1,recurrence,proven,3 6 -3 -1,1 6 24 105,
 A372226,1,multiplicative,,,,(p^(3*e+5)-p^(3*e+4)-p^(e+3)+p^e+p^4-p^2)/((p^2-1)*(p^3-1))
 A372227,1,multiplicative,,,,(p^(3*e+3)-1)/(p^3-1)-(p^e-1)/(p-1)
+A372240,0,formula,,2000,,"product(k=1,n,k^floor(sqrt(k)))"
+A372241,0,formula,,2000,,"product(k=1,n,k^ceiling(sqrt(k)))"
 A372242,0,recurrence,proven,0 2 1,1 9 11,
 A372252,0,recurrence,proven,4 -2 -8 5 8 -2 -4 -1,0 1 8 30 100 280 728 1764,
+A372253,1,constant,,,,"sum(1/(k^2+k+1),0)"
+A372255,1,formula,,200000,1,n*(n-2)!+n-1
+A372256,1,formula,,200000,,(n-1)!/2^floor((n-1)/2)+floor((n-1)/2)
+A372264,1,formula,,200000,,n!-n^2+2*n-1
+A372265,1,formula,,200000,,floor((2*n-3+sqrt(1+4*n!))/2)
+A372266,2,formula,,200000,,floor((2*n-3+sqrt(1+8*(n-2)!))/2)
 A372267,0,constant,,,,sqrt((3-2*sqrt(6/5))/7)
 A372268,0,constant,,,,sqrt((3+2*sqrt(6/5))/7)
 A372269,0,constant,,,,sqrt(5-2*sqrt(10/7))/3
@@ -34,6 +48,11 @@ A372331,1,multiplicative,,,,"1 if 2^(log(2*(e+1)-1,2))-e-1=0; 2^(A000120((2^(log
 A372338,1,constant,,,,-4/e+2+3*cosh(1)-2*sinh(1)
 A372339,1,constant,,,,-2+3*cos(1)+2*sin(1)
 A372340,0,constant,,,,-2+3*cosh(1)-2*sinh(1)
+A372363,0,constant,,,,"-sum((-1)^k*k/(k^2+1),0)"
+A372364,0,constant,,,,"-sum((-1)^k*k/(k^2+2),0)"
+A372365,1,constant,,,,"sum(k/(k^3+1),0)"
+A372366,0,constant,,,,"-sum((-1)^k*k/(k^3+1),0)"
+A372367,0,constant,,,,"sum((-1)^k*(k+1)/(k^2+1),0)"
 A372379,1,multiplicative,,,,"p^(2^(log(e+1,2))-1)"
 A372380,1,multiplicative,,,,"log(e+1,2)+1"
 A372381,1,multiplicative,,,,"2^(log(e+1,2))"
@@ -47,6 +66,7 @@ A372426,1,constant,,,,2-(log(pi)-gamma)/log(2)
 A372470,1,multiplicative,,,,"e+1 if (e+1)=2^valuation(e+1,2); 0"
 A372479,1,constant,,,,"sum(sqrt(k)*exp(-k/2),1)"
 A372504,1,multiplicative,,,,"e if (e)=2^valuation(e,2); 0"
+A372544,1,formula,,,,floor(n*exp(1))%2
 A372574,1,multiplicative,,,,(e%2=0) if p<=3; 1
 A372583,1,recurrence,proven,6 -15 20 -15 6 -1,1 17 108 424 1250 3051,
 A372585,0,constant,,,,25/297*pi^2
@@ -75,6 +95,7 @@ A372777,0,constant,,,,(4+5*sqrt(2))/17
 A372778,0,constant,,,,(4+5*sqrt(2))/15
 A372782,1,recurrence,proven,1 3 -3,2 4 7,
 A372806,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 5 2 3 6 8 7 5 8 0 0 2 5 6 0 8 1 9 4 6 2 2 2 7 9 1 2 9 3 2 1 3 8 2 8 4 2 5 0 9 6 0 3 0 7 2 9 8 3 3 5 4 6 7 3 4 9 5 5 1 8 5 6 5 9 4 1 1 0,
+A372829,0,formula,,1000,,"n!*sum(k=0,floor(n/2),k!/(2*k)!)"
 A372830,1,constant,,,,(16+3*sqrt(2))/17
 A372831,1,constant,,,,(16+5*sqrt(2))/15
 A372852,1,recurrence,proven,8 -22 24 -9,1 3 10 35,

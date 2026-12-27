@@ -246,6 +246,14 @@ python scripts/fetch_bfiles.py path\to\oeisdata CD
 python scripts/constants.py path\to\oeisdata build\native\fit_constants    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
+Continued fractions, such as that of pi, and their convergents use the same expressions. One batch at a time, a list, or `CF`
+for the whole family:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata CF-1
+python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
 After adding native sequences, `full_check.py` does these three. To run them alone:
 
 ```powershell
@@ -277,9 +285,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |

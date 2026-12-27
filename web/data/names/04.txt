@@ -852,6 +852,7 @@ A040965 Continued fraction for sqrt(997).
 A040966 Continued fraction for sqrt(998).
 A040967 Continued fraction for sqrt(999).
 A040968 Continued fraction for sqrt(1000).
+A040976 a(n) = prime(n) - 2.
 A040977 a(n) = binomial(n+5,5)*(n+3)/3.
 A041006 Numerators of continued fraction convergents to sqrt(6).
 A041007 Denominators of continued fraction convergents to sqrt(6).
@@ -2095,12 +2096,14 @@ A042963 Numbers congruent to 1 or 2 mod 4.
 A042964 Numbers that are congruent to 2 or 3 mod 4.
 A042965 Nonnegative integers not congruent to 2 mod 4.
 A042968 Numbers not divisible by 4.
+A042970 a(n) = binomial(n, floor(n/2)) mod n.
 A042972 Decimal expansion of i^(-i), where i = sqrt(-1).
 A042974 n 1's followed by a 2.
 A042975 Decimal expansion of sqrt(0.121121112...).
 A042976 Decimal expansion of 0.121121112...^2.
 A042984 Number of n-dimensional partitions of 6.
 A043291 Every run length in base 2 is 2.
+A043301 a(n) = 2^n*Sum_{k=0..n} (n+k)!/((n-k)!*k!*4^k).
 A043547 Odd numbers interspersed with double the previous odd number.
 A043699 a(n)= A000129(n)*A000129(2*n) where A000129(n) are the Pell numbers.
 A044102 Multiples of 36.
@@ -2111,9 +2114,13 @@ A045513 Expansion of 1/((1-x)*(1-x^2)^2*(1-x^3)^2*(1-x^4)^2*(1-x^5)*(1-x^6)).
 A045543 6-fold convolution of A000302 (powers of 4); expansion of 1/(1-4*x)^6.
 A045572 Numbers that are odd but not divisible by 5.
 A045618 Partial sums of A000337(n+4), n >= 0.
+A045621 a(n) = 2^n - binomial(n, floor(n/2)).
 A045623 Number of 1's in all compositions of n+1.
 A045624 Row sums of convolution triangle A030526.
 A045651 L1-coordination sequence for E_8 lattice in Construction A version of the lattice.
+A045661 a(n) = Product_{d|n} (n/d + d).
+A045754 7-fold factorials: a(n) = Product_{k=0..n-1} (7*k+1).
+A045755 8-fold factorials: a(n) = Product_{k=0..n-1} (8*k+1).
 A045771 Number of similar sublattices of index n^2 in root lattice D_4.
 A045794 Consider all quadruples {a,b,c,d} which reach {k,k,k,k} in n steps under map {a,b,c,d}->{|a-b|,|b-c|,|c-d|,|d-a|}; look at max{a,b,c,d}; sequence gives minimal value of this.
 A045797 Evenish numbers (prime to 10 and 10's digit is even).
@@ -2141,9 +2148,14 @@ A045946 Star of David matchstick numbers: a(n) = 6*n*(3*n+1).
 A045947 Triangles in open triangular matchstick arrangement (triangle minus one side) of side n.
 A045949 Number of equilateral triangles formed out of matches that can be found in a hexagonal chunk of side length n in hexagonal array of matchsticks.
 A045950 Number of upward triangles in a Star of David matchstick arrangement of size n.
+A045952 a(n) = 2^(2*n-1)*binomial(2*n,n) + 2^(4*n-1).
 A045991 a(n) = n^3 - n^2.
+A045992 a(n) = binomial(2n,n) - n; number of (weakly) increasing or decreasing maps from 1,...,n to 1,...,n.
 A045993 Expansion of (1-x)/(1 - 10*x + 18*x^2 - 8*x^3).
 A046023 Number of ways to color edges of a tetrahedron using <= n colors.
+A046032 a(n) = (n!)^2 - 1.
+A046033 a(n) = (n!)^3 - 1.
+A046065 a(n) = n^(n+2) - (n+2)^n.
 A046073 Number of squares in multiplicative group modulo n.
 A046090 Consider all Pythagorean triples (X,X+1,Z) ordered by increasing Z; sequence gives X+1 values.
 A046092 4 times triangular numbers: a(n) = 2*n*(n+1).
@@ -2195,16 +2207,24 @@ A046638 Number of cubic residues mod 10^n, or number of distinct n-digit endings
 A046639 Length of A001388(n).
 A046643 From square root of Riemann zeta function: form Dirichlet series Sum b_n/n^s whose square is zeta function; sequence gives numerator of b_n.
 A046644 From square root of Riemann zeta function: form Dirichlet series Sum b_n/n^s whose square is zeta function; sequence gives denominator of b_n.
+A046646 a(n) = 2*binomial(3*n-3, n-1)/(2*n-1) for n >= 2, and a(1) = 1.
+A046662 Sum of mistyped version of binomial coefficients.
+A046666 a(n) = n - (smallest prime dividing n).
 A046672 Expansion of 1/(1-2*x-3*x^2+2*x^3).
+A046673 a(n) = (2n)!*Sum_{i=1..n} 1/i.
 A046691 a(n) = (n^2 + 5*n - 2)/2.
 A046692 Dirichlet inverse of sigma function (A000203).
 A046698 a(0) = 0, a(1) = 1, a(n) = a(a(n-1)) + a(a(n-2)) if n > 1.
 A046701 a(1) = a(2) = a(3) = 1, a(n) = a(n - a(n-1)) + a(n-1 - a(n-3)) (n > 3).
+A046706 a(n) = (1/2)*(n+1)!*Sum_{k=0..floor(n/2)} n^(2k+1)/(2k+1)!.
 A046717 a(n) = 2*a(n-1) + 3*a(n-2), a(0) = a(1) = 1.
 A046718 Number of permutations of [ n ] with exactly one 132-pattern and two 123-patterns.
 A046727 Related to Pythagorean triples: alternate terms of A001652 and A046090.
 A046729 Expansion of 4*x/((1+x)*(1-6*x+x^2)).
+A046855 a(n) = Sum_{i=0..n} binomial(2^n-1, i).
+A046857 a(n) = (2^n)!/(n!^2).
 A046877 a(n) = a(n-2) + a(n-3), with a(0) = 3, a(1) = 2, a(2) = 6.
+A046882 Ultrafactorials: a(n) = n!^n!.
 A046897 Sum of divisors of n that are not divisible by 4.
 A046913 Sum of divisors of n not congruent to 0 mod 3.
 A046915 Sum of divisors of 10^n.
@@ -2217,7 +2237,11 @@ A046984 Number of ways to tile a 4 X 3n rectangle with right trominoes.
 A046994 Number of Greek-key tours on a 3 X n board; i.e., self-avoiding walks on a 3 X n grid starting in the top left corner.
 A046995 Number of Greek-key tours on a 4 X n board; i.e., self-avoiding walks on 4 X n grid starting in top left corner.
 A046998 a(n) = 1 - (7/6)*n + (2/3)*n^3 + (1/2)*n^4.
+A047053 a(n) = 4^n * n!.
+A047055 Quintuple factorial numbers: a(n) = Product_{k=0..n-1} (5*k + 2).
+A047058 a(n) = 6^n * n!.
 A047081 a(n) = Sum_{k=0..n} T(n, k), array T as in A047080.
+A047098 a(n) = 2*binomial(3*n, n) - Sum_{k=0..n} binomial(3*n, k).
 A047201 Numbers not divisible by 5.
 A047202 Numbers that are congruent to {2, 3, 4} mod 5.
 A047203 Numbers that are congruent to {0, 2, 3, 4} mod 5.
@@ -2632,6 +2656,9 @@ A047621 Numbers that are congruent to {3, 5} mod 8.
 A047622 Numbers that are congruent to {0, 3, 5} mod 8.
 A047623 Numbers that are congruent to {1, 3, 5} mod 8.
 A047624 Numbers that are congruent to {0, 1, 3, 5} mod 8.
+A047625 Floor( Pi * (3/2)^n ).
+A047656 a(n) = 3^((n^2-n)/2).
+A047657 Sextuple factorial numbers: a(n) = Product_{k=0..n-1} (6*k+2).
 A047659 Number of ways to place 3 nonattacking queens on an n X n board.
 A047661 Row 5 of square array defined in A047662.
 A047663 Row 6 of square array defined in A047662.
@@ -2642,14 +2669,22 @@ A047670 Row 6 of array in A047666.
 A047672 Row 3 of square array defined in A047671.
 A047673 Row 4 of square array defined in A047671.
 A047674 Row 5 of square array defined in A047671.
+A047681 a(n) = 3^(2*n)*(3^(2*n)-1)*Bernoulli(2*n)/(2*n).
+A047682 a(n) = 4^(2*n)*(4^(2*n)-1)*Bernoulli(2*n)/(2*n).
+A047683 a(n) = 5^(2*n)*(5^(2*n)-1)*Bernoulli(2*n)/(2*n).
 A047700 Numbers that are the sum of 5 positive squares.
 A047707 Number of monotone Boolean functions of n variables with 3 mincuts. Also Sperner systems with 3 blocks.
 A047732 First differences are A005563.
+A047741 A discrete analog of Li(n): a(n) = round(Sum_{k=2..n} 1/log(k)).
+A047742 A discrete analog of Li(n): a(n) = ceiling(Sum_{k=2..n} 1/log(k)).
 A047780 Number of inequivalent ways to color faces of a cube using at most n colors.
 A047786 a(n) = (9*n^4 + 4*n^3 - n)/2.
 A047790 a(n) = Fibonacci(2*n)-2^n+1.
 A047819 a(n) = Product_{i=1..n} ((i+3)*(i+4)*(i+5))/(i*(i+1)*(i+2)).
+A047831 a(n) = Product_{i=1..n} ((i+5)*(i+6)*(i+7)*(i+8)*(i+9))/(i*(i+1)*(i+2)*(i+3)*(i+4)).
+A047835 a(n) = Product_{i=1..n} ((i+4)*(i+5)*(i+6)*(i+7))/(i*(i+1)*(i+2)*(i+3)).
 A047838 a(n) = floor(n^2/2) - 1.
+A047839 a(n) = n + floor( sqrt(2*n) ).
 A047849 a(n) = (4^n + 2)/3.
 A047850 a(n) = (5^n + 3)/4.
 A047851 a(n) = A047848(3,n).
@@ -2670,10 +2705,12 @@ A047926 a(n) = (3^(n+1) + 2*n + 1)/4.
 A047927 a(n) = n*(n-1)*(n-2)^2.
 A047928 a(n) = n*(n-1)^2*(n-2).
 A047929 a(n) = n^2*(n-1)*(n-2).
+A047932 a(n) = floor(3*n-sqrt(12*n-3)).
 A047946 a(n) = 5*F(n)^2 + 3*(-1)^n where F(n) are the Fibonacci numbers A000045.
 A047994 Unitary totient (or unitary phi) function uphi(n).
 A048058 a(n) = n^2 + n + 11.
 A048162 Expansion of (1 - x + 3*x^3 - 2*x^4 - 3*x^5)/(1 - 2*x + x^3).
+A048163 a(n) = Sum_{k=1..n} ((k-1)!)^2*Stirling2(n,k)^2.
 A048250 Sum of the squarefree divisors of n.
 A048268 Smallest palindrome greater than n in bases n and n+1.
 A048269 First palindrome greater than n+2 in bases n+2 and n.
@@ -2690,6 +2727,7 @@ A048355 a(n) is the index of the smallest triangular number containing exactly n
 A048395 Sum of consecutive nonsquares.
 A048396 Sums of consecutive noncubes.
 A048397 Sum of consecutive non-fourth-powers.
+A048448 a(n) = prime(n-1) + prime(n+1) (assuming prime(i) = 0 for i < 1).
 A048467 a(n) = T(6,n), array T given by A047858.
 A048468 a(n) = T(7,n), array T given by A047858.
 A048469 a(n) = T(8,n), array T given by A047858.
@@ -2738,6 +2776,7 @@ A048578 Pisot sequence L(3,5).
 A048584 Pisot sequence L(5,7).
 A048587 Pisot sequence L(6,10).
 A048590 Pisot sequence L(8,9).
+A048617 a(n) = 2*(n!)^2.
 A048625 Pisot sequence P(4,6).
 A048626 Pisot sequence P(6,9).
 A048635 Number of rational points of Klein curve over GF(2^n).
@@ -2756,9 +2795,11 @@ A048697 Generalized Pellian with second term equal to 10.
 A048720 Multiplication table {0..i} X {0..j} of binary polynomials (polynomials over GF(2)) interpreted as binary vectors, then written in base 10; or, binary multiplication without carries.
 A048736 Dana Scott's sequence: a(n) = (a(n-2) + a(n-1) * a(n-3)) / a(n-4), a(0) = a(1) = a(2) = a(3) = 1.
 A048739 Expansion of 1/((1 - x)*(1 - 2*x - x^2)).
+A048742 a(n) = n! - (n-th Bell number).
 A048745 Partial sums of A048654.
 A048746 Partial sums of A048655.
 A048755 Partial sums of A048693.
+A048757 Sum_{i=0..2n} (C(2n,i) mod 2)*Fibonacci(i+2) = Sum_{i=0..n} (C(n,i) mod 2)*Fibonacci(2i+2).
 A048759 Longest perimeter of a Pythagorean triangle with n as length of one of the three sides.
 A048767 If n = Product (p_j^k_j) then a(n) = Product ( prime(k_j)^pi(p_j) ) where pi is A000720.
 A048770 Partial sums of A048694.
@@ -2772,6 +2813,7 @@ A048785 a(0) = 0; a(n) = tau(n^3), where tau = number of divisors (A000005).
 A048788 a(2n+1) = a(2n) + a(2n-1), a(2n) = 2*a(2n-1) + a(2n-2); a(n) = n for n = 0, 1.
 A048798 Smallest k > 0 such that n*k is a perfect cube.
 A048840 Expansion of (1 - x + 2*x^2 + 2*x^3 - x^4 - x^5)/(1-x)^3.
+A048861 a(n) = n^n - 1.
 A048875 Generalized Pellian with second term of 6.
 A048876 a(n) = 4*a(n-1) + a(n-2); a(0)=1, a(1)=7.
 A048877 a(n) = 4*a(n-1) + a(n-2); a(0)=1, a(1)=8.
@@ -2803,6 +2845,7 @@ A048923 Indices of octagonal numbers which are also 9-gonal.
 A048924 9-gonal octagonal numbers.
 A048993 Triangle of Stirling numbers of 2nd kind, S(n,k), n >= 0, 0 <= k <= n.
 A048994 Triangle of Stirling numbers of first kind, s(n,k), n >= 0, 0 <= k <= n.
+A049001 a(n) = prime(n)^2 - 2.
 A049004 First letter of English names for months of year, mapping A -> 1, B -> 2 etc.
 A049005 Number of letters in English names for days of week.
 A049006 Decimal expansion of i^i = exp(-Pi/2).
@@ -2810,12 +2853,20 @@ A049016 Expansion of 1/((1-x)^5 - x^5).
 A049017 Expansion of 1/((1-x)^7 - x^7).
 A049018 Expansion of 1/((1+x)^7 - x^7).
 A049060 a(n) = (-1)^omega(n)*Sum_{d|n} d*(-1)^omega(d), where omega(n) = A001221(n) is number of distinct primes dividing n.
+A049070 a(n) = (n+1)^2*binomial(2*n+2,n-1)/2.
 A049071 Expansion of x*(3-2*x)/(1-x^2).
 A049072 Expansion of 1/(1 - 3*x + 4*x^2).
 A049084 a(n) = pi(n) if n is prime, otherwise 0.
 A049086 Number of tilings of 4 X 3n rectangle by 1 X 3 rectangles. Rotations and reflections are considered distinct tilings.
+A049099 a(n) = Euler phi function applied thrice to n.
+A049100 a(n) = Euler phi function applied 4 times to n.
+A049107 a(n) = Euler phi function applied 5 times to n.
 A049112 2-ranks of difference sets constructed from Glynn type I hyperovals.
 A049194 Number of digits in n-th term of A001387.
+A049209 a(n) = -Product_{k=0..n} (7*k-1); sept-factorial numbers.
+A049210 a(n) = -Product_{k=0..n} (8*k-1); octo-factorial numbers.
+A049211 a(n) = Product_{k=1..n} (9*k - 1); 9-factorial numbers.
+A049212 a(n) = -Product_{k=0..n} (10*k - 1); deca-factorial numbers.
 A049219 Number of horizontally convex n-ominoes in which the top row has exactly 1 square.
 A049220 Number of horizontally convex n-ominoes in which the top row has at least 2 squares and the rightmost square in the top row is above the leftmost square in the second row.
 A049221 Number of horizontally convex n-ominoes in which the top row has exactly 1 square, which is not above the rightmost square in the second row.
@@ -2828,6 +2879,9 @@ A049332 Number of conjugacy classes in Clifford group CL(n).
 A049341 a(n+1) = sum of digits of a(n) + a(n-1).
 A049342 a(n) = A049341(n)/3.
 A049347 Period 3: repeat [1, -1, 0].
+A049388 a(n) = (n+7)!/7!.
+A049389 a(n) = (n+8)!/8!.
+A049398 a(n) = (n+9)!/9!.
 A049417 a(n) = isigma(n): sum of infinitary divisors of n.
 A049418 3-i-sigma(n): sum of 3-infinitary divisors of n: if n=Product p(i)^r(i) and d=Product p(i)^s(i), each s(i) has a digit a<=b in its ternary expansion everywhere that the corresponding r(i) has a digit b, then d is a 3-i-divisor of n.
 A049419 a(1) = 1; for n > 1, a(n) = number of exponential divisors of n.
@@ -2840,8 +2894,12 @@ A049453 Second pentagonal numbers with even index: a(n) = n*(6*n+1).
 A049469 Decimal expansion of sin(1).
 A049470 Decimal expansion of cos(1).
 A049471 Decimal expansion of tan(1).
+A049472 a(n) = floor(n/sqrt(2)).
+A049473 Nearest integer to n/sqrt(2).
+A049474 a(n) = ceiling(n/sqrt(2)).
 A049480 a(n) = (2*n-1)*(n^2 -n +6)/6.
 A049486 Maximum length of non-crossing path on n X n square lattice.
+A049504 a(n) = Product_{i = 0..n-1} ((3*i+1)!*(6*i)!*(2*i)!)/((4*i)!*(4*i+1)!).
 A049541 Decimal expansion of 1/Pi.
 A049548 a(n+1) = smallest number not containing any digits of a(n), working in base 4.
 A049598 12 times triangular numbers.

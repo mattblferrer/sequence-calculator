@@ -4,10 +4,12 @@ A322040,0,recurrence,proven,-2 -1 4 4 0 -4,1 0 0 4 -4 4,
 A322052,1,recurrence,proven,20 -101 10,0 1 20,
 A322053,1,recurrence,proven,19 -81 -90,0 1 19,
 A322054,1,recurrence,proven,9 9,10 99,
+A322078,1,formula,,,,"sumdiv(k,n,A007434(k)*A001221(n/k))"
 A322116,1,recurrence,proven,3 1 -3,2 6 26,
 A322129,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 8 2 6 5 1 4 6 7 8 8 9 8 1 7 3 4 8 5 3 2 1 1 9,
 A322159,0,constant,,,,1-1/sqrt(5)
 A322171,1,recurrence,proven,2 -2 2 -1,3 11 17 19,
+A322252,0,formula,,20000,1,(5*n)!/(5!*(n!)^5)
 A322258,0,constant,,,,exp(-phi/sqrt(5))
 A322259,0,constant,,,,exp(-9+5*phi)
 A322284,1,recurrence,proven,4 -2 -8 8,1 4 8 22,
@@ -16,6 +18,7 @@ A322327,1,multiplicative,,,,2*e
 A322328,1,multiplicative,,,,4*e
 A322360,1,multiplicative,,,,p^2-1
 A322405,0,recurrence,proven,1 0 0 0 0 0 0 1 1,1 1 1 1 1 1 1 1 2,
+A322406,1,formula,,100000,,n+n*n^n
 A322417,0,recurrence,proven,2 1 -2,5 13 26,
 A322455,0,recurrence,proven,20 9 1,3 20 418,
 A322458,0,recurrence,proven,0 49 -49,3 0 98,
@@ -44,7 +47,9 @@ A322594,0,recurrence,proven,4 -6 4 -1,1 5 25 69,
 A322595,0,recurrence,proven,4 -6 4 -1,3 11 27 53,
 A322597,0,recurrence,proven,4 -6 4 -1,1 7 17 39,
 A322598,1,formula,,,,floor((3/4)*n^2+(1/3)*n+1/4)
+A322615,0,formula,,,,round(4*pi*n^2)
 A322628,0,recurrence,proven,20 -101 10,0 0 1 19,
+A322631,1,formula,,500000,,"2*binomial(7*n-1,2*n)/(7*n-1)"
 A322632,1,constant,,,,"solve(23*x^5-41*x^4+10*x^3-6*x^2-x-1,1.6)"
 A322675,0,recurrence,proven,4 -6 4 -1,0 49 242 675,
 A322677,0,recurrence,proven,5 -10 10 -5 1,0 288 2400 9408 25920,
@@ -52,6 +57,7 @@ A322707,0,recurrence,proven,23 -23 1,0 5 120,
 A322708,0,recurrence,proven,27 -27 1,0 6 168,
 A322709,0,recurrence,proven,31 -31 1,0 7 224,
 A322745,0,recurrence,proven,6 -15 20 -15 6 -1,0 1681 23762 131043 465124 1275125,
+A322746,0,formula,,1000,,"1/2*(-1+sum(k=0,n,binomial(2*n,2*k)*(n+1)^(n-k)*n^k))"
 A322753,0,recurrence,proven,1 1 -1 1,0 1 3 1 7,
 A322757,0,constant,,,,catalan/(2*pi)
 A322758,1,constant,,,,log(8/sqrt(3))
@@ -61,12 +67,18 @@ A322796,0,recurrence,proven,0 0 0 1 0 0 0 -1,0 1 0 0 0 1 0 -1,
 A322829,0,recurrence,proven,1 0 -1 1 0 -1 0 1 -1 0 1 -1,0 1 -1 0 1 1 0 0 -1 0 -1 -1,
 A322830,0,recurrence,proven,4 -6 4 -1,1 99 485 1351,
 A322844,0,recurrence,proven,0 5 0 -10 0 10 0 -5 0 1,0 0 5 6 68 50 333 196 1040 540,
+A322848,0,formula,,5,,floor(exp(exp(n))-1)
+A322852,0,formula,,20,,floor(exp(exp(n/exp(1)))-1)
 A322857,1,multiplicative,,,,"sum(k,1,e,(p^k if e%k=0 and gcd(k,e/k)=1; 0))"
 A322885,1,multiplicative,,,,coeff(1/((1-x)*(1-x^2)*(1-x^3)))
 A322888,0,recurrence,proven,32 -1,1 16,
 A322889,0,recurrence,proven,36 -1,1 18,
 A322890,0,recurrence,proven,40 -1,1 20,
+A322899,0,formula,,500,,"sum(k=0,n,binomial(2*n,2*k)*(n^2+2*n)^(n-k)*(n+1)^(2*k))"
+A322904,0,formula,,500,,"sum(k=0,n,binomial(2*n+1,2*k+1)*(n^2-1)^(n-k)*n^(2*k))"
+A322908,1,formula,,100000,,(-1)^(n-1)*((3*n+1)*(n+1)^(n-1)-(n-1)^n)/4
 A322910,-1,constant,,,,"solve(x-log(x)-e,0.070)"
 A322925,0,recurrence,proven,0 11 0 -10,0 1 2 21,
 A322927,0,recurrence,proven,0 11 0 -10,0 1 5 51,
+A322938,0,formula,,1000000,,"binomial(2*n+2,n+2)-1"
 A322940,0,recurrence,proven,3 2,1 2 4,

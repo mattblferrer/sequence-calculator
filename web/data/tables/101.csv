@@ -22,6 +22,7 @@ A101113,1,multiplicative,,,,2*A000041(e)
 A101120,1,recurrence,proven,3 -2 0 1 -3 2,7 22 52 112 239 494,
 A101152,1,recurrence,proven,1 0 6 -6 0 -1 1,0 111 1260 1707 2280 8791 11380,
 A101156,5,recurrence,proven,1 1,10 24,
+A101165,0,formula,,,,(7*n^3+6*n^2+5*n)/6
 A101166,0,recurrence,proven,5 -10 10 -5 1,0 4 26 94 251,
 A101168,0,recurrence,proven,2 2 1,1 3 9,
 A101169,0,recurrence,proven,2 3 -1,1 3 9,
@@ -30,15 +31,27 @@ A101197,0,recurrence,proven,2 3 -2,1 3 9,
 A101202,1,recurrence,proven,2 -1,142857 285714,
 A101213,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 108 1152 6000 21600 61740 150528,
 A101214,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 27648 720000 7776000 51861600 252887040 987614208 3265920000 9487368000 24839654400 59717623680,
+A101220,0,formula,,2000,,"sum(k=0,n,F(n-k)*n^k)"
 A101229,1,recurrence,proven,2,1 2 4 1 2 4 8 16 5 10 3,
 A101263,0,constant,,,,sqrt(2-sqrt(3))
 A101265,1,recurrence,proven,5 -5 1,1 2 6,
 A101272,1,recurrence,proven,1,1 2 3 4 5 6,
 A101291,1,recurrence,proven,110 -1000,45 4905,
+A101293,0,formula,,10,,L(n!)
+A101304,1,formula,,200000,,2^(A000040(n)+1)+1
+A101310,0,formula,,2000,,"sum(k=1,n,A000040(k)*10^k)"
+A101334,0,formula,,100000,,A000312(n)-A000272(n+1)
 A101338,0,recurrence,proven,5 -10 10 -5 1,1 2 4 9 20,
+A101339,1,formula,,10000,,A000040(n)^A000040(n)-A000040(n)
+A101340,1,formula,,10000,,A000040(n)^A000040(n)+A000040(n)
+A101342,0,formula,,20,,F(2^n-1)
+A101345,1,formula,,,,2*A000201(n+1)+n-2
+A101346,1,formula,,1000,,"binomial(2^n,n-1)"
 A101351,1,recurrence,proven,4 -4 -1 2,2 4 9 18,
 A101352,0,recurrence,proven,5 -8 3 3 -2,0 2 6 15 33,
 A101353,0,recurrence,proven,4 -4 -1 2,1 4 9 19,
+A101355,1,formula,,10,,"binomial(2*binomial(2*n,n-1),binomial(2*n,n-1)-1)"
+A101360,0,formula,,500000,,ceiling((3-sqrt(3))*4^(n-3))+1
 A101362,0,recurrence,proven,6 -15 20 -15 6 -1,0 2 48 324 1280 3750,
 A101368,1,recurrence,proven,6 -6 1,1 1 3,
 A101374,0,recurrence,proven,5 -10 10 -5 1,0 1 8 39 124,
@@ -55,8 +68,11 @@ A101384,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 1 60 594 3040 10875,
 A101386,0,recurrence,proven,6 -1,5 27,
 A101399,0,recurrence,proven,1 2 1,1 2 5,
 A101400,0,recurrence,proven,1 2 1 -1,1 2 5 10,
+A101407,0,formula,,5,,4^(n!)
+A101418,1,formula,,,,floor((4*pi-3*sqrt(3))/6*n^2)
 A101427,0,recurrence,proven,2 1 -3 -1 1 3 -1 -2 1,1 2 8 19 42 78 139 224 350,
 A101432,0,recurrence,proven,0 1,1 3 4 6,
+A101441,0,formula,,20000,,n^A000040(n+1)
 A101442,0,recurrence,proven,2 -1,10007 19980,
 A101443,0,recurrence,proven,0 0 2 0 0 -1,1 1 1 3 1 1,
 A101455,0,recurrence,proven,0 -1,0 1,
@@ -64,19 +80,29 @@ A101463,0,recurrence,proven,0 -5 0 -1,1 2 -4 -9,
 A101464,0,constant,,,,sqrt(2-sqrt(2))
 A101465,0,constant,,,,2-sqrt(2)
 A101467,1,recurrence,proven,21 -151 471 -640 300,10 63 841 9279 96601 983583,
+A101485,0,formula,,50000,,(4*n)!/(4^n*(2*n)!)
 A101496,0,recurrence,proven,1 1 -1 -1,1 1 1 1,
 A101497,0,recurrence,proven,2 0 -2 -1,1 2 3 4,
 A101498,0,recurrence,proven,3 -1 -3 -1,1 3 7 15,
+A101500,0,formula,,5000,,"sum(k=ceiling(n/2),n,binomial(k,n-k)^2*2^(2*k-n))"
 A101501,0,recurrence,proven,2 12 -16,0 1 0,
 A101502,0,recurrence,proven,2 12 -16,1 0 4 0,
 A101551,0,recurrence,proven,3 -3 1 0 0 1,0 0 0 0 1 3,
 A101552,0,recurrence,proven,4 -6 4 -1 0 0 0 1,0 0 0 0 0 0 1 4,
 A101553,0,recurrence,proven,0 15,1 5,
 A101604,0,recurrence,proven,2 5 2,1 2 9,
+A101609,1,formula,,20000,,"n!*sum(k=1,floor(n/2),1/k)"
+A101610,1,formula,,20000,,"n!*sum(k=1,ceiling(n/2),1/k)"
+A101611,1,formula,,10000,,"n!*sum(k=ceiling(n/2),n,1/k)"
+A101612,2,formula,,10000,,"n!*sum(k=floor(n/2),n,1/k)"
+A101613,1,formula,,5000,,"(2*n)!*sum(k=n,2*n,1/k)"
 A101622,0,recurrence,proven,2 1 -2,0 1 6,
+A101642,1,formula,,,,3*A000201(n+1)+2*n-3
 A101675,0,recurrence,proven,0 -1 0 -1,1 -1 -2 1,
 A101676,0,recurrence,proven,1 -1 1 -1 1,1 0 -2 -1 0,
 A101677,0,recurrence,proven,2 -2 2 -2 2 -1,1 1 -1 -2 -2 -2,
+A101686,0,formula,,20000,,"product(k=1,n,k^2+1)"
+A101687,0,formula,,5000,,"sum(k=1,n,floor(binomial(n,k)/k))"
 A101748,3,constant,,,,exp(3*pi/2)
 A101749,0,constant,,,,exp(-5*pi/2)
 A101822,0,recurrence,proven,1 2 3,1 1 3,
