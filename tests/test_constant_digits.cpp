@@ -754,10 +754,60 @@ static void test_zeta_identities() {
 // This is where Bernoulli numbers with fewer places come in.
 static void test_zeta_with_many_places() { check_zeta(2600); }
 
+// Sums over the primes of a class, and with log(p), against Euler products of other functions
+static void check_prime_classes(const vector<ll> &all_places) {
+    for (ll places : all_places) {
+        for (auto [series, value] : vector<pair<const char *, const char *>>{
+                 {"product(1/(1-1/prime(k,1,4)^2),1)*product(1/(1+1/prime(k,3,4)^2),1)", "catalan"},
+                 {"product(1/(1-1/prime(k,1,4)^2),1)*product(1/(1-1/prime(k,3,4)^2),1)*4/3", "pi^2/6"},
+                 {"product(1/(1-1/prime(k,1,3)^3),1)*product(1/(1+1/prime(k,2,3)^3),1)", "L(-3,3)"},
+                 // (5/p) is 1 for p = 1 or 4 (mod 5), and -1 for 2 or 3
+                 {"product(1/(1-1/prime(k,1,5)^2),1)*product(1/(1-1/prime(k,4,5)^2),1)*product(1/(1+1/prime(k,2,5)^2),1)*"
+                  "product(1/(1+1/prime(k,3,5)^2),1)", "L(5,2)"},
+                 {"product(1/(1-1/prime(k,1,8)^2),1)*product(1/(1+1/prime(k,3,8)^2),1)*product(1/(1+1/prime(k,5,8)^2),1)*"
+                  "product(1/(1-1/prime(k,7,8)^2),1)", "L(8,2)"},
+                 // |L(2, chi)|^2 for the character mod 5 with chi(2) = i, which isn't real
+                 {"product(1/(1-1/prime(k,1,5)^2)^2,1)*product(1/(1+1/prime(k,4,5)^2)^2,1)*product(1/(1+1/prime(k,2,5)^4),1)*"
+                  "product(1/(1+1/prime(k,3,5)^4),1)", "((zeta(2,1/5)-zeta(2,4/5))^2+(zeta(2,2/5)-zeta(2,3/5))^2)/625"},
+                 {"sum(1/prime(k,1,7)^3,1)+sum(1/prime(k,2,7)^3,1)+sum(1/prime(k,3,7)^3,1)+sum(1/prime(k,4,7)^3,1)+"
+                  "sum(1/prime(k,5,7)^3,1)+sum(1/prime(k,6,7)^3,1)+1/7^3", "sum(1/prime(k)^3,1)"},
+                 {"sum(1/prime(k,1,4)^2,2)", "sum(1/prime(k,1,4)^2,1)-1/25"},
+                 // the sum of log(p) / p^(m s) over all m is that of Lambda(n) / n^s, which is -zeta'(s) / zeta(s)
+                 {"sum(log(prime(k))/(prime(k)^2-1),1)", "-zeta(2,1,1)/zeta(2)"},
+                 {"sum(-log(prime(k))*2/(prime(k)^3-1),1)", "2*zeta(3,1,1)/zeta(3)"},
+                 {"sum(log(prime(k))^2*prime(k)^2/(prime(k)^2-1)^2,1)", "(zeta(2,1,2)*zeta(2)-zeta(2,1,1)^2)/zeta(2)^2"},
+                 {"sum(log(prime(k))/prime(k)^2,2)", "sum(log(prime(k))/prime(k)^2,1)-log(2)/4"}})
+            if (places <= 200 || series[0] == 'p') check_same(series, value, places);
+    }
+}
+
+static void test_prime_classes_with_many_places() { check_prime_classes({1000}); }
+
+static void test_prime_classes() {
+    check_prime_classes({30, 200});
+    for (const char *series : {"sum(1/prime(k,2,4)^2,1)", "sum(1/prime(k,1,4),1)", "sum(log(prime(k))/prime(k),1)",
+                               "sum(1/prime(k,1,101)^2,1)", "sum(log(prime(k,1,4))/prime(k,1,4)^2,1)",
+                               "sum(1/(prime(k,1,4)*prime(k,3,4)),1)", "sum((1+log(prime(k)))/prime(k)^2,1)"}) {
+        bool refused = false;
+        try {
+            refused = !(evaluate(series, Precision::at_least(50, no_limits)).error < INFINITY);
+        }
+        catch (const EvalError &) {
+            refused = true;
+        }
+        if (!refused) cerr << series << "\n";
+        CHECK(refused);
+    }
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/prime(k,1,4)^2,1)\"").largest == 2100);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(1/prime(k,1,24)^2,1)\"").largest == 1100);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"sum(log(prime(k))/prime(k)^2,1)\"").largest == 600);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
-                                   test_zeta_with_many_places};
+                                   test_zeta_with_many_places, test_prime_classes,
+                                   test_prime_classes_with_many_places};
     return run_part(tests, argc, argv);
 }

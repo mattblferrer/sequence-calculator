@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <numeric>
+#include <regex>
 #include <set>
 
 #include "native/expansion.hpp"
@@ -1074,6 +1076,9 @@ struct Series {
     ll scale = 0;  // m in expansion.hpp, if the sum converges too slowly to add up all terms that matter
     bool alternates = false;  // does it need one expansion for even k and one for odd ones?
     bool over_primes = false;  // then the term has "k" where it had "prime(k)"
+    PrimeClass which;          // with prime(k,a,q), of the primes p = a (mod q)
+    int logs = 0;              // a sum of log(p)^logs times a term, which is then without them
+    string full_term;          // with them
 
 private:
     void find_scale(Limits &limits);
@@ -1100,17 +1105,62 @@ static bool works(ll first, const Try &f) {
     }
 }
 
-// The term with p, written as k, instead of prime(k); or "" if it isn't a function of p
-static string with_p(const string &term) {
-    static const string PRIME = "prime(k)";
+// The term with p, written as k, instead of prime(k) or prime(k,a,q); or "" if it isn't a function of p. All of them have
+// to be of the same class.
+static string with_p(const string &term, PrimeClass &which) {
+    static const regex PRIME(R"(^prime\(k(?:,(\d{1,3}),(\d{1,3}))?\))");
     string result;
+    optional<pair<ll, ll>> found;
     for (size_t at = 0; at < term.size();) {
         const bool in_name = at > 0 && isalpha(term[at - 1]);
-        if (!in_name && term.compare(at, PRIME.size(), PRIME) == 0) result += 'k', at += PRIME.size();
+        smatch match;
+        const string rest = term.substr(at, 20);
+        if (!in_name && regex_search(rest, match, PRIME)) {
+            const pair<ll, ll> kind = match[1].matched ? pair{stoll(match[1].str()), stoll(match[2].str())} : pair{1LL, 1LL};
+            if (found && *found != kind) return "";
+            found = kind, result += 'k', at += match.length();
+        }
         else if (!in_name && term[at] == 'k' && (at + 1 == term.size() || !isalpha(term[at + 1]))) return "";
         else result += term[at++];
     }
-    return result == term ? "" : result;
+    if (!found) return "";
+    which = {found->first, found->second};
+    return result;
+}
+
+// The term without its factors log(k) and log(k)^r, as in log(k)^2/(k^2-1), and r; or nothing if it has log(k) elsewhere.
+static optional<pair<string, int>> without_logs(const string &term) {
+    static const string LOG = "log(k)";
+    vector<string> factors{""};  // what is between * and / outside of brackets, with the sign before each one
+    int depth = 0;
+    for (char letter : term) {
+        if (depth == 0 && (letter == '*' || letter == '/')) factors.push_back(string(1, letter));
+        else if (depth == 0 && (letter == '+' || (letter == '-' && !factors.back().empty() && factors.back() != "*" && factors.back() != "/" && factors.back().back() != '^')))
+            return nullopt;
+        else factors.back() += letter;
+        depth += (letter == '(') - (letter == ')');
+    }
+    int logs = 0;
+    string rest;
+    for (const string &factor : factors) {
+        const bool divides = factor[0] == '/', first = factor[0] != '*' && !divides;
+        string inside = first ? factor : factor.substr(1);
+        bool negative = !inside.empty() && inside[0] == '-';
+        if (negative) inside = inside.substr(1);
+        int power = 0;
+        if (inside == LOG) power = 1;
+        else if (inside.size() == LOG.size() + 2 && inside.compare(0, LOG.size() + 1, LOG + "^") == 0 && isdigit((unsigned char)inside.back()))
+            power = inside.back() - '0';
+        if (power > 0 && !divides) {
+            logs += power;
+            if (negative) rest += rest.empty() ? "-1" : "*(-1)";
+            continue;
+        }
+        if (factor.find(LOG) != string::npos) return nullopt;
+        rest += rest.empty() && !first ? (divides ? "1" + factor : factor.substr(1)) : factor;
+    }
+    if (logs == 0) return nullopt;
+    return pair{rest.empty() ? "1" : rest, logs};
 }
 
 Series::Series(const string &kind, const string &term, const string &start, Limits &limits)
@@ -1118,15 +1168,22 @@ Series::Series(const string &kind, const string &term, const string &start, Limi
     if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
         throw EvalError(Failure::Internal, "a sum needs a number to start at");
     first = stoll(start);
-    find_ways(limits);
+    PrimeClass of_class;
+    const bool has_class = !with_p(term, of_class).empty() && of_class.q > 1;  // these can only be summed like that
+    if (!has_class) find_ways(limits);
     try {
+        if (has_class) throw EvalError(Failure::Internal, "primes of a class");
         end(100, limits);
         return;
     }
     catch (const EvalError &) {
-        const string over_p = with_p(term);
+        const string over_p = with_p(term, which);
         over_primes = !over_p.empty();
-        if (over_primes) this->term = over_p, find_ways(limits);
+        if (over_primes) {
+            this->term = full_term = over_p;
+            if (const auto without = without_logs(over_p); without && !is_product) this->term = without->first, logs = without->second;
+            find_ways(limits);
+        }
         find_scale(limits);
         if (scale == 0) throw;
     }
@@ -1217,12 +1274,14 @@ Real Series::value_over_primes(const Precision &result) const {
     const Precision precision = result.more(10 + (ll)(length * more_places));
     Memory memory;
     const Expansion f = expansion(scale, (int)length, -1, precision, memory);
-    const Real rest = sum_over_primes_above(largest, f);
+    const Real rest = sum_over_primes_above(largest, f, which, logs);
     Real total(is_product ? 1 : 0, precision);
     ll index = 0;
     for (ll p : primes_up_to(largest, limits)) {
+        if (which.q > 2 && p % which.q != which.a % which.q) continue;
         if (++index < first) continue;
-        const Real value = alone(p, precision, memory);
+        const Real value = logs ? ExpressionReader<Real>(full_term, precision, "k", Real(p, precision), memory).read_all()
+                                : alone(p, precision, memory);
         total = total + (is_product ? total * value : value);
     }
     if (index < first - 1) throw EvalError(Failure::Internal, "a sum over primes that starts too late");
@@ -1308,6 +1367,12 @@ static Real series(const string &kind, const string &term, const string &start, 
 // How long a term takes depends on how it is calculated, and it grows about like the number of places.
 ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits) {
     const Series series(kind, term, start, limits);
+    if (series.over_primes && series.logs) return 600;  // measured, with sum(log(prime(k))^3/prime(k)^3,1)
+    if (series.over_primes && series.which.q > 2) {  // with sums for each class, so it depends on how many there are
+        ll classes = 0;
+        for (ll r = 1; r < series.which.q; r++) classes += gcd(r, series.which.q) == 1;
+        return classes <= 4 ? 2100 : 1100;  // measured with mod 5 and mod 24
+    }
     if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
     if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
