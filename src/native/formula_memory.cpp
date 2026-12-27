@@ -1,0 +1,137 @@
+// The parts of a formula that are calculated from their last value, see formula_memory.hpp.
+
+#include "native/formula_memory.hpp"
+
+#include <algorithm>
+
+#include "num/big_math.hpp"
+
+// With more factors than this, calculating a value from nothing is quicker.
+static constexpr ll MOST_FACTORS = 32;
+
+// Factors to multiply and to divide by. Several small ones are joined, as each costs a pass over the number.
+class Factors {
+public:
+    void change_factorial(ll from, ll to) {  // times to! / from!
+        for (ll i = from + 1; i <= to; i++) join(above, i);
+        for (ll i = to + 1; i <= from; i++) join(below, i);
+    }
+    void change_inverse_factorial(ll from, ll to) { change_factorial(to, from); }
+
+    Num times(const Num &value, Limits &limits) const {
+        BigInt result = value.to_big();
+        for (ll factor : above) {
+            limits.tick((ll)result.a.size());
+            result *= factor;
+        }
+        for (ll factor : below) {
+            limits.tick(4 * (ll)result.a.size());  // divisions are slower
+            result /= factor;
+        }
+        limits.check_digits((double)result.size());
+        return Num(std::move(result));
+    }
+
+private:
+    static void join(vector<ll> &factors, ll factor) {
+        if (!factors.empty() && factors.back() < BigInt::LL_LIMIT / factor) factors.back() *= factor;
+        else factors.push_back(factor);
+    }
+    vector<ll> above, below;
+};
+
+Num LastFactorial::at(const Num &n, Limits &limits) {
+    if (last >= 0 && n.is_small() && std::abs(n.small() - last) <= min(MOST_FACTORS, last)) {
+        Factors factors;
+        factors.change_factorial(last, n.small());
+        value = factors.times(value, limits);
+    }
+    else value = factorial(n, limits);
+    last = n.small();  // factorial throws if it isn't small
+    return value;
+}
+
+Num LastBinomial::at(const Num &n, ll k, Limits &limits) {
+    // n! / (k! (n - k)!), so each of the three factorials changes a bit
+    if (last_n >= 0 && n < Num(BigInt::LL_LIMIT)) {
+        const ll top = n.small(), rest = top - k, last_rest = last_n - last_k;
+        if (std::abs(top - last_n) + std::abs(k - last_k) + std::abs(rest - last_rest) <= min(MOST_FACTORS, k)) {
+            Factors factors;
+            factors.change_factorial(last_n, top);
+            factors.change_inverse_factorial(last_k, k);
+            factors.change_inverse_factorial(last_rest, rest);
+            value = factors.times(value, limits);
+            last_n = top, last_k = k;
+            return value;
+        }
+    }
+    value = binomial(n.to_big(), k, limits);
+    last_n = n < Num(BigInt::LL_LIMIT) ? n.small() : -1;
+    last_k = k;
+    return value;
+}
+
+Num LastPower::at(const Num &base, ll exponent, Limits &limits) {
+    const ll change = exponent - last_exponent;
+    if (change == 0 && base == last_base) return value;
+    if (last_exponent > 0 && base == last_base && std::abs(change) <= min(MOST_FACTORS, last_exponent / 4)) {
+        ll factor = 1;
+        BigInt result = value.to_big();
+        const bool is_short = base.is_small() && BigInt::is_short(base.small());
+        auto multiply = [&](ll by) {
+            limits.tick((change > 0 ? 1 : 4) * (ll)result.a.size());
+            if (change > 0) result *= by;
+            else result /= by;
+        };
+        if (is_short || change > 0) {
+            for (ll i = 0; i < std::abs(change); i++) {
+                if (!is_short) {
+                    result = big_mul(result, base.to_big(), limits);
+                    continue;
+                }
+                if (std::abs(factor) >= BigInt::LL_LIMIT / std::abs(base.small())) {
+                    multiply(factor);
+                    factor = 1;
+                }
+                factor *= base.small();
+            }
+            if (factor != 1) multiply(factor);
+            limits.check_digits((double)result.size());
+            last_exponent = exponent;
+            return value = std::move(result);
+        }
+    }
+    value = big_pow(base.to_big(), exponent, limits);
+    last_base = base;
+    last_exponent = exponent;
+    return value;
+}
+
+void StirlingRow::start(size_t columns) {
+    row = 0;
+    values.assign(columns, 0);
+    values[0] = 1;
+}
+
+// c(n, k) = c(n - 1, k - 1) + (n - 1) c(n - 1, k) for the first kind, without signs: permutations of n things with k cycles
+// S(n, k) = S(n - 1, k - 1) + k S(n - 1, k) for the second: ways to split n things into k groups
+Num StirlingRow::at(ll n, ll k, Limits &limits) {
+    if (k < 0 || k > n) return 0;
+    if (row < 0 || n < row) start(k + 1);
+    if (k >= (ll)values.size()) {
+        // Those of a sum over k come one by one, so it makes room for more. If the row is complete, the rest are zeros.
+        if ((ll)values.size() > row) values.resize(2 * k + 2);
+        else start(2 * k + 2);
+    }
+    while (row < n) {
+        ll work = 0;
+        for (ll j = min(row + 1, (ll)values.size() - 1); j >= 0; j--) {
+            values[j] *= first_kind ? row : j;
+            if (j > 0) values[j] += values[j - 1];
+            work += 1 + (ll)values[j].a.size();
+        }
+        row++;
+        limits.tick(work);  // it can stop here, but not in the middle of a row
+    }
+    return values[k];
+}

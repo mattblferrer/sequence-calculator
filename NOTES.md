@@ -67,6 +67,29 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
 
+## What to speed up next
+
+Measured for P11.8 to P11.14 on 2026-12-27, in a cloud session with 4 cores and AVX2, on random samples of 15 to 400
+sequences for each family. So the numbers are estimates. The 18,565 power series of P9.1 weren't in the tables yet.
+
+- **Checking all sequences** took about 1.5 hours of the full check, with the times of the new ones. Of the processor time
+  for checking, formulas (FM) take about 60%, although they are 15% of the sequences: about 120 minutes, against 40 for LR
+  and 17 for CD. Each term is calculated alone, so a sum over k = 1..n starts again for every n. CD, CF and most of SR
+  calculate all terms at once. On the page, ranges have the same problem: A000172, from 1000 to 1200, takes 3.2 seconds.
+  P11.8 changed this, see "Formulas".
+- **`check_native` doesn't keep its threads busy.** It uses all cores but two, so 2 of 4 here, and those worked for only
+  1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50.
+- **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
+  of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
+- **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
+  formulas that stay below n = 1,000, 14% is in greatest common divisors.
+- **Power series:** 28% is in the transforms modulo a prime, in regular C++.
+- **Short numbers:** in constants that stay below n = 1,000, products below 60 limbs take 28% of the time, as much as the
+  NTT, and memory allocations another 14%.
+- **The ledger is out of date:** in 29 of 40 of those constants, the largest n in 100 ms is 10 times larger now. Timing all
+  sequences again takes about 4 hours, one at a time, so do it once, at the end.
+- **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.
+
 ## Data
 
 - **Snapshot:** `oeisdata` at `1e1949b9` (2026-12-24), with 403,118 sequences.
@@ -411,6 +434,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   mod and 321 a sum over divisors. 1,579 are quick for every n up to 10^18, and 813 give their first terms.
 - **Time:** at the largest n of each row, under 5 seconds on a cloud machine in a random sample of 500 rows of a trial.
   All batches took about 2.5 hours on 4 cores.
+- **They go on from the last value** (P11.8, `formula_memory.cpp`). Two thirds of the time was in sums with n in them, such as
+  `sum(k=0,n,binomial(n,k)*binomial(2*n+k,k))`, where every binomial was calculated from nothing.
+  - A binomial, factorial or power that is close to the last one is reached with a few small factors.
+  - A sum or product goes on where it stopped, if only its end changed. That also helps a product inside a sum.
+  - The Stirling numbers of one n are kept, and so are terms of other sequences, as a list once there are many.
+  - In a range, the next term uses all of that too (`remembering` in `native.hpp`). A list of all terms from the first on,
+    as in other families, would be far slower for `2^n-1` from n = 99,000 on.
+  - **All 9,149 formulas** still match every published term, 14,439,429 of them. Checking them took 14 minutes, where a
+    sample had pointed to 70, and 26 minutes of processor time instead of 117. 60 random ranges took 16 seconds
+    instead of 45, and printed the same.
+  - **What is still slow:** `binomial(n*k,k)`, because it changes too much from one k to the next.
+  - `fit_formula` still calculates each term alone. Its largest n would come out higher now, see P11.10.
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.
@@ -770,6 +805,44 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A003458 Erdős-Selfridge function | the b-file goes to 6 x 10^31 |
   | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
   | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
+
+### FF-2
+
+- **91 of the 98 to do are native,** so 93 of the 100 in the batch. All 975,765 published terms match, 970,042 of them
+  in b-files.
+- **Where:**
+  - `factor_formulas.cpp`: 32 more formulas, such as `A000005(A000040(n)-1)` and the Moebius transform of A000670. Four
+    are from the "Formula" sections: A005681 (Irvine), A006580, A007817 and A013928.
+  - `factor_values.cpp`, new: the gcd and lcm of two of n, d(n), sigma(n) and phi(n), the numerators and denominators
+    of sigma_{-k}(n), other functions of the prime factors, recursions over divisors, three squarefree words from
+    substitutions, and A016021, the orders of 1 to n in which each number comes after its divisors.
+  - `factor_searches.cpp`: 15 sweeps, lists and least numbers, and the highly powerful numbers, A005934.
+  - `factor_sequences.cpp`: A006643, a class number.
+- **Highly powerful numbers** use the search of A002182 with the product of the exponents. A record has no exponent 1,
+  and if r is the smallest prime it lacks and p^j > r^2, the exponent of p is at most 2j - 1: otherwise p^(e - j) r^2
+  would be smaller with a product at least as large.
+- **The values of phi with repeats** (A007614, A014197) come from a count for all values at once: one odd prime after
+  the other, it adds count(v) to count(v (p - 1) p^(e - 1)), going down through v. Then the powers of 2.
+- **A016021** goes through the sets of numbers up to n / 2 that hold the divisors of each member. The larger numbers
+  divide none, so it only keeps how many of them are placed: each one can come at any time after its divisors. n = 45,
+  the end of the b-file, takes 0.8 seconds.
+- **Time:** under 6 seconds for each row at its largest n. The slowest are A013928 at n = 2 x 10^12, 5.5 seconds, and
+  A015975 at n = 48, 5 seconds, where the least k is 34,591,207. Recursions with 128-bit numbers stop where the terms
+  pass 2^120: A007551 at 200,000 and A007557 at 180,000.
+- **Direct calculations** are in `tests/test_factor_values.cpp`, in 11 parts. Second methods: Dirichlet's class number
+  formula, a Dirichlet series multiplied out factor by factor for A007896, the orders of all subsets for A016021, and
+  the words letter by letter through the lengths of the images. Long lists are compared all at once, because
+  `check_function` computes each term alone, which builds the list again.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A005680 a squarefree ternary word | no definition: the entry only says it is "apparently essentially the same" as A036582 |
+  | A006145, A006146 Ruth-Aaron numbers | the b-file goes to 2 x 10^9, too far for a sweep |
+  | A007592 hyperperfect numbers | the b-file goes to 10^13, and a search would need a proof that it misses none |
+  | A007626 sigma of superabundant numbers | the b-file needs those of up to 1,000 digits: over a minute |
+  | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
+  | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
 
 ## Digit functions
 

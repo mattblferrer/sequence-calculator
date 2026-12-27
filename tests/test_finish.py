@@ -168,6 +168,8 @@ def test_prod(repo):
     merge("full-check-1")
     assert candidates() == [full_check]
     repo.git("merge-base", "--is-ancestor", "prod", full_check)  # fails if it isn't a step forward
+    repo.git("branch", "--force", "prod", full_check)
+    assert candidates() == []  # it is there already, so the site isn't published again
 
 
 @in_repository

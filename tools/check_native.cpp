@@ -119,10 +119,11 @@ static void run(const Piece &piece, mutex &lock) {
                 throw runtime_error("the calculator only goes up to n = " + std::to_string(*largest));
             all = check.native->list(last.small(), limits);
         }
+        const ComputeOne compute = compute_several(*check.native);
         for (size_t i = piece.from; i < piece.to; i++) {
             auto &[n, value] = check.terms[i];
             const Num term = piece.at_once ? all.at((n - Num(check.native->offset)).small())
-                                           : compute_native(*check.native, n, limits);
+                                           : compute(n, limits);
             if (term != value) {
                 lock_guard<mutex> guard(lock);
                 check.wrong.insert(i);
@@ -151,7 +152,9 @@ static void run_all(vector<Check> &checks) {
             else for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
             continue;
         }
-        for (size_t from = 0; from < count; from += PIECE) pieces.push_back({&check, from, min(from + PIECE, count)});
+        // What a piece remembers helps with its next terms, so those can be longer. The first of each is computed alone.
+        const size_t length = check.native->remembering ? max(PIECE, count / SAMPLES) : PIECE;
+        for (size_t from = 0; from < count; from += length) pieces.push_back({&check, from, min(from + length, count)});
     }
     atomic<size_t> next = 0;
     mutex lock;

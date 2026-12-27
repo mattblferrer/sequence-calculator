@@ -52,6 +52,40 @@ const vector<FormulaRow> ROWS{
     {2996, 1, 1500000, "sumdiv(k,n,A008683(k)*A000108(n/k))"},
     {3165, 1, ANY_64_BIT, "floor(n/2)+1-A000005(n)"},
     {5598, 0, 2000000, "1+sum(k=1,n,(n-k+1)*A000010(k))"},
+
+    // FF-2
+    {5681, 1, ANY_64_BIT, "2*(digitsum(n-1,2)%2)+digitsum(n,2)%2+1"},  // "Formula", Irvine, with A001285 = 1 + Thue-Morse
+    {6579, 1, ANY_64_BIT, "sumdiv(k,n,(k-1)*A000010(n/k))"},  // gcd(n,k) = d for phi(n/d) of the k, and k = n is left out
+    {6580, 0, ANY_64_BIT, "n/6*sumdiv(k,n,k*A000010(k)-A023900(k))", {0}},  // "Formula"
+    {6936, 0, 1000, "sumdiv(k,n,A008683(n/k)*A000670(k-1))", {0}},  // of the terms 1, 1, 3, 13, ...
+    {7423, 1, ANY_64_BIT, "A008683(n)+1"},
+    {7424, 1, ANY_64_BIT, "2-A008966(n)"},
+    {7435, 1, 2000000, "sumdiv(k,n,F(k))"},
+    {7436, 1, 2000000, "sumdiv(k,n,A008683(n/k)*F(k))"},
+    {7437, 1, ANY_64_BIT, "sumdiv(k,n,k*(k+1)/2)"},
+    {7438, 1, ANY_64_BIT, "sumdiv(k,n,A008683(n/k)*k*(k+1)/2)"},
+    {7445, 1, 5000000000, "sumdiv(k,n,A000040(k))"},
+    {7517, 1, ANY_64_BIT, "A000010(n)*(A000203(n)-n)"},
+    {7817, 5, 1000000, "4^(n-1)-2*(29*n^3-77*n^2+106*n-88)*binomial(2*n-5,n-1)/((n-3)*(n+1)*(n+2))"},  // "Formula"
+    {7956, 1, ANY_64_BIT, "A007955(n)/n"},
+    {8328, 1, 20000000000, "A000005(A000040(n)-1)"},
+    {8329, 1, 20000000000, "A000005(A000040(n)+1)"},
+    {8330, 1, 20000000000, "A000010(A000040(n)-1)"},
+    {8331, 1, 20000000000, "A000010(A000040(n)+1)"},
+    {8332, 1, 20000000000, "A000203(A000040(n)-1)"},
+    {8333, 1, 20000000000, "A000203(A000040(n)+1)"},
+    {8410, 0, ANY_64_BIT, "480*A013955(n)", {1}},
+    {8438, 0, ANY_64_BIT / 2 - 1, "A000203(2*n+1)"},
+    {10554, 1, ANY_64_BIT, "A000010(A000010(n))"},
+    {10848, 1, ANY_64_BIT, "n-A003557(n)"},  // k shares all primes of n exactly if rad(n) divides k: n / rad(n) of them
+    {11755, 1, 1000000, "sum(k=1,n,k*A000010(k))"},
+    {13928, 1, 2000000000000, "sum(k=1,floor(sqrt(n-1)),A008683(k)*floor((n-1)/k^2))"},  // "Formula"
+    {14193, 1, 20000000000, "A000040(n)+A008683(n)"},
+    {14964, 1, 1000000, "2^(n-1)*A000265(n)"},  // the power of 2 in n is below 2^(n-1)
+    {15613, 1, 10000000000, "A002088(n)-n"},  // phi(i) for each i that doesn't divide n
+    {15614, 1, 10000000000, "A002088(n)-1"},
+    {15616, 1, 1000000, "sum(k=1,n,A008683(k)*binomial(floor(n/k),3))"},  // Moebius inversion over gcd(i, j, k)
+    {16035, 1, ANY_64_BIT, "n-A000010(n)-1", {0}},
 };
 
 // MacMahon's generalized sums of divisors, Proc. London Math. Soc. 19 (1921): the sum of the products t(m) t(m') ... over

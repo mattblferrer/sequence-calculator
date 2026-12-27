@@ -47,6 +47,7 @@ add_library(engine STATIC
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
   src/native/reals.cpp
+  src/native/formula_memory.cpp
   src/native/formulas.cpp
   src/native/formula_table.cpp
   src/native/formula_functions.cpp
@@ -60,6 +61,7 @@ add_library(engine STATIC
   src/native/factor_formulas.cpp
   src/native/factor_sequences.cpp
   src/native/factor_searches.cpp
+  src/native/factor_values.cpp
   src/native/partition_counts.cpp
   src/native/number_searches.cpp
   src/native/greedy_sequences.cpp

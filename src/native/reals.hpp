@@ -19,6 +19,8 @@ struct NeedsMorePrecision {};
 
 class Reals {
 public:
+    const int limbs;
+
     Reals(int limbs, Limits &limits);
 
     Ball fraction(const BigInt &top, const BigInt &bottom) const;  // bottom > 0
@@ -42,7 +44,6 @@ public:
     std::optional<BigInt> floor(const Ball &x) const;
 
 private:
-    int limbs;
     BigInt one;
     Limits &limits;
 

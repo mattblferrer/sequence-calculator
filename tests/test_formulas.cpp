@@ -671,9 +671,149 @@ static void test_others() {
     }
 }
 
+// ---- what a formula remembers from one value to the next ----
+
+// All orders of n have to give the same values as a direct calculation: up, down, and with jumps back and forth.
+static void check_memory(const string &formula, ll last, const function<BigInt(ll n)> &definition) {
+    const NativeSequence sequence = formula_sequence(formula, 0);
+    vector<string> expected;
+    for (ll n = 0; n <= last; n++) expected.push_back(definition(n).to_string());
+    const ComputeOne up = sequence.remembering(), down = sequence.remembering(), jumps = sequence.remembering();
+    auto check = [&](const ComputeOne &compute, ll n) {
+        const string value = compute(n, no_limits).to_string();
+        if (value != expected[n]) cerr << formula << " at n = " << n << "\n";
+        CHECK_EQUAL(value, expected[n]);
+    };
+    for (ll n = 0; n <= last; n++) {
+        check(sequence.compute, n);
+        check(up, n);
+        check(down, last - n);
+        check(jumps, n * 37 % (last + 1));
+        check(jumps, n / 2);
+    }
+}
+
+static void test_memory() {
+    const ll LAST = 90;
+    auto sum = [](ll first, ll last, const function<BigInt(ll k)> &f) {
+        BigInt total;
+        for (ll k = first; k <= last; k++) total += f(k);
+        return total;
+    };
+    // steps in both arguments of a binomial, past the middle, to zeros and back
+    check_memory("sum(k=0,n,binomial(3*n+2*k,n-k))", LAST, [&](ll n) {
+        return sum(0, n, [&](ll k) { return choose(3 * n + 2 * k, n - k); });
+    });
+    check_memory("sum(k=0,2*n,(-1)^k*binomial(n,k)^2*binomial(k,n-k))", LAST, [&](ll n) {
+        return sum(0, 2 * n, [&](ll k) { return choose(n, k) * choose(n, k) * choose(k, n - k) * (k % 2 ? -1 : 1); });
+    });
+    check_memory("binomial(5*n,2*n)", LAST, [](ll n) { return choose(5 * n, 2 * n); });
+    // powers of whole numbers, negative ones, fractions and long numbers, with exponents that go up and down
+    check_memory("sum(k=0,n,(-7)^(n-k)*3^(2*k))", LAST, [&](ll n) {
+        return sum(0, n, [&](ll k) { return power_of(-7, n - k) * power_of(3, 2 * k); });
+    });
+    check_memory("6^n*sum(k=0,n,(-2/3)^k)", LAST, [&](ll n) {
+        return sum(0, n, [&](ll k) { return power_of(-2, k) * power_of(3, n - k) * power_of(2, n); });
+    });
+    check_memory("sum(k=0,n,(10^12+n)^k)", LAST, [&](ll n) {
+        return sum(0, n, [&](ll k) { return power_of(1000000000000 + n, k); });
+    });
+    check_memory("(n-1)^n*0^(n%3)", LAST, [](ll n) { return n % 3 ? BigInt(0) : power_of(n - 1, n); });
+    // factorials, also in denominators
+    check_memory("n!*sum(k=0,floor(n/3),1/(k!*(n-3*k)!))", LAST, [&](ll n) {
+        return sum(0, n / 3, [&](ll k) { return fact(n) / (fact(k) * fact(n - 3 * k)); });
+    });
+    // sums that go on, ones that can't, and a product inside a sum
+    check_memory("n!*sum(k=1,n,1/k)", LAST, [&](ll n) { return sum(1, n, [&](ll k) { return fact(n) / k; }); });
+    check_memory("sum(k=floor(n/3),floor(n/2),k^3)", LAST, [&](ll n) {
+        return sum(n / 3, n / 2, [](ll k) { return BigInt(k * k * k); });
+    });
+    check_memory("1+sum(k=1,n,product(j=1,k,floor(n/j)))", 60, [&](ll n) {
+        return BigInt(1) + sum(1, n, [&](ll k) {
+            BigInt product = 1;
+            for (ll j = 1; j <= k; j++) product *= n / j;
+            return product;
+        });
+    });
+    check_memory("sum(k=1,n,sum(j=1,k,j*k))", LAST, [&](ll n) {
+        return sum(1, n, [](ll k) { return BigInt(k * k * (k + 1) / 2); });
+    });
+    // real numbers: the sum of the square roots, with 40 digits
+    check_memory("floor(sum(k=1,n,sqrt(k)))", LAST, [&](ll n) {
+        const BigInt one = power_of(10, 40);
+        const BigInt low = sum(1, n, [&](ll k) { return big_root(one * one * k, 2, no_limits); });
+        CHECK(low / one == (low + BigInt(n)) / one || n <= 1);  // each root is rounded down
+        return low / one;
+    });
+    // Stirling numbers, from their triangles
+    vector<vector<BigInt>> cycles{{1}}, groups{{1}};
+    for (ll n = 1; n <= LAST; n++) {
+        vector<BigInt> cycle_row(n + 1), group_row(n + 1);
+        for (ll k = 0; k <= n; k++) {
+            if (k < n) cycle_row[k] = cycles[n - 1][k] * (n - 1), group_row[k] = groups[n - 1][k] * k;
+            if (k > 0) cycle_row[k] += cycles[n - 1][k - 1], group_row[k] += groups[n - 1][k - 1];
+        }
+        cycles.push_back(cycle_row), groups.push_back(group_row);
+    }
+    check_memory("sum(k=0,n,k*stirling1(n,k))", LAST, [&](ll n) {
+        return sum(0, n, [&](ll k) { return cycles[n][k] * k; });
+    });
+    check_memory("sum(k=0,floor(n/3),stirling2(k,n-3*k))+stirling2(n,2)", LAST, [&](ll n) {
+        return sum(0, n / 3, [&](ll k) { return n - 3 * k <= k ? groups[k][n - 3 * k] : BigInt(0); }) +
+               (n >= 2 ? groups[n][2] : BigInt(0));
+    });
+    // terms of other sequences, alone and from a list
+    vector<ll> primes;
+    for (ll p = 2; (ll)primes.size() <= 2 * LAST; p++)
+        if (prime(p)) primes.push_back(p);
+    check_memory("sum(k=1,n,A000040(k))+A000040(2*n+1)", LAST, [&](ll n) {
+        return sum(1, n, [&](ll k) { return BigInt(primes[k - 1]); }) + BigInt(primes[2 * n]);
+    });
+}
+
+// What it remembers still has to be right after a calculation that stopped halfway.
+static void test_memory_after_errors() {
+    const string formulas[]{"sum(k=0,n,binomial(n,k)*binomial(2*n+k,k)*2^k)", "n!*sum(k=1,n,1/k)", "sum(k=0,n,stirling2(n,k)*k!)",
+                            "1+sum(k=1,n,product(j=1,k,floor(n/j)))", "floor(sum(k=1,n,sqrt(k)))"};
+    for (const string &formula : formulas) {
+        const NativeSequence sequence = formula_sequence(formula, 0);
+        const ComputeOne several = sequence.remembering();
+        int stopped = 0;
+        for (ll n = 40; n < 700; n += 61) {  // far enough apart to need some work
+            // the time is the work so far, so it stops somewhere else for each n
+            const Limits *self = nullptr;
+            Limits limits([&self] { return self ? (double)self->work() : 0; }, (double)(n * n * 97 % 20000), 1000000);
+            self = &limits;
+            try {
+                several(n, limits);
+            }
+            catch (const EvalError &) {
+                stopped++;
+            }
+            CHECK_EQUAL(several(n, no_limits).to_string(), sequence.compute(n, no_limits).to_string());
+        }
+        if (stopped == 0) cerr << formula << " never stopped\n";
+        CHECK(stopped > 0);
+    }
+    // 1 / (n - 5) stops at n = 5 only
+    const NativeSequence sequence = formula_sequence("sum(k=0,n,k)+0*sum(k=0,n,1/(n-5))", 0);
+    const ComputeOne several = sequence.remembering();
+    for (ll n = 0; n < 12; n++) {
+        bool failed = false;
+        try {
+            CHECK(several(n, no_limits) == Num(n * (n + 1) / 2));
+        }
+        catch (const EvalError &) {
+            failed = true;
+        }
+        CHECK(failed == (n == 5));
+    }
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
-                                   test_real_formulas, test_bessel,           test_others};
+                                   test_real_formulas, test_bessel,           test_others,
+                                   test_memory,    test_memory_after_errors};
     return run_part(tests, argc, argv);
 }

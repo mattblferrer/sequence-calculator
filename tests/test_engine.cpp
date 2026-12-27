@@ -112,7 +112,7 @@ static void test_explanations() {
 // A range of a sequence that computes all its terms at once gives the same as one term at a time.
 static void test_ranges() {
     Engine engine = sample();
-    for (int id : {41, 81, 959, 796, 521}) {
+    for (int id : {40, 41, 81, 959, 796, 521, 1248}) {
         const ll first = find_native(id)->offset;
         Calculation range(engine, id, Limits());
         for (ll n = first; n < first + 120; n++) {
@@ -120,6 +120,12 @@ static void test_ranges() {
             CHECK_EQUAL(get<Answer>(range.term(n)).value.to_string(), alone.to_string());
         }
         CHECK(get<Answer>(range.term(first + 5)).value == get<Answer>(Calculation(engine, id, Limits()).term(first + 5)).value);
+    }
+    // far away, it doesn't list all the terms before: that took gigabytes for these
+    for (int id : {40, 1248}) {
+        Calculation primes(engine, id, Limits());
+        CHECK(get<Answer>(primes.term(100000000)).value == (id == 40 ? Num(2038074743) : Num(2038074743) * 2038074743));
+        CHECK(get<Answer>(primes.term(100000001)).value == (id == 40 ? Num(2038074751) : Num(2038074751) * 2038074751));
     }
     // near a limit it only computes what was asked for: the number of partitions of 1000 has 32 digits
     Calculation partitions(engine, 41, Limits(nullptr, 0, 32));

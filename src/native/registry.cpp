@@ -2,8 +2,6 @@
 
 static vector<NativeSequence> single_sequences() {
     return {
-        {40, 1, 100000000000, nth_prime,
-         "Estimates the prime with Riemann's R function, counts the primes up to there exactly, and sieves the rest of the way."},
         {720, 1, 10000000000000, prime_count, "Counts primes without listing them, with the Lucy_Hedgehog sieve."},
         {2110, 0, 10000000, primorial, "Sieves the first n primes and multiplies them in pairs of similar size."},
         {5, 1, ANY_64_BIT, divisor_count, "Factors n with Pollard's rho, then multiplies (exponent + 1) over its primes."},
@@ -28,7 +26,7 @@ static vector<NativeSequence> single_sequences() {
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
     for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts,
-                       factor_formulas, factor_sequences, factor_searches, number_searches, greedy_sequences, power_series, structure_counts, triangles,
+                       factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, greedy_sequences, power_series, structure_counts, triangles,
                        constant_digits, formula_table, formula_functions, digit_functions, digit_sequences, other_recurrences, products_and_permutations,
                        square_roots, rational_fractions})
         for (NativeSequence &sequence : table()) all.push_back(std::move(sequence));
@@ -52,9 +50,21 @@ NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const s
     return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list};
 }
 
-Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits) {
+static void check_largest(const NativeSequence &sequence, const Num &n) {
     if (sequence.largest && n > Num(*sequence.largest))
         throw EvalError(Failure::TooLarge,
                         "the algorithm for this sequence goes up to n = " + std::to_string(*sequence.largest));
+}
+
+Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits) {
+    check_largest(sequence, n);
     return sequence.compute(n, limits);
+}
+
+ComputeOne compute_several(const NativeSequence &sequence) {
+    const ComputeOne compute = sequence.remembering ? sequence.remembering() : sequence.compute;
+    return [&sequence, compute](const Num &n, Limits &limits) {
+        check_largest(sequence, n);
+        return compute(n, limits);
+    };
 }
