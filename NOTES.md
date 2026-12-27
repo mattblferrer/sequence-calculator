@@ -79,11 +79,22 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look:** green-striped computer paper for the digits, and the rest plain. No web fonts, no requests to other sites
-  (a content security policy enforces that).
-- **Credits** are in the footer for now, because the About screen comes with the launch phase.
-- The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
-- The GitHub Actions workflow has never run.
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The question
+  is in chalk white on blackboard green, chosen by the developer, and the answer is on plain paper. Dark mode only makes
+  the paper dark.
+- **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
+  numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
+  content security policy enforces that).
+- **The first terms** below the form are computed like any others, within half a second, up to the first one with more
+  than 12 digits.
+- **Offline** (P10.2): the service worker `web/sw.js` keeps every file that was downloaded, but only uses it without a
+  connection. So a new version of the site shows up at once, and nothing in the build has to number the versions. When the
+  calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
+  new file of the page itself, such as a font, has to be added to the list in it.
+- **Credits** are on the About screen (P10.1), and in short in the footer.
+- **Accessibility** (P10.3): checked with axe-core in all states, in light and dark, and by hand with the keyboard only,
+  with text at 200% on a phone, at 320 px, and in high-contrast mode. It hasn't been tried with a real screen reader yet.
+- **Browsers:** GitHub Actions runs the browser tests in Chromium, Firefox and WebKit. CTest only runs Chromium.
 
 ## Native library
 
