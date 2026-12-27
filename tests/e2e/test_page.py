@@ -211,6 +211,8 @@ def test_old_browser(page):
     # an old browser refuses the calculator because of instructions that it doesn't know, like this one
     unknown = b"\0asm\1\0\0\0" + b"\1\4\1\x60\0\0" + b"\3\2\1\0" + b"\x0a\5\1\3\0\xff\x0b"
     page.expected_errors += "CompileError", "falling back to ArrayBuffer"
+    # only reload when everything is there: WebKit reports downloads that a reload cuts off as errors
+    expect(page.locator("#first-terms li").first).to_be_visible()
     page.route("**/calculator.wasm", lambda route: route.fulfill(body=unknown, content_type="application/wasm"))
     page.reload()
     calculate(page, "A000045", "10")
