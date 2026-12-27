@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "num/big_math.hpp"
+#include "num/num.hpp"
 
 struct Precision {
     int limbs;  // how many limbs of a BigInt are behind the decimal point
@@ -54,6 +55,10 @@ Real power(const Real &a, ll exponent);  // exponent >= 0
 Real root(const Real &a, ll k);          // the k-th root of a >= 0
 Real exp(const Real &x);                 // this and the next are meant for small x, up to 1000 or so
 Real cos(const Real &x);
+
+// The first terms of the continued fraction of x, up to "most" of them: those that are certain. The first one can be
+// negative, and the others are at least 1.
+vector<Num> continued_fraction(const Real &x, size_t most);
 
 // floor(x * base^places), where places can be negative; or nothing if x isn't known well enough. x >= 0.
 optional<BigInt> digits_up_to(const Real &x, ll base, ll places);

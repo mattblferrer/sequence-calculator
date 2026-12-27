@@ -486,6 +486,28 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **What is left:** those with log(p), about 40, with roots of p, about 8, and over the primes of a class, such as 1 mod 4,
   about 75. Four have b-files with 5,000 digits or more.
 
+## Continued fractions
+
+- **CF-1: 79 of 100 sequences,** such as A001203, the terms for pi, and A002485, the numerators of its convergents. All
+  743,425 published terms match, up to 20,000 for each.
+- **The constant is an expression,** as for digits. `continued_fractions.py` reads it from the name. If the entry only names
+  the constant, such as Khinchin's, but says which sequence has its decimal expansion, it uses the expression of that one.
+- **Which terms are certain:** the calculator has a lower and an upper bound for the constant. It runs Euclid's algorithm
+  on both, and keeps the terms that they have in common. No number between them can start with other terms. The tests prove
+  5,000 terms of roots and of pi in another way, with whole numbers only.
+- **The largest n** is 150,000 for the terms, in about 3 seconds, or less if the constant is slow: 5,820 for Khinchin's. A
+  term needs 1.03 decimal places on average. For e, tan(1/k) and tanh(1/k), the terms get larger and larger, so there it is
+  40,000 or less. Convergents go up to 20,000, where they have about 10,000 digits.
+- **Entries begin with different terms.** Some leave out a first 0, and some convergents begin with 0/1 and 1/0. The table
+  says where, such as `numerators -2`.
+- **What is left in CF-1:** 21 sequences.
+  - Periods of continued fractions, such as A003285, and others that aren't about one constant: 14
+  - Cahen's constant, which has a recurrence for its terms: A006279, A006280 and A006281
+  - Lehmer's constant, a sum over a recurrence: A002665, A002794 and A002795
+  - The Gauss-Kuzmin-Wirsing constant: A007515
+- **The rest of the family:** in a trial, the same script finds 1,314 of the 2,656 sequences, with 6.3 million terms and none
+  wrong. Another 1,000 aren't about one constant, and need other methods.
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,

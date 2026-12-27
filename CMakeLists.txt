@@ -67,6 +67,7 @@ add_library(engine STATIC
   src/native/growth.cpp
   src/native/terms.cpp
   src/native/constant_digits.cpp
+  src/native/continued_fractions.cpp
   src/engine/engine.cpp)
 target_include_directories(engine PUBLIC src)
 
