@@ -4,8 +4,8 @@ Decisions made while building that aren't in `docs/PLAN.md`, problems, and thing
 
 ## Numbers and engine
 
-- **Installed outside the repo:** Emscripten 7.0.5 in `C:\Users\mattb\emsdk`, and a shallow clone in
-  `C:\Users\mattb\GitHub\oeisdata`. Inside the repo, `.venv` (ignored by Git) has CMake, Ninja and Playwright.
+- **Installed outside the repo:** Emscripten 7.0.5 in `$HOME\emsdk`, and a shallow clone in
+  `$HOME\GitHub\oeisdata`. Inside the repo, `.venv` (ignored by Git) has CMake, Ninja and Playwright.
 - **`BigInt` changes** are all marked `changed:` in `src/num/big_integer.hpp`. A `long long` operand that is too large
   for the fast path now takes the slow path by itself instead of overflowing.
 - **The NTT tables** were `static`, so two threads multiplying at once would have corrupted each other. They are now built
@@ -468,7 +468,23 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The largest n** is 3,000 if the terms are fractions and 500 otherwise.
 - **Mistakes in the OEIS:** the entries of A372837, the sum of sin(pi/k^2), and A372838, that of 1 - cos(pi/k^2), from digit
   27 on. Series with zeta values give the same digits as the calculator.
-- **What is left:** those over primes, about 190, and those with log(k) or roots of k in them, about 70.
+- **What is left:** those with log(k) or roots of k in them, about 70. For primes, see below.
+
+### Sums and products over primes
+
+- **220 more constants,** such as Artin's constant, the product of 1-1/(p(p-1)), and the prime zeta function at 2 to 9.
+  Another 16 can be computed from those, such as A065493, which is (1 + A065474)/2.
+- **The method:** `prime_sums.cpp` writes the term as a power series in 1/p, as above. So the rest only needs the sums of
+  1/p^s over the primes above some n. Those come from log(zeta(s)), without the part of the primes up to n, by Moebius
+  inversion. All zeta(s) are computed together, with the same weights.
+- **The largest n** is 2,100 for powers of 1/p, 1,300 for other fractions and 1,100 for functions such as cos(pi/p).
+- **Reading them:** entries write a set of primes in many ways, such as {primes p}, {p prime > 2} or "over the primes p".
+  `oeis_constants.py` turns all of them into one.
+- **Mistakes in the OEIS:** the entry of A175639 is wrong from digit 100 on. Another program, with the prime zeta function,
+  gives the same digits as the calculator. The last digit in the b-files of A005597 and A085964 is rounded up, and in that
+  of A179119 it is 6 instead of 8. These three count with the right digit (D28).
+- **What is left:** those with log(p), about 40, with roots of p, about 8, and over the primes of a class, such as 1 mod 4,
+  about 75. Four have b-files with 5,000 digits or more.
 
 ## b-files
 

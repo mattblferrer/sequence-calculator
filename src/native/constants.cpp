@@ -9,6 +9,7 @@
 
 #include "native/expansion.hpp"
 #include "native/growth.hpp"
+#include "native/prime_sums.hpp"
 #include "native/terms.hpp"
 #include "native/tools.hpp"
 
@@ -985,11 +986,14 @@ struct Series {
     Real value(const Precision &precision) const;
     ll scale = 0;  // m in expansion.hpp, if the sum converges too slowly to add up all terms that matter
     bool alternates = false;  // does it need one expansion for even k and one for odd ones?
+    bool over_primes = false;  // then the term has "k" where it had "prime(k)"
 
 private:
     void find_scale(Limits &limits);
     Expansion expansion(ll m, int length, int parity, const Precision &precision, Memory &memory) const;
     Real slow_value(const Precision &precision) const;
+    Real value_over_primes(const Precision &precision) const;
+    void find_ways(Limits &limits);
     bool stays_small(ll k, double places, Memory &memory, Limits &limits) const;
     Real alone(ll k, const Precision &precision, Memory &memory) const;
     optional<Real> after(const Real &last, ll k, Memory &memory) const;
@@ -1009,11 +1013,39 @@ static bool works(ll first, const Try &f) {
     }
 }
 
+// The term with p, written as k, instead of prime(k); or "" if it isn't a function of p
+static string with_p(const string &term) {
+    static const string PRIME = "prime(k)";
+    string result;
+    for (size_t at = 0; at < term.size();) {
+        const bool in_name = at > 0 && isalpha(term[at - 1]);
+        if (!in_name && term.compare(at, PRIME.size(), PRIME) == 0) result += 'k', at += PRIME.size();
+        else if (!in_name && term[at] == 'k' && (at + 1 == term.size() || !isalpha(term[at + 1]))) return "";
+        else result += term[at++];
+    }
+    return result == term ? "" : result;
+}
+
 Series::Series(const string &kind, const string &term, const string &start, Limits &limits)
     : is_product(kind == "product"), term(term) {
     if (start.empty() || start.size() > 6 || start.find_first_not_of("0123456789") != string::npos)
         throw EvalError(Failure::Internal, "a sum needs a number to start at");
     first = stoll(start);
+    find_ways(limits);
+    try {
+        end(100, limits);
+        return;
+    }
+    catch (const EvalError &) {
+        const string over_p = with_p(term);
+        over_primes = !over_p.empty();
+        if (over_primes) this->term = over_p, find_ways(limits);
+        find_scale(limits);
+        if (scale == 0) throw;
+    }
+}
+
+void Series::find_ways(Limits &limits) {
     const Precision precision{4, &limits};
     Memory memory;
     exact = works(first, [&](ll k) { ExpressionReader<Quotient>(term, precision, "k", Real(k, precision), memory).read_all(); });
@@ -1021,13 +1053,6 @@ Series::Series(const string &kind, const string &term, const string &start, Limi
         const TermStep step = ExpressionReader<TermStep>(term, precision, "k", TermStep::index(k, limits), memory).read_all();
         scaled = scaled || step.scale;
     });
-    try {
-        end(100, limits);
-    }
-    catch (const EvalError &) {
-        find_scale(limits);
-        if (scale == 0) throw;
-    }
 }
 
 // The term, or its logarithm for a product
@@ -1041,7 +1066,7 @@ void Series::find_scale(Limits &limits) {
     const Precision rough{4, &limits};
     Memory memory;
     for (ll m = 1; m < 1000; m += 1 + m / 4) {
-        for (bool apart : {false, true}) {
+        for (bool apart : over_primes ? vector<bool>{false} : vector<bool>{false, true}) {
             try {
                 for (int parity : apart ? vector<int>{0, 1} : vector<int>{-1}) expansion(m, 8, parity, rough, memory);
                 scale = m, alternates = apart;
@@ -1096,6 +1121,29 @@ Real Series::slow_value(const Precision &result) const {
         catch (const Unsuited &) {}
     }
     throw EvalError(Failure::Internal, "no expansion of " + term + " is good enough");
+}
+
+// The first primes one by one, and the rest from an expansion
+Real Series::value_over_primes(const Precision &result) const {
+    Limits &limits = *result.limits;
+    const double places = (double)result.places() + 10;
+    // More of the first primes make the expansion shorter. That is worth it if they are fast.
+    const ll largest = max((ll)(places * (exact ? 10 : 3)), 30 * scale) + 100;
+    // The coefficients can grow like scale^s, so their errors do too.
+    const double more_places = log10((double)scale), length = places / (log10((double)largest) - more_places) + 6;
+    const Precision precision = result.more(10 + (ll)(length * more_places));
+    Memory memory;
+    const Expansion f = expansion(scale, (int)length, -1, precision, memory);
+    const Real rest = sum_over_primes_above(largest, f);
+    Real total(is_product ? 1 : 0, precision);
+    ll index = 0;
+    for (ll p : primes_up_to(largest, limits)) {
+        if (++index < first) continue;
+        const Real value = alone(p, precision, memory);
+        total = total + (is_product ? total * value : value);
+    }
+    if (index < first - 1) throw EvalError(Failure::Internal, "a sum over primes that starts too late");
+    return (is_product ? total * exp(rest) : total + rest).to(result);
 }
 
 // Does growth.cpp prove that all terms from k on, without their signs, add up to less than 1 / 10^places? For a product,
@@ -1155,6 +1203,7 @@ catch (const Unsuited &) {
 }
 
 Real Series::value(const Precision &precision) const {
+    if (over_primes) return value_over_primes(precision);
     if (scale > 0) return slow_value(precision);
     const ll stop = end((double)precision.places(), *precision.limits);
     Memory memory;
@@ -1176,6 +1225,7 @@ static Real series(const string &kind, const string &term, const string &start, 
 // How long a term takes depends on how it is calculated, and it grows about like the number of places.
 ll most_places_of_series(const string &kind, const string &term, const string &start, Limits &limits) {
     const Series series(kind, term, start, limits);
+    if (series.over_primes) return !series.exact ? 1100 : series.scale == 1 ? 2100 : 1300;  // measured
     if (series.scale > 0) return series.exact ? 3000 : 500;  // measured, with product(1-1/k^3,2) and sum(arctan(1/k^2),1)
     if (!series.exact && !series.steady) return 250;  // each term takes long, and errors are infinite above 10^308
     const double seconds = series.steady ? (series.scaled ? 2e-7 : 3e-9) : 1.1e-7;  // for each term and place

@@ -290,7 +290,7 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
-  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24 and D25.
+  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24, D25 and D28.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
