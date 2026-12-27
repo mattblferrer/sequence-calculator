@@ -87,8 +87,7 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   content security policy enforces that).
 - **The first terms** below the form are computed like any others, within half a second, up to the first one with more
   than 12 digits.
-- **Credits** are on the About screen (P10.1), and in short in the footer. The license of the code (P10.4) and a link to
-  the code, once the repo is public, still have to go there.
+- **Credits** are on the About screen (P10.1), and in short in the footer.
 - The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
 - The GitHub Actions workflow has never run.
 
