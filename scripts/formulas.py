@@ -9,6 +9,9 @@ state as a fact, and for RC oeis_rules.py also rules such as "smallest number th
 the least work. Those are the terms in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A
 sequence without such a formula is left out, and the script says why. Lines of other sequences stay as they are.
 
+A whole family takes 2 to 3 hours. The answers of fit_formula are kept in reference/fitted, so if the run is interrupted,
+the same command goes on where it stopped.
+
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A001146,0,formula,,20,,2^(2^n)
@@ -17,7 +20,6 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            explained in src/native/formulas.cpp
 """
 
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -26,6 +28,7 @@ import families
 import oeis_closed_forms
 import oeis_rules
 from import_oeis import entries_at_head, read_entry
+from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
@@ -40,13 +43,11 @@ def known_terms(id, text):
     return entry["offset"], longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
 
 
-def fit(tool, questions):
+def fit(tool, questions, reuse=False):
     """The answers of fit_formula, as lists of its columns after the A-number"""
-    lines = ("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
+    lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
              for id, offset, terms, found in questions)
-    result = subprocess.run([str(Path(tool).resolve())], input="".join(lines), check=True, capture_output=True,
-                            text=True, encoding="utf-8")
-    return [line.split("\t")[1:] for line in result.stdout.splitlines()]
+    return [line.split("\t")[1:] for line in run_or_reuse([str(Path(tool).resolve())], lines, reuse).splitlines()]
 
 
 def rows_for(tool, entries, recurrences=False):
@@ -61,7 +62,7 @@ def rows_for(tool, entries, recurrences=False):
             left_out[id] = "no formula for a(n) that can be read"
     for start in range(0, len(questions), GROUP):
         group = questions[start:start + GROUP]
-        for (id, offset, terms, _), answer in zip(group, fit(tool, group), strict=True):
+        for (id, offset, terms, _), answer in zip(group, fit(tool, group, len(questions) > GROUP), strict=True):
             if answer[0] == "fits":
                 _, _, before, largest, formula = answer
                 first = " ".join(map(str, terms[:int(before)]))
