@@ -463,6 +463,7 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 ### Sums and products over primes
 
 - **220 more constants,** such as Artin's constant, the product of 1-1/(p(p-1)), and the prime zeta function at 2 to 9.
+  Another 16 can be computed from those, such as A065493, which is (1 + A065474)/2.
 - **The method:** `prime_sums.cpp` writes the term as a power series in 1/p, as above. So the rest only needs the sums of
   1/p^s over the primes above some n. Those come from log(zeta(s)), without the part of the primes up to n, by Moebius
   inversion. All zeta(s) are computed together, with the same weights.
