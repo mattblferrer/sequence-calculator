@@ -33,7 +33,9 @@ the design.
 
 ## Licenses
 
-- **The code has no license.** You can read it here, but it isn't open source: please don't reuse it.
+- **The code** is Copyright (C) 2026 Matt Ferrer, and is free software under the
+  [GNU General Public License, version 3](LICENSE) (only that version). You can use, change and share it. If you share it
+  or something based on it, that has to be under the same license, with its source code. It comes without any warranty.
 - **The OEIS data** in [`web/data/`](web/data/LICENSES.md) is copyright The OEIS Foundation Inc., under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and was repackaged for this project.
 - **The fonts** in `web/fonts/` are under the [SIL Open Font License](web/fonts/OFL.txt).
