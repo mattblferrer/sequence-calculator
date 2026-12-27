@@ -5,7 +5,7 @@
 //   A-number, offset, known digits with spaces between them, base, and then expressions, in the language of
 //   src/native/constants.hpp
 // For continued fractions, the known terms are in place of the digits, and "terms", "numerators" or "denominators" in place
-// of the base.
+// of the base. For expansions into unit fractions, it is "Engel", "Pierce" or "Egyptian".
 // It prints one line for each, in the same order:
 //   A-number  fits   number of the expression, counted from 0   the expression for web/data/tables
 //   the same for a continued fraction, and then its start, for the column "coefficients", such as "numerators -2"
@@ -224,8 +224,10 @@ static string fitting_fraction(const string &suggested, const string &part, cons
     static constexpr size_t FIRST = 12;  // these decide
     const size_t count = min(FIRST, known.digits.size());
     string problem;
+    const bool any_sign = part == "terms" || part.ends_with("ators");  // the others are only for positive numbers
     for (const string &expression : {suggested, "-(" + suggested + ")"}) {
-        for (int start = part == "terms" ? 0 : -2; start <= 2; start++) {
+        if (expression != suggested && !any_sign) break;
+        for (int start = part.ends_with("ators") ? -2 : 0; start <= 2; start++) {
             const string what = part + " " + std::to_string(start);
             const NativeSequence sequence = read_continued_fraction({known.offset, "", what, "", expression});
             Limits limits(now_ms, 10000, 100000);
@@ -248,7 +250,7 @@ static string answer(const string &line) {
     const vector<string> columns = split(line);
     if (columns.size() < 5) throw runtime_error("a line needs at least 5 columns");
     const string &part = columns[3];
-    const bool is_fraction = part == "terms" || part == "numerators" || part == "denominators";
+    const bool is_fraction = !part.empty() && isalpha((unsigned char)part[0]);
     const Known known{stoll(columns[1]), is_fraction ? 10 : stoll(part), read_numbers(columns[2])};
     string problems;
     for (size_t i = 4; i < columns.size(); i++) {

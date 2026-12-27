@@ -97,6 +97,108 @@ void EuclidSteps::apply(BigInt &a, BigInt &b, Limits &limits) const {
     a = std::move(next);
 }
 
+namespace {
+struct Matrix {  // the product of {{q, 1}, {1, 0}} over some quotients q, which takes a and b after these steps to those before
+    BigInt a = 1, b = 0, c = 0, d = 1;
+    bool negative = false;  // the sign of the determinant, 1 or -1
+
+    void append(const BigInt &q) {
+        tie(a, b) = make_pair(a * q + b, a);
+        tie(c, d) = make_pair(c * q + d, c);
+        negative = !negative;
+    }
+    void append(const Matrix &m, Limits &limits) {
+        *this = {big_mul(a, m.a, limits) + big_mul(b, m.c, limits), big_mul(a, m.b, limits) + big_mul(b, m.d, limits),
+                 big_mul(c, m.a, limits) + big_mul(d, m.c, limits), big_mul(c, m.b, limits) + big_mul(d, m.d, limits),
+                 negative != m.negative};
+    }
+};
+}
+
+static constexpr size_t LONG_ENOUGH = 120;  // limbs, from where it is faster to split the numbers
+
+// One division, or several steps at once. b > 0. The matrix can be empty.
+static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *matrix, Limits &limits) {
+    vector<ll> found;
+    if (const EuclidSteps steps = a < b ? EuclidSteps() : euclid_steps(a, b, &found); steps.q != 0) {
+        steps.apply(a, b, limits);
+        quotients.insert(quotients.end(), found.begin(), found.end());
+        if (!matrix) return;
+        limits.tick((ll)matrix->a.a.size());
+        // The steps are the inverse of the product of their matrices, which is {{s, -q}, {-r, p}} or its negative
+        const ll sign = found.size() % 2 ? -1 : 1, x = sign * steps.s, y = -sign * steps.q, z = -sign * steps.r, w = sign * steps.p;
+        tie(matrix->a, matrix->b) = make_pair(matrix->a * x + matrix->b * z, matrix->a * y + matrix->b * w);
+        tie(matrix->c, matrix->d) = make_pair(matrix->c * x + matrix->d * z, matrix->c * y + matrix->d * w);
+        matrix->negative ^= found.size() % 2;
+        return;
+    }
+    tick_division(a, b, limits);
+    BigInt quotient, rest;
+    BigInt::divmod(a, b, quotient, rest);
+    if (rest.sign < 0) {  // only for the first quotient of a negative number
+        quotient -= BigInt(1);
+        rest += b;
+    }
+    if (matrix) matrix->append(quotient);
+    quotients.push_back(std::move(quotient));
+    a = std::move(b);
+    b = std::move(rest);
+}
+
+// Takes steps until b has about half as many limbs as a, for a > b >= 0. The first half of the limbs decides the first half
+// of these steps (Knuth and Schoenhage). At the end of that, some can be wrong. All are right exactly if a > b >= 0 still
+// holds for the whole numbers, at the end and so also after each step before, because then every quotient was the only
+// possible one.
+static Matrix half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Limits &limits) {
+    Matrix matrix;
+    const size_t end = a.a.size() / 2 + 1;
+    while (b.a.size() > end) {
+        const size_t size = a.a.size();
+        if (size < LONG_ENOUGH || b.a.size() + 5 < size) {
+            short_steps(a, b, quotients, &matrix, limits);
+            continue;
+        }
+        const int unused = (int)(size - min(2 * (size - end) + 2, size / 2 + 2));
+        BigInt first_a = a.shift(-unused), first_b = b.shift(-unused);
+        vector<Num> found;
+        Matrix steps = half_of_the_steps(first_a, first_b, found, limits);
+        BigInt next_a = big_mul(steps.d, a, limits) - big_mul(steps.b, b, limits);
+        BigInt next_b = big_mul(steps.a, b, limits) - big_mul(steps.c, a, limits);
+        if (steps.negative) next_a = -next_a, next_b = -next_b;
+        const auto is_wrong = [&] {
+            if (next_b.sign < 0 || next_a <= next_b) return true;
+            return next_b.is_zero() && found.back() == Num(1);  // before this step, both numbers were the same
+        };
+        while (!found.empty() && is_wrong()) {  // takes the last step back
+            const BigInt q = found.back().to_big();
+            found.pop_back();
+            tie(next_a, next_b) = make_pair(next_a * q + next_b, next_a);
+            tie(steps.a, steps.b) = make_pair(steps.b, steps.a - steps.b * q);
+            tie(steps.c, steps.d) = make_pair(steps.d, steps.c - steps.d * q);
+            steps.negative = !steps.negative;
+        }
+        if (found.empty()) {
+            short_steps(a, b, quotients, &matrix, limits);
+            continue;
+        }
+        a = std::move(next_a);
+        b = std::move(next_b);
+        matrix.append(steps, limits);
+        quotients.insert(quotients.end(), found.begin(), found.end());
+    }
+    return matrix;
+}
+
+vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits) {
+    vector<Num> quotients;
+    while (quotients.size() < most && !b.is_zero()) {
+        const bool similar = b.a.size() > a.a.size() / 2 + 1;  // otherwise there would be no step
+        if (a.sign > 0 && b < a && similar && b.a.size() >= LONG_ENOUGH) half_of_the_steps(a, b, quotients, limits);
+        else short_steps(a, b, quotients, nullptr, limits);
+    }
+    return quotients;
+}
+
 BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
     a = a.abs_val();
     b = b.abs_val();

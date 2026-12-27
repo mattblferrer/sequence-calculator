@@ -5,6 +5,7 @@
 
 #include "native/constants.hpp"
 #include "native/tools.hpp"
+#include "native/unit_fractions.hpp"
 #include "native_checks.hpp"
 
 static NativeSequence sequence(const string &part, const string &expression, ll offset = 0) {
@@ -190,8 +191,55 @@ static void test_rows() {
     CHECK(stopped);
 }
 
+// The terms that the two ends x / one and (x + 1) / one of an interval have in common
+static vector<Num> common_terms(BigInt x, const BigInt &one, size_t count, UnitFractions kind) {
+    BigInt low = x, high = x + BigInt(1), low_one = one, high_one = one;
+    vector<Num> terms;
+    while (terms.size() < count) {
+        auto next = [&](const BigInt &top, const BigInt &bottom) {
+            return kind == UnitFractions::Pierce ? bottom / top : (bottom + top - BigInt(1)) / top;
+        };
+        const BigInt a = next(low, low_one);
+        CHECK(a == next(high, high_one));
+        if (a != next(high, high_one)) break;
+        terms.push_back(a);
+        if (kind == UnitFractions::Engel) {
+            low = low * a - one, high = high * a - one;
+        } else if (kind == UnitFractions::Pierce) {
+            low = one - low * a, high = one - high * a;
+        } else {
+            low = low * a - low_one, high = high * a - high_one;
+            low_one = low_one * a, high_one = high_one * a;
+        }
+    }
+    return terms;
+}
+
+static void test_expansions() {
+    // the fractional parts of square roots, with 26,000 places
+    static const BigInt one = big_pow(10, 26000, no_limits);
+    for (const auto &[kind, count] : vector<pair<UnitFractions, size_t>>{{UnitFractions::Engel, 320}, {UnitFractions::Pierce, 12}, {UnitFractions::Egyptian, 13}})
+        for (ll n : {2, 3, 7, 46}) {
+            const BigInt root = big_root(one * one * n, 2, no_limits) % one;
+            const string expression = "sqrt(" + to_string(n) + ")-" + to_string(isqrt(n));
+            CHECK(unit_fractions(expression, kind, (ll)count, no_limits) == common_terms(root, one, count, kind));
+        }
+    const BigInt root = big_root(one * one * one * 2, 3, no_limits) % one;  // no quadratic number, so the terms of Pierce grow slowly
+    for (UnitFractions kind : {UnitFractions::Engel, UnitFractions::Pierce})
+        CHECK(unit_fractions("cbrt(2)-1", kind, 320, no_limits) == common_terms(root, one, 320, kind));
+}
+
+static void test_expansion_rows() {
+    CHECK(first_terms(sequence("Engel 0", "pi", 1), 8) == these({1, 1, 1, 8, 8, 17, 19, 300}));
+    CHECK(first_terms(sequence("Pierce 0", "1/pi", 1), 5) == these({3, 22, 118, 383, 571}));
+    CHECK(first_terms(sequence("Pierce 0", "sqrt(2)", 1), 4) == these({1, 2, 5, 7}));  // 1 is taken off first
+    CHECK(first_terms(sequence("Egyptian 0", "pi-3"), 4) == these({8, 61, 5020, 128541455}));
+    CHECK(*sequence("Engel 0", "pi", 1).largest == 2050);
+    CHECK(*sequence("Pierce 0", "sqrt(2)-1").largest < 25);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_patterns, test_roots, test_sum, test_pi, test_starts, test_large_terms, test_certain,
-                                   test_rows};
+                                   test_rows, test_expansions, test_expansion_rows};
     return run_part(tests, argc, argv);
 }
