@@ -12,7 +12,8 @@
 //   Gamma(p/q) for a fraction with 0 < p/q <= 1, written with two whole numbers, and zeta(s) for a whole s >= 2
 //   solve(x^2-cos(x),0.82) for the x near 0.82 where x^2 - cos(x) is 0. There x is a name too.
 //   sum(1/(2^k-1),1) for the sum over k = 1, 2, 3, ..., where k is a name too, and product(1-1/2^k,1). Either
-//   there is a proof of how small the rest is, see growth.hpp, or the term is a power series in 1/k, see expansion.hpp.
+//   there is a proof of how small the rest is, see growth.hpp, or the term is a power series in 1/k, see expansion.hpp,
+//   or in 1/prime(k), see prime_sums.hpp.
 //   for whole numbers: factorial(n), Fibonacci(n), Lucas(n), prime(n), primepi(n) (the number of primes up to n), mu(n)
 //   (Moebius), lambda(n) (Liouville), totient(n), tau(n) (the number of divisors), sigma(n) or sigma(n,s) (the sum of
 //   their s-th powers), and harmonic(n) or harmonic(n,s) for 1 + 1/2^s + ... + 1/n^s

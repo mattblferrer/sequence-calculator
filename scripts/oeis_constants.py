@@ -294,6 +294,8 @@ class Writer:
             return gamma_at(self.number(x))
         if name == "zeta":
             return zeta_at(self.number(x))
+        if name in ("primezeta", "P") and (s := self.number(x)).denominator == 1 and 2 <= s <= 100:
+            return f"sum(1/prime(k)^{s},1)", 3
         if name == "zeta'":
             return zeta_slope_at(self.number(x))
         if name == "sqrt":
@@ -355,6 +357,15 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
     (r"\b(zeta|Gamma) (?=\(\d)", r"\1"),
 ]]
+# All ways to write a set of primes become {p prime} or {p prime >= 5}
+PRIMES = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
+    (r"_ ?[({] ?(?:all )?primes? ?p ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
+    (r"_ ?[({] ?p ?(?:=|:|is|in)? ?(?:an? |the )?primes? ?,? ?p? ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
+    (r"_ ?[({] ?(?:p odd primes?|odd primes? p) ?[)}]", "_{p prime > 2}"),
+    (r"_ ?(?:\{p\}|p\b)(?=.* over (?:all |the )*primes\b)", "_{p prime}"),
+    (r"^(.*?)\bsum (?:of )?([^_{}]*?\bp\b[^_{}]*?),? over (?:all |the )*primes(?: p)?(?: ?= ?[0-9, .]+)?[. ]*$", r"\1Sum_{p prime} (\2)"),
+    (r"\b(?:the )?prime zeta function at (\d+)", r"primezeta(\1)"),
+]]
 FILLER = re.compile(r"^(?:(?:the|a|this|that|constant|number|numbers|value|real|positive|negative|irrational|transcendental|"
                     r"limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
 NAMED = re.compile(r'^.*?(?:\bconstant|")(?:,|:| =)? +(?=[\w(])')  # Buffon's constant 2/Pi
@@ -371,6 +382,8 @@ NO_BRACKETS = re.compile(r"(Product_\{[^{}]*\}) *(1 ?[-+][^=]*?)[ .]*")  # Produ
 
 def in_symbols(text):
     text = re.sub(r",? *[(\[]negated[)\]]|, negated", "", re.sub(r"\s+", " ", text))  # the digits have no sign
+    for pattern, written in PRIMES:
+        text = pattern.sub(written, text)
     for _ in range(3):  # square root of the golden ratio
         before = text
         for pattern, written in WORDS:
@@ -449,6 +462,8 @@ def equations(line, names, known):
 def lines_of(text):
     """(base, [the parts of the entry that can say what the constant is], [the name and formulas]), or None if it isn't
     about digits"""
+    # What a constant is used for says nothing about its value, even if that is a conjecture.
+    text = re.sub(r"^(%N .*), a constant related to .*$", r"\1.", text, flags=re.MULTILINE)
     facts, _, _ = split_lines(text)
     if not facts:
         return None
