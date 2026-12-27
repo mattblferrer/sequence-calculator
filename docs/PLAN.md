@@ -122,7 +122,7 @@ Most values fit in 64 bits, so don't make every value a `BigInt`:
 ## 4. Architecture
 
 ```
-src/num/        big_integer.hpp (the developer's, extended), num.hpp, real.hpp
+src/num/        big_integer.hpp (the developer's, extended), ntt.hpp, num.hpp, real.hpp
 src/native/     one file per family and a registry
 src/engine/     finds the algorithm, applies limits, assigns the trust label
 src/cli/        seqcalc

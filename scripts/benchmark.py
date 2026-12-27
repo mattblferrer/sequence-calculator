@@ -2,19 +2,19 @@
 
 usage: python scripts/benchmark.py [--web] [commit]
 
-It builds tools/bench_bigint.cpp with the current src/num/big_integer.hpp and with the one of the commit, and runs both
-in turns, so that a computer that is busy for a while slows down both. Without a commit, it only times the current one.
-With --web, it does that in WebAssembly, which needs EMSDK, see AGENTS.md. It takes about half a minute.
+It builds tools/bench_bigint.cpp with the current src/num/ and with the one of the commit, and runs both in turns,
+so that a computer that is busy for a while slows down both. Without a commit, it only times the current one. With
+--web, it does that in WebAssembly, which needs EMSDK, see AGENTS.md. It takes about half a minute.
 """
 
 import os
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
-HEADER = "src/num/big_integer.hpp"
 FLAGS = "-std=c++20", "-O3", "-DNDEBUG"  # as in a release build with CMake
 WEB_FLAGS = "-fwasm-exceptions", "-sALLOW_MEMORY_GROWTH", "-sSTACK_SIZE=8MB", "-sENVIRONMENT=node", "-sEXIT_RUNTIME"
 RUNS = 3
@@ -76,11 +76,10 @@ def main():
         folder = Path(temporary)
         programs = [build(ROOT / "src", folder / "now", web)]
         if commits:
-            header = subprocess.run(["git", "show", f"{commits[0]}:{HEADER}"], cwd=ROOT, check=True,
-                                    stdout=subprocess.PIPE)
-            copy = folder / HEADER
-            copy.parent.mkdir(parents=True)
-            copy.write_bytes(header.stdout)
+            archive = folder / "before.zip"
+            subprocess.run(["git", "archive", "-o", archive, commits[0], "src/num"], cwd=ROOT, check=True)
+            with zipfile.ZipFile(archive) as files:
+                files.extractall(folder)
             programs.append(build(folder / "src", folder / "before", web))
         runs = [[time(program) for program in programs] for _ in range(RUNS)]
     print(table(*(fastest(versions) for versions in zip(*runs, strict=True))))
