@@ -39,6 +39,7 @@
 // from n instead, so n can be as large as for a formula.
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <numeric>
 #include <sstream>
@@ -208,7 +209,10 @@ bool has_real(const Node &node) {  // anywhere
 }
 
 // The work of evaluating one node, besides its arithmetic: about 20 ns, as one unit of work is about 1 ns
-constexpr ll NODE_WORK = 20, REAL_NODE_WORK = 100;
+constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
+
+// the kinds that Evaluation::small() calculates from the values of all their parts
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD";
 
 constexpr size_t MOST_REMEMBERED = 200000;  // terms of other sequences
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
@@ -304,6 +308,7 @@ struct Evaluation {
     struct Ways {
         ll indexed;  // the terms up to this one are in the counts
         unordered_map<ll, ll> counts;
+        bool all_small = true;
     };
     map<const Node *, Ways> all_ways = {};
     ll most_steps = 0;  // of a search, if it isn't 0
@@ -412,6 +417,101 @@ struct Evaluation {
     }
 
     bool is_true(const Node &condition) { return !exact(condition).top.is_zero(); }
+
+    // The same as exact() if all numbers on the way are whole and fit in 64 bits, and several times faster. If not,
+    // or if there is an error, it is nothing, and exact() has to do it.
+    optional<ll> small(const Node &node) {
+        limits.tick(SMALL_NODE_WORK);
+        const vector<Node> &parts = node.parts;
+        const auto as_small = [](const Num &value) { return value.is_small() ? optional(value.small()) : nullopt; };
+        switch (node.kind) {
+            case '0': return as_small(node.number);
+            case 'v': return as_small(indices[(size_t)node.number.small()]);
+            case 'I':
+            case 'K':
+            case 'O': {
+                const optional<ll> condition = small(parts[0]);
+                if (!condition) return nullopt;
+                if (node.kind == 'I') return small(parts[*condition ? 1 : 2]);
+                if (node.kind == 'K' ? !*condition : *condition) return *condition ? 1 : 0;
+                const optional<ll> other = small(parts[1]);
+                return other ? optional<ll>(*other ? 1 : 0) : nullopt;
+            }
+            case 'f':
+            case 'U':
+                if (parts[0].kind == '/') {
+                    const optional<ll> a = small(parts[0].parts[0]), b = small(parts[0].parts[1]);
+                    if (!a || !b || *b <= 0) return nullopt;
+                    const ll below = *a / *b - (*a % *b < 0);
+                    return node.kind == 'f' || *a % *b == 0 ? below : below + 1;
+                }
+                if (parts[0].kind == 'q' && node.kind == 'f') {
+                    const optional<ll> square = small(parts[0].parts[0]);
+                    if (!square || *square < 0) return nullopt;
+                    ll root = (ll)sqrt((double)*square);  // at most 1 off
+                    while ((__int128)root * root > *square) root--;
+                    while ((__int128)(root + 1) * (root + 1) <= *square) root++;
+                    return root;
+                }
+                return small(parts[0]);
+            default: break;
+        }
+        if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
+        array<ll, 2> x{};
+        for (size_t i = 0; i < parts.size(); i++) {
+            const optional<ll> value = small(parts[i]);
+            if (!value || *value == LLONG_MIN) return nullopt;  // so that -x and abs(x) fit
+            x[i] = *value;
+        }
+        ll result = 1;
+        switch (node.kind) {
+            case '+': return __builtin_add_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '-': return __builtin_sub_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '*': return __builtin_mul_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '/': return x[1] && x[0] % x[1] == 0 ? optional(x[0] / x[1]) : nullopt;
+            case '%': return x[1] > 0 ? optional(x[0] % x[1] + (x[0] % x[1] < 0 ? x[1] : 0)) : nullopt;
+            case '^':
+                if (x[1] < 0 || x[1] > 64) return nullopt;
+                for (ll i = 0; i < x[1]; i++)
+                    if (__builtin_mul_overflow(result, x[0], &result)) return nullopt;
+                return result;
+            case '<': return x[0] < x[1];
+            case '=': return x[0] == x[1];
+            case '~': return -x[0];
+            case 'B': return abs(x[0]);
+            case 'g': return (x[0] > 0) - (x[0] < 0);
+            case 'N': return !x[0];
+            case 'G': return gcd(x[0], x[1]);
+            case 'M': return max(x[0], x[1]);
+            case 'm': return min(x[0], x[1]);
+            case 'E':
+            case 'V':
+            case 'n': return x[0] < 0 || x[1] < 0 ? nullopt : optional(bitwise(node.kind, x[0], x[1]));
+            case 'i': limits.tick(500); return x[0] > 1 && is_prime(x[0]);
+            case '#': return places()[x[0]].count;
+            case 'h': return places()[x[0]].count ? 1 : 0;
+            case 'j': return places()[x[0]].before;
+            case 'y': return places()[x[0]].last;
+            case 'T':
+                if (find_earlier || !earlier || x[0] < offset || x[0] - offset >= (ll)earlier->size()) return nullopt;
+                return as_small((*earlier)[(size_t)(x[0] - offset)]);
+            case 'a': return as_small(term((int)node.number.small(), x[0]));
+            case 'D':
+                if (x[0] < 0 || x[1] < 2) return nullopt;
+                for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
+                return result;
+            default: return nullopt;
+        }
+    }
+
+    // For the many values in a loop: with small() until that doesn't work, and from then on with exact()
+    Fraction one_of_many(const Node &node, bool &all_small) {
+        if (all_small) {
+            if (const optional<ll> value = small(node)) return {*value};
+            all_small = false;
+        }
+        return exact(node);
+    }
 
     bool less(const Fraction &a, const Fraction &b) {
         if (a.bottom == b.bottom) {
@@ -526,11 +626,12 @@ struct Evaluation {
         const Node &condition = node.parts[1];
         const bool unused = is_unused(condition, node.number) ||
                             (condition.kind == 'K' && is_unused(condition.parts[0], node.number));
+        bool all_small = true;
         variable = start;
         // the numbers from a fixed start on are all used up to some place, which only grows
         if (unused && node.kind == 'W' && start.is_small()) variable = places().first_unused(start.small(), limits);
         for (ll steps = 1;; variable = variable + step, steps++) {
-            if (is_true(condition)) break;
+            if (!one_of_many(condition, all_small).top.is_zero()) break;
             if (steps == most_steps) throw EvalError(Failure::Internal, "there is no such number nearby");
             if (node.kind == 'w' && variable.sign() < 0) throw EvalError(Failure::Internal, "there is no such number");
         }
@@ -544,8 +645,9 @@ struct Evaluation {
         const Num saved = variable, start = whole(exact(node.parts[0]));
         ll left = small_whole(exact(node.parts[1]));
         if (left < 1) throw EvalError(Failure::Internal, "there is no such number");
+        bool all_small = true;
         for (variable = start;; variable = variable + 1) {
-            if (is_true(node.parts[2]) && --left == 0) break;
+            if (!one_of_many(node.parts[2], all_small).top.is_zero() && --left == 0) break;
             if (most_steps && variable - start == Num(most_steps)) throw EvalError(Failure::Internal, "there is no such number nearby");
         }
         const Num found = variable;
@@ -560,7 +662,7 @@ struct Evaluation {
         if (!wanted.is_small()) throw EvalError(Failure::TooLarge, "a number got far too large");
         const size_t count = node.parts.size() - 2;
         if (count > 4) throw EvalError(Failure::Internal, "the formula has too many indices");
-        auto [found, added] = all_ways.try_emplace(&node, Ways{offset, {}});
+        auto [found, added] = all_ways.try_emplace(&node, Ways{offset, {}, true});
         Ways &known = found->second;
         const Indices saved = indices;
         for (; known.indexed < offset + (ll)earlier->size(); known.indexed++) count_ways(node, 2, false, known);
@@ -572,7 +674,7 @@ struct Evaluation {
     // all values of the indices from this one on, where one of all is the newest term
     void count_ways(const Node &node, size_t which, bool has_newest, Ways &known) {
         if (which == node.parts.size()) {
-            const Fraction value = exact(node.parts[1]);
+            const Fraction value = one_of_many(node.parts[1], known.all_small);
             if (value.bottom == Num(1) && value.top.is_small()) known.counts[value.top.small()]++;
             if (known.counts.size() > MOST_WAYS) throw EvalError(Failure::TooLarge, "the terms before it need too much memory");
             limits.tick(50);
@@ -630,7 +732,23 @@ struct Evaluation {
                 total = going_on->total;
             }
         }
-        for (; variable <= last; variable = variable + 1) include(total, exact(node.parts[2]), is_sum);
+        bool all_small = !in_series;
+        ll part = is_sum ? 0 : 1;  // of the total, as long as it fits
+        for (; variable <= last; variable = variable + 1) {
+            const optional<ll> next = all_small ? small(node.parts[2]) : nullopt;
+            if (!next) {
+                all_small = false;
+                include(total, exact(node.parts[2]), is_sum);
+                continue;
+            }
+            ll with_next;
+            if (is_sum ? __builtin_add_overflow(part, *next, &with_next) : __builtin_mul_overflow(part, *next, &with_next)) {
+                include(total, {part}, is_sum);
+                with_next = *next;
+            }
+            part = with_next;
+        }
+        include(total, {part}, is_sum);
         if (going_on) *going_on = {true, first, variable, total};
         variable = saved;
         return total;
@@ -642,8 +760,9 @@ struct Evaluation {
         const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
         if (first > last) throw EvalError(Failure::Internal, "the formula takes the largest or smallest of no numbers");
         optional<Fraction> best;
+        bool all_small = true;
         for (variable = first; variable <= last; variable = variable + 1) {
-            const Fraction next = exact(node.parts[2]);
+            const Fraction next = one_of_many(node.parts[2], all_small);
             if (!best || (node.kind == ']' ? less(*best, next) : less(next, *best))) best = next;
         }
         variable = saved;
@@ -869,7 +988,8 @@ struct Recurrence {
     Num next(Evaluation &evaluation, Limits &limits) const {
         const ll n = offset + (ll)evaluation.earlier->size();
         evaluation.indices = {n};
-        Num value = whole(evaluation.exact(formula_for(formulas, n)));
+        bool all_small = true;
+        Num value = whole(evaluation.one_of_many(formula_for(formulas, n), all_small));
         limits.check_digits((double)value.digits());
         return value;
     }
