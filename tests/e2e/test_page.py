@@ -305,6 +305,46 @@ def test_narrow_screen(page):
         expect(page.locator("#result-title, #table-title").locator("visible=true")).to_be_in_viewport()
 
 
+def test_large_text(page):
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.evaluate("document.documentElement.style.fontSize = '200%'")
+    for sequence, n in (("A000045", "10000"), ("A000142", "0..40"), ("A000040", "0")):
+        calculate(page, sequence, n)
+        expect(page.locator("#result, #table, #problem").locator("visible=true")).to_have_count(1)
+        width = page.evaluate("document.documentElement.scrollWidth")
+        assert width <= 360, f"{sequence}: the page is {width} px wide"
+        cut = page.locator("#sequence").evaluate("input => input.scrollWidth - input.clientWidth")
+        assert cut <= 0, f"{cut} px of the A-number are cut off"
+
+
+def test_easy_to_tap(page):
+    page.get_by_text("Limits", exact=True).click()
+    calculate(page, "A000045", "10000")
+    expect(page.locator("#result")).to_be_visible()
+    for control in page.locator("button, input, summary").locator("visible=true").all():
+        box = control.bounding_box()
+        assert min(box["width"], box["height"]) >= 43.5, f"{control.evaluate('e => e.outerHTML')[:60]} is {box}"
+
+
+def test_keyboard_only(page):
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")  # About
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Tab")
+    expect(page.get_by_label("Sequence", exact=True)).to_be_focused()
+    page.keyboard.press("ControlOrMeta+A")
+    page.keyboard.type("prime numbers")
+    expect(page.get_by_role("option").first).to_be_visible()
+    page.keyboard.press("Enter")  # takes the first match, and goes on to n
+    expect(page.get_by_label("n", exact=True)).to_be_focused()
+    page.keyboard.type("5")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Calculate")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("#result-title")).to_have_text("a(5) =")
+
+
 def take_screenshots(page, address, folder):
     shots = {
         "published": "?s=A000045&n=60", "long": "?s=A000045&n=10000", "range": "?s=A000142&n=0..20",

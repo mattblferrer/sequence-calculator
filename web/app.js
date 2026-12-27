@@ -119,7 +119,10 @@ function calculate() {
   $("elapsed").textContent = "";
   timer = setInterval(() => {
     const seconds = (performance.now() - start) / 1000;
-    if (seconds > 0.2) $("busy").hidden = false; // don't flash it for quick ones
+    if (seconds > 0.2 && $("busy").hidden) { // don't flash it for quick ones
+      $("busy").hidden = false;
+      $("announcement").textContent = "Computing";
+    }
     $("elapsed").textContent = seconds.toFixed(1) + " s";
   }, 100);
   worker.postMessage(request);
@@ -273,6 +276,7 @@ function showDigits(value, everything) {
   const print = document.createElement("pre");
   print.className = "long-value";
   print.tabIndex = 0;
+  print.role = "group"; // screen readers only read the label of something that has a role
   print.setAttribute("aria-label", `The value, ${count(digits.length, "digit")}`);
   box.replaceChildren(print);
 

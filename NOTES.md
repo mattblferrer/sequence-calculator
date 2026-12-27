@@ -92,8 +92,9 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
   new file of the page itself, such as a font, has to be added to the list in it.
 - **Credits** are on the About screen (P10.1), and in short in the footer.
-- The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
-- The GitHub Actions workflow has never run.
+- **Accessibility** (P10.3): checked with axe-core in all states, in light and dark, and by hand with the keyboard only,
+  with text at 200% on a phone, at 320 px, and in high-contrast mode. It hasn't been tried with a real screen reader yet.
+- **Browsers:** GitHub Actions runs the browser tests in Chromium, Firefox and WebKit. CTest only runs Chromium.
 
 ## Native library
 

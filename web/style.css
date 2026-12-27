@@ -86,8 +86,9 @@ a:hover { text-decoration-thickness: 2px; }
 .math { font-family: var(--math); font-weight: 400; }
 .variable, .math i { font-family: "Page Variable", var(--math); font-style: normal; font-weight: 400; }
 
-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; }
-.cover button:not(#calculate) { padding: 0.25rem 0.75rem; border-color: var(--on-cover); color: var(--on-cover); }
+header > div { flex: 1 1 12rem; }
+header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; }
+.cover button:not(#calculate) { border-color: var(--on-cover); color: var(--on-cover); }
 .cover button:not(#calculate):hover { background: var(--blank); }
 
 /* ---- the question ---- */
@@ -142,7 +143,7 @@ button:hover { background: var(--tint); }
   height: 1.3em;
   margin-left: 0.18em;
   padding: 0;
-  border: 0;
+  border: 2px solid transparent; /* only seen in high-contrast modes, which remove the background */
   background: var(--key);
   color: var(--on-key);
   font: inherit;
@@ -151,7 +152,7 @@ button:hover { background: var(--tint); }
 #calculate:hover { box-shadow: inset 0 0 0 4px var(--on-key); }
 #calculate:active { transform: translateY(3px); }
 
-.hints { max-width: none; margin: 1rem 0 0.5rem; }
+.hints { max-width: none; margin: 1rem 0 0; }
 #sequence-about { min-height: 3em; margin-top: 1.25rem; font-size: 1.1875rem; overflow-wrap: anywhere; }
 
 /* The first terms, as many as fit in one line. The others wrap to a second line, which is cut off. */
@@ -170,12 +171,12 @@ button:hover { background: var(--tint); }
 #first-terms small { display: block; font: 0.9375rem/1.25rem var(--math); }
 #first-terms li.asked { box-shadow: inset 0 -4px var(--on-cover); }
 
-summary { width: fit-content; cursor: pointer; font-weight: 600; }
-#limits div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-top: 0.75rem; }
+summary { width: fit-content; padding-block: 0.625rem; cursor: pointer; font-weight: 600; }
+#limits div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 #limits input {
   width: 8.5rem;
   margin-right: 1rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.5625rem 0.5rem;
   border: 0;
   border-bottom: 2px solid var(--on-cover);
   border-radius: 0;
@@ -260,7 +261,7 @@ tbody td:nth-child(2) { overflow-wrap: anywhere; }
 #legend { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; max-width: 46rem; margin: 1rem 0 0; }
 #legend dd { margin: 0; }
 
-#how p { margin-top: 0.5rem; overflow-wrap: anywhere; }
+#how p { overflow-wrap: anywhere; }
 
 #examples { margin-top: 3.5rem; }
 #examples ul {
@@ -273,7 +274,7 @@ tbody td:nth-child(2) { overflow-wrap: anywhere; }
 }
 #examples a { display: block; text-decoration: none; }
 #examples a:hover .math { text-decoration: underline 2px; text-underline-offset: 0.2em; }
-#examples .math { display: block; font-size: 1.625rem; line-height: 1.3; }
+#examples .math { display: block; overflow-wrap: anywhere; font-size: 1.625rem; line-height: 1.3; }
 
 /* ---- about ---- */
 
@@ -306,10 +307,15 @@ footer { margin-top: 4rem; padding-bottom: 3rem; color: var(--soft-ink); font-si
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 36rem) {
-  .expression { --size: clamp(2.5rem, 14vw, 3.5rem); }
+  .expression { --size: min(clamp(2.5rem, 14vw, 3.5rem), 17vw); } /* fits with very large text too */
   form { padding-top: 1.5rem; }
   #sequence-about { min-height: 0; }
   th, td { padding-inline: 0.5rem; }
-  #labels { grid-template-columns: 1fr; gap: 0; }
-  #labels dd { margin-bottom: 0.625rem; }
+  #labels, #legend { grid-template-columns: 1fr; gap: 0; }
+  #labels dd, #legend dd { margin-bottom: 0.625rem; }
+}
+
+/* High-contrast modes, such as that of Windows, remove the backgrounds. */
+@media (forced-colors: active) {
+  #matches li[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
 }
