@@ -26,8 +26,8 @@
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. A unit of work is 1 to 10 ns,
-// so the first is a few seconds at most.
-static constexpr double WORK_AT_LARGEST = 5e8, WORK_FOR_KNOWN_TERMS = 3e9, WORK_TO_COMPARE = 3e8;
+// so the first is a few seconds at most, and the second about 10.
+static constexpr double WORK_AT_LARGEST = 5e8, WORK_FOR_KNOWN_TERMS = 1e10, WORK_TO_COMPARE = 3e8;
 static constexpr size_t COMPARED = 60;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 4;     // terms before the formula holds
 static constexpr ll MOST_GIVEN_TO_RECURRENCE = 24;  // it needs some to start from

@@ -31,8 +31,9 @@ from import_oeis import entries_at_head, read_entry
 from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
-MOST_TERMS = 20000  # of a b-file. check_native compares all of them
+MOST_TERMS = 100000  # of a b-file. check_native compares all of them
 FAMILIES = {"formulas": False, "recurrences": True}  # can a formula have earlier terms?
+TOO_MUCH = "too much work"  # as fit_formula says it
 GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
 
@@ -68,7 +69,7 @@ def rows_for(tool, entries, recurrences=False):
                 first = " ".join(map(str, terms[:int(before)]))
                 lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
             else:
-                left_out[id] = answer[1]
+                left_out[id] = TOO_MUCH if TOO_MUCH in answer else answer[1]  # the others are about wrong readings
         if len(questions) > GROUP:
             print(f"{min(start + GROUP, len(questions))} of {len(questions)} sequences fitted", flush=True)
     return lines, left_out
