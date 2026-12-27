@@ -191,7 +191,197 @@ static void test_formulas() {
     });
 }
 
+static void test_pairs() {
+    using F = ll (*)(ll);
+    const F n_itself = [](ll n) { return n; };
+    const vector<tuple<int, F, F, bool>> pairs{
+        {9191, n_itself, tau, false}, {9194, n_itself, sigma, false}, {9195, n_itself, phi, false},
+        {9205, tau, sigma, false},    {9213, tau, phi, false},        {9223, sigma, phi, false},
+        {9230, n_itself, tau, true},  {9242, n_itself, sigma, true},  {9262, n_itself, phi, true},
+        {9278, tau, sigma, true},     {9279, tau, phi, true},         {9286, sigma, phi, true}};
+    for (auto [id, f, g, is_lcm] : pairs) {
+        auto value = [&](ll n) -> Num { return is_lcm ? lcm(f(n), g(n)) : gcd(f(n), g(n)); };
+        check_function(id, 1500, value);
+        for (ll n = 65537; n <= 65560; n++) CHECK_EQUAL(term(id, n).to_string(), value(n).to_string());
+    }
+    for (int k = 1; k <= 7; k++)
+        for (bool numerator : {true, false}) {
+            if (k == 7 && !numerator) continue;
+            check_function(17663 + 2 * k + !numerator, 600, [&](ll n) -> Num {
+                BigInt sum = 0;  // n^k sigma_{-k}(n) = sigma_k(n)
+                for (ll d : divisors_of(n)) sum += big_pow(d, k, no_limits);
+                const BigInt power = big_pow(n, k, no_limits), g = big_gcd(sum, power, no_limits);
+                return numerator ? sum / g : power / g;
+            });
+        }
+}
+
+static void test_functions() {
+    check_function(11773, 3000, [](ll n) -> Num {
+        ll result = 1;
+        for (ll p : primes_of(n)) {
+            ll q = 1;
+            for (ll m = n; m % p == 0; m /= p) q *= p;
+            result = lcm(result, q / p * (p - 1));
+        }
+        return result;
+    });
+    BigInt factorial = 1;  // (n - 1)!
+    check_function(14973, 1000, [&](ll n) -> Num {
+        const Num result = Num(n) / big_gcd(factorial, n, no_limits);
+        factorial *= n;
+        return result;
+    });
+    check_function(14491, 1000, [](ll n) -> Num { return big_gcd(big_pow(2, n, no_limits) - 1, n, no_limits); });
+    check_function(14965, 1000, [](ll n) -> Num {
+        const BigInt f = fibonacci_number(n);
+        return f / big_gcd(f, n, no_limits) * n;
+    });
+    map<ll, ll> ordered{{1, 1}};  // f(n) = the sum of f(n / p) over the primes p of n
+    check_function(8480, 3000, [&](ll n) -> Num {
+        if (n > 1)
+            for (ll p : primes_of(n)) ordered[n] += ordered[n / p];
+        return ordered[n];
+    });
+    check_function(8479, 1500, [](ll n) -> Num {
+        ll count = 0;
+        for (ll k = 1; k <= n; k++) count += primes_of(k) == primes_of(n);
+        return count;
+    });
+    check_function(10847, 1500, [](ll n) -> Num {
+        ll count = 0;
+        for (ll k = 1; k <= n; k++) {
+            set<ll> extra = primes_of(k);
+            for (ll p : primes_of(n)) extra.erase(p);
+            count += !extra.empty();
+        }
+        return count;
+    });
+    auto squarefree_pairs = [](ll n) -> Num {
+        ll count = 0;
+        for (ll j = 1; j < n; j++) count += gcd(j, n) == 1 && gcd(n - j, n) == 1 && squarefree(j) && squarefree(n - j);
+        return count;
+    };
+    check_function(7457, 1500, squarefree_pairs);
+    for (ll n = 10001; n <= 10040; n++) CHECK_EQUAL(term(7457, n).to_string(), squarefree_pairs(n).to_string());
+    vector<BigInt> factorials{1};
+    for (ll k = 1; k <= 120; k++) factorials.push_back(factorials.back() * k);
+    check_function(14454, 120, [&](ll n) -> Num {
+        BigInt sum = 0;
+        for (ll k = 1; k < n; k++) sum += big_gcd(factorials[k], factorials[n] / factorials[k], no_limits);
+        return sum;
+    });
+    // A007896, a second method: multiplies in 1 / (1 - k^-s) phi(k) times for each k, as a division of Dirichlet series
+    const ll LAST = 3000;
+    vector<ll> psi(LAST + 1);
+    psi[1] = 1;
+    for (ll k = 2; k <= LAST; k++)
+        for (ll times = phi(k); times > 0; times--)
+            for (ll m = k; m <= LAST; m += k) psi[m] += psi[m / k];
+    check_function(7896, LAST, [&](ll n) -> Num { return psi[n]; });
+}
+
+static void test_recursions() {
+    vector<BigInt> a{1};
+    for (ll m = 1; m <= 120; m++) {
+        BigInt sum = 0;
+        for (ll i = 0; i < m; i++) sum += a[i] / big_gcd(a[i], a[m - 1 - i], no_limits) * a[m - 1 - i];
+        a.push_back(sum);
+    }
+    check_function(7463, 120, [&](ll n) -> Num { return a[n]; });
+    vector<ll> b{1};
+    for (ll m = 1; m <= 2000; m++) {
+        ll sum = 0;
+        for (ll i = 0; i < m; i++) sum += gcd(b[i], b[m - 1 - i]);
+        b.push_back(sum);
+    }
+    check_function(7464, 300, [&](ll n) -> Num { return b[n]; });  // each term alone, then the list of all
+    const vector<Num> listed = find_native(7464)->list(2000, no_limits);
+    for (ll n = 0; n <= 2000; n++) CHECK_EQUAL(listed[n].to_string(), Num(b[n]).to_string());
+    // the transform of the definition twice, term by term
+    auto twice = [](ll last, bool inverse) {
+        vector<ll> c{0, 1};
+        auto transform = [&](const vector<ll> &x, ll m) {
+            ll sum = 0;
+            for (ll d : divisors_of(m)) sum += (inverse ? 1 : mu(m / d)) * x[d];
+            return sum;
+        };
+        vector<ll> once{0};  // the first transform, which at m only needs c(1) to c(m)
+        while ((ll)c.size() <= last) {
+            const ll m = (ll)c.size() - 1;  // c(m + 1) from the transforms at m
+            once.push_back(transform(c, m));
+            c.push_back(transform(once, m));
+        }
+        return c;
+    };
+    const vector<ll> moebius = twice(400, false), inverse = twice(400, true);
+    check_function(7551, 400, [&](ll n) -> Num { return moebius[n]; });
+    check_function(7557, 400, [&](ll n) -> Num { return inverse[n]; });
+}
+
+// Does the word have no square xx of a nonempty word x?
+static bool squarefree_word(const vector<int> &word) {
+    for (size_t length = 1; 2 * length <= word.size(); length++)
+        for (size_t i = 0; i + 2 * length <= word.size(); i++)
+            if (equal(word.begin() + i, word.begin() + i + length, word.begin() + i + length)) return false;
+    return true;
+}
+
+static void test_words() {
+    const ll LAST = 1500;
+    for (int id : {7413, 5679, 5678}) {
+        vector<int> word;
+        for (ll n = 1; n <= LAST; n++) word.push_back((int)term(id, n).small());
+        CHECK(squarefree_word(word));
+    }
+    // the same substitution with other names: 1, 2, 3 in A007413 are 2, 1, 3 in A005679
+    check_function(5679, 3000, [](ll n) -> Num { return vector<ll>{0, 2, 1, 3}[term(7413, n).small()]; });
+    // A007413 letter by letter: the n-th letter of the image of x, through the lengths of the images of 1, 2, 3
+    check_function(7413, 3000, [](ll n) -> Num {
+        const vector<vector<int>> images{{}, {1, 2, 3}, {1, 3}, {2}};
+        vector<vector<ll>> lengths{{0, 1, 1, 1}};  // lengths[j][x], of the image of x after j steps
+        while (lengths.back()[1] < n) {
+            vector<ll> next{0};
+            for (int x = 1; x <= 3; x++) {
+                ll sum = 0;
+                for (int y : images[x]) sum += lengths.back()[y];
+                next.push_back(sum);
+            }
+            lengths.push_back(next);
+        }
+        int letter = 1;
+        ll place = n;  // in the image of letter after j steps
+        for (size_t j = lengths.size() - 1; j > 0; j--)
+            for (int y : images[letter]) {
+                if (place <= lengths[j - 1][y]) {
+                    letter = y;
+                    break;
+                }
+                place -= lengths[j - 1][y];
+            }
+        return letter;
+    });
+}
+
+// A016021, a second method: the orders of all sets of numbers up to n that hold the divisors of each member
+static void test_divisor_orders() {
+    check_function(16021, 22, [](ll n) -> Num {
+        vector<ll> below(n + 1);
+        for (ll k = 1; k <= n; k++)
+            for (ll d = 1; d < k; d++)
+                if (k % d == 0) below[k] |= 1LL << (d - 1);
+        vector<ll> ways(1LL << n);
+        ways[0] = 1;
+        for (ll set = 0; set < (1LL << n); set++)
+            if (ways[set])
+                for (ll k = 1; k <= n; k++)
+                    if (!(set >> (k - 1) & 1) && (below[k] & set) == below[k]) ways[set | 1LL << (k - 1)] += ways[set];
+        return ways.back();
+    });
+}
+
 int main(int argc, char **argv) {
-    const vector<void (*)()> tests{test_formulas};
+    const vector<void (*)()> tests{test_formulas, test_pairs, test_functions, test_recursions, test_words,
+                                   test_divisor_orders};
     return run_part(tests, argc, argv);
 }
