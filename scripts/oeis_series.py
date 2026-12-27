@@ -428,6 +428,7 @@ def ends(rest):  # and not "Euler transform of A000041 and A000009"
 
 INVERSE_EULER_OF = re.compile(r"(?:the )?inverse euler transform of (?:the )?(?P<of>[^.]*)", re.IGNORECASE)
 NAMED_SEQUENCES = {"primes": "A000040", "prime numbers": "A000040", "bell numbers": "A000110", "n!": "A000142"}
+NAMED_FORMULAS = {"odd primes": "prime(n+1)"}
 
 
 def inverse_euler_of(line):
@@ -439,7 +440,7 @@ def inverse_euler_of(line):
     if name := NAMED_SEQUENCES.get(words.lower()):
         return in_words(f"Inverse Euler transform of {name}")
     try:
-        tree, _ = read_whole(words)
+        tree, _ = read_whole(NAMED_FORMULAS.get(words.lower(), words))
         if "n" not in names_in(tree):
             return []
         return [(0, INVERSE_EULER.format("1+" + Writer().text(("sum", "n", ("number", 1), None,
