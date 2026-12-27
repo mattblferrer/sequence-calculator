@@ -293,6 +293,22 @@ static Num classes_per_genus(const Num &n, Limits &limits) {
 // A003643, the number of genera: https://oeis.org/A003643
 static Num genera(const Num &n, Limits &limits) { return genus_count(field_discriminant(n, limits), limits); }
 
+// A006643, the class number of discriminant -4k for the n-th squarefree k = 1 or 2 mod 4 (A089269):
+// https://oeis.org/A006643
+// About 4 / pi^2 of all numbers are such k, so it sieves the squares up to 3n, or further if that wasn't enough.
+static Num class_number_4k(const Num &n, Limits &limits) {
+    for (ll bound = 3 * n.small() + 100;; bound *= 2) {
+        vector<char> squarefree(bound + 1, 1);
+        for (ll p = 2; p * p <= bound; p++) {
+            limits.tick(1 + bound / (p * p));
+            for (ll q = p * p; q <= bound; q += p * p) squarefree[q] = 0;
+        }
+        ll count = 0;
+        for (ll k = 1; k <= bound; k++)
+            if (squarefree[k] && (k % 4 == 1 || k % 4 == 2) && ++count == n.small()) return class_number(4 * k, limits);
+    }
+}
+
 // ---- coprime chains ----
 
 // A003139, coprime chains with largest member n: sets of numbers > 1 such that each prime up to the largest one divides
@@ -489,6 +505,8 @@ vector<NativeSequence> factor_sequences() {
         {3639, 1, 100000000, classes_per_genus,
          "Counts the reduced quadratic forms, and divides by 2^(t - 1) for the t primes of the discriminant."},
         {3643, 1, 100000000000000, genera, "2^(t - 1) for the t primes of the discriminant, from Gauss's genus theory."},
+        {6643, 1, 10000000, class_number_4k,
+         "Sieves the squarefree numbers, and counts the reduced quadratic forms of the discriminant."},
         {3139, 1, 3000, coprime_chains,
          "Goes through the primes above sqrt(n), keeping the number of ways for each set of smaller primes still free."},
         {3140, 1, 430, prime_coprime_chains,

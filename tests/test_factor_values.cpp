@@ -54,6 +54,15 @@ BigInt fibonacci_number(ll n) {
     return a;
 }
 
+// Dirichlet's class number formula for a discriminant -d: h = -w / (2 d) times the sum of a (-d / a) for a = 1 to d,
+// where w is 6 for d = 3, 4 for d = 4 and 2 otherwise
+ll dirichlet_class_number(ll d) {
+    ll sum = 0;
+    for (ll a = 1; a <= d; a++) sum += a * kronecker(-d, a);
+    const ll w = d == 3 ? 6 : d == 4 ? 4 : 2;
+    return -w * sum / (2 * d);
+}
+
 }  // namespace
 
 // ---- tests ----
@@ -120,7 +129,8 @@ static void test_formulas() {
     });
     auto around_primes = [&](int id, ll shift, ll (*f)(ll)) {
         check_function(id, 1500, [&](ll n) -> Num { return f(primes[n - 1] + shift); });
-        for (ll n = 10000; n <= 10050; n++) CHECK_EQUAL(term(id, n).to_string(), Num(f(primes[n - 1] + shift)).to_string());
+        for (ll n = 10000; n <= 10050; n++)
+            CHECK_EQUAL(term(id, n).to_string(), Num(f(primes[n - 1] + shift)).to_string());
     };
     around_primes(8328, -1, tau);
     around_primes(8329, 1, tau);
@@ -163,7 +173,8 @@ static void test_formulas() {
         count += squarefree_below[n];
     }
     check_function(13928, 3000, [&](ll n) -> Num { return counts[n - 1]; });
-    for (ll n : {1000000LL, 7777777LL, 10000000LL}) CHECK_EQUAL(term(13928, n).to_string(), Num(counts[n - 1]).to_string());
+    for (ll n : {1000000LL, 7777777LL, 10000000LL})
+        CHECK_EQUAL(term(13928, n).to_string(), Num(counts[n - 1]).to_string());
     check_function(14193, 3000, [&](ll n) -> Num { return primes[n - 1] + mu(n); });
     check_function(14964, 300, [](ll n) -> Num {
         const BigInt power = big_pow(2, n - 1, no_limits);
@@ -271,6 +282,12 @@ static void test_functions() {
         for (ll k = 1; k < n; k++) sum += big_gcd(factorials[k], factorials[n] / factorials[k], no_limits);
         return sum;
     });
+    vector<ll> k_values;  // A089269, the squarefree k = 1 or 2 mod 4
+    for (ll k = 1; k_values.size() < 10020; k++)
+        if (squarefree(k) && (k % 4 == 1 || k % 4 == 2)) k_values.push_back(k);
+    check_function(6643, 1000, [&](ll n) -> Num { return dirichlet_class_number(4 * k_values[n - 1]); });
+    for (ll n = 10001; n <= 10020; n++)
+        CHECK_EQUAL(term(6643, n).to_string(), Num(dirichlet_class_number(4 * k_values[n - 1])).to_string());
     // A007896, a second method: multiplies in 1 / (1 - k^-s) phi(k) times for each k, as a division of Dirichlet series
     const ll LAST = 3000;
     vector<ll> psi(LAST + 1);
