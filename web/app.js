@@ -376,6 +376,9 @@ let names = []; // [{ id, name, lower }], from the files downloaded so far
 let nameFiles = null; // the ones that are left, in A-number order
 let loading = null; // the download that is running
 let options = []; // the matches in the list
+let searching = false; // the list isn't up to date with what was typed
+let takeFirst = false; // Enter was pressed before the matches were there
+const isWords = (text) => text.length >= 2 && !/^a?\d+$/i.test(text);
 let active = -1; // the highlighted one
 
 async function download(path) {
@@ -412,7 +415,7 @@ function findNames(all, text) {
 
 async function search() {
   const text = $("sequence").value.trim();
-  if (text.length < 2 || /^a?\d+$/i.test(text)) {
+  if (!isWords(text)) {
     hideMatches();
     return;
   }
@@ -429,9 +432,11 @@ async function search() {
       found = findNames(names, text);
     }
   } catch {
+    searching = false;
     showMessage("The names couldn't be downloaded. Check your connection, or enter an A-number.");
     return;
   }
+  searching = false;
   if (found.length === 0) {
     showMessage("No available sequence has these words in its name.");
     return;
@@ -452,6 +457,7 @@ async function search() {
     return item;
   }));
   openMatches();
+  if (takeFirst) choose(0);
 }
 
 function showMessage(text) {
@@ -478,6 +484,7 @@ function hideMatches() {
   $("sequence").removeAttribute("aria-activedescendant");
   options = [];
   active = -1;
+  searching = takeFirst = false;
 }
 
 function highlight(i) {
@@ -541,6 +548,11 @@ function setUp() {
   $("n").oninput = fitInputs;
   $("sequence").oninput = () => {
     fitInputs();
+    searching = true;
+    takeFirst = false;
+    if (active >= 0) $("matches").children[active].removeAttribute("aria-selected"); // it was for the old text
+    $("sequence").removeAttribute("aria-activedescendant");
+    active = -1;
     clearTimeout(waiting);
     waiting = setTimeout(search, 150); // wait for a pause in the typing
   };
@@ -548,6 +560,12 @@ function setUp() {
   $("sequence").onblur = hideMatches;
   $("sequence").onkeydown = (event) => {
     if (event.key === "Escape") hideMatches();
+    if (event.key === "Enter" && searching && active < 0) {
+      if (!isWords($("sequence").value.trim())) return; // an A-number needs no search
+      takeFirst = true;
+      event.preventDefault();
+      return;
+    }
     if (options.length === 0) return;
     if (event.key === "ArrowDown") highlight(active + 1);
     else if (event.key === "ArrowUp") highlight(active < 0 ? options.length - 1 : active - 1);

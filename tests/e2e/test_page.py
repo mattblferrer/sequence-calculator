@@ -347,6 +347,31 @@ def test_keyboard_only(page):
     expect(page.locator("#result-title")).to_have_text("a(5) =")
 
 
+def test_enter_before_the_search_is_done(page):
+    sequence, n = page.get_by_label("Sequence", exact=True), page.get_by_label("n", exact=True)
+    page.route("**/data/names/*", lambda route: None)  # no answer until unroute
+    sequence.fill("fibonacci numbers")
+    expect(page.get_by_role("option")).to_have_text("Searching…")
+    sequence.press("Enter")
+    expect(page.locator("#problem")).to_be_hidden()
+    page.unroute("**/data/names/*")
+    expect(n).to_be_focused()
+    expect(sequence).to_have_value("A000045")
+
+    sequence.fill("prime numbers")  # now the names are there, but Enter comes before the pause that starts the search
+    sequence.press("Enter")
+    expect(n).to_be_focused()
+    expect(sequence).to_have_value("A000040")
+
+    sequence.fill("fibonacci numbers")
+    expect(page.get_by_role("option").first).to_contain_text("A000045")
+    sequence.press("ArrowDown")
+    sequence.fill("A000142")  # the list still has the matches of the words
+    sequence.press("Enter")
+    expect(page.locator("#result")).to_be_visible()
+    expect(sequence).to_have_value("A000142")
+
+
 def take_screenshots(page, address, folder):
     shots = {
         "published": "?s=A000045&n=60", "long": "?s=A000045&n=10000", "range": "?s=A000142&n=0..20",
