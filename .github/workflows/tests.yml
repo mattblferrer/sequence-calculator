@@ -33,3 +33,12 @@ jobs:
       - run: cmake --preset web
       - run: cmake --build --preset web
       - run: ctest --preset web
+      - name: Install the browsers
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium firefox webkit
+      - run: python tests/e2e/test_page.py chromium
+      - run: python tests/e2e/test_page.py firefox
+        if: ${{ !cancelled() }}  # also if another browser failed
+      - run: python tests/e2e/test_page.py webkit
+        if: ${{ !cancelled() }}
