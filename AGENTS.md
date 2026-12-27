@@ -254,6 +254,8 @@ python scripts/fetch_bfiles.py path\to\oeisdata CF-1
 python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/
 ```
 
+The Engel, Pierce and Egyptian expansions in CD come from the same script, with `expansions` in place of the batch.
+
 After adding native sequences, `full_check.py` does these three. To run them alone:
 
 ```powershell
