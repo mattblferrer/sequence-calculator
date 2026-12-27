@@ -1,4 +1,4 @@
-// The sequences of DF-2, in digit_sequences.cpp, against direct calculations from their
+// The sequences of DF-2, in digit_searches.cpp and digit_sequences.cpp, against direct calculations from their
 // definitions, further than the OEIS entries go, or against a second method. The comparison with the published terms is
 // in tools/check_native.cpp.
 //
@@ -56,6 +56,14 @@ void check_list(int id, const vector<Num> &expected) {
         }
     for (size_t i = 0; i < expected.size(); i += expected.size() / 5 + 1)
         CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
+}
+
+// all numbers up to the bound that belong to the sequence
+void check_all_up_to(int id, ll bound, const function<bool(ll n)> &belongs) {
+    vector<Num> expected;
+    for (ll n = 1; n <= bound; n++)
+        if (belongs(n)) expected.push_back(n);
+    check_list(id, expected);
 }
 
 const vector<ll> LARGE{1234567890123456789, 999999999999999999, 1000000000000000001, 4611686018427387904, LLONG_MAX};
@@ -291,6 +299,68 @@ void test_look_and_say() {
         }
         check_list(id, expected);
     }
+    vector<Num> lengths, sums;
+    string text = "1";
+    for (int n = 1; n <= 55; n++, text = describe(text)) {
+        lengths.push_back((ll)text.size());
+        sums.push_back(digit_total(text));
+    }
+    check_list(5341, lengths);
+    check_list(4977, sums);
+}
+
+// The shortest linear recurrence mod p of the first terms, with the Berlekamp-Massey algorithm: a(n) = sum of c(i) a(n - i)
+vector<ll> shortest_recurrence(const vector<ll> &a, ll p) {
+    auto inverse = [p](ll x) {
+        i128 result = 1, square = x;
+        for (ll e = p - 2; e > 0; e /= 2, square = square * square % p)
+            if (e % 2) result = result * square % p;
+        return (ll)result;
+    };
+    vector<ll> now, old;
+    ll old_error = 0;
+    size_t old_at = 0;
+    for (size_t n = 0; n < a.size(); n++) {
+        i128 sum = 0;
+        for (size_t i = 0; i < now.size(); i++) sum += (i128)now[i] * a[n - 1 - i] % p;
+        const ll error = (ll)(((a[n] - sum) % p + p) % p);
+        if (error == 0) continue;
+        if (now.empty()) {
+            now.assign(n + 1, 0), old_error = error, old_at = n;
+            continue;
+        }
+        const ll factor = (ll)((i128)error * inverse(old_error) % p);
+        vector<ll> correction(n - old_at - 1, 0);
+        correction.push_back(factor);
+        for (ll c : old) correction.push_back((ll)((p - (i128)c * factor % p) % p));
+        if (correction.size() < now.size()) correction.resize(now.size(), 0);
+        vector<ll> before = now;
+        for (size_t i = 0; i < now.size(); i++) correction[i] = (correction[i] + now[i]) % p;
+        if (n - before.size() > old_at - old.size()) old = before, old_error = error, old_at = n;
+        now = correction;
+    }
+    return now;
+}
+
+// The lengths satisfy a recurrence of order 72, says the entry. The one that the first 250 terms give has to hold for
+// all later ones. This checks them mod a prime, much further than the terms can be written out.
+void test_look_and_say_recurrence() {
+    const ll p = 1000000007;
+    for (int id : {5341, 4977}) {
+        vector<ll> a;
+        for (const Num &value : find_native(id)->list(5000, no_limits)) a.push_back(value.to_big().mod_small(p));
+        const size_t skipped = 8;  // the first terms don't belong to it
+        const vector<ll> later(a.begin() + skipped, a.end());
+        const vector<ll> recurrence = shortest_recurrence(vector<ll>(later.begin(), later.begin() + 250), p);
+        CHECK(recurrence.size() >= 70 && recurrence.size() <= 80);
+        bool holds = true;
+        for (size_t n = recurrence.size(); n < later.size(); n++) {
+            i128 sum = 0;
+            for (size_t i = 0; i < recurrence.size(); i++) sum += (i128)recurrence[i] * later[n - 1 - i] % p;
+            holds = holds && (ll)(sum % p) == later[n];
+        }
+        CHECK(holds);
+    }
 }
 
 void test_iterations() {
@@ -351,6 +421,98 @@ void test_rabbit_words() {
     check_words(5205, "1", 3, 20);
 }
 
+// ---- searches ----
+
+void test_harshad() {
+    check_all_up_to(5349, 200000, [](ll n) { return n % digit_total(to_string(n)) == 0; });
+}
+
+void test_smith() {
+    check_all_up_to(6753, 400000, [](ll n) {
+        ll sum = 0, rest = n, count = 0;
+        for (ll p = 2; p * p <= rest; p++)
+            for (; rest % p == 0; rest /= p) sum += digit_total(to_string(p)), count++;
+        if (rest > 1) sum += digit_total(to_string(rest)), count++;
+        return count > 1 && sum == digit_total(to_string(n));
+    });
+}
+
+// The least number of powers of 2 with a sum divisible by n, from the remainders of 1, 2, 3, ... of them
+void test_flimsy() {
+    check_all_up_to(5360, 2100, [](ll n) {
+        ll ones = 0;
+        for (ll rest = n; rest > 0; rest /= 2) ones += rest % 2;
+        set<ll> powers;
+        for (ll r = 1 % n; powers.insert(r).second;) r = 2 * r % n;
+        vector<char> known(n);
+        vector<ll> found(powers.begin(), powers.end());
+        for (ll r : found) known[r] = true;
+        for (ll count = 1; count < ones; count++) {
+            if (known[0]) return true;
+            vector<ll> next;
+            for (ll r : found)
+                for (ll q : powers)
+                    if (ll s = (r + q) % n; !known[s]) known[s] = true, next.push_back(s);
+            found = next;
+        }
+        return false;
+    });
+}
+
+void test_kaprekar_triples() {
+    auto belongs = [](ll q) {
+        const string cube = (BigInt(q) * q * q).to_string();
+        const size_t k = to_string(q).size();
+        const string padded = string(3 * k - min(3 * k, cube.size()), '0') + cube;
+        const size_t end = padded.size();
+        const Num x(padded.substr(0, end - 2 * k)), y(padded.substr(end - 2 * k, k)), z(padded.substr(end - k));
+        const bool power_of_10 = to_string(q) == "1" + string(k - 1, '0');
+        return x + y + z == Num(q) && (q == 1 || !power_of_10);
+    };
+    check_all_up_to(6887, 1000000, belongs);
+    const NativeSequence &sequence = *find_native(6887);  // all up to 18 digits
+    const vector<Num> listed = sequence.list(*sequence.largest, no_limits);
+    for (size_t i = 0; i < listed.size(); i++) {
+        CHECK(i == 0 || listed[i - 1] < listed[i]);
+        CHECK(belongs(listed[i].small()));
+    }
+    CHECK(listed.back() < Num(1000000000000000000));
+}
+
+void test_repfigits() {
+    vector<ll> all;
+    check_all_up_to(6576, 1200000, [&](ll x) {
+        if (x < 10) return false;
+        const int k = (int)to_string(x).size();
+        vector<ll> last;
+        for (char c : to_string(x)) last.push_back(c - '0');
+        while (last.back() < x) {
+            last.push_back(accumulate(last.begin(), last.end(), 0LL));
+            if ((int)last.size() > k) last.erase(last.begin());
+        }
+        if (last.back() != x) return false;
+        ll common = 0;  // another way to say "primitive", with the same terms so far
+        for (char c : to_string(x)) common = gcd(common, (ll)(c - '0'));
+        return common == 1;
+    });
+}
+
+void test_palindromes() {
+    vector<Num> expected;
+    for (ll p = 2; p < 1 << 24; p++) {
+        ll reversed = 0;
+        for (ll rest = p; rest > 0; rest /= 8) reversed = reversed * 8 + rest % 8;
+        if (reversed == p && prime(p)) expected.push_back(Num(written(digits_in(p, 8))));
+    }
+    check_list(6341, expected);
+    vector<Num> tetrahedral;
+    for (ll k = 1, sum = 0; k <= 10000; k++) {
+        sum += k * (k + 1) / 2;
+        if (to_string(sum) == backward(to_string(sum))) tetrahedral.push_back(sum);
+    }
+    check_terms(6030, tetrahedral);
+}
+
 void test_cycles_of_digits() {
     vector<ll> primes{3};
     for (ll p = 7; primes.size() < 1300; p++)
@@ -371,9 +533,10 @@ void test_cycles_of_digits() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_leaving_out_a_digit, test_sorted_digits, test_means, test_display_and_roman,
-                                   test_sums_without_carries, test_powers_in_bases, test_powers_of_3,
-                                   test_base_minus_2, test_beginnings_in_binary, test_by_halving,
-                                   test_sorted_reversals, test_look_and_say, test_iterations, test_rabbit_words,
-                                   test_cycles_of_digits};
+                                   test_sums_without_carries, test_powers_in_bases, test_powers_of_3, test_base_minus_2,
+                                   test_beginnings_in_binary, test_by_halving, test_sorted_reversals, test_look_and_say,
+                                   test_look_and_say_recurrence, test_iterations, test_rabbit_words, test_harshad,
+                                   test_smith, test_flimsy, test_kaprekar_triples, test_repfigits,
+                                   test_palindromes, test_cycles_of_digits};
     return run_part(tests, argc, argv);
 }
