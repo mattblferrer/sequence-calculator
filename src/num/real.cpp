@@ -28,11 +28,13 @@ double Real::least_size() const { return scaled(value, precision) * DOWN - error
 Real Real::to(const Precision &other) const {
     const int change = other.limbs - precision.limbs;
     const double factor = pow((double)BigInt::BASE, change);
-    return {value.shift(change), error * factor * UP + (change < 0), other};  // dropping limbs rounds it
+    // dropping limbs rounds it. An exact number stays exact, even if the factor is infinity
+    return {value.shift(change), (error == 0 ? 0 : error * factor * UP) + (change < 0), other};
 }
 
 Real Real::shifted(int limbs) const {
-    return {value.shift(limbs), error * pow((double)BigInt::BASE, limbs) * UP + (limbs < 0), precision};
+    const double moved = error == 0 ? 0 : error * pow((double)BigInt::BASE, limbs) * UP;
+    return {value.shift(limbs), moved + (limbs < 0), precision};
 }
 
 optional<ll> Real::whole() const {
@@ -185,8 +187,17 @@ static int halvings_for(const Real &x) {
 
 // x / 2^count, with more places
 static Real halve(const Real &x, int count, const Precision &precision) {
-    Real result = x.to(precision);
-    return {result.value / big_pow(2, count, *precision.limits), ldexp(result.error, -count) * UP + 1, precision};
+    // both factors of the error at once, because the first alone can be larger than any double
+    const int limbs = precision.limbs - x.precision.limbs;
+    const double factor = pow(10.0, (double)limbs * BigInt::BASE_DIGITS - count * log10(2.0));
+    const double error = x.error == 0 ? 0 : x.error * factor * UP;
+    return {x.value.shift(limbs) / big_pow(2, count, *precision.limits), error + 1, precision};
+}
+
+// If an error is near the largest double, the last 20 limbs contain nothing else. Without them, it is far smaller.
+static void keep_error_finite(Real &x) {
+    const int fewer = x.precision.limbs - 20;
+    if (x.error > 1e200 && fewer > 20) x = x.to({fewer, x.precision.limits});
 }
 
 // e^x = (e^(x / 2^h))^(2^h). Each squaring doubles the error.
@@ -201,7 +212,10 @@ Real exp(const Real &x) {
         sum = sum + term;
     }
     sum.error += 2 * term.error;  // for the rest of the series, as each term is less than half of the one before
-    for (int i = 0; i < halvings; i++) sum = sum * sum;
+    for (int i = 0; i < halvings; i++) {
+        sum = sum * sum;
+        keep_error_finite(sum);
+    }
     return sum.to(x.precision);
 }
 
@@ -218,9 +232,11 @@ Real cos(const Real &x) {
         u = u + term;
     }
     u.error += 2 * term.error;  // as in exp
-    const Real two(2, inner);
-    for (int i = 0; i < halvings; i++) u = u * (two - u) * 2;
-    return (Real(1, inner) - u).to(x.precision);
+    for (int i = 0; i < halvings; i++) {
+        u = u * (Real(2, u.precision) - u) * 2;
+        keep_error_finite(u);
+    }
+    return (Real(1, u.precision) - u).to(x.precision);
 }
 
 // base^exponent, without a check of the length like in multiply

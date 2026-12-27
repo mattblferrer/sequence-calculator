@@ -984,6 +984,13 @@ static void test_equations_with_few_places() {
     for (ll places : {5, 10, 25, 60}) check_same("solve(zeta(x)-zeta(1-x),19)", root, places);
 }
 
+// So many places that the errors on the way are larger than the largest double: from about 75,000 for sines and cosines,
+// and 320,000 for the exponential function
+static void test_many_places() {
+    check_same("sin(pi/3)", "sqrt(3)/2", 80000);
+    check_same("exp(1/3)^3", "e", 340000);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
@@ -991,6 +998,7 @@ int main(int argc, char **argv) {
                                    test_zeta_with_many_places, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
                                    test_accelerated_series, test_accelerated_series_with_many_places,
-                                   test_zeta_of_whole_numbers, test_equations_with_few_places};
+                                   test_zeta_of_whole_numbers, test_equations_with_few_places,
+                                   test_many_places};
     return run_part(tests, argc, argv);
 }
