@@ -349,7 +349,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (rf"\b(?:the )?square of {VALUE}", r"(\1)^2"),
     (rf"\b(?:the )?cube of {VALUE}", r"(\1)^3"),
     (rf"\b(\w+|\([^()]*\)) times (?=\w|\()", r"\1*"),
-    (rf"\b(\w+|\([^()]*\)) divided by (?=\w|\()", r"\1/"),
+    (r"(?<=[\w)]) divided by (?=\w|\()", "/"), (r"(?<=[\w)]) minus (?=\w|\()", " - "), (r"(?<=[\w)]) plus (?=\w|\()", " + "),
     (rf"\b(\w+|\([^()]*\)) squared\b", r"\1^2"), (rf"\b(\w+|\([^()]*\)) cubed\b", r"\1^3"),
     (r"\b(cos|sin|tan|cot|sec|csc)\^(\d)\(([^()]*(?:\([^()]*\)[^()]*)*)\)", r"\1(\3)^\2"),
     (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
@@ -357,6 +357,7 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
 ]]
 FILLER = re.compile(r"^(?:(?:the|a|this|that|constant|number|numbers|value|real|positive|negative|irrational|transcendental|"
                     r"limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
+NAMED = re.compile(r'^.*?(?:\bconstant|")(?:,|:| =)? +(?=[\w(])')  # Buffon's constant 2/Pi
 WHERE = re.compile(r"\b(?:where|with|and|for|here|if|case)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
@@ -509,6 +510,8 @@ def suggestions(text, known):
         starts = [line]
         if FILLER.match(line):
             starts.append(FILLER.sub("", line))
+        if NAMED.match(line):
+            starts.append(NAMED.sub("", line))
         if match := NO_BRACKETS.fullmatch(line):
             starts = [f"{match[1]} ({match[2]})"]
         for start in starts:
