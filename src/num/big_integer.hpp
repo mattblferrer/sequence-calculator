@@ -1,8 +1,6 @@
 #pragma once
 
 // Contents
-//   Montgomery  arithmetic mod a fixed odd number, without division
-//   NTT         number theoretic transform, which multiplies long numbers
 //   BigIntBase  arbitrary-precision signed integer in any radix (limbs of DIGITS digits)
 //   BigInt      BigIntBase<10, 9>: decimal, base 1e9 limbs
 //   HexBigInt   BigIntBase<16, 7>: hexadecimal, base 2^28 limbs
@@ -12,151 +10,30 @@
 //   - explicit includes, because Emscripten has no <bits/stdc++.h>
 //   - long long operands of any size are safe (they used to overflow silently from about 9.2e9 on)
 //   - LLONG_MIN converts correctly
-//   - the NTT is faster: Montgomery multiplication, no reordering, and one transform less for squares
+//   - the NTT is another one, in ntt.hpp. It is faster: Montgomery multiplication, no reordering, and one transform less
+//     for squares
 //   - its tables are built once and shared by all threads, so the checks can run on all cores
 //   - += adds in place when the signs agree
 //   - is_odd(), fits_ll() and to_ll() are new
 // Larger additions (pow, gcd, roots, bitwise, digits) are in big_math.hpp.
 
 #include <algorithm>
-#include <array>
 #include <climits>
 #include <iostream>
-#include <mutex>
 #include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
+
+#include "num/ntt.hpp"
+#ifdef __wasm__
+#include "num/ntt_simd128.hpp"
+#endif
 using namespace std;
 using ll = long long;
 using ld = long double;
 using pll = pair<ll, ll>;
-using ull = unsigned long long;
 using u128 = unsigned __int128;
-
-// changed: Montgomery and NTT are new, and replace an NTT that took every product mod a prime with %
-
-// Arithmetic mod an odd P < 2^30 without division (Montgomery reduction): instead of x, it stores x * 2^32 mod P.
-// Results are below 2P, not P, which saves a comparison in most places.
-template <unsigned P>
-struct Montgomery {
-    static_assert(P % 2 == 1 && P < (1u << 30), "4P must fit in 32 bits");
-    static constexpr unsigned NEG_INV = [] {  // -1 / P mod 2^32, by Newton's method
-        unsigned inv = P;
-        for (int i = 0; i < 4; i++) inv *= 2 - P * inv;
-        return -inv;
-    }();
-    static constexpr unsigned SQUARE = -(ull)P % P;  // 2^64 mod P
-
-    // a * b / 2^32 mod P, for a * b < 2^32 * P: one of them can be any unsigned if the other is below P
-    static constexpr unsigned multiply(unsigned a, unsigned b) {
-        const ull product = (ull)a * b;
-        return (unsigned)((product + (ull)((unsigned)product * NEG_INV) * P) >> 32);  // the low 32 bits become 0
-    }
-    static constexpr unsigned from(unsigned x) { return multiply(x, SQUARE); }  // x * 2^32
-    static constexpr unsigned reduce_once(unsigned x) { return x >= P ? x - P : x; }
-    static constexpr unsigned power(unsigned base, unsigned e) {
-        unsigned res = from(1);
-        for (; e > 0; e >>= 1, base = multiply(base, base))
-            if (e & 1) res = multiply(res, base);
-        return reduce_once(res);
-    }
-    static constexpr unsigned inverse(unsigned x) { return power(x, P - 2); }  // P prime
-};
-
-// number theoretic transform mod a prime P < 2^30 with primitive root 3; lengths are powers of 2 that divide P - 1
-template <unsigned P>
-struct NTT {
-    using Mod = Montgomery<P>;
-
-    // One table for each level, never changed once it is built: the first 2^level powers of a 2^(level + 1)-th root of
-    // unity. All threads share them. Don't make them thread_local: MinGW frees the memory of a thread before it runs
-    // the destructors, which corrupts the heap.
-    static const vector<unsigned> &roots(int level) {
-        static array<vector<unsigned>, 32> tables;
-        static array<once_flag, 32> built;
-        call_once(built[level], [&] {
-            vector<unsigned> table(1 << level, Mod::reduce_once(Mod::from(1)));
-            const unsigned root = Mod::power(Mod::from(3), P >> (level + 1));
-            for (size_t i = 1; i < table.size(); i++) table[i] = Mod::reduce_once(Mod::multiply(table[i - 1], root));
-            tables[level] = std::move(table);
-        });
-        return tables[level];
-    }
-
-    // x + y mod P, below 2P if x is; y can be 2P. If x + y is less than 2P, subtracting that wraps around to a large
-    // number. With x + y >= 2 * P ? ..., GCC can make a jump that the processor can't predict, which made squares 4 times
-    // slower.
-    static unsigned add(unsigned x, unsigned y) { return min(x + y, x + y - 2 * P); }
-
-    // The level with k = 1: its only root is 1, so it needs no multiplication. This makes the transform twice as fast
-    // in WebAssembly.
-    static void transform_pairs(vector<unsigned> &f) {
-        for (size_t i = 0; i + 1 < f.size(); i += 2) {
-            const unsigned x = f[i], y = f[i + 1];
-            f[i] = add(x, y);
-            f[i + 1] = add(x, 2 * P - y);
-        }
-    }
-
-    // Both work in place on numbers below 2P. The first one leaves the result in bit-reversed order, and the second
-    // one expects it like that, so nothing has to be reordered.
-    static void transform(vector<unsigned> &f) {
-        const size_t n = f.size();
-        for (size_t k = n / 2; k > 1; k /= 2) {
-            const unsigned *root = roots(__builtin_ctz((unsigned)k)).data();
-            for (size_t i = 0; i < n; i += 2 * k) {
-                unsigned *a = &f[i], *b = a + k;
-                for (size_t j = 0; j < k; j++) {
-                    const unsigned x = a[j], y = b[j];
-                    a[j] = add(x, y);
-                    b[j] = Mod::multiply(x + 2 * P - y, root[j]);
-                }
-            }
-        }
-        transform_pairs(f);
-    }
-    static void transform_back(vector<unsigned> &f) {  // also multiplies by f.size()
-        const size_t n = f.size();
-        transform_pairs(f);
-        for (size_t k = 2; k < n; k *= 2) {
-            const unsigned *root = roots(__builtin_ctz((unsigned)k)).data();
-            for (size_t i = 0; i < n; i += 2 * k) {
-                unsigned *a = &f[i], *b = a + k;
-                for (size_t j = 0; j < k; j++) {
-                    const unsigned x = a[j], y = Mod::multiply(b[j], root[j]);
-                    a[j] = add(x, y);
-                    b[j] = add(x, 2 * P - y);
-                }
-            }
-        }
-        reverse(f.begin() + 1, f.end());  // turns the transform with the root w into the one with 1 / w
-    }
-
-    // the sums of x[i] * y[j] over i + j = k, mod P (below P), for each k; x and y not empty, with numbers >= 0
-    static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {
-        const size_t size = x.size() + y.size() - 1;
-        size_t n = 1;
-        while (n < size) n *= 2;
-        auto transformed = [&](const vector<int> &limbs) {
-            vector<unsigned> f(n);
-            for (size_t i = 0; i < limbs.size(); i++) f[i] = Mod::from((unsigned)limbs[i]);
-            transform(f);
-            return f;
-        };
-        vector<unsigned> f = transformed(x);
-        const bool square = x == y;  // needs only one transform, not two
-        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y);
-        const vector<unsigned> &g = square ? f : other;
-        // 1 / n, without the factor 2^32, so that the results don't have it either
-        const unsigned inverse_n = Mod::reduce_once(Mod::multiply(Mod::inverse(Mod::from((unsigned)n)), 1));
-        for (size_t i = 0; i < n; i++) f[i] = Mod::multiply(Mod::multiply(f[i], g[i]), inverse_n);
-        transform_back(f);
-        f.resize(size);
-        for (unsigned &value : f) value = Mod::reduce_once(value);
-        return f;
-    }
-};
 
 // arbitrary-precision signed integer, read and written in base RADIX (up to 36, digits 0-9 then A-Z, read in any
 // case), stored in limbs of DIGITS digits, so BASE = RADIX^DIGITS (at most 2^30); use the aliases below
@@ -384,11 +261,17 @@ struct BigIntBase {
 
     // changed: with the faster NTT above. It keeps one array of residues for each prime, and only uses 64-bit numbers.
     // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs
+#ifdef __wasm__
+    template <unsigned P> using FastNTT = SimdNTT<P>;
+#else
+    template <unsigned P> using FastNTT = NTT<P>;
+#endif
     static vector<int> mul_ntt(const vector<int> &x, const vector<int> &y) {
         constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
         using Mod2 = Montgomery<M2>;
         using Mod3 = Montgomery<M3>;
-        const vector<unsigned> r1 = NTT<M1>::convolve(x, y), r2 = NTT<M2>::convolve(x, y), r3 = NTT<M3>::convolve(x, y);
+        const vector<unsigned> r1 = FastNTT<M1>::convolve(x, y), r2 = FastNTT<M2>::convolve(x, y),
+                               r3 = FastNTT<M3>::convolve(x, y);
         constexpr unsigned M1_MOD_M3 = Mod3::from(M1), INV1 = Mod2::inverse(Mod2::from(M1)),
                            INV12 = Mod3::inverse(Mod3::multiply(M1_MOD_M3, Mod3::from(M2)));
 

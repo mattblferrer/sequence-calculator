@@ -94,7 +94,7 @@ It already has decimal I/O, comparison, `+ - * / %` with truncation toward zero,
 | `is_odd`, conversion to `long long` with a range check | Limbs are base 10^9, so parity is the lowest bit of the lowest limb. |
 | and, or, xor in two's complement | Limbs are decimal, so convert to base 2^30 and back. This is slow for huge numbers. |
 | digit sum and digital root in any base | Base 10 can read the limbs directly. |
-| a faster NTT | Montgomery multiplication, and one transform less for squares. Versions with SIMD128 for the page and AVX2 for the command line can follow (P11). The one in regular C++ stays, as the fallback for processors without AVX2 and to test the others against. |
+| a faster NTT | Montgomery multiplication, and one transform less for squares. The page has a version with SIMD128, and one with AVX2 for the command line can follow (P11). The one in regular C++ stays, as the fallback for processors without AVX2 and to test the others against. |
 
 ### Two traps
 
@@ -122,7 +122,7 @@ Most values fit in 64 bits, so don't make every value a `BigInt`:
 ## 4. Architecture
 
 ```
-src/num/        big_integer.hpp (the developer's, extended), num.hpp, real.hpp
+src/num/        big_integer.hpp (the developer's, extended), ntt.hpp, ntt_simd128.hpp (for the page), num.hpp, real.hpp
 src/native/     one file per family and a registry
 src/engine/     finds the algorithm, applies limits, assigns the trust label
 src/cli/        seqcalc
