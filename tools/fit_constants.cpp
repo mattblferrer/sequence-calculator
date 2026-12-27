@@ -15,11 +15,15 @@
 // offset that doesn't say where the point is, and give the digits of 10 x, for example. Then the expression is changed to
 // that. This only depends on the first digits, and all of them have to fit after it.
 // An equation comes as solve(x^2-2,?), and this puts the start there, from the first digits. It takes as few as it can.
+// If the constant isn't the solution, but something that is calculated from it, such as arccos(solve(x^2-1/2,?)), it tries
+// all solutions that it finds.
 
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <iomanip>
 #include <iostream>
+#include <regex>
 #include <sstream>
 #include <thread>
 
@@ -121,9 +125,58 @@ static string with_start(const string &equation, const Known &known) {
     throw runtime_error(problem);
 }
 
-// Throws an error that says what is wrong, or returns the expression that gives all digits
-static string fitting(const string &suggested, const Known &known) {
-    const string expression = suggested.find('?') == string::npos ? adjusted(suggested, known) : with_start(suggested, known);
+static string with_all(const string &text, char old, const string &replacement) {
+    string result;
+    for (const char c : text) result += c == old ? replacement : string(1, c);
+    return result;
+}
+
+static string decimal(double x, int places) {
+    ostringstream text;
+    text << fixed << setprecision(places) << x;
+    return text.str();
+}
+
+// The sign of f at x, or 0 if f isn't defined there
+static int sign_at(const string &f, double x) {
+    static const regex LETTER("\\bx\\b");
+    try {
+        Limits limits(now_ms, 1000, 100000);
+        const Real value = evaluate(regex_replace(f, LETTER, "(" + std::to_string(llround(x * 1e12)) + "/10^12)"), Precision::at_least(40, limits));
+        return value.value.abs_val() <= BigInt((ll)ceil(value.error)) ? 0 : value.value.sign < 0 ? -1 : 1;
+    }
+    catch (const exception &) {
+        return 0;
+    }
+}
+
+// Where f changes its sign: close to 0 in small steps, and up to 1000 in larger ones
+static vector<double> solutions(const string &f) {
+    vector<double> places, found;
+    for (double x = 0.0173; x < 1000; x += max(0.0371, x / 40)) places.insert(places.end(), {x, -x});
+    sort(places.begin(), places.end());
+    int before = 0;
+    for (size_t i = 0; i < places.size(); i++) {
+        const int sign = sign_at(f, places[i]);
+        if (i > 0 && sign * before < 0) {
+            double low = places[i - 1], high = places[i];
+            for (int step = 0; step < 48; step++) {
+                const double middle = (low + high) / 2;
+                (sign_at(f, middle) == before ? low : high) = middle;
+            }
+            found.push_back((low + high) / 2);
+        }
+        before = sign;
+    }
+    return found;
+}
+
+static bool is_equation(const string &expression) {  // and nothing else
+    return expression.starts_with("solve(") && expression.find(",?)") == expression.size() - 3;
+}
+
+// Throws an error if the expression doesn't give all digits
+static void check_digits(const string &expression, const Known &known) {
     const NativeSequence sequence =
         read_constant({known.offset, "", known.base == 10 ? "" : std::to_string(known.base), "", expression});
     const ll last = known.offset + (ll)known.digits.size() - 1;
@@ -134,6 +187,33 @@ static string fitting(const string &suggested, const Known &known) {
     for (size_t i = 0; i < digits.size(); i++)
         if (digits[i] != known.digits[i])
             throw runtime_error("different from digit " + std::to_string(i + 1) + " of " + std::to_string(digits.size()));
+}
+
+// Puts the start into an equation inside of an expression, which can be there more than once
+static string with_any_start(const string &expression, const Known &known) {
+    const size_t start = expression.find("solve(") + 6, end = expression.find(",?)");
+    if (start > end) throw runtime_error("no equation");
+    string problem = "no solution was found";
+    for (const double solution : solutions(expression.substr(start, end - start))) {
+        for (const int places : {2, 4, 7, 12}) {
+            try {
+                const string found = adjusted(with_all(expression, '?', decimal(solution, places)), known);
+                check_digits(found, known);
+                return found;
+            }
+            catch (const exception &error) {
+                if (!problem.starts_with("different from")) problem = error.what();
+            }
+        }
+    }
+    throw runtime_error(problem);
+}
+
+// Throws an error that says what is wrong, or returns the expression that gives all digits
+static string fitting(const string &suggested, const Known &known) {
+    if (suggested.find('?') != string::npos && !is_equation(suggested)) return with_any_start(suggested, known);
+    const string expression = suggested.find('?') == string::npos ? adjusted(suggested, known) : with_start(suggested, known);
+    check_digits(expression, known);
     return expression;
 }
 
