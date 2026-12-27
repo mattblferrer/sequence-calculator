@@ -1,6 +1,8 @@
 // Terms of a sequence from its generating function. See generating_functions.hpp.
 
+#include <climits>
 #include <map>
+#include <numeric>
 #include <set>
 
 #include "native/expressions.hpp"
@@ -15,6 +17,7 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
     {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
     {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
     {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'},
+    {"mod(", 'M', ","},
     {"scaled(", 'W', ","}, {"zero(", 'Z', ",", true}};
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
@@ -130,12 +133,13 @@ struct NoSlope {};
 
 struct Evaluator {
     const Field &f;
-    const ll size;
+    ll size;
     OtherSequences &sequences;
     const Series *unknown = nullptr;  // A, as far as it is known
     bool with_slope = false;
     Indices indices = {};        // in sums and products
     bool without_zeros = false;  // count factors that are 0 as 1, to see where a sum ends
+    ll stride = 1;               // the series are in y = x^stride. All powers of x are multiples of it then
 
     // The last finite sum or product, for each place in the text. The next one often only needs one more term.
     struct Partial {
@@ -143,6 +147,13 @@ struct Evaluator {
         Dual result;
     };
     mutable map<const Node *, Partial> partial = {};
+
+    // What is known about numbers without x. It doesn't depend on the size or the stride.
+    struct Numbers {
+        map<const Node *, pair<ll, Residue>> partial;  // the same as above: the last index, and the result
+        vector<Residue> factorials;  // of f.size(), f.size() + 1, ...
+    };
+    shared_ptr<Numbers> numbers = make_shared<Numbers>();
 
     // ---- numbers ----
 
@@ -155,7 +166,7 @@ struct Evaluator {
             case '+': return f.add(number(parts[0]), number(parts[1]));
             case '-': return f.sub(number(parts[0]), number(parts[1]));
             case '*': return f.mul(number(parts[0]), number(parts[1]));
-            case '/': return f.divide(number(parts[0]), number(parts[1]));
+            case '/': f.limits.tick(TICKS_TO_INVERT); return f.divide(number(parts[0]), number(parts[1]));
             case 'q': return square_root(parts[0], 1);
             case 'z': {  // a coefficient of the unknown series
                 if (!unknown) throw EvalError(Failure::Internal, "there is an A outside of an equation");
@@ -168,14 +179,18 @@ struct Evaluator {
                 const auto [top, bottom] = exponent(parts[1]);
                 if (bottom == 2) return square_root(parts[0], top);
                 if (bottom != 1) break;
+                f.limits.tick(TICKS_TO_INVERT);
                 const Residue base = number(parts[0]);
                 return top < 0 ? f.invert(f.power(base, -top)) : f.power(base, top);
             }
             case '!': {
                 const ll of = exponent(parts[0]).first;
-                if (of >= 0 && of < f.size()) return f.factorial(of);
+                if (of >= 0 && of < IN_TABLE) return factorial(of);
                 break;
             }
+            case 'b':
+                if (const auto upper = whole(parts[0]), k = whole(parts[1]); upper && k) return binomial(*upper, *k);
+                break;
             case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, f.limits));
             case 'u':
             case 'p':
@@ -188,21 +203,65 @@ struct Evaluator {
                     inside.indices[node.number.small()] = at;
                     const Residue next = inside.number(parts.back());
                     total = product ? f.mul(total, next) : f.add(total, next);
+                    f.limits.tick(TICKS_FOR_NUMBER);
                 };
                 if (node.kind == '|' || node.kind == ':') {
                     for (ll divisor : divisors(parts[0])) include(divisor);
                 }
                 else {
                     const ll last = exponent(parts[1]).first;
-                    for (ll at = exponent(parts[0]).first; at <= last; at++) include(at);
+                    ll at = exponent(parts[0]).first;
+                    const bool keep = can_go_on(node);
+                    if (auto found = numbers->partial.find(&node);
+                        keep && found != numbers->partial.end() && found->second.first <= last) {
+                        at = found->second.first + 1;
+                        total = found->second.second;
+                    }
+                    for (; at <= last; at++) include(at);
+                    if (keep) numbers->partial.insert_or_assign(&node, pair(at - 1, total));
                 }
-                f.limits.tick(10);
+                f.limits.tick(TICKS_FOR_NUMBER);
                 return total;
             }
             default: break;
         }
+        f.limits.tick(TICKS_FOR_EXACT);
         const Fraction value = exact(node);
         return f.divide(f.from(value.top), f.from(value.bottom));
+    }
+
+    static constexpr ll TICKS_FOR_NUMBER = 10, TICKS_TO_INVERT = 50, TICKS_FOR_EXACT = 300;
+
+    static constexpr ll IN_TABLE = 1 << 22;  // below all primes. The table only gets as long as it has to
+    Residue factorial(ll n) const {  // for 0 <= n < IN_TABLE
+        if (n < f.size()) return f.factorial(n);
+        vector<Residue> &more = numbers->factorials;
+        while (f.size() + (ll)more.size() <= n) {
+            const ll next = f.size() + (ll)more.size();
+            more.push_back(f.mul(more.empty() ? f.factorial(next - 1) : more.back(), f.from(next)));
+            f.limits.tick(4);
+        }
+        return more[n - f.size()];
+    }
+
+    // The same as in calculate(): 0 for a negative number above
+    Residue binomial(ll upper, ll k) const {
+        if (k < 0 || upper < k) return 0;
+        if (upper < f.size())
+            return f.mul(f.factorial(upper), f.mul(f.inverse_factorial(k), f.inverse_factorial(upper - k)));
+        if (upper < IN_TABLE) {
+            f.limits.tick(TICKS_TO_INVERT);
+            return f.divide(factorial(upper), f.mul(factorial(k), factorial(upper - k)));
+        }
+        k = min(k, upper - k);
+        if (k >= IN_TABLE) {
+            f.limits.tick(TICKS_FOR_EXACT);
+            return f.from(Num(::binomial(BigInt(upper), k, f.limits)));
+        }
+        f.limits.tick(TICKS_TO_INVERT + 4 * k);
+        Residue top = f.one();
+        for (ll i = 0; i < k; i++) top = f.mul(top, f.from(upper - i));
+        return f.divide(top, factorial(k));
     }
 
     // the root of a fraction, to this power: sqrt(a / b) = sqrt(a b) / b
@@ -227,7 +286,29 @@ struct Evaluator {
         return {'0', sequences.term((int)node.number.small(), at.top.small(), f.limits), {}};
     }
 
+    // The same for simple formulas such as n (n + 1) / 2, if everything in them is whole and fits. This is much faster.
+    optional<ll> whole(const Node &node) const {
+        if (node.kind == '0') return node.number.is_small() ? optional(node.number.small()) : nullopt;
+        if (node.kind == 'v') {
+            const Num &index = indices[node.number.small()];
+            return index.is_small() ? optional(index.small()) : nullopt;
+        }
+        if (string("+-*/~").find(node.kind) == string::npos) return nullopt;
+        const auto left = whole(node.parts[0]);
+        if (!left || node.kind == '~') return left && *left != LLONG_MIN ? optional(-*left) : nullopt;
+        const auto right = whole(node.parts[1]);
+        if (!right) return nullopt;
+        ll result = 0;
+        switch (node.kind) {
+            case '+': return __builtin_add_overflow(*left, *right, &result) ? nullopt : optional(result);
+            case '-': return __builtin_sub_overflow(*left, *right, &result) ? nullopt : optional(result);
+            case '*': return __builtin_mul_overflow(*left, *right, &result) ? nullopt : optional(result);
+            default: return *right > 0 && *left % *right == 0 ? optional(*left / *right) : nullopt;
+        }
+    }
+
     pair<ll, ll> exponent(const Node &node) const {  // or another number that isn't large
+        if (const auto simple = whole(node)) return {*simple, 1};
         const Fraction value = exact(node);
         if (!value.top.is_small() || !value.bottom.is_small())
             throw EvalError(Failure::TooLarge, "a number got far too large");
@@ -249,8 +330,10 @@ struct Evaluator {
         return low;
     }
 
-    Evaluator without_partial() const { 
-        return {f, size, sequences, unknown, with_slope, indices, without_zeros};
+    Evaluator without_partial() const {
+        return {.f = f, .size = size, .sequences = sequences, .unknown = unknown, .with_slope = with_slope,
+                .indices = indices, .without_zeros = without_zeros, .stride = stride,
+                .numbers = numbers};
     }
 
     Series constant(Residue value) const {
@@ -366,54 +449,10 @@ struct Evaluator {
         return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
     }
 
-    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, and the sum ends after
-    // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
-    // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
-    template <class Term>
-    Dual infinite_sum(const Node &node, Term term) const {
-        static constexpr int ZEROS = 16;
-        Dual total{Series(size)};
-        Evaluator inside = *this;
-        Num &n = inside.indices[node.number.small()];
-        n = exponent(node.parts[0]).first;
-        Evaluator again = without_partial();
-        again.without_zeros = true;
-        int zeros = 0;
-        for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
-            if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
-            const Dual next = term(inside);
-            if (!all_zero(next.value) || !all_zero(next.slope)) {
-                total = sum_of(total, next);
-                zeros = 0;
-                continue;
-            }
-            again.indices = inside.indices;
-            const Dual powers = term(again);
-            zeros = all_zero(powers.value) && all_zero(powers.slope) ? zeros + 1 : 0;
-        }
-        return total;
-    }
-
-    // log of a product, without calculating the powers in it
-    Dual log_of_factor(const Node &node) const {
-        if (node.has_x && node.kind == '*')
-            return sum_of(log_of_factor(node.parts[0]), log_of_factor(node.parts[1]));
-        if (node.has_x && node.kind == '/') {
-            const Dual below = log_of_factor(node.parts[1]);
-            return sum_of(log_of_factor(node.parts[0]), {minus(below.value), minus(below.slope)});
-        }
-        if (node.has_x && node.kind == '^' && !node.parts[1].has_x) {
-            const Dual base = log_of_factor(node.parts[0]);
-            const Residue factor = not_zero(number(node.parts[1]));
-            return {scale(f, base.value, factor), scale(f, base.slope, factor)};
-        }
-        return log_of(run(node));
-    }
-
     // Does it depend on another index than this one? Those of sums and products in it don't count.
     static bool uses_others(const Node &node, set<ll> allowed) {
         if (node.kind == 'v') return !allowed.count(node.number.small());
-        if (string("&$up|:").find(node.kind) != string::npos) {
+        if (string("&$up|:X").find(node.kind) != string::npos) {
             for (size_t i = 0; i + 1 < node.parts.size(); i++)
                 if (uses_others(node.parts[i], allowed)) return true;
             allowed.insert(node.number.small());
@@ -421,6 +460,152 @@ struct Evaluator {
         }
         return any_of(node.parts.begin(), node.parts.end(),
                       [&](const Node &part) { return uses_others(part, allowed); });
+    }
+
+    // A finite sum or product can go on from the last one if only its last bound has changed. A k in the first bound is
+    // the one of a sum around this one.
+    static bool can_go_on(const Node &node) {
+        return !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
+    }
+
+    // ---- sums and products of many terms ----
+    //
+    // Most terms of a sum over n only have powers of x^n in them, or of another power that goes up. In y = x^n they are
+    // n times shorter, so all of them together take about size log(size) steps instead of size^2.
+
+    struct Monomial {
+        Residue factor;
+        ll degree;
+    };
+    static constexpr ll VERY_HIGH = 1000000000000000;  // instead of any degree above it
+
+    // factor x^degree, such as (-2 x^n)^3, if that is easy to see and the factor isn't 0
+    optional<Monomial> monomial(const Node &node) const {
+        if (!node.has_x) return nullopt;
+        if (node.kind == 'x') return Monomial{f.one(), 1};
+        if (node.kind == '~') {
+            const auto found = monomial(node.parts[0]);
+            return found ? optional(Monomial{f.negative(found->factor), found->degree}) : nullopt;
+        }
+        if (node.kind == '*') {
+            Monomial result{f.one(), 0};
+            for (const Node &part : node.parts) {
+                const auto found = part.has_x ? monomial(part) : optional(Monomial{not_zero(number(part)), 0});
+                if (!found || found->factor == 0) return nullopt;
+                result = {f.mul(result.factor, found->factor), min(VERY_HIGH, result.degree + found->degree)};
+            }
+            return result;
+        }
+        if (node.kind != '^' || node.parts[1].has_x) return nullopt;
+        const auto base = monomial(node.parts[0]);
+        if (!base) return nullopt;
+        const auto [top, bottom] = exponent(node.parts[1]);
+        if (bottom != 1 || top < 0) return nullopt;
+        const bool high = base->degree && top > VERY_HIGH / base->degree;
+        return Monomial{f.power(base->factor, top), high ? VERY_HIGH : base->degree * top};
+    }
+
+    // The largest number that divides the exponents of all powers of x in it, or 0 if there are none below the size.
+    // It is 1 if there is anything that can't be calculated in y = x^d in the same way.
+    ll common_step(const Node &node) const {
+        if (!node.has_x) return 0;
+        if (const auto found = monomial(node)) return found->degree < size ? found->degree : 0;
+        if (string("+-*/~^elqsctSCT1234w").find(node.kind) == string::npos) return 1;
+        ll step = 0;
+        for (const Node &part : node.parts)
+            if (step != 1) step = gcd(step, common_step(part));
+        return step;
+    }
+
+    // total += factor y(x^step). Without a total, it only says whether y isn't 0.
+    bool add_to(Dual *total, const Dual &y, Residue factor, ll step) const {
+        if (all_zero(y.value) && all_zero(y.slope)) return false;
+        if (!total) return true;
+        auto add_series = [&](Series &sum, const Series &more) {
+            sum.resize(min(sum.size(), more.size() * (size_t)step));
+            for (size_t i = 0; i * (size_t)step < sum.size(); i++)
+                sum[i * (size_t)step] = f.add(sum[i * (size_t)step], f.mul(more[i], factor));
+            f.limits.tick((ll)more.size());
+        };
+        add_series(total->value, y.value);
+        if (!y.slope.empty() && total->slope.empty()) total->slope = Series(y.slope.size());
+        if (!y.slope.empty()) add_series(total->slope, y.slope);
+        return true;
+    }
+
+    // total += factor times this term, or its logarithm, which is calculated without the powers in it. Returns whether
+    // that isn't 0. Without a total, it only finds that out.
+    bool add_term(const Node &node, bool logarithm, Residue factor, Dual *total) const {
+        if (factor == 0) return false;
+        if (node.kind == (logarithm ? '$' : '&')) return add_infinite(node, logarithm, factor, total);
+        const bool over_divisors = node.kind == (logarithm ? ':' : '|');
+        if (node.has_x && (over_divisors || (node.kind == (logarithm ? 'p' : 'u') && !can_go_on(node)))) {
+            bool any = false;
+            Evaluator inside = without_partial();
+            auto include = [&](ll at) {
+                inside.indices[node.number.small()] = at;
+                any |= inside.add_term(node.parts.back(), logarithm, factor, total);
+            };
+            if (over_divisors) {
+                for (ll divisor : divisors(node.parts[0])) include(divisor);
+            }
+            else {
+                const ll last = exponent(node.parts[1]).first;
+                for (ll at = exponent(node.parts[0]).first; at <= last; at++) include(at);
+            }
+            return any;
+        }
+        if (logarithm && node.has_x && (node.kind == '*' || node.kind == '/')) {
+            const bool first = add_term(node.parts[0], true, factor, total);
+            return add_term(node.parts[1], true, node.kind == '*' ? factor : f.negative(factor), total) || first;
+        }
+        if (logarithm && node.has_x && node.kind == '^' && !node.parts[1].has_x)
+            return add_term(node.parts[0], true, f.mul(factor, not_zero(number(node.parts[1]))), total);
+
+        f.limits.tick(TICKS_FOR_TERM);
+        const ll found = common_step(node), step = found ? found : max(size, 1LL);
+        if (step == 1) {
+            const Dual y = run(node);
+            return add_to(total, logarithm ? log_of(y) : y, factor, 1);
+        }
+        Evaluator shorter = without_partial();
+        shorter.size = (size + step - 1) / step;
+        shorter.stride = step;
+        const Dual y = shorter.run(node);
+        return add_to(total, logarithm ? log_of(y) : y, factor, step);
+    }
+    static constexpr ll TICKS_FOR_TERM = 200;  // to find the exponents and so on, which matters for short series
+
+    // The terms for n = first, first + 1, ..., or another index. The powers of x have to go up, and the sum ends after
+    // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
+    // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
+    bool add_infinite(const Node &node, bool logarithm, Residue factor, Dual *total) const {
+        static constexpr int ZEROS = 16;
+        Evaluator inside = *this;
+        Num &n = inside.indices[node.number.small()];
+        n = exponent(node.parts[0]).first;
+        Evaluator again = without_partial();
+        again.without_zeros = true;
+        bool any = false;
+        int zeros = 0;
+        for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
+            if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
+            if (inside.add_term(node.parts[1], logarithm, factor, total)) {
+                if (!total) return true;
+                any = true;
+                zeros = 0;
+                continue;
+            }
+            again.indices = inside.indices;
+            zeros = again.add_term(node.parts[1], logarithm, f.one(), nullptr) ? 0 : zeros + 1;
+        }
+        return any;
+    }
+
+    Dual infinite(const Node &node, bool logarithm) const {
+        Dual total{Series(size)};
+        add_infinite(node, logarithm, f.one(), &total);
+        return total;
     }
 
     // a sum or product over the divisors of a number
@@ -438,8 +623,7 @@ struct Evaluator {
     // a sum or product over k = first, ..., last, or another index
     Dual finite(const Node &node, bool product) const {
         const ll first = exponent(node.parts[0]).first, last = exponent(node.parts[1]).first;
-        // A k in the first bound is the one of a sum around this one.
-        const bool keep = !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
+        const bool keep = can_go_on(node);
         Partial now{first - 1, {constant(f.from(product ? 1 : 0))}};
         if (auto found = partial.find(&node); keep && found != partial.end() && found->second.last <= last)
             now = found->second;
@@ -451,6 +635,34 @@ struct Evaluator {
         }
         if (keep) partial.insert_or_assign(&node, now);
         return now.result;
+    }
+
+    // The product of y over n = 2, 3, ... for a Dirichlet series, where x^j in y stands for n^(-j s). Multiplying by it adds
+    // the coefficient of x^j times c(m / n^j) to c(m). From the highest m down, those c aren't changed yet.
+    Dual dirichlet(const Node &node) const {
+        const ll first = exponent(node.parts[0]).first;
+        if (first < 2) throw EvalError(Failure::Internal, "the product for a Dirichlet series has to start at 2");
+        Series c(size);
+        if (size > 1) c[1] = f.one();
+        Evaluator inside = without_partial();
+        inside.stride = 1;
+        for (ll n = first; n < size; n++) {
+            inside.size = 1;
+            for (ll power = n; power < size; power *= n) inside.size++;
+            inside.indices[node.number.small()] = n;
+            Dual logarithm{Series(inside.size)};
+            inside.add_term(node.parts[1], true, f.one(), &logarithm);
+            const Series y = exp(f, without_slope(logarithm));
+            for (ll m = (size - 1) / n * n; m > 0; m -= n) {
+                ll rest = m;
+                for (ll j = 1; j < inside.size && rest % n == 0; j++) {
+                    rest /= n;
+                    c[m] = f.add(c[m], f.mul(y[j], c[rest]));
+                }
+            }
+            f.limits.tick(2 * (size / n));
+        }
+        return {c};
     }
 
     // ---- equations ----
@@ -615,14 +827,20 @@ struct Evaluator {
 
     Dual run(const Node &node) const {
         if (!node.has_x) return {constant(number(node))};
+        if (const auto found = monomial(node)) {
+            Series result(size);
+            if (found->degree % stride == 0 && found->degree / stride < size)
+                result[found->degree / stride] = found->factor;
+            return {result};
+        }
         switch (node.kind) {
-            case '&': return infinite_sum(node, [&](const Evaluator &at) { return at.run(node.parts[1]); });
-            case '$':
-                return exp_of(infinite_sum(node, [&](const Evaluator &at) { return at.log_of_factor(node.parts[1]); }));
+            case '&': return infinite(node, false);
+            case '$': return exp_of(infinite(node, true));
             case '|': return over_divisors(node, false);
             case ':': return over_divisors(node, true);
             case 'u': return finite(node, false);
             case 'p': return finite(node, true);
+            case 'X': return dirichlet(node);
             case '=': return {solve(node)};
             case 'Z': return {solve_term_by_term(node)};
             case 'A': {
@@ -712,9 +930,20 @@ static bool has_term_index(const Node &node) {
 }
 bool uses_term_index(const string &text) { return has_term_index(read_text(text)); }
 
+static bool is_exact_part(char kind) { return kind == 'U' || kind == 'D' || kind == 'M'; }
+bool is_exact_part(const string &text) { return is_exact_part(read_text(text).kind); }
+
+// what the coefficients are divided by, for mod(...,2)
+static BigInt modulus_of(const Node &node) {
+    const Node &modulus = node.parts[1];
+    if (modulus.kind != '0' || !(modulus.number > Num(0)))
+        throw EvalError(Failure::Internal, "mod needs a whole number above 0");
+    return modulus.number.to_big();
+}
+
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
-    if (node.kind == 'U' || node.kind == 'D') node = Node(node.parts[0]);  // terms() does this part
+    if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
     indices[TERM_INDEX] = term;
@@ -747,7 +976,8 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
         }
         return wanted;
     };
-    const char part = row.maker ? ' ' : read_text(row.text).kind;
+    const Node whole = row.maker ? Node{' ', 0, {}} : read_text(row.text);
+    const char part = whole.kind;
     if (part == 'U' || part == 'D') {  // numerators or denominators
         vector<Num> wanted;
         for (auto &[top, bottom] : fractions(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits))
@@ -757,6 +987,10 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
     vector<BigInt> values = whole_numbers(last - first + 1, size + SPARE_TO_SOLVE, remainders, limits);
     for (size_t i = 0; i < denominators.size(); i++)
         values[i] = values[i] / big_gcd(values[i], denominators[i], limits);
+    if (part == 'M') {
+        const BigInt modulus = modulus_of(whole);
+        for (BigInt &value : values) value = (value % modulus + modulus) % modulus;  // -1 leaves 1 when divided by 2
+    }
     return {values.begin(), values.end()};
 }
 
@@ -773,17 +1007,21 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
                          (row.shift > 0 ? "+" : "") + (row.shift ? std::to_string(row.shift) : "");
     string factor;
     for (int i = 0; i < row.factorials; i++) factor += index == "n" ? " times n!" : " times (" + index + ")!";
+    const bool one_series = row.maker || !uses_term_index(row.text);  // for all terms, instead of one for each
     NativeSequence sequence;
     sequence.id = row.id;
     sequence.offset = row.offset;
     sequence.largest = row.largest;
     sequence.method = string(row.denominator ? "The numerator of the" : "The") + " coefficient of x^" +
                       (index == "n" ? index : "(" + index + ")") + factor + " in " + row.text +
-                      (!row.maker && uses_term_index(row.text) ? ", where N is n" : "") +
+                      (one_series ? "" : ", where N is n") +
+                      (row.text.find("dirichlet(") == string::npos ? "" :
+                       ", where dirichlet(n=2,...) is the product over n = 2, 3, 4, ... with x for n^(-s)") +
                       ". Calculates the power series modulo many primes, then puts the whole number back together.";
     // This reads the text again for each calculation, because threads can't share the terms that a maker keeps.
     sequence.compute = [=](const Num &n, Limits &limits) { return terms_of(row, n.small(), n.small(), limits)[0]; };
     sequence.list = [=](ll n, Limits &limits) { return terms_of(row, row.offset, n, limits); };
+    sequence.slow_alone = one_series;
     return sequence;
 }
 

@@ -9,9 +9,12 @@ Here are the words around the formulas. What none of them knows is left out.
 
 import re
 from fractions import Fraction
+from itertools import chain
 from math import factorial
 
-from formula_trees import END, Unreadable, names_in, polynomial, read, read_whole, tree_of
+from formula_trees import (END, LONG, Unreadable, names_in, normal, polynomial, read, read_whole, tree_of,
+                           with_parts)
+from lattices import theta_series
 from oeis_formulas import split_lines
 from series_writer import PRODUCT, Writer, bracketed, exponential, product_of
 
@@ -25,9 +28,10 @@ GF = r"(?P<kind>(?:l\. *|e\. *|o\. *)?g\. ?f\b\.?|(?:exponential |ordinary )?gen
 START = [
     re.compile(r"(?:(?:Taylor |Maclaurin |power )?(?:series )?Expansion of |"
                r"Coefficients (?:in|of) (?:the )?(?:power series |q-)?(?:expansion of )?)(?:the )?"
-               rf"(?:{GF}(?:,? *[A-Z]\([a-z]\) *(?:satisfying|satisfies|=))?)?:?\s*", re.IGNORECASE),
-    re.compile(rf"(?:The )?{GF}(?:,? *[A-Z]\([a-z]\))?(?: = Sum_\{{n>=\d\}} *a\(n\) *\*? *x\^n(?: */ *n!?)?)?,? *"
-               r"(?:satisfies|satisfying|is|defined by)?(?: the)?(?: functional)?(?: equation)?:? *=? *(?:\(\w+\) *)?",
+               rf"(?:{GF}(?: of)?(?:,? *[A-Z]\([a-z]\) *(?:satisfying|satisfies|=))?)?:?\s*=?\s*", re.IGNORECASE),
+    re.compile(rf"(?:The )?{GF}(?:,? *[A-Z]\([a-z]\)|: *[A-Z]\([a-z]\)(?=:? *satisf))?(?: = Sum_\{{n>=\d\}} *a\(n\) *\*? *x\^n(?: */ *n!?)?)?,? *"
+               r":?(?: (?=satisf))?(?:satisfies|satisfying|is|defined by)?(?: the\b)?(?: polynomial)?(?: functional)?"
+               r"(?: equation)?:? *=? *(?:\(\w+\) *)?",
                re.IGNORECASE),
     re.compile(r"(?:\(\w+(?:\.\w)?\) *|_ *|\. *)?(?=[A-Z]\([a-z]\) *=)(?P<kind>)"),
     re.compile(r"a\(n\) *= *(?P<kind>(?:n! *\*? *)?)\[[a-z]\^n\] *"),
@@ -45,8 +49,8 @@ OLD_PRODUCT = re.compile(r"\bProduct *\(?_?\{?(?=\()(.*?)\)?[;,] *([a-z]) *= *(\
 # Numerators of coefficients in the expansion of f(x)
 PART = re.compile(r"(?:a\(n\) *(?:=|is) *)?(?:the )?(numerator|denominator)s?,? *(?:of|in|\()(?: the)?"
                   r"(?: (?:reduced|nonzero))?"
-                  r"(?: (?:rational )?coefficients?(?: (?:of|in))?)?(?: the)?(?: (?:odd|even) powers of x (?:of|in))?"
-                  r"(?: the)? *(?!of [a-z]\^)", re.IGNORECASE)
+                  r"(?: (?:rational )?(?:coefficients?|terms|numbers)(?: (?:of|in|with))?)?(?: the)?"
+                  r"(?: (?:odd|even) powers of x (?:of|in))?(?: the)? *(?!of [a-z]\^)", re.IGNORECASE)
 EXPANSION = r"(?:(?:the )?(?:Taylor |Maclaurin |power )?(?:series )?(?:expansion )?(?:of |in )?(?:the )?)?"
 COEFFICIENT = re.compile(
     r"(?:a\(n\) *(?:=|is|equals) *)?(?:the )?(?P<factor>(?:[-\d(n][^\[=]*?\*? *)?)(?:the )?(?:times (?:the )?)?"
@@ -58,6 +62,8 @@ WORDS = {"the", "is", "of", "and", "where", "with", "be", "e", "o", "that", "fro
 WHERE = re.compile(r"\b(?:where|with|and|such that|if|when)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z])(?:\(([a-z])\))? *:?= *")
 VARIABLE = re.compile(r"\bin powers? of ([a-z])\b")
+MODULAR_FORMS = re.compile(r"\bE_\d|Eisenstein|\bj\b.*(?:modular|invariant|A000521)|Delta\b.*(?:Ramanujan|A000594)")
+THETA = re.compile(r"\btheta_([234])\((?:(\d*)z|[qxz](?:\^(\d+))?)\)")  # of 3z, or of q^3
 TOO_MUCH = 400  # characters of a formula
 
 
@@ -97,9 +103,18 @@ def definitions_in(line, unknown):
     return found
 
 
+EISENSTEIN_NAMES = re.compile(r"\bE(\d+)\b|\b([PQR])(?=\()")
+
+
+def eisenstein_name(match):  # E6, and Ramanujan's P, Q and R
+    return f"E_{match[1] or {'P': 2, 'Q': 4, 'R': 6}[match[2]]}"
+
+
 def readings(line):
     """(kind, the formula and what follows) for everything in a line that could be a generating function"""
     line = SIGNED.sub("", line)
+    if "Eisenstein" in line and (changed := EISENSTEIN_NAMES.sub(eisenstein_name, line)) != line:
+        yield from readings(changed)
     if (changed := OLD_PRODUCT.sub(r"Product_{\2>=\3} (\1)", line)) != line:
         yield from readings(changed)
     for pattern in START:
@@ -314,6 +329,49 @@ def condition(line, formula, terms, offset, factorials):
     return made
 
 
+# ---- roots and lattices, in words ----
+
+ORDINALS = {"square": 2, "cube": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+            "tenth": 10, "twelfth": 12}
+ORDINAL = r"(\d+(?=st|nd|rd|th)|" + "|".join(ORDINALS) + r")(?:st|nd|rd|th)?"
+ROOTS = [
+    re.compile(rf"(?:coefficients of |expansion of )?(?:the )?(?:power )?series whose {ORDINAL} power (?:is|equals)"
+               r"(?: the)? (?P<of>.*)", re.IGNORECASE),
+    re.compile(rf"(?:g\.f\.: |coefficients of |expansion of )?(?:the )?{ORDINAL} root of (?:the )?(?:series )?"
+               r"(?P<of>.*)", re.IGNORECASE),
+]
+LATTICE = re.compile(r"(?:expansion of )?(?:the )?(?P<over>reciprocal of (?:the )?)?theta series of (?P<name>.*)",
+                     re.IGNORECASE)
+EXPLAINED = re.compile(r" *(?:\((?:see|cf\.?)|[(,]? *where |, a power series).*$", re.IGNORECASE)
+ITS_NUMBER = re.compile(r"\((?:see |cf\. ?)?(A\d{6})\)")
+
+
+def named_series(line):
+    """The line with a formula in place of the words, as in "Expansion of (theta_3(q)^7+theta_4(q)^7)/2 in powers of q."
+    for "Theta series of D_7 lattice". The name of a root says which series it is, or the sequence after "see" does."""
+    line, order = SIGNED.sub("", line), 1
+    for pattern in ROOTS:
+        if match := pattern.match(line):
+            word = match[1].lower()
+            order, line = ORDINALS.get(word) or int(word), match["of"]
+            break
+    number, formula = ITS_NUMBER.search(line), None
+    if match := LATTICE.match(line):
+        formula = theta_series(match["name"])
+        if formula and match["over"]:
+            formula = f"1/{formula}"
+    elif order > 1:
+        formula = re.sub(r"^(?:the )?Eisenstein series ", "", EXPLAINED.sub("", line).rstrip(" ."))
+    found = [formula] if formula else []
+    if order > 1 and number:
+        found.append(number[1])
+    context = " E_4" if order > 1 else ""  # these are about modular forms
+    for formula in found:
+        variable = variable_of(formula) if not re.fullmatch(r"A\d{6}", formula) else "q"
+        yield f"Expansion of ({formula})^(1/{order}) in powers of {variable}.{context}" if order > 1 else (
+            f"Expansion of {formula} in powers of {variable}.")
+
+
 # ---- sequences made from another one, in words ----
 
 INVERSE_EULER = "sum(n=1,A008683(n)/n*log(compose({},x^n)))"
@@ -368,9 +426,34 @@ def ends(rest):  # and not "Euler transform of A000041 and A000009"
     return END.match(rest) and not re.match(r"\s*(?:and|or|with|by|to|from|then)\b", rest)
 
 
+INVERSE_EULER_OF = re.compile(r"(?:the )?inverse euler transform of (?:the )?(?P<of>[^.]*)", re.IGNORECASE)
+NAMED_SEQUENCES = {"primes": "A000040", "prime numbers": "A000040", "bell numbers": "A000110", "n!": "A000142"}
+NAMED_FORMULAS = {"odd primes": "prime(n+1)"}
+
+
+def inverse_euler_of(line):
+    """For a formula such as n^n, or a name such as Bell numbers"""
+    match = INVERSE_EULER_OF.match(line)
+    if not match:
+        return []
+    words = re.split(r" = A\d{6}|[,(]? *A\d{6}", match["of"])[0].strip()
+    if name := NAMED_SEQUENCES.get(words.lower()):
+        return in_words(f"Inverse Euler transform of {name}")
+    try:
+        tree, _ = read_whole(NAMED_FORMULAS.get(words.lower(), words))
+        if "n" not in names_in(tree):
+            return []
+        return [(0, INVERSE_EULER.format("1+" + Writer().text(("sum", "n", ("number", 1), None,
+                                                               ("*", tree, ("^", ("name", "x"), N))))))]
+    except (Unreadable, RecursionError):
+        return []
+
+
 def in_words(line):
     """The generating functions for "Euler transform of A000081", as [(factorials, text)]"""
     line = SIGNED.sub("", line)
+    if found := inverse_euler_of(line):
+        return found
     if match := PERIODIC.match(line):
         numbers = [int(number) for number in match[2].replace(" ", "").strip(",").split(",")]
         if len(numbers) == int(match[1]):
@@ -388,7 +471,7 @@ def in_words(line):
 
 def find_unknown(line, formula, trees, variable):
     """The name of the series that the formula is an equation for, or None if it isn't an equation"""
-    names = re.search(r"\b([A-Z])\([a-z]\)", formula)
+    names = re.search(r"\b([A-Z])'*\([a-z]\)", formula)
     if not names:
         return None
     if any(is_unknown(tree, names[1], variable) for tree in trees):
@@ -442,11 +525,12 @@ def written(line, formula, terms, offset):
         return
     variable = variable_of(line)
     ramanujan = "ramanujan" in line.lower() or re.search(r"\b(phi|psi|chi)\(-?[xq]", line) is not None
+    modular = MODULAR_FORMS.search(line) is not None
     unknown = find_unknown(line, formula, trees, variable)
     definitions = definitions_in(line, unknown)
 
     def writer_for(start, name=None):
-        return Writer(variable, ramanujan, name, definitions, start)
+        return Writer(variable, ramanujan, name, definitions, start, modular=modular, low=offset < 0)
 
     named = unknown and any(is_unknown(tree, unknown, variable) for tree in trees)
     if len(trees) == 1 or named or not unknown:  # the sides without the unknown series say what it is
@@ -475,9 +559,35 @@ def suggestion(kind, exponent, text, factorials):
     return f"{factorials} 1 {-exponent if exponent.denominator == 1 else 0} {text}"
 
 
+def with_theta_functions(line):
+    """The line, and other ways to write the theta functions in it: theta_3 alone is theta_3(q). theta_2(q) starts with
+    q^(1/4), so sums with it often only have whole powers in q^4: theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z), with
+    q = exp(pi i z), is written with theta_3(q^4), theta_3(q^52) and so on. fit_series finds which coefficients to
+    take."""
+    yield line
+    if not re.search(r"\btheta_[234]", line):
+        return
+    letter = "z" if re.search(r"theta_[234]\(\d*z", line) else "q"
+    named = re.sub(r"Jacobi theta (constant|function) ", "", line)
+    named = re.sub(r"\btheta_([234])\b(?! *\()", rf"theta_\1({letter})", named)
+    if named != line:
+        yield named
+    rest = THETA.sub("", named)
+    if "theta_2" in named and not re.search(r"theta_[234]", rest):
+        formula = re.split(r",? in powers? of", named)[0]
+        if not re.search(r"(?<![A-Za-z])[qxz](?![A-Za-z])", THETA.sub("", formula)):
+            yield THETA.sub(lambda match: f"theta_{match[1]}(q^{4 * int(match[2] or match[3] or 1)})", formula)
+
+
 def of_line(line, exponential_name, terms, offset):
     """The suggestions for one line, one after the other"""
+    for other in named_series(line):
+        yield from of_line(other, False, terms, offset)
     yield from coefficient(COEFFICIENT_OF.sub(lambda match: f"[{match[1] or match[2]}]", line))
+    try:
+        yield from remainders(line, terms, offset)
+    except (Unreadable, RecursionError):
+        pass
     for factorials, text in in_words(line) + reversion(line):
         yield f"{factorials} 1 0 {text}"
     for text in condition(line, line, terms, offset, exponential_name):  # with no "G.f." before it
@@ -494,6 +604,73 @@ def of_line(line, exponential_name, terms, offset):
                 pass
 
 
+OF_SOME_POWERS = re.compile(r"\.? *\((?:odd|even|nonzero|only)[^()]*(?:powers|terms|coefficients|only)[^()]*\)|"
+                            r" power series\.?$")
+LONG_PRODUCT = re.compile(r"\bProduct_(?=\{[^}]*\} *(?:[^\s(]|\([^()]*\)[^()]*[-+]))")
+
+
+def long_products(line):
+    """Product_{k=1..n} (n+1-k) + k*x can also be the product of all of (n+1-k) + k*x."""
+    if (changed := LONG_PRODUCT.sub(LONG + "_", line)) != line:
+        yield changed
+
+
+REMAINDERS = re.compile(r"(?P<of>.*?),? *\(?\b(?:reduced )?mod(?:ulo)? (?P<by>\d+)\b", re.IGNORECASE)
+SHIFT_REGISTER = re.compile(r"A binary m-sequence: expansion of reciprocal of (?P<of>[-+x^\d ]+)", re.IGNORECASE)
+
+
+def remainders(line, terms, offset):
+    """For "expansion of 1/(1+x+x^4) mod 2", and for the binary m-sequences, which start with many zeros"""
+    if match := SHIFT_REGISTER.match(line):
+        tree, _ = read_whole(match["of"].strip())
+        degree = max(int(number) for number in re.findall(r"\^(\d+)", match["of"]))
+        yield f"0 1 0 mod(x^{degree - 1}/({Writer().text(tree)}),2)"
+    elif (match := REMAINDERS.match(line)) and re.match(r"(?:g\. ?f|expansion|coefficients)", line, re.IGNORECASE):
+        for made in of_line(match["of"], False, terms, offset):
+            factorials, step, shift, formula = made.split(" ", 3)
+            if "N" not in formula and "mod(" not in formula:
+                yield f"{factorials} {step} {shift} mod({formula},{match['by']})"
+
+
+DIRICHLET = re.compile(r"Dirichlet g\. ?f\.(?: of a\(n\))?:? *=? *(?=Product_)", re.IGNORECASE)
+
+
+def of_index(tree, index):
+    """The tree with x for index^(-s), so also with index*x for index^(1-s) and x for 1/index^s"""
+    def power(part):  # x^a index^b as (a, tree), for index^(b - a s)
+        if part[0] != "^" or part[1] != ("name", index) or not (found := polynomial(part[2], "s")) or len(found) != 2:
+            return None
+        rest = ("^", part[1], tree_of(found[:1], "s")) if found[0] else ("number", 1)
+        return -found[1], rest
+
+    if tree[0] == "/" and (found := power(tree[2])):
+        exponent, other = found
+        top = product_of(of_index(tree[1], index), normal(("^", ("name", "x"), tree_of([-exponent], "s"))))
+        return top if other == ("number", 1) else ("/", top, other)
+    if found := power(tree):
+        exponent, other = found
+        return product_of(other, normal(("^", ("name", "x"), tree_of([exponent], "s"))))
+    return with_parts(tree, lambda part: of_index(part, index))
+
+
+def dirichlet_product(line):
+    """For "Dirichlet g.f.: Product_{k>=2} 1/(1 - k^(-s))" """
+    if not (match := DIRICHLET.match(line)):
+        return
+    try:
+        tree, _ = read_whole(line[match.end():])
+        if tree[0] != "product" or tree[2] != ("number", 2) or tree[3] is not None:
+            return
+        body = of_index(tree[4], tree[1])
+        if "s" in names_in(body):
+            return
+        writer = Writer()
+        writer.indices[tree[1]] = "n"
+        yield f"0 1 0 dirichlet(n=2,{writer.text(body)})"
+    except (Unreadable, RecursionError):
+        return
+
+
 def suggestions(text, terms, offset):
     """All generating functions that an entry states as a fact, the name first. text: the entry in the OEIS format."""
     facts, _, _ = split_lines(text)
@@ -502,19 +679,27 @@ def suggestions(text, terms, offset):
     found = {}
     for line in facts:
         if "dirichlet" in line.lower():
+            for made in dirichlet_product(line):
+                found.setdefault(made)
             continue
+        line = OF_SOME_POWERS.sub("", line)
         part = PART.match(line)
         if part:  # what comes after it is written in the same ways as for whole numbers
             line = line[part.end():]
             if not re.match(r"[\[\d(n]|expansion|taylor|maclaurin|power|series|[^ ]*g\. ?f|coefficient", line,
                             re.IGNORECASE):
                 line = "Expansion of " + line
-        for made in of_line(line, exponential_name, terms, offset):
+        for made in chain.from_iterable(of_line(written_so, exponential_name, terms, offset)
+                                        for written_so in chain(with_theta_functions(line), long_products(line))):
             factorials, step, shift, formula = made.split(" ", 3)
             if part:
                 made = f"{factorials} {step} {shift} {part[1].lower()}({formula})"
             if re.search(r"x|A", formula):
                 found.setdefault(made)
+                low = -int(step) * offset - int(shift)
+                if offset < 0 < low and not part:  # it can start with x^-1 or so, and not only the numbering
+                    formula = Writer.flat((Fraction(low), formula))
+                    found.setdefault(f"{factorials} {step} {int(shift) + low} {formula}")
             if len(found) >= MOST_SUGGESTIONS:
                 return list(found)
     return list(found)

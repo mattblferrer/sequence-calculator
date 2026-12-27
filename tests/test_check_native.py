@@ -36,6 +36,24 @@ def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045
     return result.returncode, result.stdout
 
 
+def test_largest():
+    """All terms are right, but the calculator refuses the last one, because its table says that it stops before."""
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        for made in ("terms", "bfiles", "tables"):
+            (folder / made).mkdir()
+        (folder / "terms" / "999.txt").write_text("A999999 0 1,1,1,1,1 Made up\n")
+        (folder / "bfiles.txt").write_text("A999999\n")
+        (folder / "snapshot.json").write_text("{}")
+        (folder / "bfiles" / "b999999.txt").write_text("".join(f"{n} 1\n" for n in range(101)))
+        for largest, code, text in ((100, 0, "101 in the b-file, 0 wrong"), (99, 1, "only goes up to n = 99")):
+            (folder / "tables" / "999.csv").write_text("sequence,offset,kind,status,coefficients,first_terms,formula\n"
+                                                       f"A999999,0,series,,0 1 0 {largest},,1/(1-x)\n")
+            result = subprocess.run([sys.argv[1], "--only", "A999999", "--reference", name, "--tables", name],
+                                    capture_output=True, text=True)
+            assert result.returncode == code and text in result.stdout, (largest, result.stdout, result.stderr)
+
+
 def test_time(folder):
     """Every sequence gets a time, also n^(n^n), which has too many digits at n = 7."""
     (folder / "tables").mkdir()
@@ -48,6 +66,7 @@ def test_time(folder):
 
 
 def main():
+    test_largest()
     good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
     bad, known = good.replace("2 1 #", "2 5 #"), 'A000045,2,1,"why, in words"\n'
     with tempfile.TemporaryDirectory() as name:

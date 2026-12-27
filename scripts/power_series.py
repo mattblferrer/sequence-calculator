@@ -1,14 +1,20 @@
 """Makes the lines of web/data/tables for a batch of power series, from the generating functions in the OEIS entries.
 
-usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder], or A002288,A007332 for SR-2
+usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder]
+       python scripts/power_series.py path/to/oeisdata path/to/fit_series SR [output folder]     all batches of SR
+       With A002288,A007332 in place of the batch, it does only those
 
 It reads the entries from the current commit of a local clone. oeis_series.py translates the generating functions that
-they state as a fact, and the program fit_series (made by the native build) keeps the first one that gives every known
+they state as a fact, and the program fit_series (made by the native build) keeps one that gives every known
 term. Those are the terms in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without
 such a generating function is left out, and the script says why. Lines of other sequences stay as they are.
 
+All batches together take about 3 hours. The answers of fit_series are kept in reference/fitted, so if the run is
+interrupted, the next one goes on from there. They only count for exactly the same program and the same questions.
+
 Some generating functions use another sequence that the calculator has no algorithm for. If that one has a generating
-function itself, from its line in web/data/tables or from its entry, it is put in instead of the A-number.
+function itself, it is put in instead of the A-number. That comes from the same run, from its line in web/data/tables, or from its
+entry.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   009.csv  sequence,offset,kind,status,coefficients,first_terms,formula
@@ -18,6 +24,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 """
 
 import csv
+import hashlib
 import re
 import subprocess
 import sys
@@ -25,6 +32,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+from fetch_bfiles import OUTPUT as BFILES
 from import_oeis import entries_at_head, read_entry
 from oeis_series import suggestions
 from recurrences import OUTPUT, csv_line, longer_list, write_table
@@ -32,7 +40,13 @@ from recurrences import OUTPUT, csv_line, longer_list, write_table
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
 MOST_CHARACTERS = 1500  # of a formula with others put into it
 DEEPEST = 2  # sequences that are used by those that are used
+GROUP = 500  # sequences for one run of fit_series, so that a long run shows how far it is
+FITTED = Path(__file__).parent.parent / "reference" / "fitted"  # the answers for the groups of long runs
 NOT_THERE = "a sequence in the formula isn't there"
+TOO_SHORT = "too much work to get to the end of the b-file"
+# One term takes about a minute, but fit_series counts less work. The first two have binomial(n^2, k^2) and
+# binomial(n k, k^2), the others products over three numbers, such as 1 + x^(n^2 + k^2 + m^2)
+TOO_SLOW = {206851, 228905, 321429, 321432}
 USED = re.compile(r"A(\d{6})")
 # The exponential generating function of a sequence, as series_writer.py writes it
 EXPONENTIAL = re.compile(r"sum\(n=0,A(\d{6})\(n\)\*x\^n/n!\)")
@@ -53,13 +67,53 @@ def known_terms(id, text, used_by_another=False):
     return entry["offset"], longer or terms
 
 
-def fit(tool, questions):
-    """The answers of fit_series, as lists of its columns after the A-number"""
-    lines = ("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
-             for id, offset, terms, found in questions)
-    result = subprocess.run([str(Path(tool).resolve())], input="".join(lines), check=True, capture_output=True,
-                            text=True, encoding="utf-8")
-    return [line.split("\t")[1:] for line in result.stdout.splitlines()]
+def end_of_bfile(id):
+    """The last n in the b-file, which can have more than MOST_TERMS, or None if there is no b-file."""
+    path, last = BFILES / f"b{id:06}.txt", None
+    if path.exists():
+        with path.open(encoding="utf-8", errors="replace") as lines:
+            for line in lines:
+                words = line.split("#")[0].split(maxsplit=1)
+                last = int(words[0]) if len(words) == 2 else last
+    return last
+
+
+def up_to(numbers, last):
+    """The numbers of a row, or None if its largest n is before the last one in the b-file. fit_series only gets
+    MOST_TERMS terms, so if a few are missing, such as n = 20000 after 0 to 19999, that isn't more work."""
+    *others, largest = numbers.split()
+    if last is None or last <= int(largest):
+        return numbers
+    return " ".join([*others, str(last)]) if last <= 1.01 * int(largest) else None
+
+
+def run_or_reuse(command, text, reuse):
+    """What the program prints. With reuse, it is kept in a file for the next time."""
+    program = Path(command[0]).read_bytes() if reuse else b""
+    checksum = hashlib.sha256(b"\0".join([program, *map(str.encode, command[1:]), text.encode()])).hexdigest()
+    kept = FITTED / f"{checksum}.txt"
+    if reuse and kept.exists():
+        return kept.read_text(encoding="utf-8")
+    output = subprocess.run(command, input=text, check=True, capture_output=True, text=True, encoding="utf-8").stdout
+    if reuse:
+        FITTED.mkdir(parents=True, exist_ok=True)
+        unfinished = kept.with_suffix(".new")
+        unfinished.write_text(output, encoding="utf-8")
+        unfinished.replace(kept)
+    return output
+
+
+def fit(tool, questions, quick=False):
+    """The answers of fit_series, as lists of its columns after the A-number. quick: without looking for the largest n"""
+    command = [str(Path(tool).resolve())] + ["--quick"] * quick
+    long, answers = len(questions) > GROUP, []
+    for start in range(0, len(questions), GROUP):
+        lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
+                 for id, offset, terms, found in questions[start:start + GROUP]]
+        answers += [line.split("\t")[1:] for line in run_or_reuse(command, "".join(lines), long).splitlines()]
+        if long:
+            print(f"{len(answers):,} of {len(questions):,} sequences tried", flush=True)
+    return answers
 
 
 # ---- the other sequences in a formula ----
@@ -114,26 +168,41 @@ def put_in(made, series):
     return made if len(made) <= MOST_CHARACTERS else None
 
 
+def from_entries(tool, ids, read_entries, depth):
+    """{A-number: as_series} for those that have a generating function in their entry"""
+    answers = answers_for(tool, read_entries(ids), read_entries, depth) if ids else []
+    return {id: series for id, _, answer in answers
+            if answer[0] == "fits" and (series := as_series(answer[2], answer[3]))}
+
+
 def with_others(tool, questions, answers, read_entries, depth):
-    """The answers again, where the first ones failed because of sequences that aren't there"""
-    missing = [i for i, answer in enumerate(answers) if answer[0] == "none" and NOT_THERE in answer[1:]]
-    asked = {id for id, *_ in questions}
-    used = {int(id) for i in missing for made in questions[i][3] for id in USED.findall(made)} - asked
-    series = in_tables(used)
-    if depth and used - series.keys():
-        for id, offset, answer in answers_for(tool, read_entries(used - series.keys()), read_entries, depth - 1):
-            if answer[0] == "fits" and (found := as_series(answer[2], answer[3])):
-                series[id] = found
-    again = []
-    for i in missing:
-        id, offset, terms, found = questions[i]
-        changed = [made for before in found if (made := put_in(before, series)) and made != before]
-        if changed:
-            again.append((i, (id, offset, terms, changed)))
-    for (i, _), answer in zip(again, fit(tool, [question for _, question in again]), strict=True):
-        if answer[0] == "fits":
-            answers[i] = answer
-    return answers
+    """The answers again, where the first ones failed because of sequences that aren't there. It takes several rounds,
+    because a sequence that fits now can be what another one needs."""
+    place = {id: i for i, (id, *_) in enumerate(questions)}
+    others, looked_up, tried = {}, set(), {}
+    while True:
+        missing = [i for i, answer in enumerate(answers) if answer[0] == "none" and NOT_THERE in answer[1:]]
+        used = {int(id) for i in missing for made in questions[i][3] for id in USED.findall(made)}
+        new = used - place.keys() - looked_up
+        looked_up |= new
+        found = in_tables(new)
+        others |= found | (from_entries(tool, new - found.keys(), read_entries, depth - 1) if depth else {})
+        fitting = {id: as_series(*answers[place[id]][2:4]) for id in used & place.keys()
+                   if answers[place[id]][0] == "fits"}
+        series = others | {id: both for id, both in fitting.items() if both}
+        again = []
+        for i in missing:
+            id, offset, terms, suggested = questions[i]
+            changed = [made for before in suggested if (made := put_in(before, series)) and made != before]
+            if changed and changed != tried.get(i):
+                tried[i] = changed
+                again.append((i, (id, offset, terms, changed)))
+        if not again:
+            return answers
+        better = fit(tool, [question for _, question in again], depth < DEEPEST)
+        for (i, _), answer in zip(again, better, strict=True):
+            if answer[0] == "fits":
+                answers[i] = answer
 
 
 def answers_for(tool, entries, read_entries, depth=DEEPEST):
@@ -146,7 +215,7 @@ def answers_for(tool, entries, read_entries, depth=DEEPEST):
         else:
             found.append((id, offset, ["none", "no generating function that can be read"]))
     if questions:
-        answers = with_others(tool, questions, fit(tool, questions), read_entries, depth)
+        answers = with_others(tool, questions, fit(tool, questions, depth < DEEPEST), read_entries, depth)
         found += [(id, offset, answer) for (id, offset, _, _), answer in zip(questions, answers, strict=True)]
     return sorted(found)
 
@@ -157,6 +226,12 @@ def rows_for(tool, entries, read_entries=lambda ids: []):
     for id, offset, answer in answers_for(tool, entries, read_entries):
         if answer[0] == "fits":
             _, _, numbers, formula = answer
+            if id in TOO_SLOW:
+                left_out[id] = "too much work"
+                continue
+            if (numbers := up_to(numbers, end_of_bfile(id))) is None:
+                left_out[id] = TOO_SHORT
+                continue
             lines.append((id, csv_line([f"A{id:06}", offset, "series", "", numbers, "", formula])))
         else:
             left_out[id] = answer[1]
@@ -166,8 +241,11 @@ def rows_for(tool, entries, read_entries=lambda ids: []):
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than the 4,300 digits that Python allows by default
     if re.fullmatch(r"A\d{6}(,A\d{6})*", sys.argv[3]):
         ids = {int(id[1:]) for id in sys.argv[3].split(",")}
+    elif sys.argv[3] == "SR":
+        ids = {id for id, row in families.read_ledger().items() if row.family == "series"}
     else:
         batch = families.parse_batch(sys.argv[3])
         if batch[0] != "series":
@@ -175,8 +253,8 @@ def main():
         ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
 
     def read_entries(wanted):
-        files = [f"seq/A{id // 1000:03}/A{id:06}.seq" for id in sorted(wanted)]
-        return sorted(entries_at_head(Path(sys.argv[1]), files)) if files else []
+        folders = sorted({f"seq/A{id // 1000:03}" for id in wanted})  # a list of files can be too long for a command
+        return sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in wanted)
 
     lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT

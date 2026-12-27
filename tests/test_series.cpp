@@ -765,6 +765,111 @@ static void test_fractions() {
     CHECK_EQUAL(solved("1+numerator(x)", 1), "the generating function has something that isn't a series");
 }
 
+static void test_remainders() {
+    // 1/(1+x+x^4) modulo 2 is a shift register: a(n) = a(n - 1) + a(n - 4)
+    vector<int> a;
+    for (int n = 0; n < 300; n++) a.push_back(n ? (a[n - 1] + (n > 3 ? a[n - 4] : 0)) % 2 : 1);
+    for (int n : {0, 1, 2, 3, 4, 5, 50, 173, 299})
+        CHECK_EQUAL(solved("mod(1/(1+x+x^4),2)", n), std::to_string(a[n]));
+    CHECK_EQUAL(solved("mod(1/(1+x),3)", 7), "2");  // of -1
+    CHECK_EQUAL(solved("mod(1/(1-10*x),7)", 1000), "4");  // 10^6 leaves 1, so this is 10^4
+    CHECK_EQUAL(solved("mod(1/(1-x),0)", 3), "mod needs a whole number above 0");
+}
+
+// c(1), c(2), ... of the product of (1 + factor(k) k^(-s))^exponent(k), or of its inverse, by choosing the factors k of n
+// one after the other
+static vector<ll> dirichlet_product(int size, const function<ll(ll)> &factor, const function<ll(ll)> &exponent) {
+    vector<ll> c(size);
+    c[1] = 1;
+    for (int k = 2; k < size; k++)
+        for (ll time = 0; time < abs(exponent(k)); time++) {
+            if (exponent(k) > 0)
+                for (int n = (size - 1) / k * k; n > 0; n -= k) c[n] += factor(k) * c[n / k];
+            else
+                for (int n = k; n < size; n += k) c[n] -= factor(k) * c[n / k];
+        }
+    return c;
+}
+
+static void test_dirichlet_products() {
+    static constexpr int SIZE = 130;
+    auto one = [](ll) { return 1LL; };
+    auto compare = [](const string &text, const vector<ll> &c) {
+        for (int n = 0; n < SIZE; n++) CHECK_EQUAL(solved(text, n), std::to_string(c[n]));
+    };
+    compare("dirichlet(n=2,1/(1-x))", dirichlet_product(SIZE, [](ll) { return -1LL; }, [](ll) { return -1LL; }));
+    compare("dirichlet(n=2,(1+x)^n)", dirichlet_product(SIZE, one, [](ll k) { return k; }));
+    compare("dirichlet(n=2,1-n*x)", dirichlet_product(SIZE, [](ll k) { return -k; }, one));
+    compare("dirichlet(k=2,1/(1+2*x)^2)", dirichlet_product(SIZE, [](ll) { return 2LL; }, [](ll) { return -2LL; }));
+    Limits limits;
+    CHECK_EQUAL(solved("dirichlet(n=2,(1+x)^(2^(n-1)))", 101), big_pow(BigInt(2), 100, limits).to_string());  // a prime
+    const string method = from_generating_function({.id = 1, .offset = 1, .largest = 9, .text = "dirichlet(n=2,1+x)"}).method;
+    CHECK(method.find("with x for n^(-s)") != string::npos);
+    CHECK_EQUAL(solved("dirichlet(n=1,1+x)", 5), "the product for a Dirichlet series has to start at 2");
+    CHECK_EQUAL(solved("dirichlet(n=2,5,1+x)", 5), "cannot read the formula dirichlet(n=2,5,1+x)");
+}
+
+// The terms of sums and products are calculated in y = x^d if all powers of x in them are multiples of some d. With
+// compose(..., x) around them, they aren't, and the result has to be the same.
+static void test_terms_in_higher_powers() {
+    for (string term : {"x^n/(1-x^n)", "n*x^n/(1-x^(2*n))^2", "(1-(-x)^n)^n-1", "x^(n*(n+1)/2)/(1-x^(2*n+1))",
+                        "exp(x^n)*log(1+x^(2*n))", "(-2*x^n)^3*sqrt(1-4*x^n)",
+                        "x^(6*n-3)/(1+x^(4*n-2))", "A010051(n)*x^n/(1-x^n)", "n^2*x^(n^2)-(x^n)^n", "tan(x^n)-x^n",
+                        "sum(d|n,d*x^n)/(1+x^n)", "sum(k=1,n,x^(n*k)/(1-x^k))", "sum(k=1,x^(n*k)*k)"})
+        for (ll n : {0, 1, 6, 12, 35, 60})
+            CHECK_EQUAL(solved("sum(n=1," + term + ")-sum(n=1,compose(" + term + ",x))", n), "0");
+    for (string factor : {"1-x^n", "(1+x^(2*n-1))^n/(1-x^(3*n))^(2*n)", "1+n*(-x)^n", "(1+x^n)^A010051(n)", "exp(x^n)",
+                          "1/((1-x^(3*n-1))^(3*n-1)*(1-x^(3*n-2))^(3*n-2))", "1+x^n+x^(2*n)", "(1-x^n)^(1/2)",
+                          "product(d|n,1+x^(n*d))/(1-x^n)^A000005(n)", "product(k=1,n,1+x^(n*k))",
+                          "product(k=1,1-x^(n^2+k^2))", "product(k=0,1+x^(n*5^k))"})
+        for (ll n : {0, 1, 6, 12, 35, 60})
+            CHECK_EQUAL(solved("product(n=1," + factor + ")-product(n=1,compose(" + factor + ",x))", n), "0");
+    // with the unknown A in the terms, and its coefficients
+    for (string zero : {"solve(A=1+x*sum(n=0,a(n)*x^(2*n)),1)-solve(A=1+x*A(x^2),1)",
+                        "solve(A=1+x*sum(n=0,x^n*A^n),1)-solve(A=1+x/(1-x*A),1)",
+                        "solve(A=product(n=1,1+x^n*A),1)-solve(A=exp(sum(n=1,log(1+x^n*A))),1)"})
+        for (ll n : {0, 1, 2, 3, 20}) CHECK_EQUAL(solved(zero, n), "0");
+    // This takes 5 * 10^8. With all 5000 coefficients of all factors, it would be more than 10^10.
+    Limits limits;
+    const string factors = "product(n=1,(1+x^n)^(4*n)/(1-x^(2*n-1)))";
+    const GeneratingFunction row{.id = 1, .offset = 0, .largest = 9999, .text = factors, .factorials = 0};
+    terms_of(row, 5000, 5000, limits);
+    CHECK(limits.work() < 1000000000);
+}
+
+// Sums and products of numbers go on from the last one where they can, and count all their steps.
+static void test_running_numbers() {
+    for (string zero : {"sum(n=0,product(k=0,n-1,3/2+k)/n!*x^n)-(1-x)^(-3/2)", "sum(n=0,sum(k=1,n,k)*x^n)-x/(1-x)^3",
+                        "sum(n=0,product(k=1,n,k)*x^(2*n))-compose(A000142,x^2)",
+                        "sum(n=0,(sum(k=0,n,k)-product(k=1,n,2)+2^n)*x^n)-x/(1-x)^3",
+                        "sum(n=0,sum(k=1,n,product(j=1,k,j))*x^n)-(A000142-1)/(1-x)",  // both can go on
+                        // These have to start again: n is in the terms, in the first bound, or in an inner sum. Or the
+                        // last bound goes down.
+                        "sum(n=0,sum(k=0,n,n*k)*x^n)-sum(n=0,n^2*(n+1)/2*x^n)", "sum(n=0,sum(k=n,2*n,k)*x^n)-3*x/(1-x)^3",
+                        "sum(n=0,sum(k=0,n,sum(j=0,k,n))*x^n)-sum(n=0,n*(n+1)*(n+2)/2*x^n)",
+                        "sum(n=0,sum(k=1,(n-3)^2,1)*x^n)-sum(n=0,(n-3)^2*x^n)",
+                        "sum(n=1,sum(m=1,n,sum(k=1,m,k))*x^n)-x/(1-x)^4"})
+        for (ll n : {0, 1, 2, 5, 40}) CHECK_EQUAL(solved(zero, n), "0");
+    CHECK_EQUAL(solved("solve(A=1+x*sum(n=0,sum(k=0,n,a(k))*x^n),1)-solve(A=1+x*A/(1-x),1)", 20), "0");
+    // binomials modulo p against exact ones: 1/2-1/2 keeps the first from being read as a whole number
+    for (string b : {"binomial(n,3)", "binomial(3*n,n)", "binomial(n-4,2)", "binomial(5,n)", "binomial(n^2,n-2)",
+                     "binomial(9*n,8*n)", "binomial(10^9+n,2)", "binomial(10^12+n,4)", "binomial(5*n,3*n)^(n+1)"}) {
+        const string exact = b.substr(0, 9) + "1/2-1/2+" + b.substr(9);
+        for (ll n : {0, 1, 2, 5, 40})
+            CHECK_EQUAL(solved("sum(n=0," + b + "*x^n)-sum(n=0," + exact + "*x^n)", n), "0");
+    }
+    CHECK_EQUAL(solved("sum(n=0,(5*n)!/n!^5*x^n)", 2), "113400");
+    CHECK_EQUAL(solved("sum(n=0,binomial(3*n,n)*x^n)", 5), "3003");
+    CHECK_EQUAL(solved("sum(n=0,binomial(10^12+n,2)*x^n)", 1), "500000000000500000000000");
+    auto work = [](const string &text) {
+        Limits limits;
+        terms_of({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 0}, 1000, 1000, limits);
+        return limits.work();
+    };
+    CHECK(work("sum(n=0,sum(k=1,n,k)*x^n)") < 2000000);  // 1000 steps for each prime
+    CHECK(work("sum(n=0,sum(k=1,n,n*k)*x^n)") > 5000000);  // 500,000 steps for each prime
+}
+
 static void test_more_functions() {
     // each against the function that undoes it, or another form
     for (string zero : {"sin(arcsin(x))-x", "tan(arctan(x))-x", "sinh(arcsinh(x))-x", "tanh(arctanh(x))-x",
@@ -800,6 +905,8 @@ static void test_more_functions() {
     test_roots();
     test_term_index();
     test_fractions();
+    test_remainders();
+    test_dirichlet_products();
     CHECK_EQUAL(solved("arcsin(1+x)", 3), "an inverse function needs a series that starts with 0");
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
@@ -812,7 +919,8 @@ static void test_more_functions() {
 // usage: test_series [part]. Without a part, it runs them all.
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
-                                   test_large, test_equations, test_more_functions};
+                                   test_large, test_equations, test_more_functions,
+                                   test_terms_in_higher_powers, test_running_numbers};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();
