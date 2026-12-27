@@ -21,6 +21,7 @@ struct Node {
     // A formula in n also has 'P' pi. A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of
     // something else, and
     //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
+    //   'X'      a product over an index that starts at parts[0], for a Dirichlet series
     //   'z'      the coefficient of x^parts[0] of A
     char kind;
     Num number;  // for '0', 'A' and 'a'. For an index, and for sums and products, the place in INDEX_NAMES

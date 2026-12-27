@@ -78,7 +78,7 @@ struct Choice {
 };
 
 // c(0), c(1), ... for a choice without factorials, and the same times m! for one with them. These are residues modulo a
-// prime, or the numbers themselves for numerators and denominators.
+// prime, or the numbers themselves for numerators, denominators and remainders.
 using Coefficients = array<vector<Num>, 2>;
 
 // the numbers that this choice gives for a(offset), ..., a(offset + count - 1)
@@ -158,7 +158,7 @@ static Choice choose_modulo_prime(const Sequence &sequence, const Suggestion &su
     });
 }
 
-// for numerators or denominators
+// for numerators, denominators and remainders
 static Choice choose_exactly(const Sequence &sequence, const Suggestion &suggestion, const Choice &expected,
                              Limits &limits) {
     static constexpr size_t FEW = 16;  // these take longer, and all known terms are compared later anyway
@@ -196,8 +196,7 @@ static Choice choose_for_each_term(const Sequence &sequence, const Suggestion &s
 
 static Choice choose(const Sequence &sequence, const Suggestion &suggestion, Limits &limits) {
     const Choice expected{suggestion.factorials, suggestion.step, suggestion.shift};
-    const bool part = suggestion.text.starts_with("numerator(") || suggestion.text.starts_with("denominator(");
-    const auto method = part ? choose_exactly
+    const auto method = is_exact_part(suggestion.text) ? choose_exactly
                              : uses_term_index(suggestion.text) ? choose_for_each_term : choose_modulo_prime;
     return method(sequence, suggestion, expected, limits);
 }
