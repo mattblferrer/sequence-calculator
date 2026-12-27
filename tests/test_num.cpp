@@ -192,7 +192,8 @@ static void test_long_division() {
     Limits no_limits;
     mt19937 random(1);
     // on both sides of the length from which on it uses Newton's method
-    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1500, 700}, {2100, 1000}, {2100, 1001}, {1500, 1101}, {1501, 1101}, {2600, 1100}}) {
+    for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1200, 500}, {1200, 501}, {749, 600}, {750, 600},
+                                                     {1500, 700}, {2100, 1001}, {2600, 1100}}) {
         const BigInt a = random_number(random, top), b = random_number(random, bottom), q = a / b, r = a % b;
         CHECK(q * b + r == a && r.sign >= 0 && r < b);
     }

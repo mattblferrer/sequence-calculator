@@ -435,7 +435,7 @@ struct BigIntBase {
         BigIntBase x = a1.abs_val(), y = b1.abs_val();
         if (abs_less(x, y)) { q = BigIntBase(); r = a1; return; }
         int n = (int)x.a.size(), m = (int)y.a.size();
-        if (m <= 800 || n - m + 1 <= 200) divmod_simple(x.a, y.a, q.a, r.a);
+        if (m <= 500 || n - m + 1 <= 150) divmod_simple(x.a, y.a, q.a, r.a);
         else divmod_newton(x, y, q, r);
         q.sign = a1.sign * b1.sign;
         r.sign = a1.sign;
