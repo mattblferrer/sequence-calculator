@@ -424,9 +424,33 @@ def ends(rest):  # and not "Euler transform of A000041 and A000009"
     return END.match(rest) and not re.match(r"\s*(?:and|or|with|by|to|from|then)\b", rest)
 
 
+INVERSE_EULER_OF = re.compile(r"(?:the )?inverse euler transform of (?:the )?(?P<of>[^.]*)", re.IGNORECASE)
+NAMED_SEQUENCES = {"primes": "A000040", "prime numbers": "A000040", "bell numbers": "A000110", "n!": "A000142"}
+
+
+def inverse_euler_of(line):
+    """For a formula such as n^n, or a name such as Bell numbers"""
+    match = INVERSE_EULER_OF.match(line)
+    if not match:
+        return []
+    words = re.split(r" = A\d{6}|[,(]? *A\d{6}", match["of"])[0].strip()
+    if name := NAMED_SEQUENCES.get(words.lower()):
+        return in_words(f"Inverse Euler transform of {name}")
+    try:
+        tree, _ = read_whole(words)
+        if "n" not in names_in(tree):
+            return []
+        return [(0, INVERSE_EULER.format("1+" + Writer().text(("sum", "n", ("number", 1), None,
+                                                               ("*", tree, ("^", ("name", "x"), N))))))]
+    except (Unreadable, RecursionError):
+        return []
+
+
 def in_words(line):
     """The generating functions for "Euler transform of A000081", as [(factorials, text)]"""
     line = SIGNED.sub("", line)
+    if found := inverse_euler_of(line):
+        return found
     if match := PERIODIC.match(line):
         numbers = [int(number) for number in match[2].replace(" ", "").strip(",").split(",")]
         if len(numbers) == int(match[1]):

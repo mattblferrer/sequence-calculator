@@ -108,6 +108,8 @@ def test_other_series():
         "Euler transform of A000041.": "0 1 0 euler(A000041)",
         "Inverse Euler transform of the partition numbers A000041.":
             "0 1 0 sum(n=1,A008683(n)/n*log(compose(A000041,x^n)))",
+        "Inverse Euler transform of n^n.": "0 1 0 sum(n=1,A008683(n)/n*log(compose(1+sum(n=1,n^n*x^n),x^n)))",
+        "Inverse Euler transform of Bell numbers.": "0 1 0 sum(n=1,A008683(n)/n*log(compose(A000110,x^n)))",
         "Convolution of A000041 and A000009.": "0 1 0 A000041*A000009",
         "Convolution inverse of A000041.": "0 1 0 1/A000041",
         "Series reversion of x*exp(x).": "0 1 0 reverse(x*exp(x))",
