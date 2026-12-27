@@ -619,8 +619,8 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A337608 | The last digit, number 106, is rounded up |
   | A368645 | Its digits from number 101 on |
 
-- **And these b-files,** which only count with the developer's decision, as in D28 and D31. mpmath gives the same digits as
-  the calculator for all seven:
+- **And these b-files,** which the developer decided are wrong, as in D28 and D31, so they are in `tools/wrong_bfiles.csv`
+  and the seven count with our digits. mpmath gives the same digits as the calculator for all of them:
 
   | Sequence | What is wrong |
   |---|---|
@@ -628,8 +628,8 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A266554, A266555, A266563, A271174 | The last digit is rounded up |
 
 - **Too many terms to check:** 23 constants and 3 continued fractions publish more terms than are practical, such as
-  20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 10
-  in the two tables above.
+  20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 3
+  entries in the first table above.
 - **What moved to UN,** 180: 66 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
   or with log(k) in a denominator or a power, such as 1/(k log(k)^2), which would need the integral of the term, 36 other slow
   sums such as cos(k)/sqrt(k), 20 limits, 10 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
