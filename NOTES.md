@@ -563,16 +563,17 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 
 ### Engel, Pierce and Egyptian expansions
 
-- **100 of 135 sequences,** such as A028254, the Engel expansion of sqrt(2), with every term. They write a constant as a sum of
-  unit fractions: 1/a + 1/(a b) + 1/(a b c) + ... (Engel), the same with alternating signs (Pierce), or 1/a + 1/b + 1/c + ...
-  (Egyptian), each time with the largest fraction that fits.
+- **104 of 135 sequences,** such as A028254, the Engel expansion of sqrt(2), with every right term. They write a
+  constant as a sum of unit fractions: 1/a + 1/(a b) + 1/(a b c) + ... (Engel), the same with alternating signs
+  (Pierce), or 1/a + 1/b + 1/c + ... (Egyptian), each time with the largest fraction that fits.
 - **They use the expressions of the constants,** with the same script and the same kind of rows as continued fractions.
 - **The product of n terms has about 0.217 n^2 digits,** so 2,050 terms need nearly a million, the limit. The terms of
   Egyptian fractions, and of the Pierce expansions of square roots, double their length each time, so there are at most 24.
 - **Several steps at once:** the first few limbs decide some steps, and then the whole number takes these together. 2,000
   terms take 2 seconds.
-- **Four b-files are probably wrong at the end,** which is what too few digits would do: A006784 (pi) from term 710 of 711,
-  A014012 from 972 of 973, A059176 from 882 of 883, and A118326 from 339 of 340. They aren't native.
+- **Four b-files are wrong in their last two terms,** probably because they were made from too few digits: A006784 (pi),
+  A014012 (1/pi), A059176 (the square root of 5) and A118326 (tanh(1)). mpmath gives the same terms as the calculator, so
+  they are native, with the definition (D31).
 - **Too long to check:** those with 1,000 terms for Euler's constant, tan(1) or cot(1), A028259 with 2,406 terms, A096167
   and A195601.
 
@@ -583,8 +584,8 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 | P9.13 | 238 | Slow sums and products with logarithms or roots, also over primes, and zeta at fractions |
 | P9.14 | 160 | L-functions, and primes in classes such as 1 mod 4 |
 | P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
-| Stay as they are | 121 | The calculator has the method, but 99 have more published terms than are practical, and for 22 a term in the OEIS is probably wrong |
-| Native after all | 9 | They need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
+| Stay as they are | 117 | The calculator has the method, but 99 have more published terms than are practical, and for 18 a term in the OEIS is probably wrong |
+| Native after all | 13 | Four have a wrong b-file (D31). The others need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
 | UN | 4,169 | Everything else, see P9.12 |
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
