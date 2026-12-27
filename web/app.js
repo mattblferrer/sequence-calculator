@@ -52,6 +52,7 @@ function receive(message) {
     $("sequence-count").textContent = message.sequences.toLocaleString("en-US");
     $("snapshot").textContent = ` as of ${longDate(message.date)}`;
   }
+  if (message.type === "downloaded") keepForOffline(message.path);
   if (message.type === "sequence") showSequence(message);
   if (message.type === "first terms") showFirstTerms(message);
   if (message.type === "started") {
@@ -64,6 +65,16 @@ function receive(message) {
     stopWaiting();
     showProblem({ failure: "Internal", detail: message.detail });
   }
+}
+
+// sw.js keeps what is downloaded through it. On the very first visit, it only takes over after the first downloads, so they
+// are repeated then. The browser usually still has them, so this costs nothing.
+const offline = navigator.serviceWorker; // missing in some private windows
+const firstVisit = offline && !offline.controller;
+const takenOver = new Promise((resolve) => offline?.addEventListener("controllerchange", resolve, { once: true }));
+
+function keepForOffline(path) {
+  if (firstVisit) takenOver.then(() => download(path)).catch(() => {});
 }
 
 // Ends the worker in the middle of whatever it does, even one huge multiplication.
@@ -568,6 +579,7 @@ function setUp() {
     document.querySelector("#examples ul").append(item);
   }
 
+  offline?.register("sw.js").catch(() => {}); // without it, the page only needs a connection
   startWorker();
   // How many digits fit in a row depends on the font, which can arrive after the first result.
   document.fonts.load('1em "Page Digits"').then(() => {

@@ -233,6 +233,60 @@ def test_about(page):
     expect(page.get_by_role("button", name="About")).to_be_focused()
 
 
+def test_offline(page):
+    # with a server of its own, which then stops
+    server = start_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    context = page.context.browser.new_context(service_workers="allow")
+    page = context.new_page()
+    page.goto(server.address)
+    expect(page.locator("#first-terms li").first).to_be_visible()  # A000045, opened before the service worker started
+    calculate(page, "A000073", "1000")
+    expect(page.locator("#result")).to_be_visible()
+    tribonacci = value(page)
+    # Every file is kept shortly after it arrives. These two sequences are in the same files.
+    kept = "caches.open('sequence-calculator').then(cache => cache.keys()).then(all => all.map(request => request.url))"
+    deadline = time.monotonic() + 10
+    while not any(url.endswith("/terms/000.txt") for url in page.evaluate(kept)):
+        assert time.monotonic() < deadline, page.evaluate(kept)
+        page.wait_for_timeout(50)
+    server.shutdown()
+    server.server_close()
+
+    page.goto(server.address + "?s=A000073&n=1000")
+    expect(page.locator("#result")).to_be_visible()
+    assert value(page) == tribonacci
+    expect(page.locator("#sequence-count")).not_to_have_text("many")
+    assert page.evaluate("document.fonts.load('1em \"Page Math\"').then(fonts => fonts.length)") == 1
+    calculate(page, "A000045", "10")
+    expect(page.locator("#result-title")).to_have_text("a(10) =")
+    calculate(page, "A300000", "5")  # never opened
+    expect(page.locator("#problem")).to_contain_text("Check your connection")
+    context.close()
+
+
+def test_new_version_renews_the_kept_data(page):
+    address = page.url
+    context = page.context.browser.new_context(service_workers="allow")
+    page = context.new_page()
+    page.goto(address)
+    page.evaluate("navigator.serviceWorker.ready.then(() => {})")
+    # as if an older version had been here, with a data file that nothing asks for now
+    page.evaluate("""async () => {
+        const cache = await caches.open("sequence-calculator");
+        await cache.put("calculator.wasm", new Response("old", { headers: { etag: "old" } }));
+        await cache.put("data/terms/123.txt", new Response("old"));
+    }""")
+    page.reload()
+    kept = "caches.match('data/terms/123.txt').then(file => file ? file.text() : 'old')"
+    deadline = time.monotonic() + 10
+    while page.evaluate(kept) == "old":
+        assert time.monotonic() < deadline, "the old data file is still there"
+        page.wait_for_timeout(50)
+    assert page.evaluate(kept) == (WEB / "data" / "terms" / "123.txt").read_text(encoding="utf-8")
+    context.close()
+
+
 def test_shared_link(page):
     calculate(page, "A000108", "0..3")
     expect(page.locator("#rows tr")).to_have_count(4)
@@ -287,7 +341,8 @@ def main():
             return
         tests = [(title, test) for title, test in globals().items() if title.startswith("test_")]
         for title, test in tests:
-            context = browser.new_context()
+            # Requests through a service worker can't be changed on their way, which many tests do.
+            context = browser.new_context(service_workers="block")
             page = context.new_page()
             page.set_default_timeout(10000)
             page.requested, page.expected_errors, complaints = [], ["404"], []

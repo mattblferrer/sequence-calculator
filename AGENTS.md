@@ -282,7 +282,7 @@ it in WSL. GitHub Actions runs both.
 | `src/engine/` | finds the algorithm, applies the limits, and assigns the trust label |
 | `src/cli/` | `seqcalc` |
 | `src/wasm/` | the functions the page can call |
-| `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `fonts/` with their license |
+| `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
 | `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |

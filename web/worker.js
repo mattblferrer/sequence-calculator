@@ -4,7 +4,7 @@
 //   (nothing, when it starts)                          ->  "ready": how many sequences there are, and the date of the data
 //   { type: "open", id }                               ->  "sequence": its name, first n, method. Then "first terms"
 //   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, "done", "first terms"
-// Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
+// It also says "downloaded" for each data file. Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
 
 importScripts("calculator.js"); // made by Emscripten; defines createCalculator
 
@@ -21,6 +21,7 @@ fetch("data/snapshot.json")
 // The C++ code decides which data files it needs. This only downloads them.
 async function fetchFile(path) {
   const response = await fetch("data/" + path);
+  postMessage({ type: "downloaded", path });
   if (response.status === 404) return ""; // nothing about that thousand of A-numbers
   if (!response.ok) throw new Error(`The data file ${path} couldn't be downloaded (error ${response.status}).`);
   return response.text();

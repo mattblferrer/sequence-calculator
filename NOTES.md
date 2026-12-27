@@ -87,6 +87,10 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   content security policy enforces that).
 - **The first terms** below the form are computed like any others, within half a second, up to the first one with more
   than 12 digits.
+- **Offline** (P10.2): the service worker `web/sw.js` keeps every file that was downloaded, but only uses it without a
+  connection. So a new version of the site shows up at once, and nothing in the build has to number the versions. When the
+  calculator changes, the kept data files are downloaded again, because a new one may not understand the old files. A
+  new file of the page itself, such as a font, has to be added to the list in it.
 - **Credits** are on the About screen (P10.1), and in short in the footer.
 - The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
 - The GitHub Actions workflow has never run.
