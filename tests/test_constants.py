@@ -99,6 +99,11 @@ def test_names():
         "Numbers k such that k*Pi is near an integer.": None,
     }.items():
         assert next(iter(found(name, known={58265: "phi"})), None) == expected, (name, found(name), expected)
+    # a formula that starts with the name of the constant
+    for formula, expected in [("A(6) = exp(-zeta'(-6)).", "exp(-zeta(-6,1,1))"),
+                              ("log(A(7)) = (1/8)*HarmonicNumber(7)*Bernoulli(8) - RiemannZeta'(-7).",
+                               "1/8*363/140*(-1/30)-zeta(-7,1,1)")]:
+        assert suggestions(entry("Decimal expansion of the constant A(6).", formula), {})[1][:1] == [expected], formula
 
 
 def test_bases():
@@ -179,6 +184,9 @@ def test_code():
             ("o", "(PARI) zetahurwitz(2, 1/3, 1)", "zeta(2,1/3,1)"),
             ("o", "(PARI) suminf(k=1, 1/(k^2+1))", "sum(1/(k^2+1),1)"),
             ("o", "(PARI) prodeulerrat(1-1/p^2)", "product(1-1/prime(k)^2,1)"),
+            ("t", "Exp[N[(BernoulliB[6]/4)*(Zeta[7]/Zeta[6]), 200]]", "exp(1/42/4*zeta(7)/(1/945*pi^6))"),
+            ("t", "RealDigits[HarmonicNumber[7]*BernoulliB[8]/8, 10, 50][[1]]", "363/140*(-1/30)/8"),
+            ("o", "(PARI) bernfrac(12)/12", "-691/2730/12"),
             ("o", "(Magma) SetDefaultRealField(RealField(100)); Pi;", None)]:
         text = entry("Decimal expansion of a constant.").replace("%O A999999", f"%{kind} A999999 {line}\n%O A999999")
         assert next(iter(suggestions(text, {})[1]), None) == expected, (line, suggestions(text, {})[1])

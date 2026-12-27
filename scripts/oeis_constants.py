@@ -325,11 +325,23 @@ class Writer:
             return rational_power(self.write(base), value)
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
+    def exact_number(self, name, arguments):
+        """Bernoulli numbers B(n) and harmonic numbers H(n) or H(n, r) as fractions, or None"""
+        values = [constant(x) for x in arguments]
+        if any(value is None or value.denominator != 1 for value in values):
+            return None
+        n, r = int(values[0]), int(values[1]) if len(values) == 2 else 1
+        if name in ("BernoulliB", "Bernoulli", "bernfrac") and len(values) == 1 and 0 <= n <= 500:
+            return fraction(bernoulli(n))
+        if name in ("HarmonicNumber", "Harmonic") and len(values) in (1, 2) and 0 <= n <= 5000 and 1 <= r <= 20:
+            return fraction(sum((Fraction(1, k ** r) for k in range(1, n + 1)), start=Fraction(0)))
+        return None
+
     def zeta_function(self, name, arguments):
         """zeta(s), zeta(s, a), their derivatives in s, and others that come from them; or None"""
         values = [constant(x) for x in arguments]
         written = lambda i: fraction(values[i]) if values[i] is not None else self.write(arguments[i])
-        if match := re.fullmatch(r"(?:zeta|Zeta|HurwitzZeta|zetahurwitz)('*)", name):
+        if match := re.fullmatch(r"(?:zeta|Zeta|RiemannZeta|HurwitzZeta|zetahurwitz)('*)", name):
             m = len(match[1])
             if name == "zetahurwitz" and len(arguments) == 3 and values[2] is not None:
                 m = int(values[2])
@@ -392,6 +404,8 @@ class Writer:
             raise Unreadable("a binomial coefficient")
         if match := re.fullmatch(r"[Ll]og_?(\d+)", name):
             return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
+        if (value := self.exact_number(name, arguments)) is not None:
+            return value
         if (value := self.zeta_function(name, arguments)) is not None:
             return value
         if (as_sum := special_function(name, arguments)) is not None:
@@ -499,7 +513,8 @@ A_CONSTANT = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?: the)? (LandauRaman
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
                     r"(?:Equals|equals|is equal to|equal to|also equals|=|is)(?: to)?:? +|^ *(?:Also|Or),? (?:equals?|=) +|"
-                    r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +")
+                    r"^ *(?:Closed form|Exact value|Explicit(?: formula| form)?)(?: is)?:? +|^ *[A-Za-z]\w* = +|"
+                    r"^ *(?:log ?\()?[A-Z]\w*\(\d+\)\)? = +")  # A(6) = or log(A(7)) =, for the constant A(6)
 
 
 NO_BRACKETS = re.compile(r"(Product_\{[^{}]*\}) *(1 ?[-+][^=]*?)[ .]*")  # Product_{k>=0} 1-1/2^k, for all of it
