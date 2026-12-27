@@ -83,7 +83,7 @@ The first full family, and the test of the whole approach.
 
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
-- [ ] **P9.1** Power series (SR)
+- [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.13 has the rest
 - [x] **P9.2** Multiplicative functions (MU)
 - [ ] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [ ] **P9.4** Formulas (FM), then other recurrences (RC)
@@ -95,6 +95,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
 - [ ] **P9.12** Unsorted (UN): move each one to a family
+- [ ] **P9.13** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
 
 **Gate** after the first batch of each family, and after each family.
 
