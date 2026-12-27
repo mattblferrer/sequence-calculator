@@ -136,9 +136,16 @@ def test_series():
         "the sum of 1/(p-1)^2 over all primes p.": "sum(1/(prime(k)-1)^2,1)",
         "the prime zeta function at 3.": "sum(1/prime(k)^3,1)",
         "P(4)/zeta(4), where P is the prime zeta function.": "sum(1/prime(k)^4,1)/(1/90*pi^4)",
-        "Sum 1/p^2 over primes == 2 (mod 3).": None,
-        "Product_{primes p == 1 (mod 4)} 1/(1-1/p^2).": None,
-        "Sum_{p prime, p == 3 (mod 4)} 1/p^2.": None,
+        "Sum 1/p^2 over primes == 2 (mod 3).": "sum(1/prime(k,2,3)^2,1)",
+        "Product_{primes p == 1 (mod 4)} 1/(1-1/p^2).": "product(1/(1-1/prime(k,1,4)^2),1)",
+        "Sum_{p prime, p == 3 (mod 4)} 1/p^2.": "sum(1/prime(k,3,4)^2,1)",
+        "Product_{p == 2 (mod 3), p prime} (1 - p^(-2))^(-1/2).": "product(1/sqrt(1-1/prime(k,2,3)^2),1)",
+        "Sum_{p in A002145} 1/p^6.": "sum(1/prime(k,3,4)^6,1)",
+        "Sum_{k>=1} 1/A002144(k)^3.": "sum(1/prime(k,1,4)^3,1)",
+        "Product_{primes p == 5, 7 (mod 12)} 1/(1 - 1/p^2).":
+            "product(1/(1-1/prime(k,5,12)^2),1)*product(1/(1-1/prime(k,7,12)^2),1)",
+        "Sum_{p prime, p == 2 (mod 4)} 1/p^2.": None,  # only 2
+        "Sum_{p prime, p == 1 (mod 101)} 1/p^2.": None,  # too many classes
         "Sum_{k>=1} mu(k)/2^k, where mu is the Moebius function (A008683).": "sum(mu(k)/2^k,1)",
         "Sum_{k>=1} sigma_2(k)*H(k)/k!.": "sum(sigma(k,2)*harmonic(k)/factorial(k),1)",
         "Sum_{n>=0} r^n/n!, where r = golden ratio.": "sum(phi^k/factorial(k),0)",

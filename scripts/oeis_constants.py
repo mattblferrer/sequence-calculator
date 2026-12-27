@@ -200,6 +200,9 @@ def double_factorial(tree, index):
     return even if b % 2 == 0 else ("/", ("factorial", ("*", ("number", 2), half)), even)
 
 
+# The sequences of the primes p = a (mod q) that entries use, as (a, q)
+PRIME_CLASSES = {"A002144": (1, 4), "A002145": (3, 4), "A002476": (1, 6), "A007528": (5, 6), "A003627": (2, 3)}
+
 ELLIPTIC = {"K": "EllipticK", "E": "EllipticE", "EllipticK": "EllipticK", "EllipticE": "EllipticE"}
 
 
@@ -278,8 +281,12 @@ class Writer:
             return call(OF_INDEX[name], self.write(arguments[0]), self.write(arguments[1]))
         if match := re.fullmatch(r"sigma_(\d+)", name):
             return call("sigma", self.write(arguments[0]), whole(int(match[1])))
+        if name == "prime" and len(arguments) == 3:  # the k-th prime p = a (mod q), from formula_trees.py
+            return call("prime", *map(self.write, arguments))
         if len(arguments) != 1:
             return None
+        if name in PRIME_CLASSES:  # the k-th prime of a class
+            return call("prime", self.write(arguments[0]), *map(whole, PRIME_CLASSES[name]))
         if name == "double_factorial":
             return self.write(double_factorial(arguments[0], self.index))
         if name in ("Gamma", "GAMMA"):
@@ -455,8 +462,18 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\b[Ll]og_(\d+) +\(", r"log_\1("), (r"\b[Ll]og_(\d+) (\d+)\b", r"log_\1(\2)"), (r"\b[Ll]og_\{(\d+)\} *\(", r"log_\1("),
     (r"\b(zeta|Gamma) (?=\(\d)", r"\1"),
 ]]
-# All ways to write a set of primes become {p prime} or {p prime >= 5}
+def of_class(match):
+    a, q = PRIME_CLASSES.get(match[1], (None, None))
+    return f"_{{p prime, p == {a} (mod {q})}}" if a else match[0]
+
+
+# All ways to write a set of primes become {p prime}, {p prime >= 5} or {p prime, p == 1, 3 (mod 8)}
+CLASS = r"(?:==|=|≡|is congruent to|congruent to) ?(\d+(?: ?,? ?(?:and |or )?\d+)*) ?\(? ?mod(?:ulo)? ?(\d+) ?\)?"
 PRIMES = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
+    (r"_ ?[({] ?(?:primes? p|p ?,? ?(?:is )?(?:an? )?primes?) ?,? ?(?:p ?)?" + CLASS + r" ?[)}]", r"_{p prime, p == \1 (mod \2)}"),
+    (r"_ ?[({] ?p ?" + CLASS + r" ?,? ?(?:p ?)?(?:is )?(?:an? )?primes? ?[)}]", r"_{p prime, p == \1 (mod \2)}"),
+    (r"_ ?[({] ?p ?(?:in|∈) ?(A\d{6}) ?[)}]", of_class),
+    (r"^(.*?)\bsum (?:of )?([^_{}]*?\bp\b[^_{}]*?),? over (?:all |the )*primes(?: p)? ?" + CLASS, r"\1Sum_{p prime, p == \3 (mod \4)} (\2)"),
     (r"_ ?[({] ?(?:all )?primes? ?p ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
     (r"_ ?[({] ?p ?(?:=|:|is|in)? ?(?:an? |the )?primes? ?,? ?p? ?((?:>=|>) ?\d+)? ?[)}]", r"_{p prime \1}"),
     (r"_ ?[({] ?(?:p odd primes?|odd primes? p) ?[)}]", "_{p prime > 2}"),
