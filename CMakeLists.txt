@@ -55,6 +55,7 @@ add_library(engine STATIC
   src/native/combinatorics.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
+  src/native/digit_sequences.cpp
   src/native/modular_forms.cpp
   src/native/factor_functions.cpp
   src/native/factor_formulas.cpp
