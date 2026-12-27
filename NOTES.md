@@ -848,6 +848,43 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
   | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
 
+## Digit functions
+
+- **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of
+  them in b-files. `check_native` takes 15 seconds for them.
+- **All in `src/native/digit_sequences.cpp`,** so that `digits.cpp` stays as it is:
+  - **34 digit sums and reversals** of 2^n, n^k, F(n), Catalan, Bell and up/down numbers, n!, phi(n) and figurate
+    numbers, and n! without its zeros at the end, from one table. The Bell numbers come from the Bell triangle as a
+    list, because a single one takes as long.
+  - **Places in a stream of digits,** such as the digits of the squares (A001191) or the labels of a ruler (A001073),
+    count the numbers with 1, 2, 3, ... digits first, so they reach n = 10^17 without writing the stream. For the digits
+    of the powers of 2 (A000455), it goes through the powers one by one, up to n = 10^10.
+  - **Numbers with some digits** are a number in another base: n in bijective base 6 for the digits without loops, and
+    a mixed base for half of a strobogrammatic number. Their complements, A001746, and A000966, the numbers of zeros that
+    no factorial ends in, use bisection with a count.
+  - **Periods of 1/m** are the order of 10 mod m. For 1/n! (A000976), it is the least common multiple over the prime
+    powers p^e in n!, where the order mod p^e is t p^(e - s), with t the order mod p and p^s exactly dividing 10^t - 1.
+  - **Iterations** are lists: seven look-and-say sequences in base 10, four in bases 2 and 3, RATS, Iccanobif numbers
+    and others. Look and say stops where a term passes 10^6 digits, RATS and the Iccanobif numbers at n = 20,000.
+  - **Words:** the names of numbers in US English, without spaces or hyphens, sorted in groups by length, and the
+    chisel strokes of Roman numerals up to 3999.
+- **Two names are easy to misread:** A001369 cuts 1234567891012345678910... into blocks, so the 11 digits
+  of 1 to 10 repeat, not the digits of all numbers. A004042 rotates each period so that it starts with its first digit
+  that isn't 0: 1/17 gives 5882352941176470, not 588235294117647.
+- **Direct calculations** are in `tests/test_digit_sequences.cpp`, in 17 parts. Second methods: Seidel's boustrophedon
+  for the up/down numbers, the sum of binomials for the Bell numbers, the greedy definition of Szekeres's sequence,
+  long division for periods, square roots digit by digit as by hand, Sale's spigot for the digits of e, and the closed
+  forms in the entry of A004000 for terms up to n = 10,000.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A002069 palindromic pentagonal numbers | the b-file goes to 10^40 |
+  | A002779 palindromic squares | the b-file goes to 10^45 |
+  | A002781 palindromic cubes | the b-file goes to 10^52 |
+  | A003098 palindromic triangular numbers | the b-file goes to 10^46 |
+  | A004099 digit sums of the up/down numbers | the b-file needs A000111 up to n = 10,000, where the numbers have 33,000 digits, and the tangent and secant numbers take 4 seconds at n = 3000 |
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,
