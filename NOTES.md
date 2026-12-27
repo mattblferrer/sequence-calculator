@@ -505,8 +505,29 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - Cahen's constant, which has a recurrence for its terms: A006279, A006280 and A006281
   - Lehmer's constant, a sum over a recurrence: A002665, A002794 and A002795
   - The Gauss-Kuzmin-Wirsing constant: A007515
-- **The rest of the family:** in a trial, the same script finds 1,314 of the 2,656 sequences, with 6.3 million terms and none
-  wrong. Another 1,000 aren't about one constant, and need other methods.
+
+### CF-2 to CF-27
+
+- **1,280 more sequences,** all with the same method, so 1,359 of the 2,656. All 6,341,424 published terms match.
+- **They need the newest table of constants,** so the step for it comes before the one for continued fractions.
+- **"Cf. A014571" is enough** to find the constant, if that sequence has digits and there are at least 30 known digits to
+  compare. Many entries don't say that it is the decimal expansion.
+- **Equations need a start,** and it comes from the first 30 terms.
+- **Mistakes in the OEIS.** Another program gives the same terms as the calculator, or as far as its digits reach:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A225572 | b-file: term 378 is 1105, not 110, so a digit is missing |
+  | A048296, A065645, A224579 | b-file: the last 14, 13 and 29 terms, because it was made from about 1,000 digits |
+  | A078076, A078077, A078086, A078088, A386927 | entry: the last 1, 8, 6, 1 and 1 terms |
+
+  These nine aren't native.
+- **What is left:** 1,297 sequences.
+  - Over 1,000 aren't about one constant: periods for sqrt(n), power series of continued fractions, generalized ones, and
+    positions or records of terms
+  - Digits written one after the other, such as Champernowne's constant in several bases: about 40
+  - Constants that aren't native yet, such as Feigenbaum's
+  - Seven with b-files that are longer than practical: A051007, A062072, A062093, A069285, A076391, A159672 and A230767
 
 ## b-files
 
