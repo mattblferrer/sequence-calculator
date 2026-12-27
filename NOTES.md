@@ -78,7 +78,11 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   calculate all terms at once. On the page, ranges have the same problem: A000172, from 1000 to 1200, takes 3.2 seconds.
   P11.8 changed this, see "Formulas".
 - **`check_native` doesn't keep its threads busy.** It uses all cores but two, so 2 of 4 here, and those worked for only
-  1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50.
+  1.1 to 1.7 of 2 cores, because it waits for the slowest sequence after every 50. Since P11.9, each thread takes the next
+  piece of any open sequence, and opens another if there is none, on all cores. The same 900 sequences take 22 seconds
+  instead of 60. All 61,983 took 20 minutes, with 3.8 of 4 cores busy and at most 0.9 GB of memory.
+- **Timing new sequences for the ledger stays one at a time**, about 0.1 seconds each. With two at once, it took half as
+  long, but in two of three runs most times were about 1.5 times as long.
 - **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
   of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
 - **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
