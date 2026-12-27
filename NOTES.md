@@ -584,7 +584,8 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 | P9.14 | 160 | L-functions, and primes in classes such as 1 mod 4 |
 | P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
 | Stay as they are | 121 | The calculator has the method, but 99 have more published terms than are practical, and for 22 a term in the OEIS is probably wrong |
-| UN | 4,178 | Everything else, see P9.12 |
+| Native after all | 9 | They need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
+| UN | 4,169 | Everything else, see P9.12 |
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
 
