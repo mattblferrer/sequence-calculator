@@ -49,6 +49,7 @@ A307276,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,1 4 10 19 32 50 77 108 142 183 2
 A307354,0,formula,,5000,,"sum(k=0,floor(n/3),(-1)^k*binomial(2*n-3*k,n))"
 A307370,0,recurrence,proven,-1 0 1 2 1 0 -1 -1,0 0 0 1 2 4 4 6 7,
 A307376,0,formula,,500,,"1/n!*sum(k=0,n,(2*n+k)!/((n-k)!*k!*2^k))"
+A307379,1,constant,,,,"2*(1-(sum(1/(prime(k)*(prime(k)+1)),1)))"
 A307380,1,multiplicative,,,,4 if p^e=25 or p%5=1 and e=1; 0
 A307381,1,multiplicative,,,,1 if p=2 and e=2; 2 if p=2 and e=3; 1 if p=3 and e=1; 4 if p=3 and e=2; 0 if p=2 and (e=1 or e>=4); 0 if p=3 and e>=3; 5 if e=1 and p%6=1; 1 if e=1 and p%6=5; 0 if p>3 and e>=2
 A307382,1,multiplicative,,,,6 if p^e=49 or p%7=1 and e=1; 0
@@ -79,7 +80,7 @@ A307685,1,recurrence,proven,3 1 -3,1 3 6 17,
 A307686,1,formula,,2000,,"sum(k=1,floor(n/3),sum(j=k,floor((n-k)/2),sign(floor((j+k)/(n-j-k+1)))*k))"
 A307688,0,recurrence,proven,2 -2 1 2,0 0 2 3,
 A307702,1,recurrence,proven,5 -4,1 4 11 41,
-A307715,0,constant,,,,"2*sum(harmonic(k)*(zeta(k+1)-1)/(k+1),1)"
+A307715,0,constant,,,,"sum(log((k+1)/k)^2,1)"
 A307717,1,recurrence,proven,0 0 0 4 0 0 0 -6 0 0 0 4 0 0 0 -1,4 0 2 0 5 0 3 0 8 0 5 0 13 0 9 0 22,
 A307728,1,formula,,2000,,"n*sum(k=1,floor(n/3),sum(j=k,floor((n-k)/2),(1-sign(floor((n-j-k)^2/(j^2+k^2))))*sign(floor((j+k)/(n-j-k+1)))))"
 A307729,1,formula,,2000,,"sum(k=1,floor(n/3),sum(j=k,floor((n-k)/2),(1-sign(floor((n-j-k)^2/(j^2+k^2))))*sign(floor((j+k)/(n-j-k+1)))*k))"
@@ -87,6 +88,8 @@ A307736,1,formula,,2000,,"sum(k=1,floor(n/3),sum(j=k,floor((n-k)/2),(1-sign(floo
 A307813,3,recurrence,proven,8 -16 -16 80 -64,0 8 56 352 1760,
 A307848,1,multiplicative,,,,"sum(k,1,e,e%k=0 and product(i,2,e,(bitand(valuation(k,i),valuation(e,i))=valuation(k,i) if A010051(i)=1; 1))=1)"
 A307849,0,recurrence,proven,4 -5 0 5 -4 1,1 30 128 362 813 1588,
+A307868,0,constant,,,,"product(1-2/(prime(k)*(prime(k)+1)),1)"
+A307869,1,constant,,,,"product(1+1/(2*prime(k)*(prime(k)-1)),1)"
 A307918,1,recurrence,proven,7 -21 35 -35 21 -7 1,3 26 111 396 1235 3414 8463,
 A307921,1,recurrence,proven,4 -6 4 -1,12 49 136 297,
 A307939,3,recurrence,proven,4 -6 4 -1,36 120 310 660 1218,

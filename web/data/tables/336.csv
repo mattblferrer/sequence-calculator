@@ -45,7 +45,7 @@ A336308,0,constant,,,,5/32*pi
 A336334,1,constant,,,,"sum(totient(k)/factorial(k),1)"
 A336337,0,recurrence,proven,6 -11 6,0 3 12 41,
 A336398,2,recurrence,proven,1 3 -1 0 -2 -4,0 2 1 4 5 14,
-A336405,0,constant,,,,"sum(zeta(2*k)^2/(k*pi^(2*k)),1)"
+A336405,0,constant,,,,"-sum(log(k*sin(1/k)),1)"
 A336453,0,constant,,,,2*(gamma/pi)
 A336455,1,multiplicative,,,,"at(A000203(p^e),1 if p=2; (A000265(p-1)*A000265(p+1))^e if p>2)"
 A336457,1,multiplicative,,,,"(A000203(p^e))/(2^valuation(A000203(p^e),2)*3^valuation(A000203(p^e),3))"
@@ -66,6 +66,7 @@ A336578,0,formula,,500,1,"1/n*sum(k=1,n,3^k*binomial(n,k)*binomial(n^2,k-1))"
 A336588,0,formula,,200,,"n!*sum(k=0,n,stirling2(n+1,k+1)/k!)"
 A336589,0,formula,,200,,"n!*sum(k=0,n,(-1)^k*stirling2(n+1,k+1)/k!)"
 A336602,0,recurrence,proven,8 -21 20 -5,1 7 35 154,
+A336603,0,constant,,,,"-sum(log(cos(1/k)),1)"
 A336606,0,formula,,200,,"n!*sum(k=0,n,binomial(n,k)*A000275(k)/k!)"
 A336608,0,formula,,200,,"n!*sum(k=0,n,(-1)^(n-k)*binomial(n,k)*A000275(k)/k!)"
 A336623,0,recurrence,proven,1 34 -34 -1 1,0 5 11 186 390,
@@ -104,6 +105,7 @@ A336845,1,multiplicative,,,,(e+1)*A000040(1+primepi(p))^e
 A336861,1,formula,,,,ceiling((n-1-sqrt(n+1))/2)
 A336867,1,recurrence,proven,2 -1,3 5 7 8 9 11 12,
 A336873,0,formula,,200,,"sum(k=0,n,(binomial(n+k,k)*binomial(n,k))^n)"
+A336908,1,constant,,,,"sum((prime(k)^2+prime(k)-1)/(prime(k)^2*(prime(k)-1)^2),1)"
 A336923,1,multiplicative,,,,"1 if p=2; ((p+1)=2^valuation(p+1,2)) if p>2 and e=1; 0 if e>1"
 A336945,0,formula,,1000000,,"binomial(3*n,n)/(2*n+1)-2*binomial(3*(n-1),n-1)/(2*n-1)"
 A336955,0,formula,,2000,,"sum(k=0,n,k^k*binomial(n,k)^2)"
