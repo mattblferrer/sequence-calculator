@@ -164,6 +164,7 @@ A371648 Decimal expansion of Product_{k>=0} (1 + 1/Fibonacci(5^k)).
 A371649 Decimal expansion of Sum_{k>=0} 1/Lucas(5^k).
 A371650 Decimal expansion of Product_{k>=0} (1 + 1/Lucas(5^k)).
 A371652 a(n) = (Sum_{k=0..n-1}(145*k^2+104*k+18)*C(2k,k)*C(3k,k)^2/(2k+1))/(6n*(2n-1)*C(3n,n)).
+A371667 Decimal expansion of -Ei(-1) / log(2).
 A371739 a(n) = Sum_{k=0..n} binomial(5*n,k).
 A371742 a(n) = Sum_{k=0..floor(n/2)} binomial(3*n-k,n-2*k).
 A371743 a(n) = Sum_{k=0..floor(n/2)} binomial(4*n-k,n-2*k).
@@ -241,6 +242,8 @@ A371935 Decimal expansion of Sum_{k>=0} (-1)^k / ((k+1)*(2*k+1)!).
 A371936 Decimal expansion of Sum_{k>=0} (-1)^k / (2*(k+1)*(2*k+1)!).
 A371937 Decimal expansion of Sum_{k>=0} (k+1)! / (2k)!.
 A371938 Decimal expansion of Sum_{k>=0} (k+2)! / (2k)!.
+A371939 Decimal expansion of Sum_{k>=0} (-1)^k (k+1)! / (2k)!.
+A371940 Decimal expansion of Sum_{k>=0} (-1)^k (k+2)! / (2k)!.
 A371941 Decimal expansion of Sum_{k>=0} (k+1)! / (2*k+1)!.
 A371942 Decimal expansion of Sum_{k>=0} (k+2)! / (2k+1)!.
 A371945 Decimal expansion of Sum_{k>=0} (-1)^k / (k^3 + 1).
@@ -508,6 +511,7 @@ A373911 Number of compositions of 7*n into parts 5 and 7.
 A373912 Number of compositions of 7*n into parts 6 and 7.
 A373913 Number of compositions of 8*n into parts 7 and 8.
 A373918 Decimal expansion of the location of the minimum of f(x) = x*cosh(1/(2*x)) for x>0.
+A373919 Decimal expansion of 2*c*sinh(1/(2*c)), where c is the constant A373918.
 A373928 Number of compositions of 7*n-2 into parts 1 and 7.
 A373929 Number of compositions of 7*n-3 into parts 1 and 7.
 A373930 Number of compositions of 7*n-4 into parts 1 and 7.
@@ -559,6 +563,7 @@ A374277 Numbers k divisible by exactly one of the prime factors of 30.
 A374297 Number of growing self-avoiding walks of length n on a half-infinite strip of height 3 with a trapped endpoint.
 A374322 Decimal expansion of sqrt(2)*9801/4412.
 A374357 Decimal expansion of the 5th root of 109.
+A374358 Simple continued fraction of the 5th root of 109.
 A374359 a(1) = 2, a(n) = 5 for n > 1.
 A374366 a(n) = Im(Sum_{d|n} mu(d)*(i^d)).
 A374367 a(n) = Im(A008683(n)*(i^n)).
@@ -608,6 +613,8 @@ A374722 Number of nonisomorphic spanning trees of the nC_5-snake graph with cons
 A374729 Number of tilings using squares, dominos, and flexible trominos of a strip of length n-1 and with an n-th cell placed on top of the middle of the strip.
 A374737 Number of subsets of {1,2,...,n} such that no two elements differ by 1 or 5.
 A374749 Number of zygodrome numbers in base-10 (A033023) with n or fewer digits.
+A374750 Decimal expansion of the second smallest univoque Pisot number.
+A374751 Decimal expansion of the third smallest univoque Pisot number.
 A374752 Decimal expansion of phi_4, a limit point of the set of Pisot numbers in (1,2).
 A374753 Decimal expansion of the volume of a regular dodecahedron having unit inradius.
 A374755 Decimal expansion of the surface area of a regular dodecahedron having unit inradius.
@@ -628,6 +635,8 @@ A374928 a(n) = binomial(n+1,2)!/(2*n-1)!!.
 A374933 Maximum number of squares covered (i.e., attacked) by 2 independent (i.e., non-attacking) queens on an n X n chessboard.
 A374948 Decimal expansion of the Euclidean length of the minimum Steiner tree joining all the vertices of a unit cube.
 A374952 Decimal expansion of 7*zeta(3)/16 + Pi^2*log(2)/8, where zeta is the Riemann zeta function.
+A374955 Decimal expansion of Muder's 1993 lower bound for the volume of any Voronoi polyhedron defined by a packing of unit spheres in the Euclidean 3-space.
+A374956 Decimal expansion of Muder's 1993 upper bound for the density of packing of unit spheres in the Euclidean 3-space.
 A374957 Decimal expansion of the circumradius of a regular heptagon with unit side length.
 A374971 Decimal expansion of the apothem (inradius) of a regular heptagon with unit side length.
 A374972 Decimal expansion of the sagitta of a regular heptagon with unit side length.
@@ -770,6 +779,8 @@ A376021 a(n) = Sum_{d|n} d^(n/d - d) * binomial(n/d-1,d-1).
 A376031 Number of ways to tile a 3 x (2*n) rectangle with dominoes and T's.
 A376072 a(n) are half the sums of the gamma coefficients of the n-th row-generating function of triangle A375853.
 A376080 a(n) is the highest degree of the rational function in the recursive substitution {y1, y2} -> {y2, (y2 + 1)/(y1*y2)} after n steps.
+A376121 Continued fraction expansion of the real root of x^3 - 2*x^2 - 1.
+A376152 Decimal expansion of a constant related to the asymptotics of A376530.
 A376227 a(n) = Product_{k=1..n} (8^k - 1)/(2^k - 1) for n >= 1 with a(0) = 1.
 A376228 a(n) = (6*n+1) * (2*n)!^3 / n!^6.
 A376234 Decimal expansion of log_2(1/2 + sqrt(1/4 + log_3(2))).
@@ -792,11 +803,15 @@ A376540 Natural numbers whose iterated squaring modulo 1000 eventually enters th
 A376541 Natural numbers whose iterated squaring modulo 1000 eventually enters the 4-cycle 201, 401, 801, 601.
 A376551 This sequence satisfies: n = Sum_{k=0..n} ((-n)^(n - k)*binomial(n, k)*a(k)).
 A376585 a(n) = 2^(2*n - 1) - 2^(n - 1)*(n - 1).
+A376621 Decimal expansion of a constant related to the asymptotics of A369557 and A376580.
 A376642 Decimal expansion of the area of Moss's egg constructed from a unit-hypotenuse right isosceles triangle.
 A376647 a(n) = Sum_{k=0..floor(n/3)} binomial(floor(k/2),n-3*k).
 A376648 a(n) = Sum_{k=0..floor(n/4)} binomial(floor(k/2),n-4*k).
 A376649 a(n) = Sum_{k=0..floor(n/3)} binomial(floor(k/3),n-3*k).
 A376650 a(n) = Sum_{k=0..floor(n/4)} binomial(floor(k/3),n-4*k).
+A376658 Decimal expansion of a constant related to the asymptotics of A376624 and A376625.
+A376659 Decimal expansion of a constant related to the asymptotics of A376626 and A376627.
+A376660 Decimal expansion of a constant related to the asymptotics of A376630 and A376631.
 A376695 a(n) = Sum_{k=0..floor(n/2)} binomial(n-2*k,floor(k/3)).
 A376696 a(n) = Sum_{k=0..floor(n/3)} binomial(n-3*k,floor(k/3)).
 A376716 Expansion of (1 - x + x^2)/((1 - x + x^2)^2 - 4*x^2).
@@ -820,7 +835,9 @@ A376785 Expansion of (1 + x - x^3)/((1 + x - x^3)^2 - 4*x).
 A376786 Expansion of (1 + x - x^4)/((1 + x - x^4)^2 - 4*x).
 A376787 Expansion of (1 - x^2 + x^3)/((1 - x^2 + x^3)^2 - 4*x^3).
 A376788 Expansion of (1 - x^3 + x^4)/((1 - x^3 + x^4)^2 - 4*x^4).
+A376815 Decimal expansion of a constant related to the asymptotics of A376812.
 A376837 a(n) is the number of paths to reach a position outside an 8 X 8 chessboard after n steps, starting in one of the corners, when performing a walk with unit steps on the square lattice.
+A376841 Decimal expansion of a constant related to the asymptotics of A066447 and A333374.
 A376845 Decimal expansion of Product_{p prime} (p^5 + 1)/(p^5 - 1).
 A376859 Decimal expansion of Product_{k=1..4} Gamma(k/3).
 A376868 a(n) = n! * 4^binomial(n, 2).
@@ -900,6 +917,8 @@ A377399 Expansion of e.g.f. (2 - exp(x))^4.
 A377400 Decimal expansion of e*(gamma - Ei(-1))/2.
 A377405 Decimal expansion of Pi*csc(Pi/5).
 A377479 Decimal expansion of the smallest positive real root of the equation cos(x) + x*sin(x) = 0.
+A377480 Decimal expansion of abs(cos(A377479)).
+A377481 Decimal expansion of sin(A377479).
 A377500 Number of edge cuts in the n-dipyramidal graph.
 A377501 a(n) = 2 + 4^(n - 1) - (2 - sqrt(2))^(n - 1) - (2 + sqrt(2))^(n - 1).
 A377515 The largest divisor of n that is a term in A276078.
@@ -910,6 +929,7 @@ A377519 The number of divisors of n that are terms in A207481.
 A377520 The sum of the divisors of n that are terms in A207481.
 A377521 Antidiagonal sums of A343053.
 A377522 Decimal expansion of 1/3 - sqrt(3)/(4*Pi).
+A377523 Continued fraction expansion of 1/3 - sqrt(3)/(4*Pi).
 A377542 Decimal expansion of Gamma(1/4)^4/(16*Pi^2).
 A377557 Decimal expansion of 2*Pi^3/(81*sqrt(3)) + 13*zeta(3)/27.
 A377558 Decimal expansion of Pi^3/64 + 7*zeta(3)/16.
@@ -935,6 +955,7 @@ A377642 a(n) = (1/(n-1)!) * Product_{i=1..n-1} (2^n-2^i).
 A377644 Decimal expansion of Li_3(2 - phi).
 A377645 Decimal expansion of 2*Pi^2*log(2) - 7*zeta(3).
 A377646 Expansion of e.g.f. (1 + x * (exp(x) - 1))^2.
+A377647 Decimal expansion of Pi^4/15 + Pi^2*log(2)^2/4 - log(2)^4/4 - 21*log(2)*zeta(3)/4 - 6*Li_4(1/2).
 A377663 a(n) = 2*n^3 - 3*n + 1.
 A377670 Number of subwords of the form UDD in nondecreasing Dyck paths of length 2n.
 A377679 Number of subwords of the form DDD in nondecreasing Dyck paths of length 2n.
@@ -1001,6 +1022,7 @@ A377981 Decimal expansion of G/2 - Pi*log(2)/8, where G = A006752.
 A377995 Decimal expansion of the dihedral angle, in radians, between square and pentagonal faces in a (small) rhombicosidodecahedron.
 A377996 Decimal expansion of the dihedral angle, in radians, between triangular and square faces in a (small) rhombicosidodecahedron.
 A377997 Decimal expansion of the dihedral angle, in radians, between triangular faces in a snub dodecahedron.
+A377998 Decimal expansion of the dihedral angle, in radians, between triangular and pentagonal faces in a snub dodecahedron.
 A377999 Decimal expansion of L^4/(80*Pi^4) - 1/240, where L is the lemniscate constant (A062539).
 A378003 Decimal expansion of Pi*G - 7*zeta(3)/4, where G = A006752.
 A378005 Number of permutations (p(1),p(2),...,p(n)) of (1,2,...,n) such that p(i)-i is in {-2,4,5} for all i=1,...,n.
@@ -1127,6 +1149,7 @@ A378823 Decimal expansion of the surface area of a pentagonal icositetrahedron w
 A378824 Decimal expansion of the volume of a pentagonal icositetrahedron with unit shorter edge length.
 A378825 Decimal expansion of the inradius of a pentagonal icositetrahedron with unit shorter edge length.
 A378826 Decimal expansion of the midradius of a pentagonal icositetrahedron with unit shorter edge length.
+A378827 Decimal expansion of the dihedral angle, in radians, between any two adjacent faces in a pentagonal icositetrahedron.
 A378848 Number of edge covers in the n-Plummer-Toft graph.
 A378864 Decimal expansion of 11*Pi/360.
 A378909 Decimal expansion of 1/sqrt(tanh(1)).
@@ -1138,6 +1161,7 @@ A378924 Number of minimal edge cuts in the n-Plummer-Toft graph.
 A378933 Number of minimal edge cuts in the 3 X n grid graph.
 A378934 Number of minimal edge cuts in the 4 X n grid graph.
 A378937 Number of minimal edge cuts in the 2 X n rook graph.
+A378942 Decimal expansion of (1/sqrt(Pi) + e*erfc(-1))/2.
 A378943 Numbers obtained from the tribonacci triangle formed by the number of connection points in the paths obtained by Pell walk on the square grid.
 A378965 Semiperimeter of the unique primitive Pythagorean triple (x,y,z) such that (x-y+z)/2 is A002315(n) and such that its long leg and its hypotenuse are consecutive natural numbers.
 A378966 Area of the unique primitive Pythagorean triple (x,y,z) such that (x-y+z)/2 is A002315(n) and such that its long leg and its hypotenuse are consecutive natural numbers.
@@ -1183,6 +1207,7 @@ A379219 Dirichlet inverse of A379218.
 A379321 Decimal expansion of 8405139762/2675439081.
 A379322 Decimal expansion of 0 + 3 + (1 - (9 - 8^(-5))^(-6))/(7 + 2^(-4)).
 A379324 Decimal expansion of log(6)^(log(5)^(log(4)^(log(3)^log(2)))).
+A379334 Decimal expansion of the minimum value of the function s(t) = (Pi + 2*sqrt(1 + t^2))/(1 + Pi/2 + t) for t > 0.
 A379338 Decimal expansion of 2*(2 - sqrt(3)).
 A379339 Decimal expansion of Pi/8 + sqrt(3)/4.
 A379356 Decimal expansion of log(cosh(1)).
@@ -1206,6 +1231,7 @@ A379419 a(n) = n + [n*r/t] + [n*s/t], where r = (3/2)^(1/4); s = (3/2)^(1/2); t 
 A379420 a(n) = n + [n*s/r] + [n*t/r], where r = 5^(1/4); s = 5^(1/2); t = 5^(3/4) and [ ] = floor.
 A379421 a(n) = n + floor(n*r/s) + floor(n*t/s), where r = 5^(1/4), s = 5^(1/2), t = 5^(3/4).
 A379422 a(n) = n + floor(n*r/t) + floor(n*s/t), where r = 5^(1/4), s = 5^(1/2), t = 5^(3/4).
+A379425 Decimal expansion of Ni_2 = gamma/3 - log(2*Pi)/2 - 2*zeta'(-1) + 2/3, where gamma = A001620.
 A379457 If n = Product (p_j^k_j) then a(n) = Product (floor(p_j^(1/k_j))).
 A379467 Decimal expansion of (1 + sqrt(3))/3.
 A379468 Decimal expansion of sqrt(3)/(4 - sqrt(2)).
@@ -1226,11 +1252,13 @@ A379534 Decimal expansion of (9*sqrt(65) - 55)/320.
 A379540 Row sums of A376832.
 A379550 Number of minimal edge covers in the n-trapezohedral graph.
 A379556 Decimal expansion of the square root of 5312.
+A379565 Decimal expansion of (2/3)*x where x is the real solution of the equation x^2 + 2*sqrt(1 - x^2) = 2*x*(x + arccos(x)).
 A379577 a(n) = (n!)^n + n^n.
 A379601 Decimal expansion of (120e^6 - 600e^5 + 960e^4 - 540e^3 + 80e^2 - e) / 120.
 A379610 a(n) = Sum_{j=0..n} binomial(2*j,j)^4 * binomial(n,j)^2 * Sum_{k=0..n} binomial(k+j,k-j)^2 * binomial(2*j,n-k) * binomial(2*j,k-j).
 A379612 a(n) = (n + 1)^(n - 1) + (n + 1)^(n - 2), by convention a(1) = 1.
 A379613 a(n) = n^(n - 1) - 2*(n + 1)^(n - 2), by convention a(0) = 0.
+A379664 Decimal expansion of hypergeom([1/2, 1/2], [1], -2).
 A379681 Sum plus product of the multiset of prime indices of n.
 A379703 Antidiagonal sums of A343052.
 A379708 Decimal expansion of the surface area of a disdyakis triacontahedron with unit shorter edge length.
@@ -1250,9 +1278,12 @@ A379813 a(n) = sigma_1(n) * sigma_3(n).
 A379814 a(n) = sigma_2(n) * sigma_3(n).
 A379825 a(n) = [x^n] x/(12*x^2 - 6*x + 1).
 A379826 Decimal expansion of the alternating double sum zeta(-2,-1) = Sum_{i>=2} (Sum_{j=1..i-1} (-1)^(i+j)/(i^2*j)) (negated).
+A379827 Decimal expansion of the alternating double sum zeta(-5,-1) = Sum_{i>=2} (Sum_{j=1..i-1} (-1)^(i+j)/(i^5*j)) (negated).
 A379833 The second Jordan totient function applied to the squares.
 A379848 Number of cyclic edge cuts in the Plummer-Toft graph.
 A379852 a(n) = floor(8*n^3/27).
+A379888 Decimal expansion of the surface area of a pentagonal hexecontahedron with unit shorter edge length.
 A379889 Decimal expansion of the volume of a pentagonal hexecontahedron with unit shorter edge length.
 A379890 Decimal expansion of the inradius of a pentagonal hexecontahedron with unit shorter edge length.
 A379891 Decimal expansion of the midradius of a pentagonal hexecontahedron with unit shorter edge length.
+A379892 Decimal expansion of the dihedral angle, in radians, between any two adjacent faces in a pentagonal hexecontahedron.
