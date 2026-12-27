@@ -79,8 +79,9 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The yellow is that of the
-  covers of math textbooks, and only behind the question. Dark mode swaps the yellow and the aubergine.
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The question
+  is in chalk white on blackboard green, chosen by the developer, and the answer is on plain paper. Dark mode only makes
+  the paper dark.
 - **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
   numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
   content security policy enforces that).

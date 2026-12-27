@@ -1,5 +1,5 @@
-/* The page is a piece of mathematics to fill in: A000045(100) =. The yellow is that of the covers of math textbooks. It is
-   only behind the question, and the answer is on plain paper below it.
+/* The page is a piece of mathematics to fill in: A000045(100) =. The question is in chalk on a
+   blackboard, and the answer is on plain paper below it.
 
    Computer Modern, the typeface of math papers, is for the mathematics. Atkinson Hyperlegible is for everything else,
    because 0 and O, or 1, l and I, are easy to tell apart in it. */
@@ -21,20 +21,20 @@
 }
 
 :root {
-  --cover: #ffd21f;
-  --on-cover: #2a1140;
-  --blank: #fff6cf;       /* where something is filled in */
+  --cover: #1f4d3d;
+  --on-cover: #f4f8f2;
+  --blank: #2f6350;       /* where something is filled in */
   --paper: #ffffff;
-  --ink: #2a1140;
-  --soft-ink: #65527a;
-  --tint: #fff3b8;
-  --line: #d9cfe2;
-  --key: #2a1140;         /* the = key */
-  --on-key: #ffd21f;
-  --published: #0d6640;
-  --native: #5a2ca0;
+  --ink: #16332a;
+  --soft-ink: #55695f;
+  --tint: #e6f0ea;
+  --line: #c6d6cd;
+  --key: #f4f8f2;         /* the = key */
+  --on-key: #1f4d3d;
+  --published: #1a6b45;
+  --native: #1f5c8c;
   --unproven: #9a4300;
-  --problem: #b01f3c;
+  --problem: #b3261e;
   --math: "Page Math", "Latin Modern Roman", "STIX Two Text", Cambria, serif;
   --text: "Page Text", "Atkinson Hyperlegible", system-ui, sans-serif;
   --digits: "Page Digits", ui-monospace, Consolas, monospace;
@@ -43,20 +43,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --cover: #38184f;
-    --on-cover: #ffdf5e;
-    --blank: #24102f;
-    --paper: #1a0d24;
-    --ink: #f1e9f7;
-    --soft-ink: #b9a6c9;
-    --tint: #2d1a3b;
-    --line: #533b66;
-    --key: #ffd21f;
-    --on-key: #2a1140;
-    --published: #7fd9a8;
-    --native: #c9a6ff;
-    --unproven: #ffb273;
-    --problem: #ff93a5;
+    --cover: #1f4d3d;
+    --on-cover: #f4f8f2;
+    --blank: #16382c;
+    --paper: #101a16;
+    --ink: #e8f0eb;
+    --soft-ink: #a3b8ad;
+    --tint: #1b2c25;
+    --line: #3a5248;
+    --key: #f4f8f2;
+    --on-key: #1f4d3d;
+    --published: #86d9ac;
+    --native: #8fc7f0;
+    --unproven: #f5b27a;
+    --problem: #ff9d94;
   }
 }
 
@@ -194,7 +194,7 @@ summary { width: fit-content; cursor: pointer; font-weight: 600; }
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  border: 3px solid var(--on-cover);
+  border: 3px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
   font: 1rem/1.4 var(--text);
@@ -203,7 +203,7 @@ summary { width: fit-content; cursor: pointer; font-weight: 600; }
 #matches li span { min-width: 0; }
 #matches li b { flex: none; font-family: var(--digits); font-weight: 600; }
 #matches li:hover { background: var(--tint); }
-#matches li[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+#matches li[aria-selected="true"] { background: var(--cover); color: var(--on-cover); }
 #matches li.message { color: var(--soft-ink); cursor: default; }
 
 /* ---- the answer ---- */
@@ -281,11 +281,11 @@ dialog {
   width: min(44rem, 100% - 2rem);
   max-height: calc(100% - 2rem);
   padding: 0;
-  border: 3px solid var(--on-cover);
+  border: 3px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
 }
-dialog::backdrop { background: rgb(26 13 36 / 0.7); }
+dialog::backdrop { background: rgb(8 18 14 / 0.7); }
 dialog .cover {
   position: sticky;
   top: 0;
