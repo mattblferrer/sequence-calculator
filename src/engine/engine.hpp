@@ -81,6 +81,7 @@ private:
     int id;
     const NativeSequence *native;  // nullptr if there is no algorithm for it
     Limits limits;
+    ComputeOne several;  // computes one term after the other
     bool asked = false;  // was there a term before this one?
     vector<Num> listed;  // the first terms, if the sequence computes them all at once
 };

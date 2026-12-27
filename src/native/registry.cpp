@@ -49,9 +49,21 @@ NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const s
     return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list};
 }
 
-Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits) {
+static void check_largest(const NativeSequence &sequence, const Num &n) {
     if (sequence.largest && n > Num(*sequence.largest))
         throw EvalError(Failure::TooLarge,
                         "the algorithm for this sequence goes up to n = " + std::to_string(*sequence.largest));
+}
+
+Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits) {
+    check_largest(sequence, n);
     return sequence.compute(n, limits);
+}
+
+ComputeOne compute_several(const NativeSequence &sequence) {
+    const ComputeOne compute = sequence.remembering ? sequence.remembering() : sequence.compute;
+    return [&sequence, compute](const Num &n, Limits &limits) {
+        check_largest(sequence, n);
+        return compute(n, limits);
+    };
 }

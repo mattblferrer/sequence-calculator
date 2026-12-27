@@ -119,7 +119,9 @@ Range parse_range(const string &text) {
 // ---- calculations ----
 
 Calculation::Calculation(const Engine &engine, int id, Limits limits)
-    : engine(engine), id(id), native(engine.sequence(id)), limits(std::move(limits)) {}
+    : engine(engine), id(id), native(engine.sequence(id)), limits(std::move(limits)) {
+    if (native) several = compute_several(*native);
+}
 
 string Calculation::explain(const Answer &answer, const Num &n) const {
     if (answer.disagrees)
@@ -143,7 +145,7 @@ string Calculation::explain(const Answer &answer, const Num &n) const {
 Num Calculation::compute(const Num &n) {
     bool alone = !asked || !native->list || n > Num(min(*native->largest, native->list_up_to));
     asked = true;
-    if (alone) return compute_native(*native, n, limits);
+    if (alone) return several(n, limits);
     ll index = (n - Num(native->offset)).small();
     if (index >= (ll)listed.size()) {
         try {

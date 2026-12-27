@@ -14,12 +14,13 @@ constexpr ll ANY_64_BIT = LLONG_MAX;  // for "largest"
 constexpr ll HUGE_ROWS = 1000000000000000000;  // the same for triangles, where 8n + 1 has to fit in 64 bits
 
 using ComputeAll = function<vector<Num>(ll n, Limits &limits)>;
+using ComputeOne = function<Num(const Num &n, Limits &limits)>;
 
 struct NativeSequence {
     int id = 0;
     ll offset = 0;         // the first n, as in the OEIS
     optional<ll> largest;  // the largest practical n; empty if the digit limit alone decides
-    function<Num(const Num &n, Limits &limits)> compute;  // only called for offset <= n <= largest
+    ComputeOne compute;    // only called for offset <= n <= largest
     string method;         // how it works, for the user
     bool from_oeis = false;  // does it use a recurrence or formula from the OEIS, instead of its own algorithm?
     bool proven = true;      // false for a recurrence that the OEIS calls a conjecture
@@ -27,6 +28,8 @@ struct NativeSequence {
     ComputeAll list = {};  // all terms from the offset to n at once, if that is much faster than one at a time; or empty
     ll list_up_to = LLONG_MAX;  // after this n, a term alone is much quicker than the list of all terms up to it
     bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
+    // makes a function like "compute" that remembers what the next terms can use, for several of them; or empty
+    function<ComputeOne()> remembering = {};
 };
 
 // for a sequence where a term needs all the ones before it anyway
@@ -35,6 +38,9 @@ NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const s
 const vector<NativeSequence> &native_sequences();  // sorted by id
 const NativeSequence *find_native(int id);  // nullptr if there is none; those from data files are in the engine
 Num compute_native(const NativeSequence &sequence, const Num &n, Limits &limits);  // checks "largest" first
+// The same for several terms. They can have any order, but it is quicker for those that are close to each other. The
+// sequence has to exist for as long as the function.
+ComputeOne compute_several(const NativeSequence &sequence);
 
 // primes.cpp
 Num nth_prime(const Num &n, Limits &limits);
