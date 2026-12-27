@@ -42,9 +42,9 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
   about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
 - **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
-- **SIMD128 makes the page faster again** (P11.5), measured in Node.js: products and squares take 1.6 to 2.0 times less
-  time than with the regular NTT, from 549 digits on, and Fibonacci(4,000,000) 1.9 times. Whole calculations in
-  `seqcalc`, such as 100,000 digits of pi, take about 1.5 to 1.7 times less. `ntt_simd128.hpp` has what was needed:
+- **SIMD128 makes the page faster again** (P11.5), measured in Node.js: products and squares are 1.6 to 2.0
+  times faster than with the regular NTT, from 549 digits on, and Fibonacci(4,000,000) 1.9 times. Whole calculations in
+  `seqcalc`, such as 100,000 digits of pi, are about 1.5 to 1.7 times faster. `ntt_simd128.hpp` has what was needed:
   - Clang replaces the fast product of two 32-bit numbers with a slow 64-bit one if it knows that a factor is constant.
     With that, SIMD only gained 15%.
   - Products with roots use Shoup's method instead of Montgomery reduction. That was 1.3 times faster.
