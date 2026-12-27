@@ -590,6 +590,51 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 
 So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
 
+### Zeta functions, L-functions and slow sums: P9.13 to P9.15
+
+- **344 of the 560 sequences,** 329 constants and 15 continued fractions, such as A257898, the sum of (-1)^k/log(log(k)),
+  A402020, which is L'(1, chi_13)/L(1, chi_13), and A387052, where zeta'(x) is 0 for the second time below 0.
+- **Zeta functions,** in `zeta_functions.cpp`: zeta(s), zeta(s, a) and their derivatives, written `zeta(s,a,m)`, the
+  Stieltjes constants `stieltjes(m)` and `stieltjes(m,a)`, and `L(d,s)` and `L(d,s,m)` for the character kronecker(d, .).
+  All come from the Euler-Maclaurin formula, with a proven bound for its error, and all derivatives at once.
+- **Large s:** zeta(s, p/q) and L(d, s) need about s log10(q) more places, because q^s is large. Above 150 more, the
+  calculator refuses.
+- **Primes of a class,** such as p = 1 (mod 4): `prime_sums.cpp` takes the sums of p^-s over each class from log L(s, chi)
+  for the characters chi mod q, by Moebius inversion. With log(p)^r in the term, derivatives in s give them.
+- **Slow sums with log(k)^r,** such as the sum of log(k)/k^2: the term is a series in 1/k for each power of log(k), up to
+  log(k)^5, and the rest of each is a derivative of the zeta function. The largest n is 450.
+- **Alternating sums,** such as that of (-1)^k/log(k): with the weights of Cohen, Rodriguez Villegas and Zagier, n terms are
+  off by less than 2/5.8^n times the first one, if (-1)^k times the term is a completely monotone function. The type
+  `Shape` proves that from the expression, with the rules for such functions in Schilling, Song and Vondracek, "Bernstein
+  functions". The largest n is 1,000. 1/(k - log(k)) is completely monotone too, but the rules can't show it.
+- **Reading the programs,** in `oeis_code.py`: RealDigits and N in Mathematica, and the PARI lines, with names that
+  stand for an expression, `With`, `FindRoot` and PARI's `solve(x = a, b, f)`. And in the names: L(1, chi_{-4}) and
+  L'(1, chi_{-4}), chi3 and chi4, the Landau-Ramanujan constant, Bernoulli and harmonic numbers, and LogGamma.
+- **Zeta at numbers that aren't fractions,** such as zeta(pi), are half as fast as at fractions: 7 seconds for 5,000 places.
+- **These entries seem to be wrong,** so they aren't native. mpmath gives the same digits as the calculator:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A337606 | Its digits from number 97 on |
+  | A337608 | The last digit, number 106, is rounded up |
+  | A368645 | Its digits from number 101 on |
+
+- **And these b-files,** which only count with the developer's decision, as in D28 and D31. mpmath gives the same digits as
+  the calculator for all seven:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A086035, A086036, A086038 | From digit 432, 518 and 689 on. The Mathematica program in the entries stops after 60 terms of its series, because its test is the wrong way around |
+  | A266554, A266555, A266563, A271174 | The last digit is rounded up |
+
+- **Too many terms to check:** 23 constants and 3 continued fractions publish more terms than are practical, such as
+  20,000 digits of A211113, -zeta(-1/2). The first 200 digits of the constants fit, so they stay in CD and CF, with the 10
+  in the two tables above.
+- **What moved to UN,** 180: 66 with no expression that can be read, 41 slow sums with log(p) or a root of p over the primes,
+  or with log(k) in a denominator or a power, such as 1/(k log(k)^2), which would need the integral of the term, 36 other slow
+  sums such as cos(k)/sqrt(k), 20 limits, 10 whose expressions give other digits, and 7 others, such as Gamma(-1/rho) in
+  A247605, which needs Gamma at a number that isn't a fraction.
+
 ## Continued fractions
 
 - **CF-1: 79 of 100 sequences,** such as A001203, the terms for pi, and A002485, the numerators of its convergents. All

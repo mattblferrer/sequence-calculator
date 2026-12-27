@@ -95,9 +95,9 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
 - [ ] **P9.12** Unsorted (UN): move each one to a family
-- [ ] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
-- [ ] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
-- [ ] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
+- [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
+- [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
+- [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
 - [ ] **P9.16** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
 
 **Gate** after the first batch of each family, and after each family.
