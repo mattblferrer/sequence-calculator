@@ -213,15 +213,22 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
 }
 
 // The largest n of the form 10^k - 3 that takes at most 100 ms, and the time it took. Powers of ten themselves would be
-// too easy for everything that factors n. One at a time, so that the sequences don't slow each other down.
+// too easy for everything that factors n. If the sequence grows so fast that it ends before 7, such as n^(n^n), it is the
+// largest n that it has. One at a time, so that the sequences don't slow each other down.
 static void print_time(const NativeSequence &native) {
     static constexpr double MAX_MS = 100;
-    ll best_n = -1, power = 10;
-    double best_ms = 0;
-    for (int k = 1; k <= 18; k++, power *= 10) {
+    vector<ll> candidates;
+    ll power = 1;
+    for (int k = 1; k <= 18; k++) {
+        power *= 10;  // not after the last step, because 10^19 is too large
         ll n = power - 3;
-        if (n < native.offset) continue;
-        if (native.largest && n > *native.largest) break;
+        if (n >= native.offset && (!native.largest || n <= *native.largest)) candidates.push_back(n);
+    }
+    if (candidates.empty() && native.largest) candidates.push_back(*native.largest);
+
+    ll best_n = -1;
+    double best_ms = 0;
+    for (ll n : candidates) {
         double fastest = 1e9;
         try {
             for (int i = 0; i < 3 && (i == 0 || fastest <= MAX_MS); i++) {

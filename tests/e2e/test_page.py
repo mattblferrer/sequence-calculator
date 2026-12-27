@@ -192,6 +192,16 @@ def test_disagreement(page):
     expect(page.locator("#disagrees")).to_be_visible()
 
 
+def test_old_browser(page):
+    # an old browser refuses the calculator because of instructions that it doesn't know, like this one
+    unknown = b"\0asm\1\0\0\0" + b"\1\4\1\x60\0\0" + b"\3\2\1\0" + b"\x0a\5\1\3\0\xff\x0b"
+    page.expected_errors += "CompileError", "falling back to ArrayBuffer"
+    page.route("**/calculator.wasm", lambda route: route.fulfill(body=unknown, content_type="application/wasm"))
+    page.reload()
+    calculate(page, "A000045", "10")
+    expect(page.locator("#problem-detail")).to_contain_text("This browser is too old to run the calculator.")
+
+
 def test_shared_link(page):
     calculate(page, "A000108", "0..3")
     expect(page.locator("#rows tr")).to_have_count(4)
@@ -248,7 +258,7 @@ def main():
             context = browser.new_context()
             page = context.new_page()
             page.set_default_timeout(10000)
-            page.requested, complaints = [], []
+            page.requested, page.expected_errors, complaints = [], ["404"], []
             page.on("request", lambda request, page=page: page.requested.append(request.url))
             page.on("console", lambda message, c=complaints: c.append(message.text) if message.type == "error" else None)
             page.on("pageerror", lambda error, c=complaints: c.append(str(error)))
@@ -256,7 +266,8 @@ def main():
             try:
                 page.goto(server.address)
                 test(page)
-                complaints = [text for text in complaints if "404" not in text]
+                complaints = [text for text in complaints
+                              if not any(expected in text for expected in page.expected_errors)]
                 assert not complaints, f"errors in the console: {complaints}"
                 print(f"passed  {title} ({time.monotonic() - start:.1f} s)")
             except Exception as error:  # report it and go on with the next test

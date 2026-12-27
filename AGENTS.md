@@ -176,6 +176,15 @@ python tests/e2e/serve.py        # then open http://127.0.0.1:8000/sequence-calc
 python tests/e2e/test_page.py    # browser tests, also part of ctest --preset native; needs "playwright install chromium"
 ```
 
+How fast `BigInt` is, also compared with an older commit:
+
+```powershell
+python scripts/benchmark.py 9dbe483          # without a commit, only the current one
+python scripts/benchmark.py --web 9dbe483    # in WebAssembly
+```
+
+GitHub Actions can run the first one on Windows: Actions, benchmark, "Run workflow".
+
 Tests are skipped if what they need isn't there: `web/data`, the web build, or `reference/`.
 
 Native algorithms are checked against the published terms. That data isn't in Git. To make or update it, clone
@@ -268,9 +277,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, and `prod.py` moves the branch `prod` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py`, and `fit_formula` the formula for a(n), for `formulas.py` |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
@@ -284,7 +293,7 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
-  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24 and D25.
+  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24, D25 and D28.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
