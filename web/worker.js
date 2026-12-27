@@ -1,10 +1,10 @@
 // Runs the C++ calculator in the background, so the page stays responsive during a long calculation.
 //
 // The page sends { type, id, ... } and gets messages back:
-//   (nothing, when it starts)                          ->  "ready": how many sequences there are
-//   { type: "open", id }                               ->  "sequence": its name, first n, method
-//   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, then "done"
-// Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
+//   (nothing, when it starts)                          ->  "ready": how many sequences there are, and the date of the data
+//   { type: "open", id }                               ->  "sequence": its name, first n, method. Then "first terms"
+//   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, "done", "first terms"
+// It also says "downloaded" for each data file. Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
 
 importScripts("calculator.js"); // made by Emscripten; defines createCalculator
 
@@ -15,12 +15,13 @@ const starting = createCalculator().catch((error) => {
 });
 fetch("data/snapshot.json")
   .then((response) => response.json())
-  .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences }))
+  .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences, date: snapshot.oeis_date }))
   .catch(() => {}); // the page then just doesn't say how many there are
 
 // The C++ code decides which data files it needs. This only downloads them.
 async function fetchFile(path) {
   const response = await fetch("data/" + path);
+  postMessage({ type: "downloaded", path });
   if (response.status === 404) return ""; // nothing about that thousand of A-numbers
   if (!response.ok) throw new Error(`The data file ${path} couldn't be downloaded (error ${response.status}).`);
   return response.text();
@@ -33,6 +34,19 @@ async function loadFiles(calculator, id) {
   }
 }
 
+// The page shows how the sequence begins. Slow or long terms aren't worth waiting for, so it stops at the first one.
+function listFirstTerms(calculator, { aNumber, known, firstN }) {
+  if (aNumber === listed) return;
+  listed = aNumber;
+  if (!known) return;
+  const terms = [];
+  calculator.start(calculator.readId(aNumber), `${firstN}..${Number(firstN) + 19}`, 0.5, 12);
+  for (let term; (term = calculator.nextTerm()) !== null && !term.failure; ) terms.push({ n: term.n, value: term.value });
+  postMessage({ type: "first terms", aNumber, terms });
+}
+
+let listed = ""; // the sequence whose first terms the page has
+
 async function handle(request) {
   const calculator = await starting;
   const id = calculator.readId(request.id);
@@ -41,8 +55,12 @@ async function handle(request) {
     return;
   }
   await loadFiles(calculator, id);
-  postMessage({ type: "sequence", ...calculator.describe(id) });
-  if (request.type !== "calculate") return;
+  const sequence = calculator.describe(id);
+  postMessage({ type: "sequence", ...sequence });
+  if (request.type !== "calculate") {
+    listFirstTerms(calculator, sequence);
+    return;
+  }
 
   const start = calculator.start(id, request.n, request.seconds, request.digits);
   postMessage({ type: "started", ...start });
@@ -50,6 +68,7 @@ async function handle(request) {
     for (let term; (term = calculator.nextTerm()) !== null; ) postMessage({ type: "term", ...term });
   }
   postMessage({ type: "done" });
+  listFirstTerms(calculator, sequence);
 }
 
 // One request at a time, in order.
