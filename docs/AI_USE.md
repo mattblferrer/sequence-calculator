@@ -5,6 +5,6 @@ This is which tool and model made what. The titles of the pull requests name the
 
 | Pull requests | Tool | Model |
 |---|---|---|
-| #1 - #43 | Claude Code | Claude Opus 5.6 |
+| #1 - #45 | Claude Code | Claude Opus 5.6 |
 
 A pull request with its own row used something else than its range says.
