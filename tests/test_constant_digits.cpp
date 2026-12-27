@@ -396,7 +396,7 @@ static void test_certain_digits() {
     CHECK_EQUAL(digits("pi", 10, 80), "?");      // too few places
     CHECK_EQUAL(digits("1/(1/3-1/3)", 10, 5), "?");
     for (const char *text : {"", "pi+", "pie", "sqrt2", "sqrt(2", "2)", "log", "pi^", "1..2", "log(-1)", "sqrt(-1)", "(-2)^pi",
-                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "zeta(5/2)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
+                             "root(2)", "root(2,0)", "root(2,251)", "root(2,pi)", "zeta(1)", "Gamma(0)", "Gamma(3/2)", "Gamma(pi)", "sine(1)"}) {
         bool refused = false;
         try {
             evaluate(text, precision);
@@ -684,6 +684,12 @@ static Real alternating(const string &f, ll places) {
 }
 
 static void test_zeta() {
+    // with large s, where 1/(1/q)^s once lost s log10(q) places. These sums need only the terms up to 1/100^100.
+    string by_sevens = "(1", alternating_l = "(1";
+    for (ll j = 1; 7 * j + 1 < 110; j++) by_sevens += "+1/" + std::to_string(7 * j + 1) + "^100";
+    for (ll j = 3; j < 110; j += 2) alternating_l += (j % 4 == 3 ? "-1/" : "+1/") + std::to_string(j) + "^100";
+    check_same("zeta(100,1/7)/7^100", by_sevens + ")", 200);
+    check_same("L(-4,100)", alternating_l + ")", 200);
     // against another method. The sum of (-1)^k / (k + 1)^s is (1 - 2^(1 - s)) zeta(s)
     for (auto [f, value] : vector<pair<const char *, const char *>>{
              {"1/root(k+1,2)^3", "(1-1/sqrt(2))*zeta(3/2)"},

@@ -241,7 +241,13 @@ vector<Real> zeta_derivatives(const Argument &given_s, const vector<Shift> &shif
     const bool at_1 = given_s.fraction && given_s.fraction->first == given_s.fraction->second;
     const bool fast = given_s.fraction && given_s.fraction->second == 1 && most <= 1;
     const double terms = (fast ? 2 : 1.2) * result_places + 20 + 2 * abs(about);
-    const Precision precision = result.more(15 + (ll)(max(0.0, 1 - about) * log10(terms) + most * log10(log(terms) + 1)));
+    // For a = p/q, the sum of 1/(q k + p)^s is multiplied by q^s, which needs that many more places.
+    double scale = 0;
+    for (const Shift &shift : shifts)
+        if (shift.a.fraction) scale = max(scale, max(0.0, about) * log10((double)shift.a.fraction->second));
+    if (scale > 150) throw EvalError(Failure::Internal, "zeta needs a smaller argument");
+    const Precision precision =
+        result.more(15 + (ll)(scale + max(0.0, 1 - about) * log10(terms) + most * log10(log(terms) + 1)));
     const double limit = -(double)precision.places();
 
     Sizes sizes{about, terms, most};
@@ -273,8 +279,10 @@ vector<Real> zeta_derivatives(const Argument &given_s, const vector<Shift> &shif
             const auto [first, q] = *a.fraction;
             sum = powers.sum(first, q, count);
             last = powers(count * q + first);
-            if (q > 1) {  // t = n / q
-                const Jet scale = power_of_real(one / q, s, most);
+            if (q > 1) {  // t = n / q, so t^-(s + e) = n^-(s + e) q^(s + e). q^s comes from q, as 1 / (1/q)^s would lose places.
+                const Argument minus_s = s.fraction ? Argument(-s.fraction->first, s.fraction->second, precision) : Argument(-s.value);
+                const Jet scale = Powers::with_logarithm(power_of_real(Real(q, precision), minus_s, 0)[0],
+                                                         -function_at("log", Real(q, precision)), most);
                 sum = sum * scale, last = last * scale;
             }
         }
@@ -333,7 +341,10 @@ vector<Real> zeta_derivatives(const Argument &given_s, const vector<Shift> &shif
 Real l_function(ll d, const Argument &s, int m, const Precision &result) {
     const ll q = abs(d);
     if (q < 3 || q > 10000 || (d % 4 != 0 && ((d % 4) + 4) % 4 != 1)) throw EvalError(Failure::Internal, "L needs a discriminant");
-    const Precision precision = result.more(10 + (ll)(3 * log10((double)q) + m * log10(log((double)q) + 1)));
+    // the sum is about q^s, and is multiplied by q^-s
+    const double scale = max(0.0, approximately(s.value)) * log10((double)q);
+    if (scale > 150) throw EvalError(Failure::Internal, "L needs a smaller argument");
+    const Precision precision = result.more(10 + (ll)(scale + 3 * log10((double)q) + m * log10(log((double)q) + 1)));
     vector<Shift> shifts;
     for (ll k = 1; k < q; k++)
         if (const int sign = kronecker(d, k)) shifts.push_back({Argument(k, q, precision), sign});
