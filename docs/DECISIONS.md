@@ -22,7 +22,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, physical constants such as the electron mass, and those that NOTES.md lists as too hard (since P9.2) are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
-| D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. |
+| D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. If a sequence ends before n = 7, its largest n. |
 | D18 | When does a sequence or batch count as checked or implemented? | **Only when every term matches the OEIS**, chosen by the developer: those in the entry, and those in the b-file. See PLAN.md, section 5. |
 | D19 | How are phases, families and batches named? | **P7.4** for step 4 of phase 7, and **LR-12** for batch 12 of linear recurrences, chosen by the developer. See PLAN.md, "IDs". |
 | D20 | What if the OEIS only conjectures a recurrence? | **Use another formula that it states as a fact, if there is one**, chosen by the developer: a formula for a(n), or a generating function or recurrence that isn't the one in doubt. It has to give every published term, in the entry and in the b-file. Having checked many terms, or a formula derived from the conjecture, doesn't count as a fact. Only without any of these, the recurrence is used and labeled Unproven. `scripts/oeis_formulas.py` decides that. |
@@ -52,3 +52,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-26, D25:** added.
 - **2026-12-26, D26:** added. It changes D22: the full check comes after merging.
 - **2026-12-26, D27:** added.
+- **2026-12-27, D17:** a sequence that ends before n = 7, such as n^(n^n), gets the time of its largest n.
