@@ -89,6 +89,7 @@ A370697 Decimal expansion of Sum_{p prime} 1/p!^p.
 A370722 a(n) = Sum_{k=0..floor(n/7)} binomial(n-4*k,3*k).
 A370742 Decimal expansion of Sum_{k>=2} H(k-1) * F(k) / (k*2^k), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number and F(k) = A000045(k) is the k-th Fibonacci number.
 A370743 Decimal expansion of Sum_{k>=2} H(k-1) * L(k) / (k*2^k), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number and L(k) = A000032(k) is the k-th Lucas number.
+A370746 Decimal expansion of Sum_{k>=1} 1/(k*phi(2*k)), where phi is the Euler totient function (A000010).
 A370754 a(n) = 2 + n^2*floor((n+3)/2) + floor(3*n/2).
 A370845 a(n) = (n-2)^n*n!.
 A370846 a(n) = 5 + 4^n + 3*((-i*sqrt(7) - 3)^n + (i*sqrt(7) - 3)^n)/2^n.
@@ -198,6 +199,7 @@ A371798 a(n) = Sum_{k=0..floor(n/2)} (-1)^k * binomial(2*n-2*k-1,n-2*k).
 A371801 Decimal expansion of Sum_{k>=0} (-1)^k / (k^2 + 2).
 A371802 Decimal expansion of Sum_{k>=0} (-1)^k / (k^2 + 3).
 A371803 Decimal expansion of Sum_{k>=0} (-1)^k / (k^2 + 4).
+A371804 Decimal expansion of Sum_{k>=0} (-1)^k / (k^2 + k + 1).
 A371813 a(n) = Sum_{k=0..n} (-1)^k * binomial(3*n-k-1,n-k).
 A371814 a(n) = Sum_{k=0..n} (-1)^k * binomial(4*n-k-1,n-k).
 A371815 a(n) = Sum_{k=0..floor(n/2)} (-1)^k * binomial(4*n-2*k-1,n-2*k).
@@ -241,6 +243,7 @@ A371937 Decimal expansion of Sum_{k>=0} (k+1)! / (2k)!.
 A371938 Decimal expansion of Sum_{k>=0} (k+2)! / (2k)!.
 A371941 Decimal expansion of Sum_{k>=0} (k+1)! / (2*k+1)!.
 A371942 Decimal expansion of Sum_{k>=0} (k+2)! / (2k+1)!.
+A371945 Decimal expansion of Sum_{k>=0} (-1)^k / (k^3 + 1).
 A371946 Decimal expansion of Sum_{k>=0} (-1)^k * (k+1)! / (2k+1)!.
 A371947 Decimal expansion of Sum_{k>=0} (-1)^k * (k+2)! / (2*k+1)!.
 A371983 Decimal expansion of Gamma(1/30).
@@ -269,6 +272,7 @@ A372240 a(n) = Product_{j=1..n} j^(floor(sqrt(j))).
 A372241 a(n) = Product_{j=1..n} j^(ceiling(sqrt(j))).
 A372242 a(n) = 10*Fibonacci(n) + (-1)^n.
 A372252 a(n) = A000045(n+1)*A000292(n) (product of a Fibonacci number and a tetrahedral number).
+A372253 Decimal expansion of Sum_{k>=0} (1 / (k^2 + k + 1)).
 A372255 a(1) = 1, a(n) = n*(n-2)! + n - 1.
 A372256 a(n) = (n-1)!/2^floor((n-1)/2) + floor((n-1)/2).
 A372264 a(n) = n! - n^2 + 2n - 1.
@@ -292,6 +296,11 @@ A372331 The number of infinitary divisors of the smallest number k such that k*n
 A372338 Decimal expansion of Sum_{k>=0} (k+2) / ((k+1)*(2k)!).
 A372339 Decimal expansion of Sum_{k>=0} (-1)^k * (k+2) / ((k+1)*(2*k)!).
 A372340 Decimal expansion of Sum_{k>=0} k /((k+1)*(2k)!).
+A372363 Decimal expansion of Sum_{k>=0} (-1)^k * k / (k^2+1).
+A372364 Decimal expansion of Sum_{k>=0} (-1)^k * k / (k^2+2).
+A372365 Decimal expansion of Sum_{k>=0} k / (k^3+1).
+A372366 Decimal expansion of Sum_{k>=0} (-1)^k*k / (k^3+1).
+A372367 Decimal expansion of Sum_{k>=0} (-1)^k*(k+1) / (k^2+1).
 A372379 The largest divisor of n whose number of divisors is a power of 2.
 A372380 The number of divisors of n that are numbers whose number of divisors is a power of 2.
 A372381 The number of divisors of the largest divisor of n whose number of divisors is a power of 2.
@@ -529,6 +538,7 @@ A374016 a(n) = 1 if n is a fourth power, else 0.
 A374039 a(n) = 1 if the 3-adic valuation of n is not 1, otherwise 0.
 A374043 a(n) = 1 if n is a non-multiple of 3 whose 2-adic valuation is a multiple of 3, otherwise 0.
 A374053 Multiplicative with a(3^k) = 0, a(p^(2k)) = 0 and a(p^(2k+1)) = 1 if p == 1 (mod 3), and a(p^(2k)) = 1 and a(p^(2k+1)) = 0, if p == -1 (mod 3).
+A374063 Decimal expansion of Sum_{n>=1} [sqrt(n^4+1)-sqrt(n^4-1)].
 A374083 Vertical moments of inertia of a unit lozenge tiling of the hexagon with side lengths n (see references for exact configuration).
 A374084 a(n) = (1 + (n+1)^2 + (n-2)*(-1)^n)/2.
 A374096 Number of edge covers of fan graph F_{1,n}.
@@ -608,6 +618,7 @@ A374776 Decimal expansion of (2 + gamma - log(Pi/4))/4.
 A374813 Decimal expansion of Sum_{k>=0} cos(2k*Pi/5)/2^k.
 A374814 Decimal expansion of Sum_{k>=0} cos(3k*Pi/5)/2^k.
 A374815 Decimal expansion of Sum_{k>=0} cos(4k*Pi/5)/2^k.
+A374831 Decimal expansion of Product_{p prime} (1 - (1/(p*(p - 1)))*p^2/(p^2 + 1)).
 A374837 Decimal expansion of Bezdek and Daróczy-Kiss's upper bound for the surface area density of a unit ball in any face cone of a Voronoi cell in an arbitrary packing of unit balls in the Euclidean 3-space.
 A374838 Decimal expansion of Bezdek and Daróczy-Kiss's lower bound for the surface area of any Voronoi cell in an arbitrary packing of unit balls in the Euclidean 3-space.
 A374844 a(n) = n! * Sum_{k=1..n} k^k / k!.
@@ -678,6 +689,7 @@ A375319 Expansion of (1 + x)/(1 - x^3*(1 + x)^3).
 A375320 Expansion of (1 + x)/(1 - x^3*(1 + x)^4).
 A375321 Expansion of (1 + x)^2/(1 - x^3*(1 + x)^3).
 A375325 a(n) is the number of divisors of n which are Loeschian numbers (A003136).
+A375340 Decimal expansion of Sum_{p prime} ((2*p-1)/((p+1)*(p-1)^2)).
 A375352 Numbers k such that 14*k + 2 is a square.
 A375362 Expansion of 1/( (1 + x) * (1 - x*(1 + x)^3) ).
 A375363 Expansion of 1/( (1 + x)^2 * (1 - x*(1 + x)^3) ).
@@ -901,6 +913,7 @@ A377522 Decimal expansion of 1/3 - sqrt(3)/(4*Pi).
 A377542 Decimal expansion of Gamma(1/4)^4/(16*Pi^2).
 A377557 Decimal expansion of 2*Pi^3/(81*sqrt(3)) + 13*zeta(3)/27.
 A377558 Decimal expansion of Pi^3/64 + 7*zeta(3)/16.
+A377559 Decimal expansion of Sum_{k>=0} 1/(5*k + 1)^3.
 A377560 Decimal expansion of Pi^3/(36*sqrt(3)) + 91*zeta(3)/216.
 A377567 Decimal expansion of 3*zeta(3)/2 + 12*log(2) - 10.
 A377573 Cogrowth sequence for the 14-element dihedral group D7 = <S,T | S^7, T^2, (ST)^2>.
@@ -1026,6 +1039,7 @@ A378221 Dirichlet inverse of sigma(A003961(n)), where A003961 is fully multiplic
 A378228 Dirichlet inverse of A341528, where A341528(n) = n * sigma(A003961(n)), and A003961 is fully multiplicative with a(prime(i)) = prime(i+1).
 A378229 Dirichlet inverse of A341529, where A341529(n) = sigma(n) * A003961(n), and A003961 is fully multiplicative with a(prime(i)) = prime(i+1).
 A378248 Number of sets of chess pieces whose collective material value adds to n.
+A378268 Decimal expansion of Sum_{p prime} log(1+1/p)/(p*(p-1)).
 A378296 Number of cyclic edge cuts in the n-ladder graph.
 A378311 Number of cyclic edge cuts in the n-prism graph.
 A378312 Number of cyclic edge cuts in the n-Moebius ladder graph.
@@ -1063,6 +1077,7 @@ A378461 a(n) = Sum_{k=0..n} binomial(n+k-1,k) * binomial(2*n+2*k-1,n-k).
 A378462 a(n) = Sum_{k=0..floor(n/2)} binomial(n+k-1,k) * binomial(2*n+k-1,n-2*k).
 A378463 a(n) = Sum_{k=0..floor(n/3)} binomial(n+k-1,k) * binomial(2*n-k-1,n-3*k).
 A378464 a(n) = Sum_{k=0..floor(n/3)} binomial(n+k-1,k) * binomial(2*n-1,n-3*k).
+A378482 Decimal expansion of 1/(8*log(2)*A005597), where A005597 is the twin prime constant C_2.
 A378497 a(n) is the number whose base-4 digits are 1 followed by the first n-1 terms of the periodic sequence with initial period 2,0,3.
 A378499 a(n) is the number whose base-4 digits are 1 followed by the first n-1 terms of the periodic sequence with initial period 0,3,2.
 A378502 a(n) is the number whose base-4 digits are 1 followed by the first n-1 terms of the periodic sequence with initial period 3,2,0.
