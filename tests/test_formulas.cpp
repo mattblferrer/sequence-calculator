@@ -738,6 +738,16 @@ static void test_memory() {
     check_memory("sum(k=1,n,sum(j=1,k,j*k))", LAST, [&](ll n) {
         return sum(1, n, [](ll k) { return BigInt(k * k * (k + 1) / 2); });
     });
+    // terms of 64 bits where the total needs more, and where the later terms do too
+    check_memory("sum(k=0,n,k*10^17)", LAST, [&](ll n) { return sum(0, n, [](ll k) { return power_of(10, 17) * k; }); });
+    check_memory("sum(k=0,n,(-1)^k*k^12)", LAST, [&](ll n) {
+        return sum(0, n, [](ll k) { return power_of(k, 12) * (k % 2 ? -1 : 1); });
+    });
+    check_memory("product(k=1,n,2*k-n%2)", LAST, [](ll n) {
+        BigInt product = 1;
+        for (ll k = 1; k <= n; k++) product *= 2 * k - n % 2;
+        return product;
+    });
     // real numbers: the sum of the square roots, with 40 digits
     check_memory("floor(sum(k=1,n,sqrt(k)))", LAST, [&](ll n) {
         const BigInt one = power_of(10, 40);
@@ -774,7 +784,8 @@ static void test_memory() {
 // What it remembers still has to be right after a calculation that stopped halfway.
 static void test_memory_after_errors() {
     const string formulas[]{"sum(k=0,n,binomial(n,k)*binomial(2*n+k,k)*2^k)", "n!*sum(k=1,n,1/k)", "sum(k=0,n,stirling2(n,k)*k!)",
-                            "1+sum(k=1,n,product(j=1,k,floor(n/j)))", "floor(sum(k=1,n,sqrt(k)))"};
+                            "1+sum(k=1,n,product(j=1,k,floor(n/j)))", "floor(sum(k=1,n,sqrt(k)))",
+                            "sum(k=0,20*n,k*10^15)"};
     for (const string &formula : formulas) {
         const NativeSequence sequence = formula_sequence(formula, 0);
         const ComputeOne several = sequence.remembering();

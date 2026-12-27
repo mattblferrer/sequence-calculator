@@ -366,6 +366,18 @@ static void test_rules() {
     check("1,formula,,1000,0,\"if(before(a(n-1))>0,n-1-before(a(n-1)),0)\"", van_eck);
     check("1,formula,,1000,1,\"least(k=1,and(not(used(k)),gcd(k,a(n-1))=1))\"", primes_first);
     check("1,formula,,1000,1,count(a(n-1))", counts);
+    // The first sum goes on from that of the term before. The second can't, because used(k) changes.
+    vector<ll> sums{1}, different{1};
+    for (ll n = 2; n <= (ll)count; n++) {
+        ll sum = 0, used = 0;
+        for (ll k = 1; k < n; k++) sum += k * sums[(size_t)k - 1], used += has(different, k);
+        sums.push_back(1 + sum % 1000);
+        different.push_back(used + 1 + n % 3);
+    }
+    check("1,formula,,1000,1,\"1+sum(k=1,n-1,k*a(k))%1000\"", sums);
+    check("1,formula,,1000,1,\"sum(k=1,n-1,used(k))+1+n%3\"", different);
+    // Down from n, where the same sum starts for a(floor(n/2)) before that for n ends: a(n) = 3 a(floor(n/2)) + 6
+    CHECK_EQUAL(row_value("A000001,0,formula,,,1,\"sum(k=1,3,a(floor(n/2))+k)\"", "1000000"), std::to_string(4 * 3486784401LL - 3));
     // a(n) = a(n-1) + b(n-1), where b has the numbers that aren't in a
     while (missing.size() < count) {
         ll other = 0;
