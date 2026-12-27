@@ -50,7 +50,8 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - Products with roots use Shoup's method instead of Montgomery reduction. That was 1.3 times faster.
   - `-msimd128` for the whole program made the regular NTT 13% slower, and other sequences no faster.
 - **The page needs a browser with SIMD128:** Chrome 95, Firefox 100 or Safari 16.4 (March 2023). Before, Safari 15.2
-  was enough. Older ones can't load the calculator, and the page says so. A second build without SIMD would fix that.
+  was enough. Older ones can't load the calculator, and the page says so. A second build without SIMD would
+  fix that. The developer decided to leave it out for now.
 - **AVX2 for the command line** (P11.6): an earlier prototype was 2.1 to 4.0 times faster than the old NTT for products
   and 2.7 to 4.4 times for squares, not counting the old one's problem with `-O3`. The regular NTT is faster now, so
   measure again what AVX2 adds. Shoup's method probably helps there too.
