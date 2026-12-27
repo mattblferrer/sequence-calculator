@@ -54,6 +54,42 @@ def test_largest():
             assert result.returncode == code and text in result.stdout, (largest, result.stdout, result.stderr)
 
 
+def test_many():
+    """More sequences than threads, some with long b-files and some without: they are printed in order, every term is
+    compared, and a failure only counts for its own sequence."""
+    ids, wrong, missing = range(999000, 999300), {999007, 999150, 999299}, {999000, 999151}
+    entries, table, listed, compared = [], [TABLE_HEADER], [], 0
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        for made in ("terms", "bfiles", "tables"):
+            (folder / made).mkdir()
+        for id in ids:
+            entries.append(f"A{id} 0 1,1,1,1,1 Made up\n")
+            table.append(f"A{id},0,series,,0 1 0 10000,,1/(1-x)\n")
+            compared += 5
+            if id % 3 == 0 or id in wrong | missing:
+                listed.append(f"A{id}\n")
+            if (id % 3 == 0 or id in wrong) and id not in missing:
+                count = 3000 if id % 50 == 0 else id % 7 + 1
+                last = 2 if id in wrong else 1
+                (folder / "bfiles" / f"b{id}.txt").write_text(
+                    "".join(f"{n} {last if n == count - 1 else 1}\n" for n in range(count)))
+                compared += count
+        (folder / "terms" / "999.txt").write_text("".join(entries))
+        (folder / "tables" / "999.csv").write_text("".join(table))
+        (folder / "bfiles.txt").write_text("".join(listed))
+        (folder / "snapshot.json").write_text("{}")
+        command = [sys.argv[1], "--only", ",".join(f"A{id}" for id in ids), "--reference", name, "--tables", name]
+        result = subprocess.run(command, capture_output=True, text=True)
+    *lines, terms, summary = result.stdout.splitlines()
+    assert result.returncode == 1 and summary == f"300 checked, {len(wrong | missing)} failed", result.stdout[-500:]
+    assert [line[:7] for line in lines] == [f"A{id}" for id in ids], "not in order"
+    assert {int(line[1:7]) for line in lines if line.endswith(", 1 wrong")} == wrong, lines
+    assert {int(line[1:7]) for line in lines if "b-file isn't there" in line} == missing, lines
+    assert sum(line.endswith(", 0 wrong") for line in lines) == len(ids) - len(wrong | missing), lines
+    assert terms == f"{compared} terms compared", (terms, compared)
+
+
 def test_time(folder):
     """Every sequence gets a time, also n^(n^n), which has too many digits at n = 7."""
     (folder / "tables").mkdir()
@@ -67,6 +103,7 @@ def test_time(folder):
 
 def main():
     test_largest()
+    test_many()
     good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
     bad, known = good.replace("2 1 #", "2 5 #"), 'A000045,2,1,"why, in words"\n'
     with tempfile.TemporaryDirectory() as name:
@@ -76,6 +113,7 @@ def main():
             (1, "1 wrong", {"bfile": good.replace("2 1 #", "2 5 #")}),
             (1, "1 wrong", {"bfile": good, "entry": "A000045 0 0,1,1,2,4 Fibonacci numbers"}),
             (1, "b-file isn't there", {}),
+            (1, "1 wrong", {"bfile": good.replace("2 1 #", "2 1x #")}),  # a damaged number
             (0, "6 published terms, 0 wrong", {"listed": "A000040\n"}),  # the OEIS has no b-file for it
             (1, "start at n = 1", {"bfile": good, "entry": "A000045 1 0,1,1,2 Fibonacci numbers"}),
             (1, "no bfiles.txt", {"listed": ""}),

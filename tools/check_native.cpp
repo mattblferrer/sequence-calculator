@@ -9,8 +9,9 @@
 //   --tables DIR                          has tables/ in it (default web/data)
 //   --wrong-bfiles FILE                   the b-files that are known to be wrong (default tools/wrong_bfiles.csv)
 
-#include <atomic>
 #include <chrono>
+#include <condition_variable>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -57,13 +58,15 @@ static map<int, WrongBfile> read_wrong_bfiles(const fs::path &path) {
     return found;
 }
 
-// One sequence. The threads share its terms, because a single one would take minutes for some of the long lists.
+// One sequence. The threads share its terms in pieces, because a single one would take minutes for some of the long lists.
 struct Check {
     const NativeSequence *native;
     string text, problem;  // the line to print about it, and why it failed without a wrong term
     vector<pair<Num, Num>> terms;  // n and a(n), first those in the b-file
     size_t in_bfile = 0;
     set<size_t> wrong;  // which of the terms
+    size_t left = 0;    // pieces that aren't done yet
+    bool done = false;
 };
 
 struct Piece {
@@ -136,35 +139,24 @@ static void run(const Piece &piece, mutex &lock) {
     }
 }
 
-// Compares all terms of these sequences, on all cores but two.
-static void run_all(vector<Check> &checks) {
+static vector<Piece> split(Check &check) {
     static constexpr size_t PIECE = 50;  // each has a time limit, also in the slow sanitizer build
     static constexpr size_t SAMPLES = 40;
     vector<Piece> pieces;
-    for (Check &check : checks) {
-        const size_t count = check.terms.size();
-        if (check.native->list && count) {
-            // One calculation gives every term. Some are computed alone too, as for a single n on the page.
-            pieces.push_back({&check, 0, count, true});
-            if (check.native->slow_alone) {  // halfway, a quarter of the way, ..., so together they take less than the list
-                for (size_t i = count; i > 0;) i /= 2, pieces.push_back({&check, i, i + 1});
-            }
-            else for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
-            continue;
+    const size_t count = check.terms.size();
+    if (check.native->list && count) {
+        // One calculation gives every term. Some are computed alone too, as for a single n on the page.
+        pieces.push_back({&check, 0, count, true});
+        if (check.native->slow_alone) {  // halfway, a quarter of the way, ..., so together they take less than the list
+            for (size_t i = count; i > 0;) i /= 2, pieces.push_back({&check, i, i + 1});
         }
-        // What a piece remembers helps with its next terms, so those can be longer. The first of each is computed alone.
-        const size_t length = check.native->remembering ? max(PIECE, count / SAMPLES) : PIECE;
-        for (size_t from = 0; from < count; from += length) pieces.push_back({&check, from, min(from + length, count)});
+        else for (size_t i = 0; i < count; i += count / SAMPLES + 1) pieces.push_back({&check, i, i + 1});
+        return pieces;
     }
-    atomic<size_t> next = 0;
-    mutex lock;
-    vector<thread> workers;
-    for (int i = 0; i < max(1, (int)thread::hardware_concurrency() - 2); i++) {
-        workers.emplace_back([&] {
-            for (size_t at; (at = next++) < pieces.size();) run(pieces[at], lock);
-        });
-    }
-    for (thread &worker : workers) worker.join();
+    // What a piece remembers helps with its next terms, so those can be longer. The first of each is computed alone.
+    const size_t length = check.native->remembering ? max(PIECE, count / SAMPLES) : PIECE;
+    for (size_t from = 0; from < count; from += length) pieces.push_back({&check, from, min(from + length, count)});
+    return pieces;
 }
 
 // Takes the wrong terms of a b-file that is known to be wrong out of those that count, and says how many there are. If
@@ -182,9 +174,88 @@ static void allow(Check &check, const WrongBfile &known) {
     check.wrong.erase(check.wrong.begin(), entry);
 }
 
+// Checks the sequences on all cores, and prints them in order. Each thread takes the next piece of a sequence that is
+// open. If there is none, it opens the next one. So none of them waits for a slow sequence, and only a few are open at a
+// time: the b-files of all of them together may not fit in memory.
+class Checker {
+public:
+    Checker(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference,
+            const set<string> &with_bfile, const map<int, WrongBfile> &wrong_bfiles)
+        : engine(engine), reference(reference), with_bfile(with_bfile), wrong_bfiles(wrong_bfiles), checks(sequences.size()) {
+        for (size_t i = 0; i < checks.size(); i++) checks[i].native = sequences[i];
+    }
+
+    int run_all() {  // how many failed
+        vector<thread> workers;
+        for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++) workers.emplace_back([this] { work(); });
+        for (thread &worker : workers) worker.join();
+        return failed;
+    }
+
+    size_t terms = 0;  // compared so far
+
+private:
+    void work() {
+        unique_lock<mutex> guard(lock);
+        while (true) {
+            if (!pieces.empty()) {
+                const Piece piece = pieces.front();
+                pieces.pop_front();
+                guard.unlock();
+                run(piece, lock);
+                guard.lock();
+                if (--piece.check->left == 0) finish(*piece.check);
+            }
+            else if (opened < checks.size()) {
+                Check &check = checks[opened++];
+                guard.unlock();
+                vector<Piece> parts;
+                try {
+                    prepare(check, engine, with_bfile.count(a_number(check.native->id)), reference);
+                    parts = split(check);
+                }
+                catch (const exception &error) {  // such as a b-file that can't be read
+                    check.problem = string("stopped with an error: ") + error.what();
+                }
+                guard.lock();
+                check.left = parts.size();
+                pieces.insert(pieces.end(), parts.begin(), parts.end());
+                if (parts.empty()) finish(check);
+                changed.notify_all();
+            }
+            else if (printed == checks.size()) return;
+            else changed.wait(guard);  // the last sequences may still get pieces
+        }
+    }
+
+    // with the lock
+    void finish(Check &check) {
+        const auto known = wrong_bfiles.find(check.native->id);
+        if (known != wrong_bfiles.end() && check.problem.empty()) allow(check, known->second);
+        check.text += check.problem.empty() ? std::to_string(check.wrong.size()) + " wrong" : check.problem;
+        failed += !check.wrong.empty() || !check.problem.empty();
+        terms += check.terms.size();
+        vector<pair<Num, Num>>().swap(check.terms);  // "= {}" would keep the memory
+        check.done = true;
+        for (; printed < checks.size() && checks[printed].done; printed++) cout << checks[printed].text << "\n";
+        if (printed == checks.size()) changed.notify_all();
+    }
+
+    const Engine &engine;
+    const fs::path &reference;
+    const set<string> &with_bfile;
+    const map<int, WrongBfile> &wrong_bfiles;
+
+    mutex lock;  // for all of these, and for what the pieces of a sequence find
+    condition_variable changed;
+    vector<Check> checks;
+    deque<Piece> pieces;
+    size_t opened = 0, printed = 0;
+    int failed = 0;
+};
+
 static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference,
                      const map<int, WrongBfile> &wrong_bfiles) {
-    static constexpr size_t GROUP = 50;  // the b-files of all sequences together don't fit in memory
     set<string> with_bfile;
     istringstream listed(read_file(reference / "bfiles.txt"));
     for (string id; listed >> id;) with_bfile.insert(id);
@@ -192,26 +263,9 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
         cout << "there is no bfiles.txt in " << reference.string() << ": run scripts/import_oeis.py\n";
         return 1;
     }
-
-    int failed = 0;
-    size_t terms = 0;
-    for (size_t start = 0; start < sequences.size(); start += GROUP) {
-        vector<Check> checks(min(GROUP, sequences.size() - start));
-        for (size_t i = 0; i < checks.size(); i++) {
-            checks[i].native = sequences[start + i];
-            prepare(checks[i], engine, with_bfile.count(a_number(checks[i].native->id)), reference);
-        }
-        run_all(checks);
-        for (Check &check : checks) {
-            const auto known = wrong_bfiles.find(check.native->id);
-            if (known != wrong_bfiles.end() && check.problem.empty()) allow(check, known->second);
-            cout << check.text
-                 << (check.problem.empty() ? std::to_string(check.wrong.size()) + " wrong" : check.problem) << "\n";
-            failed += !check.wrong.empty() || !check.problem.empty();
-            terms += check.terms.size();
-        }
-    }
-    cout << terms << " terms compared\n" << sequences.size() << " checked, " << failed << " failed\n";
+    Checker checker(engine, sequences, reference, with_bfile, wrong_bfiles);
+    const int failed = checker.run_all();
+    cout << checker.terms << " terms compared\n" << sequences.size() << " checked, " << failed << " failed\n";
     return failed ? 1 : 0;
 }
 
