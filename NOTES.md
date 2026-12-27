@@ -367,6 +367,39 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other
   fractions.
 
+## Other recurrences
+
+- **RC-1:** 97 of the 100 are native, 93 of them new. All of their terms match the OEIS, b-files included. 83 are rows
+  that `formulas.py` reads from the entries, in 4 KB. The other 10 are in the code.
+- **Earlier terms in the language:** a formula for a(n) can have `a(n-1)`, `a(a(n-1))`, or `a(k)` in a sum. Then it is a
+  recurrence, and `src/native/formulas.cpp` calculates its terms in order from the first ones:
+  - If it only has terms a fixed distance back, such as `a(n-3)`, then older ones aren't kept.
+  - If it only has terms at about n/2 or further back, such as `a(floor(n/2))`, it goes down from n. It needs few terms
+    then, so n can be up to 10^18.
+- **Reading them:** `oeis_closed_forms.py` also reads formulas for a(n+1) or a(n+2), and equations such as
+  `n*a(n) - (2*n-1)*a(n-1) + 3*a(n-2) = 0`, which it solves for the term that is furthest on. It only does that for RC, so
+  the table of FM stays the same.
+- **Choosing one:** `fit_formula` compares each term with what the known ones before it give. If an entry has both a
+  recurrence and a formula without earlier terms, it takes the one that gets further. A recurrence can have up to 12 first
+  terms, and a formula 4.
+- **The largest n** is exact up to 100, because the terms can double their length with each n. A000278 ends at n = 45.
+- **In the code:** A003687, A003820, A003821, A004208 and A002121 are formulas too, but they couldn't be read, or there
+  are too few terms to choose one by. A002987, A003318, A003044, A003045 and A004978 have a few lines each.
+- **A002987:** the name says "for all 1 < k < n", but the terms also need k = 1. Without it, a(4) would be 2, not 4.
+- **Time:** at the largest n of each row, under 5 seconds on a cloud machine.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000458 a(n) = sigma(a(n-1)) + sigma(a(n-2)) | its b-file needs the factors of numbers with up to 63 digits |
+  | A003508 a(n-1) + 1 + its distinct prime factors | the last 253 terms of its b-file are above 2^63, too large for `factorize` |
+  | A000916 smallest number with n + 2 letters in English | not a recurrence, and it needs the names of numbers |
+
+- **The other 62 batches:** of 160 random sequences, 53 could be read, without comparing their b-files. Most of the others
+  are rules in words. By their names, 943 of the 6,051 take the smallest or least number with a property, 899 have a
+  condition with "if" or "otherwise", 521 are about digits, and 247 are "complementary equations" with a second sequence
+  b(n). These overlap.
+
 ## Digits of constants
 
 - **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files

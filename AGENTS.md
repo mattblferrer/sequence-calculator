@@ -235,6 +235,9 @@ python scripts/fetch_bfiles.py path\to\oeisdata FM-2
 python scripts/formulas.py path\to\oeisdata build\native\fit_formula FM-2    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
+The same script makes the rows of RC, where the formulas can also have earlier terms, such as `n*a(n-1)+1`. A batch takes
+about 1.5 minutes.
+
 The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
 almost all of it to compare digits:
 
