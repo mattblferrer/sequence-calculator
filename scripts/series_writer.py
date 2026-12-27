@@ -26,8 +26,12 @@ OF_NUMBERS = {"binomial": "binomial", "C": "binomial", "Fibonacci": "F", "fibona
 # Theta functions of y, as Ramanujan's f(a, b)
 RAMANUJAN = {"phi": "theta({y},{y})", "psi": "theta({y},{b}^3)", "f": "theta({y},-{b}^2)",
              "chi": "theta({y},{y})/theta({y},-{b}^2)"}  # b is y in brackets, if it needs them
-EISENSTEIN = {"E_2": "1-24*sum(n=1,n*{b}^n/(1-{b}^n))", "E_4": "1+240*sum(n=1,n^3*{b}^n/(1-{b}^n))",
-              "E_6": "1-504*sum(n=1,n^5*{b}^n/(1-{b}^n))"}
+# Eisenstein series: 1 - 2k/B_k times the sum of n^(k-1) y^n / (1 - y^n), where B_k is a Bernoulli number
+EISENSTEIN = {f"E_{k}": f"1{factor}*sum(n=1,n{f'^{k - 1}' * (k > 2)}*{{b}}^n/(1-{{b}}^n))" for k, factor in {
+    2: "-24", 4: "+240", 6: "-504", 8: "+480", 10: "-264", 12: "+65520/691", 14: "-24", 16: "+16320/3617",
+    18: "-28728/43867", 20: "+13200/174611", 22: "-552/77683", 24: "+131040/236364091"}.items()}
+# Other modular forms, as x^e times a series: the cusp form Delta, and Klein's j = E_4^3 / Delta
+MODULAR = {"Delta": (1, "eta({b})^24"), "j": (-1, f"({EISENSTEIN['E_4']})^3/eta({{b}})^24")}
 
 # How tightly the last operator of a text binds
 SUM_OR_SIGN, PRODUCT, POWER, SINGLE = range(4)
@@ -51,9 +55,12 @@ class Writer:
     """Writes a tree. The result is (e, text), for x^e times the text. e is 0 almost always, but q^(-1/3) or eta(q^2)
     have a power of x that isn't in the calculator's language, and it often cancels, or says which term is first."""
 
-    def __init__(self, variables="x", ramanujan=False, unknown=None, definitions=None, start=None, term=None):
+    def __init__(self, variables="x", ramanujan=False, unknown=None, definitions=None, start=None, term=None,
+                 modular=False, low=False):
         self.variables, self.ramanujan, self.unknown = variables, ramanujan, unknown
         self.definitions, self.start = definitions or {}, start
+        self.low = low          # can the series start with x^-1 or so? Then f(x)/x keeps the power of x apart
+        self.modular = modular  # are Delta and j modular forms, and not something else?
         self.term = term    # the name of the n in a(n) = [x^n] (1+x)^n, which is N in the language
         self.indices = {}   # the name of an index in the entry: n or k in the language
         self.x = "x"        # what the variable stands for: something else inside of G(x^2)
@@ -72,6 +79,8 @@ class Writer:
         if exponent.denominator != 1:
             raise Unreadable("a fractional power of x")
         power = "x" if abs(exponent) == 1 else f"x^{abs(exponent)}"
+        if text == "1" and exponent > 0:
+            return power
         text = bracketed(text, PRODUCT)
         return f"{power}*{text}" if exponent > 0 else f"{text}/{power}"
 
@@ -86,7 +95,7 @@ class Writer:
             return True
         if tree[0] in ("name", "call"):
             name = tree[1].rstrip("'")
-            if name == self.unknown or name in self.definitions or name in EISENSTEIN:
+            if name == self.unknown or name in self.definitions or name in EISENSTEIN or self.is_modular(name):
                 return True
             if tree[0] == "name" and re.fullmatch(r"A\d{6}", name):
                 return True
@@ -98,6 +107,10 @@ class Writer:
         kind = tree[0]
         if kind == "number":
             return Fraction(0), str(tree[1])
+        if kind == "name" and self.is_modular(tree[1]):
+            return self.modular_form(tree[1], ("name", self.variables[0]))
+        if kind == "name" and self.is_defined(tree[1]):
+            return self.defined(tree[1], self.x)
         if kind == "name":
             return Fraction(0), self.name(tree[1])
         if kind == "negative":
@@ -121,6 +134,17 @@ class Writer:
             raise Unreadable("a list")
         return self.call(tree[1], tree[2])
 
+    def is_defined(self, name):
+        return name in self.definitions and name not in self.indices and name not in self.variables and (
+            name != self.unknown)
+
+    def is_modular(self, name):
+        return self.modular and name in MODULAR and name not in self.indices and name not in self.definitions
+
+    def modular_form(self, name, tree):
+        exponent, text = MODULAR[name]
+        return exponent * self.monomial(tree), text.format(b=bracketed(self.text(tree)))
+
     def at_x(self, text):
         """The series with self.x in place of x"""
         return text if self.x == "x" else f"compose({text},{self.x})"
@@ -137,14 +161,14 @@ class Writer:
             return self.x
         if name == self.unknown:
             return self.of_unknown(self.x)
-        if name in self.definitions:
-            return self.defined(name, self.x)
         if name == self.term:
             return "N"
         if re.fullmatch(r"A\d{6}", name):
             return self.sequence(int(name[1:]))
         if name in EISENSTEIN:
             return EISENSTEIN[name].format(b=bracketed(self.x))
+        if name.rstrip("'") in EISENSTEIN and self.x == "x":  # the derivatives E_4' and E_4''
+            return self.series_at(self.name(name.rstrip("'")), "x", name.count("'"))
         raise Unreadable(f"the name {name}")
 
     def sum(self, sign, a, b):
@@ -157,7 +181,7 @@ class Writer:
 
     def product(self, sign, a, b):
         (first, left), (second, right) = self.write(a), self.write(b)
-        if sign == "/" and constant(a) is not None and self.x == "x":  # 1/x and 2/x^3 have no series of their own
+        if sign == "/" and (constant(a) is not None or self.low) and self.x == "x":  # 1/x and 2/x^3 have no series
             if self.is_variable(b):
                 return first - 1, left
             if b[0] == "^" and self.is_variable(b[1]) and (exponent := constant(b[2])) is not None:
@@ -189,6 +213,12 @@ class Writer:
             sign = "+" if kind == "sum" else "*"
             return (f"{self.large_operator(kind, index, ('number', 0), None, up)}{sign}"
                     f"{self.large_operator(kind, index, ('number', 1), None, down)}")
+        if kind == "product" and last is None and term[0] in ("*", "/"):
+            # Product_{n>=1} (1-x^n)^6 * E_4(x): what has no n in it comes after the product
+            inside, after = without_index(term, index)
+            if self.has_variable(after) and inside != ("number", 1):
+                exponent, text = self.product("*", (kind, index, first, last, inside), after)
+                return self.flat((exponent, text))
         letter = self.free_letter("n" if last is None else "d" if last == "divisors" else "k")
         if (number := constant(first)) is not None:
             first = "number", number  # 1 for 0+1
@@ -271,7 +301,7 @@ class Writer:
         if self.unknown and plain == self.unknown and len(arguments) == 1:
             return zero, self.of_unknown(self.text(only), name.count("'"))
         if plain in self.definitions and len(arguments) == 1:
-            return zero, self.defined(plain, self.text(only), name.count("'"))
+            return self.defined(plain, self.text(only), name.count("'"))
         if name in self.indices or name in self.variables or name in CONSTANTS or name == self.term:  # x(1+x)
             if len(arguments) != 1:
                 raise Unreadable("a product with a comma")
@@ -310,7 +340,7 @@ class Writer:
         raise Unreadable("a double factorial")
 
     def series_function(self, name, arguments):
-        only = arguments[-1]
+        only, plain = arguments[-1], name.rstrip("'")
         zero = Fraction(0)
         if self.ramanujan and name == "f" and len(arguments) == 2:
             return zero, f"theta({self.text(arguments[0])},{self.text(only)})"
@@ -344,6 +374,10 @@ class Writer:
             return zero, RAMANUJAN[name].format(y=self.text(only), b=bracketed(self.text(only)))
         if name in EISENSTEIN:
             return zero, EISENSTEIN[name].format(b=bracketed(self.text(only)))
+        if self.is_modular(name):
+            return self.modular_form(name, only)
+        if plain in EISENSTEIN and self.is_variable(only):
+            return zero, self.name(name)
         if name in REVERSION or name.lower() in ("integral", "derivative"):
             before, self.x = self.x, "x"
             try:
@@ -387,31 +421,36 @@ class Writer:
         return series if y == "x" else f"A({y})" if series == "A" else f"compose({series},{y})"
 
     def defined(self, name, y, derivatives=0):
-        """G(y), where the entry says what G(x) is. If that has a G(x) in it again, it is an equation to solve."""
+        """G(y), where the entry says what G(x) is. If that has a G(x) in it again, it is an equation to solve. A power
+        of x stays apart, so that 1/G + G works for G = x + ..., which starts with 1/x."""
         if name in self.inside:
             if name != self.inside[-1]:
                 raise Unreadable("two series that are defined by each other")
             self.recursive = True
-            return self.series_at("A", y, derivatives)
+            return Fraction(0), self.series_at("A", y, derivatives)
         body = self.definitions[name]
         if y != "x" and not derivatives and not self.uses_function(body, name):
             try:
                 return self.definition(name, body, y)  # often shorter
             except Unreadable:
                 pass
-        return self.series_at(self.definition(name, body, "x"), y, derivatives)
+        found = self.definition(name, body, "x")
+        if y == "x" and not derivatives:
+            return found
+        return Fraction(0), self.series_at(self.flat(found), y, derivatives)
 
     def definition(self, name, body, x):
         before = self.x, self.has_unknown, self.indices
         self.x, self.has_unknown, self.indices, self.recursive = x, False, {}, False
         self.inside.append(name)
         try:
-            text = self.text(body)
+            found = self.write(body)
             if not self.recursive:
-                return text
+                return found
+            text = self.flat(found)
             if self.has_unknown:  # inside of solve, A means something else
                 raise Unreadable("an unknown series in the equation of another one")
-            return f"solve(A={text},{self.start})"
+            return Fraction(0), f"solve(A={text},{self.start})"
         finally:
             self.inside.pop()
             self.recursive = False
@@ -423,6 +462,19 @@ class Writer:
 
 def exponential(name):
     return f"sum(n=0,{name}(n)*x^n/n!)"
+
+
+def without_index(tree, index):
+    """(a, b), where the tree is a times b and b doesn't have the index in it"""
+    one = "number", 1
+    if index not in names_in(tree):
+        return one, tree
+    if tree[0] not in ("*", "/"):
+        return tree, one
+    (a, b), (c, d) = (without_index(part, index) for part in tree[1:])
+    if tree[0] == "*":
+        return product_of(a, c), product_of(b, d)
+    return tuple(over if below == one else ("/", over, below) for over, below in ((a, c), (b, d)))
 
 
 def product_of(a, b):

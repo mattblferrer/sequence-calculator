@@ -59,6 +59,7 @@ WORDS = {"the", "is", "of", "and", "where", "with", "be", "e", "o", "that", "fro
 WHERE = re.compile(r"\b(?:where|with|and|such that|if|when)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z])(?:\(([a-z])\))? *:?= *")
 VARIABLE = re.compile(r"\bin powers? of ([a-z])\b")
+MODULAR_FORMS = re.compile(r"\bE_\d|Eisenstein|\bj\b.*(?:modular|invariant|A000521)|Delta\b.*(?:Ramanujan|A000594)")
 THETA = re.compile(r"\btheta_([234])\((?:(\d*)z|[qxz](?:\^(\d+))?)\)")  # of 3z, or of q^3
 TOO_MUCH = 400  # characters of a formula
 
@@ -99,9 +100,18 @@ def definitions_in(line, unknown):
     return found
 
 
+EISENSTEIN_NAMES = re.compile(r"\bE(\d+)\b|\b([PQR])(?=\()")
+
+
+def eisenstein_name(match):  # E6, and Ramanujan's P, Q and R
+    return f"E_{match[1] or {'P': 2, 'Q': 4, 'R': 6}[match[2]]}"
+
+
 def readings(line):
     """(kind, the formula and what follows) for everything in a line that could be a generating function"""
     line = SIGNED.sub("", line)
+    if "Eisenstein" in line and (changed := EISENSTEIN_NAMES.sub(eisenstein_name, line)) != line:
+        yield from readings(changed)
     if (changed := OLD_PRODUCT.sub(r"Product_{\2>=\3} (\1)", line)) != line:
         yield from readings(changed)
     for pattern in START:
@@ -444,11 +454,12 @@ def written(line, formula, terms, offset):
         return
     variable = variable_of(line)
     ramanujan = "ramanujan" in line.lower() or re.search(r"\b(phi|psi|chi)\(-?[xq]", line) is not None
+    modular = MODULAR_FORMS.search(line) is not None
     unknown = find_unknown(line, formula, trees, variable)
     definitions = definitions_in(line, unknown)
 
     def writer_for(start, name=None):
-        return Writer(variable, ramanujan, name, definitions, start)
+        return Writer(variable, ramanujan, name, definitions, start, modular=modular, low=offset < 0)
 
     named = unknown and any(is_unknown(tree, unknown, variable) for tree in trees)
     if len(trees) == 1 or named or not unknown:  # the sides without the unknown series say what it is
@@ -538,6 +549,10 @@ def suggestions(text, terms, offset):
                 made = f"{factorials} {step} {shift} {part[1].lower()}({formula})"
             if re.search(r"x|A", formula):
                 found.setdefault(made)
+                low = -int(step) * offset - int(shift)
+                if offset < 0 < low and not part:  # it can start with x^-1 or so, and not only the numbering
+                    formula = Writer.flat((Fraction(low), formula))
+                    found.setdefault(f"{factorials} {step} {int(shift) + low} {formula}")
             if len(found) >= MOST_SUGGESTIONS:
                 return list(found)
     return list(found)

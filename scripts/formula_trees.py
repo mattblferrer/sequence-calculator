@@ -34,6 +34,8 @@ REWRITE = [
     (re.compile(r"\bBessel_?([IJ])_?\{?(\d+)\}? *\("), r"Bessel\1(\2,"),
     (re.compile(r"\bBessel_([IJ])(?= *\()"), r"Bessel\1"),
     (re.compile(r"\b([IJ])_(\d+) *\("), r"Bessel\1(\2,"),
+    (re.compile(r"\bE('+)_(\d+)"), r"E_\2\1"),
+    (re.compile(r"\btheta([234])(?= *\()"), r"theta_\1"),
     (re.compile(r"\b[eE]\. ?g\. ?f\.?,? *(?:of|for) *(?:sequence )?(?:\((A\d{6})\)|(A\d{6})\b)"), r"EGF\1\2"),
     (re.compile(r"\b(?:[oO]\. ?)?[gG]\. ?f\.?,? *(?:of|for) *(?:sequence )?(?:\((A\d{6})\)|(A\d{6})\b)"), r"OGF\1\2"),
 ]

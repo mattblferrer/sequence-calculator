@@ -177,8 +177,27 @@ def test_modular_forms():
             "0 1 0 theta(-x,-x)*theta(x^2,(x^2)^3)",
         "Expansion of f(x, x^3) in powers of x where f(,) is Ramanujan's general theta function.": "0 1 0 theta(x,x^3)",
         "Expansion of E_4.": "0 1 0 1+240*sum(n=1,n^3*x^n/(1-x^n))",
+        "Expansion of (E4(q) - E4(q^2))/240, where E4 is an Eisenstein series.":
+            "0 1 0 (1+240*sum(n=1,n^3*x^n/(1-x^n))-(1+240*sum(n=1,n^3*(x^2)^n/(1-(x^2)^n))))/240",
+        "Coefficients in expansion of q*E'_2 where E_2 is the Eisenstein Series.":
+            "0 1 0 x*derivative(1-24*sum(n=1,n*x^n/(1-x^n)))",
+        "Expansion of E_2*Delta^2 where Delta is the generating function of Ramanujan's tau function (A000594).":
+            "0 1 0 x^2*(1-24*sum(n=1,n*x^n/(1-x^n)))*(eta(x)^24)^2",
+        "Expansion of 1/j where j is the elliptic modular invariant (A000521).":
+            "0 1 0 x*1/((1+240*sum(n=1,n^3*x^n/(1-x^n)))^3/eta(x)^24)",
+        # E_2 has no k in it, so it isn't a part of the product, but 1/2 is
+        "Expansion of Product_{k>=1} (1 - x^k)^2 * E_2(x).":
+            "0 1 0 product(n=1,(1-x^n)^2)*(1-24*sum(n=1,n*x^n/(1-x^n)))",
+        "Expansion of Product_{k>=1} (1 + exp(x^k))/2.": "0 1 0 product(n=1,(1+exp(x^n))/2)",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
+    # These start with x^-1, so a(n) is the coefficient of x^(n+1) of x times the series.
+    for name, expected in {
+        "Expansion of 1/F + 1 + 3*F where F = eta(q^3) * eta(q^33) / (eta(q) * eta(q^11)) in powers of q.":
+            "0 1 1 1/(eta(x^3)*eta(x^33)/(eta(x)*eta(x^11)))+x+x^2*3*eta(x^3)*eta(x^33)/(eta(x)*eta(x^11))",
+        "Expansion of 1/Sum_{k>=1} x^k.": "0 1 1 x*1/sum(n=1,x^n)",
+    }.items():
+        assert expected in found(f"%N {name}", offset=-1), (name, found(f"%N {name}", offset=-1))
 
 
 def test_equations():
