@@ -432,7 +432,7 @@ class Writer:
             return over(whole(1), call(ONE_OVER[name], self.write(x)))
         if name in OF_ONE_OVER:
             return call(OF_ONE_OVER[name], over(whole(1), self.write(x)))
-        if name == "lgamma" or name == "lngamma":
+        if name in ("lgamma", "lngamma", "LogGamma"):
             return call("log", gamma_at(self.number(x)))
         raise Unreadable(f"the function {name}")
 
@@ -457,6 +457,8 @@ WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
     (r"\bKhin?tchin(?:e)?'s constant|\bKhinchin's constant", "Khinchin"),
     (r"\bApery's constant|\bApéry's constant", "zeta(3)"),
+    # L(1, chi_{-4}) and its derivative L'(1, chi_{-4}), for the character kronecker(-4, .)
+    (r"\bL('*)\((\d+(?:/\d+)?), ?chi_\{?(-?\d+)\}?\)", lambda m: f"lfun({m[3]},{m[2]},{len(m[1])})"),
     (rf"\b(?:the )?({'|'.join(ROOTS)}|\d+(?:st|nd|rd|th)) root of {VALUE}",
      lambda m: f"({m[2]})^(1/{ROOTS.get(m[1].lower()) or int(re.match(r'[0-9]+', m[1])[0])})"),
     (rf"\b(?:the )?(?:base[- ]10 (?:logarithm|log) of|common logarithm of|logarithm to(?: the)? base 10 of) {VALUE}", r"(log(\1)/log(10))"),
@@ -525,7 +527,7 @@ OWN_COMMENT = re.compile(r"^%C( A\d+ (?:The minimal polynomial of this|This cons
 
 
 def in_symbols(text):
-    text = re.sub(r",? *[(\[]negated[)\]]|, negated", "", re.sub(r"\s+", " ", text))  # the digits have no sign
+    text = re.sub(r",? *[(\[]negated[)\]]|, negated|(?<=[\w)}]) negated\b", "", re.sub(r"\s+", " ", text))  # the digits have no sign
     for pattern, written in PRIMES:
         text = pattern.sub(written, text)
     for _ in range(3):  # square root of the golden ratio

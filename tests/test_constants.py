@@ -94,6 +94,8 @@ def test_names():
         "Decimal expansion of 6*K/Pi^2, a constant related to squarefree sums of two squares, where K is Catalan's constant.":
             "6*catalan/pi^2",
         "Decimal expansion of 3*K, a constant related to an asymptotic count.": "3*catalan",
+        "Decimal expansion of L'(1,chi_{-8})/L(1,chi_{-8}) negated, where chi_{-8} is a character.": "L(-8,1,1)/L(-8,1,0)",
+        "Decimal expansion of L(2, chi_5).": "L(5,2,0)",
         "Continued fraction expansion of Pi^2.": None,
         "Engel expansion of Pi^2.": None,
         "Numbers k such that k*Pi is near an integer.": None,
@@ -190,6 +192,8 @@ def test_code():
             ("t", "RealDigits[With[{e = EulerGamma, g = StieltjesGamma}, 1 + e - 2 g[1] - Log[4 Pi]], 10, 110][[1]]",
              "1+gamma-2*stieltjes(1)-log(4*pi)"),
             ("t", "lambda[2] = Pi^2/8 + EulerGamma; RealDigits[lambda[2], 10, 102] // First", "pi^2/8+gamma"),
+            ("t", "First[RealDigits[EulerGamma - 2*(LogGamma[1/4] - LogGamma[3/4]), 10, 100]]",
+             "gamma-2*(log(Gamma(1/4))-log(Gamma(3/4)))"),
             ("o", "(Magma) SetDefaultRealField(RealField(100)); Pi;", None)]:
         text = entry("Decimal expansion of a constant.").replace("%O A999999", f"%{kind} A999999 {line}\n%O A999999")
         assert next(iter(suggestions(text, {})[1]), None) == expected, (line, suggestions(text, {})[1])
