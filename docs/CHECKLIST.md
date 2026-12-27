@@ -103,7 +103,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 
 It doesn't depend on P6 to P9, so it can move up (decision D12).
 
-- [ ] **P10.6** Overhaul the design of the page, so that it has a look of its own. It comes first, because P10.1 and P10.3 build on it
+- [x] **P10.6** Overhaul the design of the page, so that it has a look of its own. It comes first, because P10.1 and P10.3 build on it
 - [ ] **P10.1** About screen with credits, licenses, snapshot date and what the labels mean
 - [ ] **P10.2** Works offline for sequences already opened
 - [ ] **P10.3** Accessibility check, and tests in Chromium, WebKit and Firefox

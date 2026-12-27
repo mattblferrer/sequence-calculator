@@ -1,35 +1,62 @@
-/* The look comes from the green-striped paper that computers used to print long lists of numbers on. The stripes are
-   kept for digits, and everything else stays plain. */
+/* The page is a piece of mathematics to fill in: A000045(100) =. The yellow is that of the covers of math textbooks. It is
+   only behind the question, and the answer is on plain paper below it.
+
+   Computer Modern, the typeface of math papers, is for the mathematics. Atkinson Hyperlegible is for everything else,
+   because 0 and O, or 1, l and I, are easy to tell apart in it. */
+
+/* "Math" alone would be a CSS keyword for the math font of the system. */
+@font-face { font-family: "Page Math"; src: url("fonts/KaTeX_Main-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Page Variable"; src: url("fonts/KaTeX_Math-Italic.woff2") format("woff2"); font-display: swap; }
+@font-face {
+  font-family: "Page Text";
+  src: url("fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Page Digits";
+  src: url("fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
 
 :root {
+  --cover: #ffd21f;
+  --on-cover: #2a1140;
+  --blank: #fff6cf;       /* where something is filled in */
   --paper: #ffffff;
-  --stripe: #e2f1e6;
-  --ink: #14312a;
-  --soft-ink: #48645b;
-  --line: #a9c4b6;
-  --action: #0b5d8a;
-  --on-action: #ffffff;
-  --published: #14693c;
-  --native: #0b5d8a;
-  --unproven: #944a00;
-  --problem: #a3282c;
-  --text: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
-  --digits: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --ink: #2a1140;
+  --soft-ink: #65527a;
+  --tint: #fff3b8;
+  --line: #d9cfe2;
+  --key: #2a1140;         /* the = key */
+  --on-key: #ffd21f;
+  --published: #0d6640;
+  --native: #5a2ca0;
+  --unproven: #9a4300;
+  --problem: #b01f3c;
+  --math: "Page Math", "Latin Modern Roman", "STIX Two Text", Cambria, serif;
+  --text: "Page Text", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --digits: "Page Digits", ui-monospace, Consolas, monospace;
+  --margin: max(1.25rem, (100% - 62rem) / 2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #10201b;
-    --stripe: #1a332b;
-    --ink: #dcebe3;
-    --soft-ink: #a3bdb1;
-    --line: #44635a;
-    --action: #8accf0;
-    --on-action: #0c2230;
-    --published: #84d8a4;
-    --native: #8accf0;
-    --unproven: #f3b070;
-    --problem: #ff9d98;
+    --cover: #38184f;
+    --on-cover: #ffdf5e;
+    --blank: #24102f;
+    --paper: #1a0d24;
+    --ink: #f1e9f7;
+    --soft-ink: #b9a6c9;
+    --tint: #2d1a3b;
+    --line: #533b66;
+    --key: #ffd21f;
+    --on-key: #2a1140;
+    --published: #7fd9a8;
+    --native: #c9a6ff;
+    --unproven: #ffb273;
+    --problem: #ff93a5;
   }
 }
 
@@ -37,152 +64,222 @@
 [hidden] { display: none !important; }
 
 body {
-  margin: 0 auto;
-  max-width: 50rem;
-  padding: 2rem 1rem 3rem;
+  margin: 0;
   background: var(--paper);
   color: var(--ink);
   font: 1.0625rem/1.5 var(--text);
-  font-variant-numeric: lining-nums;
 }
 
-h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 600; }
-header p { margin: 0.25rem 0 2rem; color: var(--soft-ink); }
-h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
-a { color: var(--action); }
-p { max-width: 42rem; }
+.cover, main > section, #how, footer { padding-inline: var(--margin); }
+.cover { background: var(--cover); color: var(--on-cover); }
 
-:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+h1, h2 { margin: 0; font-weight: 700; line-height: 1.25; }
+h1 { font-size: 1.0625rem; }
+h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+p { max-width: 42rem; margin: 0; }
+a { color: inherit; text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
 
-/* ---- form ---- */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cover :focus-visible { outline-color: var(--on-cover); }
 
-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 10rem auto;
-  gap: 0.25rem 0.75rem;
-  align-items: end;
+.math { font-family: var(--math); font-weight: 400; }
+.variable, .math i { font-family: "Page Variable", var(--math); font-style: normal; font-weight: 400; }
+
+header { padding-top: 1.25rem; }
+
+/* ---- the question ---- */
+
+form { padding-block: clamp(2rem, 6vw, 4rem) 1.25rem; }
+
+.expression {
+  --size: clamp(2.5rem, 8.2vw, 5.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 0;
+  font: var(--size)/1 var(--math);
 }
+.argument { display: flex; align-items: flex-end; min-width: 0; max-width: 100%; }
+.field { position: relative; min-width: 0; max-width: 100%; }
 
-.field { position: relative; }
-label { display: block; font-weight: 600; }
+.field label { display: block; margin-bottom: 0.375rem; font: 600 1rem/1.25 var(--text); }
+.field label.variable { font: 1.375rem/1.25rem "Page Variable", var(--math); }
 
-input {
-  width: 100%;
-  padding: 0.5rem 0.625rem;
-  border: 1px solid var(--soft-ink);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 1.125rem/1.5 var(--digits);
+.field input {
+  display: block;
+  width: 4ch; /* app.js makes it as wide as what is in it */
+  max-width: 100%;
+  height: 1.3em;
+  padding: 0 0.12em;
+  border: 0;
+  border-bottom: 4px solid var(--on-cover);
+  border-radius: 0;
+  background: var(--blank);
+  color: var(--on-cover);
+  font: inherit;
 }
-input::placeholder { color: var(--soft-ink); font-size: 0.9375rem; }
+/* Words to search for are smaller, so that the field is as wide as with an A-number, and nothing moves. */
+.field input.words { width: calc(4em / 0.42); height: calc(1.3em / 0.42); padding-inline: 0.28em; font-size: 0.42em; }
+.parenthesis { padding-inline: 0.04em; line-height: 1.3; }
 
 button {
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--action);
-  border-radius: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
   background: transparent;
-  color: var(--action);
+  color: var(--ink);
   font: 600 1rem/1.5 var(--text);
   cursor: pointer;
 }
-button:hover { background: var(--stripe); }
-#calculate { padding-block: 0.5625rem; background: var(--action); color: var(--on-action); }
-#calculate:hover { filter: brightness(1.12); }
+button:hover { background: var(--tint); }
 
-#sequence-about, #n-hint { align-self: start; margin: 0.25rem 0 0; color: var(--soft-ink); font-size: 0.9375rem; }
-#sequence-about { min-height: 3em; overflow-wrap: anywhere; }
-#n-hint { grid-column: 2 / -1; }
+#calculate {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  margin-left: 0.18em;
+  padding: 0;
+  border: 0;
+  background: var(--key);
+  color: var(--on-key);
+  font: inherit;
+  line-height: 1;
+}
+#calculate:hover { box-shadow: inset 0 0 0 4px var(--on-key); }
+#calculate:active { transform: translateY(3px); }
 
-#limits { grid-column: 1 / -1; }
-#limits label { display: inline-block; margin: 0.5rem 0.25rem 0 0; font-weight: 400; }
-#limits input { width: 8.5rem; margin-right: 1rem; padding: 0.25rem 0.5rem; font-size: 1rem; }
-summary { cursor: pointer; color: var(--action); }
+.hints { max-width: none; margin: 1rem 0 0.5rem; }
+#sequence-about { min-height: 3em; margin-top: 1.25rem; font-size: 1.1875rem; overflow-wrap: anywhere; }
+
+/* The first terms, as many as fit in one line. The others wrap to a second line, which is cut off. */
+#first-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  height: 3.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  font: 1.625rem/2.25rem var(--math);
+}
+#first-terms li { height: 3.75rem; }
+#first-terms small { display: block; font: 0.9375rem/1.25rem var(--math); }
+#first-terms li.asked { box-shadow: inset 0 -4px var(--on-cover); }
+
+summary { width: fit-content; cursor: pointer; font-weight: 600; }
+#limits div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-top: 0.75rem; }
+#limits input {
+  width: 8.5rem;
+  margin-right: 1rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 2px solid var(--on-cover);
+  border-radius: 0;
+  background: var(--blank);
+  color: var(--on-cover);
+  font: 1rem/1.5 var(--digits);
+}
 
 #matches {
   position: absolute;
   z-index: 1;
-  inset: 100% 0 auto 0;
-  max-height: 20rem;
-  margin: 2px 0 0;
+  inset: calc(100% + 0.5rem) auto auto 0;
+  width: min(44rem, 100vw - 2.5rem);
+  max-height: 22rem;
+  margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  border: 1px solid var(--soft-ink);
-  border-radius: 4px;
+  border: 3px solid var(--on-cover);
   background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.4 var(--text);
 }
-#matches li { padding: 0.375rem 0.625rem; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
-#matches li b { font: 0.9375rem var(--digits); color: var(--action); }
-#matches li:hover, #matches li[aria-selected="true"] { background: var(--stripe); }
-#matches li[aria-selected="true"] { box-shadow: inset 4px 0 var(--action); }
+#matches li { display: flex; gap: 0.875rem; padding: 0.5rem 0.75rem; cursor: pointer; overflow-wrap: anywhere; }
+#matches li span { min-width: 0; }
+#matches li b { flex: none; font-family: var(--digits); font-weight: 600; }
+#matches li:hover { background: var(--tint); }
+#matches li[aria-selected="true"] { background: var(--key); color: var(--on-key); }
 #matches li.message { color: var(--soft-ink); cursor: default; }
 
-/* ---- results ---- */
+/* ---- the answer ---- */
 
-#busy, #problem, #result, #table, #examples { margin-top: 2rem; }
+main > section, #how { margin-top: 2.5rem; scroll-margin-block: 1.25rem; }
+.together { white-space: nowrap; }
 #busy { display: flex; align-items: center; gap: 1rem; }
-#busy p { margin: 0; min-width: 10rem; font-variant-numeric: tabular-nums; }
+#busy p { min-width: 10rem; font-variant-numeric: tabular-nums; }
 
-#problem { padding-left: 1rem; border-left: 4px solid var(--problem); }
 #problem h2, #disagrees { color: var(--problem); }
-#problem p { margin: 0 0 0.5rem; }
+#problem p { margin-top: 0.5rem; }
 #problem p:empty { display: none; }
-#disagrees { margin: 0.75rem 0 0; font-weight: 600; }
+#problem button { margin-top: 1rem; }
+#disagrees { margin-top: 0.75rem; font-weight: 600; }
 
-.short-value, .long-value { margin: 0; background: var(--stripe); font-family: var(--digits); }
-.short-value { padding: 0.75rem 1rem; font-size: clamp(1.25rem, 5vw, 2rem); line-height: 1.4; overflow-wrap: anywhere; max-width: none; }
-.short-value span { display: inline-block; margin-right: 0.3em; }
+#result-title, #table-title { font-size: 1.75rem; }
 
+.short-value {
+  max-width: none;
+  margin-top: 0.25rem;
+  font: clamp(2rem, 6vw, 3.75rem)/1.2 var(--math);
+  overflow-wrap: anywhere;
+}
+.short-value span { display: inline-block; margin-right: 0.22em; }
+
+/* The band on the left is behind the positions of the digits. app.js sets its width. */
 .long-value {
-  --row: 1.6rem;
   max-height: 32rem;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 0.75rem 0.75rem 0.5rem;
   overflow: auto;
-  padding: 0 0.75rem;
-  font-size: 1rem;
-  line-height: var(--row);
-  background: repeating-linear-gradient(var(--stripe) 0 var(--row), var(--paper) var(--row) calc(2 * var(--row))) local;
-  border-block: 1px solid var(--line);
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--tint), var(--tint)) 0 0 / calc(var(--gutter, 4) * 1ch + 1rem) 100% no-repeat;
+  font: 1rem/1.65 var(--digits);
 }
 
-#trust { margin-top: 1rem; max-width: 42rem; }
-[data-trust] { font-weight: 600; white-space: nowrap; }
+#trust { max-width: 42rem; margin-top: 1.25rem; }
+[data-trust] { font-weight: 700; white-space: nowrap; }
 [data-trust="Published"] { color: var(--published); }
 [data-trust="Native"] { color: var(--native); }
 [data-trust="Unproven"] { color: var(--unproven); }
 #trust-label { margin-right: 0.375rem; }
-#facts { margin: 0.5rem 0 0; color: var(--soft-ink); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+#facts { margin-top: 0.25rem; color: var(--soft-ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
 
-.table-scroll { max-height: 32rem; overflow: auto; border-block: 1px solid var(--line); }
+.table-scroll { max-height: 32rem; margin-top: 0.75rem; overflow: auto; border: 1px solid var(--line); }
 table { width: 100%; border-collapse: collapse; }
-thead th { position: sticky; top: 0; background: var(--paper); }
-th, td { padding: 0.125rem 0.75rem; text-align: left; vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--paper); box-shadow: inset 0 -1px var(--line); }
+th, td { padding: 0.25rem 0.875rem; text-align: left; vertical-align: top; }
 tbody th, tbody td:nth-child(2) { font-family: var(--digits); font-size: 1rem; }
-tbody th { font-weight: 400; color: var(--soft-ink); text-align: right; width: 1%; }
-thead th:first-child { text-align: right; }
+th:first-child { width: 1%; background: var(--tint); font-weight: 400; text-align: right; }
+thead th:first-child { font-size: 1.25rem; line-height: 1; }
 tbody td:nth-child(2) { overflow-wrap: anywhere; }
-tbody tr:nth-child(odd) { background: var(--stripe); }
-#legend { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 1rem 0 0; }
+#legend { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; max-width: 46rem; margin: 1rem 0 0; }
 #legend dd { margin: 0; }
 
-#how { margin-top: 1.5rem; }
+#how p { margin-top: 0.5rem; overflow-wrap: anywhere; }
 
-#examples ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-#examples a { display: inline-block; padding: 0.25rem 0; }
+#examples { margin-top: 3.5rem; }
+#examples ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#examples a { display: block; text-decoration: none; }
+#examples a:hover .math { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+#examples .math { display: block; font-size: 1.625rem; line-height: 1.3; }
 
-footer { margin-top: 4rem; color: var(--soft-ink); font-size: 0.875rem; }
+footer { margin-top: 4rem; padding-bottom: 3rem; color: var(--soft-ink); font-size: 0.9375rem; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 36rem) {
-  form { grid-template-columns: minmax(0, 1fr) auto; }
-  .sequence-field, #sequence-about, #n-hint { grid-column: 1 / -1; }
-  #sequence-about { order: 1; min-height: 0; margin-bottom: 0.5rem; }
-  .sequence-field { order: 0; }
-  .field:not(.sequence-field) { order: 2; }
-  #calculate { order: 3; }
-  #n-hint { order: 4; }
-  #limits { order: 5; }
-  th, td { padding-inline: 0.375rem; }
+  .expression { --size: clamp(2.5rem, 14vw, 3.5rem); }
+  form { padding-top: 1.5rem; }
+  #sequence-about { min-height: 0; }
+  th, td { padding-inline: 0.5rem; }
 }

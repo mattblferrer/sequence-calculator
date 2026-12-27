@@ -6,41 +6,55 @@
   <title>Sequence Calculator</title>
   <meta name="description" content="Compute terms of integer sequences from the OEIS, and see how far to trust them.">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffd21f">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#38184f">
   <!-- Everything comes from this site, and nothing else can be loaded. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <link rel="icon" href="data:,">
+        content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="favicon.svg">
+  <link rel="preload" href="fonts/KaTeX_Main-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
+  <header class="cover">
     <h1>Sequence Calculator</h1>
     <p>Compute any term of <span id="sequence-count">many</span> integer sequences, and see how far to trust it.</p>
   </header>
 
   <main>
-    <form id="form" autocomplete="off">
-      <div class="field sequence-field">
-        <label for="sequence">Sequence</label>
-        <input id="sequence" type="text" role="combobox" aria-expanded="false" aria-controls="matches"
-               aria-autocomplete="list" aria-describedby="sequence-about" spellcheck="false" autocapitalize="off"
-               placeholder="A000045, or words from its name">
-        <ul id="matches" role="listbox" aria-label="Matching sequences" hidden></ul>
+    <!-- The form is written like the mathematics: A000045(100) = -->
+    <form id="form" class="cover" autocomplete="off">
+      <div class="expression">
+        <div class="field sequence-field">
+          <label for="sequence">Sequence</label>
+          <input id="sequence" type="text" role="combobox" aria-expanded="false" aria-controls="matches"
+                 aria-autocomplete="list" aria-describedby="sequence-hint sequence-about" spellcheck="false"
+                 autocapitalize="off">
+          <ul id="matches" role="listbox" aria-label="Matching sequences" hidden></ul>
+        </div>
+        <div class="argument">
+          <span class="parenthesis" aria-hidden="true">(</span>
+          <div class="field">
+            <label for="n" class="variable">n</label>
+            <input id="n" type="text" inputmode="text" spellcheck="false" autocapitalize="off" aria-describedby="n-hint">
+          </div>
+          <span class="parenthesis" aria-hidden="true">)</span>
+          <button id="calculate" type="submit" aria-label="Calculate" title="Calculate">=</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="n">n</label>
-        <input id="n" type="text" inputmode="text" spellcheck="false" aria-describedby="n-hint">
-      </div>
-      <button id="calculate" type="submit">Calculate</button>
       <p id="sequence-about"></p>
-      <p id="n-hint">A whole number, or a range such as 0..50</p>
+      <ol id="first-terms" aria-label="First terms"></ol>
+      <p class="hints"><span id="sequence-hint">Type an A-number, or words from the name of a sequence.</span>
+        <span id="n-hint">For n, use a whole number, or a range such as 0..50.</span></p>
       <details id="limits">
         <summary>Limits</summary>
-        <label for="seconds">Seconds</label>
-        <input id="seconds" type="number" min="1" max="86400" step="1" value="10" required>
-        <label for="max-digits">Digits</label>
-        <input id="max-digits" type="number" min="10" max="100000000" step="1" value="1000000" required>
+        <div>
+          <label for="seconds">Seconds</label>
+          <input id="seconds" type="number" min="1" max="86400" step="1" value="10" required>
+          <label for="max-digits">Digits</label>
+          <input id="max-digits" type="number" min="10" max="100000000" step="1" value="1000000" required>
+        </div>
       </details>
     </form>
 
@@ -60,7 +74,7 @@
     </section>
 
     <section id="result" aria-labelledby="result-title" hidden>
-      <h2 id="result-title"></h2>
+      <h2 id="result-title" class="math"></h2>
       <div id="value"></div>
       <p id="disagrees" hidden>Our algorithm disagrees with this published term.</p>
       <div id="trust">
@@ -77,10 +91,10 @@
     </section>
 
     <section id="table" aria-labelledby="table-title" hidden>
-      <h2 id="table-title"></h2>
-      <div class="table-scroll">
+      <h2 id="table-title" class="math"></h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title">
         <table>
-          <thead><tr><th scope="col">n</th><th scope="col">Value</th><th scope="col">Trust</th></tr></thead>
+          <thead><tr><th scope="col" class="variable">n</th><th scope="col">Value</th><th scope="col">Trust</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>

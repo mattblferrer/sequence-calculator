@@ -2,8 +2,8 @@
 //
 // The page sends { type, id, ... } and gets messages back:
 //   (nothing, when it starts)                          ->  "ready": how many sequences there are
-//   { type: "open", id }                               ->  "sequence": its name, first n, method
-//   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, then "done"
+//   { type: "open", id }                               ->  "sequence": its name, first n, method. Then "first terms"
+//   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, "done", "first terms"
 // Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
 
 importScripts("calculator.js"); // made by Emscripten; defines createCalculator
@@ -33,6 +33,19 @@ async function loadFiles(calculator, id) {
   }
 }
 
+// The page shows how the sequence begins. Slow or long terms aren't worth waiting for, so it stops at the first one.
+function listFirstTerms(calculator, { aNumber, known, firstN }) {
+  if (aNumber === listed) return;
+  listed = aNumber;
+  if (!known) return;
+  const terms = [];
+  calculator.start(calculator.readId(aNumber), `${firstN}..${Number(firstN) + 19}`, 0.5, 12);
+  for (let term; (term = calculator.nextTerm()) !== null && !term.failure; ) terms.push({ n: term.n, value: term.value });
+  postMessage({ type: "first terms", aNumber, terms });
+}
+
+let listed = ""; // the sequence whose first terms the page has
+
 async function handle(request) {
   const calculator = await starting;
   const id = calculator.readId(request.id);
@@ -41,8 +54,12 @@ async function handle(request) {
     return;
   }
   await loadFiles(calculator, id);
-  postMessage({ type: "sequence", ...calculator.describe(id) });
-  if (request.type !== "calculate") return;
+  const sequence = calculator.describe(id);
+  postMessage({ type: "sequence", ...sequence });
+  if (request.type !== "calculate") {
+    listFirstTerms(calculator, sequence);
+    return;
+  }
 
   const start = calculator.start(id, request.n, request.seconds, request.digits);
   postMessage({ type: "started", ...start });
@@ -50,6 +67,7 @@ async function handle(request) {
     for (let term; (term = calculator.nextTerm()) !== null; ) postMessage({ type: "term", ...term });
   }
   postMessage({ type: "done" });
+  listFirstTerms(calculator, sequence);
 }
 
 // One request at a time, in order.

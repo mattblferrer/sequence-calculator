@@ -55,6 +55,19 @@ def test_opens_ready_to_use(page):
     expect(page.get_by_role("link", name="A000045 in the OEIS")).to_have_attribute("href", "https://oeis.org/A000045")
 
 
+def test_first_terms(page):
+    first = page.locator("#first-terms li")
+    expect(first.nth(7)).to_have_text("713")  # n = 7, and the 7th Fibonacci number
+    calculate(page, "A000045", "7")
+    expect(page.locator("#first-terms li.asked")).to_have_text("713")
+    calculate(page, "A000001", "5")  # not available
+    expect(page.locator("#problem")).to_be_visible()
+    expect(first).to_have_count(0)
+    calculate(page, "A000045", "100")
+    expect(first.nth(7)).to_have_text("713")
+    expect(page.locator("#first-terms li.asked")).to_have_count(0)
+
+
 def test_published_term(page):
     calculate(page, "A000045", "10")
     expect(page.locator("#result-title")).to_have_text("a(10) =")
@@ -122,7 +135,9 @@ def test_search(page):
     field.fill("numbers")  # plenty of these in the first file, so it doesn't need another one
     expect(page.get_by_role("option")).to_have_count(20)
     assert len(downloaded()) == 1, downloaded()
+    before = page.get_by_role("button", name="Calculate").bounding_box()
     field.fill("partition numbers")
+    assert page.get_by_role("button", name="Calculate").bounding_box() == before, "the form moved while typing"
     expect(page.get_by_role("option").first).to_contain_text("A000041")
     field.press("ArrowDown")
     expect(field).to_have_attribute("aria-activedescendant", "match-0")
@@ -217,6 +232,7 @@ def test_narrow_screen(page):
         expect(page.locator("#result, #table").locator("visible=true")).to_have_count(1)
         width = page.evaluate("document.documentElement.scrollWidth")
         assert width <= 360, f"{sequence}: the page is {width} px wide"
+        expect(page.locator("#result-title, #table-title").locator("visible=true")).to_be_in_viewport()
 
 
 def take_screenshots(page, address, folder):

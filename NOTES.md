@@ -79,8 +79,13 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **To try it:** `cmake --build --preset web`, then `python tests/e2e/serve.py`, and open the address it prints.
 - **Ranges** share one time limit and can have at most 10,000 terms. A range stops at the first problem and keeps the
   terms before it.
-- **Look:** green-striped computer paper for the digits, and the rest plain. No web fonts, no requests to other sites
-  (a content security policy enforces that).
+- **Look** (P10.6): the form is the mathematics itself, `A000045(100) =`, and the `=` calculates. The yellow is that of the
+  covers of math textbooks, and only behind the question. Dark mode swaps the yellow and the aubergine.
+- **Fonts:** Computer Modern, as KaTeX packages it, for the mathematics, and Atkinson Hyperlegible for the text and long
+  numbers. They are 93 KB in `web/fonts/`, unchanged, with their license. There are still no requests to other sites (a
+  content security policy enforces that).
+- **The first terms** below the form are computed like any others, within half a second, up to the first one with more
+  than 12 digits.
 - **Credits** are in the footer for now, because the About screen comes with the launch phase.
 - The browser tests pass in Chromium, Firefox and WebKit. CTest only runs Chromium.
 - The GitHub Actions workflow has never run.
