@@ -1232,8 +1232,8 @@ static double in_units(const Real &x) {
 //
 // D has the slope of f everywhere within "reach" of y. If it can't be 0, and all of y - f(y) / D is within reach too, then
 // f has exactly one zero within reach, and that is in y - f(y) / D (the interval Newton method). f(y) needs all places,
-// but the slope only half of them, because f(y) starts with that many zeros.
-static Real newton_step(const string &f, const Real &y, double slope) {
+// but the slope only half of them, because f(y) starts with that many zeros. Nothing if that isn't certain.
+static optional<Real> newton_step(const string &f, const Real &y, double slope) {
     const Precision &precision = y.precision, half{precision.limbs / 2 + 2, precision.limits};
     const Real exact(y.value, 0, precision), value = ExpressionReader<Real>(f, precision, "x", exact).read_all();
     const double reach = 2 * in_units(value.to(half)) / slope + 2;
@@ -1243,8 +1243,7 @@ static Real newton_step(const string &f, const Real &y, double slope) {
     // The same whole numbers stand for a number that is larger by the places in between. That undoes itself here.
     const Real step = Real(value.value, value.error, half) / slopes;
     const Real full_step(step.value, step.error, precision);
-    if (!(slopes.least_size() > 0) || !(in_units(full_step.to(half)) < reach))
-        throw EvalError(Failure::Internal, "it isn't certain that " + f + " has exactly one zero there");
+    if (!(slopes.least_size() > 0) || !(in_units(full_step.to(half)) < reach)) return {};
     return exact - full_step;
 }
 
@@ -1261,10 +1260,17 @@ static Real solve(const string &f, const string &start, const Precision &precisi
         slope = at_y.slope.size();
         if ((int)step.value.a.size() <= 4) break;  // below 1 / 10^36
     }
-    vector<int> limbs{precision.limbs + 2};
-    while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
-    for (; !limbs.empty(); limbs.pop_back()) y = newton_step(f, y.to({limbs.back(), precision.limits}), slope);
-    return y.to(precision);
+    // The slope everywhere near y can have a far larger error than f(y), if f has large parts that cancel, as zeta(1 - x)
+    // near x = 19 does. Then more places make the range near y smaller, and the same zero certain.
+    for (int most = precision.limbs + 2;; most *= 2) {
+        vector<int> limbs{most};
+        while (limbs.back() > first.limbs) limbs.push_back(limbs.back() / 2 + 3);
+        optional<Real> z = y;
+        for (; z && !limbs.empty(); limbs.pop_back()) z = newton_step(f, z->to({limbs.back(), precision.limits}), slope);
+        if (z) return z->to(precision);
+        if (most > max(16, 4 * (precision.limbs + 2)))
+            throw EvalError(Failure::Internal, "it isn't certain that " + f + " has exactly one zero there");
+    }
 }
 
 // ---- infinite sums and products ----

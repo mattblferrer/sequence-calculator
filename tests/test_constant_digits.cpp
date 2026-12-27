@@ -962,12 +962,20 @@ static void test_accelerated_series() {
 
 static void test_accelerated_series_with_many_places() { check_accelerated_series({300}); }
 
+// zeta(1 - x) near x = 19 is a sum of large parts that cancel, so the slope near a solution needs more places than the
+// solution, to prove that there is only one there.
+static void test_equations_with_few_places() {
+    const string root = decimal("19.067750847069662072791458365623447303384201732658539833474617785436");
+    for (ll places : {5, 10, 25, 60}) check_same("solve(zeta(x)-zeta(1-x),19)", root, places);
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
                                    test_zeta_with_many_places, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
-                                   test_accelerated_series, test_accelerated_series_with_many_places};
+                                   test_accelerated_series, test_accelerated_series_with_many_places,
+                                   test_equations_with_few_places};
     return run_part(tests, argc, argv);
 }
