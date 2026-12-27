@@ -32,7 +32,7 @@ from pathlib import Path
 import families
 from constants import FEWEST_DIGITS, fit
 from import_oeis import entries_at_head, read_entry
-from oeis_constants import expressions_in, has_series, suggestions
+from oeis_constants import MOST_SUGGESTIONS, expressions_in, has_series, suggestions
 from oeis_formulas import split_lines
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
@@ -158,6 +158,7 @@ def rows_for(tool, entries, read_entries=lambda ids: [], has_digits=lambda id: F
             continue
         part, constant = read
         found, problems = expressions_in([constant], [constant], known)
+        found = found[:MOST_SUGGESTIONS]
         offset, terms = read_entry(text)["offset"], longest_list(id, read_entry(text))
         enough = digits_known(part, terms)
         found = list(with_starts(found, part, terms))

@@ -17,10 +17,11 @@ from math import comb, factorial, prod
 
 from calculus import extremes, perpendiculars, segments
 from formula_trees import CONSTANTS, Unreadable, constant, names_in, polynomial, read_whole, replaced
+from oeis_code import trees_in
 from oeis_formulas import split_lines
 from special_functions import special_function
 
-MOST_SUGGESTIONS = 8  # for one sequence
+MOST_SUGGESTIONS = 12  # for one sequence
 TOO_LONG = 1500       # characters of an expression
 LARGEST_NUMBER = 10 ** 18  # the calculator reads numbers with up to 18 digits
 
@@ -139,8 +140,10 @@ def bernoulli(n):
 
 
 def zeta_at(s):
-    if s.denominator != 1 or s == 1 or not -20 <= s <= 100:
+    if s == 1 or not -50 <= s <= 100 or s.denominator > 1000:
         raise Unreadable("zeta of that number")
+    if s.denominator != 1:
+        return call("zeta", fraction(s))
     s = int(s)
     if s <= 0:
         return fraction(Fraction(-1, 2) if s == 0 else -bernoulli(1 - s) / (1 - s))
@@ -153,6 +156,16 @@ def zeta_at(s):
     return call("zeta", whole(s))
 
 
+def derivative_of_zeta(m, s, a):
+    """The m-th derivative of zeta(s,a) in s"""
+    arguments = [s]
+    if a or m:
+        arguments.append(a or whole(1))
+    if m:
+        arguments.append(whole(m))
+    return call("zeta", *arguments)
+
+
 def zeta_slope_at(s):
     """zeta'(s), from Glaisher's constant A: log(A) = 1/12 - zeta'(-1), and see "glaisher" in constants.cpp for s = 2"""
     if s == 2:
@@ -161,7 +174,9 @@ def zeta_slope_at(s):
         return "1/12-log(glaisher)", 0
     if s == 0:
         return "-log(2*pi)/2", 1
-    raise Unreadable("the slope of zeta")
+    if s == 1 or not -50 <= s <= 100 or s.denominator > 1000:
+        raise Unreadable("the slope of zeta")
+    return derivative_of_zeta(1, fraction(s), None)
 
 
 # Functions of the index of a sum, with the names in the calculator. Some names have several meanings, and fit_constants finds
@@ -300,6 +315,51 @@ class Writer:
             return rational_power(self.write(base), value)
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
+    def zeta_function(self, name, arguments):
+        """zeta(s), zeta(s, a), their derivatives in s, and others that come from them; or None"""
+        values = [constant(x) for x in arguments]
+        written = lambda i: fraction(values[i]) if values[i] is not None else self.write(arguments[i])
+        if match := re.fullmatch(r"(?:zeta|Zeta|HurwitzZeta|zetahurwitz)('*)", name):
+            m = len(match[1])
+            if name == "zetahurwitz" and len(arguments) == 3 and values[2] is not None:
+                m = int(values[2])
+            if len(arguments) == 1 and m <= 1 and values[0] is not None:
+                return zeta_slope_at(values[0]) if m else zeta_at(values[0])
+            if len(arguments) == 1:
+                return derivative_of_zeta(m, written(0), None)
+            if m == 0 and values[1] is not None and values[0] is not None and values[0].denominator == 1 and values[0] > 1:
+                return None  # a sum of fractions is faster
+            return derivative_of_zeta(m, written(0), written(1))
+        if match := re.fullmatch(r"(?:StieltjesGamma|Stieltjes|stieltjes)(?:_(\d+))?|gamma_(\d+)", name):
+            index = match[1] or match[2]
+            return call("stieltjes", *([whole(int(index))] if index else []), *map(written, range(len(arguments))))
+        if name in ("lfun", "KroneckerL") and len(arguments) in (2, 3) and values[0] is not None:
+            return call("L", *map(written, range(len(arguments))))
+        if name in ("DirichletBeta", "beta", "Beta") and len(arguments) == 1:
+            return call("L", whole(-4), written(0))
+        if name in ("DirichletEta", "eta") and len(arguments) == 1:
+            return self.write(("*", ("-", ("number", 1), ("^", ("number", 2), ("-", ("number", 1), arguments[0]))),
+                               ("call", "zeta", arguments)))
+        if name in ("BarnesG", "LogBarnesG", "G") and len(arguments) == 1 and values[0] is not None and 0 < values[0] < 20:
+            return self.barnes(values[0], name == "LogBarnesG")
+        return None
+
+    def barnes(self, z, logarithm):
+        """Adamchik: log G(1 + z) = z log(Gamma(z)) + zeta'(-1) - zeta'(-1, z), and G(1 + z) = Gamma(z) G(z)"""
+        factors = []
+        while z > 1:
+            z -= 1
+            factors.append(gamma_at(z))
+        value = whole(0) if z == 1 else (f"({fraction(z - 1)[0]})*log({gamma_at(z)[0]})+1/12-log(glaisher)-zeta(-1,{fraction(z)[0]},1)", 0)
+        if logarithm:
+            for factor in factors:
+                value = plus(value, call("log", factor))
+            return value
+        result = call("exp", value) if z != 1 else whole(1)
+        for factor in factors:
+            result = times(result, factor)
+        return result
+
     def call(self, name, arguments):
         if any(map(self.has_index, arguments)):
             sequence = self.names.get(name, ("",))
@@ -322,6 +382,8 @@ class Writer:
             raise Unreadable("a binomial coefficient")
         if match := re.fullmatch(r"[Ll]og_?(\d+)", name):
             return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
+        if (value := self.zeta_function(name, arguments)) is not None:
+            return value
         if (as_sum := special_function(name, arguments)) is not None:
             return self.write(as_sum)
         if len(arguments) != 1:
@@ -333,8 +395,6 @@ class Writer:
             return zeta_at(self.number(x))
         if name in ("primezeta", "P") and (s := self.number(x)).denominator == 1 and 2 <= s <= 100:
             return f"sum(1/prime(k)^{s},1)", 3
-        if name == "zeta'":
-            return zeta_slope_at(self.number(x))
         if name == "sqrt":
             return rational_power(self.write(x), Fraction(1, 2))
         if name in ("cbrt", "cuberoot"):
@@ -587,7 +647,16 @@ def has_series(expression):
 def suggestions(text, known):
     """(base, [expressions], why there are no more)"""
     base, lines, all_lines = lines_of(text) or (10, [], [])
-    return base, *expressions_in(lines, all_lines if base == 10 else [], known)
+    found, problems = expressions_in(lines, all_lines if base == 10 else [], known)
+    if lines or all_lines:
+        for tree, names in trees_in(text):
+            for expression, problem in with_functions(tree, names, known):
+                if problem or len(expression) > TOO_LONG:
+                    problems.append(problem or "a long expression")
+                elif expression not in found and not re.fullmatch(r"-?\d+(/\d+)?|\w+", expression):
+                    found.append(expression)
+    found.sort(key=has_series)  # the slowest ones last
+    return base, found[:MOST_SUGGESTIONS], problems
 
 
 def with_functions(tree, names, known):
@@ -642,5 +711,4 @@ def expressions_in(lines, with_equations, known):
                 problems.append(problem)
             elif expression not in found and len(expression) <= TOO_LONG:
                 found.append(expression)
-    found.sort(key=has_series)  # the slowest ones last
-    return found[:MOST_SUGGESTIONS], problems
+    return found, problems
