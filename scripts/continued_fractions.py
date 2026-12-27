@@ -46,7 +46,7 @@ PARTS = {
        for part in ("numerators", "denominators")},
     "Engel": r"Engel expansion (?:of|for) (?:the )?",
     "Pierce": r"Pierce expansion (?:of|for) (?:the )?",
-    "Egyptian": r"Egyptian fraction expansion (?:of|for) (?:the )?",
+    "Egyptian": r"(?:denominators of )?(?:\(?greedy\)? )?Egyptian fraction expansion (?:of|for) (?:the )?",
 }
 EXPANSIONS = ("Engel", "Pierce", "Egyptian")
 SEQUENCE = r"(A\d{6})"

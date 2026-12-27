@@ -51,6 +51,8 @@ def test_names():
         "Engel expansion of Pi.": ("Engel", "Pi."),
         "Pierce expansion for 1/e.": ("Pierce", "1/e."),
         "Egyptian fraction expansion of sqrt(3).": ("Egyptian", "sqrt(3)."),
+        "(Greedy) Egyptian fraction expansion of log 2.": ("Egyptian", "log 2."),
+        "Denominators of greedy Egyptian fraction expansion of Pi - 3.": ("Egyptian", "Pi - 3."),
         "Period of continued fraction for sqrt(n).": None,
         "Sum of terms of continued fraction for Pi.": None,
         "Expansion of a continued fraction.": None,
