@@ -46,6 +46,7 @@
 #include <unordered_map>
 
 #include "native/expressions.hpp"
+#include "native/formula_memory.hpp"
 #include "native/reals.hpp"
 #include "num/big_math.hpp"
 
@@ -134,9 +135,9 @@ static ll small_whole(const Fraction &x) {
     return value.small();
 }
 
-static Num power(const Num &base, const Num &exponent, Limits &limits) {  // exponent >= 0
+static Num power(const Num &base, const Num &exponent, LastPower &last, Limits &limits) {  // exponent >= 0
     if (base.abs() <= Num(1)) return exponent.is_zero() ? Num(1) : exponent.is_odd() ? base : base.abs();
-    return big_pow(base.to_big(), small_whole({exponent}), limits);
+    return last.at(base, small_whole({exponent}), limits);
 }
 
 static ll small_count(const Num &x) {  // for the size of a table
@@ -144,33 +145,7 @@ static ll small_count(const Num &x) {  // for the size of a table
     return x.small();
 }
 
-// |s(n, k)|, the permutations of n things with k cycles: c(n, k) = c(n - 1, k - 1) + (n - 1) c(n - 1, k)
-static Num stirling1(ll n, ll k, Limits &limits) {
-    if (k < 0 || k > n) return 0;
-    vector<BigInt> row(k + 1);
-    row[0] = 1;
-    for (ll m = 1; m <= n; m++)
-        for (ll j = min(m, k); j >= 0; j--) {
-            row[j] = row[j] * (m - 1) + (j > 0 ? row[j - 1] : BigInt(0));
-            limits.tick(1 + (ll)row[j].a.size());
-        }
-    return row[k];
-}
-
-// S(n, k), the ways to split n things into k groups: S(n, k) = S(n - 1, k - 1) + k S(n - 1, k)
-static Num stirling2(ll n, ll k, Limits &limits) {
-    if (k < 0 || k > n) return 0;
-    vector<BigInt> row(k + 1);
-    row[0] = 1;
-    for (ll m = 1; m <= n; m++)
-        for (ll j = min(m, k); j >= 0; j--) {
-            row[j] = row[j] * j + (j > 0 ? row[j - 1] : BigInt(0));
-            limits.tick(1 + (ll)row[j].a.size());
-        }
-    return row[k];
-}
-
-// The same with groups of at least 2: S2(n, k) = k S2(n - 1, k) + (n - 1) S2(n - 2, k - 1). The last thing is in a group
+// The ways to split n things into k groups of at least 2: S2(n, k) = k S2(n - 1, k) + (n - 1) S2(n - 2, k - 1). The last thing is in a group
 // with others, or in a pair with one of the other n - 1.
 static Num associated2(ll n, ll k, Limits &limits) {
     if (k < 0 || 2 * k > n) return 0;
@@ -214,7 +189,7 @@ constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 // the kinds that Evaluation::small() calculates from the values of all their parts
 const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD";
 
-constexpr size_t MOST_REMEMBERED = 200000;  // terms of other sequences
+constexpr size_t MOST_REMEMBERED = 200000;  // terms of one other sequence, besides a list of them
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
 // the only kinds of numbers in a series, where the others are functions of x
@@ -282,29 +257,67 @@ private:
     map<ll, ll> unused;
 };
 
-bool uses_only(const Node &node, const Num &index) {  // no other index, and nothing that changes with new terms
-    if (node.kind == 'v') return node.number == index;
-    if (string("#hyjHoWkwup|:;.[]").find(node.kind) != string::npos) return false;
-    return all_of(node.parts.begin(), node.parts.end(), [&](const Node &part) { return uses_only(part, index); });
+// functions such as used(x), whose values change when there are more terms
+bool needs_all_terms(const Node &node) { return string("#hyjHo").find(node.kind) != string::npos; }
+
+constexpr int NEW_TERMS = 1 << 30;  // for a value that isn't the same anymore when there are more terms
+
+// The indices that a value depends on, as bits, and maybe NEW_TERMS
+int indices_in(const Node &node) {
+    if (node.kind == 'v') return 1 << node.number.small();
+    int found = needs_all_terms(node) ? NEW_TERMS : 0;
+    const bool has_own = string("up|:;.][Wwk").find(node.kind) != string::npos;  // an index for the last part
+    for (size_t i = 0; i < node.parts.size(); i++) {
+        const int inside = indices_in(node.parts[i]);
+        found |= has_own && i + 1 == node.parts.size() ? inside & ~(1 << node.number.small()) : inside;
+    }
+    return found;
 }
 
+// How far a sum or product has got. The next one goes on from there if only its end is another, such as in
+// sum(k=1,n,1/k) for the next n.
+template <class Total>
+struct Running {
+    int needs = -1;    // the indices that the terms depend on, besides its own. -1 is for a new one
+    Indices with;      // what they were
+    Num first, last;
+    Total total;
+
+    // Can it go on? If not, it starts again from "empty".
+    void go_on_or_start(const Node &node, const Indices &indices, const Num &from, const Num &to, const Total &empty) {
+        bool same = needs >= 0 && !(needs & NEW_TERMS) && first == from && last <= to;
+        if (needs < 0) needs = indices_in(node.parts[2]) & ~(1 << node.number.small());
+        for (size_t i = 0; i < indices.size() && same; i++) same = !(needs >> i & 1) || with[i] == indices[i];
+        if (same) return;
+        with = indices, first = from, last = from - 1, total = empty;
+    }
+};
+
+// What the next value can use, for each node of the formula. Everything in it also holds after an error.
+struct Memory {
+    unordered_map<const Node *, LastFactorial> factorials;
+    unordered_map<const Node *, LastBinomial> binomials;
+    unordered_map<const Node *, pair<LastPower, LastPower>> powers;  // of the top and the bottom
+    unordered_map<const Node *, Running<Fraction>> totals;
+    unordered_map<const Node *, map<int, Running<Ball>>> real_totals;  // for each number of limbs
+    StirlingRow cycles{true}, groups{false};
+    struct Terms {
+        ll asked = 0;
+        vector<Num> listed;   // from the offset on
+        map<ll, Num> others;
+    };
+    unordered_map<int, Terms> terms;  // of other sequences
+};
 
 struct Evaluation {
     Indices indices;  // n, and the k and j of the sums it is in
     Limits &limits;
+    Memory &memory;
     bool in_series = false;
-    map<pair<int, ll>, Num> terms = {};  // of other sequences, as a formula often needs the same one many times
     const vector<Num> *earlier = nullptr;  // for a recurrence, the terms from the offset to n - 1
     ll offset = 0;
     function<Num(ll)> find_earlier = nullptr;  // or how to calculate one of them
     Seen seen = {};
-    // Sums such as a(1) + ... + a(n-1), where only the end changes. So the next one goes on from the last one.
-    struct Running {
-        bool possible;
-        Num first, next;
-        Fraction total;
-    };
-    map<const Node *, Running> running = {};
     struct Ways {
         ll indexed;  // the terms up to this one are in the counts
         unordered_map<ll, ll> counts;
@@ -353,7 +366,7 @@ struct Evaluation {
         switch (node.kind) {
             case '0': return {node.number};
             case 'v': return {indices[node.number.small()]};
-            case '!': return {factorial(whole(x[0]), limits)};
+            case '!': return {memory.factorials[&node].at(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
             case 'g': return {x[0].top.sign(), 1};
@@ -367,7 +380,9 @@ struct Evaluation {
                     exponent = -exponent;
                     swap(x[0].top, x[0].bottom);
                 }
-                return make_fraction(power(x[0].top, exponent, limits), power(x[0].bottom, exponent, limits), limits);
+                auto &[of_top, of_bottom] = memory.powers[&node];
+                return make_fraction(power(x[0].top, exponent, of_top, limits),
+                                     power(x[0].bottom, exponent, of_bottom, limits), limits);
             }
             case '%': {
                 Num value = whole(x[0]), divisor = whole(x[1]);
@@ -379,7 +394,7 @@ struct Evaluation {
                 ll k = small_whole(x[1]);
                 if (k < 0 || upper < Num(k)) return {0};  // also for a negative upper, where conventions differ
                 if (Num(k) > upper - Num(k)) k = (upper - Num(k)).small();
-                return {binomial(upper.to_big(), k, limits)};
+                return {memory.binomials[&node].at(upper, k, limits)};
             }
             case 'F':
             case 'L': {  // F(-k) = (-1)^(k+1) F(k) and L(-k) = (-1)^k L(k)
@@ -387,8 +402,8 @@ struct Evaluation {
                 Num value = (node.kind == 'F' ? fibonacci : lucas)(index.abs(), limits);
                 return {index.sign() < 0 && index.is_odd() == (node.kind == 'L') ? -value : value};
             }
-            case 'Z': return {stirling1(small_count(whole(x[0])), small_whole(x[1]), limits)};
-            case 'z': return {stirling2(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case 'Z': return {memory.cycles.at(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case 'z': return {memory.groups.at(small_count(whole(x[0])), small_whole(x[1]), limits)};
             case 'Q': return {associated2(small_count(whole(x[0])), small_whole(x[1]), limits)};
             case '<': return {less(x[0], x[1]) ? 1 : 0};
             case '=': return {x[0].top.sign() == x[1].top.sign() && !less(x[0], x[1]) && !less(x[1], x[0]) ? 1 : 0};
@@ -545,7 +560,7 @@ struct Evaluation {
     Num concatenated(const Num &a, const Num &b) {
         if (a.sign() < 0 || b.sign() < 0) throw EvalError(Failure::Internal, "the formula needs the digits of a negative number");
         const ll digits = b.is_zero() ? 1 : (ll)b.digits();
-        return add_whole(times(a, power(10, digits, limits), limits), b, limits);
+        return add_whole(times(a, big_pow(BigInt(10), digits, limits), limits), b, limits);
     }
 
     vector<ll> digits_of(Num value, const Fraction &in_base) {  // the last one first, and one 0 for 0
@@ -691,13 +706,27 @@ struct Evaluation {
     }
 
     Num term(int id, ll index) {
-        auto found = terms.find({id, index});
-        if (found != terms.end()) return found->second;
         const NativeSequence *sequence = find_native(id);
         if (!sequence) throw EvalError(Failure::Internal, "the formula needs a sequence that isn't native");
-        if (index < sequence->offset) throw EvalError(Failure::Internal, "the formula needs a term below the offset");
-        if (terms.size() > MOST_REMEMBERED) terms.clear();
-        return terms[{id, index}] = compute_native(*sequence, index, limits);
+        const ll place = index - sequence->offset;
+        if (place < 0) throw EvalError(Failure::Internal, "the formula needs a term below the offset");
+        Memory::Terms &terms = memory.terms[id];
+        terms.asked++;
+        if (place < (ll)terms.listed.size()) return terms.listed[place];
+        if (auto found = terms.others.find(index); found != terms.others.end()) return found->second;
+        // A list of all terms is worth it once it was asked for many of them.
+        if (sequence->list && terms.asked > 8 && place / 32 <= terms.asked &&
+            index <= min(*sequence->largest, sequence->list_up_to)) {
+            try {
+                terms.listed = sequence->list(min(*sequence->largest, index + place / 2 + 10), limits);
+                return terms.listed.at(place);
+            }
+            catch (const EvalError &error) {
+                if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
+            }
+        }
+        if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
+        return terms.others[index] = compute_native(*sequence, index, limits);
     }
 
     Num earlier_term(ll index) const {
@@ -717,41 +746,37 @@ struct Evaluation {
     // a sum or product from parts[0] to parts[1] of parts[2]
     Fraction sum_or_product(const Node &node) {
         const bool is_sum = node.kind == 'u';
+        const Num first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
+        Running<Fraction> &running = memory.totals[&node];
+        running.go_on_or_start(node, indices, first, last, {is_sum ? 0 : 1});
         Num &variable = indices[node.number.small()];
-        const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
-        Fraction total{is_sum ? 0 : 1};
-        variable = first;
-        Running *going_on = nullptr;
-        if (earlier && last - first > Num(1)) {
-            auto [found, added] = running.try_emplace(&node);
-            going_on = &found->second;
-            if (added) going_on->possible = uses_only(node.parts[2], node.number);
-            if (!going_on->possible) going_on = nullptr;
-            else if (!added && going_on->first == first && going_on->next <= last + 1) {
-                variable = going_on->next;
-                total = going_on->total;
-            }
-        }
+        const Num saved = variable;
         bool all_small = !in_series;
-        ll part = is_sum ? 0 : 1;  // of the total, as long as it fits
-        for (; variable <= last; variable = variable + 1) {
+        ll part = is_sum ? 0 : 1;  // the last values, as long as they fit. They aren't in the total yet
+        const auto keep = [&] {
+            include(running.total, {part}, is_sum);
+            running.last = variable - 1;
+            part = is_sum ? 0 : 1;
+        };
+        for (variable = running.last + 1; variable <= last; variable = variable + 1) {
             const optional<ll> next = all_small ? small(node.parts[2]) : nullopt;
             if (!next) {
+                if (all_small) keep();
                 all_small = false;
-                include(total, exact(node.parts[2]), is_sum);
+                include(running.total, exact(node.parts[2]), is_sum);
+                running.last = variable;
                 continue;
             }
             ll with_next;
             if (is_sum ? __builtin_add_overflow(part, *next, &with_next) : __builtin_mul_overflow(part, *next, &with_next)) {
-                include(total, {part}, is_sum);
+                keep();
                 with_next = *next;
             }
             part = with_next;
         }
-        include(total, {part}, is_sum);
-        if (going_on) *going_on = {true, first, variable, total};
+        if (all_small) keep();
         variable = saved;
-        return total;
+        return running.total;
     }
 
     // the largest or smallest value of parts[2] for an index from parts[0] to parts[1]
@@ -811,7 +836,8 @@ struct Evaluation {
         const bool is_root = inside.kind == 'q' || inside.kind == 'r' && !is_real(inside.parts[1]);
         if (node.kind == 'f' && is_root && !is_real(inside.parts[0])) {
             // floor(x^(1/m)) = floor(floor(x)^(1/m))
-            const Num whole_part = floor_of({'f', 0, {inside.parts[0]}});
+            const Fraction x = exact(inside.parts[0]);
+            const Num whole_part = floor_divide(x.top, x.bottom, limits);
             const ll m = inside.kind == 'q' ? 2 : small_whole(exact(inside.parts[1]));
             if (m < 1 || m > 1000) throw EvalError(Failure::Internal, "the formula takes a root that isn't from 1 to 1000");
             if (whole_part.sign() < 0)
@@ -846,13 +872,17 @@ struct Evaluation {
         }
         const vector<Node> &parts = node.parts;
         if (node.kind == 'u') {
+            const Num first = whole(exact(parts[0])), last = whole(exact(parts[1]));
+            Running<Ball> &running = memory.real_totals[&node][reals.limbs];
+            running.go_on_or_start(node, indices, first, last, {0, 0});
             Num &variable = indices[node.number.small()];
-            const Num saved = variable, last = whole(exact(parts[1]));
-            Ball total{0, 0};
-            for (variable = whole(exact(parts[0])); variable <= last; variable = variable + 1)
-                total = reals.plus(total, approximate(parts[2], reals));
+            const Num saved = variable;
+            for (variable = running.last + 1; variable <= last; variable = variable + 1) {
+                running.total = reals.plus(running.total, approximate(parts[2], reals));
+                running.last = variable;
+            }
             variable = saved;
-            return total;
+            return running.total;
         }
         if (node.kind == '^') {
             const ll exponent = small_whole(exact(parts[1]));
@@ -890,7 +920,8 @@ struct Evaluation {
 }  // namespace
 
 Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
-    return Evaluation{indices, limits, true}.exact(node);
+    Memory memory;
+    return Evaluation{indices, limits, memory, true}.exact(node);
 }
 
 // One or more formulas. With several, which one depends on n mod 2, 3, ... = 0, 1, ...
@@ -909,8 +940,6 @@ static const Node &formula_for(const vector<Node> &formulas, const Num &n) {
 }
 
 // ---- recurrences ----
-
-static bool needs_all_terms(const Node &node) { return string("#hyjHo").find(node.kind) != string::npos; }
 
 // How many terms back a recurrence needs, if it is always a fixed number. Otherwise nothing.
 static optional<ll> terms_back(const Node &node) {
@@ -977,8 +1006,8 @@ struct Recurrence {
     vector<Num> first;
     optional<ll> back;  // see terms_back
 
-    Evaluation start(const vector<Num> &earlier, Limits &limits) const {
-        Evaluation evaluation{{}, limits};
+    Evaluation start(const vector<Num> &earlier, Memory &memory, Limits &limits) const {
+        Evaluation evaluation{{}, limits, memory};
         evaluation.earlier = &earlier;
         evaluation.offset = offset;
         return evaluation;
@@ -998,7 +1027,8 @@ struct Recurrence {
     vector<Num> terms(ll n, bool all, Limits &limits) const {
         const size_t count = (size_t)(n - offset + 1);
         vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min(count, first.size()));
-        Evaluation evaluation = start(found, limits);
+        Memory memory;
+        Evaluation evaluation = start(found, memory, limits);
         ll limbs = 0;
         while (found.size() < count) {
             Num value = next(evaluation, limits);
@@ -1018,7 +1048,8 @@ struct Recurrence {
     Num by_jumps(ll n, map<ll, Num> &known, Limits &limits) const {
         if (n - offset < (ll)first.size()) return first[(size_t)(n - offset)];
         if (const auto found = known.find(n); found != known.end()) return found->second;
-        Evaluation evaluation{{n}, limits};
+        Memory memory;  // not that of the other terms: they are calculated in the middle of this one
+        Evaluation evaluation{{n}, limits, memory};
         evaluation.offset = offset;
         evaluation.find_earlier = [&](ll index) { return by_jumps(index, known, limits); };
         Num value = whole(evaluation.exact(formula_for(formulas, n)));
@@ -1046,7 +1077,8 @@ vector<optional<Num>> terms_from_known(const string &formula, ll offset, const v
     const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {});
     vector<optional<Num>> values;
     vector<Num> earlier;
-    Evaluation evaluation = recurrence.start(earlier, limits);
+    Memory memory;
+    Evaluation evaluation = recurrence.start(earlier, memory, limits);
     for (size_t i = 0; i < count; i++) {
         // one of the first terms may be given because there is no such number, and then the search has no end
         evaluation.most_steps = i < MOST_GIVEN ? STEPS_FOR_GIVEN : 0;
@@ -1102,11 +1134,20 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
         sequence.slow_alone = true;
         return sequence;
     }
-    sequence.compute = [=](const Num &n, Limits &limits) {
+    auto compute = [=](const Num &n, Memory &memory, Limits &limits) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
-        Num value = whole(Evaluation{{n}, limits}.exact(formula_for(formulas, n)));
+        Num value = whole(Evaluation{{n}, limits, memory}.exact(formula_for(formulas, n)));
         limits.check_digits((double)value.digits());
         return value;
+    };
+    // The memory refers to the nodes of the formula, so both need the same copy of them.
+    const auto shared = make_shared<const decltype(compute)>(std::move(compute));
+    sequence.compute = [shared](const Num &n, Limits &limits) {
+        Memory memory;
+        return (*shared)(n, memory, limits);
+    };
+    sequence.remembering = [shared]() -> ComputeOne {
+        return [shared, memory = make_shared<Memory>()](const Num &n, Limits &limits) { return (*shared)(n, *memory, limits); };
     };
     return sequence;
 }

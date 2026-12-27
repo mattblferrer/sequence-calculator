@@ -18,10 +18,12 @@ inline void check_terms(int id, const vector<Num> &expected) {
     const NativeSequence &sequence = *find_native(id);
     vector<Num> listed;
     if (sequence.list) listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
+    const ComputeOne several = compute_several(sequence);
     for (size_t i = 0; i < expected.size(); i++) {
         const Num value = term(id, sequence.offset + (ll)i);
         if (value != expected[i]) cerr << a_number(id) << " at n = " << sequence.offset + (ll)i << "\n";
         CHECK_EQUAL(value.to_string(), expected[i].to_string());
+        if (sequence.remembering) CHECK_EQUAL(several(sequence.offset + (ll)i, no_limits).to_string(), expected[i].to_string());
         if (sequence.list) CHECK_EQUAL(listed.at(i).to_string(), expected[i].to_string());
     }
 }
