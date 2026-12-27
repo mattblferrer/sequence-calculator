@@ -58,6 +58,7 @@ A060371 a(n) = (prime(n) - 1)! + 1.
 A060375 a(n) = (n+2)^(n+3) - n^(n+1).
 A060381 a(n) = prime(n)*prime(n+1)*...*prime(2*n-1), where prime(i) is the i-th prime.
 A060388 Decimal expansion of alpha(2) = Sum_{i>0} prime(i)*2^(-i^2).
+A060402 Continued fraction expansion of tanh(Pi).
 A060405 Sum of n-th Lucas number (A000032(n)) and n-th Pell number (A000129(n)).
 A060416 a(n) = n*4^n - 1, with a(0) = 1.
 A060422 Number of acute triangles made from vertices of a regular n-gon.
@@ -124,6 +125,7 @@ A060647 Number of alpha-beta evaluations in a tree of depth n and branching fact
 A060648 Number of cyclic subgroups of the group C_n X C_n (where C_n is the cyclic group of order n).
 A060690 a(n) = binomial(2^n + n - 1, n).
 A060708 The Reuleaux Triangle constant.
+A060709 Continued fraction expansion of the Reuleaux Triangle constant.
 A060722 a(n) = 3^(n^2).
 A060724 Number of subgroups of the group C_n X C_n (where C_n is the cyclic group of order n).
 A060739 a(n) = (-1)^(n*(n-1)/2) * Product_{k=0..n-1} (n+k-1)!/((k!)^2 * (n-1-k)!).
@@ -147,7 +149,10 @@ A060798 Numbers k such that difference between the upper and lower central divis
 A060800 a(n) = p^2 + p + 1 where p runs through the primes.
 A060801 Invert transform of odd numbers: a(n) = Sum_{k=1..n} (2*k+1)*a(n-k), a(0)=1.
 A060803 a(n) = Sum_{k=0..n} 2^(2^k).
+A060804 Continued fraction for 2*zeta(3).
 A060805 Numerators of special continued fraction for 2*zeta(3).
+A060807 Numerators of ordinary continued fraction convergents for 2*zeta(3).
+A060808 Denominators of ordinary continued fraction convergents for 2*zeta(3).
 A060816 a(0) = 1; a(n) = (5*3^(n-1) - 1)/2 for n > 0.
 A060819 a(n) = n / gcd(n,4).
 A060820 a(n) = (2*n-1)^2 + (2*n)^2.
@@ -290,8 +295,10 @@ A061647 Beginning at the well for the topograph of a positive definite quadratic
 A061648 Area of all nondecreasing Dyck paths of length 2n.
 A061650 a(n) = n*20^(n-1).
 A061654 a(n) = (3*16^n + 2)/5.
+A061666 Continued fraction for Pi/e.
 A061667 a(n) = Fibonacci(2*n+1) - 2^(n-1).
 A061675 a(n) = floor(Pi^n + e^n).
+A061678 Continued fraction for Sum_{k>=0} 1/3^(3^k).
 A061679 Concatenation of n^3 and 7.
 A061703 G.f.: 2*x*(2-2*x-3*x^2+2*x^3)/((1-3*x-x^2+x^3)*(1-x)).
 A061704 Number of cubes dividing n.
@@ -352,6 +359,7 @@ A062075 a(n) = n^4 * 4^n.
 A062076 a(n) = (2n-1)^n * n^(2n-1).
 A062077 a(n) = (2n)^n * n^(2n).
 A062082 a(n) = prime(n)^n * n^prime(n).
+A062083 Continued fraction expansion of Sierpiński's Constant.
 A062089 Decimal expansion of Sierpiński's constant.
 A062092 a(n) = 2*a(n-1) - (-1)^n for n > 0, a(0)=2.
 A062098 a(n) = 7 * n!.
@@ -422,8 +430,10 @@ A062508 a(n) = 3^(2*n) + 7.
 A062510 a(n) = 2^n + (-1)^(n+1).
 A062511 a(n) = round(exp(n * Pi)).
 A062539 Decimal expansion of the lemniscate constant or Gauss's constant.
+A062540 Continued fraction for the Lemniscate constant or Gauss's constant.
 A062541 a(n) = floor(Pi^n * e^n).
 A062542 Decimal expansion of the continued fraction constant (base 10).
+A062543 Continued fraction expansion of continued fractions constant (base 10).
 A062544 a(n) = n plus sum of previous three terms.
 A062545 Continued fraction for the 2nd du Bois-Reymond constant.
 A062546 Decimal expansion of the second Du Bois-Reymond constant.
@@ -474,6 +484,8 @@ A062953 Multiplicative with a(p^e) = -p.
 A062966 a(n) = C(3+n, n) + C(4+n, n) + C(5+n, n) + C(6+n, n).
 A062970 a(n) = 1 + Sum_{j=1..n} j^j.
 A062971 a(n) = (2*n)^n.
+A062978 Continued fraction for Pi * (1 + sqrt 5)/2.
+A062979 Continued fraction for 2^sqrt(2), A007507.
 A062988 a(n) = binomial(n+6,5) - 1.
 A062989 a(n) = binomial(n+6, 6) - n - 1.
 A062990 Eighth column (r=7) of FS(5) staircase array A062985.
@@ -648,12 +660,14 @@ A063436 Write 1, 2, 3, 4, ... counterclockwise in a hexagonal spiral around 0 st
 A063438 a(n) = floor((n+1)*Pi) - floor(n*Pi).
 A063441 a(n) = sigma(n) * mu(n).
 A063445 Moebius transform of f(x) = EulerPhi(x^2) function (A002618).
+A063447 Continued fraction for Pi * sqrt(2).
 A063448 Decimal expansion of Pi * sqrt(2).
 A063453 Multiplicative with a(p^e) = 1 - p^3.
 A063454 Number of solutions to x^3 + y^3 = z^3 mod n.
 A063459 A Beatty sequence: a(n) = floor(n*(Pi - 1)).
 A063460 A Beatty sequence: a(n) = floor(n * (Pi-1)/(Pi-2)).
 A063462 a(n) = n * last digit of n.
+A063471 Continued fraction for sqrt(2) / zeta(2).
 A063481 a(n) = 4^n + 8^n.
 A063486 a(n) = 2^(2^n) + 5.
 A063488 a(n) = (2*n-1)*(n^2 -n +2)/2.
@@ -667,6 +681,7 @@ A063495 a(n) = (2*n-1)*(5*n^2-5*n+2)/2.
 A063496 a(n) = (2*n - 1)*(8*n^2 - 8*n + 3)/3.
 A063497 Number of atoms in first n shells of type I hyperfullerene.
 A063498 Number of atoms in cluster of n layers around C_60.
+A063503 Continued fraction for e^Pi - Pi^e (A063504 = A039661 - A059850).
 A063504 Decimal expansion of e^Pi - Pi^e.
 A063521 a(n) = n*(7*n^2-4)/3.
 A063522 a(n) = n*(5*n^2 - 3)/2.
@@ -831,6 +846,7 @@ A064999 Partial sums of sequence (essentially A002378): 1, 2, 6, 12, 20, 30, 42,
 A065018 a(n) = Sum_{d|n} sigma(d)^2.
 A065033 1 appears three times, other numbers twice.
 A065034 a(n) = Lucas(2*n) + 1.
+A065045 Continued fraction expansion of the constant Product_{k>=0} (1 + 1/2^(2k))^(1/2) (A065445).
 A065097 a(n) = ((2n+1) + (2n-1) - 1)!/((2n+1)!*(2n-1)!).
 A065099 Weight 5 level 11 cusp form with complex multiplication by Q(sqrt(11)) and trivial character.
 A065100 a(n+2) = 9*a(n+1) - a(n), a(0) = 3, a(1) = 27.
@@ -876,6 +892,7 @@ A065419 Decimal expansion of Hardy-Littlewood constant Product_{p prime >= 5} (1
 A065423 Number of ordered length 2 compositions of n with at least one even summand.
 A065424 Catalan-like formula: a(n) = binomial(6*n, 3*n+1)/(9*n+6).
 A065430 Order of commutator subgroup of GL(2,Z_n) (invertible 2 X 2 matrices mod n: A000252).
+A065431 Continued fraction expansion of Hardy-Littlewood constant (A065419) Product_{p prime >= 5} (1-(6*p^2-4*p+1)/(p-1)^4).
 A065440 a(n) = (n-1)^n.
 A065442 Decimal expansion of Erdős-Borwein constant Sum_{k>=1} 1/(2^k - 1).
 A065443 Decimal expansion of Sum_{k=1..inf} 1/(2^k-1)^2.
@@ -924,6 +941,9 @@ A065599 If n odd, a(n) = n^2 else a(n) = n.
 A065613 a(n) = floor(log(n)*2^n/n).
 A065614 a(n) = round(log(n)*2^n/n).
 A065615 a(n) = ceiling(log(n)*2^n/n).
+A065645 Continued fraction for twin prime constant.
+A065646 Denominators of convergents to twin prime constant.
+A065647 Numerators of convergents to twin prime constant.
 A065651 a(n) = Sum_{k=1..n} (-1)^tau(k) = n - 2*floor(sqrt(n)).
 A065678 Minimum value t such that all quadruples of Diffy_length >= n have a maximal value >= t.
 A065679 If n is even, a(n) = n^2 else a(n) = n.
@@ -1020,6 +1040,7 @@ A066444 a(n) = 11^n mod n^11.
 A066445 a(n) = 12^n mod n^12.
 A066455 a(n) = 6*binomial(n,4) + 5*binomial(n,2) - 4*n + 5.
 A066456 Upper bound on number of regular triangulations of cyclic polytope C(n, n-4).
+A066517 Continued fraction expansion of Artin constant of rank 2: product(1-1/(p^3-p^2), p=prime).
 A066524 a(n) = n*(2^n - 1).
 A066526 a(n) = binomial(Fibonacci(n), Fibonacci(n-1)).
 A066530 Expansion of (1+x+x^3)/((1-x)*(1-x^4)).
@@ -1036,6 +1057,7 @@ A066629 a(n) = 2*Fibonacci(n+2) + ((-1)^n - 3)/2.
 A066643 a(n) = floor(Pi*n^2).
 A066644 a(n) = floor(surface area of a sphere with radius n).
 A066645 a(n) = floor( (4/3)*Pi*n^3 ).
+A066654 Continued fraction for the Hardy-Littlewood constant Product_{p prime >= 5} (1-(3*p-1)/(p-1)^3).
 A066666 Decimal expansion of area cut out by a rotating Reuleaux triangle.
 A066710 RATS: Reverse Add Then Sort the digits applied to previous term, starting with 3.
 A066711 RATS: Reverse Add Then Sort the digits applied to previous term, starting with 9.
@@ -1043,6 +1065,7 @@ A066768 a(n) = Sum_{d|n} binomial(2*d-2,d-1).
 A066769 a(n) = Sum_{d|n} d*Fibonacci(n/d).
 A066770 a(n) = 5^n*sin(2n*arctan(1/2)) or numerator of tan(2n*arctan(1/2)).
 A066771 a(n) = 5^n*cos(2*n*arctan(1/2)) or denominator of tan(2*n*arctan(1/2)).
+A066772 Continued fraction expansion for Sum_{k>=1} d(k)/2^k where d(k) are divisors of k, 1 <= d <= k.
 A066778 a(n) = Sum_{i=1..n} floor((3/2)^i).
 A066789 a(n) = binomial(n^3, n^2).
 A066796 a(n) = Sum_{i=1..n} binomial(2*i,i).
@@ -1053,6 +1076,8 @@ A066804 Sum of diagonal elements and those below it for a square matrix of integ
 A066810 Expansion of x^2/((1-3*x)*(1-2*x)^2).
 A066827 a(n) = gcd(2^((n*(n+1)/2)) + 1, 2^n + 1).
 A066830 a(n) = lcm(n+1, n-1).
+A066833 Continued fraction expansion of Product_{p prime} (1 - 1/(p^4 - p^3)).
+A066834 Continued fraction expansion of Product_{p prime} (1 - 1/(p^5 - p^4)).
 A066880 Biased numbers: n such that all terms of the sequence f(n), f(f(n)), f(f(f(n))), ..., 1, where f(k) = floor(k/2), are odd.
 A066885 a(n) = (prime(n)^2 + 1)/2.
 A066886 Sum of the elements in any transversal of a prime(n) X prime(n) array containing the numbers from 1 to prime(n)^2 in standard order.
@@ -1063,6 +1088,7 @@ A066983 a(n+2) = a(n+1) + a(n) + (-1)^n, with a(1) = a(2) = 1.
 A066989 a(n) = (n!)^3 * Sum_{i=1..n} 1/i^3.
 A066990 In canonical prime factorization of n replace even exponents with 2 and odd exponents with 1.
 A066999 a(n) = 3^n * Sum_{i=1..n} i^3/3^i.
+A067009 Continued fraction expansion of Product_{p prime} (1 + 1/(p+1)^2).
 A067010 a(2n) and a(2n+1) are side lengths of a Beentjes sequence of perfect squared rectangles, starting with a 32 X 33 rectangle.
 A067011 a(2n) and a(2n+1) are side lengths of a Beentjes sequence of perfect squared rectangles, starting with a 33 X 32 rectangle.
 A067037 a(n) = n^m where m = floor(Sum_{k=1..n} 1/k).
@@ -1113,6 +1139,8 @@ A067430 Convolution of Fibonacci F(n+1), n>=0, with F(n+7), n>=0.
 A067534 a(n) = 4^n * Sum_{i=1..n} i^4/4^i.
 A067550 a(n) = (n-1)!(n+2)!/(3*2^n).
 A067589 Numbers k such that A067588(k) is an odd number.
+A067616 Continued fraction expansion for Sum_{k>=1} 1/(2^k-1)^2.
+A067617 Continued fraction for 9 * sum( 1/(10^k -1), k=1..0/0 ).
 A067624 a(n) = 2^(2*n)*(2*n)!.
 A067626 a(n) = 2^(2n+1)*(2n+1)!.
 A067630 a(n) = (4*n)! / 4^n.
@@ -1162,6 +1190,14 @@ A068089 Decimal expansion of 104348 / 33215.
 A068096 a(n) = F(L(n)) where F(n) = n-th Fibonacci number and L(n) = n-th Lucas number.
 A068098 a(n) = Lucas(Fibonacci(n)).
 A068102 a(n) = n! * 2^n * Sum_{i=1..n} 1/(i*2^i).
+A068115 Continued fraction expansion for cos(1).
+A068116 Continued fraction expansion for sin(1).
+A068118 Continued fraction expansion for cosh(1).
+A068139 Continued fraction expansion for sinh(1).
+A068141 Continued fraction for sqrt(Pi/2).
+A068151 Continued fraction for Gamma(5/4).
+A068152 Continued fraction for Gamma(3/4).
+A068153 Continued fraction for Gamma(1/4).
 A068156 G.f.: (x+2)*(x+1)/((x-1)*(x-2)) = Sum_{n>=0} a(n)*(x/2)^n.
 A068179 Product_{i=1..3} (i+x) / Product_{i=1..3} (i-x) = Sum_{n>=0} (a(n)/b(n))*x^n.
 A068180 (Product_{i=1..4} (x+i)) / (Product_{i=1..4} (x-i)) = Sum_{n>=1} a(n)/A067419(n)*x^n.
@@ -1207,6 +1243,7 @@ A068476 a(n) = Sum_{m=1..n} m*n^(m+(-1)^n).
 A068491 Expansion of Molien series for a certain 4-D group of order 96.
 A068496 a(n) = n! reduced mod 2^n.
 A068508 a(n) = round((a(n-1) + a(n-2))/a(n-3)) starting with a(1)=a(2)=a(3)=1.
+A068521 Decimal expansion of agm(1, 2).
 A068531 a(n) = (3^(2^n) - 1)/2^(n + 2).
 A068532 a(n) = (5^(2^n)-1)/(3*2^(n+2)).
 A068533 a(n) = (11^(2^n)-1)/2^(n+2)/15.
@@ -1236,6 +1273,7 @@ A068927 Number of incongruent ways to tile a 2 X n room with 1 X 2 Tatami mats. 
 A068928 Number of incongruent ways to tile a 3 X 2n room with 1x2 Tatami mats. At most 3 Tatami mats may meet at a point.
 A068930 Number of incongruent ways to tile a 5 X 2n room with 1x2 Tatami mats. At most 3 Tatami mats may meet at a point.
 A068943 a(n) = f(n, n, n), where f is the generalized super falling factorial (see comments for definition.).
+A068959 Decimal expansion of the smallest solution > Pi/2 to sin(x)=sin(x^2).
 A068960 Decimal expansion of the fifth smallest positive real root of sin(x) - sin(x^3) = 0.
 A068963 a(n) = Sum_{d|n} phi(d^3).
 A068970 a(n) = Sum_{d|n} phi(d^4).
