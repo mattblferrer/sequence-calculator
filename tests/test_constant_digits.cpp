@@ -599,7 +599,8 @@ static void test_slow_series() {
     check_same("sum(1/(k^2+1),1)", "(pi/tanh(pi)-1)/2", 1500);
     // it can't be split into powers of 1/k, or it doesn't converge
     for (const char *series : {"sum(1/k,1)", "sum(1,1)", "sum(k,1)", "sum((-1)^k,1)", "sum(1/(2*k)-1/(3*k),1)", "sum((-1)^k/k+1/k,1)", "sum(log(k)/k^2,1)",
-                               "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)", "product(1+1/k,1)", "product(2,1)"}) {
+                               "sum(1/sqrt(k)^3,1)", "sum(sin(k)/k^2,1)", "sum((-1)^(k*(k+1)/2)/k,1)",
+                               "product(1+1/k,1)", "product(2,1)"}) {
         bool refused = false;
         try {
             refused = !(evaluate(series, Precision::at_least(100, no_limits)).error < INFINITY);
@@ -628,7 +629,8 @@ static void test_prime_series() {
             check_same(series, value, places);
         for (auto [series, value] : vector<pair<const char *, const char *>>{
                  {"sum(1/prime(k)^2,1)", "sum(mu(k)/k*log(zeta(2*k)),1)"},
-                 {"sum(1/prime(k)^5,1)", "sum(mu(k)/k*log(zeta(5*k)),1)"}, {"sum(log(1-1/prime(k)^2),1)", "log(6/pi^2)"}, {"sum(arctanh(1/prime(k)^2),1)", "log(5/2)/2"},
+                 {"sum(1/prime(k)^5,1)", "sum(mu(k)/k*log(zeta(5*k)),1)"},
+                 {"sum(log(1-1/prime(k)^2),1)", "log(6/pi^2)"}, {"sum(arctanh(1/prime(k)^2),1)", "log(5/2)/2"},
                  {"product(sqrt(1-1/prime(k)^2),1)", "sqrt(6)/pi"}, {"product(exp(1/prime(k)^2),1)", "exp(sum(1/prime(k)^2,1))"},
                  {"sum(log(1-1/prime(k))+1/prime(k),1)", "sum(mu(k)/k*log(zeta(k)),2)"},
                  {"product((1-1/prime(k))^(1/prime(k)),1)", "exp(sum(log(1-1/prime(k))/prime(k),1))"}})
@@ -636,7 +638,8 @@ static void test_prime_series() {
     }
     check_same("product(1-1/prime(k)^2,1)", "6/pi^2", 1200);
     // these diverge, or aren't functions of the prime with a power series in 1/p
-    for (const char *series : {"sum(1/prime(k),1)", "product(1-1/prime(k),1)", "product(1/2,1)", "sum(1+1/prime(k)^2,1)", "sum(k/prime(k)^3,1)",
+    for (const char *series : {"sum(1/prime(k),1)", "product(1-1/prime(k),1)", "product(1/2,1)",
+                               "sum(1+1/prime(k)^2,1)", "sum(k/prime(k)^3,1)",
                                "sum(1/prime(prime(k))^2,1)", "sum(1/prime(k+1)^2,1)", "sum((-1)^prime(k)/prime(k)^2,1)",
                                "sum(1/sqrt(prime(k))^3,1)", "sum(1/prime(k)^2,99999)"}) {
         bool refused = false;
