@@ -556,9 +556,39 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   | A195289 | The digits are those of the triangle 5, 12, 13 |
   | A195368, A195380, A195389, A195398, A195406, A195410, A195498 | The sums don't fit their definition |
 
-- **What is left,** 3,890, by their names or the reason: 260 sums and products that converge too slowly, 150 of them with
+- **What was left,** 3,890, by their names or the reason: 260 sums and products that converge too slowly, 150 of them with
   logarithms or roots, about 380 limits and asymptotic constants, 200 integrals, 140 Engel and Pierce expansions, 120 with
-  primes in classes or L-functions, and 50 derivatives of zeta. 335 entries state no formula that looks like one.
+  primes in classes or L-functions, and 50 derivatives of zeta. 335 entries state no formula that looks like one. The next
+  two sections say what happened to them.
+
+### Engel, Pierce and Egyptian expansions
+
+- **104 of 135 sequences,** such as A028254, the Engel expansion of sqrt(2), with every right term. They write a
+  constant as a sum of unit fractions: 1/a + 1/(a b) + 1/(a b c) + ... (Engel), the same with alternating signs
+  (Pierce), or 1/a + 1/b + 1/c + ... (Egyptian), each time with the largest fraction that fits.
+- **They use the expressions of the constants,** with the same script and the same kind of rows as continued fractions.
+- **The product of n terms has about 0.217 n^2 digits,** so 2,050 terms need nearly a million, the limit. The terms of
+  Egyptian fractions, and of the Pierce expansions of square roots, double their length each time, so there are at most 24.
+- **Several steps at once:** the first few limbs decide some steps, and then the whole number takes these together. 2,000
+  terms take 2 seconds.
+- **Four b-files are wrong in their last two terms,** probably because they were made from too few digits: A006784 (pi),
+  A014012 (1/pi), A059176 (the square root of 5) and A118326 (tanh(1)). mpmath gives the same terms as the calculator, so
+  they are native, with the definition (D31).
+- **Too long to check:** those with 1,000 terms for Euler's constant, tan(1) or cot(1), A028259 with 2,406 terms, A096167
+  and A195601.
+
+### What went where at the end of P9.3
+
+| Where | From CD and CF | What they are |
+|---|---|---|
+| P9.13 | 238 | Slow sums and products with logarithms or roots, also over primes, and zeta at fractions |
+| P9.14 | 160 | L-functions, and primes in classes such as 1 mod 4 |
+| P9.15 | 162 | Derivatives of zeta: also the Stieltjes and Glaisher-Kinkelin constants, Barnes G and Li's criterion |
+| Stay as they are | 117 | The calculator has the method, but 99 have more published terms than are practical, and for 18 a term in the OEIS is probably wrong |
+| Native after all | 13 | Four have a wrong b-file (D31). The others need constants that became native later, such as A074961, the continued fraction of a mean of 2 and 3 |
+| UN | 4,169 | Everything else, see P9.12 |
+
+So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the lists in this file.
 
 ## Continued fractions
 
@@ -597,12 +627,40 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   | A078076, A078077, A078086, A078088, A386927 | entry: the last 1, 8, 6, 1 and 1 terms |
 
   The first four are native, with the definition (D29). The other five aren't.
-- **What is left:** 1,293 sequences.
+- **What was left:** 1,293 sequences.
   - Over 1,000 aren't about one constant: periods for sqrt(n), power series of continued fractions, generalized ones, and
-    positions or records of terms
+    positions or records of terms. The next section has 229 of them.
   - Digits written one after the other, such as Champernowne's constant in several bases: about 40
   - Constants that aren't native yet, such as Feigenbaum's
   - Seven with b-files that are longer than practical: A051007, A062072, A062093, A069285, A076391, A159672 and A230767
+
+### Continued fractions of many numbers
+
+- **108 sequences about sqrt(n)** in `square_roots.cpp`, such as A003285, the length of the period. The next term only needs
+  whole numbers. For most statistics, n goes up to 10^14, where a period has millions of terms.
+  - **Half of a period is enough** for its length, because it is a palindrome.
+  - **Numbers with a given period** come from a congruence: A071296 is the least n where the period of sqrt(n) has n ones
+    and then another number, and A351139 the same for 1, 2, ..., n, ..., 2, 1.
+- **121 sequences about rational numbers** in `rational_fractions.cpp`: harmonic numbers, (1 + 1/n)^n, (3/2)^n, Bernoulli
+  numbers, prime(n+1)/prime(n), all k/n for a given n, and others.
+  - **Euclid's algorithm in halves** makes long ones practical: 150,000 digits take 0.2 seconds. The continued fractions of
+    constants use it too.
+  - **n [n; k, ..., k, n] = [x; ..., x]** (A213648 and similar ones) holds for the first m where n divides a term of a
+    generalized Fibonacci sequence.
+- **Probably wrong in the OEIS,** so these aren't native:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A213893 | 2503 is missing. The least number of 4's for it is 2503, by definition |
+  | A213899 | 983 is missing, in the same way with 10's |
+  | A091655 | The terms are those for 2, 3, 4, ..., but it starts at n = 1 |
+
+- **Too slow for all published terms,** although the method is there: A069655, A069880, A069887, A070267, A071529, A081837,
+  A288184 and A288185 have 10,000 terms with numbers of up to 40,000 digits, or longer periods. A057213 and A138324 need
+  e^n and pi^n up to n = 10,000. The last terms of A070903, A071971, A071972, A073098, A091656, A109670 and A336089 are far
+  out in a search.
+- **More for the same code:** about 520 sequences in NS are numbers k where the period of sqrt(k) has a given length, a given
+  number of ones, or a given least or central term.
 
 ## b-files
 

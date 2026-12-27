@@ -197,7 +197,7 @@ Check each template's stated limits, and whether its result is exact or modulo s
 - One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
 - A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
 - Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
-- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For ten with a wrong b-file, it is: see D24, D25, D28 and D29.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 14 with a wrong b-file, it is: see D24, D25, D28, D29 and D31.
 
 ### Each algorithm
 

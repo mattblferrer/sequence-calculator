@@ -231,36 +231,13 @@ static BigInt long_power(ll base, ll exponent, Limits &limits) {
 }
 
 // A whole number that is at least x
-static BigInt rounded_up(double x) {
+BigInt rounded_up(double x) {
     int limbs = 0;
     for (; x >= 1e17; limbs++) x = x / (double)BigInt::BASE * UP;
     return BigInt((ll)ceil(x)).shift(limbs);
 }
 
-// The continued fraction of a / b for b > 0, with Euclid's algorithm. It stops after "most" terms or a few more.
-static vector<Num> euclid(BigInt a, BigInt b, size_t most, Limits &limits) {
-    vector<Num> terms;
-    vector<ll> quotients;
-    while (terms.size() < most && !b.is_zero()) {
-        quotients.clear();
-        if (const EuclidSteps steps = a < b ? EuclidSteps() : euclid_steps(a, b, &quotients); steps.q != 0) {
-            steps.apply(a, b, limits);
-            terms.insert(terms.end(), quotients.begin(), quotients.end());
-            continue;
-        }
-        tick_division(a, b, limits);
-        BigInt quotient, rest;
-        BigInt::divmod(a, b, quotient, rest);
-        if (rest.sign < 0) {  // only for the first term, because the others are positive
-            quotient -= BigInt(1);
-            rest += b;
-        }
-        terms.push_back(std::move(quotient));
-        a = std::move(b);
-        b = std::move(rest);
-    }
-    return terms;
-}
+vector<Num> continued_fraction(const BigInt &a, const BigInt &b, Limits &limits) { return euclid_quotients(a, b, SIZE_MAX, limits); }
 
 // The numbers whose continued fractions start with the same terms have no others between them. So if both ends of an
 // interval start with the same terms, all numbers in it do.
@@ -268,8 +245,8 @@ vector<Num> continued_fraction(const Real &x, size_t most) {
     if (!(x.error < 1e290)) return {};
     Limits &limits = *x.precision.limits;
     const BigInt one = BigInt(1).shift(x.precision.limbs), error = rounded_up(x.error);
-    vector<Num> low = euclid(x.value - error, one, most, limits);
-    const vector<Num> high = euclid(x.value + error, one, most, limits);
+    vector<Num> low = euclid_quotients(x.value - error, one, most, limits);
+    const vector<Num> high = euclid_quotients(x.value + error, one, most, limits);
     size_t same = 0;
     while (same < min({low.size(), high.size(), most}) && low[same] == high[same]) same++;
     low.resize(same);

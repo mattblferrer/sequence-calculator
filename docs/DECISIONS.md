@@ -35,6 +35,8 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D27 | Which version is on the site? | **The branch `prod`**, chosen by the developer. It is the newest commit of `main` that passed the full check and the tests. All pull requests go to `main`, which stays the default branch. GitHub Actions moves `prod` forward with `scripts/prod.py`, so nothing is merged into it, and the two can't drift apart. |
 | D28 | What if the b-files of A005597, A085964 and A179119 are wrong? | **Use the definitions**, chosen by the developer, as in D24. Only the last digit is wrong in each: it is rounded up for A005597, the twin prime constant, and for A085964, the prime zeta function at 4, and it is 6 instead of 8 for A179119, the sum of 1/(p(p+1)). Another program gives the same digits as the calculator, and the digits in the entries are right. |
 | D29 | What if the b-files of A048296, A065645, A224579 and A225572 are wrong? | **Use the definitions**, chosen by the developer, as in D24. These are continued fractions. The first three end with 13 to 29 wrong terms, because they were made from about 1,000 digits, which is too few for that many terms. In A225572, one term is 110 instead of 1105. Another program gives the same terms as the calculator, and the terms in the entries are right. |
+| D30 | When is P9.3, constants and continued fractions, done? | **Now**, chosen by the developer. Three groups of constants that need new methods got their own steps, P9.13 to P9.15. Everything else that is left moves to the family Unsorted, except for those where the calculator has the method, but the terms in the OEIS are too many to check or probably wrong. |
+| D31 | What if the b-files of A006784, A014012, A059176 and A118326 are wrong? | **Use the definitions**, chosen by the developer, as in D24. These are the Engel expansions of pi, 1/pi, the square root of 5 and tanh(1). Exactly the last two terms are wrong in each, probably because they were made from too few digits. Another program gives the same terms as the calculator, and the terms in the entries are right. |
 
 ## Changes
 
@@ -55,3 +57,5 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-26, D27:** added.
 - **2026-12-27, D17:** a sequence that ends before n = 7, such as n^(n^n), gets the time of its largest n.
 - **2026-12-27, D29:** added.
+- **2026-12-27, D30:** added.
+- **2026-12-27, D31:** added.
