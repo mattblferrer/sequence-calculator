@@ -83,7 +83,7 @@ The first full family, and the test of the whole approach.
 
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
-- [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.13 has the rest
+- [x] **P9.1** Power series (SR): those whose entry has a generating function that the script can read. P9.16 has the rest
 - [x] **P9.2** Multiplicative functions (MU)
 - [x] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [ ] **P9.4** Formulas (FM), then other recurrences (RC)
@@ -98,7 +98,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [ ] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [ ] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
-- [ ] **P9.13** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
+- [ ] **P9.16** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
 
 **Gate** after the first batch of each family, and after each family.
 
