@@ -222,10 +222,13 @@ command, and check it with `check_native --tables trial --only ...`.
 The tables of power series too. Get the b-files of the batch first:
 
 ```powershell
-python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, or A002288,A007332; writes web/data/tables/
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, A002288,A007332, or SR for all; writes web/data/tables/
 python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
 build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
 ```
+
+The whole family takes about 3 hours. If that is interrupted, the same command goes on where it stopped: long runs keep
+their results in `reference/fitted/`. A `fit_series` that was built from other code starts over.
 
 The table of formulas for a(n), such as `binomial(2*n,n)/(n+1)`, for one batch or with `FM` for all of them. All of them take
 2.5 hours:
@@ -285,7 +288,7 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, and `special_functions.py` and `calculus.py` help with constants), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py` and `oeis_closed_forms.py` read formulas and generating functions from OEIS entries (`formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |

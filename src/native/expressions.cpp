@@ -96,6 +96,7 @@ private:
         if (!series && accept("pi")) return {'P', 0, {}};
         if (accept("sum(")) return large_operator("&u|");
         if (accept("product(")) return large_operator("$p:");
+        if (series && accept("dirichlet(")) return large_operator("X");
         if (accept("A")) {
             Node node = sequence_or_unknown();
             if (!series && node.kind != 'a') fail();  // a formula in n only has terms
@@ -130,8 +131,11 @@ private:
         expect(")");
         for (size_t i = 0; i + 1 < parts.size(); i++)
             if (parts[i].has_x) fail();
-        Node node = combine(kinds[divisors ? 2 : ends ? 1 : 0], std::move(parts));
+        const size_t kind = divisors ? 2 : ends ? 1 : 0;
+        if (kind >= kinds.size()) fail();
+        Node node = combine(kinds[kind], std::move(parts));
         node.number = which;
+        node.has_x |= node.kind == 'X';
         return node;
     }
     // after "sumdiv(" or "proddiv(": k,n,y is the same as k|n,y in a series. The | of a row is between its formulas.

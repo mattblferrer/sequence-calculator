@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import power_series  # noqa: E402
+from lattices import theta_series  # noqa: E402
 from oeis_series import suggestions  # noqa: E402
 from power_series import as_series, fit, from_recurrence, put_in, rows_for  # noqa: E402
 from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
@@ -95,6 +96,66 @@ def test_other_notation():
         assert first(name) == expected, (name, first(name), expected)
 
 
+def test_dots():
+    for name, expected in {
+        "Expansion of 1/((1-x)^2*(1-x^2)*(1-x^3)*...*(1-x^9)).": "0 1 0 1/((1-x)^2*product(k=0,7,1-x^(2+k)))",
+        "G.f.: 1/((1-x)*(1-x^3)*(1-x^5)*(1-x^7)*...).": "0 1 0 1/product(n=0,1-x^(1+2*n))",
+        "G.f. A(x) satisfies: A(x) = x*exp(A(x) + A(x^2)/2 + A(x^3)/3 + ...).":
+            "0 1 0 solve(A=x*exp(sum(n=0,A(x^(1+n))/(1+n))),0)",
+        "a(n) = coefficient of x^n in Product_{k=0..n} (1 + 2x + 3x^2 +...+ (k+1)*x^k).":
+            "0 1 0 product(k=0,N,sum(n=0,k,(n+1)*x^n))",
+    }.items():
+        assert first(name, terms=[0, 1, 1]) == expected, (name, first(name, terms=[0, 1, 1]), expected)
+    for name in ("G.f.: 1 + x + 2*x^2 + 5*x^3 + 14*x^4 + ...", "G.f.: 1/((1-x)*(1-x^2)*(1-x^4)*(1-x^7)*...).",
+                 "G.f.: x + x^2 + ...", "Expansion of (1-x)*(1-x^2)*(1-x^3)*...*(1+x^9)."):
+        assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
+
+
+def test_other_ways_to_write():
+    for name, expected in {
+        "G.f. is the polynomial (1-x^3) * (1-x^6) / (1-x)^2.": "0 1 0 (1-x^3)*(1-x^6)/(1-x)^2",
+        "G.f.: theta_3(q)*theta_4(q).": "0 1 0 theta(x,x)*theta(-x,-x)",  # and not "the" and "ta_3(q)"
+        "Expansion of e.g.f. = cosh(tan(x).exp(x)).": "1 1 0 cosh(tan(x)*exp(x))",
+        "E.g.f. (even powers only) cos(x)^(cos(x)-1).": "1 1 0 cos(x)^(cos(x)-1)",
+        "E.g.f. 1 - cos(3*x)^(1/3). (even powers only).": "1 1 0 1-cos(3*x)^(1/3)",
+        "Denominators of the coefficients in exp(x/(1-x)) power series.": "0 1 0 denominator(exp(x/(1-x)))",
+        "Numerators of terms in series expansion of tan(sin(x)).": "0 1 0 numerator(tan(sin(x)))",
+        "Denominators of numbers with g.f. exp(1-(1-x)^(1/2)).": "0 1 0 denominator(exp(1-(1-x)^(1/2)))",
+        "E.g.f. A(x) satisfies A'(x) = 1 + A(log(1+x)).": "1 1 0 solve(A=1+integral(1+A(log(1+x))),1)",
+        "G.f.: A(x) satisfies: A(x) = 1 + x*A(x)^2.": "0 1 0 solve(A=1+x*A^2,1)",
+        "G.f.: exp(Sum_{n>=1} sigma_n(2*n)*x^n/n).": "0 1 0 exp(sum(n=1,sum(d|2*n,d^n)*x^n/n))",
+        "Expansion of Product_{k>=1} (1 + x^k)^(mod(k,3)).": "0 1 0 product(n=1,(1+x^n)^(n%3))",
+        "Expansion of e.g.f. arccosh(exp(x^2)).": "1 1 0 2*arcsinh(sqrt((exp(x^2)-1)/2))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+    # Is k*x a part of the product? fit_series finds out which one is meant.
+    assert "0 1 0 sum(n=0,x^n*product(k=1,n,n+1-k+k*x))" in found(
+        "%N G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (n+1-k) + k*x.")
+
+
+def test_remainders():
+    for name, expected in {
+        "A binary m-sequence: expansion of reciprocal of x^4+x+1.": "0 1 0 mod(x^3/(x^4+x+1),2)",
+        "A binary m-sequence: expansion of reciprocal of x^12+x^3 + 1 (mod 2, shifted by 11 initial 0's).":
+            "0 1 0 mod(x^11/(x^12+x^3+1),2)",
+        "Expansion of 1/(1-3*x+x^2) mod 5.": "0 1 0 mod(1/(1-3*x+x^2),5)",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+
+
+def test_dirichlet_products():
+    for name, expected in {
+        "Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^3.": "0 1 0 dirichlet(n=2,1/(1-x)^3)",
+        "Dirichlet g.f.: Product_{k>=2} (1 + k^(1-s)).": "0 1 0 dirichlet(n=2,1+n*x)",
+        "Dirichlet g.f.: Product_{k>=2} (1 - 1/k^s)^k.": "0 1 0 dirichlet(n=2,(1-x)^n)",
+        "Dirichlet g.f.: Product_{k>=2} (1 + mu(k) * k^(-s)).": "0 1 0 dirichlet(n=2,1+A008683(n)*x)",
+    }.items():
+        assert first(name, offset=1) == expected, (name, first(name, offset=1), expected)
+    for name in ("Dirichlet g.f.: zeta(s)/(1-2^(-s)).", "Dirichlet g.f.: Product_{k>=1} (1 + k^(-s)).",
+                 "Dirichlet g.f.: Product_{k>=2} (1 + s*k^(-s)).", "Dirichlet g.f.: Product_{p prime} (1 + p^(-s))."):
+        assert found(f"%N {name}", offset=1) == [], (name, found(f"%N {name}", offset=1))
+
+
 def test_other_series():
     """Series that an entry only names by the number of their sequence"""
     for name, expected in {
@@ -107,6 +168,10 @@ def test_other_series():
         "Euler transform of A000041.": "0 1 0 euler(A000041)",
         "Inverse Euler transform of the partition numbers A000041.":
             "0 1 0 sum(n=1,A008683(n)/n*log(compose(A000041,x^n)))",
+        "Inverse Euler transform of n^n.": "0 1 0 sum(n=1,A008683(n)/n*log(compose(1+sum(n=1,n^n*x^n),x^n)))",
+        "Inverse Euler transform of odd primes.":
+            "0 1 0 sum(n=1,A008683(n)/n*log(compose(1+sum(n=1,A000040(n+1)*x^n),x^n)))",
+        "Inverse Euler transform of Bell numbers.": "0 1 0 sum(n=1,A008683(n)/n*log(compose(A000110,x^n)))",
         "Convolution of A000041 and A000009.": "0 1 0 A000041*A000009",
         "Convolution inverse of A000041.": "0 1 0 1/A000041",
         "Series reversion of x*exp(x).": "0 1 0 reverse(x*exp(x))",
@@ -168,12 +233,39 @@ def test_modular_forms():
         "Expansion of eta(q^4)^24 in powers of q.": "0 1 0 x^4*eta(x^4)^24",
         "Expansion of (eta(q)/eta(q^25))^1 in powers of q.": "0 1 1 eta(x)/eta(x^25)",
         "Expansion of theta_3(q)*theta_2(q^2)/q^(1/2).": "0 1 0 theta(x,x)*2*theta((x^2)^2,(x^2)^6)",
+        "Expansion of Jacobi theta function theta_4(q^5).": "0 1 0 theta(-(x^5),-(x^5))",
+        "Expansion of e.g.f. theta_3^(-3/2).": "1 1 0 theta(x,x)^(-3/2)",
+        # theta_2(q) starts with 2q^(1/4), so this is written with q^4 for q
+        "Expansion of theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z).":
+            "0 1 0 theta(x^4,x^4)*theta(x^52,x^52)+x^14*2*theta((x^4)^2,(x^4)^6)*2*theta((x^52)^2,(x^52)^6)",
         "Expansion of phi(-x) * psi(x^2) in powers of x where phi(), psi() are Ramanujan theta functions.":
             "0 1 0 theta(-x,-x)*theta(x^2,(x^2)^3)",
         "Expansion of f(x, x^3) in powers of x where f(,) is Ramanujan's general theta function.": "0 1 0 theta(x,x^3)",
         "Expansion of E_4.": "0 1 0 1+240*sum(n=1,n^3*x^n/(1-x^n))",
+        "Expansion of (E4(q) - E4(q^2))/240, where E4 is an Eisenstein series.":
+            "0 1 0 (1+240*sum(n=1,n^3*x^n/(1-x^n))-(1+240*sum(n=1,n^3*(x^2)^n/(1-(x^2)^n))))/240",
+        "Coefficients in expansion of q*E'_2 where E_2 is the Eisenstein Series.":
+            "0 1 0 x*derivative(1-24*sum(n=1,n*x^n/(1-x^n)))",
+        "Expansion of E_2*Delta^2 where Delta is the generating function of Ramanujan's tau function (A000594).":
+            "0 1 0 x^2*(1-24*sum(n=1,n*x^n/(1-x^n)))*(eta(x)^24)^2",
+        "Expansion of 1/j where j is the elliptic modular invariant (A000521).":
+            "0 1 0 x*1/((1+240*sum(n=1,n^3*x^n/(1-x^n)))^3/eta(x)^24)",
+        "Coefficients of series whose 12th power is E_2.": "0 1 0 (1-24*sum(n=1,n*x^n/(1-x^n)))^(1/12)",
+        "G.f.: cube root of theta series of D_4 lattice (cf. A004011).":
+            "0 1 0 ((theta(x,x)^4+theta(-x,-x)^4)/2)^(1/3)",
+        # E_2 has no k in it, so it isn't a part of the product, but 1/2 is
+        "Expansion of Product_{k>=1} (1 - x^k)^2 * E_2(x).":
+            "0 1 0 product(n=1,(1-x^n)^2)*(1-24*sum(n=1,n*x^n/(1-x^n)))",
+        "Expansion of Product_{k>=1} (1 + exp(x^k))/2.": "0 1 0 product(n=1,(1+exp(x^n))/2)",
     }.items():
         assert first(name) == expected, (name, first(name), expected)
+    # These start with x^-1, so a(n) is the coefficient of x^(n+1) of x times the series.
+    for name, expected in {
+        "Expansion of 1/F + 1 + 3*F where F = eta(q^3) * eta(q^33) / (eta(q) * eta(q^11)) in powers of q.":
+            "0 1 1 1/(eta(x^3)*eta(x^33)/(eta(x)*eta(x^11)))+x+x^2*3*eta(x^3)*eta(x^33)/(eta(x)*eta(x^11))",
+        "Expansion of 1/Sum_{k>=1} x^k.": "0 1 1 x*1/sum(n=1,x^n)",
+    }.items():
+        assert expected in found(f"%N {name}", offset=-1), (name, found(f"%N {name}", offset=-1))
 
 
 def test_equations():
@@ -251,6 +343,20 @@ def test_fit():
     assert answers((999999, 0, [0] * 8 + [1], ["0 1 0 x^9+x^16+x^18"])) == [["none", "fits in several ways"]]
 
 
+def test_fit_new_functions():
+    register = [1]
+    for n in range(1, 40):
+        register.append((register[n - 1] + (register[n - 4] if n > 3 else 0)) % 2)
+    ways = [0, 1] + [0] * 38  # to write n as a product of numbers above 1, in any order
+    for k in range(2, 40):
+        for n in range(k, 40, k):
+            ways[n] += ways[n // k]
+    results = answers((999999, 0, register, ["0 1 0 mod(1/(1-x+x^4),2)"]),
+                      (999998, 1, ways[1:], ["0 1 0 dirichlet(n=2,1/(1-x))"]),
+                      (999997, 1, ways[1:-1] + [7], ["0 1 0 dirichlet(n=2,1/(1-x))"]))
+    assert [row[0] for row in results] == ["fits", "fits", "none"], results
+
+
 def test_fit_other_kinds():
     """Another series for each term, and the parts of fractions"""
     middle = [comb(2 * n, n) for n in range(15)]
@@ -298,6 +404,87 @@ def test_sequences_in_formulas():
     assert [id for id, _ in lines] == [999003] and lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines
     assert left_out == {999004: "a sequence in the formula isn't there"}
 
+    # In the same run, A999001 needs A999002, and that one A999003. Two that need each other are left out.
+    entries = [(999001, text("Partial sums of A999002.", twice)), (999002, text("Partial sums of A999003.", once)),
+               (999003, others[999001]),
+               (999004, text("Partial sums of A999005.", once)), (999005, text("Partial sums of A999004.", once))]
+    lines, left_out = rows_for(sys.argv[1], entries)
+    assert [id for id, _ in lines] == [999001, 999002, 999003], lines
+    assert lines[0][1].endswith(",,((x*(1+x)/(1-x)^3)/(1-x))/(1-x)\n"), lines[0]
+    assert left_out.keys() == {999004, 999005}
+
+
+def times(a, b):
+    return [sum(a[i] * b[k - i] for i in range(k + 1)) for k in range(min(len(a), len(b)))]
+
+
+def squares(shifted, dimension, count):
+    """How many points have each sum of squares. The points are whole, or shifted by 1/2 in every coordinate, and then
+    it is 4 times the sum."""
+    steps = range(-count, count + 1)
+    one = [0] * count
+    for k in steps:
+        square = (2 * k + 1) ** 2 if shifted else k * k
+        if square < count:
+            one[square] += 1
+    result = [1] + [0] * (count - 1)
+    for _ in range(dimension):
+        result = times(result, one)
+    return result
+
+
+def niemeier_terms(coxeter, count):
+    """E_12 + (24 h - 65520/691) Delta, while lattices.py has E_4^3 in it"""
+    tau = [1] + [0] * (count - 1)
+    for n in range(1, count):
+        for _ in range(24):
+            tau = [c - (tau[k - n] if k >= n else 0) for k, c in enumerate(tau)]
+    first = Fraction(65520, 691)
+    return [1] + [int(first * sum(d ** 11 for d in range(1, n + 1) if n % d == 0) + (24 * coxeter - first) * tau[n - 1])
+                  for n in range(1, count)]
+
+
+def test_lattices():
+    whole = squares(False, 19, 24)
+    fours = squares(False, 7, 12)
+    dual = [a + (fours[k // 4] if k % 4 == 0 else 0) for k, a in enumerate(squares(True, 7, 40))]
+    hexagonal = [sum(1 for a in range(-9, 10) for b in range(-9, 10) if a * a + a * b + b * b == n) for n in range(20)]
+    e_8 = [0 if n % 2 else 240 * sum(d ** 3 for d in range(1, n) if n % (2 * d) == 0) if n else 1 for n in range(20)]
+    lattices = {
+        "D_19 lattice.": whole[::2],
+        "D*_7 lattice.": dual,
+        "{D_7}* lattice.": dual,
+        "Niemeier lattice of type A_17 E_7.": niemeier_terms(18, 12),
+        "24-dimensional Leech lattice (see A008408).": niemeier_terms(0, 12),
+        "extremal even unimodular lattice in dimension 24.": niemeier_terms(0, 12),
+        "9-dimensional odd unimodular lattice E_8 + Z.": times(e_8, squares(False, 1, 20)),
+        "direct sum of 2 copies of hexagonal lattice.": times(hexagonal, hexagonal),
+    }
+    results = answers(*((999999, 0, terms, found(f"%N Theta series of {name}", terms=terms))
+                        for name, terms in lattices.items()))
+    assert [row[0] for row in results] == ["fits"] * len(lattices), results
+    for name in ("A_5 lattice.", "Niemeier lattice of type A_17 E_8.", "b.c.c. lattice with respect to deep hole.",
+                 "extremal even unimodular lattice in dimension 33."):
+        assert theta_series(name) is None and found(f"%N Theta series of {name}") == [], name
+
+
+def test_groups():
+    """A long run is split into groups, the answers stay in order, and those of an earlier run are used again."""
+    power_series.GROUP = 2
+    questions = [(999990 + i, 0, [(i + 1) ** n for n in range(20)], [f"0 1 0 1/(1-{i + 1}*x)"]) for i in range(5)]
+    with tempfile.TemporaryDirectory() as name:
+        power_series.FITTED = Path(name)
+        results = answers(*questions)
+        assert [row[3] for row in results] == [f"1/(1-{i + 1}*x)" for i in range(5)], results
+        kept = list(Path(name).iterdir())
+        assert len(kept) == 3 and answers(*questions) == results
+        for file in kept:
+            file.write_text(file.read_text().replace("fits", "none"))
+        assert [row[0] for row in answers(*questions)] == ["none"] * 5  # they came from the files
+        questions[0][2].append(1)
+        assert [row[0] for row in answers(*questions)] == ["fits"] * 2 + ["none"] * 3  # other questions, so not here
+    power_series.GROUP = 500
+
 
 def test_script():
     """From the entries to a table, and to the calculator."""
@@ -324,6 +511,23 @@ def test_script():
                                 ("A999998", 60, sum(factorial(60) // factorial(k) for k in range(60)))):
             result = subprocess.run([sys.argv[2], id, str(n), "--data", name], capture_output=True, text=True)
             assert result.stdout.strip() == str(expected), (id, result.stdout, result.stderr)
+
+
+def test_long_bfiles():
+    """check_native compares the whole b-file, so a sequence is left out if the calculator doesn't get to its end."""
+    numbers = "0 1 0 19999"
+    assert [power_series.up_to(numbers, last) for last in (None, 500, 20000, 50000)] == [
+        numbers, numbers, "0 1 0 20000", None]
+    entries = [(999997, entry("%N Expansion of 1/(1-x).", "%O 0,3", f"%S {','.join(map(str, ONES))}"))]
+    folder = power_series.BFILES
+    with tempfile.TemporaryDirectory() as name:
+        power_series.BFILES = Path(name)
+        for last, fits in ((100, True), (10 ** 9, False)):
+            (Path(name) / "b999997.txt").write_text(f"# made up\n0 1\n{last} 1\n\n# the end\n")
+            assert power_series.end_of_bfile(999997) == last
+            lines, left_out = rows_for(sys.argv[1], entries)
+            assert (len(lines) == 1) == fits and left_out == ({} if fits else {999997: power_series.TOO_SHORT})
+    power_series.BFILES = folder
 
 
 def main():

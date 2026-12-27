@@ -34,10 +34,16 @@ REWRITE = [
     (re.compile(r"\bBessel_?([IJ])_?\{?(\d+)\}? *\("), r"Bessel\1(\2,"),
     (re.compile(r"\bBessel_([IJ])(?= *\()"), r"Bessel\1"),
     (re.compile(r"\b([IJ])_(\d+) *\("), r"Bessel\1(\2,"),
+    (re.compile(r"\bE('+)_(\d+)"), r"E_\2\1"),
+    (re.compile(r"\bsigma_([a-z]|\([^()]*\))\(([^()]*)\)"), r"sigma(\2,\1)"),
+    (re.compile(r"\)\.(?=[a-z]+\()"), ")*"),  # tan(x).exp(x)
+    (re.compile(r"\btheta([234])(?= *\()"), r"theta_\1"),
     (re.compile(r"\b[eE]\. ?g\. ?f\.?,? *(?:of|for) *(?:sequence )?(?:\((A\d{6})\)|(A\d{6})\b)"), r"EGF\1\2"),
     (re.compile(r"\b(?:[oO]\. ?)?[gG]\. ?f\.?,? *(?:of|for) *(?:sequence )?(?:\((A\d{6})\)|(A\d{6})\b)"), r"OGF\1\2"),
 ]
-SUM = {"Sum": "sum", "sum": "sum", "Product": "product", "product": "product", "Prod": "product", "prod": "product"}
+SUM = {"Sum": "sum", "sum": "sum", "Product": "product", "product": "product", "Prod": "product", "prod": "product",
+       "PRODUCT": "product"}
+LONG = "PRODUCT"  # everything up to the end of the bracket is in it: Product_{k=1..n} (n+1-k) + k*x
 INFINITE = {"oo", "infinity", "inf", "Infinity", "infty"}
 PLAIN_FUNCTIONS = {"sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh", "exp", "log"}  # as in sin 2x
 CONSTANTS = {"Pi", "pi", "E", "e", "gamma", "infinity", "oo", "I", "i"}
@@ -79,9 +85,22 @@ class Reader:
 
     def expression(self):
         tree = self.product()
+        terms = [tree]
         while self.peek() in ("+", "-"):
-            tree = (self.take(), tree, self.product())
+            sign = self.take()
+            if self.peek() == "...":
+                if sign == "-":
+                    raise Unreadable("a ...")
+                return self.sum_with_dots(terms)
+            term = self.product()
+            tree = sign, tree, term
+            terms.append(term if sign == "+" else ("negative", term))
         return tree
+
+    def sum_with_dots(self, terms):  # A(x) + A(x^2)/2 + A(x^3)/3 + ..., or with + (k+1)*x^k after it
+        self.take()
+        last = self.product() if self.accept("+") else None
+        return with_dots("+", terms, last)
 
     def starts_value(self):  # for products without a sign, such as 2x or (1-x)(1+x)
         token = self.peek()
@@ -96,7 +115,7 @@ class Reader:
     def product(self):
         tree = self.signed()
         while True:
-            if self.peek() == "..." and tree[0] == "*":
+            if self.peek() == "..." and tree[0] == "*" or re.match(r"\s*\*\s*\.\.\.", self.text[self.at:]):
                 tree = self.dots(tree)
             elif self.peek() in ("*", "/"):
                 tree = (self.take(), tree, self.signed())
@@ -111,18 +130,11 @@ class Reader:
                 return tree
 
     def dots(self, tree):  # (1+q)(1+q^3)...(1+q^(2n-1)), or without an end
-        before = self.at
+        self.accept("*")
         self.take()
         self.accept("*")
-        given = factors_of(tree)
-        try:
-            if self.peek() != "(":
-                raise Unreadable("a product that doesn't end")
-            last = self.power()
-        except Unreadable:
-            self.at = before
-            raise Unreadable("a ...") from None
-        return product_with_dots(given, last)
+        last = self.power() if self.starts_value() else None
+        return with_dots("*", factors_of(tree), last)
 
     def signed(self):
         if self.accept("-"):
@@ -156,7 +168,7 @@ class Reader:
                 raise Unreadable("a remark after a sequence")
             return "series", int(token[4:]), token[0]
         if token in SUM:
-            return self.large_operator(SUM[token])
+            return self.large_operator(SUM[token], token == LONG)
         if token in ("Integral", "integral", "Integral_", "INTEGRAL"):
             return self.integral()
         if not token[0].isalpha():
@@ -213,7 +225,7 @@ class Reader:
         factor = "-", ("number", 1), ("*", first, ("^", base, ("name", "k")))
         return "product", "k", ("number", 0), last, factor
 
-    def large_operator(self, kind):  # Sum_{n>=1}, Sum_{k=0..n}, Product_{k>0}
+    def large_operator(self, kind, long=False):  # Sum_{n>=1}, Sum_{k=0..n}, Product_{k>0}
         if self.peek() == "(":
             return self.operator_as_function(kind)
         self.expect("_")
@@ -255,7 +267,7 @@ class Reader:
                 raise Unreadable("bounds of a sum")
             others.append((other, *self.bounds(relation)))
         self.expect(close)
-        tree = self.term()
+        tree = self.expression() if long else self.term()
         for other in reversed(others):
             tree = kind, *other, tree
         return kind, index, first, last, tree
@@ -457,7 +469,76 @@ def normal(tree):
     if (number := constant(tree)) is not None:
         return tree_of([number], "")
     tree = with_parts(tree, normal)
-    return tree[1] if tree[0] == "^" and tree[2] == ("number", 1) else tree
+    if tree[0] == "*" and tree[1] == ("number", 1):
+        return tree[2]
+    return tree[1] if tree[0] in ("^", "*", "/") and tree[2] == ("number", 1) else tree
+
+
+def with_dots(sign, given, last):
+    """For the factors or terms before a "...", and the one after it, or None if it goes on forever"""
+    if last and names_in(last) - {"q", "x", "t", "z"}:
+        try:
+            return product_with_dots(given, last) if sign == "*" else sum_up_to(given, last)
+        except Unreadable:
+            pass
+    kind = "product" if sign == "*" else "sum"
+    for start in range(min(3, len(given) - 1)):  # there can be others before it
+        rest = given[start:]
+        if len(rest) < (2 if last else 3):
+            break
+        found = in_common(rest[0], rest[1])
+        if found is None or any(normal(replaced(found, INDEX, ("number", i))) != normal(part)
+                                for i, part in enumerate(rest)):
+            continue
+        end = None
+        if last:
+            end = next((("number", i) for i in range(len(rest), MOST_WITH_DOTS)
+                        if normal(replaced(found, INDEX, ("number", i))) == normal(last)), None)
+            if not end:
+                continue
+        tree = kind, "k", ("number", 0), end, replaced(found, INDEX, ("name", "k"))
+        for part in reversed(given[:start]):
+            tree = sign, part, tree
+        return tree
+    raise Unreadable("a ...")
+
+
+INDEX = "name", "index"
+MOST_WITH_DOTS = 200
+
+
+def in_common(first, second):
+    """The tree that is the first one for index = 0 and the second one for index = 1, where every number in it goes up
+    or down by the same in each step: 1-x^(index+2) for 1-x^2 and 1-x^3. None if they differ in another way."""
+    if first == second:
+        return first
+    if first[0] == second[0] == "number":
+        step = second[1] - first[1]
+        change = "*", ("number", abs(step)), INDEX
+        return "+" if step > 0 else "-", first, change
+    if second[0] == "^" and first == second[1]:  # x and x^2
+        first = "^", first, ("number", 1)
+    if second[0] in ("*", "/") and first[0] != second[0]:  # x and 2*x, or A(x) and A(x^2)/2
+        number = 1 if second[0] == "*" else 2
+        first = ("*", ("number", 1), first) if number == 1 else ("/", first, ("number", 1))
+    parts, others = parts_of(first), parts_of(second)
+    if first[0] != second[0] or len(parts) != len(others) or first[0] in ("name", "sum", "product", "series") or (
+            first[0] == "call" and first[1] != second[1]):
+        return None
+    common = [in_common(a, b) for a, b in zip(parts, others)]
+    if None in common:
+        return None
+    return ("call", first[1], common) if first[0] == "call" else (
+        "list", common) if first[0] == "list" else (first[0], *common)
+
+
+def sum_up_to(given, last):  # 1 + 2x + 3x^2 + ... + (k+1)*x^k
+    for index in sorted(names_in(last) - {"q", "x", "t", "z"}):
+        for first in (0, 1):
+            if all(normal(replaced(last, ("name", index), ("number", first + i))) == normal(term)
+                   for i, term in enumerate(given)):
+                return "sum", "j", ("number", first), ("name", index), replaced(last, ("name", index), ("name", "j"))
+    raise Unreadable("a ...")
 
 
 def product_with_dots(given, last):
