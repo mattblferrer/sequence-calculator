@@ -211,6 +211,7 @@ Expansion from_order_0(const Expansion &x) {
 }
 
 Expansion exp_of(const Expansion &x) {
+    if (x.constant) return exp(*x.constant);
     const Expansion f = from_order_0(x);
     const Expansion result = of_small(f.without_first(), "exp");
     return is_zero(f.known[0]) ? result : result * Expansion(exp(f.known[0]));

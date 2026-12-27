@@ -579,7 +579,8 @@ static void test_slow_series() {
                  {"sum(1/(k^2-k-1/2),1)", "pi*tan(pi*sqrt(3)/2)/sqrt(3)"}, {"sum(1/k-1/(k+20),1)", "harmonic(20)"},
                  {"product(1-1/k^2,2)", "1/2"}, {"product(1+1/k^2,1)", "sinh(pi)/pi"}, {"product((k^3-1)/(k^3+1),2)", "2/3"},
                  {"product(1+(-1)^k/(2*k+1),1)", "sqrt(2)/2"}, {"product(1-100/(k+10)^2,1)", "1/184756"},
-                 {"product(1/(1-1/(6*k-2)^2),1)", "sqrt(3)/cbrt(4)"}, {"sum(1/(50*k+1)^2-1/(50*k+1)^2+1/k^4,1)", "zeta(4)"}})
+                 {"product(1/(1-1/(6*k-2)^2),1)", "sqrt(3)/cbrt(4)"}, {"sum(1/(50*k+1)^2-1/(50*k+1)^2+1/k^4,1)", "zeta(4)"},
+                 {"sum(1^k/k^2,1)", "pi^2/6"}})
             check_same(series, value, places);
         for (auto [series, value] : vector<pair<const char *, const char *>>{
                  {"sum(arctan(1/(k^2+k+1)),1)", "pi/4"}, {"sum(pi/2-arctan(k^2+k+1),1)", "pi/4"}, {"sum(log(1+1/(k*(k+2))),1)", "log(2)"},

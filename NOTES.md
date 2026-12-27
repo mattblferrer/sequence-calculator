@@ -44,7 +44,7 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
 - **SIMD128 makes the page faster again** (P11.5), measured in Node.js: products and squares are 1.6 to 2.0
   times faster than with the regular NTT, from 549 digits on, and Fibonacci(4,000,000) 1.9 times. Whole calculations in
-  `seqcalc`, such as 100,000 digits of pi, are about 1.5 to 1.7 times faster. `ntt_simd128.hpp` has what was needed:
+  `seqcalc`, such as 100,000 digits of pi, are about 1.5 to 1.7 times faster. What was needed:
   - Clang replaces the fast product of two 32-bit numbers with a slow 64-bit one if it knows that a factor is constant.
     With that, SIMD only gained 15%.
   - Products with roots use Shoup's method instead of Montgomery reduction. That was 1.3 times faster.
@@ -52,9 +52,18 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **The page needs a browser with SIMD128:** Chrome 95, Firefox 100 or Safari 16.4 (March 2023). Before, Safari 15.2
   was enough. Older ones can't load the calculator, and the page says so. A second build without SIMD would
   fix that. The developer decided to leave it out for now.
-- **AVX2 for the command line** (P11.6): an earlier prototype was 2.1 to 4.0 times faster than the old NTT for products
-  and 2.7 to 4.4 times for squares, not counting the old one's problem with `-O3`. The regular NTT is faster now, so
-  measure again what AVX2 adds. Shoup's method probably helps there too.
+- **AVX2 makes the command line faster again** (P11.6): products and squares are 2.3 to 2.7 times faster than with the
+  regular NTT, from 900 to 90,000 digits, and Fibonacci(4,000,000) 2.2 times. Whole calculations are 1.5 to 1.9 times
+  faster.
+  - `ntt_simd.hpp` has the algorithm for both SIMD128 and AVX2, and `lanes_*.hpp` the instructions.
+  - `seqcalc` asks the processor once if it has AVX2. Without it, it uses the regular NTT, which was tested in an
+    emulator (`qemu-x86_64 -cpu Nehalem`). No other function has AVX instructions.
+  - **On Windows**, `test_num` passes with GCC 16.2 from MSYS2, and Fibonacci(4,000,000) takes 25 ms, instead of 533
+    with the old NTT. GCC bug 54412 can make AVX programs crash there, so `CMakeLists.txt` has an option against it. It
+    is a precaution: it never crashed, and the cross compiler of Ubuntu avoids those instructions even without it.
+- **Newton's division** is now used from 500 limbs in the divisor and 150 in the quotient on, instead of 800 and 200,
+  because SIMD makes its products faster. Without AVX2, that is up to about 20% slower close to those lengths.
+- **The switch to the NTT at 60 limbs** could be a bit earlier with AVX2: at 61 limbs, it is already 1.4 times faster.
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
 
@@ -523,6 +532,34 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
 - **What is left:** those with log(p), about 40, with roots of p, about 8, and over the primes of a class, such as 1 mod 4,
   about 75. Four have b-files with 5,000 digits or more.
 
+### Constants that the first passes left over
+
+- **556 more constants,** by reading the 4,446 entries that were left over better. 347 are solutions of equations, 189 sums or
+  products, and 20 neither.
+- **Special functions** become sums, products or equations that the calculator already knows, in `special_functions.py`: erf,
+  the exponential, sine and cosine integrals, Bessel functions I and J, Lambert's W, elliptic integrals, the
+  arithmetic-geometric mean, polylogarithms, zeta(s, a), polygamma functions at fractions, and hypergeometric functions
+  with simple fractions. The tests compare 37 values with mpmath.
+- **Elliptic integrals are ambiguous:** K(x) can mean the modulus x or the parameter x. The script tries both, and the
+  digits decide.
+- **Maxima, minima and shortest segments,** in `calculus.py`: it writes the derivative, and the place is where that is 0.
+- **Definitions in words:** "where t is the constant A058265", "where c is the largest root of 4*x^3-3*x-1/2", or "the solution s of
+  s/c = 3/2, where s = arclength and c = chord length on the unit circle".
+- **Equations inside of an expression,** such as `2*arccos(solve(f,?))`: the digits don't show the solution, so
+  `fit_constants` looks for all of them between -1000 and 1000, and keeps the one that gives every digit.
+- **A195471** isn't native: its entry starts at n = 0 and its b-file at n = 1, so both can't be right. The digits agree.
+- **Probably wrong in the OEIS,** so these aren't native:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A197013, A197030 | The last digit, number 100 |
+  | A195289 | The digits are those of the triangle 5, 12, 13 |
+  | A195368, A195380, A195389, A195398, A195406, A195410, A195498 | The sums don't fit their definition |
+
+- **What is left,** 3,890, by their names or the reason: 260 sums and products that converge too slowly, 150 of them with
+  logarithms or roots, about 380 limits and asymptotic constants, 200 integrals, 140 Engel and Pierce expansions, 120 with
+  primes in classes or L-functions, and 50 derivatives of zeta. 335 entries state no formula that looks like one.
+
 ## Continued fractions
 
 - **CF-1: 79 of 100 sequences,** such as A001203, the terms for pi, and A002485, the numerators of its convergents. All
@@ -542,8 +579,30 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - Cahen's constant, which has a recurrence for its terms: A006279, A006280 and A006281
   - Lehmer's constant, a sum over a recurrence: A002665, A002794 and A002795
   - The Gauss-Kuzmin-Wirsing constant: A007515
-- **The rest of the family:** in a trial, the same script finds 1,314 of the 2,656 sequences, with 6.3 million terms and none
-  wrong. Another 1,000 aren't about one constant, and need other methods.
+
+### CF-2 to CF-27
+
+- **1,284 more sequences,** all with the same method, so 1,363 of the 2,656. All 6,345,740 published terms match,
+  except for 47 in the four wrong b-files below.
+- **They need the newest table of constants,** so the step for it comes before the one for continued fractions.
+- **"Cf. A014571" is enough** to find the constant, if that sequence has digits and there are at least 30 known digits to
+  compare. Many entries don't say that it is the decimal expansion.
+- **Equations need a start,** and it comes from the first 30 terms.
+- **Mistakes in the OEIS.** Other programs, mpmath and PARI, give the same terms as the calculator:
+
+  | Sequence | What is wrong |
+  |---|---|
+  | A225572 | b-file: term 378 is 1105, not 110, so a digit is missing |
+  | A048296, A065645, A224579 | b-file: the last 14, 13 and 29 terms, because it was made from about 1,000 digits |
+  | A078076, A078077, A078086, A078088, A386927 | entry: the last 1, 8, 6, 1 and 1 terms |
+
+  The first four are native, with the definition (D29). The other five aren't.
+- **What is left:** 1,293 sequences.
+  - Over 1,000 aren't about one constant: periods for sqrt(n), power series of continued fractions, generalized ones, and
+    positions or records of terms
+  - Digits written one after the other, such as Champernowne's constant in several bases: about 40
+  - Constants that aren't native yet, such as Feigenbaum's
+  - Seven with b-files that are longer than practical: A051007, A062072, A062093, A069285, A076391, A159672 and A230767
 
 ## b-files
 

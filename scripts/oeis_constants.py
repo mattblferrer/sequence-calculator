@@ -2,8 +2,9 @@
 
 suggestions(text, known) gives those that an entry states as a fact: in its name, such as "Decimal expansion of
 2*Pi/sqrt(3).", or in a formula, such as "Equals 1 + Gamma(1/4)/Pi." An equation such as "least x > 0 satisfying x^2 =
-2*cos(x)" becomes solve(x^2-2*cos(x),?), and "Sum_{k>=1} 1/k!" becomes sum(1/factorial(k),1). The program fit_constants then checks which of them gives the digits, and puts a
-number near the solution where the question mark is.
+2*cos(x)" becomes solve(x^2-2*cos(x),?), and "Sum_{k>=1} 1/k!" becomes sum(1/factorial(k),1). The program fit_constants then checks which of them gives the digits, and
+puts a number near the solution where the question mark is. special_functions.py has functions such as erf(x), and calculus.py
+maxima, minima and shortest segments.
 
 formula_trees.py reads a formula. Here are the names of constants and functions, and the words that entries use for them.
 What none of them knows is left out.
@@ -11,13 +12,16 @@ What none of them knows is left out.
 
 import re
 from fractions import Fraction
+from itertools import chain
 from math import comb, factorial, prod
 
+from calculus import extremes, perpendiculars, segments
 from formula_trees import CONSTANTS, Unreadable, constant, names_in, polynomial, read_whole, replaced
 from oeis_formulas import split_lines
+from special_functions import special_function
 
 MOST_SUGGESTIONS = 8  # for one sequence
-TOO_LONG = 400        # characters of an expression
+TOO_LONG = 1500       # characters of an expression
 LARGEST_NUMBER = 10 ** 18  # the calculator reads numbers with up to 18 digits
 
 NAMES = {
@@ -25,6 +29,7 @@ NAMES = {
     "phi": "phi", "Phi": "phi", "PHI": "phi", "GoldenRatio": "phi", "tau": "phi", "G": "catalan", "Catalan": "catalan", "K": "catalan", "C": "catalan",
     "A": "glaisher", "Glaisher": "glaisher", "Khinchin": "khinchin", "KhinchinConstant": "khinchin",
 }
+NAMED_SEQUENCES = {796: "pi", 1113: "e", 1620: "gamma", 1622: "phi", 2210: "khinchin", 6752: "catalan", 74962: "glaisher"}
 SAME = {"ln": "log", "Log": "log", "Ln": "log", "asin": "arcsin", "acos": "arccos", "atan": "arctan", "asinh": "arcsinh",
         "acosh": "arccosh", "atanh": "arctanh", "acot": "arccot", "asec": "arcsec", "acsc": "arccsc", "cotan": "cot",
         "cosec": "csc", "tg": "tan", "ctg": "cot", "arsinh": "arcsinh", "arcosh": "arccosh", "artanh": "arctanh",
@@ -56,7 +61,10 @@ def bracketed(expression, rank):
 
 def whole(n):
     if abs(n) >= LARGEST_NUMBER:
-        raise Unreadable("a large number")
+        if abs(n) >= LARGEST_NUMBER ** 3:
+            raise Unreadable("a large number")
+        high, low = divmod(abs(n), LARGEST_NUMBER)
+        return minus(whole(-n)) if n < 0 else (f"{bracketed(whole(high), 2)}*10^18+{low}", 0)
     return (str(n), 3) if n >= 0 else (str(n), 1)
 
 
@@ -177,8 +185,12 @@ def double_factorial(tree, index):
     return even if b % 2 == 0 else ("/", ("factorial", ("*", ("number", 2), half)), even)
 
 
+ELLIPTIC = {"K": "EllipticK", "E": "EllipticE", "EllipticK": "EllipticK", "EllipticE": "EllipticE"}
+
+
 class Writer:
     index = None  # of the sum that this is in
+    modulus = None  # if K(x) and E(x) are elliptic integrals: True if x is the modulus, and False if it is its square
 
     def __init__(self, names, known, unknown=None):
         self.names, self.known = names, known  # what letters stand for, as trees, and {A-number: expression}
@@ -209,6 +221,10 @@ class Writer:
             return self.call(tree[1], tree[2])
         if kind in ("sum", "product"):
             return self.series(*tree)
+        if kind == "solve":
+            return self.solve(*tree[1:])
+        if kind == "expression":  # one that is written already
+            return tree[1], 3
         raise Unreadable("something else")
 
     def has_index(self, tree):
@@ -221,10 +237,22 @@ class Writer:
             raise Unreadable(f"a {kind} with other bounds")
         if self.has_index(term):
             raise Unreadable("a sum in a sum")
-        inside = Writer({name: tree for name, tree in self.names.items() if name != index}, self.known, self.unknown)
+        inside = self.inside(without=index)
         inside.index = index
         text, _ = inside.write(term)
         return f"{kind}({text},{start})", 3
+
+    def solve(self, equation, unknown, start):
+        if self.unknown is not None or self.index is not None:
+            raise Unreadable("an equation in a sum or in another equation")
+        return f"solve({self.inside(unknown=unknown).write(equation)[0]},{start})", 3
+
+    def inside(self, without=None, unknown=None):
+        """A writer for a part of the expression, that doesn't know one of the letters"""
+        names = {name: tree for name, tree in self.names.items() if name not in (without, unknown)}
+        writer = Writer(names, self.known, unknown or self.unknown)
+        writer.modulus = self.modulus
+        return writer
 
     def of_index(self, name, arguments):
         """A function of the index of a sum, or None"""
@@ -255,12 +283,11 @@ class Writer:
         if name == self.unknown:
             return "x", 3
         if name in self.names:
-            inside = Writer({other: tree for other, tree in self.names.items() if other != name}, self.known, self.unknown)
-            return inside.write(self.names[name])
+            return self.inside(without=name).write(self.names[name])
         if name in NAMES:
             return NAMES[name], 3
         if re.fullmatch(r"A\d{6}", name):
-            if expression := self.known.get(int(name[1:])):
+            if expression := NAMED_SEQUENCES.get(int(name[1:])) or self.known.get(int(name[1:])):
                 return expression, 3 if re.fullmatch(r"\w+(\([^()]*\))?", expression) else 0
             raise Unreadable("another sequence")
         raise Unreadable(f"the name {name}")
@@ -274,8 +301,16 @@ class Writer:
         return f"{bracketed(self.write(base), 3)}^{bracketed(self.write(exponent), 3)}", 2
 
     def call(self, name, arguments):
-        if name not in self.names and any(map(self.has_index, arguments)) and (of_index := self.of_index(name, arguments)):
-            return of_index
+        if any(map(self.has_index, arguments)):
+            sequence = self.names.get(name, ("",))
+            of_index = self.of_index(name, arguments) if name not in self.names else None
+            if sequence[0] == "name":  # mu(k), where mu is the sequence A008683
+                of_index = self.of_index(sequence[1], arguments) or self.of_index(name, arguments)
+            if of_index:
+                return of_index
+        if self.modulus is not None and name in ELLIPTIC and len(arguments) == 1:
+            m = ("^", arguments[0], ("number", 2)) if self.modulus else arguments[0]
+            return self.write(special_function(ELLIPTIC[name], [m]))
         if name == self.index or name == self.unknown or name in self.names or name in CONSTANTS - {"gamma"} or name in ("phi", "Phi", "tau"):  # e(1+x) is a product
             if len(arguments) == 1:
                 return times(self.name(name), (bracketed(self.write(arguments[0]), 2), 3))
@@ -287,6 +322,8 @@ class Writer:
             raise Unreadable("a binomial coefficient")
         if match := re.fullmatch(r"[Ll]og_?(\d+)", name):
             return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
+        if (as_sum := special_function(name, arguments)) is not None:
+            return self.write(as_sum)
         if len(arguments) != 1:
             raise Unreadable(f"the function {name} of {len(arguments)}")
         x = arguments[0]
@@ -329,6 +366,7 @@ ROOTS = {"square": 2, "cube": 3, "cubic": 3, "third": 3, "fourth": 4, "fifth": 5
 VALUE = r"((?:\w+ *)?\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:\^\d+)?|[A-Za-z0-9]+(?:/\d+)?(?!\w)(?! *\())"
 WORDS = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in [
     (r"\bEuler(?:-Mascheroni)?(?:'s)? constant(?: \(or Euler-Mascheroni constant\))?(?:,? \(?gamma\)?)?", "gamma"),
+    (r"(\(1 ?\+ ?sqrt\(5\)\)/2)(?: is|,| =)? \(?(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?A001622\)?)?\)?", r"\1"),
     (r"\b(?:the )?golden (?:ratio|mean|section|number)(?:,? \(?(?:phi|tau)\)?)?(?:,? =? ?\(1 ?\+ ?sqrt\(5\)\)/2)?", "phi"),
     (r"\bCatalan's constant(?:,? \(?G\)?)?", "Catalan"),
     (r"\b(?:the )?Glaisher(?:-Kinkelin)?(?:'s)? constant(?:,? \(?A\)?)?", "Glaisher"),
@@ -367,10 +405,14 @@ PRIMES = [(re.compile(pattern, re.IGNORECASE), written) for pattern, written in 
     (r"\b(?:the )?prime zeta function at (\d+)", r"primezeta(\1)"),
 ]]
 FILLER = re.compile(r"^(?:(?:the|a|this|that|constant|number|numbers|value|real|positive|negative|irrational|transcendental|"
-                    r"limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
+                    r"generalized|hypergeometric|function|limit|ratio|quantity|expression|equals?|is|:|=|c|x|r)(?: of(?= )|,|:)? +)+(?=\S)", re.IGNORECASE)
 NAMED = re.compile(r'^.*?(?:\bconstant|")(?:,|:| =)? +(?=[\w(])')  # Buffon's constant 2/Pi
-WHERE = re.compile(r"\b(?:where|with|and|for|here|if|case)\b *", re.IGNORECASE)
+WHERE = re.compile(r"\b(?:where|with|and|for|here|if|case|at)\b *", re.IGNORECASE)
 DEFINITION = re.compile(r"\b([A-Za-z]\w*) *= *")
+# t is the constant A058265, and t is the largest root of
+A_NUMBER = re.compile(r"\b([A-Za-z]\w*) (?:is|=|denotes)(?= )(?:(?! is | are | and | where )[^;])*?\b(A\d{6})\b")
+A_ROOT = re.compile(r"\b([A-Za-z]\w*) (?:is|=)(?: -?[\d.]+| \(A\d{6}\)| is)*(?: an?| the)?(?: [\w-]+)*? "
+                    r"(?=(?:root|zero|solution)s? )")
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")
 EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:constant|number|value) (?:is )?|a |c |x |C |A\d{6} )?"
                     r"(?:Equals|equals|is equal to|equal to|also equals|=|is)(?: to)?:? +|^ *(?:Also|Or),? (?:equals?|=) +|"
@@ -378,6 +420,10 @@ EQUALS = re.compile(r"^ *(?:This (?:constant |number |sequence )?|(?:The )?(?:co
 
 
 NO_BRACKETS = re.compile(r"(Product_\{[^{}]*\}) *(1 ?[-+][^=]*?)[ .]*")  # Product_{k>=0} 1-1/2^k, for all of it
+
+
+# These comments say what the constant is, as a formula does.
+OWN_COMMENT = re.compile(r"^%C( A\d+ (?:The minimal polynomial of this|This constant (?:equals|is the)|(?:Also )?[Ee]quals) )", re.MULTILINE)
 
 
 def in_symbols(text):
@@ -403,6 +449,15 @@ def definitions_in(line, unknown=()):
                 found[match[1]] = read_whole(line[match.end():])[0]
             except (Unreadable, RecursionError):
                 pass
+    for match in A_ROOT.finditer(line, where.end()) if where else ():
+        if match[1] not in found and match[1] not in ("Pi", "pi"):
+            for expression, _ in equations(line[match.end():], {}, {}):
+                if expression:
+                    found[match[1]] = "expression", expression
+                break
+    for match in A_NUMBER.finditer(line, where.end()) if where else ():
+        if match[1] not in found and match[1] not in ("Pi", "e", "pi"):
+            found[match[1]] = "name", match[2]
     return {name: tree for name, tree in found.items() if replaced(tree, ("name", name), ONE) == tree}
 
 
@@ -423,11 +478,22 @@ def sides(text):
 # ---- equations ----
 
 EQUATION = re.compile(
-    r"\b(?:satisf(?:ying|ies|y)|having|such that|(?:roots?|zeros?|solutions?|root \w|solution \w|zero \w)(?: \w+)? (?:of|to|for)|"
+    r"\b(?:satisf(?:ying|ies|y)|having|such that|(?:roots?|zeros?|solutions?|root \w|solution \w|zero \w)(?: \w+)?(?: [<>=] ?[\w/.*-]+| in \([^()]*\))? (?:of|to|for)|"
     r"fixed point of|minimal polynomial(?: of [^:=]{1,40}?)?(?: is|:| =)|solves|defined by|given by|where|equations?)"
-    r"(?: (?:the|this|its|an?|cubic|quartic|quintic|sextic|septic|polynomial|equation|transcendental|function|identity|"
-    r"trigonometric|algebraic|irreducible|minimal|following|is|real|positive|negative|unique|smallest|largest))*:? +",
-    re.IGNORECASE)
+    r"(?: (?:the|this|its|an?(?! *[-=*/^+])|cubic|quartic|quintic|sextic|septic|polynomial|equation|transcendental|function|identity|"
+    r"trigonometric|algebraic|irreducible|minimal|following|is|real|positive|negative|unique|smallest|largest))*:? +"
+    r"(?:[-\w/.*]+ <=? \w <=? [-\w/.*]+ and )?", re.IGNORECASE)
+# Problems as equations: an arc s of the unit circle and its chord c, the segments that a chord cuts off, and lines that are
+# perpendicular to y = sin(x)
+PROBLEMS = [(re.compile(pattern), written) for pattern, written in [
+    (r"solution s of s/c = (.*?), where s = arclength and c = chord length.*", r"solution of x/(2*sin(x/2)) = \1"),
+    (r"solution c of s/c = (.*?), where s = arclength and c = chord length.*", r"solution of 2*arcsin(x/2)/x = \1"),
+    (r"arclength on the unit circle such that the corresponding chord separates the interior into segments having (\S+) = "
+     r"ratio of segment areas.*", r"solution of (2*Pi-x+sin(x))/(x-sin(x)) = \1"),
+    (r"number u such that the line normal to the graph of y = sin x at \(u, sin u\) passes through \((.*?),0\).*",
+     r"solution of x-\1+sin(x)*cos(x) = 0"),
+    (r"fixed points? of the (sin|tan)hc function", r"solution of \1h(x)/x = x"),
+]]
 
 
 def unknown_in(tree, names):
@@ -442,6 +508,8 @@ def unknown_in(tree, names):
 
 def equations(line, names, known):
     """Expressions such as solve(x^2-2,?), or what is wrong"""
+    for pattern, written in PROBLEMS:
+        line = pattern.sub(written, line)
     for match in EQUATION.finditer(line):
         try:
             tree, rest = read_whole(line[match.end():])
@@ -464,6 +532,7 @@ def lines_of(text):
     about digits"""
     # What a constant is used for says nothing about its value, even if that is a conjecture.
     text = re.sub(r"^(%N .*), a constant related to .*$", r"\1.", text, flags=re.MULTILINE)
+    text = OWN_COMMENT.sub(r"%F\1", text)
     facts, _, _ = split_lines(text)
     if not facts:
         return None
@@ -521,13 +590,26 @@ def suggestions(text, known):
     return base, *expressions_in(lines, all_lines if base == 10 else [], known)
 
 
+def with_functions(tree, names, known):
+    """The ways to read K(x) and E(x), and then everything else"""
+    elliptic = names_in(tree) & set(ELLIPTIC)
+    for modulus in ([True, False] if elliptic else []) + [None]:
+        writer = Writer(names, known)
+        writer.modulus = modulus
+        try:
+            yield faster(writer.write(tree)[0]), None
+        except (Unreadable, RecursionError, ZeroDivisionError) as problem:
+            yield None, str(problem) or "it is too deep"
+
+
 def expressions_in(lines, with_equations, known):
     """([expressions], why there are no more), from lines that say what a constant is, and others that can have an equation
     for it"""
     found, problems = [], []
+    of_all = definitions_in(in_symbols(SIGNED.sub("", lines[0]))) if lines else {}  # those in the name
     for line in lines:
         line = in_symbols(SIGNED.sub("", line))
-        names = definitions_in(line)
+        names = of_all | definitions_in(line)
         starts = [line]
         if FILLER.match(line):
             starts.append(FILLER.sub("", line))
@@ -542,16 +624,19 @@ def expressions_in(lines, with_equations, known):
                     continue
                 if tree[0] == "call" and tree[1] in ("abs", "Abs") and len(tree[2]) == 1:  # the digits have no sign
                     tree = tree[2][0]
-                try:
-                    expression = faster(Writer(names, known).write(tree)[0])
-                    if len(expression) > TOO_LONG:
-                        raise Unreadable("a long expression")
-                    if expression not in found and not re.fullmatch(r"-?\d+", expression):
+                for expression, problem in with_functions(tree, names, known):
+                    if problem or len(expression) > TOO_LONG:
+                        problems.append(problem or "a long expression")
+                    elif expression not in found and not re.fullmatch(r"-?\d+", expression):
                         found.append(expression)
-                except (Unreadable, RecursionError, ZeroDivisionError) as problem:
-                    problems.append(str(problem) or "it is too deep")
     for line in with_equations:
         line = in_symbols(SIGNED.sub("", line))
+        for tree in chain(extremes(line), perpendiculars(line), segments(line, definitions_in(line))):
+            for expression, problem in with_functions(tree, definitions_in(line), known):
+                if problem or len(expression) > TOO_LONG:
+                    problems.append(f"calculus, {problem or 'a long expression'}")
+                elif expression not in found:
+                    found.append(expression)
         for expression, problem in equations(line, definitions_in(line), known):
             if problem:
                 problems.append(problem)

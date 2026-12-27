@@ -123,8 +123,8 @@ It doesn't depend on the other phases, so it can be done at any time.
 - [ ] **P11.3** Copy the new NTT to `big_integer.cpp` in the competitive programming library, and submit it to Yosupo: multiplication and division of big integers, decimal and hexadecimal
 - [x] **P11.4** A benchmark of `BigInt` in this repo that also runs in WebAssembly, because Yosupo only tests normal processors
 - [x] **P11.5** SIMD128 for the web page
-- [ ] **P11.6** AVX2 for the command line, chosen when the program starts. Test it on Windows: GCC has a known bug there with AVX data on the stack
-- [ ] **P11.7** Tests that compare all versions of the NTT with each other, added together with P11.5 and P11.6
+- [x] **P11.6** AVX2 for the command line, chosen when the program starts. Test it on Windows: GCC has a known bug there with AVX data on the stack
+- [x] **P11.7** Tests that compare all versions of the NTT with each other, added together with P11.5 and P11.6
 
 ## Later
 

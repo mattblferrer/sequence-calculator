@@ -10,8 +10,8 @@
 //   - explicit includes, because Emscripten has no <bits/stdc++.h>
 //   - long long operands of any size are safe (they used to overflow silently from about 9.2e9 on)
 //   - LLONG_MIN converts correctly
-//   - the NTT is another one, in ntt.hpp. It is faster: Montgomery multiplication, no reordering, and one transform less
-//     for squares
+//   - the NTT is another one, in ntt.hpp and ntt_simd.hpp. It is faster: SIMD, Montgomery multiplication, no reordering,
+//     and one transform less for squares
 //   - its tables are built once and shared by all threads, so the checks can run on all cores
 //   - += adds in place when the signs agree
 //   - is_odd(), fits_ll() and to_ll() are new
@@ -25,10 +25,7 @@
 #include <utility>
 #include <vector>
 
-#include "num/ntt.hpp"
-#ifdef __wasm__
-#include "num/ntt_simd128.hpp"
-#endif
+#include "num/ntt_simd.hpp"
 using namespace std;
 using ll = long long;
 using ld = long double;
@@ -261,17 +258,11 @@ struct BigIntBase {
 
     // changed: with the faster NTT above. It keeps one array of residues for each prime, and only uses 64-bit numbers.
     // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs
-#ifdef __wasm__
-    template <unsigned P> using FastNTT = SimdNTT<P>;
-#else
-    template <unsigned P> using FastNTT = NTT<P>;
-#endif
     static vector<int> mul_ntt(const vector<int> &x, const vector<int> &y) {
         constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
         using Mod2 = Montgomery<M2>;
         using Mod3 = Montgomery<M3>;
-        const vector<unsigned> r1 = FastNTT<M1>::convolve(x, y), r2 = FastNTT<M2>::convolve(x, y),
-                               r3 = FastNTT<M3>::convolve(x, y);
+        const vector<unsigned> r1 = fast_convolve<M1>(x, y), r2 = fast_convolve<M2>(x, y), r3 = fast_convolve<M3>(x, y);
         constexpr unsigned M1_MOD_M3 = Mod3::from(M1), INV1 = Mod2::inverse(Mod2::from(M1)),
                            INV12 = Mod3::inverse(Mod3::multiply(M1_MOD_M3, Mod3::from(M2)));
 
@@ -444,7 +435,7 @@ struct BigIntBase {
         BigIntBase x = a1.abs_val(), y = b1.abs_val();
         if (abs_less(x, y)) { q = BigIntBase(); r = a1; return; }
         int n = (int)x.a.size(), m = (int)y.a.size();
-        if (m <= 800 || n - m + 1 <= 200) divmod_simple(x.a, y.a, q.a, r.a);
+        if (m <= 500 || n - m + 1 <= 150) divmod_simple(x.a, y.a, q.a, r.a);
         else divmod_newton(x, y, q, r);
         q.sign = a1.sign * b1.sign;
         r.sign = a1.sign;

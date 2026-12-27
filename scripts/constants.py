@@ -17,12 +17,14 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            src/native/constants.hpp
 """
 
+import re
 import sys
 from collections import defaultdict
 from math import log10
 from pathlib import Path
 
 import families
+from fetch_bfiles import read_bfile, wrong_bfiles
 from import_oeis import entries_at_head
 from multiplicative import known_terms, run
 from oeis_constants import has_series, suggestions
@@ -38,10 +40,24 @@ def fit(tool, questions):
     return [line.split("\t")[1:] for line in run(tool, text="".join(lines))]
 
 
+def with_start(suggested, fitted):
+    """The constant itself, without a change for the offset, but with the start that fit_constants put into an equation"""
+    if "?" not in suggested:
+        return suggested
+    start = re.search(re.escape(suggested).replace(re.escape("?"), r"(-?[\d.]+)", 1).split(re.escape("?"))[0], fitted)
+    return suggested.replace("?", start[1])
+
+
 def digits_problem(digits, base):
     if len(digits) * log10(base) < FEWEST_DIGITS:
         return "too few known digits"
     return None if all(0 <= digit < base for digit in digits) else "the terms aren't digits"
+
+
+def is_shifted(id, offset, digits):
+    """Whether the b-file has the digits at other n than the entry. check_native can't be right about both."""
+    numbered = None if id in wrong_bfiles() else read_bfile(id, len(digits))
+    return bool(numbered) and numbered[0][0] != offset and [value for _, value in numbered] == digits[:len(numbered)]
 
 
 def rows_for(tool, entries):
@@ -63,6 +79,8 @@ def rows_for(tool, entries):
                 offset, digits = known_terms(id, text)
                 if problem := digits_problem(digits, base):
                     left_out[id] = problem
+                elif is_shifted(id, offset, digits):
+                    left_out[id] = "the b-file starts at another n than the entry"
                 else:
                     questions.append((id, offset, digits, base, found))
         some_new = False
@@ -72,7 +90,7 @@ def rows_for(tool, entries):
                 continue
             if id not in native:
                 lines.append((id, csv_line([f"A{id:06}", offset, "constant", "", "" if base == 10 else base, "", answer[2]])))
-            known[id] = found[int(answer[1])]  # the constant itself, without a change for the offset
+            known[id] = with_start(found[int(answer[1])], answer[2])
             del open_entries[id]
             left_out.pop(id, None)
             some_new = True
