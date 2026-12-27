@@ -194,9 +194,15 @@ def test_code():
             ("t", "lambda[2] = Pi^2/8 + EulerGamma; RealDigits[lambda[2], 10, 102] // First", "pi^2/8+gamma"),
             ("t", "First[RealDigits[EulerGamma - 2*(LogGamma[1/4] - LogGamma[3/4]), 10, 100]]",
              "gamma-2*(log(Gamma(1/4))-log(Gamma(3/4)))"),
+            ("t", "RealDigits[x /. FindRoot[Zeta'[x] == 0, {x, -5}, WorkingPrecision -> 110]][[1]]", "solve(zeta(x,1,1)-0,-5)"),
+            ("t", "rho = x /. FindRoot[Zeta[x] == 2, {x, 2}]; RealDigits[-1/Zeta'[rho], 10, 100] // First",
+             "-1/zeta(solve(zeta(x)-2,2),1,1)"),
+            ("o", "(PARI) zeta'(solve(x=1.5, 2, zeta(x)-x))", "zeta(solve(zeta(x)-x-0,1.75),1,1)"),
             ("o", "(Magma) SetDefaultRealField(RealField(100)); Pi;", None)]:
         text = entry("Decimal expansion of a constant.").replace("%O A999999", f"%{kind} A999999 {line}\n%O A999999")
-        assert next(iter(suggestions(text, {})[1]), None) == expected, (line, suggestions(text, {})[1])
+        readings = suggestions(text, {})[1]
+        # with a name, as rho = ...; f[rho], the expression with it comes after that of the name
+        assert (expected in readings if "; " in line and expected else next(iter(readings), None) == expected), (line, readings)
 
 
 def test_equations():

@@ -406,6 +406,11 @@ class Writer:
             return over(call("log", self.write(arguments[0])), call("log", whole(int(match[1]))))
         if (value := self.exact_number(name, arguments)) is not None:
             return value
+        if name == "root" and len(arguments) == 3 and arguments[1][0] == "name":  # from oeis_code.py
+            start = constant(arguments[2])
+            if start is None or abs(start) > 10 ** 6:
+                raise Unreadable("an equation without a number to start at")
+            return self.solve(arguments[0], arguments[1][1], f"{float(start):.12g}")
         if (value := self.zeta_function(name, arguments)) is not None:
             return value
         if (as_sum := special_function(name, arguments)) is not None:

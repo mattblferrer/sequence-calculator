@@ -60,9 +60,22 @@ def with_calls(text, change):
     return result + text[at:]
 
 
+def equation(sides, unknown, start):
+    """root(f - g, x, start), which oeis_constants.py writes as solve(f-g,start), for f == g"""
+    if not re.fullmatch(r"[A-Za-z]\w*", unknown):
+        raise Unreadable("an equation")
+    left, _, right = sides.partition("==")
+    return f"root(({left})-({right or 0}),{unknown},{start})"
+
+
 def mathematica(name, arguments):
     if name in AROUND and arguments:
         return f"({arguments[0]})"
+    if name == "FindRoot" and len(arguments) >= 2:  # x /. FindRoot[Zeta'[x] == 0, {x, -5}]
+        bounds = parts(arguments[1].strip("{}"))
+        if arguments[1][:1] != "{" or len(bounds) != 2:
+            raise Unreadable("an equation with other bounds")
+        return equation(arguments[0], *bounds)
     if name in SUMS and len(arguments) >= 2:
         bounds = parts(arguments[1].strip("{}"))
         if arguments[1][:1] != "{" or len(bounds) != 3 or "Infinity" not in bounds[2] and bounds[2] != "\\[Infinity]":
@@ -91,6 +104,9 @@ def mathematica(name, arguments):
 def pari(name, arguments):
     if name in AROUND and arguments:
         return f"({arguments[0]})"
+    if name == "solve" and len(arguments) == 3 and "=" in arguments[0]:  # solve(x = a, b, f), between a and b
+        unknown, low = (part.strip() for part in arguments[0].split("=", 1))
+        return equation(arguments[2], unknown, f"(({low})+({arguments[1]}))/2")
     if name in PARI_SUMS and len(arguments) >= 2 and "=" in arguments[0]:
         index, first = arguments[0].split("=", 1)
         return f"({PARI_SUMS[name]}_{{{index}>={first.strip('[').split(',')[0]}}} ({arguments[1]}))"
@@ -146,6 +162,8 @@ def statements(translate, program):
         program = re.sub(r"(?<=[\w)\]])[ \t]+(?=[A-Za-z0-9(])", "*", program)
     for statement in parts(program, ";\n:" if translate is pari else ";\n"):
         statement = re.sub(r"^\{|\}$", "", statement.strip())
+        if translate is mathematica:
+            statement = re.sub(r"\b[A-Za-z]\w*\s*/\.\s*(?=FindRoot\s*\[)", "", statement)  # x /. FindRoot[...] is x
         if translate is mathematica:  # x // N[#, 100]& // RealDigits
             statement = parts(statement.replace("//", "\0"), "\0")[0]
             # {digits, exponent} = RealDigits[...]
