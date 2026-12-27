@@ -32,6 +32,7 @@ A379219,1,multiplicative,,,,"-1 if p=2; (1-p if e=1; -p if e=2; 0) if (p+1)=2^va
 A379321,1,constant,,,,933904418/297271009
 A379322,1,constant,,,,3+(1-1/(9-1/8^5)^6)/(7+1/2^4)
 A379324,1,constant,,,,log(6)^(log(5)^(log(4)^(log(3)^log(2))))
+A379334,1,constant,,,,"(pi+2*sqrt(1+solve(2*1/(2*sqrt(1+x^2))*2*x*1/(1+pi/2+x)-(pi+2*sqrt(1+x^2))/(1+pi/2+x)^2,1.48)^2))/(1+pi/2+solve(2*1/(2*sqrt(1+x^2))*2*x*1/(1+pi/2+x)-(pi+2*sqrt(1+x^2))/(1+pi/2+x)^2,1.48))"
 A379338,0,constant,,,,2*(2-sqrt(3))
 A379339,0,constant,,,,pi/8+sqrt(3)/4
 A379356,0,constant,,,,log(cosh(1))
@@ -55,6 +56,7 @@ A379419,1,formula,,,,"n+floor(n/root(3/2,4))+floor(n/root(3/2,4)^2)"
 A379420,1,formula,,,,"n+floor(n*root(5,4))+floor(n*root(5,4)^2)"
 A379421,1,formula,,,,"n+floor(n/root(5,4))+floor(n*root(5,4))"
 A379422,1,formula,,,,"n+floor(n/root(5,4))+floor(n/root(5,4)^2)"
+A379425,0,constant,,,,gamma/3-log(2*pi)/2-2*(1/12-log(glaisher))+2/3
 A379457,1,multiplicative,,,,"root(p,e)"
 A379467,0,constant,,,,(1+sqrt(3))/3
 A379468,0,constant,,,,sqrt(3)/(4-sqrt(2))
@@ -75,11 +77,13 @@ A379534,0,constant,,,,(9*sqrt(65)-55)/320
 A379540,0,recurrence,proven,5 -10 10 -5 1,0 0 3 16 60 168,
 A379550,1,recurrence,proven,13 -72 229 -489 797 -1075 1219 -1188 1028 -772 519 -315 158 -82 27 -13 2 -1,1 9 49 189 651 2138 6847 21805 69781 225260 734119 2413746 7995417 26639534 89150537 299309821 1007213417 3394930835,
 A379556,2,constant,,,,sqrt(5312)
+A379565,0,constant,,,,"2/3*solve(x^2+2*sqrt(1-x^2)-2*x*(x+arccos(x)),0.64)"
 A379577,0,formula,,500,,(n!)^n+n^n
 A379601,2,constant,,,,(120*e^6-600*e^5+960*e^4-540*e^3+80*e^2-e)/120
 A379610,0,formula,,500,,"sum(k=0,n,binomial(2*k,k)^4*binomial(n,k)^2*sum(j=0,n,binomial(j+k,j-k)^2*binomial(2*k,n-j)*binomial(2*k,j-k)))"
 A379612,0,formula,,100000,2 1,(n+2)*(n+1)^(n-2)
 A379613,0,formula,,100000,0,n^(n-1)-2*(n+1)^(n-2)
+A379664,0,constant,,,,"sum(factorial(2*k)/(4^k*factorial(k))*factorial(2*k)/(4^k*factorial(k))*(2/3)^k/(factorial(k)*factorial(k)),0)/sqrt(3)"
 A379681,1,formula,,10000000000000,,A056239(n)+A003963(n)
 A379703,0,recurrence,proven,1 3 -3 -3 3 1 -1,0 0 0 6 18 31 57 80 125,
 A379708,2,constant,,,,sqrt(22626/5+9738/sqrt(5))
@@ -90,7 +94,7 @@ A379732,0,recurrence,proven,1 0 -1 1,9 9 5 1 9 2 3 0,
 A379741,1,recurrence,proven,27 -271 1197 -1960,0 0 0 3,
 A379745,1,recurrence,proven,10 -38 68 -57 18,0 0 3 20 95,
 A379766,2,recurrence,proven,1 0 2 -2 0 -1 1,4 9 16 16 24 36 36,
-A379799,1,constant,,,,"solve(2^x+x-5,1.7)"
+A379799,1,constant,,,,"5-solve(x*exp(x)-32*log(2),2.276558)/log(2)"
 A379800,1,constant,,,,(1+sqrt(6))/2
 A379801,0,formula,,,,round(n*(1+sqrt(6))/2)
 A379805,0,formula,,,0,floor(n*(1+sqrt(6))/2)
@@ -99,9 +103,12 @@ A379813,1,multiplicative,,,,(p^(e+1)-1)*(p^(3*e+3)-1)/((p-1)*(p^3-1))
 A379814,1,multiplicative,,,,(p^(2*e+2)-1)*(p^(3*e+3)-1)/((p^2-1)*(p^3-1))
 A379825,0,recurrence,proven,6 -12,0 1,
 A379826,0,constant,,,,-(pi^2*log(2)/4-13*zeta3/8)
+A379827,-1,constant,,,,"-19*pi^6/42120-pi^4*log(2)^2/156+pi^2*log(2)^4/208-log(2)^6/208+sum((-1)^k*(1/8)^k/k^6,1)/39-81*sum((1/4)^k/k^6,1)/208+36*sum((1/2)^k/k^6,1)/13-3*zeta3^2/8"
 A379833,1,multiplicative,,,,(p^2-1)*p^(4*e-2)
 A379848,1,recurrence,proven,32 -431 3193 -14278 39935 -70610 78936 -55096 23120 -5312 512,1 29 377 3853 35119 300607 2482379 20087189 160776633 1280044341 10170699543,
 A379852,0,recurrence,proven,3 -3 1 0 0 0 0 0 1 -3 3 -1,0 0 2 8 18 37 64 101 151 216 296 394,
-A379889,3,constant,,,,"solve(3936256*x^12-143719449600*x^10+69717538560000*x^8-965464153000000*x^6-5195593956250000*x^4-6093827421875000*x^2+171855712890625,189)"
+A379888,3,constant,,,,30*(2+3*(cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)*sqrt(1-((cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)^2)/(1-2*((cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)^2)
+A379889,3,constant,,,,5*(1+(cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)*(2+3*(cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)/((1-2*((cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12)^2)*sqrt(1-2*(cbrt(44+12*phi*(9+sqrt(81*phi-15)))+cbrt(44+12*phi*(9-sqrt(81*phi-15)))-4)/12))
 A379890,1,constant,,,,"solve(856064*x^12-11107328*x^10+7691264*x^8-698816*x^6+8816*x^4-440*x^2+1,3.4)"
 A379891,1,constant,,,,"solve(4096*x^12-58368*x^10+70656*x^8-17728*x^6+1392*x^4-120*x^2+1,3.5)"
+A379892,1,constant,,,,"arccos(solve(209*x^6-94*x^5-137*x^4+100*x^3-9*x^2-6*x+1,-0.89))"

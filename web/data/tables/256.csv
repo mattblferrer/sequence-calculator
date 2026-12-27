@@ -27,6 +27,7 @@ A256232,1,multiplicative,,,,1-e if p=2; 1 if p=3; e+1 if p>3
 A256233,0,recurrence,proven,4 -4 1,-1 2 9,
 A256235,0,recurrence,proven,1 1 1 0 -4 -1 -1 4 4 -1 -1 -4 0 1 1 1 -1,0 5 70 450 1680 4800 11310 23590 44600 78615 130550 207075 315600 465790 667940 935250 1281520,
 A256239,0,recurrence,proven,3 -1 -5 5 3 -9 3 10 -10 -3 9 -3 -5 5 1 -3 1,0 6 132 1044 4776 15960 43416 102144 215712 419040 761520 1310628 2155752 3412656 5228076 7784910 11307648,
+A256254,2,constant,,,,"-64/(solve(x*exp(x)-(-2*1/e^2),-0.406376)*(2+solve(x*exp(x)-(-2*1/e^2),-0.406376)))"
 A256278,0,recurrence,proven,31 -29,1 2,
 A256287,0,recurrence,proven,2 0 -1 0 -1 1 -2 2 1 0 0 0 -1 -2 2 -1 1 0 1 0 -2 1,0 1 15 105 436 1367 3539 8033 16475 31275 55748 94425 153192 239691 363446 536375 772909 1090592 1510201 2056462 2758123 3648814,
 A256309,0,recurrence,proven,2 0 -1 -1 1 0 -1 1 1 0 -2 1,0 0 0 1 3 7 13 23 37 57 84 119,
@@ -56,7 +57,7 @@ A256493,0,recurrence,proven,13 -32 20,1 3 19,
 A256494,1,recurrence,proven,2 0 0 1 -2,0 1 1 2 3,
 A256496,1,recurrence,proven,-2 -2 -1 0 1 2 2 1,31 32 33 34 35 6 37 38,
 A256500,1,constant,,,,"solve(x-2*(1-exp(-x)),1.5)"
-A256501,1,constant,,,,"solve(x-4*(1-exp(-x)),3.9)"
+A256501,1,constant,,,,"4+solve(x*exp(x)-(-4*1/e^4),-0.079310)"
 A256509,0,formula,,4,,(n!)!-n!-1
 A256511,1,formula,,200,,(n^2-1)!
 A256512,0,formula,,100000,,n*(1+(2*n)^n)
@@ -65,6 +66,7 @@ A256525,0,recurrence,proven,2 0 -2 2 -1 -2 2 1 -2 2 0 -2 1,1 3 10 23 47 84 141 2
 A256535,1,recurrence,proven,2 -1 0 1 -2 1,0 0 1 4 5 8 11,
 A256539,0,recurrence,proven,3 -3 2 -3 4 -4 3 -2 3 -3 1,1 5 18 47 101 192 333 540 831 1226 1747,
 A256540,0,recurrence,proven,3 -3 3 -6 7 -6 6 -6 7 -6 3 -3 3 -1,1 5 20 58 136 282 532 931 1540 2432 3692 5427 7760 10829,
+A256576,0,constant,,,,"-53*1/90*pi^4/64+7*zeta3*log(2)/8-1/6*pi^2*log(2)^2/4+log(2)^4/24+sum((1/2)^k/k^4,1)"
 A256609,1,constant,,,,log(Gamma(1/7))
 A256610,1,constant,,,,log(Gamma(1/9))
 A256611,1,constant,,,,log(Gamma(1/11))
@@ -107,10 +109,10 @@ A256813,1,recurrence,proven,2 -1 2 -1 2 -1,63 124 245 484 956 1888,
 A256833,0,recurrence,proven,3 -3 1,6 42 110,
 A256843,0,constant,,,,gamma/3-pi/(6*sqrt(3))+log(3)/6
 A256844,0,constant,,,,-(gamma/3-log(3)/3)
-A256846,0,constant,,,,-(gamma/4-pi/8+log(2)/4)
+A256846,0,constant,,,,-(-log(2)/2-(-gamma-log(8)-pi/2*1/tan(3/4*pi)+2*cos(3/2*pi)*log(sin(1/4*pi)))/4)
 A256847,0,constant,,,,-(gamma-log(4))/4
-A256848,0,constant,,,,-(gamma/5+pi/(10*sqrt(2*(5+sqrt(5))))-pi/(2*sqrt(10*(5+sqrt(5))))+log(5)/20+log((5-sqrt(5))/(5+sqrt(5)))/(4*sqrt(5)))
-A256849,0,constant,,,,-(gamma/5-pi/(10*sqrt(2*(5-sqrt(5))))-pi/(2*sqrt(10*(5-sqrt(5))))+log(5)/20-log(5-sqrt(5))/(4*sqrt(5))+log(5+sqrt(5))/(4*sqrt(5)))
+A256848,0,constant,,,,-(-log(5)/5-(-gamma-log(10)-pi/2*1/tan(3/5*pi)+2*cos(6/5*pi)*log(sin(1/5*pi))+2*cos(2/5*pi)*log(sin(2/5*pi)))/5)
+A256849,0,constant,,,,-(-log(5)/5-(-gamma-log(10)-pi/2*1/tan(4/5*pi)+2*cos(8/5*pi)*log(sin(1/5*pi))+2*cos(6/5*pi)*log(sin(2/5*pi)))/5)
 A256850,0,constant,,,,-(gamma-log(5))/5
 A256853,1,constant,,,,9/4*1/tan(pi/9)
 A256854,1,constant,,,,11/4*1/tan(pi/11)
@@ -126,6 +128,7 @@ A256888,0,recurrence,proven,0 0 0 0 0 0 0 0 0 1,2 3 5 1 3 1 3 1 5 3,
 A256919,0,constant,,,,7/8-pi/4*1/tanh(pi)
 A256920,0,constant,,,,"-sum((-1)^k*(zeta(4*k)-1),1)"
 A256921,0,constant,,,,1/2*log(pi)-gamma/2
+A256922,0,constant,,,,gamma/2+1/2*log(pi)-log(2)
 A256923,0,constant,,,,log(Gamma(2/3)*1/3*Gamma(1/3))
 A256924,0,constant,,,,log(pi/sqrt(2))
 A256929,0,constant,,,,log(Gamma(3/4)*1/4*Gamma(1/4))

@@ -49,6 +49,7 @@ A395296,0,formula,,200,,"1/4*sum(k=0,n,(3+9^(n-k))*binomial(2*n,2*k)*A000364(k))
 A395297,0,formula,,200,,"1/8*sum(k=0,n,(3*0^(n-k)+4^(n-k+1)+16^(n-k))*binomial(2*n,2*k)*A000364(k))"
 A395298,0,formula,,200,,"1/16*sum(k=0,n,(10+5*9^(n-k)+25^(n-k))*binomial(2*n,2*k)*A000364(k))"
 A395323,1,constant,,,,2*sqrt(50-10*sqrt(5))/3
+A395325,0,constant,,,,"e^2/(exp(solve(x*exp(x)-e^2,1.557146))+e^2)"
 A395339,0,recurrence,proven,-5 -19 25,1 -1 -3,
 A395340,0,formula,,200,,"sum(k=0,n,binomial(2*n,2*k)*A000182(k+1))"
 A395341,0,formula,,200,,"1/4*sum(k=0,n,(3+9^(n-k))*binomial(2*n,2*k)*A000182(k+1))"
@@ -116,7 +117,7 @@ A395612,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*binomial(4*n,n+2*k))"
 A395613,0,formula,,2000,,"sum(k=0,floor(2*n/3),binomial(n,k)*binomial(3*n,n+3*k))"
 A395614,0,formula,,5000,,"sum(k=0,floor(n/4),binomial(n,k)*binomial(2*n,n+4*k))"
 A395618,0,constant,,,,zeta3/4-log(2)^3/3
-A395650,1,constant,,,,"pi/(1+(solve(x*exp(x)-1,2.0)))"
+A395650,1,constant,,,,"pi/(1+solve(x*exp(x)-1,0.567143))"
 A395679,1,constant,,,,sqrt(3)-1/sqrt(2)
 A395680,0,constant,,,,"product(1-1/(2*factorial(k)+1),0)"
 A395688,1,constant,,,,"solve(1-1/(exp(x)-1)-(1+1/x)/exp(x),1.1)"
@@ -139,6 +140,8 @@ A395774,1,multiplicative,,,,"19^e if p=19; p^(e-1)*(p-1) if p%19 in {1,4,5,6,7,9
 A395775,1,multiplicative,,,,"2^e if p=2; 5^e if p=5; p^(e-1)*(p-1) if p%20 in {1,3,7,9}; p^(e-1)*(p+1) if p%20 in {11,13,17,19}"
 A395776,1,multiplicative,,,,"23^e if p=23; p^(e-1)*(p-1) if p%23 in {1,2,3,4,6,8,9,12,13,16,18}; p^(e-1)*(p+1) if p%23 in {5,7,10,11,14,15,17,19,20,21,22}"
 A395777,1,multiplicative,,,,"2^e if p=2; 3^e if p=3; p^(e-1)*(p-1) if p%24 in {1,5,7,11}; p^(e-1)*(p+1) if p%24 in {13,17,19,23}"
+A395793,0,constant,,,,"32/45*pi/2*sum((factorial(2*k)/factorial(k)^2)^2/16^k*((sqrt(3)/2)^2)^k/(1-2*k),0)-2/45*pi/2*sum((factorial(2*k)/factorial(k)^2)^2/16^k*((sqrt(3)/2)^2)^k,0)"
+A395794,1,constant,,,,"71/45*pi/2*sum((factorial(2*k)/factorial(k)^2)^2/16^k*((sqrt(3)/2)^2)^k/(1-2*k),0)-19/90*pi/2*sum((factorial(2*k)/factorial(k)^2)^2/16^k*((sqrt(3)/2)^2)^k,0)"
 A395801,0,formula,,2000,,"sum(k=0,n,binomial(n+2*k,3*k)*(binomial(n+3*k,k)-binomial(n+3*k,k-1)))"
 A395804,1,constant,,,,5/6*(1/tan(pi/20)+1/tan(pi/10))*sqrt(1-(1/cos(pi/20))^2/4)
 A395805,2,constant,,,,5*(1/tan(pi/10)+sqrt(3))

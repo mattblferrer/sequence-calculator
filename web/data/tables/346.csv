@@ -4,7 +4,9 @@ A346005,0,recurrence,proven,0 0 4 0 0 -6 0 0 4 0 0 -1,0 1 3 3 8 12 6 27 27 9 64 
 A346006,0,recurrence,proven,0 0 0 5 0 0 0 -10 0 0 0 10 0 0 0 -5 0 0 0 1,0 1 4 6 4 16 32 24 8 81 108 54 12 256 256 96 16 625 500 150,
 A346007,0,recurrence,proven,0 0 0 0 6 0 0 0 0 -15 0 0 0 0 20 0 0 0 0 -15 0 0 0 0 6 0 0 0 0 -1,0 1 5 10 10 5 32 80 80 40 10 243 405 270 90 15 1024 1280 640 160 20 3125 3125 1250 250 25 7776 6480 2160 360,
 A346011,-1,constant,,,,"sum(1-1/(2*prime(k))+(prime(k)-1)*log(1-1/prime(k)),1)"
+A346042,1,constant,,,,"1/4*(2+sqrt(2))*sum(((root(2,4)^5)^2/4)^k/(factorial(k)*factorial(k)),0)+1/4*(2-sqrt(2))*sum((-1)^k*((root(2,4)^5)^2/4)^k/(factorial(k)*factorial(k)),0)"
 A346054,0,recurrence,proven,1 3 5 -4,1 0 3 8,
+A346062,1,constant,,,,"8*(solve(x*tan(x)-1,0.86))^2/sqrt(1+(solve(x*tan(x)-1,0.86))^2)"
 A346065,0,formula,,2000,,"sum(k=0,n,binomial(6*k,k)/(5*k+1))"
 A346169,0,formula,,200000,,floor(cosh(n+1)-cosh(n))
 A346171,1,constant,,,,"sum(primepi(k)^2/factorial(k),1)"
@@ -62,6 +64,7 @@ A346573,0,constant,,,,2-pi/3
 A346583,0,constant,,,,301*pi^7/(524880*sqrt(3))
 A346584,0,constant,,,,11*pi^5/(1944*sqrt(3))
 A346585,0,constant,,,,pi^3/(18*sqrt(3))
+A346589,0,constant,,,,sqrt(gamma)
 A346602,0,constant,,,,3*zeta3/pi^2
 A346612,1,multiplicative,,,,0 if e%2=0; p^((e+1)/2)-p^((e-1)/2) if e%2=1
 A346613,1,multiplicative,,,,2*(p^((e+1)/2+1)-1)/(p-1)-p^((e+1)/2)-1 if e%2=1; 2*(p^(e/2+1)-1)/(p-1)-1 if e%2=0
