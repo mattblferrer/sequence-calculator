@@ -724,7 +724,7 @@ static void test_zeta() {
 
     CHECK(*read_table_row("A999999,1,constant,,,,\"stieltjes(1)/2\"").largest == 10010);
     CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest > 10010);
-    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 3003);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 5005);
     CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
 }
 

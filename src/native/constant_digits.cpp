@@ -119,8 +119,9 @@ static vector<Ingredient> ingredients_of(const string &expression) {
             const string inside = expression.substr(end + 1, end_of_brackets(expression, end + 1) - end - 2);
             if (word != "zeta" || inside.find_first_not_of("0123456789") != string::npos) {
                 word = "zeta(s,a,m)";
-                // without fractions, each term needs a logarithm and a power, and L(d,s) needs one sum for each k below |d|
-                if (inside.find_first_not_of("0123456789,/-") != string::npos) slower = 0.3;
+                // without fractions, each term needs a logarithm and a power, and L(d,s) needs one sum for each k below |d|.
+                // Measured: zeta(pi) takes 7 s with 5,000 places.
+                if (inside.find_first_not_of("0123456789,/-") != string::npos) slower = 0.5;
                 else if (expression[start] == 'L') slower = pow(4 / max(4.0, abs(stod(inside))), 0.6);
             }
         }
