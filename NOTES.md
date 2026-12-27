@@ -31,7 +31,14 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   takes 7.7 s instead of 19.4 s: LR is 5.1 times faster, CD 4.4 times, and CT and FM about 2 times. MU, primes and
   searches don't multiply long numbers, so they stay the same. The times in the ledger are from before this.
 - **The old NTT was 2 to 3 times slower with `-O3`** than with `-O2`, from about 140 limbs on. `-O2` for everything
-  would have made SR and MU slower, by about a quarter. The new one doesn't have this problem.
+  would have made SR and MU slower, by about a quarter. The new one had a similar problem, but only for squares:
+  in `bench_bigint`, GCC 13 turned the comparison in `NTT::add` into a jump, which made them 4 times slower. `seqcalc`
+  didn't have it, and neither did the benchmark on Windows. `min` avoids it, and makes other products 3 to 5% slower.
+  `reduce_once` has the same comparison, but `min` only makes it slower there.
+- **Windows gains as much** (P11.2), with GCC 16.2 from MSYS2 in GitHub Actions: Fibonacci(4,000,000) takes 60 ms
+  instead of 473. From 9,000 digits on, products are 5.5 to 6.8 times faster, and squares 7.4 to 9.4 times.
+- **In WebAssembly** (P11.4), products are 1.5 to 2.0 times faster from 549 digits on, squares 1.4 to 2.9 times, and
+  Fibonacci(4,000,000) 2.2 times. `scripts/benchmark.py` measures all of this again.
 - **The switch to the NTT at 60 limbs stays.** The two methods now break even at 64 to 100 limbs natively, and at
   about 60 in WebAssembly. `big_mul` in `big_math.cpp` counts the work with the same number, so change both together.
 - **Tried, and slower:** two levels of the NTT at once (radix 4), natively and in WebAssembly.
