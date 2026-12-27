@@ -48,7 +48,10 @@ function startWorker() {
 }
 
 function receive(message) {
-  if (message.type === "ready") $("sequence-count").textContent = message.sequences.toLocaleString("en-US");
+  if (message.type === "ready") {
+    $("sequence-count").textContent = message.sequences.toLocaleString("en-US");
+    $("snapshot").textContent = ` as of ${longDate(message.date)}`;
+  }
   if (message.type === "sequence") showSequence(message);
   if (message.type === "first terms") showFirstTerms(message);
   if (message.type === "started") {
@@ -149,6 +152,11 @@ function linkTo({ id, n }) {
 
 function count(number, noun) {
   return number.toLocaleString("en-US") + " " + noun + (number === 1 ? "" : "s");
+}
+
+// "2026-12-24" -> "December 24, 2026", in any time zone
+function longDate(date) {
+  return new Date(date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 }
 
 function showTrust(element, trust) {
@@ -511,6 +519,8 @@ function setUp() {
     calculate();
   };
   $("cancel").onclick = () => cancel(true);
+  $("open-about").onclick = () => $("about").showModal();
+  $("close-about").onclick = () => $("about").close();
 
   let waiting = 0;
   $("n").oninput = fitInputs;

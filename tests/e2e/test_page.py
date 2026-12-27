@@ -217,6 +217,22 @@ def test_old_browser(page):
     expect(page.locator("#problem-detail")).to_contain_text("This browser is too old to run the calculator.")
 
 
+def test_about(page):
+    page.get_by_role("button", name="About").click()
+    about = page.get_by_role("dialog", name="About Sequence Calculator")
+    expect(about).to_contain_text("not affiliated with the OEIS")
+    year = json.loads((WEB / "data" / "snapshot.json").read_text())["oeis_date"][:4]
+    expect(about.locator("#snapshot")).to_contain_text(f", {year}")
+    for label in ("Published", "Native", "Unproven"):
+        expect(about.locator(f"dt[data-trust={label}]")).to_be_visible()
+    for link in about.get_by_role("link").all():  # the licenses are files of this site
+        href = link.get_attribute("href")
+        assert href.startswith("https://") or (WEB / href).exists(), href
+    page.keyboard.press("Escape")
+    expect(about).to_be_hidden()
+    expect(page.get_by_role("button", name="About")).to_be_focused()
+
+
 def test_shared_link(page):
     calculate(page, "A000108", "0..3")
     expect(page.locator("#rows tr")).to_have_count(4)

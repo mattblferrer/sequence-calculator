@@ -18,8 +18,11 @@
 </head>
 <body>
   <header class="cover">
-    <h1>Sequence Calculator</h1>
-    <p>Compute any term of <span id="sequence-count">many</span> integer sequences, and see how far to trust it.</p>
+    <div>
+      <h1>Sequence Calculator</h1>
+      <p>Compute any term of <span id="sequence-count">many</span> integer sequences, and see how far to trust it.</p>
+    </div>
+    <button id="open-about" type="button" aria-haspopup="dialog">About</button>
   </header>
 
   <main>
@@ -116,6 +119,43 @@
       <ul></ul>
     </section>
   </main>
+
+  <dialog id="about" aria-labelledby="about-title" closedby="any">
+    <div class="cover">
+      <h2 id="about-title">About Sequence Calculator</h2>
+      <button id="close-about" type="button">Close</button>
+    </div>
+    <div class="about-text">
+      <p>Enter a sequence and n, and this page computes the term a(n), also far beyond the terms that are published. It runs
+        in your browser. What you enter isn't sent anywhere.</p>
+
+      <h3>How far to trust a term</h3>
+      <dl id="labels">
+        <dt data-trust="Published">✓ Published</dt>
+        <dd>The OEIS lists this term. If our algorithm gets something else, you see the published term and a warning.</dd>
+        <dt data-trust="Native">◆ Native</dt>
+        <dd>The OEIS doesn't list this term. It comes from an algorithm of this project, or from a formula that the OEIS
+          states as a fact.</dd>
+        <dt data-trust="Unproven">? Unproven</dt>
+        <dd>The OEIS doesn't list this term, and only conjectures the recurrence behind it. The recurrence gives the
+          published terms, but it may still be wrong here.</dd>
+      </dl>
+      <p>Before a sequence is added, its algorithm is compared with the terms in the OEIS.</p>
+
+      <h3>Where the data comes from</h3>
+      <p>The names, published terms, recurrences and formulas are from
+        <a href="https://oeis.org/">The On-Line Encyclopedia of Integer Sequences</a> (OEIS)<span id="snapshot"></span>,
+        copyright The OEIS Foundation Inc. They were repackaged for this page, with only the sequences that it can compute, and
+        stay under the license <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See
+        <a href="data/LICENSES.md">what was changed</a>.</p>
+      <p>This project is not affiliated with the OEIS.</p>
+
+      <h3>Typefaces</h3>
+      <p>The mathematics is in Computer Modern by Donald Knuth, as packaged by KaTeX. The rest is in Atkinson Hyperlegible
+        by the Braille Institute, because it keeps similar characters apart, such as 0 and O. Both are under the
+        <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+    </div>
+  </dialog>
 
   <footer>
     <p>Names and published terms are from <a href="https://oeis.org/">The On-Line Encyclopedia of Integer Sequences</a>,

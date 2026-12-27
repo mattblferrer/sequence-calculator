@@ -1,7 +1,7 @@
 // Runs the C++ calculator in the background, so the page stays responsive during a long calculation.
 //
 // The page sends { type, id, ... } and gets messages back:
-//   (nothing, when it starts)                          ->  "ready": how many sequences there are
+//   (nothing, when it starts)                          ->  "ready": how many sequences there are, and the date of the data
 //   { type: "open", id }                               ->  "sequence": its name, first n, method. Then "first terms"
 //   { type: "calculate", id, n, seconds, digits }      ->  "sequence", "started", a "term" for each n, "done", "first terms"
 // Anything unexpected comes back as "error". To cancel, the page ends this whole worker and starts another one.
@@ -15,7 +15,7 @@ const starting = createCalculator().catch((error) => {
 });
 fetch("data/snapshot.json")
   .then((response) => response.json())
-  .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences }))
+  .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences, date: snapshot.oeis_date }))
   .catch(() => {}); // the page then just doesn't say how many there are
 
 // The C++ code decides which data files it needs. This only downloads them.
