@@ -173,6 +173,8 @@ static void test_rows() {
     CHECK(*sequence("terms 0", "e").largest == 39999);
     CHECK(*sequence("terms 0", "e+pi").largest == 149999);
     CHECK(*sequence("terms 0", "tanh(1/2)").largest == 1699);
+    CHECK(*sequence("terms 0", "tanh(tanh(1))").largest == 13583);
+    CHECK(*sequence("terms 0", "sqrt(e)").largest == 39999);
     CHECK(*sequence("terms 0", "exp(pi)").largest == 38811);
     CHECK(*sequence("numerators -2", "pi", 1).largest == 20002);
     CHECK(*sequence("terms 0", "khinchin").largest == 5820);

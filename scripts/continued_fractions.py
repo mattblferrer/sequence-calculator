@@ -5,10 +5,13 @@ usage: python scripts/continued_fractions.py path/to/oeisdata path/to/fit_consta
 CF-1 stands for a batch, a list such as A001203,A002485, or CF for the whole family. The names say what a sequence has,
 such as "Numerators of convergents to Pi.", and what the constant is. If an entry names the sequence with the decimal
 expansion of the constant, its expression in web/data/tables is used too, or else one from its entry, see constants.py.
+So the steps for the digits have to run before this. A sequence that is only listed as related counts too, if it has
+digits and gives twice as many known digits of the constant as needed otherwise.
 The program fit_constants (made by the native build) keeps an expression that gives every known term, in the entry and in
 the b-file, so run fetch_bfiles.py first. A sequence without one is left out, and the script says why.
 
-Lines of other sequences stay as they are.
+Lines of other sequences stay as they are. For a trial in another folder, copy web/data/tables there first, because the
+expressions of the constants come from the same folder.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   002.csv  sequence,offset,kind,status,coefficients,first_terms,formula
@@ -21,21 +24,23 @@ import csv
 import re
 import sys
 from collections import defaultdict
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 import families
 from constants import FEWEST_DIGITS, fit
 from import_oeis import entries_at_head, read_entry
-from multiplicative import known_terms
-from oeis_constants import expressions_in, suggestions
+from oeis_constants import expressions_in, has_series, suggestions
 from oeis_formulas import split_lines
-from recurrences import OUTPUT, csv_line, write_table
+from recurrences import OUTPUT, csv_line, longer_list, write_table
+
+MOST_TERMS = 200000  # of a b-file, so all of them. fit_constants says if they are more than are practical
 
 OF = r"(?: (?:for|of|to|in))(?: the)? "
 FRACTION = r"(?:(?:simple|regular|ordinary|infinite) )*continued[- ]fraction(?: (?:expansion|representation|development))?"
 PARTS = {
     "terms": rf"(?:(?:terms|coefficients|elements|(?:partial )?quotients|partial denominators){OF})?{FRACTION}(?: terms)?{OF}",
-    **{part: rf"{part[:-1]}s?{OF}(?:{FRACTION} |successive |principal )?convergents?{OF}(?:{FRACTION}{OF})?"
+    **{part: rf"{part[:-1]}s?{OF}(?:{FRACTION} |successive |principal |n-th )?convergents?{OF}(?:{FRACTION}{OF})?"
        for part in ("numerators", "denominators")},
 }
 SEQUENCE = r"(A\d{6})"
@@ -61,16 +66,44 @@ def named_digits(text):
     return list(dict.fromkeys(found))
 
 
-def is_too_short(part, terms):
-    """Could another constant fit by accident? A convergent p / q is off by less than 1 / q^2, so it gives twice as many
-    digits as q has."""
+def related(text):
+    """The sequences that an entry has in its name or as cross-references"""
+    lines = [line[11:] for line in text.splitlines() if line[:2] in ("%N", "%Y")]
+    return list(dict.fromkeys(int(name[1:]) for line in lines for name in re.findall(r"A\d{6}", line)))
+
+
+def value(terms):
+    """The number with this continued fraction, to 20 digits"""
+    with localcontext(prec=40):
+        *before, last = terms[:30]
+        x = Decimal(last)
+        for term in reversed(before):
+            x = term + 1 / x
+        return x
+
+
+def with_starts(expressions, part, terms):
+    """Equations such as solve(x^3-2,?) need a number near the solution. Only the terms give one."""
+    starts = [f"{value(terms):.{places}f}" for places in (6, 14)] if part == "terms" else []
+    for expression in expressions:
+        yield from [expression] if "?" not in expression else [expression.replace("?", start) for start in starts]
+
+
+def digits_known(part, terms):
+    """How many digits of the constant follow from the terms. A convergent p / q is off by less than 1 / q^2, so it gives
+    twice as many digits as q has."""
     if part == "terms":
         before, last = 0, 1
         for term in terms[1:]:
             before, last = last, abs(term) * last + before
     else:
         last = terms[-1]
-    return 2 * len(str(last)) < FEWEST_DIGITS
+    return 2 * len(str(last))
+
+
+def longest_list(id, entry):
+    terms = [int(term) for term in entry["terms"].split(",")]
+    return longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
 
 
 def expressions_of_digits(tool, ids, read_entries, folder=OUTPUT):
@@ -94,12 +127,12 @@ def expressions_of_digits(tool, ids, read_entries, folder=OUTPUT):
     return found
 
 
-def rows_for(tool, entries, read_entries=lambda ids: [], folder=OUTPUT):
+def rows_for(tool, entries, read_entries=lambda ids: [], has_digits=lambda id: False, folder=OUTPUT):
     """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)].
-    read_entries(ids) gives those of other sequences."""
+    read_entries(ids) gives those of other sequences, and has_digits(id) says if one is in the family CD."""
     digits = {id: named_digits(text) for id, text in entries}
-    others = {int(name[1:]) for _, text in entries for name in re.findall(r"A\d{6}", read_entry(text)["name"])}
-    known = expressions_of_digits(tool, others.union(*digits.values()), read_entries, folder)
+    others = {id: [other for other in related(text) if has_digits(other)] for id, text in entries}
+    known = expressions_of_digits(tool, set().union(*digits.values(), *others.values()), read_entries, folder)
     questions, lines, left_out = [], [], {}
     for id, text in entries:
         facts, _, _ = split_lines(text)
@@ -110,11 +143,14 @@ def rows_for(tool, entries, read_entries=lambda ids: [], folder=OUTPUT):
             continue
         part, constant = read
         found, problems = expressions_in([constant], [constant], known)
-        found += [known[other] for other in digits[id] if other in known and known[other] not in found]
-        offset, terms = known_terms(id, text)
+        offset, terms = read_entry(text)["offset"], longest_list(id, read_entry(text))
+        enough = digits_known(part, terms)
+        found = list(with_starts(found, part, terms))
+        found += [known[other] for other in digits[id] + (others[id] if enough >= 2 * FEWEST_DIGITS else []) if other in known]
+        found = sorted(dict.fromkeys(found), key=has_series)  # a closed form is a lot faster than a sum
         if not found:
             left_out[id] = f"no expression ({problems[0] if problems else 'nothing to read'})"
-        elif is_too_short(part, terms):
+        elif enough < FEWEST_DIGITS:
             left_out[id] = "too few known terms"
         else:
             questions.append((id, offset, terms, part, found))
@@ -139,14 +175,17 @@ def wanted_ids(what):
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
-    ids = wanted_ids(sys.argv[3])
+    ids, ledger = wanted_ids(sys.argv[3]), families.read_ledger()
 
     def read_entries(wanted):
         files = [f"seq/A{id // 1000:03}/A{id:06}.seq" for id in sorted(wanted)]
         return sorted(entries_at_head(Path(sys.argv[1]), files)) if files else []
 
-    lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries)
+    def has_digits(id):
+        return id in ledger and ledger[id].family == "constant-digits"
+
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
+    lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries, has_digits, output)
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes. {len(left_out)} are left out:")
     reasons = defaultdict(list)

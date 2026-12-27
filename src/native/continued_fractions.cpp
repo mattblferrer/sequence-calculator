@@ -39,12 +39,14 @@ static vector<Num> terms_of(const string &expression, ll count, Limits &limits) 
 }
 
 // Those of e^(1/k), tan(1/k) and tanh(1/k) go up in a pattern, such as 2, 1, 1, 4, 1, 1, 6, 1, 1, 8 for e. If e or one of
-// these functions of a fraction is in the expression, the terms can be like that. With pi or a logarithm, there is no
-// pattern: e + pi is like most numbers.
+// these functions of a fraction is in the expression, the terms can be like that. With pi or a logarithm, or in
+// another function, there is no pattern: e + pi and exp(e) are like most numbers. Roots are different: that of e^(1/k) is
+// e^(1/(2 k)).
 static bool can_grow(const string &expression) {
     static const regex GROWING("\\b(e\\b|(exp|tan|tanh)\\(-?[0-9]+(/[0-9]+)?\\))");
     static const regex OTHERS("\\b(pi|log|gamma|phi|zeta3|catalan)\\b");
-    return regex_search(expression, GROWING) && !regex_search(expression, OTHERS);
+    static const regex FUNCTION_OF_MORE("\\b(?!sqrt|cbrt|root)[A-Za-z][A-Za-z0-9]*\\((?!-?[0-9]+(/[0-9]+)?\\))");
+    return regex_search(expression, GROWING) && !regex_search(expression, OTHERS) && !regex_search(expression, FUNCTION_OF_MORE);
 }
 
 // How many terms are practical
