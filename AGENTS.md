@@ -294,6 +294,7 @@ it in WSL. GitHub Actions runs both.
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
+| `docs/AI_USE.md` | which AI tool and model made which pull requests, see "Rules" |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
@@ -324,6 +325,9 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
+- `docs/AI_USE.md` lists which AI tool and model made which pull requests. The developer edits it. If you are an AI, compare
+  it with what you used before you say that a pull request is finished. If it says something else, or nothing, give the
+  developer the row to paste, with every model that worked on it. Do that in the chat, not in the pull request.
 - Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
