@@ -199,7 +199,7 @@ def test_bad_input(page):
 
 
 def test_disagreement(page):
-    # no native sequence disagrees with the OEIS, so change a published term on its way to the page
+    # almost no native sequence disagrees with the OEIS, so change a published term on its way to the page
     page.route("**/data/terms/001.txt", lambda route: route.fulfill(body="A001157 1 1,5,99 Changed for this test.\n"))
     calculate(page, "A001157", "3")
     expect(page.locator("#result-title")).to_have_text("a(3) =")
