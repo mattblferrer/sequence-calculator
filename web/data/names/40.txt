@@ -3,6 +3,8 @@ A400050 Number of steps remaining when a strip of paper folded in half n times t
 A400059 Number of distinct vertices after n subdivisions of the Penrose P3 (rhombus) "sun" configuration, built from ten Robinson triangles around a central vertex.
 A400076 Number of nonzero terms in 1 - Product_{uv} (1 - x_u*x_v) reduced modulo x_i^2 = x_i, where the product is over the edges uv of the cycle graph C_n.
 A400077 Number of nonzero terms in 1 - Product_{uv} (1 - x_u*x_v) reduced modulo x_i^2 = x_i, where the product is over the edges uv of the ladder graph P_2 X P_n.
+A400105 Decimal expansion of Sum_{m>=2} (-1)^m / log(m*(m+1)/2).
+A400113 a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = floor(abs(a(n-1) - n)/2).
 A400116 Decimal expansion of Sum_{k>=0} 1/((2*k)!)^3.
 A400117 Decimal expansion of Sum_{k>=0} 1/((3*k)!)^3.
 A400118 Decimal expansion of Sum_{k>=0} 1/((4*k)!)^3.
@@ -18,19 +20,52 @@ A400143 The number of divisors d of n such that gcid(d, n/d) is a power of 2, wh
 A400144 The sum of divisors d of n such that gcid(d, n/d) is a square, where gcid is the greatest common infinitary divisor.
 A400145 The sum of divisors d of n such that gcid(d, n/d) is odd, where gcid is the greatest common infinitary divisor.
 A400146 The sum of divisors d of n such that gcid(d, n/d) is a power of 2, where gcid is the greatest common infinitary divisor.
+A400150 a(n) = |2*a(n-1) - a(n-2) - 2|, with a(0) = 0 and a(1) = 1.
 A400197 The union of the squares (A000290) and the integer 2.
 A400221 Number of divisors of 3360^n.
 A400223 Decimal expansion of -Sum_{k>=1} (-1)^k / ((2*k-1)!)^2.
+A400226 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n-k,k) * a(n-k).
 A400232 a(n) is the number of boundary lattice points minus the number of interior lattice points of the cube [0,n] X [0,n] X [0,n].
 A400233 a(n) is the number of boundary lattice points minus the number of interior lattice points of the 4-dimensional cube [0,n]^4.
 A400234 Number of spanning trees in the 3 X n Klein bottle grid graph.
 A400235 a(n) is the number of boundary lattice points minus the number of interior lattice points of the prism with vertices (0,0,0), (n,0,0), (0,n,0), (0,0,n), (n,0,n) and (0,n,n).
+A400241 G.f. A(x) satisfies A(x) = A(x^2/(1 - x)^3) / (1 - x), with A(0) = 1.
+A400242 G.f. A(x) satisfies A(x) = A(x^3/(1 - x)^4) / (1 - x), with A(0) = 1.
+A400243 G.f. A(x) satisfies A(x) = A(x^2/(1 - x)^3) / (1 - x)^2, with A(0) = 1.
+A400244 G.f. A(x) satisfies A(x) = A(x^3/(1 - x)^4) / (1 - x)^2, with A(0) = 1.
+A400245 G.f. A(x) satisfies A(x) = A(x^2/(1 - x)^3) / (1 - x)^3, with A(0) = 1.
+A400246 G.f. A(x) satisfies A(x) = A(x^3/(1 - x)^4) / (1 - x)^3, with A(0) = 1.
 A400248 Dirichlet convolution of A085731 with A055615 (Dirichlet inverse of n), where A085731(n) = gcd(n,n'), and n' is the arithmetic derivative of n.
 A400249 Möbius transform of A085731, where A085731(n) = gcd(n,n'), and n' is the arithmetic derivative of n.
+A400269 G.f. A(x) satisfies A(x) = (1 + x) * A(x^3 * (1 + x)^4), with A(0) = 1.
+A400270 G.f. A(x) satisfies A(x) = (1 + x) * A(x^3 * (1 + x)^5), with A(0) = 1.
+A400271 G.f. A(x) satisfies A(x) = (1 + x) * A(x^4 * (1 + x)), with A(0) = 1.
+A400272 G.f. A(x) satisfies A(x) = (1 + x) * A(x^4 * (1 + x)^2), with A(0) = 1.
+A400273 G.f. A(x) satisfies A(x) = (1 + x) * A(x^4 * (1 + x)^3), with A(0) = 1.
+A400274 G.f. A(x) satisfies A(x) = (1 + x) * A(x^4 * (1 + x)^4), with A(0) = 1.
+A400303 a(0) = 1; a(n) = Sum_{k=1..n} 3^(k-1) * binomial(n+k,k) * a(n-k).
+A400304 a(0) = 1; a(n) = Sum_{k=1..n} 4^(k-1) * binomial(n+k,k) * a(n-k).
+A400306 a(0) = 1; a(n) = Sum_{k=1..n} k^(k-1) * binomial(n+k,k) * a(n-k).
+A400313 G.f. A(x) satisfies A(x) = A(x^3/(1 - x)^2) / (1 - x), with A(0) = 1.
+A400314 G.f. A(x) satisfies A(x) = A(x^3/(1 - x)) / (1 - x)^2, with A(0) = 1.
+A400315 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)) / (1 - x)^2, with A(0) = 1.
+A400316 G.f. A(x) satisfies A(x) = (1 + x)^2 * A(x^4 * (1 + x)), with A(0) = 1.
+A400318 G.f. A(x) satisfies A(x) = (1 + x)^3 * A(x^4 * (1 + x)), with A(0) = 1.
+A400319 G.f. A(x) satisfies A(x) = (1 + x)^4 * A(x^4 * (1 + x)), with A(0) = 1.
+A400328 Decimal expansion of the log-sine integral S_3.
 A400334 Decimal expansion of (3/2)*exp(-6^(1/3)).
+A400337 G.f.: 1/G(-x), where G(x) is g.f. for A225543.
+A400338 G.f.: 1/G(x), where G(x) is g.f. for A225543.
+A400341 Expansion of e.g.f. 1 / (1 + x)^sinh(x).
+A400342 Expansion of e.g.f. 1 / (1 + x)^tan(x).
+A400356 G.f. A(x) satisfies A(x) = 1 + 4*x*A(x)^(7/2).
 A400357 Decimal expansion of (sqrt(33) - 3)/8.
 A400358 Decimal expansion of (3 - sqrt(6))/2.
 A400359 Decimal expansion of 9 - 5*sqrt(3) - 7*sqrt(6)/2 + 6*sqrt(2).
+A400360 Expansion of Product_{k>=1} (1+x^k) * (1+x^(2*k)) / (1-x^(2*k))^3.
+A400372 Expansion of Product_{k>=0} (1 + Sum_{j>=0} x^(3^(k+j))).
+A400376 Expansion of e.g.f. 1/(1 + log(1 - x) * sin(x)).
+A400377 Expansion of e.g.f. 1/(1 + log(1 - x) * cos(x)).
 A400392 a(n) = Sum_{d|n} gcud(d, n/d), where gcud is the greatest common unitary divisor.
 A400393 a(n) = Sum_{d|n} gcid(d, n/d), where gcid is the greatest common infinitary divisor.
 A400394 a(n) = Sum_{d|n} d * gcud(d, n/d), where gcud is the greatest common unitary divisor.
@@ -38,25 +73,85 @@ A400395 a(n) = Sum_{d|n} n / gcud(d, n/d), where gcud is the greatest common uni
 A400396 a(n) = Sum_{d|n} d / gcud(d, n/d), where gcud is the greatest common unitary divisor.
 A400397 a(n) = Sum_{d_1|n, d_2|n} gcud(d_1, d_2), where gcud is the greatest common unitary divisor.
 A400398 a(n) = Sum_{d|n} gcd(d, n/d) / gcud(d, n/d), where gcud is the greatest common unitary divisor.
+A400407 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x))^(x^3*A(x)^3).
+A400408 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x))^(x^4*A(x)^4).
+A400409 E.g.f. A(x) satisfies A(x) = 1/(1 - x^3*A(x)^3)^(x*A(x)).
+A400410 E.g.f. A(x) satisfies A(x) = 1/(1 - x^4*A(x)^4)^(x*A(x)).
+A400431 G.f. A(x) satisfies A(x) = 1 + 2*x*A(2*x)^(1/2).
+A400432 G.f. A(x) satisfies A(x) = 1 + 3*x*A(3*x)^(1/3).
+A400438 G.f. A(x) satisfies A(x) = (1 + x*A(x^2))^2.
+A400439 G.f. A(x) satisfies A(x) = (1 + x*A(x^3))^2.
+A400440 G.f. A(x) satisfies A(x) = (1 + x*A(x^4))^2.
+A400441 G.f. A(x) satisfies A(x) = (1 + x*A(x^5))^2.
+A400445 a(n) = (n-1)*(2*a(n-1) + 15*a(n-2))/(n+1) with a(0)=1, a(1)=0.
 A400448 Decimal expansion of (5/2)*(5/3)^(1/5)*(2000/161967)^(3/5).
 A400453 The sum of divisors d of n such that gcd(d, n/d) is a powerful number (A001694).
+A400476 G.f. A(x) satisfies A(x) = (1 + x*A(x^2))^3.
+A400479 G.f. A(x) satisfies A(x) = (1 + x*A(x^3))^3.
+A400480 G.f. A(x) satisfies A(x) = (1 + x*A(x^2))^4.
 A400481 Generalized hypericosahedral numbers: k*(145*k^3 - 280*k^2 + 179*k - 38)/6, k = 0, +-1, +-2, +-3, ...
+A400485 a(1) = 1; for n > 1: if a(n-1) + n is odd, a(n) = a(n-1) + n else a(n) = (a(n-1) + n)/2.
+A400494 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^5)^2).
+A400495 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^2))^2.
+A400496 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^3))^2.
+A400497 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^4))^2.
+A400498 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^5))^2.
 A400508 Decimal expansion of 7*zeta(3) - Pi^2*log(2).
 A400512 Expansion of g.f. x*(1-x)/((1-4*x)*(1-5*x-5*x^2)).
 A400515 a(n) = (16^n + 3*4^n - 4*7^n)/12.
+A400527 E.g.f. A(x) satisfies A(x) = exp(x*A(x^2)^2).
+A400528 E.g.f. A(x) satisfies A(x) = exp(x*A(x^3)^2).
+A400529 E.g.f. A(x) satisfies A(x) = exp(2*x*A(x^2)).
+A400530 E.g.f. A(x) satisfies A(x) = exp(2*x*A(x^3)).
 A400531 a(n) = chi_{n,-1}(-1), where chi_{n,-1} is the Dirichlet character modulo n with label -1 in the Conrey labeling system.
 A400537 Number of lattice points of the 24-cell whose vertices are the permutations of (+-n, +-n, 0, 0).
 A400538 Number of lattice points of the truncated tetrahedron whose vertices are the permutations of (+-n, +-n, +-3n) with an even number of minus signs.
 A400539 Number of lattice points of the tetrakis hexahedron whose vertices are (+-3n,0,0), (0,+-3n,0), (0,0,+-3n) and (+-2n,+-2n,+-2n).
+A400548 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^x).
+A400549 E.g.f. A(x) satisfies A(x) = 1/(1 - x^2*A(x)^x).
+A400550 E.g.f. A(x) satisfies A(x) = 1/(1 - x^3*A(x)^x).
+A400551 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x^2)).
+A400552 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x^3)).
+A400553 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x*( exp(A(x)-1)-1 ) ) ).
+A400554 E.g.f. A(x) satisfies A(x) = 1/( 1 - x^2*exp( x*( exp(A(x)-1)-1 ) ) ).
+A400555 E.g.f. A(x) satisfies A(x) = 1/( 1 - x^3*exp( x*( exp(A(x)-1)-1 ) ) ).
+A400556 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x^2*( exp(A(x)-1)-1 ) ) ).
+A400557 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x^3*( exp(A(x)-1)-1 ) ) ).
 A400561 a(n) is the maximum numbers of regions (both closed or open) outside a strictly convex n-polygon, delimited by the n edges and the n*(n-3)/2 diagonals of the polygon itself, where all these elements (edges and diagonals) are extended to infinity as straight lines.
 A400575 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n,n-k-1) * n^k.
 A400576 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n^2,n-k-1).
+A400577 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n-1,k) * k! * a(k).
+A400589 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x*A(x))).
+A400590 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x*A(x)^2)).
+A400591 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x*A(x)*( exp(A(x)-1)-1 ) ) ).
+A400592 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x*A(x)^2*( exp(A(x)-1)-1 ) ) ).
+A400602 a(1) = 1; a(n) = Sum_{k=1..n-1} a(gcd(n,k)) * a(k/gcd(n,k)).
+A400603 a(1) = 1; a(n+1) = Sum_{k=1..n} a(n/gcd(n,k)) * a(k/gcd(n,k)).
+A400604 a(1) = 1; a(n+1) = Sum_{d|n} Sum_{j|d} a(d) * a(n/d) * a(d/j).
 A400618 Sum of the distinct entries in the central row and central column of the (2*n + 1) X (2*n + 1) square spiral.
+A400622 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n+k,k) * a(n-k).
+A400623 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n+k,k) * a(n-k).
 A400624 Number of dense tilings of a 5 X n rectangle by unit squares and the Ferrers tile (3,1,1).
+A400629 a(1) = 1; a(n+1) = Sum_{d|n} binomial(n,d) * a(n/d) * a(d).
 A400630 Number of semi-meanders with n crossings and winding number n-4, for n >= 4.
+A400642 a(0) = 1; a(n) = Sum_{k=1..n} (-1)^(k+1) * binomial(4*n-3*k,k) * 2^(k*(n-k)) * a(n-k).
+A400644 a(n+1) = round(sqrt(a(n)^2 + a(n-1)^2 + a(n-2)^2)).
+A400645 a(n+1) = round(sqrt(a(n)^2 + a(n-1)^2 + a(n-2)^2 - a(n-3)^2)).
+A400652 a(0) = 1; a(n) = a(n-1)*a(floor(n/2)) + n for n >= 1.
+A400661 a(0) = 1; a(n) = Sum_{k=1..n} (-1)^(k+1) * binomial(3*n-2*k,k) * (n-k+1)^k * a(n-k).
+A400662 a(0) = 1; a(n) = Sum_{k=1..n} (-1)^(k+1) * binomial(4*n-3*k,k) * (n-k+1)^k * a(n-k).
+A400664 Expansion of g.f. ((3 - z)/(z^2 - 6*z + 1)^(3/2) - 1/(z - 1)^2) / 2.
 A400699 Start with a set of three adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
 A400700 Start with a set of four adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
 A400701 Start with a set of five adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
+A400716 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - 2*x)) / (1 - x).
+A400717 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - 2*x)^2) / (1 - x).
+A400744 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - x)) / (1 - 2*x).
+A400746 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - 2*x)) / (1 - x)^2.
+A400748 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - x)^2) / (1 - 2*x).
+A400749 G.f. A(x) satisfies: A(x) = 1 + x * A(2*x/(1 - 2*x)^2) / (1 - x)^2.
+A400750 G.f. A(x) satisfies: A(x) = 1 + x * A(x/(1 - x)) / (1 - 2*x)^2.
+A400751 G.f. A(x) satisfies: A(x) = 1 + x * A(x/(1 - x)^2) / (1 - 2*x)^2.
 A400753 Row sums of the Riordan array (1/(1-3*x), x/(1-3*x)^3).
 A400754 Row sums of the Riordan array (1/(1-3*x)^2, x/(1-3*x)^3).
 A400759 Hexadecimal expansion of the square root of 3.
@@ -79,9 +174,13 @@ A400937 Squares visited by knight moves on a diagonally numbered Q1 board and al
 A400963 Decimal expansion of the real solution to x^5 - 5*x^4 - 10*x^3 - 10*x^2 - 5*x - 1 = 0.
 A400967 a(n) is the number of boundary lattice points minus the number of interior lattice points of the regular tetrahedron with vertices (0,0,0), (n,n,0), (n,0,n) and (0,n,n).
 A400968 a(n) is the number of boundary lattice points minus the number of interior lattice points of the octahedron |x| + |y| + |z| <= n.
+A400991 G.f. A(x) satisfies: A(x) = 1 + x * A(3*x/(1 + x)) / (1 + x).
+A400992 G.f. A(x) satisfies: A(x) = 1 + x * A(4*x/(1 + x)) / (1 + x).
 A400996 Number of fixed point free involutions in S_{2n} (or perfect matchings on [2n]) which avoid the patterns {123, 231, 321}.
 A401016 Period 4: repeat [1, 3, 2, 4].
 A401027 Decimal expansion of 3*Pi^2/(16*G), where G = A006752.
+A401038 a(1)=2, a(n)=(a(n-1)+prime(n))*prime(n) for n > 1.
+A401048 a(n) = 1 + Sum_{k=1..n} k! * a(n-k).
 A401049 Period 4: repeat [1, 4, 3, 2].
 A401073 Number of n X n (0,1)-matrices of rank 2 over the real numbers.
 A401083 The total number of exponentially odd divisors of the exponentially odd divisors of n.
@@ -90,9 +189,11 @@ A401085 The total sum of square divisors of the square divisors of n.
 A401086 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of n such that d_1 * d_2 is a divisor of n.
 A401087 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of n such that d_1 * d_2 is a multiple of n.
 A401088 The number of exponentially odd divisors d of n such that n/d is a square.
+A401100 a(0) = 1, thereafter a(n+1) = ceiling(5*a(n)/2).
 A401132 Decimal expansion of Gamma(1/4)/Gamma(3/4).
 A401139 Period 6: repeat [1, 6, 5, 4, 3, 2].
 A401142 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of n such that n is an exponentially odd divisor of d_1 * d_2.
+A401151 Decimal expansion of Sum_{p prime} log(p) / (p^2 + 1).
 A401175 Hexadecimal expansion of the plastic constant A060006.
 A401204 Number of spanning trees of the graph formed by n triangles arranged in a ring, with corresponding vertices of consecutive triangles joined and the ring closed by a cyclic shift of the vertices.
 A401223 Number of largest sets S of points of the 3 X n grid such that any two distinct rectangles with all four corners at grid points (tilted rectangles included) have distinct sets of corners outside S.
@@ -107,8 +208,10 @@ A401313 Generalized hyperdodecahedral numbers: k*(261*k^3 - 504*k^2 + 283*k - 38
 A401319 Number of fixed point free involutions in S_{2n} (or perfect matchings on [2n]) which avoid the patterns {123, 132, 213, 321}.
 A401322 a(0) = 1; a(n) = Sum_{k=1..n} k^4 * a(n-k).
 A401326 a(n) = 10*a(n-1) + 10*a(n-2), with a(0)=1 and a(1)=5.
+A401330 Expansion of e.g.f. (1 - x)^(exp(-x) - 1).
 A401332 Numbers k such that the units digit of 3*k equals the tens digit of k^3.
 A401333 Numbers k such that the units digit of 5*k equals the tens digit of k^5.
+A401334 Multi-arch perturbed Hofstadter Q-sequence: a(n) = a(n-a(n-1)) + a(n-a(n-2)) - (-1)^n for n >= 8, with (a(1),...,a(7)) = (1,1,3,3,3,3,5).
 A401342 Expansion of g.f. x*(1 - 2*x + x^2 - x^3)/((1 - x - x^2)*(1 - 2*x)).
 A401343 Decimal expansion of Pi^2*csch(Pi/2)/4.
 A401344 Decimal expansion of Pi^3*sech(sqrt(3)*Pi/2)/4.
@@ -124,12 +227,25 @@ A401423 The number of coreful divisors of the smallest coreful infinitary diviso
 A401424 The sum of coreful divisors of the smallest coreful infinitary divisor of n.
 A401425 The largest infinitary divisor of n whose number of divisors is a power of 2.
 A401426 The sum of infinitary divisors of n that are numbers whose number of divisors is a power of 2.
+A401430 Expansion of g.f. Phi^8, where Phi = g.f. for A028930.
+A401474 Expansion of g.f. Phi^7*F, where Phi = g.f. for A028930 and F = g.f. for A028959.
+A401519 Expansion of g.f. Phi^4*F^4, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A401523 The first positive real value of sqrt(j^2 + k^2 - 2*j*k*cos(j-k)) - sqrt(2*k*(k+1)*(1-cos(1)) + 1) - sqrt(2*j*(j+1)*(1-cos(1)) + 1), where j, k are nonnegative integers with k as small as possible and j < k.
 A401537 Number of spanning trees of the 3 X n Klein bottle grid graph using exactly 1 twist edge.
 A401544 Numbers k such that the alternating group A_k does not contain an element of order k.
+A401561 G.f. A(x) satisfies: A(x) = x + x * A(A(x)) / (1 - x).
+A401562 G.f. A(x) satisfies: A(x) = x + A(A(x^2)) + A(A(x^3)) + A(A(x^4)) + ...
+A401563 E.g.f. A(x) satisfies: A(x) = x * exp( A(x) + A(x^2)/2! + A(x^3)/3! + A(x^4)/4! + ... ).
 A401572 Numbers k such that reversal(k) = (2/3)*k - 2, and congruent to 5 mod 10.
 A401573 Numbers k such that reversal(k) = (3/2)*k + 3, and congruent to 8 mod 10.
+A401604 E.g.f. A(x) satisfies: A(x) = x * exp(A(x) + A(x^2) + A(x^3) + A(x^4) + ... ).
+A401615 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(2*n-k,k) * a(k).
 A401616 Decimal expansion of Pi/6 - 2*log(2)/Pi.
+A401622 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n+k,k) * a(k).
+A401623 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(3*n-k,k) * a(k).
+A401626 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n+k,k) * a(n-k).
+A401627 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n+k+1,k) * a(n-k).
+A401628 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n+k+2,k) * a(n-k).
 A401629 a(n) = Product_{k=0..n} binomial(3*n - k, k).
 A401630 a(n) = 2*(n - 1)!*(binomial(n+1, 3) + binomial(n, 3)).
 A401631 a(n) = 2*n^(n-1)*(binomial(n+1, 3) + binomial(n, 3)).
@@ -137,9 +253,28 @@ A401632 a(n) = 2*(n^(n-1) - (n-1)!)*(binomial(n+1,3) + binomial(n,3)).
 A401633 a(n) = 2*(binomial(n+1, 3) + binomial(n, 3))*Sum_{m=0..n-2} binomial(n-2, m)*(n - 1)!/(n - m - 2)!.
 A401634 a(n) = 2*Sum_{i=1..n-1} Sum_{1<=j<k<=n} abs(i-k)*binomial(i+j-2, i-1)*binomial(2*n-i-k-1, n-i-1).
 A401635 a(n) = Product_{k=0..n} binomial(4*n - k, k).
+A401645 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n-1,k) * binomial(n+k-1,k) * a(k).
 A401652 a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = a(n-1) - 1.
+A401653 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n+k-2,k) * a(n-k).
+A401654 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n+k-1,k) * a(n-k).
+A401655 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n+k+1,k) * a(n-k).
+A401656 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n+k-3,k) * a(n-k).
+A401657 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n+k-2,k) * a(n-k).
+A401658 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n+k-1,k) * a(n-k).
+A401659 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n+k+1,k) * a(n-k).
+A401660 a(0) = 1; a(n) = Sum_{k=1..n} binomial(4*n+k-1,k) * a(n-k).
+A401661 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n+k-1,k)^2 * a(k).
+A401662 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n+k-1,k) * a(k).
 A401664 Numerators of convergents to log_2(9).
+A401677 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(n+k,k) * a(n-k).
+A401678 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(2*n+k,k) * a(n-k).
+A401679 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(3*n+k,k) * a(n-k).
+A401681 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n,k) * a(n-k).
+A401682 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n,k) * a(n-k).
+A401683 a(0) = 1; a(n) = Sum_{k=1..n} binomial(4*n,k) * a(n-k).
 A401684 Number of lattice points on the complete edge skeleton of a stella octangula.
+A401689 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)^2) / (1 - x), with A(0) = 1.
+A401690 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)^3) / (1 - x), with A(0) = 1.
 A401696 Number of unordered factorizations of n into its distinct and pairwise infinitarily coprime infinitary prime power divisors.
 A401699 Number of unordered factorizations of n into its distinct infinitary prime power divisors.
 A401723 Multiplicative with a(p^e) = (e*p)^e.
@@ -149,7 +284,11 @@ A401794 Number of nonempty convex vertex sets in the n X n queen graph.
 A401799 Number of nonempty convex vertex sets in the n-tetrahedral (Johnson) graph.
 A401809 Records of A401756.
 A401810 Indices of records of A401756.
+A401816 Expansion of T_8(q)/(q;q)_inf = 105*E_2(q)^4 - 420*E_2(q)^2*E_4(q) + 448*E_2(q)*E_6(q) - 132*E_4(q)^2, where T_8(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^8*q^(k*(3*k+1)/2).
 A401835 Number of different amounts that can be paid with exactly n euro coins (1, 2, 5, 10, 20, 50 cents, 1 and 2 euros).
+A401843 Number of integers k where n^2 < k < (n+1)^2 such that the period of the continued fraction of the square root of k is an odd number.
+A401844 Number of integers k where n^2 < k < (n+1)^2 such that the period of the continued fraction of the square root of k is an even number.
+A401853 E.g.f.: BesselI(0, x*(2-x)/(1-x)).
 A401865 a(n) = Sum_{d|n} floor(sqrt(d-1)).
 A401866 a(n) = Sum_{d|n} d * floor(sqrt(d-1)).
 A401867 Number of minimum independent dominating sets in the n-prism graph.
@@ -160,14 +299,35 @@ A401885 Decimal expansion of the area of the pentagon egg constructed from a reg
 A401890 Decimal expansion of 5/4 + A065442/2.
 A401891 Decimal expansion of Sum_{k>=0} 1/(2^k + 2).
 A401892 Decimal expansion of 5/4 + A065442/2 + Sum_{k>=1} 1/(2^k + 1).
+A401939 Decimal expansion of the fixed point of the cosine function when the angle is measured in gradians.
 A401941 Largest m such that one defective in an m-item set and one in a disjoint 7-item set can always be identified in at most n adaptive tests, each returning the number of defectives in a selected subset (0 if no positive m is feasible).
 A401942 Largest m such that one defective in an m-item set and one in a disjoint 8-item set can always be identified in at most n adaptive tests, each returning the number of defectives in a selected subset (0 if no positive m is feasible).
 A401953 Number of words of length 4*n over the alphabet [4] such that c(2) = c(3) = c(4), any prefix satisfies c(1) >= c(2), c(1) >= c(3), c(2) >= c(4), c(3) >= c(4), and (c(1) - c(4)) <= 2. Here c(i) is the number of occurrences of the letter i.
 A401964 a(n) with a(1) = 1, a(2*n) = a(2*n-1) + (2*n+1) and a(2*n+1) = a(2*n) - (n+1).
+A401976 Decimal expansion of (4/3)*(L(2) + L'(2)) + L'(1/2)/24, where L(s) = xi'(s)/xi(s) and xi is the Riemann xi function.
 A401989 Number of spanning trees of the 3 X n Klein bottle grid graph using exactly 2 twist edges.
 A402011 Decimal expansion of log(2*Pi) + gamma, where gamma = A001620.
+A402012 Decimal expansion of L'(1,chi_{-3})/L(1,chi_{-3}), where chi_{-3} is the Dirichlet character kronecker(-3,.).
+A402013 Decimal expansion of L'(1,chi_{-4})/L(1,chi_{-4}), where chi_{-4} is the Dirichlet character kronecker(-4,.).
+A402014 Decimal expansion of L'(1,chi_5)/L(1,chi_5), where chi_5 is the Dirichlet character kronecker(5,.).
+A402015 Decimal expansion of L'(1,chi_{-7})/L(1,chi_{-7}), where chi_{-7} is the Dirichlet character kronecker(-7,.).
+A402016 Decimal expansion of L'(1,chi_8)/L(1,chi_8), where chi_8 is the Dirichlet character kronecker(8,.).
+A402017 Decimal expansion of L'(1,chi_{-8})/L(1,chi_{-8}) negated, where chi_{-8} is the Dirichlet character kronecker(-8,.).
+A402018 Decimal expansion of L'(1,chi_{-11})/L(1,chi_{-11}) negated, where chi_{-11} is the Dirichlet character kronecker(-11,.).
+A402019 Decimal expansion of L'(1,chi_12)/L(1,chi_12), where chi_12 is the Dirichlet character kronecker(12,.).
+A402020 Decimal expansion of L'(1,chi_13)/L(1,chi_13), where chi_13 is the Dirichlet character kronecker(13,.).
+A402021 Decimal expansion of L'(1,chi_{-15})/L(1,chi_{-15}) negated, where chi_{-15} is the Dirichlet character kronecker(-15,.).
+A402022 Decimal expansion of L'(1,chi_17)/L(1,chi_17), where chi_17 is the Dirichlet character kronecker(17,.).
+A402023 Decimal expansion of L'(1,chi_{-19})/L(1,chi_{-19}) negated, where chi_{-19} is the Dirichlet character kronecker(-19,.).
+A402024 Decimal expansion of L'(1,chi_{-20})/L(1,chi_{-20}) negated, where chi_{-20} is the Dirichlet character kronecker(-20,.).
+A402025 Decimal expansion of L'(1,chi_21)/L(1,chi_21), where chi_21 is the Dirichlet character kronecker(21,.).
+A402026 Decimal expansion of L'(1,chi_{-23})/L(1,chi_{-23}) negated, where chi_{-23} is the Dirichlet character kronecker(-23,.).
+A402027 Decimal expansion of L'(1,chi_24)/L(1,chi_24), where chi_24 is the Dirichlet character kronecker(24,.).
+A402028 Decimal expansion of L'(1,chi_{-24})/L(1,chi_{-24}) negated, where chi_{-24} is the Dirichlet character kronecker(-24,.).
 A402034 Decimal expansion of -Integral_{x=1..infinity} log(abs(sin(Pi*x)))/x^2 dx.
 A402062 Expansion of g.f. (1 + x)*(1 + x^2)/((1 - x)*(1 - 2*x^2)).
+A402063 Expansion of g.f. (sqrt(1 - 14*x^3 + 161*x^6) - 7*x^3 + 14*x^2 - 1)/(14*x^2*(1-2x-x^2)).
+A402064 Expansion of g.f. (1 - 6*x^2 - x^3 - sqrt(1 - 16*x^2 + 2*x^3 + 64*x^4 - 16*x^5 - 15*x^6))/(2*x^2*(1 - 2x - x^2)).
 A402081 Decimal expansion of sin(2).
 A402082 Decimal expansion of sin(3).
 A402083 Decimal expansion of sin(4), negated.
@@ -193,13 +353,27 @@ A402244 Largest divisor of n that is a term in A252895.
 A402247 Sum of divisors d of n such that gcid(d, n/d) is squarefree, where gcid is the greatest common infinitary divisor.
 A402248 Sum of divisors d of n such that gcid(d, n/d) is an exponentially odd number, where gcid is the greatest common infinitary divisor.
 A402249 Sum of divisors d of n such that gcid(d, n/d) is a powerful number, where gcid is the greatest common infinitary divisor.
+A402250 a(n) = 1 + Sum_{k=1..n} binomial(2*n-1,k) * a(n-k).
+A402251 a(n) = 1 + Sum_{k=1..n} binomial(3*n-1,k) * a(n-k).
+A402252 a(n) = 1 + Sum_{k=1..n} binomial(4*n-1,k) * a(n-k).
+A402253 a(n) = 1 + Sum_{k=1..n} binomial(2*n,k) * a(n-k).
+A402254 a(n) = 1 + Sum_{k=1..n} binomial(3*n,k) * a(n-k).
+A402255 a(n) = 1 + Sum_{k=1..n} binomial(4*n,k) * a(n-k).
+A402260 a(n) = 1 + Sum_{k=1..n} binomial(n+k,k) * a(n-k).
+A402261 a(n) = 1 + Sum_{k=1..n} binomial(n+k-1,k) * a(n-k).
+A402270 Decimal expansion of Sum_{p prime} log(p) / (p^3 + 1).
+A402271 Decimal expansion of Sum_{p prime} log(p) / (p^4 + 1).
+A402333 a(n) = 1 + Sum_{k=1..n} binomial(n+3,k) * a(n-k).
+A402334 a(n) = 1 + Sum_{k=1..n} binomial(n+4,k) * a(n-k).
 A402342 Decimal expansion of Sum_{k>=0} 1/(2^(2^(2*k+1)) - 1).
 A402343 Decimal expansion of Sum_{k>=0} 1/(2^(2^(2*k)) - 1).
 A402344 Numbers k such that 10*k+6 or 10*k+4 is the square of a number ending in 4 or 8, respectively.
+A402346 a(1) = 1; for n > 1: if a(n-1) is even, a(n) = a(n-1)/2 else a(n) = a(n-1) + prime(n).
 A402350 The minimum number of trapezoids into which a regular n-gon can be divided.
 A402380 a(n) = 1 + Sum_{k=1..n} binomial(k+2,k) * a(n-k).
 A402381 a(n) = 1 + Sum_{k=1..n} binomial(k+3,k) * a(n-k).
 A402382 a(n) = 1 + Sum_{k=1..n} binomial(k+4,k) * a(n-k).
+A402389 a(n) = 1 + Sum_{k=1..n} k^k * a(n-k).
 A402397 a(n) = 1 + Sum_{k=1..n} k^2 * a(n-k).
 A402398 a(n) = 1 + Sum_{k=1..n} k^3 * a(n-k).
 A402399 a(n) = 1 + Sum_{k=1..n} k^4 * a(n-k).
@@ -207,9 +381,28 @@ A402400 a(n) = 1 + Sum_{k=1..n} k^5 * a(n-k).
 A402401 a(0) = 1; a(n) = Sum_{k=1..n} k^5 * a(n-k).
 A402434 Number of orbits of nonzero vectors in (nonnegative integers)^4 under coordinate permutation (S_4) whose orbit sum is (n, n, n, n).
 A402448 Decimal expansion of Pi*sqrt(10).
+A402449 a(n) = 1 + Sum_{k=1..n} binomial(2*n+k,k) * a(n-k).
+A402450 a(n) = 1 + Sum_{k=1..n} binomial(3*n+k,k) * a(n-k).
+A402455 a(n) = 1 + Sum_{k=1..n} k^n * a(n-k).
+A402468 G.f.: Sum_{k>=1} x^(k^2) * Product_{j=1..4*k} (1 + x^j).
+A402469 G.f.: Sum_{k>=1} x^(k^2) * Product_{j=1..3*k} (1 + x^j).
+A402470 G.f.: Sum_{k>=1} x^(k^2) * Product_{j=1..2*k} (1 + x^j).
+A402473 G.f.: Sum_{k>=1} x^(k*(k+1)/2) * Product_{j=1..4*k} (1 + x^j).
+A402474 G.f.: Sum_{k>=1} x^(k*(k+1)/2) * Product_{j=1..3*k} (1 + x^j).
+A402475 G.f.: Sum_{k>=1} x^(k*(k+1)/2) * Product_{j=1..2*k} (1 + x^j).
+A402476 G.f.: Sum_{k>=1} x^(k*(k+1)/2) / Product_{j=1..4*k} (1 - x^j).
+A402477 G.f.: Sum_{k>=1} x^(k*(k+1)/2) / Product_{j=1..3*k} (1 - x^j).
+A402478 G.f.: Sum_{k>=1} x^(k*(k+1)/2) / Product_{j=1..2*k} (1 - x^j).
+A402479 G.f.: Sum_{k>=1} x^(k*(k+1)) * Product_{j=1..4*k} (1 + x^j).
+A402480 G.f.: Sum_{k>=1} x^(k*(k+1)) * Product_{j=1..3*k} (1 + x^j).
+A402481 G.f.: Sum_{k>=1} x^(k*(k+1)) * Product_{j=1..2*k} (1 + x^j).
+A402482 G.f.: Sum_{k>=1} x^(k*(k+1)) / Product_{j=1..4*k} (1 - x^j).
+A402483 G.f.: Sum_{k>=1} x^(k*(k+1)) / Product_{j=1..3*k} (1 - x^j).
 A402521 Number of minimal hull sets in the n X n grid graph.
 A402532 Decimal expansion of 1 + sqrt(2) + sqrt(2 + 2*sqrt(2)).
 A402535 Decimal expansion of (1/3) * Product_{p prime >= 5} (1 - 2/p^2 + 1/p^3).
+A402537 Numerators of coefficients of expansion of (1 - x)^(-1/(1 + log(1 - x))).
+A402538 Denominators of coefficients of expansion of (1 - x)^(-1/(1 + log(1 - x))).
 A402543 Decimal expansion of Sum_{k>=1} O(k-1)/(k+1)^2, where O(k) = A350669(k)/A350670(k) is the k-th odd harmonic number (or harmonic number of the second kind).
 A402544 Decimal expansion of Sum_{k>=1} O(k-1)/(k+1)^3, where O(k) = A350669(k)/A350670(k) is the k-th odd harmonic number (or harmonic number of the second kind).
 A402545 Decimal expansion of Sum_{k>=1} H(2*k)/(2^(2*k)*k*(2*k-1)), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number.
@@ -222,9 +415,15 @@ A402648 Decimal expansion of the optimal slope Λ in the spinless modular bootst
 A402662 Decimal expansion of zeta'(0)/zeta(0) + gamma*(1 - gamma) - 2.
 A402663 a(n) = (n + 2) * Sum_{k=0..n} binomial(n, 2*k) * CatalanNumber(k).
 A402708 a(n) = 4*a(n-1) + 3*a(n-2) - 2*a(n-3) for n >= 3, starting with a(0) = 1, a(1) = 1, and a(2) = 7.
+A402729 Expansion of g.f. Phi^6*F^2, where Phi = g.f. for A028930 and F = g.f. for A028959.
+A402730 Expansion of g.f. Phi^5*F^3, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A402751 Continued fraction expansion of Sum_{k>=0} 1/Fibonacci(2*k+1)!.
 A402752 Decimal expansion of Sum_{k>=0} 1/Fibonacci(2*k+1)!.
+A402753 Expansion of g.f. Phi^3*F^5, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A402755 Continued fraction expansion of Sum_{k>=0} 1/2^Fibonacci(2*k) (A403130).
+A402756 Expansion of g.f. Phi^2*F^6, where Phi = g.f. for A028930 and F = g.f. for A028959.
+A402757 Expansion of g.f. Phi*F^7, where Phi = g.f. for A028930 and F = g.f. for A028959.
+A402758 Expansion of g.f. F^8, where F = g.f. for A028959.
 A402782 Decimal expansion of Sum_{k>=1} exp(-k) * sigma(k)/k, where sigma(k) = A000203(k) is the sum of divisors of k.
 A402847 Sum of the greatest common divisor of k and n that is a square for integers k from 1 to n.
 A402848 Sum of the greatest common divisor of k and n that is a cube for integers k from 1 to n.
@@ -245,12 +444,27 @@ A402964 Sum of the greatest exponentially odd divisor of k that is a unitary div
 A402965 Sum of the greatest odd divisor of k that is a unitary divisor of n for integers k from 1 to n.
 A402966 Sum of the greatest 5-rough divisor of k that is a unitary divisor of n for integers k from 1 to n.
 A402967 Sum of the greatest 3-smooth divisor of k that is a unitary divisor of n for integers k from 1 to n.
+A402978 Coefficients in the q-expansion of Product_{k>=1} (1 - q^k)^168.
 A402990 Number of distinct endpoints of the walks on the cubic lattice encoded by the n-digit base-4 numbers, where the digits 0, 1, 2, 3 mean turn left, right, up, down respectively.
 A403003 Decimal expansion of 2/(3*(2^(1/3) - 1)).
+A403063 Decimal expansion of Product_{p prime, p == 3 (mod 4)} p*(p-2)/((p-1)^2+1).
+A403084 Expansion of Product_{k>=1} (1 - q^(11*k))/((1 - q^(11*k-10))*(1 - q^(11*k-1))).
+A403085 Expansion of Product_{k>=1} (1 - q^(11*k))/((1 - q^(11*k-9))*(1 - q^(11*k-2))).
+A403094 Expansion of Product_{k>=1} (1 - x^(2*k))*(1 - x^(3*k))/(1 - x^(6*k)).
+A403125 a(1) = a(2) = a(3) = 1; for n >= 4, a(n) = 1 + floor(5*(a(n-a(n-1)) + a(n-a(n-2)) + a(n-a(n-3)))/12).
+A403126 Expansion of f(-x^3, -x^5)/Product_{k>=1} (1 + x^(2*k)), where f(a, b) is Ramanujan's general theta function.
+A403128 Expansion of f(-x, -x^7)/Product_{k>=1} (1 + x^(2*k)), where f(a, b) is Ramanujan's general theta function.
+A403129 Expansion of T_4(q)/(q;q)_inf = 3*E_2(q)^2 - 2*E_4(q), where T_4(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^4*q^(k*(3*k+1)/2).
 A403130 Decimal expansion of Sum_{k>=0} 1/2^Fibonacci(2*k).
+A403197 Expansion of T_6(q)/(q;q)_inf = 15*E_2(q)^3 - 30*E_2(q)*E_4(q) + 16*E_6(q), where T_6(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^6*q^(k*(3*k+1)/2).
+A403207 Expansion of Sum_{n>=0} q^(4*(2*n+1)) * Product_{j>=1} ((1 - q^(2*n+2*j))*(1 - q^(2*n+2*j+2)) / (1 - q^(2*n+2*j-1))^2).
+A403250 a(0) = 0, a(1) = 1; for n >= 2, if n mod 4 = 0 then a(n) = a(n/4), and if n mod 4 != 0 then a(n) = a(floor(n/4)) + a(floor(n/4) + 1).
+A403251 a(0) = 0, a(1) = 1; for n >= 2, if n mod 5 = 0 then a(n) = a(n/5), and if n mod 5 != 0 then a(n) = a(floor(n/5)) + a(floor(n/5) + 1).
 A403284 Number of minimum resolving sets in the wheel graph with n spoke vertices.
 A403299 Number of unordered pairs of distinct triples (a,b,c) in {0,...,n}^3 having equal sums a+b+c and equal differences c-a.
 A403333 Sum over all spanning trees of the n-ladder graph P_n X K_2 of the total number of edges of the n tree paths joining the two ends of each rung.
+A403337 Expansion of T_10(q)/(q;q)_inf = 945*E_2(q)^5 - 6300*E_2(q)^3*E_4(q) + 10080*E_2(q)^2*E_6(q) - 5940*E_2(q)*E_4(q)^2 + 1216*E_4(q)*E_6(q), where T_10(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^10*q^(k*(3*k+1)/2).
+A403338 Expansion of T_12(q)/(q;q)_inf = 10395*E_2(q)^6 - 103950*E_2(q)^4*E_4(q) + 221760*E_2(q)^3*E_6(q) - 196020*E_2(q)^2*E_4(q)^2 + 80256*E_2(q)*E_4(q)*E_6(q) - 2712*E_4(q)^3 - 9728*E_6(q)^2, where T_12(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^12*q^(k*(3*k+1)/2).
 A403352 Decimal expansion of Sum_{k>=2} floor(k/2) * zeta(k) / (k * 2^k).
 A403353 Decimal expansion of Sum_{k>=2} floor(k/2) * (-1)^k * zeta(k) / 2^k.
 A403354 Decimal expansion of Sum_{k>=2} floor(k/2) * zeta(k) / (k*2^(2*k)).
@@ -258,15 +472,95 @@ A403355 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1).
 A403356 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / k.
 A403357 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / (k * 2^k).
 A403358 Decimal expansion of Sum_{k>=2} floor(k/2) * (zeta(k) - 1) / (k * 2^(2*k)).
+A403380 Expansion of U_4(q) = (5*E_2(q)^2 - 2*E_4(q))/3, where U_4(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^5*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403381 Expansion of U_6(q) = (35*E_2(q)^3 - 42*E_2(q)*E_4(q) + 16*E_6(q))/9, where U_6(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^7*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403382 Expansion of U_8(q) = (35*E_2(q)^4 - 84*E_2(q)^2*E_4(q) - 12*E_4(q)^2 + 64*E_2(q)*E_6(q))/3, where U_8(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^9*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403384 Expansion of U_10(q) = (385*E_2(q)^5 - 1540*E_2(q)^3*E_4(q) - 660*E_2(q)*E_4(q)^2 + 1760*E_2(q)^2*E_6(q) + 64*E_4(q)*E_6(q))/9, where U_10(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^11*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403385 Expansion of U_12(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^13*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403394 Expansion of U_14(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^15*q^(j*(j-1)/2))/(q;q)_inf^3.
+A403396 Expansion of T_14(q)/(q;q)_inf, where T_14(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^14*q^(k*(3*k+1)/2).
+A403415 Expansion of 1/B(q)^2, where B(q) = 2*E_2(q^2) - E_2(q) = 1 + 24*Sum_{k>=1} k*q^k/(1 + q^k).
+A403416 Expansion of E_2(q)/E_6(q).
+A403417 Expansion of E_2(q)^2/E_6(q).
+A403418 Expansion of 4/(125*E_6(q)^2 - 121*E_4(q)^3).
+A403419 Expansion of 64/(614125*E_6(q)^2 - 614061*E_4(q)^3).
+A403420 Expansion of 64/(189*E_4(q)^3 - 125*E_6(q)^2).
+A403423 Expansion of (Sum_{k>=0} binomial(8*k,k) * x^k)^(1/4).
+A403424 Expansion of (Sum_{k>=0} binomial(16*k,k) * x^k)^(1/8).
+A403425 Expansion of (Sum_{k>=0} binomial(9*k,k) * x^k)^(1/3).
+A403426 Expansion of (Sum_{k>=0} binomial(25*k,k) * x^k)^(1/5).
+A403427 Expansion of Product_{k>=1} (1 - x^k)^2 * E_4(x) * E_6(x).
+A403428 Expansion of Product_{k>=1} (1 - x^k)^2 * E_4(x)^2 * E_6(x).
+A403429 Expansion of Product_{k>=1} (1 - x^k)^4 * E_4(x).
+A403430 Expansion of Product_{k>=1} (1 - x^k)^4 * E_4(x) * E_6(x).
+A403431 Expansion of Product_{k>=1} (1 - x^k)^4 * E_4(x)^2.
+A403432 Expansion of Product_{k>=1} (1 - x^k)^4 * E_4(x)^2 * E_6(x).
+A403433 Expansion of Product_{k>=1} (1 - x^k)^4 * E_6(x).
+A403434 Expansion of Product_{k>=1} (1 - x^k)^6 * E_4(x).
+A403435 Expansion of Product_{k>=1} (1 - x^k)^6 * E_4(x) * E_6(x).
+A403436 Expansion of Product_{k>=1} (1 - x^k)^6 * E_4(x)^2.
+A403437 Expansion of Product_{k>=1} (1 - x^k)^6 * E_4(x)^2 * E_6(x).
+A403438 Expansion of Product_{k>=1} (1 - x^k)^6 * E_6(x).
+A403439 Expansion of Product_{k>=1} (1 - x^k)^8 * E_4(x) * E_6(x).
+A403440 Expansion of Product_{k>=1} (1 - x^k)^8 * E_4(x)^2.
+A403441 Expansion of Product_{k>=1} (1 - x^k)^8 * E_4(x)^2 * E_6(x).
+A403442 Expansion of Product_{k>=1} (1 - x^k)^8 * E_6(x).
+A403443 Expansion of Product_{k>=1} (1 - x^k)^10 * E_4(x) * E_6(x).
+A403444 Expansion of Product_{k>=1} (1 - x^k)^10 * E_6(x).
+A403445 Expansion of Product_{k>=1} (1 - x^k)^14 * E_4(x).
+A403446 Expansion of Product_{k>=1} (1 - x^k)^14 * E_4(x)^2.
+A403447 Expansion of Product_{k>=1} (1 - x^k)^16 * E_4(x).
+A403448 Expansion of Product_{k>=1} (1 - x^k)^16 * E_4(x) * E_6(x).
+A403449 Expansion of Product_{k>=1} (1 - x^k)^16 * E_6(x).
+A403450 Expansion of Product_{k>=1} (1 - x^k)^18 * E_4(x).
+A403451 Expansion of Product_{k>=1} (1 - x^k)^18 * E_4(x)^2.
+A403452 Expansion of Product_{k>=1} (1 - x^k)^20 * E_6(x).
+A403453 Expansion of Product_{k>=1} (1 - x^k)^22 * E_4(x).
+A403454 Expansion of Product_{k>=1} (1 - x^k)^4 * E_2(x).
+A403455 Expansion of Product_{k>=1} (1 - x^k)^6 * E_2(x).
+A403456 Expansion of Product_{k>=1} (1 - x^k)^8 * E_2(x).
+A403472 Expansion of (Sum_{k>=0} binomial(3*k,k)^2 * x^k)^(1/3).
+A403473 Expansion of (Sum_{k>=0} binomial(4*k,k)^2 * x^k)^(1/8).
+A403474 Expansion of (Sum_{k>=0} binomial(5*k,k)^2 * x^k)^(1/5).
+A403475 Expansion of (Sum_{k>=0} binomial(2*k,k)^4 * x^k)^(1/8).
 A403481 a(n) = (2^n - 2)*(2^n - 1) + 1.
 A403490 Exponent of the highest power of 2 dividing the n-th Lucas number A000032(n).
+A403545 Expansion of (Sum_{k>=0} binomial(2*k,k)^5 * x^k)^(1/2).
+A403546 Expansion of (Sum_{k>=0} binomial(2*k,k)^6 * x^k)^(1/2).
+A403547 Expansion of (Sum_{k>=0} binomial(2*k,k)^7 * x^k)^(1/2).
+A403548 Expansion of (Sum_{k>=0} binomial(2*k,k)^8 * x^k)^(1/2).
+A403549 Expansion of (Sum_{k>=0} binomial(2*k,k)^9 * x^k)^(1/2).
+A403550 Expansion of (Sum_{k>=0} binomial(2*k,k)^10 * x^k)^(1/2).
+A403551 Expansion of (Sum_{k>=0} binomial(2*k,k)^4 * x^k)^(1/2).
+A403552 Expansion of (Sum_{k>=0} binomial(2*k,k)^4 * x^k)^(1/4).
 A403553 a(n) = (n^7 - 133*n^6 + 7567*n^5 - 238705*n^4 + 4514620*n^3 - 51317050*n^2 + 323778084*n - 855600696)/72; abs(a(n)) is prime for 0 <= n <= 51.
 A403578 a(n) = (n^8 - 196*n^7 + 16778*n^6 - 819232*n^5 + 24953417*n^4 - 485458348*n^3 + 5889519916*n^2 - 40717623024*n + 122708062656)/576; abs(a(n)) for 0 <= n <= 46 are 47 distinct primes.
 A403620 Decimal expansion of the lesser of two values of x satisfying 7*x^2 = tan(x) and 0 < x < Pi/2.
 A403621 Decimal expansion of the lesser of two values of x satisfying 5*x^2 = tan(x) and 0 < x < Pi/2.
 A403622 Decimal expansion of the lesser of two values of x satisfying 6*x^2 = tan(x) and 0 < x < Pi/2.
+A403664 Average theta series of odd unimodular lattices in dimension 12.
 A403666 Decimal expansion of 256/(27*Pi^2).
 A403667 Decimal expansion of (1701*zeta(3) - 1966)/(81*Pi^4).
 A403668 Decimal expansion of 1/8 + A403667/4.
+A403716 Expansion of Product_{k>=1} 1/(((1 - x^(5*k-4))*(1 - x^(5*k-1)))^11*(1 - x^(5*k-3))*(1 - x^(5*k-2))).
+A403717 Expansion of Product_{k>=1} 1/(((1 - x^(5*k-3))*(1 - x^(5*k-2)))^11*(1 - x^(5*k-4))*(1 - x^(5*k-1))).
+A403718 Expansion of Product_{k>=1} (1 - x^(5*k))*(1 - x^(5*k-4))*(1 - x^(5*k-1))/((1 - x^(5*k-3))*(1 - x^(5*k-2)))^2.
+A403758 Decimal expansion of the probability that the conic through five points chosen independently and uniformly at random in the unit square is an ellipse.
 A403793 Decimal expansion of perimeter variance of uniform random triangles in a unit disk.
 A403816 Decimal expansion of 1/(4*sqrt(e)).
+A403837 Expansion of G(x)/Product_{k>=1} (1 + x^k), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) is the Rogers-Ramanujan function.
+A403838 Expansion of H(x)/Product_{k>=1} (1 + x^k), where H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) is the Rogers-Ramanujan function.
+A403874 Expansion of G(x)*G(x^4), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) is the Rogers-Ramanujan function.
+A403875 Expansion of H(x)*H(x^4), where H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) is the Rogers-Ramanujan function.
+A403876 Expansion of G(x^16)*H(x), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403877 Expansion of G(x)*H(x^16), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403878 Expansion of G(x)*G(x^9), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) is the Rogers-Ramanujan function.
+A403879 Expansion of H(x)*H(x^9), where H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) is the Rogers-Ramanujan function.
+A403880 Expansion of G(x^2)*G(x^3), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) is the Rogers-Ramanujan function.
+A403881 Expansion of H(x^2)*H(x^3), where H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) is the Rogers-Ramanujan function.
+A403882 Expansion of G(x^6)*H(x), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403883 Expansion of G(x)*H(x^6), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403884 Expansion of G(x^7)*H(x^2), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403885 Expansion of G(x^2)*H(x^7), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) and H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) are the Rogers-Ramanujan functions.
+A403886 Expansion of G(x)*G(x^14), where G(x) = Product_{k>=0} 1/((1 - x^(5*k+1))*(1 - x^(5*k+4))) is the Rogers-Ramanujan function.
+A403887 Expansion of H(x)*H(x^14), where H(x) = Product_{k>=0} 1/((1 - x^(5*k+2))*(1 - x^(5*k+3))) is the Rogers-Ramanujan function.

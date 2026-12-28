@@ -1,5 +1,7 @@
 A190002 a(n) = n + [n*s/r] + [n*t/r]; r=1, s=(sinh(1))^2, t=(cosh(1))^2.
 A190005 a(n) = 6*a(n-1) + 10*a(n-2), with a(0)=0, a(1)=1.
+A190009 E.g.f.: exp(tan(x) + tan(x)^2).
+A190010 E.g.f. exp(tan(x)+tan(x)^2+tan(x)^3).
 A190048 Expansion of g.f. 2*(4+3*x)/(1-x)^5.
 A190049 Expansion of g.f. 2*(8+12*x+x^2)/(x-1)^6.
 A190050 Expansion of ((1-x)*(3*x^2-3*x+1))/(1-2*x)^3.
@@ -8,10 +10,12 @@ A190062 a(n) = n*Fibonacci(n) - Sum_{i=0..n-1} Fibonacci(i).
 A190081 n + [n*r/t] + [n*s/t]; r=1, s=cos(Pi/5), t=sec(Pi/5).
 A190089 Row sums of the triangular matrix A190088.
 A190090 Diagonal sums of the triangular matrix A190088.
+A190123 Expansion of e.g.f.: 1/(1-tan(sin(x))).
 A190125 If n = product(p_i^e_i), a(n) = product((p_i^e_i)^(p_i^e_i)).
 A190139 a(n) = 2*a(n-1) + a(n-2) + a(n-3) + a(n-4), a(-2)=0, a(-1)=0, a(0)=1, a(1)=1.
 A190140 a(n) = 2*a(n-1) + a(n-2) + 3*a(n-3), a(0)=1.
 A190153 Row sums of the triangle A190152.
+A190156 Expansion of (1-x-3*x^2-sqrt(1-2*x-5*x^2+2*x^3+x^4))/(2*x^3*(1+2*x)).
 A190157 Decimal expansion of (1+sqrt(-1+2*sqrt(5)))/2.
 A190173 a(n) = Sum_{1 <= i < j <= n} F(i)*F(j), where F(k) is the k-th Fibonacci number.
 A190176 a(n) = n^4 + 2^4 + (n+2)^4.
@@ -69,10 +73,13 @@ A190357 Decimal expansion of 1/4 - 2/Pi^2.
 A190360 Number of one-sided n-step prudent walks, avoiding 4 or more consecutive east steps.
 A190364 a(n) = n + [n*s/r] + [n*t/r] + [n*u/r]; r=sqrt(2), s=1/r, t=sqrt(3), u=1/t.
 A190373 a(n) = n + floor(n*r/s) + floor(n*t/s) + floor(n*u/s), where r = sin(Pi/5), s = 1/r, t = sin(2*Pi/5), u = 1/t.
+A190392 E.g.f. A(x) satisfies A'(x) = sin(A(x)) + cos(A(x)).
 A190404 Decimal expansion of (1/2)(1 + Sum_{k>=1} (1/2)^T(k)), where T=A000217 (triangular numbers); based on row 1 of the natural number array, A000027.
 A190427 a(n) = [(b*n+c)*r] - b*[n*r] - [c*r], where (r,b,c)=(golden ratio,2,1) and []=floor.
 A190431 a(n) = [(b*n+c)*r] - b*[n*r] - [c*r], where (r,b,c)=(golden ratio,3,1) and []=floor.
 A190441 a(n) = 4*a(n-1) + 39*a(n-2), with a(0)=0, a(1)=1.
+A190444 E.g.f. exp(x+x^2+x^4).
+A190452 E.g.f. exp(x+x^2/2+x^4/24).
 A190509 a(n) = n + [nr/s] + [nt/s] + [nu/s] where r=golden ratio, s=r^2, t=r^3, u=r^4, and [] represents the floor function.
 A190510 a(n) = 8*a(n-1) + 4*a(n-2), with a(0)=0, a(1)=1.
 A190512 Number of one-sided n-step prudent walks, avoiding single west step only, i.e., two or more consecutive west steps are permitted.
@@ -94,6 +101,11 @@ A190575 Decimal expansion of exp(Pi*sqrt(163)/3).
 A190576 a(n) = n^2 + 5*n - 5.
 A190577 a(n) = n*(n+2)*(n+4)*(n+6).
 A190578 a(n) = n^7 + n.
+A190608 a(1)=a(2)=1; thereafter a(n) = 2*(a(ceiling(n/2))-a(floor(n/2))).
+A190609 a(1)=a(2)=1; thereafter a(n) = 3*(a(ceiling(n/2))-a(floor(n/2))).
+A190610 a(1)=a(2)=1; thereafter a(n) = a(ceiling(n/2))-a(floor(n/2)).
+A190611 Expansion of f(q^3) * f(-q^8) * chi(-q^12) / chi(q) in powers of q where f(), chi() are Ramanujan theta functions.
+A190615 Expansion of f(x^2) * f(x^3) / (chi(x) * chi(x^6)) in powers of x where f(), chi() are Ramanujan theta functions.
 A190621 a(n) = n if n is not divisible by 4, otherwise 0.
 A190623 Mobius transform of A008457.
 A190636 a(n) = (n^3 + 3*n^7)/4.
@@ -109,22 +121,40 @@ A190716 a(2*n) = 2*n and a(2*n-1) = A054569(n).
 A190717 Triplicated tetrahedral numbers A000292.
 A190718 Quadruplicated tetrahedral numbers A000292.
 A190719 Numbers that are congruent to {0, 1, 3, 5, 7, 8, 11} mod 12.
+A190729 E.g.f. exp(x+1/6*x^3+1/24*x^4).
 A190730 Let b(n,0) = n and b(n,k) = 2*b(n,k-1) + 1 for k > 0. Then a(n) = b(n,1) + b(n,2) + ... + b(n,n).
 A190732 Decimal expansion of 2/sqrt(Pi).
+A190733 Expansion of (4*x+2)/(1+sqrt(1-4*x-4*x^2)).
 A190759 Number of tilings of a 5 X n rectangle using right trominoes and 2 X 2 tiles.
 A190780 a(n) = 2*(n^8 + 224*n^4 + 256)^2.
+A190783 a(n) = (a(n-1)*a(n-4) + a(n-5)*a(n-8)) / a(n-9), a(0) = ... = a(8) = 1.
 A190785 Numbers that are congruent to {0, 2, 3, 5, 7, 9, 11} mod 12.
 A190787 Odd powers of 2 and 9 times odd powers of 2, sorted.
+A190788 Expansion of ((x-1)*sqrt(1-4*x^2))/((x-1)*sqrt(1-4*x^2)+x).
+A190791 G.f. satisfies: A(x) = 1 + Sum_{n>=1} (A(x)^n + A(x)^-n) * x^(n^2).
 A190798 Maximum value of k^2 * (n-k).
 A190816 a(n) = 5*n^2 - 4*n + 1.
+A190818 Expansion of e.g.f.: 1/(1-2*tanh(x)).
+A190822 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n) * (1 + x^(2n)*A(x)).
+A190840 a(n+1) = 4*a(n)*(a(n)+1) for a(0) = 1.
 A190843 a(n) = [2*n*e] - 2*[n*e], where [ ] = floor and e is the natural logarithm base.
+A190861 G.f. satisfies A(x) = Product_{n>=1} (1 + x^n*A(x))/(1-x^n).
+A190862 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n*A(x))/(1 - x^n*A(x)).
+A190863 Expansion of e.g.f. exp(x*sqrt(1+x^2)).
+A190864 Expansion of 1/(1-x*sqrt(1+4*x^2)).
+A190865 E.g.f. exp(x+x^3/6).
 A190867 Count of the 3-full divisors of n.
 A190869 a(n) = 10*a(n-1) - 2*a(n-2), a(0)=0, a(1)=1.
 A190870 a(n) = 11*a(n-1) - 22*a(n-2), a(0)=0, a(1)=1.
 A190871 a(n) = 11*a(n-1) - 11*a(n-2), a(0)=0, a(1)=1.
 A190872 a(n) = 11*a(n-1) - 9*a(n-2), a(0)=0, a(1)=1.
 A190873 a(n) = 12*a(n-1) - 12*a(n-2), a(0)=0, a(1)=1.
+A190875 E.g.f. exp(x+x^4).
 A190876 Numbers 1 through 8 together with numbers congruent to 9 mod 10.
+A190877 Expansion of e.g.f. exp(x+x^5).
+A190878 Expansion of e.g.f. exp(x/(1-x-x^4)).
+A190904 a(n) = Sum_{k=0..n-1} cos(Pi*k/2)*binomial(n-1,k)*a(n-1-k)*a(k) for n > 0, a(0) = 1.
+A190905 Euler transform of the swinging factorial A056040.
 A190912 Partial sums of pentanacci numbers (A000322).
 A190913 Sequence A190914 evaluated at the negative index -n.
 A190914 Expansion of ( 5-9*x^2-2*x^3 ) / ( (1+x-x^2)*(1-x-x^2-x^3) ).
@@ -174,9 +204,12 @@ A190995 Fibonacci sequence beginning 9, 7.
 A190996 Fibonacci sequence beginning 10, 7.
 A190999 a(n) = 2^(n^2)*(2^(2*n+1) - 1).
 A191002 Completely multiplicative function with a(prime(k)) = prime(k)*prime(k+1).
+A191003 E.g.f. arctan(x/cos(x)) (odd powers only).
+A191005 E.g.f. cos(x)/(cos(x)-x).
 A191007 a(n) = n*2^(n+1) + (2^(n+3)+(-1)^n)/3.
 A191008 a(n) = (n*3^(n+1)+((5*3^(n+1)+(-1)^(n))/4))/4.
 A191010 a(n) = (n*4^(n+1) + (6*4^(n+1)+(-1)^n)/5)/5.
+A191011 E.g.f. log(1 + sin(arctan(x))).
 A191012 a(n) = n^5 - n^4 + n^3 - n^2 + n.
 A191014 a(n) = 10*a(n-1) + 2*a(n-2), with a(0)=0, a(1)=1.
 A191102 Decimal expansion of (1/3)*arccos(6/Pi^2-1).
@@ -185,32 +218,63 @@ A191153 a(n) = floor(2*n*Pi) - 2*floor(n*Pi).
 A191156 a(n) = [6*n*Pi] - 2*[3*n*Pi], where [ ]=floor.
 A191162 a(n) = [4*n*Pi] - 2*[2*n*Pi], where [ ]=floor.
 A191188 a(n) = floor(8*n*Pi) - 2*floor(4*n*Pi).
+A191237 Expansion of e.g.f. exp(x+x^3+x^5).
+A191241 Reversion of x - x^2 - 2*x^5.
+A191242 Reversion of x-x^2-x^3-2*x^4.
+A191243 Reversion of x-x^2-x^3-x^4-x^5-x^6.
 A191272 Expansion of x*(4+5*x)/( (1-4*x)*(1 + x + x^2) ).
 A191275 Numbers that are congruent to {0, 1, 3, 5, 7, 9, 11} mod 12.
 A191276 Numbers that are congruent to {0, 1, 4, 5, 7, 9, 11} mod 12.
+A191277 Expansion of e.g.f. 1/(1 - sinh(x)*cosh(x)).
 A191296 Least k such that k-1 and k+1 in binary representation have same number n of 0's as 1's.
 A191303 An infinite sequence of 4-digit half-palindromes.
 A191341 a(n) = 4^n - 2*2^n + 3.
 A191349 Binomial sums: a(n) = Sum_{k=0..floor(n/3)} binomial(n-k,2*k)^2.
+A191351 E.g.f. (1+x+x^2)^(x+x^2).
+A191353 E.g.f. (1+x)^(x+x^2).
+A191364 E.g.f. (1+x)^((1-sqrt(1-4*x))/(2*x)).
+A191365 Expansion of e.g.f. (1/(1-x))^exp(x).
 A191370 a(n) = 2*(1+(-1)^n)/3 + 2*A010892(n-1).
+A191379 Expansion of product(n>=0, 1+2*x^(3^n)+x^(2*3^n)+2*x^(3*3^n)+x^(4*3^n) ).
+A191412 G.f. satisfies: A(x) = x*exp( Sum_{n>=1} A(x^n/(1-x^n))/n ).
 A191413 a(n) = 3*n^2 - 2*n + 7.
 A191414 Unitary Jordan function J_2^*(n).
+A191415 E.g.f. A(x) satisfies A(x) = x*(1 - A(x))^(-A(x)).
+A191416 E.g.f. 1/(1-sin(x))^x.
+A191422 Expansion of e.g.f. (1 + x + x^2)^x.
+A191423 Expansion of e.g.f.: (1+x+x^2+x^3)^x.
+A191424 E.g.f. exp(exp(1/2*x^2+1/6*x^3)-1).
+A191462 E.g.f. (1+x)^(1+x^2+x^4).
+A191463 E.g.f. (even powers only) cos(x)^(cos(x)-1).
+A191464 E.g.f. (1+sin(x))^sin(x).
 A191465 a(n) = 9^n - 2^n.
 A191466 a(n) = 9^n - 5^n.
 A191467 a(n) = 9^n - 7^n.
 A191468 a(n) = 8^n - 5^n.
+A191470 E.g.f (1+arcsin(x))^arcsin(x).
+A191471 E.g.f. (1+arctan(x))^arctan(x).
 A191472 a(n) = 2*prime(n+2) - prime(n+1) - prime(n).
 A191484 Number of compositions of even natural numbers into 5 parts <= n.
 A191489 Number of compositions of even natural numbers into 6 parts <= n.
 A191494 Number of compositions of even natural numbers in 7 parts <= n.
 A191495 Number of compositions of even natural numbers into 8 parts <= n.
 A191497 a(n+1) = 2*a(n) + A014017(n+5), a(0) = 0.
+A191498 E.g.f. sqrt(1+2*x*exp(2*x)).
+A191499 E.g.f. sqrt(1+tan(2*x)).
+A191500 E.g.f. sqrt(1+arctan(2*x)).
+A191501 Expansion of 2-sqrt(1-4*x-4*x^2-4*x^3).
+A191502 AGM(1,Pi).
+A191503 AGM(1,e).
+A191509 E.g.f. exp(x*sqrt(1+sin(x)^2)).
+A191511 E.g.f. 1 - cos(3*x)^(1/3). (even powers only).
 A191554 a(n) = Product_{k=1..n} prime(k)^(2^(k-1)).
 A191555 a(n) = Product_{k=1..n} prime(k)^(2^(n-k)).
+A191557 G.f. satisfies: A(A(x))^2 = x^2 + 4*A(x)^3.
 A191559 a(n) = 25^(4*n+1).
 A191560 a(n) = 25^(4*n+3).
 A191561 a(n) = 2^n mod 3*n.
 A191562 a(n) = 7^n mod 3*n.
+A191565 G.f. satisfies: A(A(x))^2 = A(x)^2 + 4*x^3.
 A191566 a(n) = 7*a(n-1) + (-1)^n*6*2^(n-1).
 A191567 Four interlaced 2nd order polynomials: a(4*k) = k*(1+2*k); a(1+2*k) = 2*(1+2*k)*(3+2*k); a(2+4*k) = 4*(1+k)*(1+2*k).
 A191584 Diagonal sums of the Riordan matrix (1/(1-3*x^2),x/(1-x)) (A191582).
@@ -218,6 +282,7 @@ A191593 Number of partitions of 12*n into parts < 5.
 A191596 Expansion of (1+x)^4/(1-x)^7.
 A191597 Expansion of x*(1+3*x)/ ( (1-4*x)*(1+x+x^2)).
 A191621 a(n) = ((n+1)^n-(n-1)^n)/2+1.
+A191622 Decimal expansion of the growth constant for the partial sums of maximal unitary squarefree divisors.
 A191627 a(n) = floor(3^n/(3n-1)).
 A191628 a(n) = floor((3^n)/(3*n - 2)).
 A191629 a(n) = floor((2^n)/(3*n - 1)).
@@ -226,6 +291,7 @@ A191631 a(n) = floor((2^n)/(2n-1)).
 A191632 a(n) = floor((3^n)/(2*n - 1)).
 A191633 a(n) = floor((1 + 2^n)/(1 + 2*n)).
 A191634 a(n) = floor((1 + 3^n)/(1 + 3*n)).
+A191635 Expansion of e.g.f.: 1/(1-log(1+tanh(x))).
 A191636 a(n) = floor((-1 + 4^n)/(-1 + 2*n)).
 A191637 a(n) = floor((1 + 4^n)/(1 + 2*n)).
 A191638 a(n) = floor((-1 + 4^n)/(-1 + 3*n)).
@@ -233,12 +299,16 @@ A191639 a(n) = floor((1 + 4^n)/(1 + 3*n)).
 A191640 a(n) = floor((-1 + 4^n)/(-1 + 4*n)).
 A191641 a(n) = floor((1 + 4^n)/(1 + 4*n)).
 A191681 a(n) = (9^n - 1)/2.
+A191688 E.g.f. 1/(1-sin(x)^3).
 A191689 Decimal expansion of fractal dimension of boundary of Lévy dragon.
 A191694 a(n) = floor((3^n - 2^n)/n).
 A191695 a(n) = floor((5^n)/(3^n - 2^n)).
 A191696 a(n) = floor((5^n)/(3^n + 2^n)).
 A191697 a(n) = r1^n + r2^n + r3^n where r1, r2, r3 are the three roots of x^3 - 2*x - 2 = 0.
 A191698 a(n) = (122n^3 + 140n^2 + 45n + 3n(-1)^n)/8.
+A191700 E.g.f. 1/(1-arctan(x)).
+A191719 Expansion of e.g.f. arctan(x*exp(x)).
+A191720 Expansion of e.g.f. arctan(exp(x)-1).
 A191721 Permutations in S_n avoiding the patterns {4321, 34512, 45123, 35412, 43512, 45132, 45213, 53412, 45312, 45231}.
 A191745 a(n) = 12*n^3 + 9*n^2 + 2*n.
 A191750 Dirichlet convolution of A000012 with A007947.
@@ -246,9 +316,29 @@ A191759 Least significant decimal digit of (2n-1)^2.
 A191760 Digital root of the n-th odd square.
 A191761 Last digit of (2*n)^2. Also period 5: repeat [0, 4, 6, 6, 4].
 A191762 Digital roots of the nonzero even squares.
+A191768 G.f. a(x) satisfies: A(x) = 1 + Sum_{n>=1} x^n*A(x)^A000265(n) where A000265(n) = largest odd divisor of n.
+A191769 G.f. A(x) satisfies: A(x) = 1 + Sum_{n>=1} x^n*A(x)^A006519(n) where A006519(n) = highest power of 2 dividing n.
+A191778 a(1) = 1; a(n)= 2*lcm(n, a(n - 1)).
 A191797 a(n) = binomial(F(n), 2) where F(n) = A000045(n).
+A191800 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(2*n^2).
+A191801 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(3*n^2).
+A191802 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(4*n^2).
+A191803 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(5*n^2).
+A191804 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(6*n^2).
+A191805 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(n^3).
+A191806 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(n^4).
+A191807 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(n^5).
+A191808 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(n^6).
+A191809 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^binomial(n+2,3).
+A191810 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^binomial(n+3,4).
+A191811 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^binomial(n+4,5).
+A191812 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^binomial(n+5,6).
+A191813 G.f. satisfies: A(x) = Sum_{n>=0} x^(n^2)*A(x)^(n^3).
+A191814 G.f. satisfies: A(x) = Sum_{n>=0} x^(n^2)*A(x)^(n^4).
+A191817 E.g.f. sin(arctan(log(1+x))).
 A191821 a(n) = n*(2^n - n + 1) + 2^(n-1)*(n^2 - 3*n + 2).
 A191830 Expansion of x^2*(2-3*x)/(1-x-x^2)^2.
+A191864 a(n) = (a(n-1) + a(n-4)) * (a(n-2) - a(n-3)) with a(1)=1, a(2)=2, a(3)=3 and a(4)=4.
 A191869 First differences of the dying rabbits sequence A000044.
 A191871 a(n) = numerator(n^2 / 2^n).
 A191899 Number of compositions of odd natural numbers into 8 parts <=n.
@@ -257,26 +347,40 @@ A191901 Number of compositions of odd natural numbers into 6 parts <= n.
 A191902 Number of compositions of odd positive integers into 5 parts <= n.
 A191903 Number of compositions of odd natural numbers into 4 parts <= n.
 A191908 a(n) = Sum_{k=0..n} (k+1)^(n-1)*k!*StirlingS2(n,k).
+A191909 Decimal expansion of the limit of the square root of the ratio of consecutive Padovan numbers.
 A191967 n * (numbers that are not divisible by 3).
 A191968 a(n) = Fibonacci(8n+5) mod Fibonacci(8n+1).
 A191993 a(n) = 3^(n-1) + C(2*n, n)/2.
+A191995 E.g.f. arctan(log(1+tanh(x))).
 A192006 a(n) = Sum_{d|n} Kronecker(-14, d) with a(0) = 2.
+A192007 E.g.f. sin(cos(x)-1) (even part).
 A192013 a(n) = Sum_{d|n} Kronecker(-6, d).
 A192014 Decimal expansion of Sum_{k>=1} 1/(3^k * 2^(3^k)).
 A192021 The Wiener index of the binomial tree of order n.
 A192023 The Wiener index of the comb-shaped graph |_|_|...|_| with 2n (n>=1) nodes. The Wiener index of a connected graph is the sum of the distances between all unordered pairs of vertices in the graph.
 A192025 The Wiener index of the double-comb graph \/_\/_\/...\/_\/ with 3n (n>=1) nodes. The Wiener index of a connected graph is the sum of the distances between all unordered pairs of vertices in the graph.
 A192033 Expansion of g.f. x*(3*x^2+x+1)/((x-1)*(2*x-1)*(x+1)).
+A192036 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n*A(n*x)^n/n!.
+A192055 E.g.f. satisfies: A(x) = Sum_{n>=0} A(2^n*x)^n * x^n/n!.
+A192060 Expansion of e.g.f. cos(cos(x)-1) (even part).
+A192063 E.g.f. 1-sqrt(cos(2*x)) (even part).
 A192066 Sum of the odd unitary divisors of n.
 A192068 a(n) = Fibonacci(2*n) - (n mod 2).
 A192080 Expansion of 1/((1-x)^6 - x^6).
 A192106 Decimal expansion of square root of 102.
 A192107 Sum of all the n-digit numbers whose digits are all odd.
+A192131 G.f. satisfies: A(x) = exp( Sum_{n>=1} (Sum_{k=0..n} C(n,k)^3*A(x)^k) * x^n/n ).
+A192132 G.f. satisfies: A(x) = 1 + x*A(x)^3 + x*(A(x) - 1)^3.
 A192136 a(n) = (5*n^2 - 3*n + 2)/2.
 A192181 Continued fraction expansion of the smallest real root of x^7-7x+3.
 A192182 Continued fraction expansion of the middle real root of x^7-7x+3.
 A192183 Continued fraction expansion of the largest real root of x^7-7x+3.
 A192186 a(n) = binomial(2*n, floor(n*sqrt(2))).
+A192204 G.f.: A(x) = exp( Sum_{n>=1} (Sum_{k=0..n} C(n,k)^4*A(x)^k) * x^n/n ).
+A192206 G.f. satisfies: A(x) = 1 + Sum_{n>=1} x^n*A(x)^n/(1 - x^n*A(x)^n).
+A192207 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n*x^n/(1 - x^n).
+A192209 G.f. satisfies: A(x) = Sum_{n>=0} x^n*A(x)^(n^2)/(1 - x*A(x)^n)^n.
+A192217 a(1)=1; a(n) = n*lcm(n, a(n-1)) for n > 1.
 A192222 a(n) = Fibonacci(2^n + 1).
 A192223 a(n) = Lucas(2^n + 1).
 A192232 Constant term of the reduction of n-th Fibonacci polynomial by x^2 -> x+1. (See Comments.)
@@ -286,9 +390,19 @@ A192236 Coefficient of x in the reduction of the n-th 2nd-kind Chebyshev polynom
 A192237 a(n) = 2*(a(n-1) + a(n-2) + a(n-3)) - a(n-4) for n >= 4, with initial terms 0,0,0,1.
 A192243 0-sequence of reduction of Lucas sequence by x^2 -> x+1.
 A192251 1-sequence of reduction of central binomial coefficient sequence by x^2 -> x+1.
+A192259 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (1 + A(x))^n * A(x)^(n*(n+1)/2).
+A192260 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (1 + A(x))^(2*n) * A(x)^(n^2).
+A192262 G.f. Sum_{n >= 0} q^(4*n^2)/(q;q^2)_{2n}.
+A192263 a(n) = abs(a(n-1) - 3*a(n-2)) with a(1)=a(2)=1.
+A192264 a(1)=1, a(2)=2; a(n) = abs((n-1)*a(n-1) - n*a(n-2)), n > 2.
 A192304 0-sequence of reduction of (2n-1) by x^2 -> x+1.
+A192316 G.f.: A(x) = Sum_{n>=0} x^n * (1+x)^A038722(n), where A038722(n) = floor(sqrt(2*n)+1/2)^2 - n + 1.
+A192317 G.f.: A(x) = Sum_{n>=0} x^n/(1-x)^A038722(n), where A038722(n) = floor(sqrt(2*n)+1/2)^2 - n + 1.
+A192318 G.f. A(x) satisfies A(x) = Sum_{n>=0} x^n * A(x)^A038722(n), where A038722(n) = floor(sqrt(2*n)+1/2)^2 - n + 1.
+A192323 Expansion of theta_3(q^3) * theta_3(q^5) in powers of q.
 A192327 a(n) = prime(n) mod 2*n.
 A192328 Numbers of the form 20*k+7 which are three times a square.
+A192329 Expansion of q^(-1/3) * (eta(q) * eta(q^9))^2 / eta(q^3)^4 in powers of q.
 A192333 Numbers that are "unsafe" when playing the game Dollar Nim, which is a Nim game where users can remove 1, 5, 10, or 25 cents from an initial pile of money. The most common version of the game is played with an initial amount of $1, hence the name.
 A192336 Sums of two or more distinct squares.
 A192355 Constant term of the reduction of the polynomial p(n,x)=(1/2)((x+2)^n+(x-2)^n) by x^2->x+2.
@@ -306,7 +420,14 @@ A192388 a(n) = A192387(n)/2.
 A192389 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
 A192395 a(n) = 2*a(n-1) - 2*a(n-2) + a(n-3) + 2*a(n-4) starting with a(0..3) = 0, 0, 0, 1.
 A192398 a(n) = n^4 + 3*n^3 - 3*n.
+A192399 G.f. A(x) satisfies: A(x) = 1 + Sum_{n>=1} x^n * A(x)^n/(1 - x*A(x)^(2*n)).
+A192400 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * x^(2*n-1)/(1 - x^(2*n-1)).
+A192401 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * x^n/(1 - x^(2*n)).
+A192402 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * 2*x^(2*n-1)/(1 - 2*x^(2*n-1)).
+A192403 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * 2*x^n/(1 - 2*x^(2*n)).
+A192405 G.f. satisfies: A(x) = 1 + Sum_{n>=1} x^(n+1) * A(x)^n/(1 - x*A(x)^(2*n)).
 A192408 Decimal expansion of the solution to x = sin( Pi/6 - x*sqrt(1 - x^2) ).
+A192415 G.f. satisfies: A(x) = (1 + x*A(x))*(1 + x^3*A(x)^2).
 A192418 Molecular topological indices of the complete bipartite graphs K_{n,n}.
 A192421 Constant term of the reduction by x^2 -> x+1 of the polynomial p(n,x) defined below in Comments.
 A192422 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined below in Comments.
@@ -317,9 +438,18 @@ A192426 Constant term of the reduction by x^2 -> x+1 of the polynomial p(n,x) de
 A192427 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined below in Comments.
 A192428 Constant term of the reduction by x^2 -> x+1 of the polynomial p(n,x) defined below in Comments.
 A192429 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined below in Comments.
+A192441 Coefficient of x^(2*n) in the expansion of (1 + x^3 + x^4)^n.
+A192442 Coefficient of x^n in the expansion of (1+x^3+x^4)^n.
 A192447 a(n) = n*(n-1)/2 if this is even, otherwise (n*(n-1)/2) + 1.
 A192464 Constant term of the reduction by x^2->x+1 of the polynomial p(n,x) = 1 + x^n + x^(2n).
+A192477 G.f. satisfies: A(x) = x*Product_{n>=1} (1 + x*A(x)^n).
+A192478 G.f. satisfies: A(x) = x*Product_{n>=1} 1/(1 - x*A(x)^n).
+A192481 a(n) = Sum_{i=1..n-1} (2^i*C(i)-a(i)) * (2^(n-i)*C(n-i)-a(n-i)), a(1)=1, where C(i)=A000108(i-1) are Catalan numbers.
+A192483 G.f.: A(x) = Sum_{n>=0} x^n * A(x)^A003188(n) where A003188(n) = n XOR floor(n/2).
 A192491 Molecular topological indices of the complete tripartite graphs K_{n,n,n}.
+A192497 G.f. satisfies: A(x) = 1 + Sum_{n>=1} x^n*A(x)^sigma(n), where sigma(n) = A000203(n) is the sum of divisors of n.
+A192502 G.f. satisfies: A(x) = 1 + x*f(x, A(x)) where f(,) is Ramanujan's two-variable theta function.
+A192540 G.f.: A(x) = Series_Reversion(x*G(x)) where G(x) = Sum_{n>=0} (-x)^(n*(n+1)/2).
 A192544 Bases b such that all integers m having the commuting property r(m)^2 = r(m^2), where r is cyclic replacement of digits d->(d+1) mod b, are of the form m = (b/2 - 1)*(b^k - 1)/(b - 1) + 1 for k >= 1.
 A192546 a(n) = sum(stirling2(n,k)*stirling2(n+1,k+1),k=0..n).
 A192547 sum(stirling1(n,k)*stirling1(n+1,k+1),k=0..n).
@@ -348,9 +478,20 @@ A192574 a(n) = Sum_{k=0..n} binomial(n,k)*floor(sqrt(Bell(k)))*floor(sqrt(Bell(n
 A192576 a(n) = sum(binomial(n,k)*floor(sqrt(Bell(k))),k=0..n).
 A192616 Constant term in the reduction of the n-th Fibonacci polynomial by x^3->x^2+x+1. See Comments.
 A192617 Coefficient of x in the reduction of the n-th Fibonacci polynomial by x^3->x^2+x+1.
+A192619 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n*A(x)^(1/2))^2/(1 - x^n*A(x)^(1/2))^2.
+A192620 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n*A(x))^2/(1 - x^n*A(x))^2.
+A192621 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n*A(x)^2)/(1 - x^n*A(x)^2).
+A192622 G.f. satisfies: A(x) = Product_{n>=0} (1 + x^(n+1)*A(x)^n)^2/(1 - x^(n+1)*A(x)^n)^2.
+A192623 G.f. satisfies: A(x) = Product_{n>=0} (1 + x^(n+1)*A(x)^(2*n))/(1 - x^(n+1)*A(x)^(2*n)).
+A192624 G.f. satisfies: A(x) = Product_{n>=1} (1+x^n)*(1 + x^n*A(x))/((1-x^n)*(1 - x^n*A(x))).
+A192626 G.f. satisfies: A(x) = Product_{n>=0} (1 + x*(x+x^2)^n)^2/(1 - x*(x+x^2)^n)^2.
+A192627 G.f. satisfies: A(x) = Product_{n>=0} (1 + x*(x+x^2)^n)/(1 - x*(x+x^2)^n).
+A192634 G.f. satisfies: A(x) = exp( Sum_{n>=1} x^n*A(x^n + x^(2*n))/n ).
+A192635 G.f. satisfies: A(x) = exp( Sum_{n>=1} x^n*A(x^n/(1-x^n))/n ).
 A192651 Coefficient of x^2 in the reduction of the n-th Fibonacci polynomial by x^3->x^2+x+1. See Comments.
 A192653 Binomial convolution of the Floor-Sqrt transform of Catalan numbers.
 A192658 Binomial convolution of the Floor-Sqrt transform of central binomial coefficients.
+A192667 E.g.f. satisfies: A(x) = 1 + x*Sum_{n>=0} (A(x)^3 - 1)^n/n!.
 A192727 a(n) = Fibonacci(n-2) + 2*a(n-2) - (n mod 2).
 A192735 Left edge of the triangle in A033291.
 A192736 Right edge of the triangle in A033291.
@@ -363,6 +504,7 @@ A192754 Constant term of the reduction by x^2->x+1 of the polynomial p(n,x) defi
 A192760 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined below in Comments.
 A192761 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined below in Comments.
 A192762 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined below in Comments.
+A192768 G.f. satisfies: A(x) = Product_{n>=1} 1/(1 - x^n*A(x)^(n^2)).
 A192772 Constant term in the reduction of the n-th Fibonacci polynomial by x^3->x^2+2x+1.
 A192773 Coefficient of x in the reduction of the n-th Fibonacci polynomial by x^3->x^2+2x+1.
 A192774 Coefficient of x^2 in the reduction of the n-th Fibonacci polynomial by x^3->x^2+2x+1.
@@ -372,6 +514,9 @@ A192779 Coefficient of x^2 in the reduction of the n-th Fibonacci polynomial by 
 A192780 Constant term in the reduction of the n-th Fibonacci polynomial by x^3->x^2+1. See Comments.
 A192781 Coefficient of x in the reduction of the n-th Fibonacci polynomial by x^3->x^2+1.
 A192782 Coefficient of x in the reduction of the n-th Fibonacci polynomial by x^3->x^2+1.
+A192783 G.f. satisfies: A(x) = Product_{n>=1} 1/(1 - x^n*A(x)^(n^3)).
+A192784 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n*A(x)^(n^2)).
+A192785 G.f. satisfies: A(x) = Product_{n>=1} (1 + x^n)*(1 + x^(2*n)*A(x)^2).
 A192790 Molecular topological index of the Andrásfai graphs.
 A192791 Molecular topological index of the n-antiprism graph.
 A192792 Molecular topological indices of the Apollonian graphs.
@@ -453,6 +598,11 @@ A192932 Squares of numbers in Perrin sequence.
 A192936 Constant term of the reduction by x^2 -> x + 1 of the polynomial p(n,x) = Product_{k=1..n} (x+k).
 A192937 a(n) = 100*a(n-1) - (n-1) with a(1)=100.
 A192938 Decimal expansion of the real positive root of the equation: 4*d^4 + 12*d^3 + 8*d^2 - 1 = 0.
+A192945 G.f. A(x) satisfies A(x) = 1 + x*Sum_{n>=0} (A(x)^2 - 1)^n.
+A192946 G.f. satisfies: A(x) = 1 + x*Sum_{n>=0} (A(x)^3 - 1)^n.
+A192947 G.f. satisfies: A(x) = 1 + x*Sum_{n>=0} (A(x)^4 - 1)^n.
+A192948 G.f. satisfies: A(x) = 1 + x*Sum_{n>=0} (A(x)^5 - 1)^n.
+A192949 E.g.f. A(x) satisfies A(x) = 1 + x*Sum_{n>=0} (A(x)^2 - 1)^n/n!.
 A192951 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
 A192952 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
 A192953 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
@@ -484,6 +634,8 @@ A192979 Constant term of the reduction by x^2 -> x+1 of the polynomial p(n,x) de
 A192980 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
 A192981 Constant term of the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
 A192982 Coefficient of x in the reduction by x^2 -> x+1 of the polynomial p(n,x) defined at Comments.
+A192985 E.g.f. satisfies: A(x) = 1 + x*Sum_{n>=0} (A(x)^n - 1)^n/n!.
+A192989 Expansion of e.g.f.: exp((1+x)^3 - 1).
 A193004 Constant term of the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
 A193005 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
 A193006 Constant term of the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
@@ -510,6 +662,7 @@ A193032 Decimal expansion of the coefficient of x in the reduction of 2^x by x^2
 A193033 Decimal expansion of the constant term of the reduction of 3^x by x^2->x+1.
 A193034 Decimal expansion of the coefficient of x in the reduction of 3^x by x^2->x+1.
 A193035 Decimal expansion of the coefficient of x in the reduction of 2^(-x) by x^2->x+1.
+A193037 G.f. A(x) satisfies: x = Sum_{n>=1} x^n*A(-x)^A022998(n), where A022998 is defined as "if n is odd then n else 2*n.".
 A193041 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
 A193044 Constant term of the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
 A193045 Coefficient of x in the reduction by x^2->x+1 of the polynomial p(n,x) defined at Comments.
@@ -532,16 +685,36 @@ A193088 Decimal expansion of the coefficient of x in the reduction of (cos(x))^2
 A193089 Decimal expansion of the constant term of the reduction of (sin(x))^2 by x^2->x+1.
 A193090 Digital roots of the nonzero pentagonal numbers.
 A193108 The tetrahedral numbers A000292 mod 10.
+A193110 G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (1+k*x)/(1-k*x).
+A193111 G.f. satisfies: 1 = Sum_{n>=0} (-x)^(n*(n+1)/2) * A(x)^(n+1).
+A193112 G.f. satisfies: 1 = Sum_{n>=0} (-x)^(n*(n+1)/2) * A(x)^(2*n+1).
+A193113 G.f. satisfies: 1 = Sum_{n>=0} (-x)^(n*(n+1)/2) * A(x)^(3*n+1).
+A193115 G.f. satisfies: 1 = Sum_{n>=0} (-x)^(n^2) * A(x)^(2*n+1).
+A193116 G.f. satisfies: 1 = Sum_{n>=0} (-x)^(n^2) * A(x)^(3*n+1).
+A193117 Decimal expansion of tan(2*Pi degrees).
 A193127 Numbers of spanning trees of the antiprism graphs.
 A193132 a(n) = 3n*4^(2n-1).
 A193146 Expansion of 1/(1 - x - x^2 + x^3 - x^4 + x^6).
 A193147 Expansion of 1/(1 - x - 2*x^3 - x^5).
+A193160 E.g.f. A(x) satisfies: A(x/(1-x)) = x*A'(x).
+A193162 G.f. A(x) satisfies: A'(x) = 1 + A(x*exp(x)).
 A193178 Decimal expansion of (1/2)^(1/2)^(1/2)^(1/2).
 A193180 Decimal expansion of the value of d that maximizes the expression (1+1/(1-d)+1/(1-2d))*(-1+1/(1-d)+1/(1-2d))*(1-1/(1-d)+1/(1-2d))*(1+1/(1-d)-1/(1-2d)) for d in the interval [-oo, 1/2] where 1/(1-d) and 1/(1-2d) are always positive.
+A193188 G.f.: A(x) = Sum_{n>=0} x^n / Product_{k=1..n} (1 - 2^(n-k)*x^k).
+A193189 G.f.: A(x) = Sum_{n>=0} x^n / Product_{k=1..n} (1 - 3^(n-k)*x^k).
+A193190 G.f.: A(x) = Sum_{n>=0} x^n / Product_{k=1..n} (1 - 4^(n-k)*x^k).
+A193191 G.f.: A(x) = Sum_{n>=0} x^n / Product_{k=1..n} (1 - 5^(n-k)*x^k).
+A193197 G.f.: A(x) = Sum_{n>=0} x^(n^2) / Product_{k=1..n} (1 - x^k)^n.
+A193198 G.f.: A(x) = Sum_{n>=0} x^n/(1 - 3^n*x)^n.
+A193199 G.f.: A(x) = Sum_{n>=0} x^n/(1 - 4^n*x)^n.
 A193211 Decimal expansion of the value of r that maximizes the Brahmagupta expression sqrt((-1+r+r^2+r^3)*(1-r+r^2+r^3)*(1+r-r^2+r^3)*(1+r+r^2-r^3))/4.
 A193218 Number of vertices in truncated tetrahedron with faces that are centered polygons.
 A193228 Truncated octahedron with faces of centered polygons.
 A193230 Start with 1; if even, divide by 2; if odd, add the next three primes.
+A193234 G.f.: A(x) = ( 1 + Sum_{n>=1} 2*(-2)^n * x^(n^2) )^(-1/2).
+A193235 G.f.: A(x) = ( Sum_{n>=0} (-4)^n * x^(n^2) )^(-1/2).
+A193236 Expansion of g.f.: ( Sum_{n>=0} (-3)^n*(2*n+1)*x^(n*(n+1)/2) )^(-1/3).
+A193237 Expansion of g.f.: ( Sum_{n>=0} (2*n+1)*3^n*(-x)^(n*(n+1)/2) )^(-1/3).
 A193242 a(n) = (C(n, floor(n/2)) + 2)^n for n >= 0.
 A193248 Truncated dodecahedron, and truncated icosahedron with faces of centered polygons.
 A193249 Snub dodecahedron with faces of centered polygons.
@@ -550,10 +723,31 @@ A193251 Small rhombicosidodecahedron with faces of centered polygons.
 A193252 Great rhombicuboctahedron with faces of centered polygons.
 A193253 Great rhombicosidodecahedron with faces of centered polygons.
 A193257 Floor((10^n)/(log(10^n) - 1)).
+A193261 McKay-Thompson series of class 18D for the Monster group with a(0) = -2.
+A193275 Expansion of psi(x^2) * phi(x^17) - x^4 * phi(x) * psi(x^34) in powers of x^4 where phi(), psi() are Ramanujan theta functions.
+A193281 E.g.f.: A(x) = 1/[(1 - x^2)^(1 + 1/x)].
 A193282 a(n) = (n!/floor(n/2)!)^2.
+A193287 E.g.f.: A(x) = 1/(1 - 2*x^2)^(1 + 1/(2*x)).
+A193288 E.g.f.: A(x) = 1/(1 - 3*x^2)^(1 + 1/(3*x)).
+A193289 E.g.f.: A(x) = 1/(1 - 6*x^2)^(1 + 1/(3*x)).
+A193290 E.g.f. satisfies: A(x) = 1/(1 - x*A(x))^(1 + 1/A(x)).
+A193296 G.f. satisfies: A(x) = 1+x + x^2*A( (A(x)-1-x)/x ).
+A193298 Gica-Panaitopol recursion: a(1) = 1; a(n+1) = 2*a(n) if a(n) <= n; otherwise a(n+1) = a(n) - 1.
+A193318 G.f.: Sum_{n>=0} x^n*Product_{k=1..n} (1 - (2*k-1)*x) / (1 - (2*k)*x).
+A193319 G.f.: Sum_{n>=0} x^n*Product_{k=1..n} (1 - (4*k-3)*x) / (1 - (4*k-1)*x).
+A193320 G.f.: Sum_{n>=0} x^n*Product_{k=1..n} (1 - k*x) / (1 - (2*k-1)*x).
+A193321 G.f.: Sum_{n>=0} x^n*Product_{k=1..n} (1 - k*x) / (1 - (2*k)*x).
+A193343 a(1) = 42; a(n) = 10*(sum of digits of a(n-1)) + (last digit of a(n-1)) + 1 for n >= 2.
+A193353 G.f. satisfies: A(x) = Sum_{n>=0} x^n * Product_{k=1..n} A(k*x)/(1+k*x).
 A193355 Decimal expansion of Pi/(2 + 2*sqrt(2)).
 A193356 If n is even then 0, otherwise n.
+A193358 a(0)=1; a(1)=2 and for n>1: a(n)=a(n-a(n-2))+2.
+A193361 a(0)=0, a(1)=0; for n>1, a(n) = a(n-1) + (n-3)*a(n-2) + 1.
+A193363 O.g.f. satisfies: A(x) = Sum_{n>=0} (n+1)^n * x^n * A((n+1)*x)^n/n! * exp(-(n+1)*x*A((n+1)*x)).
 A193373 Decimal expansion of Pi/(2 + sqrt(2)).
+A193374 E.g.f.: A(x) = exp( Sum_{n>=1} x^(n*(n+1)/2) / (n*(n+1)/2) ).
+A193375 E.g.f.: A(x) = exp( Sum_{n>=1} x^(n*(n+1)/2) ).
+A193385 Expansion of e.g.f. cosh( x^2/2 )/ (1-x).
 A193390 The hyper-Wiener index of a benzenoid consisting of a straight-line chain of n hexagons (s=2; see the Gutman et al. reference).
 A193391 Wiener index of a benzenoid consisting of a spiral chain of n hexagons (s=1; see the Gutman et al. reference).
 A193392 Hyper-Wiener index of a benzenoid consisting of a spiral chain of n hexagons (s=1; see the Gutman et al. reference).
@@ -566,29 +760,55 @@ A193398 Hyper-Wiener index of a benzenoid consisting of a double-step spiral cha
 A193399 Wiener index of a benzenoid consisting of a chain of n hexagons characterized by the encoding s = 1133 (see the Gutman et al. reference, Sec. 5).
 A193400 Hyper-Wiener index of a benzenoid consisting of a chain of n hexagons characterized by the encoding s = 1133 (see the Gutman et al. reference, Sec. 5).
 A193410 Expansion of (1-3*x)/(1-6*x+18*x^2).
+A193418 Expansion of x*(x^2+x-1)/(3*x^6-4*x^5+x^4-3*x^2+4*x-1).
+A193421 E.g.f.: Sum_{n>=0} x^n * exp(n^2*x).
 A193424 Decimal expansion of Sum_{n>=1} log(n+1)/n!.
+A193425 Expansion of e.g.f.: (1 - 2*x)^(-1/(1-x)).
+A193426 Expansion of (a(q^2) + a(q^3) - 2*a(q^6)) / 6 in powers of q where a() is a cubic AGM function.
+A193427 G.f.: Product_{k>=1} 1/(1-x^k)^(8*k).
+A193437 Expansion of e.g.f. exp( Sum_{n>=0} x^(3*n+1)/(3*n+1) ).
+A193438 Expansion of e.g.f. exp( Sum_{n>=0} x^(4*n+1)/(4*n+1) ).
+A193441 E.g.f.: exp( Sum_{n>=1} n!^2*x^(2*n)/(2*n)! ) = Sum_{n>=0} a(n)*x^(2*n)/(2*n)!.
+A193442 E.g.f.: exp( Sum_{n>=1} x^(2*n)/A000108(n) ) = Sum_{n>=0} a(n)*x^(2*n)/(2*n)!, where A000108 is the Catalan numbers.
+A193443 E.g.f.: exp( Sum_{n>=1} x^(2*n)/(2*A000108(n)) ) = Sum_{n>=0} a(n)*x^(2*n)/(2*n)!, where A000108 is the Catalan numbers.
+A193444 E.g.f.: exp( Sum_{n>=1} n!*x^(2*n)/(2*n)! ) = Sum_{n>=0} a(n)*x^(2*n)/(2*n)!.
 A193445 a(n) = n! * Sum_{d|n} H(d)*H(n/d), where H(n) is the n-th harmonic number.
 A193446 a(n) = n! * Sum_{k=1..n-1} H(k)*H(n-k) for n>=2, where H(n) is the n-th harmonic number.
 A193448 a(n) = 4*(5*n^2 - 5*n + 1).
 A193449 Products of the Jacobsthal numbers and the integers: a(n) = n * A001045(n+1).
 A193455 Paradigm shift sequence with procedure length p=3.
+A193466 E.g.f.: Sum_{n>=0} x^n * Product_{k=1..n} cosh(k*x).
+A193467 E.g.f.: Sum_{n>=0} x^n * exp(n*(n+1)/2*x).
 A193475 a(n) = 4*16^n - 2*4^n.
+A193505 Decimal expansion of bean curve area.
+A193514 Expansion of phi(-q)^2 * phi(-q^9) / phi(-q^3) in powers of q where phi() is a Ramanujan theta function.
 A193519 a(n) = (2/3)*Sum_{i=1..n-1} A000129(i)*3^(n-i).
+A193522 Expansion of (1/q) * ((chi(q^3) * chi(-q^6)) / (chi(q) * chi(-q^2)))^4 in powers of q where chi() is a Ramanujan theta function.
 A193530 Expansion of (1 - 2*x - 2*x^2 + 3*x^3 + x^5)/((1-x)*(1-2*x-x^2)*(1-2*x^2-x^4)).
 A193534 Decimal expansion of (1/3) * (Pi/sqrt(3) - log(2)).
 A193535 Decimal expansion of log(2)/3.
 A193537 Decimal expansion of cos(Pi/(1+phi)), where phi is the golden ratio.
+A193538 O.g.f.: exp( Sum_{n>=1} (sigma(2*n)-sigma(n))^2/2 * x^n/n ).
+A193539 O.g.f.: exp( Sum_{n>=1} (sigma(2*n)-sigma(n))^3 * x^n/n ).
+A193543 E.g.f.: Pi/(sqrt(2)*L) * (1 + 2*Sum_{n>=1} cosh(2*Pi*n*x/L)/cosh(n*Pi)) where L = Lemniscate constant.
 A193547 Decimal expansion of 6*log(A) - 1/2 - 2*log(2)/3, where A is the Glaisher-Kinkelin constant (A074962).
 A193548 Decimal expansion of exp(Pi^2/12).
+A193549 E.g.f.: Sum_{n>=0} (1/n!) * Product_{k=1..n} tan(k*x).
+A193557 Expansion of (1/q) * chi(-q) * chi(-q^3) * chi(-q^6)^4 / chi(q)^4 in powers of q where chi() is a Ramanujan theta function.
+A193563 a(0) = 0, a(n) = n^2 * (a(n-1) + 1).
 A193575 T(n)^3 - n^3 where T(n) is a triangular number.
 A193576 a(n) = T(n)^3 + n^3 where T(n) is a triangular number.
 A193577 a(n) = 5*7^n.
 A193578 a(n) = (13^n + 1)/2.
 A193579 a(n) = 2*4^n + 7.
 A193608 The consecutive squares of numbers multiplied by their next consecutive integer.
+A193618 G.f. A(x) satisfies: A(x)^2 + A(-x)^2 = 2 and A(x)^-2 - A(-x)^-2 = -8*x.
+A193619 G.f. A(x) satisfies: A(x)^-2 + A(-x)^-2 = 2 and A(x)^2 - A(-x)^2 = -8*x.
+A193637 a(n) = a(n-1)^2 - n^(n+1).
 A193651 a(n) = ((2*n + 1)!! + 1)/2.
 A193652 A020988 and A007583 interleaved.
 A193653 Q-residue of the Delannoy triangle A008288, where Q is the triangular array (t(i,j)) given by t(i,j)=1.
+A193668 a(n) = Sum_{i=0..n-1} (n+i)*a(n-1-i) for n>1, a(0)=1, a(1)=1.
 A193669 Expansion of o.g.f.(1-x^4)/(1-x+x^8).
 A193678 Discriminant of Chebyshev C-polynomials.
 A193680 Period 6 sequence 0,1,2,0,2,1.
@@ -606,23 +826,43 @@ A193766 The number of dominoes in a largest saturated domino covering of the 3 b
 A193767 The number of dominoes in a largest saturated domino covering of the 4 by n board.
 A193768 The domination number of the 4 X n board.
 A193771 Expansion of 1 / (1 - x - x^3 + x^6) in powers of x.
+A193779 Expansion of f(-x) * f(-x^15) / (f(-x^3) * f(-x^5)) in powers of x where f() is a Ramanujan theta function.
+A193826 Expansion of psi(x^2) * phi(x^7) / (f(-x) * f(-x^7)) in powers of x where phi(), psi(), f() are Ramanujan theta functions.
 A193828 Even generalized pentagonal numbers.
+A193863 Expansion of Product_{n>=0} (1 + q*(-q^2)^n) / (1 - q*(-q^2)^n).
 A193866 Even pentagonal numbers divided by 2.
 A193867 Odd central polygonal numbers.
 A193868 Even central polygonal numbers.
 A193872 Even dodecagonal numbers: a(n) = 4*n*(5*n - 2).
+A193883 Expansion of x * phi(x) * psi(x^14) / (f(-x) * f(-x^7)) in powers of x where phi(), psi(), f() are Ramanujan theta functions.
 A193884 Expansion of o.g.f. (1-x^2)/(1-x+x^4).
 A193885 a(n) = 3*a(n-1) - 3*a(n-2) + a(n-3) - a(n-4), n>=4; a(0) = 1, a(1) = 1, a(2) = 2, a(3) = 3.
 A193887 Decimal expansion of Pi * sqrt(2)/8.
 A193910 Leap centuries in the revised Julian calendar.
 A193911 Sums of the diagonals of the matrix formed by listing the h-Stohr sequences in increasing order.
 A193912 Partial sums of A193911.
+A193925 a(n) = a(n-1)^2 - n^(n-2) + n.
+A193930 E.g.f.: exp(x+x^2+x^3+x^4).
+A193931 E.g.f. A(x) = exp(x+x^2+x^3+x^4+x^5).
+A193932 E.g.f. A(x) = exp(x+x^2+x^3+x^4+x^5+x^6).
+A193933 E.g.f. A(x) = exp(x+x^2+x^3+x^4+x^5+x^6+x^7).
+A193939 E.g.f.: A(x) = 1/(3-exp(x)-exp(x^2)).
 A193941 G.f.: (1+x^3)/(1-x-x^6).
 A193942 G.f.: (1+x^4)/(1-x-x^8).
+A194004 E.g.f.: A(x) = -log(3-exp(x)-exp(x^2)).
+A194006 E.g.f.: exp( exp(3*x) - 2*exp(2*x) + 2*exp(x) - 1 ).
+A194017 E.g.f.: Sum_{n>=0} x^n*cosh(n*x)^n.
+A194018 E.g.f.: Sum_{n>=0} (1/n!) * Product_{k=1..n} sinh(k*x).
+A194019 E.g.f. = exp(-x*(x+4)/2)/(1-x)^3.
+A194026 E.g.f.: Sum_{n>=0} sinh(2^n*x)^n / 2^(n^2).
+A194027 E.g.f.: Sum_{n>=0} sin(2^n*x)^n / 2^(n^2).
 A194028 Beatty sequence for sqrt(12).
+A194043 G.f. satisfies: A(x) = Sum_{n>=0} q^(n*(n+1)/2) where q = x*A(x)^8.
+A194044 G.f. satisfies: A(x) = ( Sum_{n>=0} q^(n*(n+1)/2) )^4 where q=x*A(x)^2.
 A194069 a(n) = 1+floor((2/3)*n^2).
 A194073 a(n) = 1 + floor((3/4)*n^2).
 A194082 a(n) = Sum_{k=1..n} floor(sqrt(3)*k/2).
+A194083 Expansion of Sum_{n>=0} x^(n*(n+1)/2) * Product_{k=0..n} (1 + x^(k+1)).
 A194112 a(n) = Sum_{j=1..n} floor(j*sqrt(8)); n-th partial sum of Beatty sequence for sqrt(8).
 A194113 a(n) = Sum_{j=1..n} floor(j*sqrt(10)); n-th partial sum of Beatty sequence for sqrt(10).
 A194116 a(n) = Sum_{j=1..n} floor(j*sqrt(13)); n-th partial sum of Beatty sequence for sqrt(13).
@@ -661,12 +901,18 @@ A194272 Array T(n,k) with 6 columns read by rows in which row n lists 3*n-2, 3*n
 A194274 Concentric square numbers (see Comments lines for definition).
 A194275 Concentric pentagonal numbers of the second kind: a(n) = floor(5*n*(n+1)/6).
 A194348 Decimal expansion of sqrt(2)^sqrt(2)^sqrt(2).
+A194349 E.g.f.: -log( sqrt(1-x^2) - x ).
 A194350 Numbers covering A000027: a(n) = (1, 1, 2, 5) * A011557(n).
+A194353 G.f.: exp( Sum_{n>=1} (x^n/n)/sqrt(1 - 4*x^n) ).
 A194361 Decimal expansion of log(127) / log(16).
 A194362 Decimal expansion of log(1151) / log(95).
 A194431 a(n) = 8*n^2 - 6*n - 1.
+A194453 E.g.f. satisfies: A(x) = exp(x) - sqrt(1 - A(x)^2).
 A194454 a(n) = 12*n^2 + 2*n + 1.
 A194455 a(n) = 2^n + 3n + 1.
+A194456 E.g.f.: Sum_{n>=0} 2^(-n*(n+1)/2!) * Product_{k=0..n} tan(2^k*x).
+A194457 E.g.f.: Sum_{n>=0} 2^(-n*(n+1)/2!) * Product_{k=0..n} tanh(2^k*x).
+A194471 E.g.f. A(x) satisfies A(x) = exp(x) + x*A(x)^2.
 A194508 First coordinate of the (2,3)-Lagrange pair for n.
 A194509 Second coordinate of (2,3)-Lagrange pair for n.
 A194510 First coordinate of (2,5)-Lagrange pair for n.
@@ -692,6 +938,7 @@ A194533 Jordan function ratio J_8(n)/J_2(n).
 A194553 Centered cube numbers: (n+1)^25 + n^25.
 A194556 Decimal expansion of (9/4)^(27/8) = (27/8)^(9/4).
 A194557 Decimal expansion of sqrt(3)^sqrt(27) = sqrt(27)^sqrt(3).
+A194559 E.g.f.: exp( Sum_{n>=1} G_n(x)^n/n ) where G_n(x) = x + x*G_n(x)^n.
 A194561 Centered cube numbers: (n+1)^27 + n^27.
 A194562 Decimal expansion of log(log(3)).
 A194566 Centered cube numbers: (n+1)^100+n^100.
@@ -713,6 +960,8 @@ A194654 Number of ways to place 6 nonattacking kings on an n X n cylindrical che
 A194655 Decimal expansion of Pi*(Pi^2*zeta(3) + 6*zeta(5))/8.
 A194656 Decimal expansion of (2*Pi^5*log(2) - 30*Pi^3*zeta(3) + 225*Pi*zeta(5))/320.
 A194657 Decimal expansion of (4*Pi^6*log(2) - 90*Pi^4*zeta(3) + 1350*Pi^2*zeta(5) - 5715*zeta(7))/1536.
+A194690 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * x^n/(1 - x^n)^n.
+A194691 G.f. A(x) satisfies A(x) = 1 + Sum_{n>=1} A(x)^n * x^n*(1 + x^n)^n.
 A194698 a(n) = floor((n - 1)/12) - floor((n^2 - 1)/(24*n)).
 A194699 a(n) = floor((p - 1)/12) - floor((p^2 - 1)/(24*p)), where p = prime(n).
 A194713 13 times hexagonal numbers: a(n) = 13*n*(2*n-1).
@@ -723,6 +972,9 @@ A194718 Number of n-ary words beginning with the first character of the alphabet
 A194719 Number of n-ary words beginning with the first character of the alphabet, that can be built by inserting seven doublets into the initially empty word.
 A194720 Number of n-ary words beginning with the first character of the alphabet, that can be built by inserting eight doublets into the initially empty word.
 A194767 Denominator of the fourth increasing diagonal of the autosequence of second kind from (-1)^n / (n+1).
+A194770 E.g.f. 2*sqrt(3)/3*arctan(sqrt(3)*x/(x+2)).
+A194786 E.g.f. satisfies: A(x) = 1 + x*A(x)^A(x).
+A194787 E.g.f. A(x) = G(x)^G(x) where G(x) = 1 + x*G(x)^G(x) is the e.g.f. of A194786.
 A194789 Decimal expansion of (4/9)^(4/9) = (8/27)^(8/27).
 A194807 Decimal expansion of 1/(e-2).
 A194826 Units' digits of the nonzero 9-gonal (nonagonal) numbers.
@@ -730,11 +982,15 @@ A194880 The numerators of the inverse Akiyama-Tanigawa algorithm from A001045(n)
 A194920 a(n) = n - floor(n/sqrt(2)).
 A194940 The Square Peg in the Round Hole constant.
 A194952 Number of Hamiltonian cycles in C_3 X C_n.
+A194957 E.g.f. satisfies: A(x) = cos(x) + x*A(x)^2.
+A194958 E.g.f. satisfies: A(x) = cosh(x) + x*A(x)^2.
 A194960 a(n) = floor((n+2)/3) + ((n-1) mod 3).
 A194964 a(n) = 1 + floor(n/sqrt(5)).
 A194979 a(n) = 1 + floor(n/sqrt(3)).
 A194986 a(n) = 1 + floor(n/sqrt(6)).
 A194990 a(n) = 1+ floor(n/sqrt(8)).
+A195005 E.g.f.: Sum_{n>=0} 2^n*(exp(n*x) - 1)^n.
+A195010 a(n) = (1/n) * [x^n] 1/(1 - n^2*x)^(1/n), where [x^n] F(x) denotes the coefficient of x^n in F(x).
 A195013 Multiples of 2 and of 3 interleaved: a(2n-1) = 2n, a(2n) = 3n.
 A195014 Vertex number of a square spiral whose edges have length A195013.
 A195015 Main axis of the square spiral whose edges have length A195013 and whose vertices are the numbers A195014.
@@ -774,8 +1030,12 @@ A195057 Decimal expansion of Pi^2/11.
 A195058 Concentric 23-gonal numbers.
 A195059 Decimal expansion of Pi^2/13.
 A195062 Period 7: repeat [1, 0, 1, 0, 1, 0, 1].
+A195070 Sum_{k>=0} 1/(10k)!.
 A195072 a(n) = n - floor(n/sqrt(3)).
 A195084 a(2n-1) = 2-n, a(2n) = 2+n.
+A195094 G.f.: Sum_{n>=1} -moebius(2*n)*x^n/(1-x^n)^3.
+A195103 Decimal expansion of the Dirichlet beta-function at 1/2.
+A195105 E.g.f.: sqrt(cos(x)^6 + sin(x)^6).
 A195116 a(n) = (2+3^n)*(3+2^n).
 A195119 a(n) = 2*n - floor(n*sqrt(2)).
 A195120 a(n) = 2*n - floor(n*sqrt(3)).
@@ -787,6 +1047,8 @@ A195126 a(n) = 2*n - floor(n*r/4), where r = (1 + sqrt(5))/2.
 A195127 a(n) = 2*n - floor(n*r/5), where r = (1 + sqrt(5))/2.
 A195128 a(n) = 2*n - floor(n*sqrt(1/2)).
 A195129 a(n) = 2*n - floor(n*sqrt(1/3)).
+A195134 E.g.f. A(x) satisfies: A(x) = cosh(x*A(x)) + sin(x*A(x)).
+A195135 E.g.f. A(x) satisfies: A(x) = cos(x/A(x)) + sin(x/A(x)).
 A195136 a(n) = ((n+1)^(n-1) + (n-1)^(n-1))/2 for n>=1.
 A195140 Multiples of 5 and odd numbers interleaved.
 A195142 Concentric 10-gonal numbers.
@@ -796,6 +1058,7 @@ A195146 Concentric 16-gonal numbers.
 A195147 Concentric 18-gonal numbers.
 A195148 Concentric 20-gonal numbers.
 A195149 Concentric 22-gonal numbers.
+A195154 G.f. A(x) satisfies: A(A(x)) = (1+x-x^2)*A(x).
 A195156 a(n) = (16^n-1)/3.
 A195158 Concentric 24-gonal numbers.
 A195159 Multiples of 7 and odd numbers interleaved.
@@ -815,8 +1078,17 @@ A195180 a(n) = 5*n - floor(3*n*sqrt(2)).
 A195181 a(n) = 6*n - floor(3*n*sqrt(3)).
 A195197 Number of Hamiltonian cycles in the generalized Petersen Graph P(n,2).
 A195198 Characteristic function of squares or three times squares.
+A195200 G.f. satisfies: A(x) = A(x^2)^3 + x*A(x^2)^2.
 A195201 a(n) is the largest prime factor of the number made by taking the previous term and duplicating the final digit, a(1) = 1.
+A195203 E.g.f.: Sum_{n>=0} x*(n + x)^(n-1) * x^n/n!.
 A195241 Expansion of (1-x+19*x^3-3*x^4)/(1-x)^3.
+A195242 Expansion of Sum_{n>=0} n^n*x^n/(1 - n*x)^n.
+A195254 O.g.f.: Sum_{n>=0} 2*(n+2)^(n-1)*x^n/(1+n*x)^n.
+A195255 O.g.f.: Sum_{n>=0} 3*(n+3)^(n-1)*x^n/(1+n*x)^n.
+A195256 O.g.f.: Sum_{n>=0} 4*(n+4)^(n-1)*x^n/(1+n*x)^n.
+A195257 O.g.f.: Sum_{n>=0} 5*(n+5)^(n-1)*x^n/(1+n*x)^n.
+A195262 G.f.: A(x) = Sum_{n>=0} x^n*A(x)^A001969(n+1), where A001969 lists numbers with an even number of 1's in their binary expansion.
+A195263 E.g.f.: Sum_{n>=0} 3^n*(exp(n*x) - 1)^n.
 A195284 Decimal expansion of shortest length of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(3,4,5); i.e., decimal expansion of 2*sqrt(10)/3.
 A195285 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a 3,4,5 right triangle ABC.
 A195286 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(5,12,13).
@@ -869,10 +1141,12 @@ A195362 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incente
 A195365 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(3),sqrt(5)).
 A195366 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(3),sqrt(5)).
 A195367 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(3),sqrt(5)).
+A195368 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a sqrt(2),sqrt(3),sqrt(5) right triangle ABC.
 A195369 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(2),sqrt(3)).
 A195370 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(2),sqrt(3)).
 A195371 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(2),sqrt(3)).
 A195372 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a 1,sqrt(2),sqrt(3) right triangle ABC.
+A195380 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a 1,sqrt(3),sqrt(1) right triangle ABC (angles 30, 60, 90).
 A195381 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(2,sqrt(5),3).
 A195383 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(2,sqrt(5),3).
 A195384 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(2,sqrt(5),3).
@@ -880,6 +1154,7 @@ A195385 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incente
 A195386 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(5),sqrt(7)).
 A195387 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(5),sqrt(7)).
 A195388 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(5),sqrt(7)).
+A195389 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a sqrt(2),sqrt(5),sqrt(7) right triangle ABC.
 A195390 a(n) = (6*n)!.
 A195391 a(n) = (7*n)!.
 A195392 a(n) = (8*n)!.
@@ -888,6 +1163,7 @@ A195394 a(n) = (10*n)!
 A195395 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(sqrt(3),sqrt(5),sqrt(8)).
 A195396 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(sqrt(3),sqrt(5),sqrt(8)).
 A195397 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(sqrt(3),sqrt(5),sqrt(8)).
+A195398 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of a sqrt(3),sqrt(5),sqrt(8) right triangle ABC.
 A195399 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(sqrt(7),3,4).
 A195400 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(sqrt(7),3,4).
 A195401 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(sqrt(7),3,4).
@@ -895,14 +1171,17 @@ A195402 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incente
 A195403 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(r),r), where r=(1+sqrt(5))/2 (the golden ratio).
 A195404 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(r),r), where r=(1+sqrt(5))/2 (the golden ratio).
 A195405 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(1,sqrt(r),r), where r=(1+sqrt(5))/2 (the golden ratio).
+A195406 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of the right triangle ABC having sidelengths (a,b,c)=(1,sqrt(r),r), where r=(1+sqrt(5))/2 (the golden ratio).
 A195407 Decimal expansion of shortest length, (A), of segment from side AB through incenter to side AC in right triangle ABC with sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
 A195408 Decimal expansion of shortest length, (B), of segment from side BC through incenter to side BA in right triangle ABC with sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
 A195409 Decimal expansion of shortest length, (C), of segment from side CA through incenter to side CB in right triangle ABC with sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
+A195410 Decimal expansion of normalized Philo sum, Philo(ABC,I), where I=incenter of the right triangle ABC having sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
 A195411 Decimal expansion of normalized Philo sum, Philo(ABC,G), where G=centroid of the 3,4,5 right triangle ABC.
 A195412 Decimal expansion of shortest length, (A), of segment from side AB through centroid to side AC in right triangle ABC with sidelengths (a,b,c)=(5,12,13).
 A195413 Decimal expansion of shortest length, (B), of segment from side BC through centroid to side BA in right triangle ABC with sidelengths (a,b,c)=(5,12,13).
 A195414 Decimal expansion of shortest length, (C), of segment from side CA through centroid to side CB in right triangle ABC with sidelengths (a,b,c)=(5,12,13).
 A195422 Permanents of certain n X 2 cyclic (1,-1) matrices.
+A195423 Decimal expansion of -2B = sum(r in Z, 1/(r*(1-r))), where Z is the set of zeros of the Riemann zeta function which lie in the strip 0 <= Re(z) <= 1.
 A195424 Decimal expansion of normalized Philo sum, Philo(ABC,G), where G=centroid of the 5,12,13 right triangle ABC.
 A195425 Decimal expansion of shortest length, (A), of segment from side AB through centroid to side AC in right triangle ABC with sidelengths (a,b,c)=(7,24,25).
 A195426 Decimal expansion of shortest length, (B), of segment from side BC through centroid to side BA in right triangle ABC with sidelengths (a,b,c)=(7,24,25).
@@ -916,6 +1195,7 @@ A195433 Decimal expansion of shortest length, (A), of segment from side AB throu
 A195434 Decimal expansion of shortest length, (A), of segment from side AB through centroid to side AC in right triangle ABC with sidelengths (a,b,c)=(1,2,sqrt(5)).
 A195435 Decimal expansion of shortest length, (B), of segment from side BC through centroid to side BA in right triangle ABC with sidelengths (a,b,c)=(1,2,sqrt(5)).
 A195436 Decimal expansion of normalized Philo sum, Philo(ABC,G), where G=centroid of the 1,1,sqrt(2) right triangle ABC.
+A195440 G.f. satisfies: A(x - x*A(x) - x*A(x)^2) = x.
 A195444 Decimal expansion of shortest length, (C), of segment from side CA through centroid to side CB in right triangle ABC with sidelengths (a,b,c)=(1,2,sqrt(5)).
 A195445 Decimal expansion of normalized Philo sum, Philo(ABC,G), where G=centroid of the 1,2,sqrt(5) right triangle ABC.
 A195446 Decimal expansion of shortest length, (A), of segment from side AB through centroid to side AC in right triangle ABC with sidelengths (a,b,c)=(1,3,sqrt(10)).
@@ -930,6 +1210,7 @@ A195454 Decimal expansion of shortest length, (A), of segment from side AB throu
 A195455 Decimal expansion of shortest length, (B), of segment from side BC through centroid to side BA in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(3),sqrt(5)).
 A195456 Decimal expansion of shortest length, (C), of segment from side CA through centroid to side CB in right triangle ABC with sidelengths (a,b,c)=(sqrt(2),sqrt(3),sqrt(5)).
 A195457 Decimal expansion of normalized Philo sum, Philo(ABC,G), where G=centroid of the sqrt(2),sqrt(3),sqrt(5) right triangle ABC.
+A195458 a(n) = floor(sqrt(n)) * a(n-1), starting with 1.
 A195459 a(n) = phi(3*n)/2.
 A195460 a(n) = 2^(2*n+1) - 3*2^n - 1.
 A195462 1!*2!*3!*...*n!*H(n); H(n) the n-th harmonic number.
@@ -962,7 +1243,14 @@ A195495 Decimal expansion of shortest length, (A), of segment from side AB throu
 A195496 Decimal expansion of shortest length, (B), of segment from side BC through centroid to side BA in right triangle ABC with sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
 A195497 Decimal expansion of shortest length, (C), of segment from side CA through centroid to side CB in right triangle ABC with sidelengths (a,b,c)=(r-1,r,sqrt(3)), where r=(1+sqrt(5))/2 (the golden ratio).
 A195503 Numerators b(n) of Pythagorean approximations b(n)/a(n) to sqrt(3).
+A195509 Expansion of e.g.f. (exp(x*exp(x)) + exp(x/exp(x)))/2.
+A195510 E.g.f. satisfies: A(x) = (exp(x*A(x)) + exp(x/A(x)))/2.
+A195511 E.g.f. satisfies: A(x) = (exp(x) + exp(x*A(x)^2))/2.
+A195512 E.g.f. satisfies: A(x) = exp(x) - exp(x*A(x)) + exp(x*A(x)^2).
+A195513 E.g.f. satisfies: A(x) = exp(x*A(x)) - exp(x*A(x)^2) + exp(x*A(x)^3).
+A195514 E.g.f. satisfies: A(x) = exp(x/A(x)) - exp(x) + exp(x*A(x)).
 A195572 Numerators b(n) of Pythagorean approximations b(n)/a(n) to 1/5.
+A195586 G.f.: exp( Sum_{n>=1} A163659(n^2)*x^n/n ), where x*exp(Sum_{n>=1} A163659(n)*x^n/n) = S(x) is the g.f. of Stern's diatomic series (A002487).
 A195587 a(n) = A163659(n^2), where A163659 is the logarithmic derivative of Stern's diatomic series (A002487).
 A195590 Number of ways to place 2n nonattacking kings on a vertical cylinder 4 X 2n.
 A195591 Number of ways to place 3n nonattacking kings on a vertical cylinder 6 X 2n.
@@ -972,8 +1260,10 @@ A195594 Number of ways to place 6n nonattacking kings on a vertical cylinder 12 
 A195595 Number of ways to place 7n nonattacking kings on a vertical cylinder 14 X 2n.
 A195596 Decimal expansion of alpha, the unique solution on [2,oo) of the equation alpha*log((2*e)/alpha)=1.
 A195597 Continued fraction for alpha, the unique solution on [2,oo) of the equation alpha*log((2*e)/alpha)=1.
+A195598 Engel expansion of alpha, the unique solution on [2,oo) of the equation alpha*log((2*e)/alpha)=1.
 A195599 Decimal expansion of beta = 3/(2*log(alpha/2)), where alpha = A195596.
 A195600 Continued fraction for beta = 3/(2*log(alpha/2)); alpha = A195596.
+A195601 Engel expansion of beta = 3/(2*log(alpha/2)); alpha = A195596.
 A195605 a(n) = (4*n*(n+2)+(-1)^n+1)/2 + 1.
 A195614 Denominators a(n) of Pythagorean approximations b(n)/a(n) to 2.
 A195615 Numerators b(n) of Pythagorean approximations b(n)/a(n) to 2.
@@ -985,6 +1275,7 @@ A195621 Decimal expansion of arccsc(4).
 A195622 Denominators of Pythagorean approximations to 5.
 A195623 Numerators of Pythagorean approximations to 5.
 A195628 Decimal expansion of arctan(4).
+A195629 Sequence with chaotic first differences: a(1)=2; a(n)=prime((prime(n) mod 10)+pi(a(n-1))).
 A195657 Number of ways to place 8n nonattacking kings on a vertical cylinder 16 X 2n.
 A195658 Number of ways to place 9n nonattacking kings on a vertical cylinder 18 X 2n.
 A195659 Number of ways to place 10n nonattacking kings on a vertical cylinder 20 X 2n.
@@ -1030,6 +1321,8 @@ A195729 Decimal expansion of arctan(3).
 A195730 Decimal expansion of arctan(sqrt(10)).
 A195731 Decimal expansion of arcsec(4).
 A195744 a(n) = 15*2^(n+1) + 1.
+A195760 G.f.: A(x) = exp( Sum_{n>=1} 5*5^A112765(n) * x^n/n ), where A112765 is the exponent of the highest power of 5 dividing n.
+A195761 G.f.: exp( Sum_{n>=1} A055457(n) * 5^A055457(n) * x^n/n ) where 5^A055457(n) exactly divides 5*n.
 A195769 Decimal expansion of arctan(5).
 A195771 Decimal expansion of arcsec(5).
 A195772 Decimal expansion of arccsc(5).
@@ -1058,21 +1351,36 @@ A195818 Generalized 14-gonal numbers: m*(6*m-5), m = 0,+1,-1,+2,-2,+3,-3,...
 A195819 Multiples of 29.
 A195823 Decimal expansion of 8*Pi*5^(1/2).
 A195824 a(n) = 24*n^2.
+A195848 Expansion of 1 / f(-x^1, -x^5) in powers of x where f() is Ramanujan's two-variable theta function.
 A195855 a(n) = T(9,n), array T given by A048505.
 A195856 a(n) = T(10,n), array T given by A048505.
 A195857 a(n) = T(9,n), array T given by A047858.
 A195858 a(n) = T(10,n), array T given by A047858.
 A195859 a(n) = n^8-n.
+A195861 Expansion of (psi(x) / phi(x))^5 in powers of x where phi(), psi() are Ramanujan theta functions.
 A195878 y-values in the solution to 7*x^2-6 = y^2.
 A195904 Base-2 digits are, in order, the first n terms of the periodic sequence with initial period 1,0,0,0,0,0.
 A195906 A periodic sequence.
 A195910 a(n) = ceiling(tan(n)).
 A195917 Numbers k such that both k+1 and 7k+1 are squares.
 A195938 a(n) = n/2 if n mod 4 = 2, 0 otherwise.
+A195947 E.g.f. satisfies: A(x) = Sum_{n>=0} (-1)^n/n! * Sum_{k=0..n} (-1)^k*C(n,k)*(1 + x*A(x)^k)^k.
 A195971 Number of n X 1 0..4 arrays with each element x equal to the number its horizontal and vertical neighbors equal to 2,0,1,3,4 for x=0,1,2,3,4.
 A195986 Exponent of the largest power of 2 that divides 5^n - 3^n.
+A196018 G.f. satisfies: A(x) = 1/(1-x) - 1/(1-x*A(x)) + 1/(1-x*A(x)^2).
+A196022 E.g.f. satisfies: A(x) = Sum_{n>=0} 1/n! * Sum_{k=0..n} C(n,k)*(1 + x/2*A(x)^(n-k))^(n-k) * (-1 + x/2*A(x)^k)^k.
 A196081 Dungeons and Dragons Ability Modifier Sequence.
+A196125 E.g.f. satisfies: A(x) = Sum_{n>=0} exp(x*A(x)^(2*n) - 1)/n!.
+A196150 G.f. satisfies A(x) = 1/Product_{n>=1} (1 - x^n*A(x)^2).
+A196151 G.f. satisfies A(x) = Product_{n>=1} (1 + x^n*A(x)^2).
 A196152 a(n) = Sum_{j=1..n} c(j)^c(n+1-j) where c(k) is the k-th composite number.
+A196191 G.f. satisfies A(x) = 1/Product_{n>=1} (1 - x^n/A(x^n)).
+A196192 G.f. satisfies A(x) = 1/Product_{n>=1} (1 - x^n*A(x^n)^2).
+A196193 E.g.f.: 1 + Sum_{n>=1} x^n/n! * Product_{k=1..n} (exp(k*x)-1)/(exp(x)-1).
+A196194 E.g.f.: 1 + Sum_{n>=1} x^n * Product_{k=1..n} (exp(k*x)-1)/(exp(x)-1).
+A196195 G.f. satisfies: A(x) = Sum_{n>=0} x^n*(A(x)^n + A(-x)^n)/2.
+A196196 G.f.: A(x) = Sum_{n>=0} x^n*(A(n*x) + A(-n*x))/2.
+A196198 E.g.f. satisfies A(x) = exp(x/A(-x)).
 A196221 a(n) = binomial(n+10, 10)*9^n.
 A196258 a(n) = 11^n*n!.
 A196279 Let r= (7n) mod 10 and x=floor(7n/10) be the last digit and leading part of 7n. Then a(n) = (x-2r)/7.
@@ -1083,6 +1391,7 @@ A196290 a(n) = n^9 + n.
 A196291 a(n) = n^10 - n.
 A196292 a(n) = n^10 + n.
 A196305 a(n) = 15*2^n - 1.
+A196354 E.g.f.: 1 + Sum_{n>=1} 2*cosh(n*x) * x^(n^2).
 A196361 Decimal expansion of the absolute minimum of cos(t) + cos(2t) + cos(3t).
 A196382 Number of sequences of n coin flips, that win on the last flip, if the sequence of flips ends with (1,1,0) or (1,0,1).
 A196396 Decimal expansion of the positive number x satisfying e^x=2*cos(x).
@@ -1104,10 +1413,15 @@ A196411 a(n) = n! - n^4.
 A196412 a(n) = n! - n^5.
 A196413 a(n) = n! - n^6.
 A196414 a(n) = n! - n^7.
+A196457 E.g.f.: A(x) = Sum_{n>=0} exp((2^n + (-1)^n)*x) * (2^n + (-1)^n)^n * x^n/n!.
+A196458 E.g.f.: A(x) = Sum_{n>=0} (3^n + (-1)^n)^n * exp((3^n + (-1)^n)*x) * x^n/n!.
+A196459 E.g.f.: A(x) = Sum_{n>=0} (2^n + 3^n)^n * exp((5*2^n + 2*3^n)*x) * x^n/n!.
+A196460 E.g.f.: A(x) = Sum_{n>=0} (1+2^n)^n * exp((1+2^n)*x) * x^n/n!.
 A196462 Decimal expansion of the least positive number x satisfying e^(-x)=5*sin(x).
 A196463 Decimal expansion of the least positive number x satisfying e^(-x)=6*sin(x).
 A196468 a(1)=11; a(n) = floor((2 + sqrt(8))*a(n-1)) for n > 1.
 A196472 a(1)=1; a(n) = floor((3 + sqrt(21))*a(n-1)/2) for n > 1.
+A196497 G.f. satisfies: A( x*A(-x)/A(x) ) = 1 + x.
 A196498 Decimal expansion of the constant Sum_{k>=0} (-1)^k/(10*k)!.
 A196500 Decimal expansion of the greatest x satisfying x=1/x+cot(1/x).
 A196501 Decimal expansion of least positive x satisfying x+cot(x)=1/x.
@@ -1130,6 +1444,7 @@ A196522 Decimal expansion of Pi*(1+sqrt(2))/8.
 A196524 a(n) = phi(n)*tau(n^2).
 A196525 Decimal expansion of log(1+sqrt(2))/sqrt(2).
 A196530 Decimal expansion of log(2+sqrt(3))/sqrt(3).
+A196531 E.g.f. satisfies: A(x) = Sum_{n>=0} exp(A(x)^n - 1)*A(x)^n*x^n/n!.
 A196532 a(n) = (n+1)!*(H(n)+H(n+1)), where H(n) = Sum_{k=1..n} 1/k is the n-th harmonic number.
 A196533 Decimal expansion of 15*e.
 A196535 Decimal expansion of Sum_{j=0..oo} exp(-Pi*(2*j+1)^2).
@@ -1140,6 +1455,11 @@ A196551 Decimal expansion of the number x satisfying x*2^x=4.
 A196552 Decimal expansion of the number x satisfying x*2^x=5.
 A196553 Decimal expansion of the number x satisfying x*2^x=6.
 A196554 Decimal expansion of Sum_{i>=0} 1/((8*i+1)*(8*i+5)).
+A196555 O.g.f.: Sum_{n>=0} 2*(n+2)^(n-1) * x^n / Product_{k=1..n} (1+k*x).
+A196556 O.g.f.: Sum_{n>=0} 3*(n+3)^(n-1) * x^n / Product_{k=1..n} (1+k*x).
+A196557 O.g.f.: Sum_{n>=0} 4*(n+4)^(n-1) * x^n / Product_{k=1..n} (1+k*x).
+A196559 G.f.: exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^3 * x^k]^2 * x^n/n ).
+A196560 G.f.: exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^4 * x^k]^2 * x^n/n ).
 A196565 Decimal expansion of log(log(4)).
 A196566 Decimal expansion of log(log(5)).
 A196567 Decimal expansion of log(log(6)).
@@ -1159,10 +1479,14 @@ A196614 Decimal expansion of the least x>0 satisfying 4*sec(x)=x.
 A196615 Decimal expansion of the least x>0 satisfying 5*sec(x)=x.
 A196616 Decimal expansion of the second least x>0 satisfying 6*sec(x)=x.
 A196617 Decimal expansion of the least x>0 satisfying 1 = (x^2)*sin(x).
+A196618 Decimal expansion of cos(x), where x is the least positive solution of 1 = (x^2)*cos(x).
+A196619 Decimal expansion of the number c for which the curve y=cos(x) is tangent to the curve y=(1/x)-c, and 0<x<2*Pi.
+A196620 Decimal expansion of the slope (negative) of the tangent line at the point of tangency of the curves y=cos(x) and y=(1/x)-c, where c is given by A196619.
 A196621 Decimal expansion of the least x > 0 satisfying 1 = x*cos(x - Pi/3).
 A196622 Decimal expansion of the least x > 0 satisfying 1 = x*cos(x - Pi/4).
 A196623 Decimal expansion of the least x > 0 satisfying 1 = x*cos(x - Pi/5).
 A196624 Decimal expansion of the least x>0 satisfying 1=2x*sin(x).
+A196625 Decimal expansion of the number c for which the curve y=1/x is tangent to the curve y=cos(x-c), and 0 < x < 2*Pi; c = sqrt(r) - arccsc(r), where r = (1+sqrt(5))/2 (the golden ratio).
 A196626 Decimal expansion of the least x>0 satisfying 1=x*cos(5*x).
 A196654 Decimal expansion of mean square width of the regular tetrahedron.
 A196655 a(n) = 33*2^(n+1) + 7.
@@ -1176,6 +1500,8 @@ A196666 Expansion of g.f. (1 - 7*x)/(1 - 22*x).
 A196676 Expansion of g.f. (1-8*x)/(1-25*x).
 A196678 a(n) = 5*binomial(4*n+5,n)/(4*n+5).
 A196731 Expansion of g.f. (1-x)/(1-12*x).
+A196734 E.g.f. satisfies: A(x) = exp(x*A(2*x)^(1/2)).
+A196735 E.g.f. satisfies: A(x) = exp(x*A(3*x)^(1/3)).
 A196737 Decimal expansion of (4*Pi^2)/sqrt(35) = A212002/A010490.
 A196738 a(n) = n! - n^8.
 A196739 a(n) = n! - n^10.
@@ -1194,6 +1520,7 @@ A196768 Decimal expansion of the least x > 0 satisfying 1 = x*sin(x - Pi/3).
 A196769 Decimal expansion of the least x > 0 satisfying 1 = x*sin(x - Pi/4).
 A196770 Decimal expansion of the least x > 0 satisfying 1 = x*sin(x - Pi/5).
 A196771 Decimal expansion of the least x > 0 satisfying 1 = x*sin(x - Pi/6).
+A196772 Decimal expansion of the number c for which the curve y=1/x is tangent to the curve y=sin(x-c), and 0 < x < 2*Pi; c = Pi - sqrt(r) - arccos(r-1), where r=(1+sqrt(5))/2 (the golden ratio).
 A196773 Decimal expansion of the least number x>0 satisfying -1=(x^2)*cos(x).
 A196787 a(n) = 3*a(n-1) - 2*a(n-2) - a(n-4) + a(n-5) with initial terms 1, 1, 1, 3, 6.
 A196789 Binomial coefficients C(2*n+10,10).
@@ -1215,12 +1542,23 @@ A196827 Decimal expansion of the least x>0 satisfying 1/(1+x^2)=3*sin(x).
 A196828 Decimal expansion of the least x>0 satisfying 1/(1+x^2)=4*sin(x).
 A196829 Decimal expansion of the least x>0 satisfying 1/(1+x^2)=5*sin(x).
 A196830 Decimal expansion of the least x>0 satisfying 1/(1+x^2)=6*sin(x).
+A196832 Decimal expansion of the number c for which the curve y=1/(1+x^2) is tangent to the curve y=c*sin(x), and 0 < x < 2*Pi.
 A196836 a(n) = (1^n + 2^n +3^n + 4^n)/2.
+A196864 G.f. A(x) satisfies: A(x)^3 + A(-x)^3 = 2 and A(x)^-3 - A(-x)^-3 = -18*x.
+A196865 G.f. A(x) satisfies: A(x)^-3 + A(-x)^-3 = 2 and A(x)^3 - A(-x)^3 = 18*x.
+A196866 G.f. A(x) satisfies: A(x)^4 + A(-x)^4 = 2 and A(x)^-4 - A(-x)^-4 = -32*x.
+A196867 G.f. A(x) satisfies: A(x)^-4 + A(-x)^-4 = 2 and A(x)^4 - A(-x)^4 = 32*x.
+A196868 G.f. A(x) satisfies: A(x)^2 + A(-x)^2 = 2 and A(x)^3 - A(-x)^3 = 36*x.
+A196873 E.g.f. A(x) satisfies: A(x*cos(x)) = 1/cos(x).
 A196875 a(n) = a(n-4) + a(n-3) + a(n-2) + a(n-1) + (n-5).
 A196876 a(n) = a(n-no-1)+....+a(n-1)+(n-no-2) where no is the 'no+1'th order of the series and 'n' is the element number, here no=6.
 A196877 Decimal expansion of Pi/2*(Pi^2/12 + (log(2))^2).
 A196878 Decimal expansion of (Pi/8)*(6*zeta(3)+Pi^2*log(2)+4*log(2)^3).
+A196914 Decimal expansion of the number c for which the curve y=1/(1+x^2) is tangent to the curve y=c*cos(x), and 0 < x < 2*Pi.
+A196915 Decimal expansion of the slope (negative) at the point of tangency of the curves y=1/(1+x^2) and y=c*cos(x), where c is given by A196914.
 A196932 Decimal expansion of sinh(1)*cosh(1).
+A196958 E.g.f. satisfies: A(x) = Sum_{n>=0} 1/n! * Sum_{k=0..n} (-1)^(n-k) * C(n,k) * (1 + x/A(x)^k)^k.
+A196959 E.g.f. satisfies: A(x) = Sum_{n>=0} 1/n! * Sum_{k=0..n} (-1)^(n-k) * C(n,k) * (1 + x*A(x)^(2*k))^k.
 A196995 Determinant of Killing form K(x,y) of the Lie algebra sl(n,C) for n >=1.
 A197000 Decimal expansion of xo, where P=(xo,yo) is the point nearest O=(0,0) in which a line y=mx meets the curve y=1+cos(x) orthogonally.
 A197001 Decimal expansion of the slope of the line y=mx which meets the curve y=1+cos(x) orthogonally over the interval [0, 2*Pi] (as in A197000).
@@ -1234,15 +1572,18 @@ A197011 Decimal expansion of the slope of the line y=mx which meets the curve y=
 A197012 Decimal expansion of the shortest distance from x axis through (1,3) to y axis.
 A197014 Decimal expansion of the shortest distance from x axis through (2,3) to y axis.
 A197015 Decimal expansion of the shortest distance from x axis through (3,4) to y axis.
+A197020 Decimal expansion of the radius of the circle tangent to the curve y=cos(2x) at points (x,y) and (-x,y), where 0<x<1.
 A197031 Decimal expansion of the shortest distance from x axis through (1,sqrt(2)) to y axis.
 A197032 Decimal expansion of the x-intercept of the shortest segment from the positive x axis through (2,1) to the line y=x.
 A197033 Decimal expansion of the shortest distance from the x axis through (2,1) to the line y=x.
 A197034 Decimal expansion of the x-intercept of the shortest segment from the x axis through (3,1) to the line y=x.
 A197035 Decimal expansion of the shortest distance from the x axis through (3,1) to the line y=x.
 A197036 Decimal expansion of the Modified Bessel Function I of order 0 at 1.
+A197037 Decimal expansion of the modified Struve L-function of order 0 at 1.
 A197049 Number of n X 3 0..4 arrays with each element equal to the number its horizontal and vertical zero neighbors.
 A197070 Decimal expansion of the Dirichlet eta-function at 3.
 A197071 Decimal expansion of Pi/log(10).
+A197080 Continued fraction for zeta(Pi).
 A197083 Number of solutions to a+b+c = d+e+f with 0 < a <= n, 0 <= b,c,d,e,f <= n.
 A197110 Decimal expansion of Pi^4/120.
 A197111 Continued fraction for cube root of Pi and its inverse.
@@ -1331,6 +1672,7 @@ A197332 Decimal expansion of least x > 0 having sin(3*x) = sin(Pi*x/3)^2.
 A197333 Decimal expansion of least x > 0 having sin(3*x) = sin(Pi*x/4)^2.
 A197334 Decimal expansion of least x > 0 having cos(x) = cos(4*Pi*x)^2.
 A197335 Decimal expansion of least x > 0 having cos(x) = cos(3*Pi*x)^2.
+A197374 Pi(3): fundamental real period of the Dixonian elliptic functions sm(z) and cm(z).
 A197375 Decimal expansion of least x > 0 having sin(3*x) = sin(Pi*x/6)^2.
 A197376 Decimal expansion of least x>0 having sin(x)=(sin (x/2))^2.
 A197377 Decimal expansion of least x>0 having sin(x) = sin(x/3)^2.
@@ -1411,6 +1753,7 @@ A197585 Decimal expansion of least x > 0 having sin(2*Pi*x) = sin(x)^2.
 A197586 Decimal expansion of least x>0 having sin(3*Pi*x) = (sin x)^2.
 A197587 Decimal expansion of least x > 0 having sin(4*Pi*x) = sin(x)^2.
 A197588 Decimal expansion of the maximum of (cos(x))^2+(sin(3x))^2.
+A197589 Decimal expansion of least x>0 satisfying f(x)=m/2, where m is the maximal value of the function f(x)=cos(x)^2+sin(2x)^2.
 A197592 Decimal expansion of least x>0 having (cos(x))^2+(sin(2x))^2=1/2.
 A197595 Floor((6n+1/n)^n).
 A197596 a(n) = Floor((7n+1/n)^n).
@@ -1519,6 +1862,7 @@ A197848 Decimal expansion of greatest x having x^2+2x=4*cos(x).
 A197849 Decimal expansion of least x having x^2-2x=-2*cos(x).
 A197850 Decimal expansion of greatest x having x^2-2x=-2*cos(x).
 A197863 Smallest powerful number that is a multiple of n.
+A197870 Expansion of false theta series variation of Ramanujan theta function psi(x).
 A197878 a(n) = floor(2*(1 + sqrt(2))*n).
 A197881 Number of times n occurs in A197863.
 A197903 a(n) = ceiling((n+1/n)^4).
@@ -1530,6 +1874,7 @@ A197908 Ceiling((n+1/n)^9).
 A197909 Ceiling((n+1/n)^10).
 A197910 Ceiling((n+1/2)^n).
 A197916 Related to the periodic sequence A171654.
+A197953 a(n) = 1 + Sum_{d|n, d>1} d * a(n/d).
 A197972 a(n) = ceiling((n+1/3)^n).
 A197973 Ceiling((n+1/4)^n).
 A197974 Ceiling((n+1/5)^n).
@@ -1629,6 +1974,8 @@ A198238 Decimal expansion of least x having 3*x^2+4x=2*cos(x), negated.
 A198239 Decimal expansion of greatest x having 3*x^2+4x=2*cos(x).
 A198240 Decimal expansion of least x having 3*x^2+4x=3*cos(x), negated.
 A198241 Decimal expansion of greatest x having 3*x^2+4x=3*cos(x).
+A198242 G.f.: q-Cosh(x) evaluated at q=-x.
+A198243 G.f.: q-Sinh(x) evaluated at q=-x.
 A198263 a(n) = ceiling(n*sqrt(8)).
 A198265 a(n) = ceiling(n*sqrt(10)).
 A198266 a(n) = ceiling(n*sqrt(11)).
@@ -1641,6 +1988,11 @@ A198275 a(n) = 17*2^n - 1.
 A198276 a(n) = 19*2^n-1.
 A198286 a(n) = Sum_{d|n} (A053143(d) or smallest square divisible by d).
 A198294 Nonnegative values x of solutions (x, y) to the Diophantine equation x^2+(x+217)^2 = y^2.
+A198296 G.f.: exp( Sum_{n>=1} (x^n/n) / Product_{d|n} (1 - d*x^n) ).
+A198299 L.g.f.: Sum_{n>=1} (x^n/n) / Product_{d|n} (1 - d*x^n).
+A198301 G.f.: exp( Sum_{n>=1} (x^n/n) * Sum_{d|n} d*sigma(n/d,d) ).
+A198304 G.f.: exp( Sum_{n>=1} (x^n/n) / Product_{d|n} (1 - n*x^d/d) ).
+A198305 L.g.f.: Sum_{n>=1} (x^n/n) / Product_{d|n} (1 - n*x^d/d).
 A198306 Moore lower bound on the order of a (6,g)-cage.
 A198307 Moore lower bound on the order of a (7,g)-cage.
 A198308 Moore lower bound on the order of an (8,g)-cage.
@@ -1691,6 +2043,7 @@ A198404 a(n) = 8^n*n^8.
 A198410 a(n) = ((3^(n-1) + 1)^3 - 1)/3^n.
 A198411 a(n)= (4^(2^n) + 2^(2^n) + 1)/7.
 A198412 a(n) = (3^(6*n) - 2^(6*n))/35.
+A198413 G.f. satisfies: A(x) = exp( Sum_{n>=1} A(x)^n * A(x^n) * x^n/n ).
 A198414 Decimal expansion of x > 0 satisfying x^2 = 2*sin(x).
 A198415 Decimal expansion of x>0 having x^2 = 3*sin(x).
 A198416 Decimal expansion of x>0 having x^2=4*sin(x).
@@ -1737,6 +2090,8 @@ A198505 Decimal expansion of x>0 having 4*x^2+x=2*sin(x).
 A198506 Decimal expansion of x>0 having 4*x^2+x=3*sin(x).
 A198507 Decimal expansion of x>0 having 4*x^2+x=4*sin(x).
 A198517 Period 5: repeat [1,0,1,0,0].
+A198518 G.f. satisfies: A(x) = exp( Sum_{n>=1} A(x^n)/(1+x^n) * x^n/n ).
+A198520 G.f. satisfies: A(x) = exp( Sum_{n>=1} A(x)^n / A(x^n) * x^n/n ).
 A198539 Decimal expansion of x<0 having 4*x^2+2x=sin(x).
 A198540 Decimal expansion of x>0 having 4*x^2+2x=3*sin(x).
 A198541 Decimal expansion of x<0 having 4*x^2+3x=sin(x).
@@ -1871,6 +2226,8 @@ A198768 a(n) = 9*5^n-1.
 A198769 a(n) = (9*5^n-1)/4.
 A198770 a(n) = 11*5^n-1.
 A198771 a(n) = (11*5^n-1)/2.
+A198785 G.f. satisfies: A(x) = exp( Sum_{n>=1} A(x^n) / A(-x^n) * x^n/n ).
+A198786 G.f. satisfies: A(x) = 1 + 2*x*sqrt(A(x)/A(-x)).
 A198794 a(n) = 5*6^n - 1.
 A198795 a(n) = 7*6^n-1.
 A198796 a(n) = 3*6^n-1.
@@ -1922,7 +2279,10 @@ A198856 a(n) = 9*8^n - 1.
 A198857 a(n) = 10*8^n - 1.
 A198858 a(n) = 11*8^n-1.
 A198859 a(n) = 2*9^n-1.
+A198860 E.g.f. satisfies A(x) = 1/(1 - log(1 + x*A(x))).
 A198862 Sum of the n-th antidiagonal in the triangle A192011.
+A198864 a(0) = 1; a(n) = n + product_{i=0..n-1} a(i), n >= 1.
+A198865 E.g.f. satisfies: A(x) = 1 + sinh(x*A(x)^2).
 A198867 Decimal expansion of x > 0 satisfying x^2 + sin(x) = 1.
 A198868 Decimal expansion of x>0 satisfying 3*x^2+cos(x)=2.
 A198869 Decimal expansion of x>0 satisfying 2*x^2+2*cos(x)=3.
@@ -1943,6 +2303,11 @@ A198883 Decimal expansion of x>0 satisfying 2*x^2-4*cos(x)=-3.
 A198884 Decimal expansion of x>0 satisfying 2*x^2-4*cos(x)=-1.
 A198885 Decimal expansion of x>0 satisfying 2*x^2-4*cos(x)=1.
 A198886 Decimal expansion of x>0 satisfying 2*x^2-4*cos(x)=3.
+A198887 E.g.f. satisfies: A(x) = exp(x*A(x)^2*A(-x)).
+A198888 G.f. A(x) satisfies A(x) = (1 + x*A(x))*(1 + x^3*A(x)^4).
+A198891 Expansion of e.g.f. 1 / [ Sum_{n>=0} (-x)^(n*(n+1)/2) / (n*(n+1)/2)! ].
+A198892 E.g.f.: 1/[ Sum_{n>=0} (-x)^(n*(n+1)/2) / A000178(n) ] where A000178(n) = Product_{k=1..n} k!.
+A198916 G.f. satisfies: A(x) = Sum_{n>=0} n!*x^n*A(x)^(2*n).
 A198917 Decimal expansion of x>0 satisfying 3*x^2+cos(x)=3.
 A198918 Decimal expansion of x>0 satisfying 3*x^2+cos(x) = 4.
 A198919 Decimal expansion of x>0 satisfying 3*x^2+2*cos(x)=3.
@@ -1970,8 +2335,19 @@ A198940 Decimal expansion of x>0 satisfying 3*x^2-4*cos(x)=2.
 A198941 Decimal expansion of x>0 satisfying 3*x^2-4*cos(x)=3.
 A198942 Decimal expansion of x>0 satisfying 3*x^2-4*cos(x)=4.
 A198943 y-values in the solution to 10*x^2-9 = y^2.
+A198944 G.f.: A(x) = exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^3 * x^k*A(x)^k] * x^n/n ).
+A198945 G.f.: A(x) = exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^n * x^k*A(x)^k] * x^n/n ).
+A198946 G.f.: A(x) = exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^n * A(x)^k] * x^n/n ).
 A198947 x values in the solution to 11*x^2 - 10 = y^2.
 A198949 y-values in the solution to 11*x^2-10 = y^2.
+A198951 G.f. A(x) satisfies A(x) = (1 + x*A(x))*(1 + x^3*A(x)^3).
+A198952 G.f.: Sum_{n>=0} n! * 3^(n*(n-1)/2) * x^n / Product_{k=1..n} (1 + k*3^k*x).
+A198953 G.f. satisfies A(x) = (1 + x*A(x)) * (1 + x*A(x)^3).
+A198955 q-expansion of modular form t_{3B}.
+A198956 q-expansion of modular form psi_0^4/t_{3B}.
+A198957 G.f. satisfies: A(x) = (1 + x*A(x))*(1 + x^2*A(x)^4).
+A198958 q-expansion of modular form psi_0^6/t_{3B}^2.
+A198959 a(1) = 2, a(n+1) = a(n)^2 - n.
 A198960 a(n) = 3*9^n-1.
 A198961 a(n) = 4*9^n-1.
 A198962 a(n) = 5*9^n-1.
@@ -2008,6 +2384,7 @@ A199000 Decimal expansion of x>0 satisfying 4*x^2-4*cos(x)=-3.
 A199001 Decimal expansion of x>0 satisfying 4*x^2-4*cos(x)=-1.
 A199002 Decimal expansion of x>0 satisfying 4*x^2-4*cos(x)=1.
 A199003 Decimal expansion of x>0 satisfying 4*x^2-4*cos(x)=3.
+A199015 G.f.: 1/(1-x) * Product_{n>=1} (1 - x^(2*n))^2/(1 - x^(2*n-1))^2.
 A199018 a(n) = (3*11^n - 1)/2.
 A199019 a(n) = 3*11^n - 1.
 A199020 a(n) = 4*11^n-1.
@@ -2060,6 +2437,9 @@ A199079 Decimal expansion of x>0 satisfying 3*x^2+sin(x)=2.
 A199080 Decimal expansion of x < 0 satisfying x^2 + 2*sin(x) = 1.
 A199081 Decimal expansion of x > 0 satisfying x^2 + 2*sin(x) = 1.
 A199083 Decimal expansion of x>0 satisfying x^2 + 2*sin(x) = 2.
+A199102 G.f. satisfies: A(x) = exp( Sum_{n>=1} x^n/n * Sum_{k=0..n} C(n,k)*A(x^(n+k)) ).
+A199103 G.f. satisfies: A(x) = exp( Sum_{n>=1} (1+x)^n * A(x^n) * x^n/n ).
+A199104 G.f. satisfies: A(x) = exp( Sum_{n>=1} A(x^n)/(1-x)^n * x^n/n ).
 A199106 a(n) = 4*12^n - 1.
 A199107 a(n) = 5*12^n - 1.
 A199108 a(n) = 4*3^n + 1.
@@ -2071,6 +2451,7 @@ A199113 a(n) = (11*3^n+1)/2.
 A199114 a(n) = 11*3^n+1.
 A199115 a(n) = 5*4^n+1.
 A199116 a(n) = 6*4^n + 1.
+A199137 G.f. satisfies: A(x) = exp( Sum_{n>=1} C(2*n,n)/2 * A(x^n) * x^n/n ).
 A199150 Decimal expansion of x<0 satisfying 3*x^2+sin(x)=3.
 A199151 Decimal expansion of x>0 satisfying 3*x^2+sin(x)=3.
 A199152 Decimal expansion of x<0 satisfying 3*x^2+2*sin(x)=1.
@@ -2083,6 +2464,8 @@ A199158 Decimal expansion of x<0 satisfying 3*x^2+3*sin(x)=1.
 A199159 Decimal expansion of x>0 satisfying 3*x^2+3*sin(x)=1.
 A199160 Decimal expansion of x<0 satisfying 3*x^2+3*sin(x)=2.
 A199161 Decimal expansion of x>0 satisfying 3*x^2+3*sin(x)=2.
+A199163 E.g.f.: Product_{n>=1} 1/(1 - x^n/n!)^(2^n).
+A199164 G.f.: exp( Sum_{n>=1} (x^n/n) / [Sum_{k=0..n} C(n,k)^2*(-x)^k] ).
 A199170 Decimal expansion of x<0 satisfying x^2+x*cos(x)=1.
 A199171 Decimal expansion of x>0 satisfying x^2+x*cos(x)=1.
 A199172 Decimal expansion of x<0 satisfying x^2+x*cos(x)=2.
@@ -2103,6 +2486,7 @@ A199186 Decimal expansion of x<0 satisfying x^2+3*x*cos(x)=3.
 A199187 Decimal expansion of x>0 satisfying x^2+3*x*cos(x)=3.
 A199188 Decimal expansion of x < 0 satisfying 2*x^2+x*cos(x) = 1.
 A199189 Decimal expansion of x>0 satisfying 2*x^2+x*cos(x)=1.
+A199202 E.g.f. satisfies: A(x) = exp( x*(A(x) + 1/A(-x))/2 ).
 A199207 a(n) = 7*4^n+1.
 A199208 a(n) = 9*4^n+1.
 A199209 a(n) = 10*4^n+1.
@@ -2113,6 +2497,9 @@ A199213 a(n) = (3*5^n+1)/2.
 A199214 a(n) = 3*5^n+1.
 A199215 a(n) = 4*5^n + 1.
 A199216 a(n) = 6*5^n+1.
+A199247 G.f. satisfies: A(x) = (1 + x*A(x))*(1 + x^2*A(x)^3 + x^3*A(x)^4).
+A199248 G.f. satisfies: A(x) = exp( Sum_{n>=1} [Sum_{k=0..2*n} A027907(n,k)^2 * x^k * A(x)^k]* x^n/n ), where A027907 is the triangle of trinomial coefficients.
+A199257 G.f. satisfies: A(x) = exp( Sum_{n>=1} [Sum_{k=0..2*n} C(2*n,k)^2 * x^k * A(x)^k]* x^n/n ).
 A199264 Period 18: repeat (9,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8).
 A199265 Decimal expansion of x<0 satisfying 2*x^2+x*cos(x)=2.
 A199266 Decimal expansion of x>0 satisfying 2*x^2+x*cos(x)=2.
@@ -2195,6 +2582,8 @@ A199403 Binary XOR of (2^k - (-1)^k)/3 as k varies from 1 to n.
 A199404 x-values in the solution to 13*x^2 - 12 = y^2.
 A199405 y-values in the solution to 13*x^2 - 12 = y^2.
 A199406 The number of inequivalent ways to color the edges of a cube using at most n colors.
+A199409 G.f. satisfies: A(x) = Sum_{n>=0} A(x)^n * x^(n^2) * (1 - x^(2*n+1))/(1 - x).
+A199410 G.f. satisfies: A(x) = Sum_{n>=0} A(x)^n * x^(n*(n+1)/2) * (1 - x^(n+1))/(1 - x).
 A199411 a(n) = 8*6^n+1.
 A199412 a(n) = (9*6^n+1)/5.
 A199413 a(n) = 9*6^n+1.
@@ -2252,6 +2641,8 @@ A199470 Decimal expansion of x>0 satisfying x^2-3*x*sin(x)=3*cos(x).
 A199471 Decimal expansion of x>0 satisfying 2*x^2-x*sin(x)=cos(x).
 A199472 Decimal expansion of x>0 satisfying 2*x^2-x*sin(x)=2*cos(x).
 A199473 Decimal expansion of x>0 satisfying 2*x^2-x*sin(x)=3*cos(x).
+A199475 G.f. satisfies A(x) = Sum_{n>=0} x^n * (1 - A(x)^(2*n+2))/(1 - A(x)^2).
+A199480 E.g.f. exp(x*(1+log(1+x))/(1-log(1+x))).
 A199483 a(n) = 6*7^n+1.
 A199484 a(n) = (8*7^n+1)/3.
 A199485 a(n) = 8*7^n+1.
@@ -2274,6 +2665,9 @@ A199509 Decimal expansion of x>0 satisfying 3*x^2-2*x*sin(x)=2*cos(x).
 A199510 Decimal expansion of x>0 satisfying 3*x^2-2*x*sin(x)=3*cos(x).
 A199511 Decimal expansion of x>0 satisfying 3*x^2-3*x*sin(x)=cos(x).
 A199513 Decimal expansion of x>0 satisfying 3*x^2-3*x*sin(x)=2*cos(x).
+A199543 G.f.: A(x) = Sum_{n>=0} x^n * A(x)^(n*(n+1)/2) * (1 - A(x)^(n+1))/(1 - A(x)).
+A199544 G.f.: A(x) = Sum_{n>=0} x^n * A(x)^(n^2) * (1 - A(x)^(2*n+1))/(1 - A(x)).
+A199548 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (1 - A(x)^(2*n+1))/(1 - A(x)).
 A199550 Decimal expansion of the positive root of x^x^x = 2.
 A199552 a(n) = 4*8^n + 1.
 A199553 a(n) = 5*8^n+1.
@@ -2294,6 +2688,7 @@ A199567 a(n) = 7*9^n + 1.
 A199572 Number of round trips of length n on the cycle graph C_2 from any of the two vertices.
 A199573 Number of round trips of length n from any of the four vertices of the cycle graph C_4.
 A199575 a(n) = floor(Fibonacci(n)^(1/4)).
+A199576 E.g.f. satisfies: A(x) = 1 + Sum_{n>=1} 2*cosh(n*x) * (x*A(x))^(n^2).
 A199579 Average number of round trips of length n on the Laguerre graph L_4.
 A199589 Decimal expansion of the greatest root of 6x^3 - 6x - 2 = 0.
 A199590 Decimal expansion (unsigned) of the greatest root of 6x^3 + 18x^2 + 12x + 2 = 0.
@@ -2314,6 +2709,7 @@ A199609 Decimal expansion of least x>0 satisfying x^2+3*x*cos(x)=3*sin(x).
 A199610 Decimal expansion of greatest x satisfying x^2+3*x*cos(x)=3*sin(x).
 A199611 Decimal expansion of least x satisfying x+4*cos(x)=0.
 A199612 Decimal expansion of greatest x satisfying x + 4*cos(x) = 0.
+A199613 Decimal expansion of least x satisfying x^2+4*x*cos(x)=sin(x) (negated).
 A199614 Decimal expansion of greatest x satisfying x^2+4*x*cos(x)=sin(x).
 A199615 Decimal expansion of least x satisfying x^2 + 4*x*cos(x) = 2*sin(x).
 A199616 Decimal expansion of greatest x satisfying x^2+4*x*cos(x)=2*sin(x).
@@ -2330,6 +2726,7 @@ A199626 G.f.: (1+x)^(2*g)*(1+x^3)^(3*g)/((1-x^2)*(1-x^4))-x^(2*g)*(1+x)^4/((1-x^
 A199627 G.f.: (1+x)^(2*g)*(1+x^3)^(3*g)/((1-x^2)*(1-x^4))-x^(2*g)*(1+x)^4/((1-x^2)*(1-x^4)) for g=1.
 A199628 G.f.: (1+x)^(2*g)*(1+x^3)^(3*g)/((1-x^2)*(1-x^4))-x^(2*g)*(1+x)^4/((1-x^2)*(1-x^4)) for g=2.
 A199629 G.f.: (1+x)^(2*g)*(1+x^3)^(3*g)/((1-x^2)*(1-x^4))-x^(2*g)*(1+x)^4/((1-x^2)*(1-x^4)) for g=3.
+A199659 Expansion of q^(1/4) * (eta(q) / eta(q^3))^3 in powers of q.
 A199661 Decimal expansion of x>0 satisfying 2*x^2+2*x*cos(x)=3*sin(x).
 A199662 Decimal expansion of x<0 satisfying 3*x+cos(x)=0.
 A199663 Decimal expansion of x>0 satisfying 3*x^2+x*cos(x)=2*sin(x).
@@ -2339,6 +2736,8 @@ A199666 Decimal expansion of x<0 satisfying 3*x+2*cos(x)=0.
 A199667 Decimal expansion of x<0 satisfying 3*x^2+2*x*cos(x)=sin(x).
 A199668 Decimal expansion of x>0 satisfying 3*x^2+2*x*cos(x)=3*sin(x).
 A199669 Decimal expansion of x>0 satisfying 3*x^2+2*x*cos(x)=4*sin(x).
+A199670 E.g.f.: d/dx Series_Reversion( Sum_{n>=0} (-x)^(3*n)/(3*n)! - exp(-x) ).
+A199675 Expansion of e.g.f. 1/(exp(-x) - Sum_{n>=0} (-x)^(3*n+2)/(3*n+2)!).
 A199677 a(n) = 8*9^n+1.
 A199678 a(n) = 10*9^n + 1.
 A199679 a(n) = (11*9^n+1)/4.
@@ -2429,6 +2828,11 @@ A199798 y-values in the solution to 17*x^2 + 16 = y^2.
 A199802 G.f.: 1/(1-2*x+2*x^2-x^3+x^4).
 A199803 G.f.: 1/(1 + x - x^2 - x^3 + x^4).
 A199804 G.f.: 1/(1+x+x^3).
+A199805 G.f.: 1/(1 + x + 5*x^2 - x^3 + x^4).
+A199813 G.f.: exp( Sum_{n>=1} A000984(n)*A000172(n) * x^n/n ), which involves central binomial coefficients (A000984) and Franel numbers (A000172).
+A199814 Decimal expansion of x value of the unique pairwise intersection on (0,1) of distinct order 5 power tower functions with parentheses inserted.
+A199816 G.f.: exp( Sum_{n>=1} A000984(n)*A000172(n)/4 * x^n/n ), which involves central binomial coefficients (A000984) and Franel numbers (A000172).
+A199822 G.f. A(x) satisfies A(A(x))=(1-4*x-sqrt(1-8*x))/(8*x).
 A199853 Expansion of (1-3*x+x^3)/(1-2*x-x^2+x^3).
 A199861 The decimal expansion (unsigned) of the value of d that maximizes the Brahmagupta expression given below.
 A199862 Decimal expansion of x>0 satisfying 4*x^2-x*cos(x)=4*sin(x).
@@ -2443,6 +2847,13 @@ A199870 Decimal expansion of x>0 satisfying 4*x^2-3*x*cos(x)=2*sin(x).
 A199871 Decimal expansion of x > 0 satisfying 4*x^2 - 3*x*cos(x) = sin(x).
 A199872 Decimal expansion of x>0 satisfying 4*x^2-4*x*cos(x)=3*sin(x).
 A199873 Decimal expansion of x>0 satisfying 4*x^2-4*x*cos(x)=sin(x).
+A199874 G.f. satisfies A(x) = (1 + x*A(x)^2)*(1 + x^2*A(x)^2).
+A199875 G.f. satisfies: A(x) = exp( Sum_{n>=1} [Sum_{k=0..n} C(n,k)^3 * x^k] * x^n*A(x)^n/n ).
+A199876 G.f. satisfies: A(x) = (1 + x*A(x)^3)*(1 + x^2*A(x)^3).
+A199877 G.f. satisfies: A(x) = (1 + x*A(x)^4)*(1 + x^2*A(x)^4).
+A199879 Continued fraction for x value of the unique pairwise intersection on (0,1) of distinct order 5 power tower functions with parentheses inserted.
+A199880 Engel expansion of x value of the unique pairwise intersection on (0,1) of distinct order 5 power tower functions with parentheses inserted.
+A199918 Expansion of false theta series variation of Euler's pentagonal number series in powers of x.
 A199923 a(n) = Sum_{k=0..3^(n-1)} gcd(k,3^(n-1)) for n > 0 and a(0) = 1.
 A199925 Number of sequences of n coin flips that win on the last flip, if the sequence of flips ends with (0,0,1,1).
 A199926 Number of sequences of n coin flips that win on the last flip, if the sequence of flips ends with (1,1,1,1).
