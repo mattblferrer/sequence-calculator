@@ -245,6 +245,13 @@ The same script makes the rows of RC, where the formulas can also have earlier t
 words, such as "smallest number not yet used that ...". The whole family takes about an hour. If a run of a family is
 interrupted, the same command goes on where it stopped, as for power series.
 
+After calculations got faster, this looks for a larger n for the formulas in the table, without a new fit. It takes about
+45 minutes:
+
+```powershell
+python scripts/formulas.py --largest build\native\fit_formula
+```
+
 The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
 almost all of it to compare digits:
 

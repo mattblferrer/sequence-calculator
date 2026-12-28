@@ -7,6 +7,7 @@
 #include "num/num.hpp"
 
 BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits);  // checks the size before multiplying
+void tick_product(ll a_limbs, ll b_limbs, Limits &limits);         // the work of a * b
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits);  // the work of a / b or a % b
 void tick_division(ll a_limbs, ll b_limbs, Limits &limits);
 BigInt big_pow(BigInt base, ll exponent, Limits &limits);          // exponent >= 0

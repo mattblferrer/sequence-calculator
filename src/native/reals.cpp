@@ -117,11 +117,11 @@ static BigInt exp_fixed(const BigInt &m, int w, int s, Limits &limits) {
     for (ll k = 1; !term.is_zero(); k++) {
         term = (term * y).shift(-w) / k;
         sum += term;
-        limits.tick(1 + (ll)y.a.size() * (ll)term.a.size() / 8);
+        tick_product((ll)y.a.size(), (ll)term.a.size(), limits);
     }
     for (int i = 0; i < s; i++) {
         sum = (sum * sum).shift(-w);
-        limits.tick(1 + (ll)sum.a.size() * (ll)sum.a.size() / 8);
+        tick_product((ll)sum.a.size(), (ll)sum.a.size(), limits);
     }
     return sum;
 }
@@ -194,7 +194,7 @@ Ball Reals::log(const Ball &x) const {
     for (ll j = 0; !power.is_zero(); j++) {
         sum += power / (2 * j + 1);
         power = (power * u_squared).shift(-w);
-        limits.tick(1 + (ll)power.a.size() * (ll)power.a.size() / 8);
+        tick_product((ll)power.a.size(), (ll)u_squared.a.size(), limits);
     }
     const BigInt log_2 = log_2_digits(9LL * w + 3, limits) / 1000;
     const BigInt center = (sum * 2 + log_2 * k).shift(-g);
@@ -218,7 +218,8 @@ pair<Ball, Ball> Reals::sine_and_cosine(const Ball &x) const {
         sine_term = -(sine_term * t_squared).shift(-w) / ((2 * j) * (2 * j + 1));
         cosine += cosine_term;
         sine += sine_term;
-        limits.tick(1 + (ll)t_squared.a.size() * (ll)t_squared.a.size() / 4);
+        for (const BigInt *term : {&cosine_term, &sine_term})
+            tick_product((ll)term->a.size(), (ll)t_squared.a.size(), limits);
     }
     // both have derivatives of at most 1
     const BigInt radius = x.radius + BigInt(3);

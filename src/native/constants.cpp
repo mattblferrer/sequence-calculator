@@ -1150,11 +1150,14 @@ private:
         optional<Number> s;
         if (fraction) skip_argument();
         else s = sum();
+        const bool only_s = name == "zeta" && text[at] == ')';
         const Argument a = name == "zeta" && accept(',') ? constant_argument() : Argument(1, 1, precision);
         const ll m = accept(',') ? whole_number() : 0;
         if (m > 50 || !accept(')')) fail();
         if (fraction) {
             if (fraction->first == fraction->second && name == "zeta") fail();
+            // 4 to 10 times as fast as the general method
+            if (only_s && fraction->second == 1 && fraction->first >= 2) return zeta(fraction->first, precision);
             const Argument exact(fraction->first, fraction->second, precision);
             if (name == "L") return l_function(first, exact, (int)m, precision);
             return zeta_derivatives(exact, {{a, 1}}, (int)m, precision)[(size_t)m];

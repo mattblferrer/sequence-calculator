@@ -3,6 +3,7 @@ these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
+       python scripts/formulas.py --largest path/to/fit_formula [output folder]     only raises the largest n
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
 state as a fact, and for RC oeis_rules.py also rules in words, such as "smallest number that ...". The program
@@ -13,6 +14,9 @@ and the script says why. Lines of other sequences stay as they are.
 A whole family takes 1 to 3 hours. The answers of fit_formula are kept in reference/fitted, so if the run is interrupted,
 the same command goes on where it stopped.
 
+With --largest, it keeps the formulas of the table and looks for a larger n that is still practical, which helps after the
+calculations got faster.
+
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A001146,0,formula,,20,,2^(2^n)
@@ -21,6 +25,8 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            explained in src/native/formulas.cpp
 """
 
+import csv
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -76,7 +82,31 @@ def rows_for(tool, entries, recurrences=False):
     return lines, left_out
 
 
+def raise_largest(tool, output):
+    rows = [row for path in sorted(OUTPUT.glob("*.csv")) for row in csv.DictReader(path.open(encoding="utf-8"))
+            if row["kind"] == "formula" and row["coefficients"]]
+    questions = "".join("\t".join([row["sequence"], row["offset"], row["first_terms"], row["coefficients"],
+                                   row["formula"]]) + "\n" for row in rows)
+    result = subprocess.run([str(Path(tool).resolve()), "--largest"], input=questions, check=True, capture_output=True,
+                            text=True, encoding="utf-8")
+    lines, larger = [], []
+    for row, answer in zip(rows, result.stdout.splitlines(), strict=True):
+        id, largest = answer.split("\t")
+        if id != row["sequence"]:
+            sys.exit(f"fit_formula answered for {id} instead of {row['sequence']}")
+        if largest != row["coefficients"]:
+            larger.append(id)
+        lines.append((int(id[1:]), csv_line([id, row["offset"], "formula", row["status"], largest, row["first_terms"],
+                                             row["formula"]])))
+    ids = {id for id, _ in lines}
+    output.mkdir(parents=True, exist_ok=True)
+    write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+    print(f"{len(larger)} of {len(rows)} formulas with a largest n go further now")
+
+
 def main():
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "--largest":
+        return raise_largest(sys.argv[2], Path(sys.argv[3]) if len(sys.argv) == 4 else OUTPUT)
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits

@@ -17,7 +17,7 @@ struct Constant {
     string expression;  // see constants.hpp
 };
 
-// What an expression can use, how many decimal places that alone gets to in 3 to 8 seconds, and how it works
+// What an expression can use, how many decimal places that alone gets to in 2 to 4 seconds on the page, and how it works
 struct Ingredient {
     string name;
     ll places;
@@ -25,44 +25,44 @@ struct Ingredient {
 };
 
 static const vector<Ingredient> INGREDIENTS{
-    {"pi", 700000, "pi comes from the Chudnovsky series, with about 14 digits from each term."},
+    {"pi", 1000000, "pi comes from the Chudnovsky series, with about 14 digits from each term."},
     {"e", 1000000, "e is the sum of 1 / k!, added up in halves of similar size."},
     {"phi", 1000000, "phi is (1 + sqrt(5)) / 2, with the square root by Newton's method."},
-    // with one more, a power of 2 in the algorithm doubles, and it takes 10 seconds instead of 4
-    {"gamma", 28400, "gamma, Euler's constant, comes from Brent and McMillan's algorithm: a quotient of two sums, minus a "
+    // with one more, a power of 2 in the algorithm doubles, and it takes about twice as long
+    {"gamma", 56800, "gamma, Euler's constant, comes from Brent and McMillan's algorithm: a quotient of two sums, minus a "
      "logarithm."},
-    {"zeta3", 200000, "zeta(3) comes from the series of Amdeberhan and Zeilberger, with 3 digits from each term."},
-    {"catalan", 60000, "Catalan's constant comes from a series of Lupas, where each term is about 1/4 of the one before."},
+    {"zeta3", 500000, "zeta(3) comes from the series of Amdeberhan and Zeilberger, with 3 digits from each term."},
+    {"catalan", 150000, "Catalan's constant comes from a series of Lupas, where each term is about 1/4 of the one before."},
     {"glaisher", 10010, "The 12th root of 4 pi e^(gamma + 12 S / pi^2), where S is the sum of (-1)^(k+1) log(k) / k^2, with "
      "the method of Cohen, Rodriguez Villegas and Zagier."},
     {"khinchin", 6000, "Khinchin's constant comes from a series of Bailey, Borwein and Crandall, with the values of the zeta "
      "function at even numbers."},
-    {"dottie", 40000, "Newton's method for cos(x) = x, with twice as many digits in each step."},
+    {"dottie", 120000, "Newton's method for cos(x) = x, with twice as many digits in each step."},
     {"sqrt", 1000000, "The square root comes from Newton's method."},
     {"cbrt", 1000000, "The cube root comes from Newton's method."},
-    {"log", 100000, "The logarithm comes from the arithmetic-geometric mean."},
-    {"log(n)", 200000, "The logarithm comes from series for artanh(1/m), added up in halves of similar size."},
+    {"log", 250000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"log(n)", 500000, "The logarithm comes from series for artanh(1/m), added up in halves of similar size."},
     {"root", 1000000, "The root comes from Newton's method."},
-    {"power", 35000, "The power x^y is e^(y log(x))."},
-    {"exp", 40000, "The exponential function comes from its series, after halving the number many times."},
-    {"sin", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
-    {"cos", 40000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
-    {"tan", 25000, "The tangent is a quotient of sine and cosine, from the series of the cosine."},
-    {"arcsin", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
-    {"arccos", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
-    {"arctan", 20000, "The angle comes from sines and cosines, with three times as many digits in each step."},
-    {"sinh", 25000, "Hyperbolic functions come from the exponential function."},
-    {"cosh", 25000, "Hyperbolic functions come from the exponential function."},
-    {"tanh", 17000, "Hyperbolic functions come from the exponential function."},
-    {"arcsinh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
-    {"arccosh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
-    {"arctanh", 100000, "The logarithm comes from the arithmetic-geometric mean."},
-    {"Gamma", 30000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
+    {"power", 130000, "The power x^y is e^(y log(x))."},
+    {"exp", 160000, "The exponential function comes from its series, after halving the number many times."},
+    {"sin", 150000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"cos", 150000, "Sine and cosine come from the series of the cosine, after halving the angle many times."},
+    {"tan", 100000, "The tangent is a quotient of sine and cosine, from the series of the cosine."},
+    {"arcsin", 60000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arccos", 60000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"arctan", 60000, "The angle comes from sines and cosines, with three times as many digits in each step."},
+    {"sinh", 100000, "Hyperbolic functions come from the exponential function."},
+    {"cosh", 100000, "Hyperbolic functions come from the exponential function."},
+    {"tanh", 60000, "Hyperbolic functions come from the exponential function."},
+    {"arcsinh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arccosh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"arctanh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
+    {"Gamma", 80000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
     {"zeta", 20000, "The zeta function comes from an alternating series, with the method of Cohen, Rodriguez Villegas and "
      "Zagier."},
     {"zeta(s,a,m)", 10010, "Zeta functions and their derivatives come from the Euler-Maclaurin formula, with a bound for the "
      "error."},
-    {"solve", 500000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
+    {"solve", 1000000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
      "there is exactly one."},
     {"series", 0, "The terms of sum(f,s) and product(f,s) are for k = s, s + 1, and so on. If they get small fast, it "
      "ends when a bound for their size proves that the rest doesn't matter. If not, the rest comes from a power series in 1/k "
