@@ -16,7 +16,7 @@ namespace {
 using Row = vector<char>;  // from left to right
 
 // For a sequence where a term alone takes about as long as the list of all: the list, and a few terms alone
-void check_list(int id, const vector<Num> &expected) {
+void check_all_terms(int id, const vector<Num> &expected) {
     const NativeSequence &sequence = *find_native(id);
     const ll last = sequence.offset + (ll)expected.size() - 1;
     vector<Num> listed;
@@ -68,7 +68,7 @@ Num in_binary(const Row &row) {
 void check_cells(int id, const vector<Row> &rows) {
     vector<Num> cells;
     for (const Row &row : rows) cells.insert(cells.end(), row.begin(), row.end());
-    check_list(id, cells);
+    check_all_terms(id, cells);
 }
 
 vector<Row> halves(const vector<Row> &rows, Row (*half)(const Row &)) {
@@ -147,7 +147,7 @@ void test_counts(int rule, int last, const vector<pair<int, Num (*)(const Row &r
             next[i] = rule >> (4 * row[i - 1] + 2 * row[i] + row[i + 1]) & 1;
         row.swap(next);
     }
-    for (size_t i = 0; i < sequences.size(); i++) check_list(sequences[i].first, expected[i]);
+    for (size_t i = 0; i < sequences.size(); i++) check_all_terms(sequences[i].first, expected[i]);
 }
 
 Num on(const Row &row) { return count_on(row); }
@@ -249,7 +249,7 @@ void test_leftward() {
         expected.push_back(Num(x));
         x = bitwise(bitwise(x, x * 2, BitOp::Or, no_limits), x / 2, BitOp::Xor, no_limits);
     }
-    check_list(74890, expected);
+    check_all_terms(74890, expected);
 }
 
 void test_rhombus() {  // Pascal's rhombus itself, with last digits: T(n, k) is the sum of four terms above it
@@ -268,8 +268,8 @@ void test_rhombus() {  // Pascal's rhombus itself, with last digits: T(n, k) is 
         }
         counts.push_back(odd);
     }
-    check_list(59318, cells);
-    check_list(59319, counts);
+    check_all_terms(59318, cells);
+    check_all_terms(59319, counts);
 }
 
 void test_right_edge() {
@@ -404,7 +404,7 @@ void test_sand_piles() {
         product = next;
         for (int i = 0; i <= LAST - first; i++) sum[first + i] += product[i];
     }
-    check_list(56219, {sum.begin() + 1, sum.end()});
+    check_all_terms(56219, {sum.begin() + 1, sum.end()});
 }
 
 // ---- rings ----
@@ -676,7 +676,7 @@ void test_seeds() {
                 if (count == 2 && !cells.count(cell)) next.insert(cell);
             cells = next;
         }
-        check_list(id, populations);
+        check_all_terms(id, populations);
     }
 }
 
