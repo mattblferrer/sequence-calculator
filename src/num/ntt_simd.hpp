@@ -167,9 +167,9 @@ struct SimdNTT {
     }
 
     // the limbs mod P, with zeros up to length n, transformed
-    static vector<unsigned> transformed(const vector<int> &limbs, size_t n) {
+    static vector<unsigned> transformed(const int *limbs, size_t len, size_t n) {
         vector<unsigned> f(n);
-        copy(limbs.begin(), limbs.end(), f.begin());
+        copy(limbs, limbs + len, f.begin());
         const Factor one = factor(1);
         for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], multiply(Lanes::load(&f[i]), one));  // now below 2P
         transform(f);
@@ -177,13 +177,13 @@ struct SimdNTT {
     }
 
     // the same as NTT::convolve
-    static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {
-        const size_t size = x.size() + y.size() - 1;
+    static vector<unsigned> convolve(const int *x, size_t nx, const int *y, size_t ny) {
+        const size_t size = nx + ny - 1;
         size_t n = 2 * COUNT;
         while (n < size) n *= 2;
-        vector<unsigned> f = transformed(x, n);
-        const bool square = x == y;
-        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, n);
+        vector<unsigned> f = transformed(x, nx, n);
+        const bool square = x == y || (nx == ny && equal(x, x + nx, y));
+        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, ny, n);
         const vector<unsigned> &g = square ? f : other;
         const Factor inverse_n = factor(Mod::inverse(Mod::from((unsigned)n)));  // 2^32 / n, against the / 2^32
         for (size_t i = 0; i < n; i += COUNT)
@@ -192,6 +192,9 @@ struct SimdNTT {
         for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], reduce_once(Lanes::load(&f[i])));
         f.resize(size);
         return f;
+    }
+    static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {
+        return convolve(x.data(), x.size(), y.data(), y.size());
     }
 };
 
@@ -339,9 +342,14 @@ inline size_t simd_lanes() {
 
 // the same as NTT::convolve, in the fastest way that this computer can
 template <unsigned P>
-vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
+vector<unsigned> fast_convolve(const int *x, size_t nx, const int *y, size_t ny) {
 #ifdef HAS_SIMD_NTT
-    if (can_use_simd()) return SimdNTT<P>::convolve(x, y);
+    if (can_use_simd()) return SimdNTT<P>::convolve(x, nx, y, ny);
 #endif
-    return NTT<P>::convolve(x, y);
+    return NTT<P>::convolve(x, nx, y, ny);
+}
+
+template <unsigned P>
+vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
+    return fast_convolve<P>(x.data(), x.size(), y.data(), y.size());
 }

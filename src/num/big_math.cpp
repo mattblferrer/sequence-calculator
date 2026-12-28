@@ -10,8 +10,8 @@ BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
 
 void tick_product(ll x, ll y, Limits &limits) {
     // what the multiplication in big_integer.hpp costs: limb by limb if one factor is short, otherwise by NTT, which
-    // takes about 2 to 4 times as long for each unit of (x + y) log2(x + y) as one product of two limbs
-    limits.tick(1 + (min(x, y) <= 60 ? x * y : 4 * (x + y) * (ll)std::log2((double)(x + y))));
+    // takes about 2 to 4 times as long for each unit of (x + y) log2(x + y) as one old limb product
+    limits.tick(1 + (min(x, y) <= 100 ? (x * y + 2) / 3 : 4 * (x + y) * (ll)std::log2((double)(x + y))));
 }
 
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {

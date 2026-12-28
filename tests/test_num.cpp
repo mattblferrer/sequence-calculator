@@ -48,6 +48,27 @@ static void test_adding_in_place() {
     CHECK_EQUAL(x.to_string(), "-10000000006");
     x += BigInt(0);
     CHECK_EQUAL(x.to_string(), "-10000000006");
+    // -= in place: same sign, opposite sign, crossing zero, self-subtraction, and crossing the Limbs inline boundary
+    BigInt y("1000000000000000000000000000000000000000000000000000000000000000000000000000000000");  // 10^81 (> INLINE limbs)
+    BigInt z = y;
+    z -= BigInt(1);
+    CHECK_EQUAL(z.to_string(), string(81, '9'));
+    z += BigInt(1);
+    CHECK(z == y);
+    z -= y;
+    CHECK(z.is_zero() && z.sign == 1);
+    z -= z;
+    CHECK(z.is_zero() && z.sign == 1);
+    z = BigInt(5);
+    z -= y;
+    CHECK(z == -(y - BigInt(5)));
+    z -= BigInt(5);
+    CHECK(z == -y);
+    BigInt copy = y;
+    copy /= 100000;
+    CHECK_EQUAL(copy.to_string(), "1" + string(76, '0'));
+    CHECK_EQUAL(y.mod_small(97), 69);
+    CHECK_EQUAL((-y).mod_small(97), -69);
 }
 
 // The NTT against schoolbook multiplication, on random limbs and on the largest ones, where the sums are the largest.
@@ -61,7 +82,8 @@ static void test_ntt() {
         result.back() = max(result.back(), 1);
         return result;
     };
-    for (int n : {1, 2, 3, 31, 32, 33, 61, 64, 65, 200, 513})  // with 1 and 64 more, on both sides of a power of 2
+    // includes boundaries of Limbs::INLINE (8), the 64-bit column path (15/16), 64-limb chunks, and the NTT cutoff (100/101)
+    for (int n : {1, 2, 3, 8, 9, 15, 16, 31, 32, 33, 61, 64, 65, 100, 101, 200, 513})
         for (int m : {n, n + 1, n + 64, 5 * n})
             for (bool largest : {false, true}) {
                 const vector<int> x = limbs(n, largest), y = limbs(m, largest);
