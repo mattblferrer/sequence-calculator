@@ -1046,6 +1046,26 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | Sequence | Why |
   |---|---|
   | A025491 sums of the digits of Lucas numbers in base 11 | the b-file needs all Lucas numbers up to k = 2,528,952, about 80 billion steps, so it takes minutes |
+- **DF-6: 92 of the 100 are native.** All 370,436 published terms match. `check_native` takes about a minute for them.
+- **They are in `src/native/digit_maps.cpp`.**
+  - **Palindromes of the form a k^2 + b k + c** (A027574 to A028985, and A029806 in base 8) are searched from both ends:
+    the last j digits depend on k mod 10^j, and they fix the first j digits, so k is in a small range. For L digits, that
+    takes about 10^(L/4) steps. They go up to 26 digits, in about 2 seconds, and each digit more takes 3 times as long.
+  - **Digits of roots** (A029683 to A029693) are the last digit of an exact root of a whole number. For A029684 to
+    A029688, `check_native` takes 5 to 10 seconds each, as their b-files have 10,000 terms, and the root for n has n
+    digits after the point.
+  - **A029943** uses the formula of its entry, which says as a fact that the terms are the automorphic numbers times
+    powers of 10. A direct search up to 10^6 finds the same ones.
+  - **A028890:** by Carmichael's theorem, the product of the digits can only be 1, 2, 3, 5, 8, 21 or 144.
+- **Direct calculations for DF-6** are in `tests/test_digit_maps.cpp`, in 9 parts.
+- **Left out of DF-6:**
+
+  | Sequence | Why |
+  |---|---|
+  | A027572 palindromes n^2 + (n + 1)^2 | the b-file goes to 35 digits, so the search takes about 10^9 steps |
+  | A027676 to A027679 squares and roots of squares with only the digits 1, 4, 6 or 2, 4, 8 | the b-files and entries go to squares with 59 digits, and no fast enough method is known here |
+  | A028335 digits of the Mersenne primes | the b-file needs their exponents up to 82,589,933, which takes far too long to check with Lucas-Lehmer |
+  | A028987 and A028988 repdigits next to primes | they need primality proofs for numbers with up to 875 digits, and `is_prime` only goes to 64 bits |
 
 ## Cellular automata
 

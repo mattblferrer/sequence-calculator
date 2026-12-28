@@ -58,6 +58,7 @@ add_library(engine STATIC
   src/native/digit_patterns.cpp
   src/native/digit_powers.cpp
   src/native/digit_bases.cpp
+  src/native/digit_maps.cpp
   src/native/digit_searches.cpp
   src/native/digit_sequences.cpp
   src/native/digit_tools.cpp
