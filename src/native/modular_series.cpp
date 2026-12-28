@@ -543,6 +543,7 @@ vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const 
 static optional<pair<BigInt, BigInt>> small_fraction(const BigInt &x, const BigInt &m, Limits &limits) {
     static constexpr int EXTRA_DIGITS = 27;
     BigInt a = m, next_a = x, b, next_b = 1;
+    euclid_half(a, next_a, b, next_b, limits);
     while (2 * next_a.size() > m.size()) {
         // These steps can't go past a pair with a small a and b, because the quotient after it is far too large.
         if (const EuclidSteps steps = euclid_steps(a, next_a); steps.q != 0) {
