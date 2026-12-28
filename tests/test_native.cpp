@@ -6,6 +6,8 @@
 #include "check.hpp"
 #include "native/native.hpp"
 
+static Limits no_limits;
+
 static string value(int id, const string &n, ll max_digits = 1000000) {
     Limits limits(nullptr, 0, max_digits);
     try {
@@ -231,7 +233,7 @@ static void test_formulas() {
     CHECK_EQUAL(row_value("A000001,-1,formula,,,5 6,n", "1"), "1");
     CHECK_EQUAL(row_value("A000001,-5,formula,,,,n|n+100", "-3"), "97");  // -3 mod 2 = 1
     for (string bad : {"2*", "(n", "n)", "x+1", "2n", "F n", "binomial(n)", "|n", "n**2", "+n", "A(n)", "sum(k=1,n)",
-                       "sum(i=1,n,i)", "exp(x)"})
+                       "sum(d=1,n,d)", "exp(x)"})
         CHECK(!reads(formula_row(bad)));
     for (string bad : {"A000001,0,formula,,,,", "A000001,0,formula,,,n", "A000001,0,formula,proven,,,n",
                        "A000001,5,formula,,1,,n", "A000001,0,formula,,1 2,,n", "A000001,0,formula,,x,,n",
@@ -241,6 +243,173 @@ static void test_formulas() {
     CHECK_EQUAL(row_value("A000001,0,formula,,10,,n^2", "10"), "100");  // with the largest n
     CHECK_EQUAL(row_value("A000001,0,formula,,10,,n^2", "11"), "too large");
     CHECK(read_table_row("A000001,0,formula,,10,,n^2").largest == 10);
+}
+
+static void test_formulas_with_earlier_terms() {
+    const string factorials = "A000142,0,formula,,1000,1,n*a(n-1)";
+    CHECK_EQUAL(row_value(factorials, "0"), "1");
+    CHECK_EQUAL(row_value(factorials, "20"), "2432902008176640000");
+    CHECK_EQUAL(row_value(factorials, "1001"), "too large");
+    const vector<tuple<string, string, string>> samples{  // the row after "A000001,", n, value
+        {"5,formula,,100,3 4,a(n-1)+a(n-2)", "9", "18"},            // 3 4 7 11 18
+        {"-3,formula,,100,1,2*a(n-1)", "4", "128"},                 // a negative offset
+        {"1,formula,,1000,1 1,a(a(n-1))+a(n-a(n-1))", "100", "57"},  // places that depend on terms: A004001
+        {"0,formula,,100,1,\"sum(k=0,n-1,a(k)*a(n-1-k))\"", "10", "16796"},           // Catalan numbers
+        {"0,formula,,100,1,\"product(k=0,n-1,a(k))+1\"", "5", "1807"},                 // Sylvester's sequence
+        {"0,formula,,100,1 1,(2*n-1)*(a(n-1)+a(n-2))/n", "0", "1"},
+        {"0,formula,,100,0,a(n-1)+1|2*a(n-1)", "7", "14"},          // by n mod 2: 0 0 1 2 3 6 7 14
+        {"0,formula,,1000,1,floor(3*a(n-1)/2)+1", "8", "61"},        // 1 2 4 7 11 17 26 40 61
+        {"0,formula,,,0,a(floor(n/2))+n%2", "1000000000000000000", "24"},                // binary digits, by jumps
+        {"1,formula,,,0,n+a(floor(n/2))+a(ceiling(n/2))", "1048576", "20971520"},        // n log2(n) for powers of 2
+        {"1,formula,,,1,a(floor((n-1)/3))+a(n/2)", "2", "the recurrence needs a term below the offset"},
+        {"0,formula,,100,1,a(n)+1", "3", "the recurrence needs a term that isn't known yet"},
+        {"0,formula,,100,1,a(n+1)", "3", "the recurrence needs a term that isn't known yet"},
+        {"0,formula,,100,1,a(n-2)", "1", "the recurrence needs a term below the offset"},
+        {"0,formula,,100,1,a(n-1)/2", "1", "the formula doesn't give a whole number here"},
+        {"0,formula,,100,2,a(n-1)^2", "40", "too large"},
+    };
+    for (auto &[row, n, expected] : samples) CHECK_EQUAL(row_value("A000001," + row, n), expected);
+    // all terms at once, and the places of a term alone, where older terms aren't kept
+    for (string row : {"0,formula,,300,0 1 1,a(n-1)+n*a(n-3)", "0,formula,,300,1,1+a(n-1)+a(floor(n/2))",
+                       "1,formula,,300,1 1,a(n-a(n-1))+a(n-a(n-2))"}) {
+        const NativeSequence sequence = read_table_row("A000001," + row);
+        const vector<Num> terms = sequence.list(300, no_limits);
+        for (ll n = sequence.offset; n <= 300; n++)
+            CHECK_EQUAL(sequence.compute(n, no_limits).to_string(), terms[(size_t)(n - sequence.offset)].to_string());
+    }
+    CHECK(!read_table_row("A000001,0,formula,,,0,a(floor(n/2))+1").list);  // it doesn't need them all
+    for (string bad : {"0,formula,,,1,n*a(n-1)", "0,formula,,9,1,a(n-1", "0,formula,,9,1,a()", "0,formula,,9,1,a", ""})
+        CHECK(!reads("A000001," + bad));
+}
+
+// The functions for rules in words: conditions, digits, searches, and what a recurrence remembers
+static void test_rules() {
+    const auto formula = [](const string &text, const string &n) {
+        return row_value("A000001,-9,formula,,9223372036854775807,,\"" + text + "\"", n);
+    };
+    const vector<tuple<string, string, string>> samples{  // formula, n, value
+        {"(n<5)+10*(n<=5)+100*(n>5)+1000*(n>=5)+10000*(n=5)+100000*(n<>5)", "5", "11010"},
+        {"(n<5)+10*(n<=5)+100*(n>5)+1000*(n>=5)+10000*(n=5)+100000*(n<>5)", "4", "100011"},
+        {"if(n/2<7/3,1,2)", "4", "1"},
+        {"if(n=0,7,12/n)", "0", "7"},  // the other one, which divides by 0, isn't calculated
+        {"if(n=0,7,12/n)", "4", "3"},
+        {"and(n<>0,12/n=4)+2*or(n=0,12/n=4)+4*not(n=3)", "3", "3"},
+        {"and(n<>0,12/n=4)+2*or(n=0,12/n=4)+4*not(n=3)", "0", "6"},
+        {"isprime(n)", "2147483647", "1"},
+        {"isprime(n)", "-7", "0"},
+        {"gcd(n,30)+100*gcd(0,n)", "-9", "903"},
+        {"gcd(n,30)", "42", "6"},
+        {"gcd(6^30,4^20*n)", "3", "3221225472"},
+        {"max(n,3)*100+min(n,3)", "7", "703"},
+        {"maxof(k=1,n,k*(10-k))*100+minof(k=1,n,k*(10-k))", "9", "2509"},
+        {"maxof(k=1,n,k)", "0", "the formula takes the largest or smallest of no numbers"},
+        {"xor(n,10)*10000+bitor(n,10)*100+bitand(n,10)", "12", "61408"},
+        {"xor(2^100+n,2^100+2^70)-2^70", "5", "5"},
+        {"bitor(2^100,n)-2^100+bitand(2^100+6,n)", "3", "5"},
+        {"xor(n,1)*100+bitand(n,12)", "-3", "-388"},  // two's complement, with all bits set above
+        {"xor(n,2^70)", "-1", "too large"},
+        {"concat(n,concat(0,n))", "12", "1212"},
+        {"rebase(n,2,10)", "10", "1010"},
+        // sums and products that don't fit in 64 bits, but their terms do
+        {"sum(k=1,10,n)-10*n", "9223372036854775807", "0"},
+        {"product(k=1,5,n-k)-(n-1)*(n-2)*(n-3)*(n-4)*(n-5)", "4611686018427387904", "0"},
+        {"maxof(k=0,3,n+k)-n", "9223372036854775806", "3"},
+        {"least(k=n,k%4=2)-n", "9223372036854775807", "3"},
+        {"rebase(rebase(n^20,7,11),11,7)-n^20", "123", "0"},
+        {"rebase(n,2,3)", "0", "0"},
+        {"rebase(n,1,3)", "5", "the formula needs digits of n >= 0 in base b >= 2"},
+        {"sumdigits(k,n,10,k^2)", "345", "50"},
+        {"proddigits(k,n,10,max(k,1))", "3045", "60"},
+        {"sumdigits(k,2^100,2^10,k)", "0", "1"},
+        {"least(k=n+1,isprime(k))", "113", "127"},
+        {"greatest(k=n,k^2<=n)", "99", "9"},
+        {"greatest(k=n,k>n)", "3", "there is no such number"},
+        {"nth(k=1,n,gcd(k,10)=1)", "6", "13"},
+        {"nth(k=1,n,k>0)", "0", "there is no such number"},
+        {"sum(i=1,n,sum(j=1,i,sum(k=1,j,sum(m=1,k,1))))", "10", "715"},  // binomial(13, 4)
+    };
+    for (auto &[text, n, expected] : samples) CHECK_EQUAL(formula(text, n), expected);
+    // In a loop, numbers of 64 bits have their own quick calculation. With 1/2 in each term, it is the exact one.
+    const auto exactly = [](const string &text) { return "sum(k=0-20,20,(" + text + ")+1/2)-41/2"; };
+    for (string text : {"(n+k)%7", "floor((n+k)/7)", "ceiling((n*k)/9)", "floor(k/3)*k^3", "n*k-k^2", "n+k", "k^5*n", "abs(k-3)",
+                        "sign(k)*k", "-(n*k)", "if(k%2=0,n/2,k)", "max(k,n%10)-min(k,3)", "gcd(k,n)", "gcd(n*k,12)",
+                        "floor(sqrt(n+20+k))", "floor(sqrt(k^2))", "xor(k+20,n)", "bitor(k+20,n)-bitand(n,20+k)", "digitsum(n+20+k,3)",
+                        "isprime(n+k)", "and(k<3,n>=k)", "or(k=3,n<>k)", "not(k)", "(12*k)/6", "A000005(20+k+1)", "2^(k+20)",
+                        "round(k/2)", "floor(k/2+n/4)"})
+        for (string n : {"0", "8", "1000", "3037000500", "4611686018427387904", "9223372036854775784", "9223372036854775807"})
+            CHECK_EQUAL(formula("sum(k=0-20,20," + text + ")", n), formula(exactly(text), n));
+    for (string bad : {"if(n,1)", "and(n)", "least(k,n)", "least(n=1,n)", "nth(k=1,k)", "ways(n,n,1)", "ways(n,i<,1)", "n<", "n<=n<=n"})
+        CHECK(!reads("A000001,0,formula,,9,1,\"" + bad + "\""));
+
+    // All terms of a rule against a direct calculation
+    const auto check = [](const string &row, const vector<ll> &expected) {
+        const NativeSequence sequence = read_table_row("A000001," + row);
+        const vector<Num> terms = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
+        for (size_t i = 0; i < expected.size(); i++) CHECK_EQUAL(terms[i].to_string(), std::to_string(expected[i]));
+    };
+    const size_t count = 400;
+    vector<ll> recaman{0}, van_eck{0}, missing{1}, primes_first{1}, products{3, 4}, counts{1};
+    const auto has = [](const vector<ll> &terms, ll value) { return find(terms.begin(), terms.end(), value) != terms.end(); };
+    for (ll n = 1; n < (ll)count; n++) {
+        const ll down = recaman.back() - n;
+        recaman.push_back(down > 0 && !has(recaman, down) ? down : recaman.back() + n);
+        ll distance = 0;
+        for (ll i = n - 2; i >= 0 && !distance; i--)
+            if (van_eck[(size_t)i] == van_eck.back()) distance = n - 1 - i;
+        van_eck.push_back(distance);
+        ll next = 1;  // the least number that isn't there yet and has no divisor in common with the last one
+        while (has(primes_first, next) || gcd(next, primes_first.back()) != 1) next++;
+        primes_first.push_back(next);
+        counts.push_back(std::count(counts.begin(), counts.end(), counts.back()));
+    }
+    check("0,formula,,1000,0,\"if(and(a(n-1)-n>0,not(used(a(n-1)-n))),a(n-1)-n,a(n-1)+n)\"", recaman);
+    check("1,formula,,1000,0,\"if(before(a(n-1))>0,n-1-before(a(n-1)),0)\"", van_eck);
+    check("1,formula,,1000,1,\"least(k=1,and(not(used(k)),gcd(k,a(n-1))=1))\"", primes_first);
+    check("1,formula,,1000,1,count(a(n-1))", counts);
+    // The first sum goes on from that of the term before. The second can't, because used(k) changes.
+    vector<ll> sums{1}, different{1};
+    for (ll n = 2; n <= (ll)count; n++) {
+        ll sum = 0, used = 0;
+        for (ll k = 1; k < n; k++) sum += k * sums[(size_t)k - 1], used += has(different, k);
+        sums.push_back(1 + sum % 1000);
+        different.push_back(used + 1 + n % 3);
+    }
+    check("1,formula,,1000,1,\"1+sum(k=1,n-1,k*a(k))%1000\"", sums);
+    check("1,formula,,1000,1,\"sum(k=1,n-1,used(k))+1+n%3\"", different);
+    // Down from n, where the same sum starts for a(floor(n/2)) before that for n ends: a(n) = 3 a(floor(n/2)) + 6
+    CHECK_EQUAL(row_value("A000001,0,formula,,,1,\"sum(k=1,3,a(floor(n/2))+k)\"", "1000000"), std::to_string(4 * 3486784401LL - 3));
+    // a(n) = a(n-1) + b(n-1), where b has the numbers that aren't in a
+    while (missing.size() < count) {
+        ll other = 0;
+        for (size_t rank = 0; rank < missing.size();) rank += !has(missing, ++other);
+        missing.push_back(missing.back() + other);
+    }
+    check("1,formula,,1000,1,a(n-1)+complement(n-1)", missing);
+    // not a(i)*a(j)-1 for i < j
+    while (products.size() < 60) {
+        const auto is_product = [&](ll value) {
+            for (size_t j = 0; j < products.size(); j++)
+                for (size_t i = 0; i < j; i++)
+                    if (products[i] * products[j] - 1 == value) return true;
+            return false;
+        };
+        ll next = products.back() + 1;
+        while (is_product(next)) next++;
+        products.push_back(next);
+    }
+    check("1,formula,,1000,3 4,\"least(k=a(n-1)+1,not(ways(k,i<j,a(i)*a(j)-1)))\"", products);
+    // how many ways, with each kind of order: a(n) = n - 1, so a sum of two or three numbers
+    for (ll n = 1; n <= 12; n++) {
+        ll less = 0, at_most = 0, any = 0, three = 0;
+        for (ll i = 1; i < n; i++)
+            for (ll j = 1; j < n; j++) {
+                less += i < j && i + j == n, at_most += i <= j && i + j == n, any += i + j == n;
+                for (ll k = 1; k < n; k++) three += i <= j && j < k && i + j + k == n;
+            }
+        const string row = "1,formula,,1000,1 2,\"(ways(n,i<j,i+j)=" + std::to_string(less) + ")+(ways(n,i<=j,i+j)=" + std::to_string(at_most) +
+                           ")+(ways(n,i:j,i+j)=" + std::to_string(any) + ")+(ways(n,i<=j<k,i+j+k)=" + std::to_string(three) + ")\"";
+        if (n > 2) CHECK_EQUAL(row_value("A000001," + row, std::to_string(n)), "4");
+    }
 }
 
 static void test_registry() {
@@ -337,6 +506,8 @@ int main() {
     test_linear_recurrences();
     test_generating_functions();
     test_formulas();
+    test_formulas_with_earlier_terms();
+    test_rules();
     test_against_definitions();
     test_growing_sequences();
     test_large_values();

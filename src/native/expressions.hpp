@@ -18,8 +18,15 @@ struct Node {
     // function, or
     //   'u' 'p'  a sum or product over an index from parts[0] to parts[1]
     //   '|' ':'  the same over the divisors of parts[0]
-    // A formula in n also has 'P' pi. A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of
-    // something else, and
+    // A formula in n also has 'P' pi, 'T' an earlier term a(parts[0]) of the sequence itself, '<' and '=' that are 1 or 0,
+    // and
+    //   ';' '.'  a sum or product over the digits of parts[0] in base parts[1]
+    //   ']' '['  the largest and smallest value over an index, as for 'u'
+    //   'W' 'w'  the least or greatest index from parts[0] on for which parts[1] isn't 0
+    //   'k'      the one of rank parts[1] of the indices from parts[0] on for which parts[2] isn't 0
+    //   'o'      in how many ways parts[1] is parts[0]. After these come its indices, each 'v' and with all but the
+    //            first the relation to the one before: a part '<' or '~' for <=, or none
+    // A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of something else, and
     //   '&' '$'  a sum or product over an index that starts at parts[0] and has no end
     //   'X'      a product over an index that starts at parts[0], for a Dirichlet series
     //   'z'      the coefficient of x^parts[0] of A
@@ -37,8 +44,9 @@ struct FunctionName {
 };
 
 // They can have whole numbers, n and the other indices, n!, + - * / ^ % and brackets, sums and products, A000045(n) for a
-// term of a sequence, and these functions. A formula in n also has pi. A series also has x, A000045 for the series of a
-// sequence, and A or A(x^2) for the unknown series of an equation, with a(n) for its coefficients.
+// term of a sequence, and these functions. A formula in n also has pi, and a(n-1) for an earlier term of the sequence
+// itself, and conditions such as n<=5. A series also has x, A000045 for the series of a sequence, and A or A(x^2) for the
+// unknown series of an equation, with a(n) for its coefficients.
 // Throws a runtime_error if the text is anything else.
 Node read_expression(const string &text, const vector<FunctionName> &functions, bool series = false);
 
