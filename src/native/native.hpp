@@ -113,6 +113,9 @@ vector<optional<Num>> terms_from_known(const string &formula, ll offset, const v
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
 
+// automaton_table.cpp
+NativeSequence read_automaton(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
