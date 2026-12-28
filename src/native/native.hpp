@@ -142,6 +142,7 @@ vector<NativeSequence> digit_sequences();
 vector<NativeSequence> digit_searches();
 vector<NativeSequence> digit_patterns();
 vector<NativeSequence> digit_powers();
+vector<NativeSequence> digit_bases();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
