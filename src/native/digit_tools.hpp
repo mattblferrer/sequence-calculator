@@ -26,6 +26,24 @@ ComputeAll iterate(ll offset, string start, string (*step)(const string &, ll k,
 
 // Look and say: each run of equal digits becomes its length, written in the base, then the digit
 string say(const string &term, int base);
+// The same in base 10 as a step for "iterate", with the digit before the length, or reading the term from the right, or both
+string say_digit_first(const string &term, ll, Limits &);
+string say_from_right(const string &term, ll, Limits &);
+string say_digit_first_from_right(const string &term, ll, Limits &);
+
+// Another step: adds a number to the term, then writes the digits backward
+template <int ADDED>
+string add_then_reverse(const string &term, ll, Limits &) {
+    return strip_zeros(reversed(to_string(stoll(term) + ADDED)));
+}
+
+// How many numbers from 1 to x have only these digits, given in increasing order?
+i128 count_with_only(i128 x, const string &digits);
+// the least x >= 0 with count(x) >= n, if that is so for "high"
+Num least_with_count(i128 n, i128 high, const function<i128(i128 x)> &count);
+
+// How often each digit from 0 to 9 is in x, in 6 bits each
+unsigned long long digit_counts(ll x);
 
 // The digits of a constant, without the first few, cut into blocks that increase and never start with 0. A block has as
 // many digits as the one before if that makes it larger, and otherwise one more. If the digit after it is 0, that belongs

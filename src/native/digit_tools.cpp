@@ -73,6 +73,10 @@ string say(const string &term, int base) {
     return result;
 }
 
+string say_digit_first(const string &term, ll, Limits &) { return reversed(say(reversed(term), 10)); }
+string say_from_right(const string &term, ll, Limits &) { return say(reversed(term), 10); }
+string say_digit_first_from_right(const string &term, ll, Limits &) { return reversed(say(term, 10)); }
+
 string add_text(const string &x, const string &y) {
     string sum;
     int carry = 0;
@@ -107,6 +111,37 @@ vector<Num> increasing_blocks(const string &constant, size_t skipped, ll last, L
         }
         if ((ll)result.size() == last) return result;
     }
+}
+
+i128 count_with_only(i128 x, const string &digits) {
+    if (x < 1) return 0;
+    const string text = to_num(x).to_string();
+    const ll nonzero = (ll)digits.size() - (digits[0] == '0');
+    i128 count = 0, shorter = nonzero;  // with 1, 2, ... digits
+    for (size_t length = 1; length < text.size(); length++, shorter *= (ll)digits.size()) count += shorter;
+    for (size_t i = 0; i < text.size(); i++) {  // the same digits as x before place i, and a smaller one there
+        i128 rest = 1;
+        for (size_t j = i + 1; j < text.size(); j++) rest *= (ll)digits.size();
+        for (char digit : digits)
+            if (digit < text[i] && (i > 0 || digit != '0')) count += rest;
+        if (digits.find(text[i]) == string::npos) return count;
+    }
+    return count + 1;
+}
+
+Num least_with_count(i128 n, i128 high, const function<i128(i128 x)> &count) {
+    i128 low = -1;
+    while (high - low > 1) {
+        const i128 middle = low + (high - low) / 2;
+        (count(middle) >= n ? high : low) = middle;
+    }
+    return to_num(high);
+}
+
+unsigned long long digit_counts(ll x) {
+    unsigned long long counts = 0;
+    for (; x > 0; x /= 10) counts += 1ULL << (6 * (x % 10));
+    return counts;
 }
 
 }  // namespace digit_tools
