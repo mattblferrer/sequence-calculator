@@ -913,6 +913,34 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   recurrence of the look-and-say lengths, found with Berlekamp-Massey from 250 terms and checked mod a prime up to n =
   5,000, sums of powers of 2 mod n for the flimsy numbers, long division for the cycles, and Stephan's recurrence for
   A006583.
+- **DF-3: 94 of the 97 to do are native,** so 97 of the 100 in the batch. All 631,003 published terms match, 625,684 of
+  them in b-files. `check_native` takes about 10 seconds for them.
+- **They are in `src/native/digit_patterns.cpp`.** What it shares with `digit_sequences.cpp`, such as orders mod m and
+  look and say, moved to `digit_tools.cpp`.
+  - **Sets of digits:** numbers with a 9 or with an even digit come from bisection with a count of the numbers without
+    one, so they reach n = 10^18.
+  - **First digits** of 2^n and n! (A008952, A008905) and the length of n! come from a lower and an upper bound with 60
+    digits. If the two disagree, it stops with an error instead of a guess. 2^n reaches any n of 64 bits.
+  - **The last digit of n! that isn't 0** (A008904) comes from the digits of n in base 5.
+  - **Periods of 1/n** in bases 3 to 10 are the order of the base mod n, without the factors of n that divide the base.
+  - **Primitive modest numbers** (A007627) a 10^k + b need a b that divides 10^k - 1, so it only goes through these.
+  - **A008920** needs all i that give a small j = |i - (i backward)|, and these can be long. The entry says that j is at
+    least 9 10^(L/2 - 1) for an i with L digits, which is where the search ends.
+  - **Squarefree palindromes** (A012212) grow at both ends, and those that only differ in the names of the letters are
+    counted together.
+- **Direct calculations for DF-3** are in `tests/test_digit_patterns.cpp`, in 25 parts. Second methods: Gibbons's spigot
+  for the digits of pi, logarithms for first digits, Legendre's formula for digit sums, long division for periods, and
+  the substitutions 1 -> 2, 2 -> 21 for the Fibonacci words.
+- **Left out of DF-3:**
+
+  | Sequence | Why |
+  |---|---|
+  | A007498 periods that belong to a single prime | the b-file goes to periods of 6 digits, which needs prime tests of numbers that long |
+  | A007573 asymmetric palindromic squares | the entry doesn't define the families, and the b-file counts numbers with 231 digits |
+  | A007629 Keith numbers | the b-file has all 157 up to 45 digits |
+  | A009944 left-right numbers | the b-file goes to 13 digits, and the search over p and q takes too long without a better idea |
+  | A014367 Aronson's sequence in French | the terms after 73, 94, 280 and 548 don't fit the spelling of these ordinals, so the published terms can't be reproduced |
+  | A014843 a sum mod n of sums mod n | by its name, it equals A014836, but the published terms are 1 less at n = 4, 8, 16, 32 and 64 |
 
 ## b-files
 
