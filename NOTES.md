@@ -1006,6 +1006,32 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A009944 left-right numbers | the b-file goes to 13 digits, and the search over p and q takes too long without a better idea |
   | A014367 Aronson's sequence in French | the terms after 73, 94, 280 and 548 don't fit the spelling of these ordinals, so the published terms can't be reproduced |
   | A014843 a sum mod n of sums mod n | by its name, it equals A014836, but the published terms are 1 less at n = 4, 8, 16, 32 and 64 |
+- **DF-4: 97 of the 100 are native.** All 577,202 published terms match, 572,537 of them in b-files. `check_native`
+  takes about 40 seconds for them.
+- **They are in `src/native/digit_powers.cpp`,** except A022475, which is in `digit_searches.cpp` with the other
+  look-and-say sums.
+  - **The least k where b^k begins with n** (A018856 and others, also Fibonacci numbers, A020344) is the first multiple
+    of log10(b) whose fraction is in a range. A method like Euclid's algorithm finds it without trying each k, so
+    7^18839109 is no problem for n = 12345678. It searches a slightly smaller and a slightly larger range, and uses more
+    places until both give the same k. n goes up to 10^17, because expressions only take whole numbers of 64 bits.
+  - **A018232 and A018233:** m - k and m + k are divisors of a power of 10, and only a few of them can give a primitive
+    solution.
+  - **A016087** splits the digits into four quarters and looks for sums that cancel. Base 90 needs 16 digits and takes 2
+    seconds.
+  - **A018849 and A018885** try the digits of the root from the last one on. A018885 tries all roots with up to 21
+    digits, which proves the terms up to 9 10^40.
+  - **A022475:** with the digit first, the terms are those of A006751 backward, so Conway's pieces give their digit
+    sums.
+  - **A020665** is marked Unproven: nobody has proven that no larger power has no 0. It tries all powers with up to
+    3,000 digits.
+- **Direct calculations for DF-4** are in `tests/test_digit_powers.cpp`, in 18 parts.
+- **Left out of DF-4:**
+
+  | Sequence | Why |
+  |---|---|
+  | A016106 roots of palindromic squares that are "non-core" | the entry doesn't say what "non-core" means |
+  | A018785 happy numbers without the nines at the end | the published terms are wrong from n = 11 on: it has 888888, but 178 is right, as the formulas in A001273 also say |
+  | A023052 sums of equal powers of their digits | the b-file goes to 258 digits |
 
 ## b-files
 
