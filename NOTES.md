@@ -1138,10 +1138,26 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   columns on the left. Two programs agree. The first one compares all cells that can still matter. It is the first wrong
   term in an entry, so `check_native` now also reads `tools/wrong_terms.csv`. The direct test finds all periods up to 1750
   for up to 53 columns.
-- **The rest of the family is much more regular.** 3,500 of the other 3,942 are a rule and a reading that the name says. In a
-  trial in Python, all terms in their entries matched: 2,994 on the square grid with 320 different rules, and 506 on a
-  line. Those on the grid need a simulator for all 1,024 rules that count the four neighbors. Almost all their b-files
-  end at n = 126 to 128.
+- **Table-driven automata (CA-2 to CA-41): 3,563 more sequences in the table (`kind = "automaton"`, 134 KB) and A253908
+  in `plane_automata.cpp`,** so 3,656 of the 4,033 sequences in CA are native. `scripts/automata.py` reads the rules and
+  readings from the OEIS entries and checks every row with `check_native` against all published terms and b-files:
+  - **2D 5-neighbor outer totalistic (3,023):** Rules 0 to 1023 on the square grid, simulated in one quadrant using
+    4-fold symmetry, 64 cells at a time (`src/native/automaton_table.cpp`). An `outside` bit tracks the background for
+    odd rules, and unused tail bits in each word hold `outside`. Covers ON counts, partial sums, first differences,
+    stage `2n`, alternating ON/OFF counts, and the x-axis and diagonal in both directions and bases, up to stage 2,500
+    (1 to 2 seconds native).
+  - **1D elementary (517):** Rules 0 to 255, 64 cells at a time, up to row 300,000. Covers triangles of cells (including
+    inverted starts for A226463 and A226464), rows in base 2 and base 10, ON/OFF counts, partial sums, first differences,
+    and middle columns.
+  - **2D 3x3 parity rules (`OddRule`, 23):** counts `P(x, y)^n mod 2` in O(log n) up to `2^63 - 1` by splitting
+    `Q(x, y) * P(x, y)^b` into four parity cosets on the 15 nonzero 2x2 masks.
+  - **A253908** (partial sums of Rule 614, A072272) uses an O(log n) binary-digit sum in `plane_automata.cpp`, because
+    its b-file goes to n = 8,192.
+- **Direct calculations** for the table simulator are in `tests/test_automaton_table.cpp` (naive cell-by-cell 1D rows,
+  full-grid 2D simulation without symmetry or bit packing across the 64-bit word boundary at stage 72, and sparse
+  cell-by-cell `OddRule` simulation), and parser tests are in `tests/test_automata.py`.
+- **370 sequences remain in CA-2 to CA-41:** mostly non-standard 2D/3D/hexagonal/triangular automata described only in
+  comments, toothpick structures, and cyclic-universe periods (some with b-file periods near 10^12).
 
 ## b-files
 
