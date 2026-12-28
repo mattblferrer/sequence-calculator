@@ -703,6 +703,52 @@ void test_ant() {
     check_terms(94867, squares);
 }
 
+// The automaton of A006447 in a strip, with sets of cells. The period is the smallest one that all stages in the second
+// half have, where a stage is its new cells, counted from its first row, and how far down that is from the stage before.
+ll period_in_strip(int width, int stages) {
+    using Cell = pair<int, int>;
+    set<Cell> on{{0, 0}}, latest = on;
+    vector<pair<int, set<Cell>>> history;
+    int first = 0;
+    for (int stage = 0; stage < stages; stage++) {
+        map<Cell, vector<Cell>> touched;  // OFF cells, and which new cells are next to them
+        for (auto [row, column] : latest)
+            for (auto [down, right] : {Cell{1, 0}, Cell{-1, 0}, Cell{0, 1}, Cell{0, -1}}) {
+                const Cell cell{row + down, column + right};
+                if (cell.first >= 0 && cell.second >= 0 && cell.second < width && !on.count(cell))
+                    touched[cell].push_back({down, right});
+            }
+        set<Cell> allowed, outer;
+        for (auto &[cell, directions] : touched) {
+            if (directions.size() > 1) continue;
+            const auto [down, right] = directions[0];
+            const Cell one{cell.first + down + right, cell.second + right + down};
+            const Cell other{cell.first + down - right, cell.second + right - down};
+            if (on.count(one) || on.count(other)) continue;
+            allowed.insert(cell), outer.insert(one), outer.insert(other);
+        }
+        latest.clear();
+        for (const Cell &cell : allowed)
+            if (!outer.count(cell)) latest.insert(cell);
+        on.insert(latest.begin(), latest.end());
+        set<Cell> moved;
+        const int top = latest.begin()->first;
+        for (auto [row, column] : latest) moved.insert({row - top, column});
+        history.push_back({top - first, moved});
+        first = top;
+    }
+    for (int period = 1; period <= stages / 4; period++)
+        if (equal(history.begin() + stages / 2, history.end(), history.begin() + stages / 2 - period)) return period;
+    return 0;
+}
+
+void test_strip() {
+    for (int width = 1; width <= 53; width++) {  // the entry goes to 52
+        const ll period = period_in_strip(width, 7000);  // 0 for the long ones
+        if (period) CHECK_EQUAL(term(6447, width).to_string(), std::to_string(period));
+    }
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -711,6 +757,7 @@ int main(int argc, char **argv) {
                                    test_far_counts,   test_two_rules,    test_leftward,          test_rhombus,
                                    test_right_edge,   test_primes,       test_blocks,            test_others,
                                    test_sand_piles,   test_rings,        test_long_periods,      test_cycles_of_rule_90,
-                                   test_reversal,     test_plane,        test_seeds,             test_ant};
+                                   test_reversal,     test_plane,        test_seeds,             test_ant,
+                                   test_strip};
     return run_part(tests, argc, argv);
 }

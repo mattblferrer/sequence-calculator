@@ -952,7 +952,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 
 ## Cellular automata
 
-- **CA-1: 91 of the 99 are native.** All 582,472 published terms match, almost all of them in 51 b-files.
+- **CA-1: 92 of the 99 are native.** All 582,524 published terms match except one, and almost all are in 51 b-files.
   `check_native` takes 5 seconds for them. The batch is a mix, because it has the oldest entries:
   - **`elementary_automata.cpp`, 72:** rows of cells from a single ON cell. One class runs any of the 256 rules, 64 cells at
     a time, and an entry is a rule and what to read: the cells, their count, the middle, or a half as a number. Row
@@ -961,8 +961,8 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
     seven transforms of the primes by a rule, the blocks that a cell never goes through (A095950, A095951), and eight
     sequences that only have to do with automata.
   - **`automaton_cycles.cpp`, 10:** cycles on a ring of n cells. See below.
-  - **`plane_automata.cpp`, 9:** automata on the square grid, five of them from n in binary, three patterns of Seeds and an
-    ant.
+  - **`plane_automata.cpp`, 10:** automata on the square grid, five of them from n in binary, three patterns of Seeds, an
+    ant, and the Schrandt-Ulam rule in a strip.
 - **The definitions of A083843 and A085589 to A085596 aren't in their entries,** which only say "a certain class of
   automata" and name the paper of Martin, Odlyzko and Wolfram. So all rules that add multiples of a cell and its two
   neighbors, modulo 2 to 6, were compared with the terms. These fit all 28 to 50 terms of each entry:
@@ -980,22 +980,24 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   away for as long as the state still comes back. It has to fit in 64 bits, so n goes up to 130, or 82 modulo 3.
 - **A period of a diagonal of Rule 30 (A094605)** stays or doubles from one diagonal to the next, because each cell is the
   one above it, flipped if one of the two diagonals to the right is ON. The first 70 take 0.4 seconds.
-- **Direct calculations** are in `tests/test_automata.cpp`, in 24 parts, cell by cell. Most go further than the b-files.
+- **Direct calculations** are in `tests/test_automata.cpp`, in 25 parts, cell by cell. Most go further than the b-files.
   These don't: A051023 (to row 10,100 of 100,000), A072272, A079314 and Seeds (to stage 150 or 130), A095950 and A095951
-  (to blocks of 10 states), and the periods on rings that are longer than 30,000. For long periods, powers of matrices show that a state comes back after the period, and not after
-  the period without one of its primes.
+  (to blocks of 10 states), the periods on rings
+  that are longer than 30,000, and those in a strip that are longer than 1750. For long periods on rings, powers of
+  matrices show that a state comes back after the period, and not after the period without one of its primes.
 - **Left out:**
 
   | Sequence | Why |
   |---|---|
-  | A006447 period in a strip of n columns | a(25) seems to be wrong in the OEIS, see below |
   | A018189 population of "Triangle" | the entry has no definition, and says so |
   | A019539 to A019543 steps from one unit vector to the next | the entries have no definition. In a trial, no rule that adds up to three cells on each side modulo 2 fit |
   | A085588 periods of Rule 150 | the b-file goes to n = 1000, which needs the prime factors of numbers such as 2^499 - 1 |
 
-- **A006447(25) should be 124, not 62.** The other 51 terms match, up to a(52) = 26405, which only a right reading of the
-  rule can give. With 25 columns, the rows repeat after 124, and after 62 only in the 15 columns on the left. Two
-  programs agree. The first one compares all cells that can still matter. So the sequence isn't native.
+- **A006447(25) should be 124, not 62,** so the definition is used (D33). The other 51 terms match, up to a(52) = 26405,
+  which only a right reading of the rule can give. With 25 columns, the rows repeat after 124, and after 62 only in the 15
+  columns on the left. Two programs agree. The first one compares all cells that can still matter. It is the first wrong
+  term in an entry, so `check_native` now also reads `tools/wrong_terms.csv`. The direct test finds all periods up to 1750
+  for up to 53 columns.
 - **The rest of the family is much more regular.** 3,500 of the other 3,942 are a rule and a reading that the name says. In a
   trial in Python, all terms in their entries matched: 2,994 on the square grid with 320 different rules, and 506 on a
   line. Those on the grid need a simulator for all 1,024 rules that count the four neighbors. Almost all their b-files

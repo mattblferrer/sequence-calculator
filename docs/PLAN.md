@@ -186,7 +186,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
 | Digits of constants | 86 more, from CD-1, such as A002210 Khinchin's constant, A003957 the solution of cos(x) = x, and pi, e and square roots in bases 2 to 9 | New: `Real`, a number with a bound for its error, and expressions such as `22/7-pi` |
-| Cellular automata | 91 from CA-1, such as A070950 the cells of Rule 30, A071053 the ON cells of Rule 150, and A085587 the periods of Rule 90 on a ring | New: rows of 64 cells at a time, and polynomials modulo 2, 3 and 4 |
+| Cellular automata | 92 from CA-1, such as A070950 the cells of Rule 30, A071053 the ON cells of Rule 150, and A085587 the periods of Rule 90 on a ring | New: rows of 64 cells at a time, and polynomials modulo 2, 3 and 4 |
 | Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.
@@ -198,7 +198,7 @@ Check each template's stated limits, and whether its result is exact or modulo s
 - One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
 - A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
 - Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
-- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 14 with a wrong b-file, it is: see D24, D25, D28, D29 and D31.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 14 with a wrong b-file, it is: see D24, D25, D28, D29 and D31. For a wrong term in the entry of A006447, see D33.
 
 ### Each algorithm
 

@@ -120,6 +120,122 @@ NativeSequence seeds_from(int id, const vector<Word> &pattern) {
 
 // ---- an ant ----
 
+// ---- the Schrandt-Ulam automaton in a strip ----
+
+// Each cell that was just turned ON tries to turn its neighbors ON. That works for a cell Q if only one of the new cells
+// is next to it, and if its two "outer cells" are OFF: the neighbors, on the other side, of the cells beside Q. Also, Q
+// must not be an outer cell of another one that could be turned ON at the same stage. See https://oeis.org/A170896
+class Strip {
+public:
+    explicit Strip(int width): width(width), cells(3 * width) {
+        turn_on({0, 0});
+    }
+
+    void next(Limits &limits) {
+        cells.resize((highest + 4) * width);
+        candidates.clear();
+        for (auto [row, column] : latest)
+            for (int direction = 0; direction < 4; direction++) {
+                const Cell q{row + DOWN[direction], column + RIGHT[direction]};
+                if (q.row < 0 || q.column < 0 || q.column >= width || cells[index(q)] & ON) continue;
+                if (!(cells[index(q)] & TOUCHED)) candidates.push_back({q, direction}), cells[index(q)] |= TOUCHED;
+                else cells[index(q)] |= TWICE;
+            }
+        prospects.clear();
+        for (const Candidate &c : candidates)
+            if (!(cells[index(c.cell)] & TWICE) && !is_on(outer(c, 1)) && !is_on(outer(c, -1))) prospects.push_back(c);
+        for (const Candidate &c : prospects)
+            for (int side : {1, -1})
+                if (const Cell o = outer(c, side); inside(o)) cells[index(o)] |= OUTER;
+        latest.clear();
+        for (const Candidate &c : prospects)
+            if (!(cells[index(c.cell)] & OUTER)) latest.push_back(c.cell);
+        for (const Candidate &c : prospects)
+            for (int side : {1, -1})
+                if (const Cell o = outer(c, side); inside(o)) cells[index(o)] &= ON;
+        for (const Candidate &c : candidates) cells[index(c.cell)] &= ON;
+        const vector<Cell> added = latest;
+        for (Cell cell : added) cells[index(cell)] |= ON;
+        lowest = LLONG_MAX;
+        for (Cell cell : added) lowest = min(lowest, cell.row), highest = max(highest, cell.row);
+        limits.tick(20 * (ll)candidates.size() + 10);
+    }
+
+    bool finished() const { return latest.empty(); }
+    ll lowest_new() const { return lowest; }  // the first row with a new cell
+
+    // the new cells, and all cells from "depth" rows above the first new one on
+    vector<ll> state(ll depth) const {
+        const ll first = lowest - depth;
+        vector<ll> all;
+        for (Cell cell : latest) all.push_back((cell.row - lowest) * width + cell.column);
+        sort(all.begin(), all.end());
+        all.push_back(-1);
+        for (ll row = max(first, 0LL); row <= highest; row++)
+            for (ll column = 0; column < width; column++)
+                if (cells[row * width + column] & ON) all.push_back((row - lowest) * width + column);
+        return all;
+    }
+    size_t new_cells() const { return latest.size(); }
+
+private:
+    struct Cell {
+        ll row, column;
+    };
+    struct Candidate {
+        Cell cell;
+        int direction;  // away from the new cell that is next to it
+    };
+    static constexpr int DOWN[]{1, -1, 0, 0}, RIGHT[]{0, 0, 1, -1};
+    static constexpr char ON = 1, TOUCHED = 2, TWICE = 4, OUTER = 8;
+
+    ll index(Cell c) const { return c.row * width + c.column; }
+    bool inside(Cell c) const { return c.row >= 0 && c.column >= 0 && c.column < width; }
+    bool is_on(Cell c) const { return inside(c) && cells[index(c)] & ON; }
+    static Cell outer(const Candidate &c, int side) {
+        const int down = DOWN[c.direction], right = RIGHT[c.direction];
+        return {c.cell.row + down + side * right, c.cell.column + right + side * down};
+    }
+    void turn_on(Cell cell) {
+        cells[index(cell)] |= ON;
+        latest = {cell};
+    }
+
+    ll width, lowest = 0, highest = 0;
+    vector<char> cells;  // row after row
+    vector<Cell> latest;
+    vector<Candidate> candidates, prospects;
+};
+
+// A006447, the period of this structure in a strip of n columns, from a cell in its corner: https://oeis.org/A006447
+// The entry has a(25) = 62, but that is only the period of the 15 columns on the left (D33).
+// If the new cells and those near them are the same as "period" stages before, only further down, then so is everything
+// from then on, as long as no new cell in between was so far back that it touches a row that wasn't compared.
+Num strip_period(const Num &n, Limits &limits) {
+    const int width = (int)n.small();
+    const ll depth = 4 * width + 10;
+    Strip strip(width);
+    vector<ll> saved;
+    size_t saved_new = 0;
+    ll saved_lowest = 0, lowest_since = 0;
+    for (ll stage = 0, next_save = 64, since = 0;; stage++) {
+        strip.next(limits);
+        if (strip.finished()) throw EvalError(Failure::Internal, "the structure stopped growing");
+        since++;
+        lowest_since = min(lowest_since, strip.lowest_new());
+        if (stage > 64 && strip.new_cells() == saved_new && strip.state(depth) == saved) {
+            if (lowest_since - 3 < saved_lowest - depth) throw EvalError(Failure::Internal, "the strip needs more rows");
+            return since;
+        }
+        if (stage == next_save) {
+            saved = strip.state(depth), saved_new = strip.new_cells();
+            saved_lowest = lowest_since = strip.lowest_new();
+            since = 0, next_save *= 2;
+        }
+        limits.tick(saved_new == strip.new_cells() ? depth * width : 1);
+    }
+}
+
 // A094867, the steps after which the cells that the ant of A102127 left in a state other than 0 are a square, all in the
 // same state: https://oeis.org/A094867
 // It turns right on the states 0 and 1, left on 2 and 3, and adds 1 to the state, modulo 4. The entry says that there are
@@ -173,6 +289,8 @@ vector<NativeSequence> plane_automata() {
         seeds_from(97981, {3, 3}),
         seeds_from(97995, {31}),
         seeds_from(97996, {15, 1}),
+        {6447, 1, 60, strip_period,
+         "Runs the automaton until the new cells and those near them are the same as at an earlier stage, only further down."},
         from_list(94867, 0, 5, ant_squares, "Follows the ant step by step, and checks when its cells are a square."),
     };
 }
