@@ -21,7 +21,7 @@ function(add_test_in_parts name parts)
   endforeach()
 endfunction()
 add_test_in_parts(core 19)
-add_test_in_parts(building_blocks 13)
+add_test_in_parts(building_blocks 14)
 add_test_in_parts(formulas 12)
 add_test_in_parts(constant_digits 26)
 add_test_in_parts(continued_fractions 10)
@@ -31,6 +31,7 @@ add_test_in_parts(factor_sequences 22)
 add_test_in_parts(factor_values 11)
 add_test_in_parts(digit_sequences 17)
 add_test_in_parts(digit_searches 22)
+add_test_in_parts(automata 25)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -82,6 +83,9 @@ add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_closed_forms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
+add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
+         $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+
 add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
          $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
@@ -100,5 +104,6 @@ set_tests_properties(page PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME published_terms COMMAND check_native
          --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data
-         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv)
+         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv
+         --wrong-terms ${CMAKE_SOURCE_DIR}/tools/wrong_terms.csv)
 set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)

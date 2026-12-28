@@ -8,17 +8,40 @@
 //   associated2(n,k)                    ways to split n things into k groups of at least 2
 //   digitsum(n,b)                       the sum of the digits of n >= 0 in base b
 //   sum(k=1,n,y), product(k=1,n,y)      y for k from 1 to n; also with j instead of k, for a sum inside a sum
+//   maxof(k=1,n,y), minof(k=1,n,y)      the largest and the smallest y, if there is any
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   A000040(n)                          a term of a sequence that is native itself
+//   gcd(x,y), max(x,y), min(x,y), xor(x,y), bitor(x,y), bitand(x,y)
+//   concat(x,y)                         the decimal digits of x, and then those of y
+//   rebase(x,b,c)                       the digits of x in base b, read in base c
+//   sumdigits(k,x,b,y), proddigits(k,x,b,y)      y for each digit k of x in base b
+//   a(n-1)                              an earlier term of the sequence itself: then the formula is a recurrence
+// Conditions are x=y, x<>y, x<y, x<=y, x>y and x>=y, which are 1 or 0. They can be anywhere, but are mostly for these:
+//   if(c,x,y)                           x if the condition c is true, otherwise y. Only one of them is calculated
+//   and(c,d), or(c,d), not(c), isprime(x)
+//   least(k=x,c), greatest(k=x,c)       the first k = x, x + 1, ... with c, or k = x, x - 1, ...
+//   nth(k=x,m,c)                        the m-th k = x, x + 1, ... with c
+// Some are about all earlier terms, so they make a recurrence too:
+//   count(x), used(x), last(x)          how many of them are x, whether one is, and the place of the last one, or 0
+//   before(x)                           the place of the one before that, or 0
+//   complement(m)                       the m-th number of 1, 2, 3, ... that isn't in an increasing sequence
+//   ways(x,i<=j,y)                      for how many earlier i <= j the value y is x, such as a(i)*a(j)-1. Up to 4
+//                                       indices, with < or <= between them, or : for any order
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
 // cos, tan, sinh, cosh and pi.
 // They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
+//
+// A recurrence starts from the first terms, and calculates all others in order. If it only has terms such as a(n-1) and
+// a(n-3), a fixed distance back, then older ones aren't kept. And if it only has terms such as a(floor(n/2)), it goes down
+// from n instead, so n can be as large as for a formula.
 
 #include <algorithm>
+#include <cmath>
 #include <map>
+#include <numeric>
 #include <sstream>
 #include <unordered_map>
 
@@ -35,7 +58,11 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"round(", 'R'},         {"ceiling(", 'U'},       {"stirling1(", 'Z', ","}, {"stirling2(", 'z', ","},
         {"associated2(", 'Q', ","}, {"digitsum(", 'D', ","}, {"sqrt(", 'q'},         {"exp(", 'e'},
         {"log(", 'l'},           {"sinh(", 'S'},          {"cosh(", 'C'},         {"sin(", 's'},
-        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sign(", 'g'},         {"root(", 'r', ","}};
+        {"cos(", 'c'},           {"tan(", 't'},           {"abs(", 'B'},          {"sign(", 'g'},         {"root(", 'r', ","},
+        {"if(", 'I', ",,"},      {"and(", 'K', ","},      {"or(", 'O', ","},      {"not(", 'N'},          {"isprime(", 'i'},
+        {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
+        {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
+        {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -44,6 +71,12 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
 
 static Num times(const Num &a, const Num &b, Limits &limits) {
     if (a.is_small() && b.is_small()) return a * b;
+    if (a.is_small() || b.is_small()) {  // the same work and limit as big_mul, but without copying the long number
+        const Num &longer = a.is_small() ? b : a;
+        limits.check_digits((double)longer.digits());
+        limits.tick(1 + longer.limbs());
+        return a * b;
+    }
     return big_mul(a.to_big(), b.to_big(), limits);
 }
 
@@ -137,7 +170,7 @@ namespace {
 // does it have a real number in it, outside a floor, round or ceiling?
 bool is_real(const Node &node) {
     if (string("qrelsctSCP").find(node.kind) != string::npos) return true;
-    if (string("fRU").find(node.kind) != string::npos) return false;
+    if (string("fRU<=NKOih#yjHWw").find(node.kind) != string::npos) return false;
     for (const Node &part : node.parts)
         if (is_real(part)) return true;
     return false;
@@ -151,16 +184,89 @@ bool has_real(const Node &node) {  // anywhere
 }
 
 // The work of evaluating one node, besides its arithmetic: about 20 ns, as one unit of work is about 1 ns
-constexpr ll NODE_WORK = 20, REAL_NODE_WORK = 100;
+constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
+
+// the kinds that Evaluation::small() calculates from the values of all their parts
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD";
+
+constexpr size_t MOST_REMEMBERED = 200000;  // terms of one other sequence, besides a list of them
+constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
 // the only kinds of numbers in a series, where the others are functions of x
 const string IN_SERIES = "0v!~+-*/^%fbFL";
 
-// The indices that a value depends on, as bits
+// ---- what a recurrence remembers about its terms ----
+
+// How often each number is one of them, and where it was last
+class Seen {
+public:
+    struct Place {
+        ll count = 0, last = 0, before = 0;
+    };
+
+    // goes on with those that are new. There can't be fewer than before.
+    void update(const vector<Num> &terms, ll offset, Limits &limits) {
+        for (; indexed < terms.size(); indexed++) {
+            const Num &term = terms[indexed];
+            Place &place = term.is_small() ? small[term.small()] : large[term.to_big().to_string()];
+            if (!place.count && term > Num(0) && term <= Num(examined)) broken = true;
+            place.count++;
+            place.before = place.last;
+            place.last = offset + (ll)indexed;
+            limits.tick(50 + 20 * term.limbs());
+        }
+    }
+    Place operator[](const Num &value) const {
+        if (value.is_small()) {
+            const auto found = small.find(value.small());
+            return found == small.end() ? Place{} : found->second;
+        }
+        const auto found = large.find(value.to_big().to_string());
+        return found == large.end() ? Place{} : found->second;
+    }
+    // the number of rank m in 1, 2, 3, ... without the terms
+    ll complement(ll m, Limits &limits) {
+        if (m < 1) throw EvalError(Failure::Internal, "the complement starts at 1");
+        if (broken) {  // while a recurrence is only tried, the next terms can still be right
+            broken = false;
+            others.clear();
+            examined = 0;
+            throw EvalError(Failure::Internal, "a later term is in the complement");
+        }
+        while ((ll)others.size() < m) {
+            examined++;
+            if (!small.count(examined)) others.push_back(examined);
+            limits.tick(20);
+        }
+        return others[(size_t)m - 1];
+    }
+    // the first number from "start" on that isn't a term yet. Terms are only added, so it goes on from the last time.
+    ll first_unused(ll start, Limits &limits) {
+        ll &at = unused.try_emplace(start, start).first->second;
+        for (; small.count(at); at++) limits.tick(20);
+        return at;
+    }
+
+private:
+    size_t indexed = 0;
+    unordered_map<ll, Place> small;
+    map<string, Place> large;
+    vector<ll> others;
+    ll examined = 0;
+    bool broken = false;  // is there a new term among the numbers that were examined for the complement?
+    map<ll, ll> unused;
+};
+
+// functions such as used(x), whose values change when there are more terms
+bool needs_all_terms(const Node &node) { return string("#hyjHo").find(node.kind) != string::npos; }
+
+constexpr int NEW_TERMS = 1 << 30;  // for a value that isn't the same anymore when there are more terms
+
+// The indices that a value depends on, as bits, and maybe NEW_TERMS
 int indices_in(const Node &node) {
     if (node.kind == 'v') return 1 << node.number.small();
-    int found = 0;
-    const bool has_own = string("up|:").find(node.kind) != string::npos;  // an index for the last part
+    int found = needs_all_terms(node) ? NEW_TERMS : 0;
+    const bool has_own = string("up|:;.][Wwk").find(node.kind) != string::npos;  // an index for the last part
     for (size_t i = 0; i < node.parts.size(); i++) {
         const int inside = indices_in(node.parts[i]);
         found |= has_own && i + 1 == node.parts.size() ? inside & ~(1 << node.number.small()) : inside;
@@ -179,7 +285,7 @@ struct Running {
 
     // Can it go on? If not, it starts again from "empty".
     void go_on_or_start(const Node &node, const Indices &indices, const Num &from, const Num &to, const Total &empty) {
-        bool same = needs >= 0 && first == from && last <= to;
+        bool same = needs >= 0 && !(needs & NEW_TERMS) && first == from && last <= to;
         if (needs < 0) needs = indices_in(node.parts[2]) & ~(1 << node.number.small());
         for (size_t i = 0; i < indices.size() && same; i++) same = !(needs >> i & 1) || with[i] == indices[i];
         if (same) return;
@@ -208,6 +314,17 @@ struct Evaluation {
     Limits &limits;
     Memory &memory;
     bool in_series = false;
+    const vector<Num> *earlier = nullptr;  // for a recurrence, the terms from the offset to n - 1
+    ll offset = 0;
+    function<Num(ll)> find_earlier = nullptr;  // or how to calculate one of them
+    Seen seen = {};
+    struct Ways {
+        ll indexed;  // the terms up to this one are in the counts
+        unordered_map<ll, ll> counts;
+        bool all_small = true;
+    };
+    map<const Node *, Ways> all_ways = {};
+    ll most_steps = 0;  // of a search, if it isn't 0
 
     Fraction exact(const Node &node) {
         limits.tick(NODE_WORK);
@@ -219,14 +336,33 @@ struct Evaluation {
             case 'p': return sum_or_product(node);
             case '|':
             case ':': return over_divisors(node);
+            case ';':
+            case '.': return over_digits(node);
+            case ']':
+            case '[': return extreme(node);
+            case 'W':
+            case 'w': return {search(node)};
+            case 'k': return {ranked(node)};
+            case 'o': return {ways(node)};
+            case 'I': return exact(parts[is_true(parts[0]) ? 1 : 2]);
+            case 'K': return {is_true(parts[0]) && is_true(parts[1]) ? 1 : 0};
+            case 'O': return {is_true(parts[0]) || is_true(parts[1]) ? 1 : 0};
+            case 'N': return {is_true(parts[0]) ? 0 : 1};
+            case '#': return {places()[whole(exact(parts[0]))].count};
+            case 'h': return {places()[whole(exact(parts[0]))].count ? 1 : 0};
+            case 'j': return {places()[whole(exact(parts[0]))].before};
+            case 'y': return {places()[whole(exact(parts[0]))].last};
+            case 'H': return {places().complement(small_whole(exact(parts[0])), limits)};
+            case 'd': return {rebase(whole(exact(parts[0])), exact(parts[1]), exact(parts[2]))};
             case 'f':
             case 'R':
             case 'U': return {floor_of(node)};
             case 'a': return {term((int)node.number.small(), small_whole(exact(parts[0])))};
+            case 'T': return {earlier_term(small_whole(exact(parts[0])))};
             default: break;
         }
-        vector<Fraction> x;
-        for (const Node &part : parts) x.push_back(exact(part));
+        array<Fraction, 2> x;  // none of the others has more
+        for (size_t i = 0; i < parts.size(); i++) x[i] = exact(parts[i]);
         switch (node.kind) {
             case '0': return {node.number};
             case 'v': return {indices[node.number.small()]};
@@ -269,6 +405,21 @@ struct Evaluation {
             case 'Z': return {memory.cycles.at(small_count(whole(x[0])), small_whole(x[1]), limits)};
             case 'z': return {memory.groups.at(small_count(whole(x[0])), small_whole(x[1]), limits)};
             case 'Q': return {associated2(small_count(whole(x[0])), small_whole(x[1]), limits)};
+            case '<': return {less(x[0], x[1]) ? 1 : 0};
+            case '=': return {x[0].top.sign() == x[1].top.sign() && !less(x[0], x[1]) && !less(x[1], x[0]) ? 1 : 0};
+            case 'i': {
+                const Num value = whole(x[0]);
+                if (!value.is_small()) throw EvalError(Failure::TooLarge, "the number is too large for the test for primes");
+                limits.tick(500);
+                return {value > Num(1) && is_prime(value.small()) ? 1 : 0};
+            }
+            case 'G': return {gcd_of(whole(x[0]).abs(), whole(x[1]).abs())};
+            case 'M': return less(x[0], x[1]) ? x[1] : x[0];
+            case 'm': return less(x[1], x[0]) ? x[1] : x[0];
+            case 'E':
+            case 'V':
+            case 'n': return {bitwise(node.kind, whole(x[0]), whole(x[1]))};
+            case 'J': return {concatenated(whole(x[0]), whole(x[1]))};
             case 'D': {
                 const Num value = whole(x[0]), base = whole(x[1]);
                 if (value.sign() < 0 || base < Num(2)) throw EvalError(Failure::Internal, "digitsum needs n >= 0, b >= 2");
@@ -277,6 +428,280 @@ struct Evaluation {
             default:
                 if (is_real(node)) throw EvalError(Failure::Internal, "a real number needs floor, round or ceiling");
                 throw EvalError(Failure::Internal, "the formula has something that isn't a number");
+        }
+    }
+
+    bool is_true(const Node &condition) { return !exact(condition).top.is_zero(); }
+
+    // The same as exact() if all numbers on the way are whole and fit in 64 bits, and several times faster. If not,
+    // or if there is an error, it is nothing, and exact() has to do it.
+    optional<ll> small(const Node &node) {
+        limits.tick(SMALL_NODE_WORK);
+        const vector<Node> &parts = node.parts;
+        const auto as_small = [](const Num &value) { return value.is_small() ? optional(value.small()) : nullopt; };
+        switch (node.kind) {
+            case '0': return as_small(node.number);
+            case 'v': return as_small(indices[(size_t)node.number.small()]);
+            case 'I':
+            case 'K':
+            case 'O': {
+                const optional<ll> condition = small(parts[0]);
+                if (!condition) return nullopt;
+                if (node.kind == 'I') return small(parts[*condition ? 1 : 2]);
+                if (node.kind == 'K' ? !*condition : *condition) return *condition ? 1 : 0;
+                const optional<ll> other = small(parts[1]);
+                return other ? optional<ll>(*other ? 1 : 0) : nullopt;
+            }
+            case 'f':
+            case 'U':
+                if (parts[0].kind == '/') {
+                    const optional<ll> a = small(parts[0].parts[0]), b = small(parts[0].parts[1]);
+                    if (!a || !b || *b <= 0) return nullopt;
+                    const ll below = *a / *b - (*a % *b < 0);
+                    return node.kind == 'f' || *a % *b == 0 ? below : below + 1;
+                }
+                if (parts[0].kind == 'q' && node.kind == 'f') {
+                    const optional<ll> square = small(parts[0].parts[0]);
+                    if (!square || *square < 0) return nullopt;
+                    ll root = (ll)sqrt((double)*square);  // at most 1 off
+                    while ((__int128)root * root > *square) root--;
+                    while ((__int128)(root + 1) * (root + 1) <= *square) root++;
+                    return root;
+                }
+                return small(parts[0]);
+            default: break;
+        }
+        if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
+        array<ll, 2> x{};
+        for (size_t i = 0; i < parts.size(); i++) {
+            const optional<ll> value = small(parts[i]);
+            if (!value || *value == LLONG_MIN) return nullopt;  // so that -x and abs(x) fit
+            x[i] = *value;
+        }
+        ll result = 1;
+        switch (node.kind) {
+            case '+': return __builtin_add_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '-': return __builtin_sub_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '*': return __builtin_mul_overflow(x[0], x[1], &result) ? nullopt : optional(result);
+            case '/': return x[1] && x[0] % x[1] == 0 ? optional(x[0] / x[1]) : nullopt;
+            case '%': return x[1] > 0 ? optional(x[0] % x[1] + (x[0] % x[1] < 0 ? x[1] : 0)) : nullopt;
+            case '^':
+                if (x[1] < 0 || x[1] > 64) return nullopt;
+                for (ll i = 0; i < x[1]; i++)
+                    if (__builtin_mul_overflow(result, x[0], &result)) return nullopt;
+                return result;
+            case '<': return x[0] < x[1];
+            case '=': return x[0] == x[1];
+            case '~': return -x[0];
+            case 'B': return abs(x[0]);
+            case 'g': return (x[0] > 0) - (x[0] < 0);
+            case 'N': return !x[0];
+            case 'G': return gcd(x[0], x[1]);
+            case 'M': return max(x[0], x[1]);
+            case 'm': return min(x[0], x[1]);
+            case 'E':
+            case 'V':
+            case 'n': return x[0] < 0 || x[1] < 0 ? nullopt : optional(bitwise(node.kind, x[0], x[1]));
+            case 'i': limits.tick(500); return x[0] > 1 && is_prime(x[0]);
+            case '#': return places()[x[0]].count;
+            case 'h': return places()[x[0]].count ? 1 : 0;
+            case 'j': return places()[x[0]].before;
+            case 'y': return places()[x[0]].last;
+            case 'T':
+                if (find_earlier || !earlier || x[0] < offset || x[0] - offset >= (ll)earlier->size()) return nullopt;
+                return as_small((*earlier)[(size_t)(x[0] - offset)]);
+            case 'a': return as_small(term((int)node.number.small(), x[0]));
+            case 'D':
+                if (x[0] < 0 || x[1] < 2) return nullopt;
+                for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
+                return result;
+            default: return nullopt;
+        }
+    }
+
+    // For the many values in a loop: with small() until that doesn't work, and from then on with exact()
+    Fraction one_of_many(const Node &node, bool &all_small) {
+        if (all_small) {
+            if (const optional<ll> value = small(node)) return {*value};
+            all_small = false;
+        }
+        return exact(node);
+    }
+
+    bool less(const Fraction &a, const Fraction &b) {
+        if (a.bottom == b.bottom) {
+            limits.tick(1 + min(a.top.limbs(), b.top.limbs()));
+            return a.top < b.top;
+        }
+        return times(a.top, b.bottom, limits) < times(b.top, a.bottom, limits);
+    }
+
+    Num gcd_of(const Num &a, const Num &b) {
+        if (a.is_small() && b.is_small()) return gcd(a.small(), b.small());
+        return big_gcd(a.to_big(), b.to_big(), limits);
+    }
+
+    static ll bitwise(char kind, ll a, ll b) { return kind == 'E' ? a ^ b : kind == 'V' ? a | b : a & b; }
+
+    Num bitwise(char kind, const Num &a, const Num &b) {
+        if (a.is_small() && b.is_small()) return bitwise(kind, a.small(), b.small());  // two's complement
+        if (a.sign() < 0 || b.sign() < 0) throw EvalError(Failure::TooLarge, "a negative number is too large for its bits");
+        const ll block = 1LL << 30;  // 30 bits at once
+        vector<ll> left = digits_of(a, {block}), right = digits_of(b, {block});
+        const size_t count = max(left.size(), right.size());
+        left.resize(count), right.resize(count);
+        Num result = 0;
+        for (size_t i = count; i-- > 0;) result = add_whole(times(result, block, limits), bitwise(kind, left[i], right[i]), limits);
+        return result;
+    }
+
+    // ---- digits ----
+
+    Num concatenated(const Num &a, const Num &b) {
+        if (a.sign() < 0 || b.sign() < 0) throw EvalError(Failure::Internal, "the formula needs the digits of a negative number");
+        const ll digits = b.is_zero() ? 1 : (ll)b.digits();
+        return add_whole(times(a, big_pow(BigInt(10), digits, limits), limits), b, limits);
+    }
+
+    vector<ll> digits_of(Num value, const Fraction &in_base) {  // the last one first, and one 0 for 0
+        const ll base = small_whole(in_base);
+        if (value.sign() < 0 || base < 2) throw EvalError(Failure::Internal, "the formula needs digits of n >= 0 in base b >= 2");
+        vector<ll> digits;
+        const auto [many, block] = largest_block(base);
+        while (!value.is_small()) {  // as many digits at once as fit
+            tick_divide(value, block, limits);
+            limits.tick(2 * value.limbs() + 10 * many);
+            ll low = (value % Num(block)).small();
+            value = value / Num(block);
+            for (int i = 0; i < many; i++, low /= base) digits.push_back(low % base);
+        }
+        do {
+            digits.push_back((value % Num(base)).small());
+            value = value / Num(base);
+            limits.tick(10);
+        } while (!value.is_zero());
+        return digits;
+    }
+
+    Num rebase(const Num &value, const Fraction &from, const Fraction &to) {
+        const vector<ll> digits = digits_of(value, from);
+        const Num base = whole(to);
+        if (base < Num(2) || !base.is_small()) throw EvalError(Failure::Internal, "the formula needs digits in a base b >= 2");
+        const int many = largest_block(base.small()).first;
+        Num result = 0;
+        for (size_t left = digits.size(); left > 0;) {  // as many digits at once as fit
+            ll block = 0, power = 1;
+            for (int i = 0; i < many && left > 0; i++, power *= base.small()) block = block * base.small() + digits[--left];
+            result = add_whole(times(result, power, limits), block, limits);
+        }
+        return result;
+    }
+
+    // (m, base^m) for the most digits m that fit in 2^31, but at least one
+    static pair<int, ll> largest_block(ll base) {
+        int digits = 1;
+        ll power = base;
+        while (power < (1LL << 31) / base) power *= base, digits++;
+        return {digits, power};
+    }
+
+    // a sum or product of parts[2] over the digits of parts[0] in base parts[1]
+    Fraction over_digits(const Node &node) {
+        const vector<ll> digits = digits_of(whole(exact(node.parts[0])), exact(node.parts[1]));
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable;
+        Fraction total{node.kind == ';' ? 0 : 1};
+        for (ll digit : digits) {
+            variable = digit;
+            include(total, exact(node.parts[2]), node.kind == ';');
+        }
+        variable = saved;
+        return total;
+    }
+
+    // ---- earlier terms ----
+
+    Seen &places() {
+        if (!earlier) throw EvalError(Failure::Internal, "the formula needs all earlier terms");
+        seen.update(*earlier, offset, limits);
+        return seen;
+    }
+
+    static bool is_unused(const Node &condition, const Num &index) {  // not(used(k))
+        if (condition.kind != 'N' || condition.parts[0].kind != 'h') return false;
+        const Node &value = condition.parts[0].parts[0];
+        return value.kind == 'v' && value.number == index;
+    }
+
+    // the first number from parts[0] on, up or down, for which the condition parts[1] is true
+    Num search(const Node &node) {
+        const Num start = whole(exact(node.parts[0]));
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable, step = node.kind == 'W' ? 1 : -1;
+        const Node &condition = node.parts[1];
+        const bool unused = is_unused(condition, node.number) ||
+                            (condition.kind == 'K' && is_unused(condition.parts[0], node.number));
+        bool all_small = true;
+        variable = start;
+        // the numbers from a fixed start on are all used up to some place, which only grows
+        if (unused && node.kind == 'W' && start.is_small()) variable = places().first_unused(start.small(), limits);
+        for (ll steps = 1;; variable = variable + step, steps++) {
+            if (!one_of_many(condition, all_small).top.is_zero()) break;
+            if (steps == most_steps) throw EvalError(Failure::Internal, "there is no such number nearby");
+            if (node.kind == 'w' && variable.sign() < 0) throw EvalError(Failure::Internal, "there is no such number");
+        }
+        const Num found = variable;
+        variable = saved;
+        return found;
+    }
+
+    Num ranked(const Node &node) {
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable, start = whole(exact(node.parts[0]));
+        ll left = small_whole(exact(node.parts[1]));
+        if (left < 1) throw EvalError(Failure::Internal, "there is no such number");
+        bool all_small = true;
+        for (variable = start;; variable = variable + 1) {
+            if (!one_of_many(node.parts[2], all_small).top.is_zero() && --left == 0) break;
+            if (most_steps && variable - start == Num(most_steps)) throw EvalError(Failure::Internal, "there is no such number nearby");
+        }
+        const Num found = variable;
+        variable = saved;
+        return found;
+    }
+
+    // For how many earlier terms parts[1] is parts[0]. The counts of all values are kept, and go on with the new terms.
+    ll ways(const Node &node) {
+        const Num wanted = whole(exact(node.parts[0]));
+        if (!earlier) throw EvalError(Failure::Internal, "the formula needs all earlier terms");
+        if (!wanted.is_small()) throw EvalError(Failure::TooLarge, "a number got far too large");
+        const size_t count = node.parts.size() - 2;
+        if (count > 4) throw EvalError(Failure::Internal, "the formula has too many indices");
+        auto [found, added] = all_ways.try_emplace(&node, Ways{offset, {}, true});
+        Ways &known = found->second;
+        const Indices saved = indices;
+        for (; known.indexed < offset + (ll)earlier->size(); known.indexed++) count_ways(node, 2, false, known);
+        indices = saved;
+        const auto place = known.counts.find(wanted.small());
+        return place == known.counts.end() ? 0 : place->second;
+    }
+
+    // all values of the indices from this one on, where one of all is the newest term
+    void count_ways(const Node &node, size_t which, bool has_newest, Ways &known) {
+        if (which == node.parts.size()) {
+            const Fraction value = one_of_many(node.parts[1], known.all_small);
+            if (value.bottom == Num(1) && value.top.is_small()) known.counts[value.top.small()]++;
+            if (known.counts.size() > MOST_WAYS) throw EvalError(Failure::TooLarge, "the terms before it need too much memory");
+            limits.tick(50);
+            return;
+        }
+        const Node &index = node.parts[which];
+        ll first = offset;
+        if (!index.parts.empty()) first = indices[(size_t)node.parts[which - 1].number.small()].small() + (index.parts[0].kind == '<');
+        if (which + 1 == node.parts.size() && !has_newest) first = max(first, known.indexed);
+        for (ll i = first; i <= known.indexed; i++) {
+            indices[(size_t)index.number.small()] = i;
+            count_ways(node, which + 1, has_newest || i == known.indexed, known);
         }
     }
 
@@ -300,7 +725,22 @@ struct Evaluation {
                 if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
             }
         }
+        if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
         return terms.others[index] = compute_native(*sequence, index, limits);
+    }
+
+    Num earlier_term(ll index) const {
+        if (index < offset) throw EvalError(Failure::Internal, "the recurrence needs a term below the offset");
+        if (find_earlier && Num(index) < indices[0]) return find_earlier(index);
+        if (!earlier || index - offset >= (ll)earlier->size())
+            throw EvalError(Failure::Internal, "the recurrence needs a term that isn't known yet");
+        return (*earlier)[index - offset];
+    }
+
+    void include(Fraction &total, const Fraction &next, bool is_sum) {
+        if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
+        else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
+                                                   times(total.bottom, next.bottom, limits), limits), limits);
     }
 
     // a sum or product from parts[0] to parts[1] of parts[2]
@@ -311,16 +751,47 @@ struct Evaluation {
         running.go_on_or_start(node, indices, first, last, {is_sum ? 0 : 1});
         Num &variable = indices[node.number.small()];
         const Num saved = variable;
-        Fraction &total = running.total;
+        bool all_small = !in_series;
+        ll part = is_sum ? 0 : 1;  // the last values, as long as they fit. They aren't in the total yet
+        const auto keep = [&] {
+            include(running.total, {part}, is_sum);
+            running.last = variable - 1;
+            part = is_sum ? 0 : 1;
+        };
         for (variable = running.last + 1; variable <= last; variable = variable + 1) {
-            const Fraction next = exact(node.parts[2]);
-            if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
-            else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
-                                                       times(total.bottom, next.bottom, limits), limits), limits);
-            running.last = variable;
+            const optional<ll> next = all_small ? small(node.parts[2]) : nullopt;
+            if (!next) {
+                if (all_small) keep();
+                all_small = false;
+                include(running.total, exact(node.parts[2]), is_sum);
+                running.last = variable;
+                continue;
+            }
+            ll with_next;
+            if (is_sum ? __builtin_add_overflow(part, *next, &with_next) : __builtin_mul_overflow(part, *next, &with_next)) {
+                keep();
+                with_next = *next;
+            }
+            part = with_next;
+        }
+        if (all_small) keep();
+        variable = saved;
+        return running.total;
+    }
+
+    // the largest or smallest value of parts[2] for an index from parts[0] to parts[1]
+    Fraction extreme(const Node &node) {
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
+        if (first > last) throw EvalError(Failure::Internal, "the formula takes the largest or smallest of no numbers");
+        optional<Fraction> best;
+        bool all_small = true;
+        for (variable = first; variable <= last; variable = variable + 1) {
+            const Fraction next = one_of_many(node.parts[2], all_small);
+            if (!best || (node.kind == ']' ? less(*best, next) : less(next, *best))) best = next;
         }
         variable = saved;
-        return total;
+        return *best;
     }
 
     // a sum or product of parts[1] over the divisors of parts[0]
@@ -343,10 +814,7 @@ struct Evaluation {
         Fraction total{is_sum ? 0 : 1};
         for (ll divisor : divisors) {
             variable = divisor;
-            const Fraction next = exact(node.parts[1]);
-            if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
-            else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
-                                                       times(total.bottom, next.bottom, limits), limits), limits);
+            include(total, exact(node.parts[1]), is_sum);
         }
         variable = saved;
         return total;
@@ -422,6 +890,7 @@ struct Evaluation {
             return exponent >= 0 ? result : reals.divided(reals.fraction(1, 1), result);
         }
         if (node.kind == 'P') return reals.pi();
+        if (node.kind == 'I') return approximate(parts[is_true(parts[0]) ? 1 : 2], reals);
         vector<Ball> x;
         for (const Node &part : parts) x.push_back(approximate(part, reals));
         switch (node.kind) {
@@ -455,13 +924,181 @@ Fraction calculate(const Node &node, const Indices &indices, Limits &limits) {
     return Evaluation{indices, limits, memory, true}.exact(node);
 }
 
+// One or more formulas. With several, which one depends on n mod 2, 3, ... = 0, 1, ...
+static vector<Node> read_formulas(const string &text) {
+    if (text.empty()) throw runtime_error("the formula is missing");
+    vector<Node> formulas;
+    istringstream items(text);
+    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, FORMULA_FUNCTIONS));
+    return formulas;
+}
+
+static const Node &formula_for(const vector<Node> &formulas, const Num &n) {
+    Num which = n % Num((ll)formulas.size());
+    if (which.sign() < 0) which = which + (ll)formulas.size();
+    return formulas[which.small()];
+}
+
+// ---- recurrences ----
+
+// How many terms back a recurrence needs, if it is always a fixed number. Otherwise nothing.
+static optional<ll> terms_back(const Node &node) {
+    if (needs_all_terms(node)) return nullopt;
+    if (node.kind == 'T') {
+        const Node &index = node.parts[0];  // n-c for a whole number c
+        const bool fixed = index.kind == '-' && index.parts[0].kind == 'v' && index.parts[0].number.is_zero() &&
+                           index.parts[1].kind == '0' && index.parts[1].number.is_small();
+        if (!fixed) return nullopt;
+        return index.parts[1].number.small();
+    }
+    ll most = 0;
+    for (const Node &part : node.parts) {
+        const optional<ll> needed = terms_back(part);
+        if (!needed) return nullopt;
+        most = max(most, *needed);
+    }
+    return most;
+}
+
+static bool is_recurrence(const Node &node) {
+    return node.kind == 'T' || needs_all_terms(node) ||
+           any_of(node.parts.begin(), node.parts.end(), [](const Node &part) { return is_recurrence(part); });
+}
+
+bool is_recurrence(const string &formula) {
+    const vector<Node> formulas = read_formulas(formula);
+    return any_of(formulas.begin(), formulas.end(), [](const Node &node) { return is_recurrence(node); });
+}
+
+// The s of s*n + c, for numbers s and c. Nothing if it isn't of that form.
+static optional<double> slope_in_n(const Node &node) {
+    if (node.kind == '0') return 0;
+    if (node.kind == 'v') return node.number.is_zero() ? optional<double>(1) : nullopt;
+    if (string("+-*/").find(node.kind) == string::npos) return nullopt;
+    const optional<double> left = slope_in_n(node.parts[0]), right = slope_in_n(node.parts[1]);
+    if (!left || !right) return nullopt;
+    if (node.kind == '+') return *left + *right;
+    if (node.kind == '-') return *left - *right;
+    const Node &factor = node.parts[1];
+    if (factor.kind != '0' || factor.number.is_zero() || !factor.number.is_small()) return nullopt;
+    return node.kind == '*' ? *left * (double)factor.number.small() : *left / (double)factor.number.small();
+}
+
+// Is every earlier term about n / 2 or further back, such as a(floor(n/2)), a(ceiling((n-1)/3)) or a(n/2)?
+static bool only_jumps(const Node &node) {
+    if (needs_all_terms(node)) return false;
+    if (node.kind == 'T') {
+        const Node *index = &node.parts[0];
+        if (index->kind == 'f' || index->kind == 'U') index = &index->parts[0];
+        const optional<double> slope = slope_in_n(*index);
+        return slope && *slope > 0 && *slope <= 0.5;
+    }
+    return all_of(node.parts.begin(), node.parts.end(), only_jumps);
+}
+
+namespace {
+
+struct Recurrence {
+    static constexpr ll MOST_LIMBS = 50000000;  // of all terms that are kept, 200 MB
+
+    vector<Node> formulas;
+    ll offset;
+    vector<Num> first;
+    optional<ll> back;  // see terms_back
+
+    Evaluation start(const vector<Num> &earlier, Memory &memory, Limits &limits) const {
+        Evaluation evaluation{{}, limits, memory};
+        evaluation.earlier = &earlier;
+        evaluation.offset = offset;
+        return evaluation;
+    }
+
+    // the term after the earlier ones
+    Num next(Evaluation &evaluation, Limits &limits) const {
+        const ll n = offset + (ll)evaluation.earlier->size();
+        evaluation.indices = {n};
+        bool all_small = true;
+        Num value = whole(evaluation.one_of_many(formula_for(formulas, n), all_small));
+        limits.check_digits((double)value.digits());
+        return value;
+    }
+
+    // the terms up to n. Without "all", only the last one is certain to be there.
+    vector<Num> terms(ll n, bool all, Limits &limits) const {
+        const size_t count = (size_t)(n - offset + 1);
+        vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min(count, first.size()));
+        Memory memory;
+        Evaluation evaluation = start(found, memory, limits);
+        ll limbs = 0;
+        while (found.size() < count) {
+            Num value = next(evaluation, limits);
+            limbs += value.limbs();
+            found.push_back(std::move(value));
+            if (!all && back && (ll)found.size() > *back) {
+                Num &unused = found[found.size() - 1 - (size_t)*back];
+                limbs -= unused.limbs();
+                unused = 0;
+            }
+            if (limbs > MOST_LIMBS) throw EvalError(Failure::TooLarge, "the terms before it need too much memory");
+        }
+        return found;
+    }
+
+    // a(n) for a recurrence that only jumps, from the few terms that it needs
+    Num by_jumps(ll n, map<ll, Num> &known, Limits &limits) const {
+        if (n - offset < (ll)first.size()) return first[(size_t)(n - offset)];
+        if (const auto found = known.find(n); found != known.end()) return found->second;
+        Memory memory;  // not that of the other terms: they are calculated in the middle of this one
+        Evaluation evaluation{{n}, limits, memory};
+        evaluation.offset = offset;
+        evaluation.find_earlier = [&](ll index) { return by_jumps(index, known, limits); };
+        Num value = whole(evaluation.exact(formula_for(formulas, n)));
+        limits.check_digits((double)value.digits());
+        return known[n] = value;
+    }
+};
+
+}  // namespace
+
+static Recurrence make_recurrence(vector<Node> formulas, ll offset, const vector<Num> &first) {
+    optional<ll> back = 0;
+    for (const Node &node : formulas) {
+        const optional<ll> needed = terms_back(node);
+        back = back && needed ? optional(max(*back, *needed)) : nullopt;
+    }
+    return {std::move(formulas), offset, first, back};
+}
+
+constexpr size_t MOST_GIVEN = 24;
+constexpr ll STEPS_FOR_GIVEN = 20000;
+
+vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
+                                       Limits &limits) {
+    const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {});
+    vector<optional<Num>> values;
+    vector<Num> earlier;
+    Memory memory;
+    Evaluation evaluation = recurrence.start(earlier, memory, limits);
+    for (size_t i = 0; i < count; i++) {
+        // one of the first terms may be given because there is no such number, and then the search has no end
+        evaluation.most_steps = i < MOST_GIVEN ? STEPS_FOR_GIVEN : 0;
+        try {
+            values.push_back(recurrence.next(evaluation, limits));
+        }
+        catch (const EvalError &error) {
+            if (error.kind == Failure::Time) throw;
+            values.push_back(nullopt);
+        }
+        earlier.push_back(known.at(i));
+    }
+    return values;
+}
+
 // ---- the table ----
 
 NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first) {
-    if (formula.empty()) throw runtime_error("the formula is missing");
-    vector<Node> formulas;
-    istringstream items(formula);
-    for (string item; getline(items, item, '|');) formulas.push_back(read_expression(item, FORMULA_FUNCTIONS));
+    const vector<Node> formulas = read_formulas(formula);
+    const bool recurrence = is_recurrence(formula), jumps = all_of(formulas.begin(), formulas.end(), only_jumps);
 
     NativeSequence sequence;
     sequence.offset = offset;
@@ -469,7 +1106,9 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     sequence.from_oeis = true;
     string text = formula;
     for (size_t bar; (bar = text.find('|')) != string::npos;) text.replace(bar, 1, " or ");
-    sequence.method = "a(n) = " + text + ", with exact fractions.";
+    sequence.method = "a(n) = " + text + (!recurrence ? ", with exact fractions."
+                                        : jumps    ? ", from the few terms that this needs."
+                                                   : ", step by step from the first terms.");
     if (formulas.size() > 1)
         sequence.method += " Which one depends on n mod " + std::to_string(formulas.size()) + " = 0, 1, and so on.";
     if (text.find("F(") != string::npos || text.find("L(") != string::npos)
@@ -477,11 +1116,27 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     bool real = false;
     for (const Node &node : formulas) real |= has_real(node);
     if (real) sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
+    if (recurrence) {
+        const auto rule = make_shared<const Recurrence>(make_recurrence(formulas, offset, first));
+        if (jumps) {
+            sequence.largest = ANY_64_BIT;
+            sequence.compute = [rule](const Num &n, Limits &limits) {
+                map<ll, Num> known;
+                return rule->by_jumps(n.small(), known, limits);
+            };
+            return sequence;
+        }
+        sequence.compute = [rule](const Num &n, Limits &limits) {
+            if (!n.is_small()) throw EvalError(Failure::TooLarge, "a recurrence can't go that far");
+            return rule->terms(n.small(), false, limits).back();
+        };
+        sequence.list = [rule](ll n, Limits &limits) { return rule->terms(n, true, limits); };
+        sequence.slow_alone = true;
+        return sequence;
+    }
     auto compute = [=](const Num &n, Memory &memory, Limits &limits) {
         if (n - Num(offset) < Num((ll)first.size())) return first[(n - Num(offset)).small()];
-        Num which = n % Num((ll)formulas.size());
-        if (which.sign() < 0) which = which + (ll)formulas.size();
-        Num value = whole(Evaluation{{n}, limits, memory}.exact(formulas[which.small()]));
+        Num value = whole(Evaluation{{n}, limits, memory}.exact(formula_for(formulas, n)));
         limits.check_digits((double)value.digits());
         return value;
     };
@@ -500,6 +1155,7 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
 // A row such as A005517,1,formula,,,1 2,3*5^((n-3)/3)|5^((n-1)/3)|9*5^((n-5)/3)
 // The first terms are those before the formula starts. With | there are several, for n mod 2, 3, ... = 0, 1, ...
 // The column of coefficients can have the largest n, as in A001146,0,formula,,30,,2^(2^n)
+// A recurrence needs both, as in A000153,0,formula,,20000,0 1,n*a(n-1)+(n-2)*a(n-2)
 NativeSequence read_formula(const TableRow &row) {
     if (!row.status.empty()) throw runtime_error("a formula has no status");
     const string &text = row.coefficients;
@@ -509,5 +1165,6 @@ NativeSequence read_formula(const TableRow &row) {
         throw runtime_error("the largest n of a formula is too small or too large");
     NativeSequence sequence = formula_sequence(row.formula, row.offset, read_numbers(row.first_terms));
     if (!largest.empty()) sequence.largest = largest[0].small();
+    else if (sequence.list) throw runtime_error("a recurrence needs a largest n");
     return sequence;
 }

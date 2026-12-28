@@ -105,6 +105,10 @@ NativeSequence read_generating_function(const TableRow &row);
 NativeSequence read_formula(const TableRow &row);
 // first: the terms before the formula starts. See formulas.cpp for what a formula can have.
 NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first = {});
+bool is_recurrence(const string &formula);  // does it have earlier terms, such as a(n-1)?
+// What a recurrence gives for each of the first terms, if all terms before it are the known ones. Nothing where it fails.
+vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
+                                       Limits &limits);
 
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
@@ -140,6 +144,9 @@ vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> greedy_sequences();
+vector<NativeSequence> elementary_automata();
+vector<NativeSequence> automaton_cycles();
+vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
