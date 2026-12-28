@@ -136,9 +136,9 @@ What to speed up next, the most useful first. The measurements are in [NOTES.md]
 - [x] **P11.8** Formulas: go on from the last value, within a sum and from one term of a range to the next. They took about 60% of the time of checking all sequences, and ranges on the page get faster too
 - [x] **P11.9** `check_native`: don't wait for the slowest sequence after every 50, and use more of the cores. All sequences take 20 minutes now, on 4 cores
 - [x] **P11.10** Larger n: raise the largest n of formulas and constants, because most now take far less time there than allowed. Measured on the page too, which is slower. A typical formula goes 1.5 times as far, and a typical constant 2.7 times
-- [ ] **P11.11** Continued fractions: Euclid's algorithm in halves (half-GCD), so that its time no longer grows with the square of the length. Fractions in lowest terms use it too
-- [ ] **P11.12** Power series: SIMD for the transforms modulo a prime, like in `BigInt`
-- [ ] **P11.13** Short numbers in `BigInt`: fewer memory allocations, and faster products below 60 limbs
+- [x] **P11.11** Continued fractions: Euclid's algorithm in halves (half-GCD), so that its time no longer grows with the square of the length. Fractions in lowest terms use it too
+- [x] **P11.12** Power series: SIMD for the transforms modulo a prime, like in `BigInt`
+- [x] **P11.13** Short numbers in `BigInt`: fewer memory allocations, and faster products below 60 limbs
 - [ ] **P11.14** Time all native sequences again for the ledger, after the steps above: most of its times are from before P11.1
 
 ## Later
