@@ -6,54 +6,20 @@
 #include <map>
 
 #include "native/constants.hpp"
+#include "native/digit_tools.hpp"
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
+
+using namespace digit_tools;
 
 namespace {
 
 // ---- what several of them need ----
 
-string reversed(string text) {
-    reverse(text.begin(), text.end());
-    return text;
-}
-
-Num from_text(const string &text) { return text.empty() ? Num(0) : Num(text); }  // leading zeros are dropped
-
-// x >= 0 written in a base up to 10, read as a decimal number, as in "2^n written in base 5"
-Num written_in_base(const Num &x, ll base, Limits &limits) {
-    limits.check_digits((double)x.digits() * log(10.0) / log((double)base));
-    vector<ll> digits = to_base(x.to_big(), base, limits);
-    while (!digits.empty() && digits.back() == 0) digits.pop_back();
-    string text;
-    for (auto d = digits.rbegin(); d != digits.rend(); ++d) text += char('0' + *d);
-    return from_text(text);
-}
-
-Num decimal_digit_sum(const Num &x, Limits &limits) { return digit_sum(x.abs().to_big(), 10, limits); }
-
-Num written_backward(const Num &x, Limits &) { return from_text(reversed(x.to_string())); }
-
 Num without_trailing_zeros(const Num &x, Limits &) {
     string text = x.to_string();
     while (text.size() > 1 && text.back() == '0') text.pop_back();
     return Num(text);
-}
-
-ll pow_mod(ll base, ll exponent, ll modulus) {
-    i128 result = 1 % modulus, b = base % modulus;
-    for (; exponent > 0; exponent /= 2, b = b * b % modulus)
-        if (exponent % 2) result = result * b % modulus;
-    return (ll)result;
-}
-
-// the multiplicative order of 10 mod m, for m coprime to 10: the least k >= 1 with 10^k = 1 (mod m)
-ll order_of_10(ll m, Limits &limits) {
-    if (m == 1) return 1;
-    ll order = carmichael_lambda(m, limits).small();  // a multiple of the order
-    for (auto [p, e] : factorize(order, limits))
-        while (order % p == 0 && pow_mod(10, order / p, m) == 1) order /= p;
-    return order;
 }
 
 // ---- digit sums and reversals of other sequences ----
@@ -419,7 +385,7 @@ Num zeros_never_at_end(const Num &n, Limits &limits) {
 Num period_coprime_to_10(const Num &n, Limits &limits) {
     static constexpr ll LAST_DIGITS[] = {1, 3, 7, 9};
     const ll k = n.small() - 1;
-    return order_of_10(10 * (k / 4) + LAST_DIGITS[k % 4], limits);
+    return order_of(10, 10 * (k / 4) + LAST_DIGITS[k % 4], limits);
 }
 
 // A000976, the period of 1/n! in base 10: https://oeis.org/A000976
@@ -435,7 +401,7 @@ Num factorial_period(const Num &n, Limits &limits) {
         if (p == 2 || p == 5) continue;
         ll e = 0;
         for (ll m = last; m > 0; m /= p) e += m / p;
-        const ll t = order_of_10(p, limits);
+        const ll t = order_of(10, p, limits);
         for (auto [q, f] : factorize(t, limits)) include(q, f);
         ll s = 1;
         for (i128 modulus = (i128)p * p; s < e; modulus *= p, s++) {
@@ -457,7 +423,7 @@ Num long_prime_period(const Num &n, Limits &limits) {
     ll p = 2;
     for (ll found = 1; found < n.small();) {
         p = next_prime(p);
-        found += p != 5 && order_of_10(p, limits) == p - 1;
+        found += p != 5 && order_of(10, p, limits) == p - 1;
     }
     const BigInt period = (big_pow(10, p - 1, limits) - BigInt(1)) / p;
     return period * big_pow(10, p - 1 - period.size(), limits);
@@ -650,40 +616,11 @@ Num or_sum(const Num &n, Limits &limits) {
 // p, but with 3 in place of 5: https://oeis.org/A006556
 Num digit_cycles(const Num &n, Limits &limits) {
     const ll p = n == Num(3) ? 3 : nth_prime(n, limits).small();
-    return (p - 1) / order_of_10(p, limits);
+    return (p - 1) / order_of(10, p, limits);
 }
 
 // ---- iterations ----
 
-// The terms from a(offset) = start to a(last), where a(k + 1) = step(a(k), k)
-ComputeAll iterate(ll offset, string start, string (*step)(const string &, ll k, Limits &limits)) {
-    return [=](ll last, Limits &limits) {
-        vector<Num> all;
-        string term = start;
-        for (ll k = offset; k <= last; k++) {
-            all.push_back(Num(term));
-            if (k == last) break;
-            term = step(term, k, limits);
-            limits.check_digits((double)term.size());
-            limits.tick((ll)term.size());
-        }
-        return all;
-    };
-}
-
-// Look and say: each run of equal digits becomes its length, written in the base, then the digit
-string say(const string &term, int base) {
-    string result;
-    for (size_t i = 0; i < term.size();) {
-        size_t j = i;
-        while (j < term.size() && term[j] == term[i]) j++;
-        string count;
-        for (size_t length = j - i; length > 0; length /= base) count += char('0' + length % base);
-        result += reversed(count) + term[i];
-        i = j;
-    }
-    return result;
-}
 string say_10(const string &term, ll, Limits &) { return say(term, 10); }
 string say_3(const string &term, ll, Limits &) { return say(term, 3); }
 string say_2(const string &term, ll, Limits &) { return say(term, 2); }
@@ -705,22 +642,6 @@ string times_backward(const string &term, ll, Limits &limits) {
 }
 
 // the sum of two numbers in decimal, as text
-string add_text(const string &x, const string &y) {
-    string sum;
-    int carry = 0;
-    for (size_t i = 0; i < max(x.size(), y.size()) || carry; i++) {
-        const int digit = carry + (i < x.size() ? x[x.size() - 1 - i] - '0' : 0) + (i < y.size() ? y[y.size() - 1 - i] - '0' : 0);
-        sum += char('0' + digit % 10);
-        carry = digit / 10;
-    }
-    return reversed(sum);
-}
-
-string strip_zeros(string text) {
-    const size_t first = text.find_first_not_of('0');
-    return first == string::npos ? "0" : text.substr(first);
-}
-
 // A004000, RATS: add the term backward, then sort the digits: https://oeis.org/A004000
 string reverse_add_sort(const string &term, ll, Limits &) {
     string sum = add_text(term, strip_zeros(reversed(term)));
@@ -755,29 +676,6 @@ vector<Num> iccanobif(ll last, Limits &limits) {
     vector<Num> result;
     for (ll k = 0; k <= last; k++) result.push_back(Num(all[k]));
     return result;
-}
-
-// A001114, the digits of e cut into blocks that increase, where a block never starts with 0: https://oeis.org/A001114
-// A block has as many digits as the one before if that makes it larger, and otherwise one more. If the digit after it
-// is 0, that belongs to it too, and so on.
-vector<Num> blocks_of_e(ll last, Limits &limits) {
-    for (ll places = 100 + last * last / 2;; places *= 2) {
-        optional<BigInt> digits = digits_up_to(evaluate("e", Precision::at_least(places + 20, limits)), 10, places);
-        if (!digits) continue;
-        const string text = digits->to_string();
-        vector<Num> result;
-        string before;
-        size_t at = 0;
-        while ((ll)result.size() < last && at < text.size()) {
-            size_t length = text.compare(at, before.size(), before) > 0 && !before.empty() ? before.size() : before.size() + 1;
-            while (at + length < text.size() && text[at + length] == '0') length++;
-            if (at + length >= text.size()) break;  // more digits might belong to it
-            before = text.substr(at, length);
-            result.push_back(Num(before));
-            at += length;
-        }
-        if ((ll)result.size() == last) return result;
-    }
 }
 
 // A004065: a(0) = 1, and a(n) is the sum of a(m) for the m that come from n in binary by changing a 10 into 01, or a 1
@@ -1139,7 +1037,7 @@ vector<NativeSequence> digit_sequences() {
                             [](ll last, Limits &limits) { return rabbit_words(last, 3, 1, 3, limits); },
                             "Writes the two binary words before one after the other, as 3^k a(n - 1) + a(n - 2)."));
     all.push_back(from_list(1129, 0, 20000, iccanobif, "Adds the two terms before, each written backward."));
-    all.push_back(from_list(1114, 1, 1500, blocks_of_e,
+    all.push_back(from_list(1114, 1, 1500, [](ll n, Limits &limits) { return increasing_blocks("e", 0, n, limits); },
                             "Computes e to enough places, then cuts the digits into blocks, each one the shortest that "
                             "is larger than the one before and isn't followed by a 0."));
     all.push_back(from_list(4065, 0, 1 << 20, binary_predecessors,

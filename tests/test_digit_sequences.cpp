@@ -60,20 +60,6 @@ void check_stream(int id, const string &digits, size_t count) {
     check_terms(id, expected);
 }
 
-// For a long list, where each term alone computes the list again: the list, and a few terms alone
-void check_list(int id, const vector<Num> &expected) {
-    const NativeSequence &sequence = *find_native(id);
-    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
-    CHECK_EQUAL(listed.size(), expected.size());
-    for (size_t i = 0; i < min(listed.size(), expected.size()); i++)
-        if (listed[i] != expected[i]) {
-            CHECK_EQUAL(listed[i].to_string(), expected[i].to_string());
-            break;
-        }
-    for (size_t i = 0; i < expected.size(); i += expected.size() / 5 + 1)
-        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
-}
-
 // ---- digit sums and reversals of other sequences ----
 
 void check_sum_and_backward(int sum_id, int backward_id, const function<BigInt(ll n)> &source, ll last) {
