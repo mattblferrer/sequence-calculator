@@ -78,7 +78,7 @@ vector<Row> halves(const vector<Row> &rows, Row (*half)(const Row &)) {
 }
 
 void test_triangles() {
-    constexpr int LAST = 140;  // the b-files go to row 120 at most
+    constexpr int LAST = 150;  // the b-files go to row 120, or 145 for a half
     for (auto [id, rule] : vector<pair<int, int>>{
              {70886, 90},  {70950, 30},  {71028, 50},  {71029, 22},  {71030, 54},  {71031, 62},  {71032, 86},
              {71034, 118}, {71035, 126}, {71036, 150}, {71037, 158}, {71038, 182}, {71040, 214}, {71041, 246},
@@ -108,7 +108,7 @@ void test_far_cells() {
 }
 
 void test_numbers() {
-    constexpr int LAST = 2100;  // all of the first 520 rows, then every 79th
+    constexpr int LAST = 3400;  // all of the first 520 rows, then every 80th
     struct Reading {
         int id, rule;
         Num (*read)(const Row &row);
@@ -130,7 +130,7 @@ void test_numbers() {
               }}}) {
         const vector<Row> rows = rows_of(r.rule, LAST);
         const ll shift = r.id == 6978 ? 1 : 0;  // a(1) is row 0
-        for (ll n = r.id == 78176 ? 1 : 0; n <= LAST; n += n < 520 ? 1 : 79)
+        for (ll n = r.id == 78176 ? 1 : 0; n <= LAST; n += n < 520 ? 1 : 80)
             CHECK_EQUAL(term(r.id, n + shift).to_string(), r.read(rows[n]).to_string());
     }
 }
@@ -155,7 +155,9 @@ Num off(const Row &row) { return count_off(row); }
 Num off_on_left(const Row &row) { return count_off(left_half(row)); }
 
 void test_counts_of_30() {
-    test_counts(30, 10100, {{70952, on}, {51023, [](const Row &row) -> Num { return row[row.size() / 2]; }}});
+    auto middle = [](const Row &row) -> Num { return row[row.size() / 2]; };
+    auto on_at_end = [](const Row &row) -> Num { return find(row.rbegin(), row.rend(), 0) - row.rbegin(); };
+    test_counts(30, 10100, {{70952, on}, {51023, middle}, {94603, on_at_end}});
 }
 void test_counts_of_110() { test_counts(110, 10100, {{71049, on}, {71048, off_on_left}}); }
 void test_counts_of_182() { test_counts(182, 10100, {{71055, off}}); }
@@ -271,13 +273,6 @@ void test_rhombus() {  // Pascal's rhombus itself, with last digits: T(n, k) is 
 }
 
 void test_right_edge() {
-    vector<Num> runs;
-    for (const Row &row : rows_of(30, 2000)) {
-        ll run = 0;
-        while (run < (ll)row.size() && row[row.size() - 1 - run]) run++;
-        runs.push_back(run);
-    }
-    check_list(94603, runs);
     // the last n cells of the rows come back after the longest of the periods of the last n diagonals
     __int128 cells = 1, mask = 0;
     vector<ll> periods(55);  // of the last n cells
@@ -363,12 +358,18 @@ void test_others() {
     check_function(5369, 12000, [&](ll n) -> Num { return oblong.count(n) ? 1 : 0; });
     CHECK(term(5369, 2999999999LL * 3000000000) == Num(1));
     CHECK(term(5369, 2999999999LL * 3000000000 - 1) == Num(0));
-    check_search(48645, 1, 1 << 17, [](ll n) { return bitset<64>(n).count() <= 2; });
     check_function(52551, 2100, [](ll n) { return Num(big_pow(2, n / 2 + 1, no_limits) - BigInt(1)); });
-    check_function(65803, 3000, [](ll n) -> Num {
-        const ll sigma = divisor_total(n, [](ll d) { return d * d; });
-        return sigma % 2 * (sigma % 5);
-    });
+    vector<Num> two_ones;
+    for (int high = 0; high < 105; high++)
+        for (int low = 0; low <= high; low++)
+            two_ones.push_back(Num(big_pow(2, high, no_limits) + big_pow(2, low, no_limits)));
+    two_ones.push_back(1);  // and 2^high twice is a power of 2
+    sort(two_ones.begin(), two_ones.end());
+    check_terms(48645, two_ones);
+    vector<ll> sigma(103000);  // sums of the squares of divisors
+    for (ll d = 1; d < (ll)sigma.size(); d++)
+        for (ll n = d; n < (ll)sigma.size(); n += d) sigma[n] += d * d;
+    check_function(65803, (ll)sigma.size() - 1, [&](ll n) -> Num { return sigma[n] % 2 * (sigma[n] % 5); });
 }
 
 void test_sand_piles() {
