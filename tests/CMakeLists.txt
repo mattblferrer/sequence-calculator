@@ -21,7 +21,7 @@ function(add_test_in_parts name parts)
   endforeach()
 endfunction()
 add_test_in_parts(core 19)
-add_test_in_parts(building_blocks 13)
+add_test_in_parts(building_blocks 14)
 add_test_in_parts(formulas 12)
 add_test_in_parts(constant_digits 26)
 add_test_in_parts(continued_fractions 10)
@@ -81,6 +81,9 @@ add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
          $<TARGET_FILE:fit_series> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_closed_forms.py
+         $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+
+add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
