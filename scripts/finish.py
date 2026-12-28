@@ -35,7 +35,7 @@ from ready import MADE, ROOT, TO_FINISH, git
 
 NATIVE = ROOT / "build" / "native"
 TABLES = "web/data/tables"
-WRONG_BFILES = "tools/wrong_bfiles.csv"
+WRONG = ("tools/wrong_bfiles.csv", "tools/wrong_terms.csv")
 AT_ONCE = 2000  # sequences for one command, because Windows limits its length
 
 
@@ -204,9 +204,10 @@ def quick_check(oeisdata):
         native = native_sequences()
         if gone := sorted(known - set(native)):
             print(f"\n{len(gone):,} sequences aren't native anymore: {', '.join(gone[:20])}{', ...' * (len(gone) > 20)}")
-        wrong_before = read_rows(git("show", f"origin/main:{WRONG_BFILES}")[1])
-        wrong_after = read_rows((ROOT / WRONG_BFILES).read_text(encoding="utf-8"))
-        own = different(before, table_rows()) | different(wrong_before, wrong_after) | (set(native) - known)
+        own = different(before, table_rows()) | (set(native) - known)
+        for path in WRONG:
+            wrong_before = read_rows(git("show", f"origin/main:{path}", fine=(0, 128))[1])  # 128 if it is new
+            own |= different(wrong_before, read_rows((ROOT / path).read_text(encoding="utf-8")))
         sequences = [sequence for sequence in native if sequence in own | chosen]
         print(f"\n{len(own & set(native)):,} sequences of this branch, and {len(sequences):,} with the sample")
         fetch_bfiles(oeisdata, sequences)

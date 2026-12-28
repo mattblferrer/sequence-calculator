@@ -19,7 +19,7 @@ def fibonacci(n):
     return a
 
 
-def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045\n", bfile=None, known=""):
+def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045\n", bfile=None, known="", terms=""):
     (folder / "terms").mkdir(exist_ok=True)
     (folder / "bfiles").mkdir(exist_ok=True)
     (folder / "terms" / "000.txt").write_text(entry + "\n")
@@ -30,8 +30,9 @@ def run(folder, entry="A000045 0 0,1,1,2,3,5 Fibonacci numbers", listed="A000045
     if bfile:
         path.write_text(bfile)
     (folder / "wrong.csv").write_text("sequence,from,wrong,why\n" + known)
+    (folder / "wrong_terms.csv").write_text("sequence,n,published,computed,why\n" + terms)
     command = [sys.argv[1], "--only", "A000045", "--reference", str(folder),
-               "--wrong-bfiles", str(folder / "wrong.csv")]
+               "--wrong-bfiles", str(folder / "wrong.csv"), "--wrong-terms", str(folder / "wrong_terms.csv")]
     result = subprocess.run(command, capture_output=True, text=True)
     return result.returncode, result.stdout
 
@@ -106,6 +107,7 @@ def main():
     test_many()
     good = f"# Fibonacci numbers\n0 0\n1 1\n\n2 1 # a comment\n300 {fibonacci(300)}\n"
     bad, known = good.replace("2 1 #", "2 5 #"), 'A000045,2,1,"why, in words"\n'
+    typo, listed = "A000045 0 0,1,1,2,4 Fibonacci numbers", 'A000045,4,4,3,"why, in words"\n'
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         for expected, text, options in (
@@ -123,6 +125,13 @@ def main():
             (1, "2 wrong in the b-file, which isn't", {"bfile": bad.replace("1 1\n", "1 7\n"), "known": known}),
             (1, "1 wrong in the b-file, which isn't", {"bfile": good.replace("1 1\n", "1 7\n"), "known": known}),
             (1, "there, 1 wrong", {"bfile": bad, "known": known, "entry": "A000045 0 0,1,1,2,4 Fibonacci numbers"}),
+            # a term in the entry that is known to be wrong: only this one, and only with these two values
+            (0, "1 of them known to be wrong in the entry, 0 wrong", {"bfile": good, "entry": typo, "terms": listed}),
+            (1, "aren't those", {"bfile": good, "terms": listed}),  # the OEIS corrected it
+            (1, "aren't those", {"bfile": good, "entry": typo.replace("2,4", "2,5"), "terms": listed}),
+            (1, "aren't those", {"bfile": good, "entry": typo, "terms": listed.replace("4,3", "4,7")}),
+            (1, "entry, 1 wrong", {"bfile": good, "entry": typo.replace("0,1,1", "0,1,8"), "terms": listed}),
+            (1, "entry, 1 wrong", {"bfile": good.replace("1 1\n", "1 7\n"), "entry": typo, "terms": listed}),
         ):
             code, output = run(folder, **options)
             assert code == expected and text in output, (options, code, output)
