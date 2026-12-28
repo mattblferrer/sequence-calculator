@@ -5,8 +5,13 @@
 //
 // Each line is about one sequence, with tabs in between: its A-number, the offset, the terms with spaces in between, and
 // one or more formulas in the language of src/native/formulas.cpp. A formula may hold only from the second or third
-// term on, as entries often say "for n >= 2". Of those that give all terms, it takes the one with the least work. The
-// answer has the same order:
+// term on, as entries often say "for n >= 2". Of those that give all terms, it takes the one with the least work. If both
+// a recurrence and a formula without earlier terms do, it takes the one of these two that gets further.
+//
+// A formula with earlier terms, such as n*a(n-1)+1, is a recurrence. Each term is compared with what the known ones before
+// it give. So if all are right from some term on, the recurrence gives all of them from the terms before that.
+//
+// The answer has the same order:
 //     A001146<tab>fits<tab>0<tab>0<tab>30<tab>2^(2^n)     which formula, how many terms come first, the largest n
 //     A000001<tab>none<tab>the reason for each formula, with tabs in between
 // The largest n is empty if the formula is quick for every n up to 10^18.
@@ -27,10 +32,14 @@
 
 // Limits count the work, not the time, so that the result is the same on every computer. A unit of work is 0.7 to
 // 3.4 ns, and up to twice that on the page, so the first is 1 to 7 seconds.
-static constexpr double WORK_AT_LARGEST = 1e9, WORK_FOR_KNOWN_TERMS = 3e9, WORK_TO_COMPARE = 3e8;
+static constexpr double WORK_AT_LARGEST = 1e9, WORK_FOR_KNOWN_TERMS = 1e10, WORK_TO_COMPARE = 3e8;
 static constexpr size_t COMPARED = 60;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 4;     // terms before the formula holds
+static constexpr ll MOST_GIVEN_TO_RECURRENCE = 24;  // it needs some to start from
+static constexpr ll MOST_WRONG = 6;     // of these, terms where the recurrence gives something else, and not just nothing
 static constexpr ll SPARE = 5;          // terms that the formula has to give, at the very least
+// If the terms grow fast, the OEIS has only a few. Then it is enough if the formula gives two with this many digits.
+static constexpr size_t SPARE_DIGITS = 40;
 
 struct Sequence {
     int id;
@@ -65,7 +74,10 @@ static auto limited(double most_work, Function function) {
 }
 
 // a(offset + i) for i < count, or nothing where the formula fails, such as by dividing by 0 for small n
-static vector<optional<Num>> values_of(const NativeSequence &formula, ll offset, size_t count, Limits &limits) {
+static vector<optional<Num>> values_of(const NativeSequence &formula, const Sequence &sequence, size_t number,
+                                       size_t count, Limits &limits) {
+    const ll offset = sequence.offset;
+    if (is_recurrence(sequence.formulas[number])) return terms_from_known(sequence.formulas[number], offset, sequence.terms, count, limits);
     vector<optional<Num>> values;
     for (size_t i = 0; i < count; i++) {
         try {
@@ -86,8 +98,33 @@ static ll terms_before(const vector<optional<Num>> &values, const vector<Num> &t
     return before;
 }
 
+// Are the terms after the first ones enough to tell that the formula isn't right by chance?
+static bool are_enough(const vector<Num> &terms, ll before) {
+    const ll after = (ll)terms.size() - before;
+    if (after >= SPARE) return true;
+    size_t digits = 0;
+    for (size_t i = (size_t)before; i < terms.size(); i++) digits += terms[i].to_string().size();
+    return after >= 2 && digits >= SPARE_DIGITS;
+}
+
+// The largest n that doesn't take too much work, between one that is fine and one that isn't
+static ll search_between(const NativeSequence &formula, ll fine, ll too_much) {
+    while (too_much - fine > 1) {
+        const ll middle = fine + (too_much - fine) / 2;
+        try {
+            limited(WORK_AT_LARGEST, [&](Limits &limits) { return formula.compute(Num(middle), limits); });
+            fine = middle;
+        }
+        catch (const EvalError &) {
+            too_much = middle;
+        }
+    }
+    return fine;
+}
+
 // A number such as 10, 15, 20, 30, 50, 70, 100, 150: the largest one that doesn't take too much work, but at least
-// n = known. Empty if even 10^18 is quick.
+// n = known. Empty if even 10^18 is quick. The terms of a recurrence can grow so fast that every single n counts, so up
+// to 100 it is exact.
 static string find_largest(const NativeSequence &formula, ll known) {
     ll largest = known;
     double before = 0, latest = 0;  // the work for the last two
@@ -106,7 +143,7 @@ static string find_largest(const NativeSequence &formula, ll known) {
                 latest = work;
             }
             catch (const EvalError &) {
-                return std::to_string(largest);
+                return std::to_string(formula.list && n <= 100 ? search_between(formula, largest, n) : largest);
             }
             largest = n;
         }
@@ -123,7 +160,7 @@ struct Candidate {
 
 static string answer_for(const Sequence &sequence, bool quick) {
     if (find_native(sequence.id)) return "none\tbuilt in already";
-    if ((ll)sequence.terms.size() < SPARE) return "none\ttoo few terms to compare with";
+    if (!are_enough(sequence.terms, 0)) return "none\ttoo few terms to compare with";
     const vector<Num> &terms = sequence.terms;
     const ll count = (ll)terms.size(), last = sequence.offset + count - 1;
     vector<Candidate> candidates;
@@ -147,36 +184,53 @@ static string answer_for(const Sequence &sequence, bool quick) {
             const size_t compared = min(COMPARED, terms.size());
             double work = 0;
             const vector<optional<Num>> values = limited(WORK_TO_COMPARE, [&](Limits &limits) {
-                auto found = values_of(formula, sequence.offset, compared, limits);
+                auto found = values_of(formula, sequence, i, compared, limits);
                 work = (double)limits.work();
+                // one term of a recurrence needs all before it
+                if (formula.list) work *= (double)compared / 2;
                 return found;
             });
             const ll before = terms_before(values, terms);
-            if (before > MOST_GIVEN || before > (ll)compared - SPARE) throw runtime_error("doesn't give the terms");
-            if (count - before < SPARE) throw runtime_error("gives too few terms to compare with");
+            const ll most_given = is_recurrence(sequence.formulas[i]) ? MOST_GIVEN_TO_RECURRENCE : MOST_GIVEN;
+            if (before > most_given || before == (ll)compared)
+                throw runtime_error("doesn't give the terms");
+            ll wrong = 0;
+            for (ll j = 0; j < before; j++) wrong += values[(size_t)j] && *values[(size_t)j] != terms[(size_t)j];
+            if (wrong > MOST_WRONG) throw runtime_error("gives too many of the first terms wrong");
+            // many terms can only be given if many more are left
+            if (!are_enough(terms, before) || (before > SPARE && count < 2 * before)) throw runtime_error("gives too few terms to compare with");
             candidates.push_back({i, formula, before, work});
         });
     }
     // the one with the least work, or the first of them
     stable_sort(candidates.begin(), candidates.end(), [](auto &a, auto &b) { return a.work < b.work; });
+    struct Answer {
+        bool recurrence;
+        string largest, text;
+    };
+    vector<Answer> answers;
     for (Candidate &candidate : candidates) {
+        const string &text = sequence.formulas[candidate.number];
+        const bool recurrence = is_recurrence(text);
+        if (!answers.empty() && answers[0].recurrence == recurrence) continue;
         const bool good = try_it([&] {
             const vector<optional<Num>> values = limited(WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
-                return values_of(candidate.formula, sequence.offset, terms.size(), limits);
+                return values_of(candidate.formula, sequence, candidate.number, terms.size(), limits);
             });
             if (terms_before(values, terms) != candidate.before) throw runtime_error("gives only the first terms");
         });
         if (!good) continue;
         // with the first terms given, as the row will have them
         const vector<Num> first(terms.begin(), terms.begin() + candidate.before);
-        const NativeSequence row = formula_sequence(sequence.formulas[candidate.number], sequence.offset, first);
+        const string largest = quick ? std::to_string(last) : find_largest(formula_sequence(text, sequence.offset, first), last);
         ostringstream answer;
-        answer << "fits\t" << candidate.number << "\t" << candidate.before << "\t"
-               << (quick ? std::to_string(last) : find_largest(row, last)) << "\t"
-               << sequence.formulas[candidate.number];
-        return answer.str();
+        answer << "fits\t" << candidate.number << "\t" << candidate.before << "\t" << largest << "\t" << text;
+        answers.push_back({recurrence, largest, answer.str()});
+        if (quick || largest.empty() || answers.size() == 2) break;
     }
-    return "none" + reasons;
+    if (answers.empty()) return "none" + reasons;
+    const bool second = answers.size() == 2 && (answers[1].largest.empty() || stoll(answers[1].largest) > stoll(answers[0].largest));
+    return answers[second].text;
 }
 
 // The answer for a row of the table: here, the terms are only those before the formula holds

@@ -160,6 +160,55 @@ static vector<Num> ekg_list(ll n, Limits &limits) {
     return {terms.begin(), terms.end()};
 }
 
+// A003044 and A003045: after the first terms, each is the next number that is a sum of two different earlier terms in
+// exactly "ways" ways: https://oeis.org/A003044
+template <int WAYS>
+static vector<Num> sums_in_some_ways(ll n, Limits &limits) {
+    static constexpr ll GIVEN = 2 * WAYS;  // 1, 2, 3, 4 for two ways, and up to 6 for three
+    vector<ll> a;
+    vector<unsigned short> ways(1);  // for each number, how many pairs have this sum
+    while ((ll)a.size() < n) {
+        ll next = a.empty() ? 1 : a.back() + 1;
+        if ((ll)a.size() >= GIVEN) {
+            while (next < (ll)ways.size() && ways[(size_t)next] != WAYS) next++;
+            // Up to twice the last term there are sums. If none of them fits, then there is no next term.
+            if (next >= (ll)ways.size()) throw EvalError(Failure::Internal, "no number is such a sum");
+        }
+        ways.resize((size_t)(2 * next + 1));
+        for (ll earlier : a) ways[(size_t)(earlier + next)]++;
+        a.push_back(next);
+        limits.tick((ll)a.size() + 10);
+    }
+    return {a.begin(), a.end()};
+}
+
+// A004978, a(1) = 1, a(2) = 2, and then the smallest step that isn't a difference of two earlier terms:
+// https://oeis.org/A004978
+// The steps only get longer. So it only marks differences up to a bound that is doubled when the steps get there.
+static vector<Num> new_steps_list(ll n, Limits &limits) {
+    vector<ll> a{1, 2};
+    vector<char> used;
+    const auto mark = [&](size_t j) {  // the differences with all terms before a[j]
+        for (size_t k = j; k-- > 0 && a[j] - a[k] < (ll)used.size();) used[(size_t)(a[j] - a[k])] = true, limits.tick();
+    };
+    const auto mark_all = [&](size_t bound) {
+        used.assign(bound, false);
+        for (size_t j = 1; j < a.size(); j++) mark(j);
+    };
+    mark_all(1024);
+    ll step = 1;
+    while ((ll)a.size() < n) {
+        while (used[(size_t)step]) {
+            if (++step == (ll)used.size()) mark_all(2 * used.size());
+            limits.tick();
+        }
+        a.push_back(a.back() + step);
+        mark(a.size() - 1);
+    }
+    a.resize((size_t)n);
+    return {a.begin(), a.end()};
+}
+
 vector<NativeSequence> greedy_sequences() {
     return {
         {2, 1, 2000000000, kolakoski,
@@ -176,5 +225,8 @@ vector<NativeSequence> greedy_sequences() {
          .method = "Keeps the smallest unused multiple of every prime, and takes the smallest one for the primes of the last "
                    "term.",
          .list = ekg_list},
+        from_list(3044, 1, 50000, sums_in_some_ways<2>, "Counts in how many ways each number is a sum of two terms."),
+        from_list(3045, 1, 50000, sums_in_some_ways<3>, "Counts in how many ways each number is a sum of two terms."),
+        from_list(4978, 1, 1000000, new_steps_list, "Marks the differences of all terms so far that could be next."),
     };
 }
