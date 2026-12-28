@@ -31,6 +31,7 @@ add_test_in_parts(factor_sequences 22)
 add_test_in_parts(factor_values 11)
 add_test_in_parts(digit_sequences 17)
 add_test_in_parts(digit_searches 22)
+add_test_in_parts(digit_patterns 25)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
