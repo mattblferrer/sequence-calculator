@@ -86,11 +86,26 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
 - **The largest n is often too careful.** There, formulas take 0.1 seconds in the median and constants 0.4, with a limit
   of 10. But some are close to it: the slowest took 6.7 and 8.6 seconds. So one factor for all of them won't work.
   P11.10 raised it, see "Larger n".
-- **Continued fractions:** 47% of the time is in Euclid's algorithm, which grows with the square of the length. In
-  formulas that stay below n = 1,000, 14% is in greatest common divisors.
-- **Power series:** 28% is in the transforms modulo a prime, in regular C++.
-- **Short numbers:** in constants that stay below n = 1,000, products below 60 limbs take 28% of the time, as much as the
-  NTT, and memory allocations another 14%.
+- **Continued fractions and GCDs** (P11.11): 47% of continued fraction time was in Euclid's algorithm, and 14% of formulas
+  below n = 1,000 in greatest common divisors. `euclid_quotients` got half-GCD in P9.3; P11.11 also gave it to `big_gcd`
+  (Moeller's guarded half-GCD without building a quotient list) and rational reconstruction (`euclid_half` in
+  `modular_series.cpp`), skipped matrix-matrix products at the top level, multiplied only by the lower limbs when updating
+  from recursive calls, and raised the split cutoff to 400 limbs. On 4 cores with AVX2, `big_gcd` is 3.0 times faster at
+  3,000 limbs (34 vs 98 ms) and 7.6 times faster at 10,000 limbs (132 vs 1,007 ms); `euclid_quotients` is 1.2 to 1.5 times
+  faster from 120 to 10,000 limbs.
+- **Power series** (P11.12): 28% was in the transforms modulo a runtime prime, in regular C++. `DynamicSimdNTT` in
+  `ntt_simd.hpp` runs the same AVX2 / SIMD128 Shoup transforms directly on `Field`'s Montgomery residues, with lazy
+  per-level root tables, SIMD pointwise multiplication, and one transform less for squares. On AVX2, transforms and series
+  products at lengths 256 to 65,536 are 4.3 to 6.9 times faster (and the large-series test `series_5` drops from 28.2 to
+  13.3 s).
+- **Short numbers** (P11.13): in constants below n = 1,000, products below 60 limbs took 28% of the time and memory
+  allocations another 14%. `BigIntBase` now stores up to 8 limbs (72 decimal digits) inline in `Limbs` without heap
+  allocation, does `-=` and `/=` in place, computes `mod_small` without allocating a quotient, uses stack buffers for
+  small Knuth D divisions, and multiplies short numbers by columns with four 64-bit accumulators and a dedicated squaring
+  path (raising the NTT cutoff from 60 to 100 limbs, in `tick_product` too). Products of 16 to 60 limbs are 1.4 to 3.5
+  times faster, squares 1.8 to 4.2 times, and 1 to 4 limb additions 1.7 times; `benchmark.py` shows 1.5 to 2.2 times
+  faster products and squares at 180 to 900 digits, with no regression at larger sizes (`mul_ntt` is kept out-of-line so
+  GCC doesn't inline it into cold callers like `main` and replace `/ BASE` with `divq`).
 - **The ledger is out of date:** in 29 of 40 of those constants, the largest n in 100 ms is 10 times larger now. Timing all
   sequences again takes about 4 hours, one at a time, so do it once, at the end.
 - **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.

@@ -106,7 +106,25 @@ Residue Field::from(const Num &value) const {
     return from(big.sign < 0 ? -(ll)rest : (ll)rest);
 }
 
-void Field::transform(Series &a) const {
+void Field::ensure_simd_levels(size_t n) const {
+    const size_t lanes = simd_lanes();
+    simd_table.p = p;
+    simd_table.neg_inv = minus_inverse;
+    for (int level = 0; ((size_t)1 << level) < n; level++) {
+        if (!simd_table.levels[level].empty()) continue;
+        const size_t k = (size_t)1 << level, count = max(k, lanes);
+        vector<unsigned> table(2 * count);
+        for (size_t j = 0; j < count; j++) {
+            const unsigned r = remainder(roots[k + (j & (k - 1))]);
+            const size_t place = (j / lanes) * 2 * lanes + (j % lanes);
+            table[place] = r;
+            table[place + lanes] = (unsigned)(((uint64_t)r << 32) / p);
+        }
+        simd_table.levels[level] = std::move(table);
+    }
+}
+
+void Field::transform_scalar(Series &a) const {
     limits.tick((ll)a.size() * 16);
     for (size_t half = a.size() / 2; half >= 1; half /= 2) {
         const Residue *w = &roots[half];
@@ -121,7 +139,7 @@ void Field::transform(Series &a) const {
     }
 }
 
-void Field::transform_back(Series &a) const {
+void Field::transform_back_scalar(Series &a) const {
     limits.tick((ll)a.size() * 16);
     for (size_t half = 1; half < a.size(); half *= 2) {
         const Residue *w = &roots[half];
@@ -138,6 +156,40 @@ void Field::transform_back(Series &a) const {
     std::reverse(a.begin() + 1, a.end());
     Residue factor = invert(from((ll)a.size()));
     for (Residue &x : a) x = mul(x, factor);
+}
+
+void Field::transform(Series &a) const {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd() && a.size() >= 2 * simd_lanes()) {
+        limits.tick((ll)a.size() * 16);
+        ensure_simd_levels(a.size());
+        DynamicSimdNTT::transform(a, simd_table);
+        return;
+    }
+#endif
+    transform_scalar(a);
+}
+
+void Field::transform_back(Series &a) const {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd() && a.size() >= 2 * simd_lanes()) {
+        limits.tick((ll)a.size() * 16);
+        ensure_simd_levels(a.size());
+        DynamicSimdNTT::transform_back(a, simd_table, remainder(invert(from((ll)a.size()))));
+        return;
+    }
+#endif
+    transform_back_scalar(a);
+}
+
+void Field::pointwise_mul(Series &a, const Series &b) const {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd() && a.size() >= 2 * simd_lanes()) {
+        DynamicSimdNTT::pointwise_mul(a, b, p, minus_inverse);
+        return;
+    }
+#endif
+    for (size_t i = 0; i < a.size(); i++) a[i] = mul(a[i], b[i]);
 }
 
 // ---- series ----
@@ -197,12 +249,17 @@ Series multiply(const Field &f, const Series &a, const Series &b) {
     const size_t size = min(a.size(), b.size());
     size_t length = 1;
     while (length < 2 * size) length *= 2;
-    Series x = first_terms(a, size), y = first_terms(b, size);
+    Series x = first_terms(a, size);
     x.resize(length);
-    y.resize(length);
     f.transform(x);
-    f.transform(y);
-    for (size_t i = 0; i < length; i++) x[i] = f.mul(x[i], y[i]);
+    if (&a == &b || equal(a.begin(), a.begin() + (ptrdiff_t)size, b.begin())) {
+        f.pointwise_mul(x, x);
+    } else {
+        Series y = first_terms(b, size);
+        y.resize(length);
+        f.transform(y);
+        f.pointwise_mul(x, y);
+    }
     f.transform_back(x);
     x.resize(size);
     return x;
@@ -543,6 +600,7 @@ vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const 
 static optional<pair<BigInt, BigInt>> small_fraction(const BigInt &x, const BigInt &m, Limits &limits) {
     static constexpr int EXTRA_DIGITS = 27;
     BigInt a = m, next_a = x, b, next_b = 1;
+    euclid_half(a, next_a, b, next_b, limits);
     while (2 * next_a.size() > m.size()) {
         // These steps can't go past a pair with a small a and b, because the quotient after it is far too large.
         if (const EuclidSteps steps = euclid_steps(a, next_a); steps.q != 0) {

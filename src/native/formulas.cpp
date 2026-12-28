@@ -118,7 +118,9 @@ static Fraction add(const Fraction &a, const Fraction &b, Limits &limits) {
 
 static Fraction in_lowest_terms(const Fraction &x, Limits &limits) {
     if (x.bottom == Num(1)) return x;
-    const Num common = big_gcd(x.top.to_big(), x.bottom.to_big(), limits);
+    const Num common = x.top.is_small() && x.bottom.is_small() ? Num(gcd(x.top.small(), x.bottom.small()))
+                                                               : Num(big_gcd(x.top.to_big(), x.bottom.to_big(), limits));
+    if (common == Num(1)) return x;
     tick_divide(x.top, common, limits);
     tick_divide(x.bottom, common, limits);
     return {x.top / common, x.bottom / common};

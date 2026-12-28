@@ -25,6 +25,10 @@ EuclidSteps euclid_steps(const BigInt &a, const BigInt &b, vector<ll> *quotients
 // negative. Long numbers take about n log(n)^2 steps instead of n^2.
 vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits);
 
+// Runs Euclid's algorithm in halves on a > b > 0 until b has about half as many limbs as a, applying the same
+// steps to u and v.
+void euclid_half(BigInt &a, BigInt &b, BigInt &u, BigInt &v, Limits &limits);
+
 BigInt big_root(const BigInt &a, ll k, Limits &limits);            // floor of the k-th root, a >= 0, k >= 1
 ll big_log(const BigInt &a, const BigInt &base, Limits &limits);   // floor of the logarithm, a >= 1, base >= 2
 

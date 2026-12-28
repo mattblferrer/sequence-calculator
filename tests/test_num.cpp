@@ -48,6 +48,27 @@ static void test_adding_in_place() {
     CHECK_EQUAL(x.to_string(), "-10000000006");
     x += BigInt(0);
     CHECK_EQUAL(x.to_string(), "-10000000006");
+    // -= in place: same sign, opposite sign, crossing zero, self-subtraction, and crossing the Limbs inline boundary
+    BigInt y("1000000000000000000000000000000000000000000000000000000000000000000000000000000000");  // 10^81 (> INLINE limbs)
+    BigInt z = y;
+    z -= BigInt(1);
+    CHECK_EQUAL(z.to_string(), string(81, '9'));
+    z += BigInt(1);
+    CHECK(z == y);
+    z -= y;
+    CHECK(z.is_zero() && z.sign == 1);
+    z -= z;
+    CHECK(z.is_zero() && z.sign == 1);
+    z = BigInt(5);
+    z -= y;
+    CHECK(z == -(y - BigInt(5)));
+    z -= BigInt(5);
+    CHECK(z == -y);
+    BigInt copy = y;
+    copy /= 100000;
+    CHECK_EQUAL(copy.to_string(), "1" + string(76, '0'));
+    CHECK_EQUAL(y.mod_small(97), 69);
+    CHECK_EQUAL((-y).mod_small(97), -69);
 }
 
 // The NTT against schoolbook multiplication, on random limbs and on the largest ones, where the sums are the largest.
@@ -61,7 +82,8 @@ static void test_ntt() {
         result.back() = max(result.back(), 1);
         return result;
     };
-    for (int n : {1, 2, 3, 31, 32, 33, 61, 64, 65, 200, 513})  // with 1 and 64 more, on both sides of a power of 2
+    // includes boundaries of Limbs::INLINE (8), the 64-bit column path (15/16), 64-limb chunks, and the NTT cutoff (100/101)
+    for (int n : {1, 2, 3, 8, 9, 15, 16, 31, 32, 33, 61, 64, 65, 100, 101, 200, 513})
         for (int m : {n, n + 1, n + 64, 5 * n})
             for (bool largest : {false, true}) {
                 const vector<int> x = limbs(n, largest), y = limbs(m, largest);
@@ -241,6 +263,51 @@ static void test_euclid_quotients() {
     }
 }
 
+// big_gcd and euclid_half against one division at a time, across random pairs, common factors,
+// Fibonacci-like pairs, and numbers with huge quotients.
+static void test_big_gcd_and_half() {
+    Limits no_limits;
+    mt19937 random(3);
+    auto slow_gcd = [](BigInt a, BigInt b) {
+        a = a.abs_val(), b = b.abs_val();
+        while (!b.is_zero()) a = exchange(b, a % b);
+        return a;
+    };
+    for (int round = 0; round < 200; round++) {
+        const int limbs = 1 + (int)(random() % (round % 20 ? 500 : 1500));
+        BigInt a = random_number(random, limbs), b = random_number(random, round % 3 ? 1 + (int)(random() % limbs) : limbs);
+        if (round % 5 == 0) {
+            const BigInt factor = random_number(random, 1 + (int)(random() % 300));
+            a = a * factor, b = b * factor;
+        }
+        if (round % 7 == 0) {  // all quotients 1 or 2, with occasional large quotients
+            a = 1, b = 0;
+            for (int i = 0; i < 400; i++) {
+                const BigInt q = random() % 25 == 0 ? random_number(random, 1 + (int)(random() % 80)) : BigInt(1 + (ll)(random() % 2));
+                b = exchange(a, a * q + b);
+            }
+        }
+        if (round % 11 == 0) a = -a;
+        if (round % 13 == 0) b = -b;
+        const BigInt expected = slow_gcd(a, b);
+        CHECK(big_gcd(a, b, no_limits) == expected);
+
+        BigInt x = a.abs_val(), y = b.abs_val();
+        if (x < y) swap(x, y);
+        if (x > y && !y.is_zero()) {
+            BigInt ha = x, hb = y, hu = 0, hv = 1;
+            euclid_half(ha, hb, hu, hv, no_limits);
+            CHECK(ha >= hb && hb > BigInt(0));
+            CHECK((ha - hu * y) % x == BigInt(0));
+            CHECK((hb - hv * y) % x == BigInt(0));
+            CHECK(big_gcd(ha, hb, no_limits) == expected);
+        }
+    }
+    CHECK(big_gcd(BigInt(0), BigInt(0), no_limits) == BigInt(0));
+    CHECK(big_gcd(BigInt(-42), BigInt(0), no_limits) == BigInt(42));
+    CHECK(big_gcd(BigInt(0), BigInt(-42), no_limits) == BigInt(42));
+}
+
 int main() {
     test_big_int_traps();
     test_adding_in_place();
@@ -265,5 +332,6 @@ int main() {
     test_real_numbers();
     test_long_division();
     test_euclid_quotients();
+    test_big_gcd_and_half();
     return test_result();
 }
