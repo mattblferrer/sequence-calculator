@@ -93,6 +93,14 @@ string strip_zeros(string text) {
     return first == string::npos ? "0" : text.substr(first);
 }
 
+BigInt floor_scaled(const string &expression, ll base, ll places, Limits &limits) {
+    const ll decimals = (ll)((double)places * log10((double)base));  // as many as these places need
+    for (ll extra = 10;; extra *= 2) {
+        const Precision precision = Precision::at_least(decimals + extra, limits);
+        if (const optional<BigInt> value = digits_up_to(evaluate(expression, precision), base, places)) return *value;
+    }
+}
+
 vector<Num> increasing_blocks(const string &constant, size_t skipped, ll last, Limits &limits) {
     for (ll places = 100 + last * last / 2;; places *= 2) {
         optional<BigInt> digits = digits_up_to(evaluate(constant, Precision::at_least(places + 20, limits)), 10, places);

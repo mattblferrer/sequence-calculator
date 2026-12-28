@@ -45,6 +45,9 @@ Num least_with_count(i128 n, i128 high, const function<i128(i128 x)> &count);
 // How often each digit from 0 to 9 is in x, in 6 bits each
 unsigned long long digit_counts(ll x);
 
+// floor(base^places x), for an expression as in constants.hpp that isn't exactly a number with so many places
+BigInt floor_scaled(const string &expression, ll base, ll places, Limits &limits);
+
 // The digits of a constant, without the first few, cut into blocks that increase and never start with 0. A block has as
 // many digits as the one before if that makes it larger, and otherwise one more. If the digit after it is 0, that belongs
 // to it too, and so on.

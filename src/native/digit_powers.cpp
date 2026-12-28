@@ -37,13 +37,6 @@ optional<BigInt> first_in_range(BigInt a, const BigInt &m, BigInt low, BigInt hi
     return (m * *rounds + low + a - BigInt(1)) / a;
 }
 
-// floor(10^places x), for an expression as in constants.hpp, off by 1 at most
-BigInt scaled(const string &expression, ll places, Limits &limits) {
-    for (ll extra = 10;; extra *= 2)
-        if (auto value = digits_up_to(evaluate(expression, Precision::at_least(places + extra, limits)), 10, places))
-            return *value;
-}
-
 bool power_of_10(const string &text) { return text[0] == '1' && text.find_first_not_of('0', 1) == string::npos; }
 
 // The least k >= first where 10^(k slope + shift) begins with the digits of n. Both are given as expressions, and the
@@ -55,12 +48,12 @@ optional<BigInt> least_exponent(const Num &n, const string &slope, const string 
     // the exponents where the first digits are n: from log10(n) to log10(n + 1), without the whole part
     const BigInt low = power_of_10(n.to_string())
                            ? BigInt(0)
-                           : scaled("log(" + n.to_string() + ")/log(10)", places, limits) - whole;
+                           : floor_scaled("log(" + n.to_string() + ")/log(10)", 10, places, limits) - whole;
     const BigInt high = power_of_10(after.to_string())
                             ? m
-                            : scaled("log(" + after.to_string() + ")/log(10)", places, limits) - whole;
-    const BigInt a = scaled(slope, places, limits);
-    const BigInt start = a * BigInt(first) + (shift.empty() ? BigInt(0) : scaled(shift, places, limits));
+                            : floor_scaled("log(" + after.to_string() + ")/log(10)", 10, places, limits) - whole;
+    const BigInt a = floor_scaled(slope, 10, places, limits);
+    const BigInt start = a * BigInt(first) + (shift.empty() ? BigInt(0) : floor_scaled(shift, 10, places, limits));
     const BigInt error = big_pow(10, 2 * digits + 10, limits);  // of a k, for k up to half of this
 
     auto search = [&](const BigInt &from, const BigInt &to) -> optional<BigInt> {
@@ -175,7 +168,7 @@ ComputeAll power_of_2_endings(int even, int odd) {
 
 // ---- how long a number is ----
 
-BigInt floor_of(const string &expression, Limits &limits) { return scaled(expression, 0, limits); }
+BigInt floor_of(const string &expression, Limits &limits) { return floor_scaled(expression, 10, 0, limits); }
 
 // A020914 and A020915: how many digits a^n has in base b, where neither is a power of the other: https://oeis.org/A020914
 Num length_of_power(const Num &n, ll a, ll base, Limits &limits) {
@@ -674,9 +667,14 @@ vector<NativeSequence> digit_powers() {
                             "Goes through the powers of all possible digit sums."));
 
     for (auto [id, even, odd] : vector<array<int, 3>>{{23396, 2, 1}, {23397, 2, 3}, {23398, 2, 5}, {23399, 2, 7}, {23400, 2, 9},
-                                                      {23401, 4, 1}, {23402, 4, 3}, {23403, 4, 5}, {23404, 4, 7}, {23405, 4, 9}})
+                                                      {23401, 4, 1}, {23402, 4, 3}, {23403, 4, 5}, {23404, 4, 7}, {23405, 4, 9},
+                                                      {23406, 6, 1}, {23407, 6, 3}, {23408, 6, 5}, {23410, 6, 9}, {23411, 8, 1},
+                                                      {23412, 8, 3}, {23413, 8, 5}, {23414, 8, 7}, {23415, 8, 9}})
         all.push_back(from_list(id, 1, 50000, power_of_2_endings(even, odd),
                                 "Adds the one digit in front that makes the number divisible by the next power of 2."));
+    all.push_back(from_list(23409, 0, 50000,
+                            [](ll last, Limits &limits) { return power_of_2_endings(6, 7)(last + 1, limits); },
+                            "Adds the one digit in front that makes the number divisible by the next power of 2."));
 
     // look and say: the length of a run and then its digit is method A, the digit first is method B
     const string A = "Describes the term before from the right: how long each run of equal digits is, then the digit.";

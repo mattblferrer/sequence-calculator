@@ -117,8 +117,10 @@ void test_automorphic_numbers() {
 
 void test_endings_of_powers_of_2() {
     for (auto [id, even, odd] : vector<array<int, 3>>{{23396, 2, 1}, {23397, 2, 3}, {23398, 2, 5}, {23399, 2, 7}, {23400, 2, 9},
-                                                      {23401, 4, 1}, {23402, 4, 3}, {23403, 4, 5}, {23404, 4, 7}, {23405, 4, 9}}) {
-        const vector<Num> digits = find_native(id)->list(12000, no_limits);
+                                                      {23401, 4, 1}, {23402, 4, 3}, {23403, 4, 5}, {23404, 4, 7}, {23405, 4, 9}, {23406, 6, 1},
+                                                      {23407, 6, 3}, {23408, 6, 5}, {23409, 6, 7}, {23410, 6, 9}, {23411, 8, 1},
+                                                      {23412, 8, 3}, {23413, 8, 5}, {23414, 8, 7}, {23415, 8, 9}}) {
+        const vector<Num> digits = find_native(id)->list(find_native(id)->offset + 11999, no_limits);
         BigInt number = 0, ten = 1, two = 2;
         for (int n = 1; n <= 600; n++, ten *= 10, two *= 2) {  // the definition: the other digit doesn't work
             const int digit = (int)digits[n - 1].small(), other = even + odd - digit;
