@@ -10,23 +10,6 @@
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
 
-// Factors the numbers in [low, high) with a sieve: visit(i, p, e) for each prime power p^e that exactly divides low + i.
-template <class Visit>
-static void factor_block(ll low, ll high, Visit visit, Limits &limits) {
-    vector<ll> rest(high - low);
-    for (ll i = 0; i < high - low; i++) rest[i] = low + i;
-    for (ll p : primes_up_to(isqrt(high - 1), limits)) {
-        limits.tick(1 + (high - low) / p);
-        for (ll m = (low + p - 1) / p * p; m < high; m += p) {
-            int e = 0;
-            for (; rest[m - low] % p == 0; e++) rest[m - low] /= p;
-            visit(m - low, p, e);
-        }
-    }
-    for (ll i = 0; i < high - low; i++)
-        if (rest[i] > 1) visit(i, rest[i], 1);  // a prime above sqrt(high)
-}
-
 static ll power_mod(ll base, ll exponent, ll modulus) {
     i128 result = 1, b = base % modulus;
     for (; exponent; exponent >>= 1, b = b * b % modulus)

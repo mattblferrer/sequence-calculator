@@ -950,6 +950,35 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A003098 palindromic triangular numbers | the b-file goes to 10^46 |
   | A004099 digit sums of the up/down numbers | the b-file needs A000111 up to n = 10,000, where the numbers have 33,000 digits, and the tangent and secant numbers take 4 seconds at n = 3000 |
 
+- **DF-2: all 100 are native.** All 560,063 published terms match. `check_native` takes 4 seconds for them.
+- **91 are in `digit_sequences.cpp`,** most of them in groups:
+  - **Without a digit:** "Omit 1's from n" (A004176 to A004184) gives 0 if no digit is left, and "Delete all 2's from
+    the sequence" (A004720 to A004728) skips such a number. So for a(n), those are counted first.
+  - **Sums without carries** in bases 3 to 12, and powers of 2 and 3 in other bases. Those in bases above 10 are finite
+    lists of 7 to 14 terms, because the entries end before the first digit that isn't decimal.
+  - **Sorted reversals** of the Fibonacci numbers and of n! (A004170, A004192) need to know when all later ones are
+    longer. n! ends in fewer than n/4 zeros, and F(n) in at most log5(n), which gives a bound that grows.
+  - **From half of n:** A005536 has such a recurrence as its definition. A006583, the sum of k OR (n - k), has one for
+    the sum of k AND (n - k). Both only need the binary digits of n.
+- **9 are in `src/native/digit_searches.cpp`:**
+  - **Lengths and digit sums of the look-and-say terms** (A005341, A004977) go up to n = 20,000, where a term has about
+    10^2302 digits. By Conway's splitting theorem, the terms from the 8th on consist of 91 pieces that develop
+    independently, so it only counts these.
+  - **Flimsy numbers** (A005360): the least number of ones in a multiple of n comes from a walk through the remainders
+    mod n, where doubling is free. No bound for the multiple is needed, which for n = 67 is 128207979 n.
+  - **Kaprekar triples** (A006887) are solutions of q^3 = q mod 10^k - 1: 0, 1 or -1 modulo each prime power in it. The
+    list ends after 3,060 terms with all those up to 18 digits, because 10^19 doesn't fit in 64 bits.
+  - The rest are Harshad and Smith numbers, repfigits, octal palindromic primes and palindromic tetrahedral numbers. The
+    entry of the last one (A006030) has only 5 terms, so it ends there.
+- **Names in DF-2 that are easy to misread:** A006920 counts numbers, not digits, so a count of 11 is one 11 and not two
+  1s. This only matters from the 14th term on. A006556 starts at n = 3 with p = 3, and from n = 4 on, p is the n-th
+  prime. A006576 doesn't say what a "primitive" repfigit is. Not being a multiple of a smaller one with as many digits,
+  and having digits without a common factor, give the same terms up to n = 32, where it ends.
+- **Direct calculations for DF-2** are in `tests/test_digit_searches.cpp`, in 22 parts. Second methods: the linear
+  recurrence of the look-and-say lengths, found with Berlekamp-Massey from 250 terms and checked mod a prime up to n =
+  5,000, sums of powers of 2 mod n for the flimsy numbers, long division for the cycles, and Stephan's recurrence for
+  A006583.
+
 ## Cellular automata
 
 - **CA-1: 92 of the 99 are native.** All 582,524 published terms match except one, and almost all are in 51 b-files.
