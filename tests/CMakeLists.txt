@@ -30,6 +30,8 @@ add_test_in_parts(rational_fractions 8)
 add_test_in_parts(factor_sequences 22)
 add_test_in_parts(factor_values 11)
 add_test_in_parts(digit_sequences 17)
+add_test_in_parts(digit_searches 22)
+add_test_in_parts(automata 25)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -93,6 +95,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
 
+add_test(NAME ai_use COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_ai_use.py)
 add_test(NAME finish COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_finish.py)
 add_test(NAME families COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_families.py)
 
@@ -102,5 +105,6 @@ set_tests_properties(page PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME published_terms COMMAND check_native
          --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data
-         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv)
+         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv
+         --wrong-terms ${CMAKE_SOURCE_DIR}/tools/wrong_terms.csv)
 set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)

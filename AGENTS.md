@@ -301,11 +301,12 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py` and `oeis_rules.py` read formulas, generating functions and rules in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py` and `formulas.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py` and `oeis_rules.py` read formulas, generating functions and rules in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` has the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, and `fit_formula` the formula for a(n), for `formulas.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
-| `docs/AI_USE.md` | which AI tool and model made which pull requests, see "Rules" |
+| `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
+| `docs/ai_use/` | new rows for it. The full check moves them there |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
@@ -318,8 +319,8 @@ it in WSL. GitHub Actions runs both.
   tests against the published terms and a direct calculation that goes further.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
-  The one exception is a b-file that the developer decided is wrong, listed in `tools/wrong_bfiles.csv`. See D24, D25,
-  D28, D29 and D31.
+  The one exception is what the developer decided is wrong in the OEIS: b-files, listed in `tools/wrong_bfiles.csv`, and
+  terms in entries, listed in `tools/wrong_terms.csv`. See D24, D25, D28, D29, D31 and D33.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
@@ -336,9 +337,10 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
-- `docs/AI_USE.md` lists which AI tool and model made which pull requests. The developer edits it. If you are an AI, compare
-  it with what you used before you say that a pull request is finished. If it says something else, or nothing, give the
-  developer the row to paste, with every model that worked on it. Do that in the chat, not in the pull request.
+- `docs/AI_USE.md` lists which AI tool and model made which pull requests, and what that cost. If you are an AI, write the
+  row of your pull request yourself, before you say that it is finished: `python scripts/ai_use.py 48` makes
+  `docs/ai_use/48.md` from the log of Claude Code. Commit that on the branch. Don't add it to the table, because all pull
+  requests would conflict there: the full check does. Nothing about it goes into the text of the pull request.
 - Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,

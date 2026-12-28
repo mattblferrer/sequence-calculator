@@ -65,6 +65,7 @@ Source nth_powers(ll k) {
 }
 
 Num power_of_2(ll n, Limits &limits) { return big_pow(2, n, limits); }
+Num power_of_3(ll n, Limits &limits) { return big_pow(3, n, limits); }
 Num fibonacci_number(ll n, Limits &limits) { return fibonacci(n, limits); }
 Num catalan_number(ll n, Limits &limits) { return catalan(n, limits); }
 Num factorial_number(ll n, Limits &limits) { return factorial(n, limits); }
@@ -477,6 +478,181 @@ Num sqrt_digit(const Num &n, Limits &limits) {
     return big_root(n.to_big() * big_pow(100, n.small(), limits), 2, limits).mod_small(10);
 }
 
+// ---- changing the digits of n ----
+
+// A004176 to A004184: n without the digit, 0 if none are left: https://oeis.org/A004176
+Num without_digit(const Num &n, char digit) {
+    string text = n.to_string();
+    text.erase(remove(text.begin(), text.end(), digit), text.end());
+    return from_text(text);
+}
+
+// A004720 to A004728: term number "index", counting from 0, of the same list, where numbers without any other digit,
+// such as 7, 77 and 777, are skipped instead: https://oeis.org/A004720
+Num delete_digit(ll index, int digit) {
+    i128 number = index;
+    for (i128 skipped = digit; skipped <= number; skipped = skipped * 10 + digit) number++;
+    return without_digit(to_num(number), char('0' + digit));
+}
+
+// A004185 and A004186, the digits of n in increasing order without zeros, and in decreasing order
+Num digits_increasing(const Num &n, Limits &) {
+    string text = n.to_string();
+    sort(text.begin(), text.end());
+    return from_text(text);
+}
+Num digits_decreasing(const Num &n, Limits &) {
+    string text = n.to_string();
+    sort(text.rbegin(), text.rend());
+    return from_text(text);
+}
+
+// A006942, the segments that light up for n on a calculator display: https://oeis.org/A006942
+Num display_segments(const Num &n, Limits &) {
+    static const int SEGMENTS[]{6, 2, 5, 5, 4, 5, 6, 3, 7, 6};
+    ll total = 0;
+    for (char c : n.to_string()) total += SEGMENTS[c - '0'];
+    return total;
+}
+
+// A006968, the letters of n in Roman numerals: https://oeis.org/A006968
+Num roman_letters(const Num &n, Limits &) {
+    static const int LETTERS[]{0, 1, 2, 3, 2, 1, 2, 3, 4, 2};  // for 0 to 9, and the same for tens and hundreds
+    ll total = n.small() / 1000;
+    for (ll rest = n.small() % 1000; rest > 0; rest /= 10) total += LETTERS[rest % 10];
+    return total;
+}
+
+enum class Round { Down, Nearest, Up };
+
+// A004426 and A004427, the mean of the digits of n: https://oeis.org/A004426
+Num digit_mean(const Num &n, Round round) {
+    const string text = n.to_string();
+    const ll count = (ll)text.size();
+    ll sum = 0;
+    for (char c : text) sum += c - '0';
+    return (sum + (round == Round::Up ? count - 1 : 0)) / count;
+}
+
+// A004428 to A004430, the geometric mean of the k digits of n, the k-th root of their product: https://oeis.org/A004428
+// It is at least m + 1/2 if (2m + 1)^k >= 2^k times the product. They are never equal, because one is odd.
+Num digit_geometric_mean(const Num &n, Round round) {
+    const string text = n.to_string();
+    i128 target = 1;  // 2^k times the product
+    for (char c : text) target *= 2 * (c - '0');
+    auto kth_power = [&](ll x) {
+        i128 power = 1;
+        for (size_t i = 0; i < text.size(); i++) power *= x;
+        return power;
+    };
+    ll mean = 0;
+    if (round == Round::Down)
+        while (kth_power(2 * mean + 2) <= target) mean++;
+    else if (round == Round::Nearest)
+        while (kth_power(2 * mean + 1) <= target) mean++;
+    else
+        while (kth_power(2 * mean) < target) mean++;
+    return mean;
+}
+
+// A004170 and A004192, the values of a function for k = 0, 1, 2, ... written backward, then sorted. The digits of the
+// k-th one, without the zeros at its end, have to be at least least_digits(k), which has to grow from k = 3 on.
+ComputeAll sorted_reversals(Source source, double (*least_digits)(ll k)) {
+    return [=](ll last, Limits &limits) {
+        vector<Num> all;
+        size_t most_digits = 0;
+        for (ll k = 0; k <= max(last, 3LL) || least_digits(k) <= (double)most_digits; k++) {
+            all.push_back(written_backward(source(k, limits), limits));
+            const size_t digits = all.back().to_string().size();
+            if (k <= last) most_digits = max(most_digits, digits);  // the first last + 1 terms can't have more
+            limits.tick((ll)digits);
+        }
+        sort(all.begin(), all.end());
+        all.resize(last + 1);
+        return all;
+    };
+}
+
+// F(k) >= 10^(0.2089 k - 0.35) for k >= 1, and ends in at most log5(k) zeros
+double fibonacci_digits(ll k) { return 0.2089 * (double)k - 0.35 - log((double)max(k, 1LL)) / log(5.0); }
+// k! ends in fewer than k / 4 zeros
+double factorial_digits(ll k) { return lgamma((double)k + 1) / log(10.0) - (double)k / 4; }
+
+// ---- without carries, and other bases ----
+
+// The digits of x and y added mod the base, without carries: https://oeis.org/A004520
+Num sum_without_carries(const Num &x, const Num &y, ll base, Limits &limits) {
+    vector<ll> a = to_base(x.to_big(), base, limits), b = to_base(y.to_big(), base, limits);
+    if (a.size() < b.size()) swap(a, b);
+    for (size_t i = 0; i < b.size(); i++) a[i] += b[i];
+    for (ll &digit : a) digit %= base;
+    return from_base(a, base, limits);
+}
+
+// A006287, the sum of the squares of the ternary digits of n: https://oeis.org/A006287
+Num ternary_square_sum(const Num &n, Limits &limits) {
+    ll sum = 0;
+    for (ll digit : to_base(n.to_big(), 3, limits)) sum += digit * digit;
+    return sum;
+}
+
+// A005351 and A005352, n in base -2, read in binary: https://oeis.org/A005351
+// Adding 1010...10 in binary and then flipping those bits changes the sign of the odd places.
+Num negabinary(i128 n) {
+    const i128 odd_places = ((i128)1 << 80) / 3 * 2;  // the bits 1, 3, ..., 79
+    return to_num((n + odd_places) ^ odd_places);
+}
+
+// A004760, the numbers that don't begin with 10 in binary: https://oeis.org/A004760
+// After 0 and 1, 2^m numbers of each length m + 2 begin with 11: a(2^m + k + 2) = 3 2^m + k.
+Num not_beginning_10(const Num &n, Limits &) {
+    if (n <= Num(2)) return n - 1;
+    const ll rest = n.small() - 2;
+    return to_num((i128)rest + ((i128)2 << (63 - __builtin_clzll(rest))));
+}
+
+// For a function where f(2j) and f(2j + 1) come from f(j) and f(j - 1): goes through the binary digits of n from the
+// top, and always keeps f(m) and f(m - 1), from f(0) = f(-1) = 0.
+struct Halving {
+    Num (*even)(const Num &j, const Num &f, const Num &before);  // f(2j)
+    Num (*odd)(const Num &j, const Num &f);                      // f(2j + 1)
+};
+Num by_halving(const Num &n, const Halving &rule, Limits &limits) {
+    Num m = 0, f = 0, before = 0;
+    vector<ll> bits = to_base(n.to_big(), 2, limits);
+    for (auto bit = bits.rbegin(); bit != bits.rend(); ++bit) {
+        const Num even = rule.even(m, f, before);
+        if (*bit) f = rule.odd(m, f), before = even;
+        else before = rule.odd(m - 1, before), f = even;
+        m = m * 2 + *bit;
+        limits.tick(4 * m.limbs());
+    }
+    return f;
+}
+
+// A005536, from the recurrence that defines it: https://oeis.org/A005536
+Num von_koch(const Num &n, Limits &limits) {
+    static const Halving RULE{[](const Num &j, const Num &f, const Num &before) { return j - f - before; },
+                              [](const Num &j, const Num &f) { return j - f * 2 + 1; }};
+    return n.is_zero() ? Num(0) : by_halving(n, RULE, limits);
+}
+
+// A006583, the sum of k OR (n - k) for 0 < k < n: https://oeis.org/A006583
+// k OR (n - k) = n - (k AND (n - k)). The last bits of k and n - k are both 1 or both 0 for an even n, and differ for an
+// odd n, which gives the sum of k AND (n - k).
+Num or_sum(const Num &n, Limits &limits) {
+    static const Halving AND_SUM{[](const Num &j, const Num &f, const Num &before) { return f * 2 + before * 2 + j; },
+                                 [](const Num &, const Num &f) { return f * 4; }};
+    return n * (n - 1) - by_halving(n, AND_SUM, limits);
+}
+
+// A006556, the cycles of digits of 1/p, ..., (p - 1)/p, each of them as long as the order of 10 mod p, for the n-th prime
+// p, but with 3 in place of 5: https://oeis.org/A006556
+Num digit_cycles(const Num &n, Limits &limits) {
+    const ll p = n == Num(3) ? 3 : nth_prime(n, limits).small();
+    return (p - 1) / order_of_10(p, limits);
+}
+
 // ---- iterations ----
 
 // The terms from a(offset) = start to a(last), where a(k + 1) = step(a(k), k)
@@ -511,6 +687,12 @@ string say(const string &term, int base) {
 string say_10(const string &term, ll, Limits &) { return say(term, 10); }
 string say_3(const string &term, ll, Limits &) { return say(term, 3); }
 string say_2(const string &term, ll, Limits &) { return say(term, 2); }
+
+// A006711: reads the term before from the right: https://oeis.org/A006711
+string say_from_right(const string &term, ll, Limits &) { return say(reversed(term), 10); }
+
+// A006937 and A006938: the term before in binary: https://oeis.org/A006938
+string in_binary(const string &term, ll, Limits &limits) { return written_in_base(Num(term), 2, limits).to_string(); }
 
 // A001098: twice the term before, in binary: https://oeis.org/A001098
 string double_in_binary(const string &term, ll, Limits &limits) {
@@ -613,6 +795,67 @@ vector<Num> binary_predecessors(ll last, Limits &limits) {
     return a;
 }
 
+// A006919: the prime factors of the term before with repeats, one after the other: https://oeis.org/A006919
+// From a prime on, the terms stay the same.
+Num append_factors(const Num &n, Limits &limits) {
+    ll term = 8;
+    for (ll k = 1; k < n.small() && !is_prime(term); k++) {
+        string text;
+        for (auto [p, e] : factorize(term, limits))
+            for (int i = 0; i < e; i++) text += std::to_string(p);
+        term = Num(text).small();
+    }
+    return term;
+}
+
+// A006920: how often 1, 2, 3, ... were among the numbers so far, up to the largest one there: https://oeis.org/A006920
+// The counts themselves are the next numbers, so a count of 11 is the number 11.
+vector<Num> count_so_far(ll last, Limits &limits) {
+    vector<Num> all{1};
+    vector<ll> seen{0, 1};  // seen[x] = how often x was there
+    while ((ll)all.size() < last) {
+        string text;
+        const vector<ll> counts(seen.begin() + 1, seen.end());
+        for (ll count : counts) {
+            text += std::to_string(count);
+            if (count >= (ll)seen.size()) seen.resize(count + 1);
+            seen[count]++;
+        }
+        limits.check_digits((double)text.size());
+        limits.tick((ll)text.size());
+        all.push_back(Num(text));
+    }
+    return all;
+}
+
+// A004207: from the second 1 on, each term adds its digit sum to get the next one: https://oeis.org/A004207
+vector<Num> add_digit_sums(ll last, Limits &limits) {
+    vector<Num> all{1};
+    for (ll term = 1; (ll)all.size() <= last; limits.tick(10)) {
+        all.push_back(term);
+        for (ll rest = term; rest > 0; rest /= 10) term += rest % 10;
+    }
+    return all;
+}
+
+// The binary words w(n) = w(n - 1) w(n - 2), read in a base. The length of each is a Fibonacci number.
+// A005203: from w(0) = 0 and w(1) = 1, in base 2: https://oeis.org/A005203
+// A005205: from w(1) = 1 and w(2) = 10, in base 3: https://oeis.org/A005205
+vector<Num> rabbit_words(ll count, ll base, Num before, Num word, Limits &limits) {
+    vector<Num> all{before, word};
+    ll length_before = 1, length = word < Num(base) ? 1 : 2;
+    while ((ll)all.size() < count) {
+        limits.check_digits((double)(length + length_before) * log10((double)base));
+        const Num next = word * Num(big_pow(base, length_before, limits)) + before;
+        before = word, word = next;
+        swap(length, length_before), length += length_before;
+        limits.tick(word.limbs());
+        all.push_back(word);
+    }
+    all.resize(count);
+    return all;
+}
+
 // ---- words ----
 
 // The name of 0 <= n < 10^9 in US English, without spaces or hyphens, as in "onehundredone"
@@ -685,6 +928,8 @@ vector<NativeSequence> digit_sequences() {
     const vector<DerivedRow> rows{
         {1370, 0, 3000000, power_of_2, decimal_digit_sum, "2^n"},
         {4094, 0, 3000000, power_of_2, written_backward, "2^n"},
+        {4166, 0, 2000000, power_of_3, decimal_digit_sum, "3^n"},
+        {4167, 0, 2000000, power_of_3, written_backward, "3^n"},
         {4090, 0, 4000000, fibonacci_number, decimal_digit_sum, "the Fibonacci number F(n)"},
         {4091, 0, 4000000, fibonacci_number, written_backward, "the Fibonacci number F(n)"},
         {4092, 0, BIG, even, decimal_digit_sum, "2n"},
@@ -782,14 +1027,87 @@ vector<NativeSequence> digit_sequences() {
          "Computes sqrt(n) to 30 places, or more if needed, with an integer square root, and finds the first even digit."},
         {3076, 0, 100000, sqrt_digit, "The integer square root of n 100^n, mod 10."},
         {2963, 1, 3999, chisel_strokes, "Writes n in Roman numerals, then adds up the strokes of each letter."},
+        {4185, 0, nullopt, digits_increasing, "Sorts the decimal digits of n, then drops the zeros in front."},
+        {4186, 0, nullopt, digits_decreasing, "Sorts the decimal digits of n, the largest first."},
+        {4426, 0, nullopt, [](const Num &n, Limits &) { return digit_mean(n, Round::Down); },
+         "The sum of the decimal digits of n divided by how many there are, rounded down."},
+        {4427, 0, nullopt, [](const Num &n, Limits &) { return digit_mean(n, Round::Up); },
+         "The sum of the decimal digits of n divided by how many there are, rounded up."},
+        {4428, 0, ANY_64_BIT, [](const Num &n, Limits &) { return digit_geometric_mean(n, Round::Down); },
+         "The largest m where m^k is at most the product of the k digits of n."},
+        {4429, 0, ANY_64_BIT, [](const Num &n, Limits &) { return digit_geometric_mean(n, Round::Nearest); },
+         "The largest m where (m - 1/2)^k is at most the product of the k digits of n."},
+        {4430, 0, ANY_64_BIT, [](const Num &n, Limits &) { return digit_geometric_mean(n, Round::Up); },
+         "The least m where m^k is at least the product of the k digits of n."},
+        {4719, 1, nullopt, [](const Num &n, Limits &) { return without_digit(n, '0'); },
+         "Writes n in decimal and leaves out the zeros."},
+        {4760, 1, ANY_64_BIT, not_beginning_10,
+         "n - 2 with a 1 written in front of its binary digits, because 2^m of these numbers have m + 2 binary digits."},
+        {5351, 0, ANY_64_BIT, [](const Num &n, Limits &) { return negabinary(n.small()); },
+         "Adds 1010...10 in binary to n and flips the bits that are 1 in it, which gives the digits in base -2."},
+        {5352, 1, ANY_64_BIT, [](const Num &n, Limits &) { return negabinary(-(i128)n.small()); },
+         "Adds 1010...10 in binary to -n and flips the bits that are 1 in it, which gives the digits in base -2."},
+        {5536, 0, nullopt, von_koch,
+         "Goes through the binary digits of n with a(2n) = n - a(n) - a(n - 1) and a(2n + 1) = n - 2 a(n) + 1."},
+        {6287, 0, nullopt, ternary_square_sum, "Converts n to ternary and adds up the squares of the digits."},
+        {6556, 3, 100000000000, digit_cycles,
+         "(p - 1) divided by the order of 10 mod p, for the n-th prime p."},
+        {6583, 2, nullopt, or_sum,
+         "k OR (n - k) = n - (k AND (n - k)), where the sum of k AND (n - k) for n comes from those for about n / 2."},
+        {6919, 1, ANY_64_BIT, append_factors, "Factors each term to get the next one, until a term is prime."},
+        {6942, 0, nullopt, display_segments, "Adds up the segments of each decimal digit of n."},
+        {6968, 1, 3999, roman_letters, "Adds up the letters for each decimal digit of n."},
         {1048, 1, 200000, two_factorials, "(n + 1) (n - 1)!."},
         {1344, -1, 200000, three_factorials, "n! (n^2 + 5n + 5).", false, true, 1},
     };
     all.insert(all.end(), more.begin(), more.end());
+    for (int digit = 1; digit <= 9; digit++) {
+        all.push_back({4175 + digit, 0, nullopt, [=](const Num &n, Limits &) { return without_digit(n, char('0' + digit)); },
+                       "Writes n in decimal and leaves out each " + to_string(digit) + "."});
+        const ll offset = digit == 1 ? 1 : 0;
+        all.push_back({4719 + digit, offset, ANY_64_BIT,
+                       [=](const Num &n, Limits &) { return delete_digit(n.small() - offset, digit); },
+                       "Counts the numbers with only the digit " + to_string(digit) +
+                           ", which are skipped, to find the right one, then leaves out each " + to_string(digit) + "."});
+    }
+    // n + n without carries in bases 3 to 12, and n + a constant in base 3
+    for (auto [id, base] : vector<pair<int, ll>>{{4488, 3}, {4514, 4}, {4515, 5}, {4516, 6}, {4517, 7}, {4518, 8},
+                                                 {4519, 9}, {4520, 10}, {4521, 11}, {4522, 12}})
+        all.push_back({id, 0, nullopt, [base](const Num &n, Limits &limits) { return sum_without_carries(n, n, base, limits); },
+                       "Doubles each digit of n in base " + to_string(base) + " mod " + to_string(base) + "."});
+    for (int added = 9; added <= 24; added++)
+        if (added != 11 && added != 12)  // A004500 and A004501 are in another family
+            all.push_back({4489 + added, 0, nullopt,
+                           [added](const Num &n, Limits &limits) { return sum_without_carries(n, added, 3, limits); },
+                           "Adds the ternary digits of n and " + to_string(added) + " mod 3, without carries."});
+    struct Powers {
+        int id;
+        ll largest, of, base;
+    };
+    // Above base 10, the entries end where the next term has a digit that isn't decimal.
+    for (Powers row : vector<Powers>{{4642, 1500000, 2, 3}, {4645, 2500000, 2, 6}, {4646, 2800000, 2, 7}, {4651, 6, 2, 12},
+                                     {4653, 10, 2, 14},     {4654, 13, 2, 15},     {4656, 630000, 3, 2},  {4658, 1260000, 3, 4},
+                                     {4659, 1460000, 3, 5}, {4660, 1630000, 3, 6}, {4661, 1770000, 3, 7}, {4662, 1890000, 3, 8},
+                                     {4665, 7, 3, 11},      {4666, 8, 3, 12},      {4667, 6, 3, 13},      {4668, 7, 3, 26}})
+        all.push_back({row.id, 0, row.largest,
+                       [row](const Num &n, Limits &limits) {
+                           return written_in_base(big_pow(row.of, n.small(), limits), row.base, limits);
+                       },
+                       "Writes " + to_string(row.of) + "^n in base " + to_string(row.base) + "."});
+    all.push_back(from_list(4170, 0, 10000, sorted_reversals(fibonacci_number, fibonacci_digits),
+                            "Writes the Fibonacci numbers backward and sorts them, up to one so large that all later ones "
+                            "have more digits."));
+    all.push_back(from_list(4192, 0, 3000, sorted_reversals(factorial_number, factorial_digits),
+                            "Writes 0!, 1!, 2!, ... backward and sorts them, up to one so large that all later ones have "
+                            "more digits."));
     const string SAY = "Describes the term before: each run of equal digits becomes its length, then the digit.";
     for (auto [id, seed] : vector<pair<int, string>>{
              {1140, "4"}, {1141, "5"}, {1143, "6"}, {1145, "7"}, {1151, "8"}, {1154, "9"}, {1155, "0"}})
         all.push_back(from_list(id, 1, 49, iterate(1, seed, say_10), SAY));
+    all.push_back(from_list(5150, 1, 50, iterate(1, "1", say_10), SAY));
+    all.push_back(from_list(6751, 1, 49, iterate(1, "2", say_10), SAY));
+    all.push_back(from_list(6715, 1, 49, iterate(1, "3", say_10), SAY));
+    all.push_back(from_list(6711, 1, 49, iterate(1, "1", say_from_right), SAY + " It reads the term from the right."));
     all.push_back(from_list(1387, 1, 35, iterate(1, "1", say_2), SAY + " The lengths are in binary."));
     all.push_back(from_list(1391, 1, 35, iterate(1, "10", say_2), SAY + " The lengths are in binary."));
     all.push_back(from_list(1388, 1, 47, iterate(1, "1", say_3), SAY + " The lengths are in base 3."));
@@ -804,6 +1122,22 @@ vector<NativeSequence> digit_sequences() {
                             "Replaces each digit i of the term before by 12...i, then adds 1 to the last digit."));
     all.push_back(from_list(4073, 1, 9, iterate(1, "1", expand_and_append),
                             "Replaces each digit i of the term before by 12...i, then writes n after it."));
+    all.push_back(from_list(6937, 1, 12, iterate(1, "10", in_binary), "Writes the term before in binary."));
+    all.push_back(from_list(6938, 1, 13, iterate(1, "3", in_binary), "Writes the term before in binary."));
+    all.push_back(from_list(6960, 0, 20000,
+                            iterate(0, "196",
+                                    [](const string &term, ll, Limits &) {
+                                        return add_text(term, strip_zeros(reversed(term)));
+                                    }),
+                            "Adds the term before written backward to it."));
+    all.push_back(from_list(4207, 0, 1000000, add_digit_sums, "Adds the digit sum of the term before to it."));
+    all.push_back(from_list(6920, 1, 700, count_so_far, "Keeps how often each number was there, and adds each new count."));
+    all.push_back(from_list(5203, 0, 31,
+                            [](ll last, Limits &limits) { return rabbit_words(last + 1, 2, 0, 1, limits); },
+                            "Writes the two binary words before one after the other, as 2^k a(n - 1) + a(n - 2)."));
+    all.push_back(from_list(5205, 1, 30,
+                            [](ll last, Limits &limits) { return rabbit_words(last, 3, 1, 3, limits); },
+                            "Writes the two binary words before one after the other, as 3^k a(n - 1) + a(n - 2)."));
     all.push_back(from_list(1129, 0, 20000, iccanobif, "Adds the two terms before, each written backward."));
     all.push_back(from_list(1114, 1, 1500, blocks_of_e,
                             "Computes e to enough places, then cuts the digits into blocks, each one the shortest that "

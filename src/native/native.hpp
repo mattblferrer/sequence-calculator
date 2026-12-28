@@ -139,10 +139,14 @@ vector<NativeSequence> factor_sequences();
 vector<NativeSequence> factor_searches();
 vector<NativeSequence> factor_values();
 vector<NativeSequence> digit_sequences();
+vector<NativeSequence> digit_searches();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> greedy_sequences();
+vector<NativeSequence> elementary_automata();
+vector<NativeSequence> automaton_cycles();
+vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
