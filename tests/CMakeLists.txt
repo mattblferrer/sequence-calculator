@@ -98,6 +98,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)
 
+add_test(NAME ai_use COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_ai_use.py)
 add_test(NAME finish COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_finish.py)
 add_test(NAME families COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_families.py)
 
