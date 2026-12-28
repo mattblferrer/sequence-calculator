@@ -47,15 +47,20 @@ public:
 
     void transform(Series &a) const;       // the number theoretic transform; the length is a power of 2
     void transform_back(Series &a) const;
+    void transform_scalar(Series &a) const;  // fallback without SIMD, also used to test the SIMD path
+    void transform_back_scalar(Series &a) const;
+    void pointwise_mul(Series &a, const Series &b) const;  // a[i] *= b[i] (both Montgomery); output below 2p
 
 private:
     Residue root_of_prime(ll q) const;
+    void ensure_simd_levels(size_t n) const;
 
     uint32_t minus_inverse;  // -1/p modulo 2^32
     Residue square;          // 2^64 mod p, to get into Montgomery form
     Residue i;
     vector<Residue> inverses, factorials, inverse_factorials;
     vector<Residue> roots;  // roots[h + j] is w^j for the 2h-th root of unity w, for h = 1, 2, 4, ... and j < h
+    mutable SimdModTable simd_table;  // built lazily per level when SIMD is used
 
     uint32_t reduce(uint64_t a) const {  // a / 2^32 mod p, for a < 2^32 p
         uint32_t q = (uint32_t)a * minus_inverse;

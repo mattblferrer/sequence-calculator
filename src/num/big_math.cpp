@@ -10,8 +10,8 @@ BigInt big_mul(const BigInt &a, const BigInt &b, Limits &limits) {
 
 void tick_product(ll x, ll y, Limits &limits) {
     // what the multiplication in big_integer.hpp costs: limb by limb if one factor is short, otherwise by NTT, which
-    // takes about 2 to 4 times as long for each unit of (x + y) log2(x + y) as one product of two limbs
-    limits.tick(1 + (min(x, y) <= 60 ? x * y : 4 * (x + y) * (ll)std::log2((double)(x + y))));
+    // takes about 2 to 4 times as long for each unit of (x + y) log2(x + y) as one old limb product
+    limits.tick(1 + (min(x, y) <= 100 ? (x * y + 2) / 3 : 4 * (x + y) * (ll)std::log2((double)(x + y))));
 }
 
 void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {
@@ -116,9 +116,56 @@ struct Matrix {  // the product of {{q, 1}, {1, 0}} over some quotients q, which
                  negative != m.negative};
     }
 };
+}  // namespace
+
+static constexpr size_t LONG_ENOUGH = 400;  // limbs, from where splitting the numbers is faster than Lehmer alone
+
+// a * x + b * y for non-negative a, b and 0 <= x, y < BASE
+static BigInt linear_combine(const BigInt &a, ll x, const BigInt &b, ll y) {
+    const size_t n = max(a.a.size(), b.a.size());
+    BigInt res;
+    res.a.reserve(n + 2);
+    ull carry = 0;
+    for (size_t i = 0; i < n || carry > 0; i++) {
+        if (i < a.a.size()) carry += (ull)x * a.a[i];
+        if (i < b.a.size()) carry += (ull)y * b.a[i];
+        res.a.push_back((int)(carry % BigInt::BASE));
+        carry /= BigInt::BASE;
+    }
+    res.trim();
+    return res;
 }
 
-static constexpr size_t LONG_ENOUGH = 120;  // limbs, from where it is faster to split the numbers
+// Multiplies matrix on the right by the inverse of steps, which is {{s, -q}, {-r, p}} or its negative.
+static void append_euclid_steps(Matrix &matrix, const EuclidSteps &steps, Limits &limits) {
+    limits.tick(4 * (1 + (ll)matrix.a.a.size()));
+    const bool odd = steps.q > 0;  // q alternates sign with each step: positive after an odd number of steps
+    const ll sign = odd ? -1 : 1, x = sign * steps.s, y = -sign * steps.q, z = -sign * steps.r, w = sign * steps.p;
+    BigInt na = linear_combine(matrix.a, x, matrix.b, z), nb = linear_combine(matrix.a, y, matrix.b, w);
+    BigInt nc = linear_combine(matrix.c, x, matrix.d, z), nd = linear_combine(matrix.c, y, matrix.d, w);
+    matrix.a = std::move(na), matrix.b = std::move(nb), matrix.c = std::move(nc), matrix.d = std::move(nd);
+    matrix.negative ^= odd;
+}
+
+// The lowest "count" limbs of non-negative x
+static BigInt low_limbs(const BigInt &x, size_t count) {
+    BigInt res;
+    const size_t n = min(count, x.a.size());
+    res.a.assign(x.a.begin(), x.a.begin() + (ptrdiff_t)n);
+    res.trim();
+    return res;
+}
+
+// Applies steps^-1 to (a, b) using the already-transformed top limbs (r_a, r_b) = steps^-1 * (a >> unused, b >> unused).
+// Multiplying only by the low "unused" limbs cuts the operand sizes roughly in half.
+static pair<BigInt, BigInt> apply_steps_split(const BigInt &a, const BigInt &b, const BigInt &r_a, const BigInt &r_b,
+                                              int unused, const Matrix &steps, Limits &limits) {
+    const BigInt a_lo = low_limbs(a, (size_t)unused), b_lo = low_limbs(b, (size_t)unused);
+    BigInt err_a = big_mul(steps.d, a_lo, limits) - big_mul(steps.b, b_lo, limits);
+    BigInt err_b = big_mul(steps.a, b_lo, limits) - big_mul(steps.c, a_lo, limits);
+    if (steps.negative) err_a = -err_a, err_b = -err_b;
+    return {r_a.shift(unused) + err_a, r_b.shift(unused) + err_b};
+}
 
 // One division, or several steps at once. b > 0. The matrix can be empty.
 static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *matrix, Limits &limits) {
@@ -126,13 +173,7 @@ static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *ma
     if (const EuclidSteps steps = a < b ? EuclidSteps() : euclid_steps(a, b, &found); steps.q != 0) {
         steps.apply(a, b, limits);
         quotients.insert(quotients.end(), found.begin(), found.end());
-        if (!matrix) return;
-        limits.tick((ll)matrix->a.a.size());
-        // The steps are the inverse of the product of their matrices, which is {{s, -q}, {-r, p}} or its negative
-        const ll sign = found.size() % 2 ? -1 : 1, x = sign * steps.s, y = -sign * steps.q, z = -sign * steps.r, w = sign * steps.p;
-        tie(matrix->a, matrix->b) = make_pair(matrix->a * x + matrix->b * z, matrix->a * y + matrix->b * w);
-        tie(matrix->c, matrix->d) = make_pair(matrix->c * x + matrix->d * z, matrix->c * y + matrix->d * w);
-        matrix->negative ^= found.size() % 2;
+        if (matrix) append_euclid_steps(*matrix, steps, limits);
         return;
     }
     tick_division(a, b, limits);
@@ -151,23 +192,23 @@ static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *ma
 // Takes steps until b has about half as many limbs as a, for a > b >= 0. The first half of the limbs decides the first half
 // of these steps (Knuth and Schoenhage). At the end of that, some can be wrong. All are right exactly if a > b >= 0 still
 // holds for the whole numbers, at the end and so also after each step before, because then every quotient was the only
-// possible one.
-static Matrix half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Limits &limits) {
+// possible one. Only builds "out" when it is not null, so the top level skips matrix-matrix multiplications.
+static void half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *out, Limits &limits) {
     Matrix matrix;
-    const size_t end = a.a.size() / 2 + 1;
+    const size_t end = a.a.size() / 2 + 1, initial_half = a.a.size() / 2 + 2;
     while (b.a.size() > end) {
         const size_t size = a.a.size();
-        if (size < LONG_ENOUGH || b.a.size() + 5 < size) {
-            short_steps(a, b, quotients, &matrix, limits);
+        if (size < LONG_ENOUGH || b.a.size() + 5 < size || 2 * (size - end) < LONG_ENOUGH / 2) {
+            short_steps(a, b, quotients, out ? &matrix : nullptr, limits);
             continue;
         }
-        const int unused = (int)(size - min(2 * (size - end) + 2, size / 2 + 2));
+        const size_t take = min(2 * (size - end) + 2, min(initial_half, size - 4));
+        const int unused = (int)(size - take);
         BigInt first_a = a.shift(-unused), first_b = b.shift(-unused);
         vector<Num> found;
-        Matrix steps = half_of_the_steps(first_a, first_b, found, limits);
-        BigInt next_a = big_mul(steps.d, a, limits) - big_mul(steps.b, b, limits);
-        BigInt next_b = big_mul(steps.a, b, limits) - big_mul(steps.c, a, limits);
-        if (steps.negative) next_a = -next_a, next_b = -next_b;
+        Matrix steps;
+        half_of_the_steps(first_a, first_b, found, &steps, limits);
+        auto [next_a, next_b] = apply_steps_split(a, b, first_a, first_b, unused, steps, limits);
         const auto is_wrong = [&] {
             if (next_b.sign < 0 || next_a <= next_b) return true;
             return next_b.is_zero() && found.back() == Num(1);  // before this step, both numbers were the same
@@ -181,25 +222,138 @@ static Matrix half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Li
             steps.negative = !steps.negative;
         }
         if (found.empty()) {
-            short_steps(a, b, quotients, &matrix, limits);
+            short_steps(a, b, quotients, out ? &matrix : nullptr, limits);
             continue;
         }
         a = std::move(next_a);
         b = std::move(next_b);
-        matrix.append(steps, limits);
+        if (out) matrix.append(steps, limits);
         quotients.insert(quotients.end(), found.begin(), found.end());
     }
-    return matrix;
+    if (out) *out = std::move(matrix);
 }
 
 vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits) {
     vector<Num> quotients;
     while (quotients.size() < most && !b.is_zero()) {
         const bool similar = b.a.size() > a.a.size() / 2 + 1;  // otherwise there would be no step
-        if (a.sign > 0 && b < a && similar && b.a.size() >= LONG_ENOUGH) half_of_the_steps(a, b, quotients, limits);
+        if (a.sign > 0 && b < a && similar && b.a.size() >= LONG_ENOUGH) half_of_the_steps(a, b, quotients, nullptr, limits);
         else short_steps(a, b, quotients, nullptr, limits);
     }
     return quotients;
+}
+
+// Whether a - b >= BASE^end for a >= b >= 0, without allocating a - b
+static bool diff_at_least(const BigInt &a, const BigInt &b, size_t end) {
+    if (a.a.size() <= end) return false;
+    auto limb = [](const BigInt &x, size_t i) { return i < x.a.size() ? x.a[i] : 0; };
+    size_t i = a.a.size();
+    while (i > end && limb(a, i - 1) == limb(b, i - 1)) i--;
+    if (i == end) return false;
+    // Now a[i - 1] > b[i - 1]. Check whether (a >> end) - (b >> end) == 1.
+    if (limb(a, i - 1) > limb(b, i - 1) + 1) return true;
+    for (size_t j = i - 1; j > end; j--)
+        if (limb(a, j - 1) != 0 || limb(b, j - 1) != BigInt::BASE - 1) return true;
+    for (size_t j = end; j-- > 0;)
+        if (limb(a, j) != limb(b, j)) return limb(a, j) > limb(b, j);
+    return true;
+}
+
+// Guarded Euclid step for half-GCD without quotients (Moeller): keeps a >= b >= BASE^end.
+// Returns false once a - b < BASE^end, where no further step can keep both numbers >= BASE^end.
+static bool guarded_step(BigInt &a, BigInt &b, size_t end, Matrix *matrix, Limits &limits) {
+    if (!diff_at_least(a, b, end)) return false;
+    if (const EuclidSteps steps = euclid_steps(a, b); steps.q != 0) {
+        // Check r * a + s * b first; if it stays >= BASE^end, apply without copying a and b.
+        const size_t size = max(a.a.size(), b.a.size());
+        auto combine = [&](ll x, ll y) {
+            BigInt result;
+            result.a.reserve(size + 1);
+            ll carry = 0;
+            for (size_t i = 0; i < size || carry > 0; i++) {
+                if (i < a.a.size()) carry += x * a.a[i];
+                if (i < b.a.size()) carry += y * b.a[i];
+                ll digit = carry % BigInt::BASE;
+                if (digit < 0) digit += BigInt::BASE;
+                carry = (carry - digit) / BigInt::BASE;
+                result.a.push_back((int)digit);
+            }
+            result.trim();
+            return result;
+        };
+        limits.tick(20 + 8 * (ll)size);
+        BigInt nb = combine(steps.r, steps.s);
+        if (nb.a.size() > end) {
+            a = combine(steps.p, steps.q);
+            b = std::move(nb);
+            if (matrix) append_euclid_steps(*matrix, steps, limits);
+            return true;
+        }
+    }
+    tick_division(a, b, limits);
+    BigInt q, r;
+    BigInt::divmod(a, b, q, r);
+    if (r.a.size() > end) {
+        if (matrix) matrix->append(q);
+        a = std::move(b);
+        b = std::move(r);
+        return true;
+    }
+    if (q > BigInt(1)) {
+        q -= BigInt(1);
+        a = r + b;  // a >= b >= BASE^end and a - b = r < BASE^end
+        if (matrix) {
+            matrix->b += big_mul(matrix->a, q, limits);
+            matrix->d += big_mul(matrix->c, q, limits);
+        }
+    }
+    return false;
+}
+
+// Half-GCD without collecting quotients (Moeller, "On Schoenhage's algorithm and subquadratic integer GCD computation"):
+// reduces a >= b >= BASE^end (where end = a.a.size() / 2 + 1) until a - b < BASE^end. Because both remainders stay
+// >= BASE^end, the recursive matrix never causes a negative remainder or needs a rollback.
+static void hgcd(BigInt &a, BigInt &b, Matrix *out, Limits &limits) {
+    Matrix matrix;
+    const size_t end = a.a.size() / 2 + 1, initial_half = a.a.size() / 2 + 2;
+    while (b.a.size() > end) {
+        const size_t size = a.a.size();
+        if (size < LONG_ENOUGH || b.a.size() + 5 < size || 2 * (size - end) < LONG_ENOUGH / 2) {
+            if (!guarded_step(a, b, end, out ? &matrix : nullptr, limits)) break;
+            continue;
+        }
+        const size_t take = min(2 * (size - end), min(initial_half, size - 4));
+        const int unused = (int)(size - take);
+        BigInt first_a = a.shift(-unused), first_b = b.shift(-unused);
+        Matrix steps;
+        hgcd(first_a, first_b, &steps, limits);
+        if (steps.b.is_zero() && steps.c.is_zero()) {
+            if (!guarded_step(a, b, end, out ? &matrix : nullptr, limits)) break;
+            continue;
+        }
+        tie(a, b) = apply_steps_split(a, b, first_a, first_b, unused, steps, limits);
+        if (a < b) {
+            swap(a, b);
+            swap(steps.a, steps.b);
+            swap(steps.c, steps.d);
+            steps.negative = !steps.negative;
+        }
+        if (out) matrix.append(steps, limits);
+        // One guarded step right after the recursive call drops b down to roughly size - take / 2 limbs.
+        if (!guarded_step(a, b, end, out ? &matrix : nullptr, limits)) break;
+    }
+    if (out) *out = std::move(matrix);
+}
+
+void euclid_half(BigInt &a, BigInt &b, BigInt &u, BigInt &v, Limits &limits) {
+    if (a.sign <= 0 || b.sign <= 0 || a <= b || b.a.size() < LONG_ENOUGH || b.a.size() <= a.a.size() / 2 + 1) return;
+    Matrix steps;
+    hgcd(a, b, &steps, limits);
+    BigInt nu = big_mul(steps.d, u, limits) - big_mul(steps.b, v, limits);
+    BigInt nv = big_mul(steps.a, v, limits) - big_mul(steps.c, u, limits);
+    if (steps.negative) nu = -nu, nv = -nv;
+    u = std::move(nu);
+    v = std::move(nv);
 }
 
 BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
@@ -207,6 +361,10 @@ BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
     b = b.abs_val();
     if (a < b) swap(a, b);
     while (!b.is_zero()) {
+        if (b.a.size() >= LONG_ENOUGH && b.a.size() > a.a.size() / 2 + 1) {
+            hgcd(a, b, nullptr, limits);
+            if (b.is_zero()) break;
+        }
         if (const EuclidSteps steps = euclid_steps(a, b); steps.q != 0) {
             steps.apply(a, b, limits);
             continue;

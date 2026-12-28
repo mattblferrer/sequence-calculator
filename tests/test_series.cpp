@@ -546,7 +546,48 @@ static string row_value(const GeneratingFunction &row, ll n, ll max_digits = 100
     }
 }
 
+// Compares Field's SIMD transform and pointwise_mul against the scalar fallback across primes and lengths.
+static void test_simd_transform() {
+    Limits no_limits;
+    unsigned rng = 1;
+    for (ll below : {1LL << 30, 800000000LL, (1LL << 29) + 1000000LL}) {
+        const uint32_t prime = Field::prime_for(2048, below);
+        const Field f(prime, 2048, no_limits);
+        for (size_t n : {8u, 16u, 32u, 64u, 128u, 256u, 1024u, 4096u}) {
+            for (bool largest : {false, true}) {
+                Series a(n), b(n);
+                for (size_t i = 0; i < n; i++) {
+                    a[i] = largest ? f.p - 1 : (rng = rng * 1103515245u + 12345u) % f.p;
+                    b[i] = largest ? f.p - 1 : (rng = rng * 1103515245u + 12345u) % f.p;
+                }
+                Series simd_a = a, scalar_a = a;
+                f.transform(simd_a);
+                f.transform_scalar(scalar_a);
+                CHECK(simd_a == scalar_a);
+
+                Series simd_b = b, scalar_b = b;
+                f.transform(simd_b);
+                f.transform_scalar(scalar_b);
+                CHECK(simd_b == scalar_b);
+
+                f.pointwise_mul(simd_a, simd_b);
+                for (size_t i = 0; i < n; i++) scalar_a[i] = f.mul(scalar_a[i], scalar_b[i]);
+                f.transform_back(simd_a);
+                f.transform_back_scalar(scalar_a);
+                CHECK(simd_a == scalar_a);
+
+                // Round-trip transform_back(transform(a)) == a
+                Series round = a;
+                f.transform(round);
+                f.transform_back(round);
+                CHECK(round == a);
+            }
+        }
+    }
+}
+
 static void test_method() {
+    test_simd_transform();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
     auto exponential = [](const string &text, ll n) {
         return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 1}, n);

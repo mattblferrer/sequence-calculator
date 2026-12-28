@@ -15,10 +15,15 @@
 //   - its tables are built once and shared by all threads, so the checks can run on all cores
 //   - += adds in place when the signs agree
 //   - is_odd(), fits_ll() and to_ll() are new
+//   - Limbs stores up to 8 limbs inline without heap allocation, -= / /= / mod_small avoid copies, and short products
+//     below the NTT cutoff accumulate in columns with a dedicated squaring path
 // Larger additions (pow, gcd, roots, bitwise, digits) are in big_math.hpp.
 
 #include <algorithm>
 #include <climits>
+#include <cstdint>
+#include <cstring>
+#include <initializer_list>
 #include <iostream>
 #include <string>
 #include <tuple>
@@ -31,6 +36,163 @@ using ll = long long;
 using ld = long double;
 using pll = pair<ll, ll>;
 using u128 = unsigned __int128;
+
+// Small-buffer storage for BigInt limbs: up to INLINE limbs live inside the object without heap allocation.
+struct Limbs {
+    static constexpr size_t INLINE = 8;  // up to 72 decimal digits for BigInt without malloc/free
+
+    Limbs() = default;
+    explicit Limbs(size_t n, int value = 0) {
+        if (n > INLINE) allocate(n);
+        len = (uint32_t)n;
+        if (n) {
+            if (value == 0) memset(data(), 0, n * sizeof(int));
+            else fill(data(), data() + n, value);
+        }
+    }
+    Limbs(initializer_list<int> init) { assign(init.begin(), init.end()); }
+    Limbs(const vector<int> &v) { assign(v.begin(), v.end()); }
+    Limbs(const Limbs &other) {
+        if (other.len > INLINE) allocate(other.len);
+        len = other.len;
+        if (len) memcpy(data(), other.data(), len * sizeof(int));
+    }
+    Limbs(Limbs &&other) noexcept: len(other.len), cap(other.cap) {
+        if (cap > INLINE) {
+            heap = other.heap;
+            other.heap = nullptr;
+            other.cap = INLINE;
+        } else if (len) {
+            memcpy(buf, other.buf, len * sizeof(int));
+        }
+        other.len = 0;
+    }
+    ~Limbs() {
+        if (cap > INLINE) delete[] heap;
+    }
+    Limbs &operator=(const Limbs &other) {
+        if (this == &other) return *this;
+        if (other.len > cap) {
+            int *fresh = new int[other.len];
+            memcpy(fresh, other.data(), other.len * sizeof(int));
+            if (cap > INLINE) delete[] heap;
+            heap = fresh;
+            cap = other.len;
+        } else if (other.len) {
+            memcpy(data(), other.data(), other.len * sizeof(int));
+        }
+        len = other.len;
+        return *this;
+    }
+    Limbs &operator=(Limbs &&other) noexcept {
+        if (this == &other) return *this;
+        if (cap > INLINE) delete[] heap;
+        len = other.len;
+        cap = other.cap;
+        if (cap > INLINE) {
+            heap = other.heap;
+            other.heap = nullptr;
+            other.cap = INLINE;
+        } else if (len) {
+            memcpy(buf, other.buf, len * sizeof(int));
+        }
+        other.len = 0;
+        return *this;
+    }
+
+    int *data() { return cap > INLINE ? heap : buf; }
+    const int *data() const { return cap > INLINE ? heap : buf; }
+    int *begin() { return data(); }
+    int *end() { return data() + len; }
+    const int *begin() const { return data(); }
+    const int *end() const { return data() + len; }
+    size_t size() const { return len; }
+    bool empty() const { return len == 0; }
+    int &operator[](size_t i) { return data()[i]; }
+    int operator[](size_t i) const { return data()[i]; }
+    int &back() { return data()[len - 1]; }
+    int back() const { return data()[len - 1]; }
+    void clear() { len = 0; }
+    void pop_back() { len--; }
+    void reserve(size_t n) {
+        if (n > cap) grow(n);
+    }
+    void resize(size_t n) {
+        if (n > cap) grow(n);
+        if (n > len) memset(data() + len, 0, (n - len) * sizeof(int));
+        len = (uint32_t)n;
+    }
+    void resize_uninit(size_t n) {  // caller must write all n limbs before reading them
+        if (n > cap) {
+            int *fresh = new int[n];
+            if (cap > INLINE) delete[] heap;
+            heap = fresh;
+            cap = (uint32_t)n;
+        }
+        len = (uint32_t)n;
+    }
+    void push_back(int v) {
+        if (len == cap) grow(max<size_t>(cap * 2, INLINE * 2));
+        data()[len++] = v;
+    }
+    void assign(size_t n, int v) {
+        resize_uninit(n);
+        if (n) {
+            if (v == 0) memset(data(), 0, n * sizeof(int));
+            else fill(data(), data() + n, v);
+        }
+    }
+    template <class It>
+    void assign(It first, It last) {
+        const size_t n = (size_t)(last - first);
+        if (n == 0) {
+            len = 0;
+            return;
+        }
+        if (n > cap) {
+            int *fresh = new int[n];
+            copy(first, last, fresh);
+            if (cap > INLINE) delete[] heap;
+            heap = fresh;
+            cap = (uint32_t)n;
+        } else {
+            copy(first, last, data());
+        }
+        len = (uint32_t)n;
+    }
+    void insert(int *, const int *first, const int *last) {
+        const size_t add = (size_t)(last - first);
+        if (add == 0) return;
+        reserve(len + add);
+        memcpy(data() + len, first, add * sizeof(int));
+        len += (uint32_t)add;
+    }
+    bool operator==(const Limbs &other) const {
+        return len == other.len && (len == 0 || memcmp(data(), other.data(), len * sizeof(int)) == 0);
+    }
+    bool operator==(const vector<int> &other) const {
+        return len == other.size() && (len == 0 || memcmp(data(), other.data(), len * sizeof(int)) == 0);
+    }
+
+private:
+    uint32_t len = 0, cap = INLINE;
+    union {
+        int *heap = nullptr;
+        int buf[INLINE];
+    };
+
+    void allocate(size_t n) {
+        heap = new int[n];
+        cap = (uint32_t)n;
+    }
+    void grow(size_t n) {
+        int *fresh = new int[n];
+        if (len) memcpy(fresh, data(), len * sizeof(int));
+        if (cap > INLINE) delete[] heap;
+        heap = fresh;
+        cap = (uint32_t)n;
+    }
+};
 
 // arbitrary-precision signed integer, read and written in base RADIX (up to 36, digits 0-9 then A-Z, read in any
 // case), stored in limbs of DIGITS digits, so BASE = RADIX^DIGITS (at most 2^30); use the aliases below
@@ -66,8 +228,8 @@ struct BigIntBase {
     static constexpr int BASE_DIGITS = DIGITS;
     static_assert(2 <= RADIX && RADIX <= 36 && BASE <= (1 << 30), "limb sums and products must fit");
     static constexpr const char *DIG = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    vector<int> a;  // little-endian limbs; zero is stored as empty a
-    int sign;       // 1 or -1 (zero has sign 1)
+    Limbs a;   // little-endian limbs; zero is stored as empty a
+    int sign;  // 1 or -1 (zero has sign 1)
 
     BigIntBase(): sign(1) {}
     BigIntBase(ll v) { *this = v; }
@@ -147,16 +309,24 @@ struct BigIntBase {
     bool operator==(const BigIntBase &v) const { return sign == v.sign && a == v.a; }
     bool operator!=(const BigIntBase &v) const { return !(*this == v); }
 
-    BigIntBase operator-() const {
+    BigIntBase operator-() const & {
         BigIntBase res = *this;
         if (!res.a.empty()) res.sign = -sign;
         return res;
     }
+    BigIntBase operator-() && {
+        if (!a.empty()) sign = -sign;
+        return std::move(*this);
+    }
 
-    BigIntBase abs_val() const {
+    BigIntBase abs_val() const & {
         BigIntBase res = *this;
         res.sign = 1;
         return res;
+    }
+    BigIntBase abs_val() && {
+        sign = 1;
+        return std::move(*this);
     }
 
     BigIntBase shift(int k) const {
@@ -164,7 +334,8 @@ struct BigIntBase {
         if (a.empty()) return res;
         res.sign = sign;
         if (k >= 0) {
-            res.a.assign(k, 0);
+            res.a.reserve(a.size() + (size_t)k);
+            res.a.assign((size_t)k, 0);
             res.a.insert(res.a.end(), a.begin(), a.end());
         }
         else if (-k < (int)a.size()) res.a.assign(a.begin() - k, a.end());
@@ -172,58 +343,55 @@ struct BigIntBase {
         return res;
     }
 
-    static vector<int> add_vec(const vector<int> &x, const vector<int> &y) {  // |x| + |y| on limbs
+    static Limbs add_vec(const Limbs &x, const Limbs &y) {  // |x| + |y| on limbs
         if (x.size() < y.size()) return add_vec(y, x);
-        vector<int> res(x.size() + 1);
+        Limbs res;
+        res.resize_uninit(x.size() + 1);
+        const int *xp = x.data(), *yp = y.data();
+        int *rp = res.data();
         int carry = 0;
-        for (size_t i = 0; i < x.size(); i++) {
-            int cur = x[i] + carry + (i < y.size() ? y[i] : 0);
-            carry = cur >= BASE;
-            res[i] = carry ? cur - BASE : cur;
+        size_t i = 0, m = y.size(), n = x.size();
+        for (; i < m; i++) {
+            int cur = xp[i] - BASE + yp[i] + carry, no_carry = cur >> 31;
+            rp[i] = cur + (BASE & no_carry);
+            carry = 1 + no_carry;
         }
-        res.back() = carry;
+        for (; i < n; i++) {
+            int cur = xp[i] - BASE + carry, no_carry = cur >> 31;
+            rp[i] = cur + (BASE & no_carry);
+            carry = 1 + no_carry;
+        }
+        rp[n] = carry;
         if (!carry) res.pop_back();
         return res;
     }
 
-    static vector<int> sub_vec(const vector<int> &x, const vector<int> &y) {  // |x| - |y| on limbs, |x| >= |y|
-        vector<int> res = x;
+    static Limbs sub_vec(const Limbs &x, const Limbs &y) {  // |x| - |y| on limbs, |x| >= |y|
+        Limbs res;
+        res.resize_uninit(x.size());
+        const int *xp = x.data(), *yp = y.data();
+        int *rp = res.data();
+        size_t i = 0, m = y.size(), n = x.size();
         int borrow = 0;
-        for (size_t i = 0; i < y.size() || borrow; ++i) {
-            res[i] -= borrow + (i < y.size() ? y[i] : 0);
-            borrow = res[i] < 0;
-            if (borrow) res[i] += BASE;
+        for (; i < m; i++) {
+            int cur = xp[i] - yp[i] - borrow, neg = cur >> 31;
+            rp[i] = cur + (BASE & neg);
+            borrow = -neg;
+        }
+        for (; i < n; i++) {
+            int cur = xp[i] - borrow, neg = cur >> 31;
+            rp[i] = cur + (BASE & neg);
+            borrow = -neg;
         }
         while (!res.empty() && res.back() == 0) res.pop_back();
         return res;
     }
 
-    BigIntBase operator+(const BigIntBase &v) const {
-        BigIntBase res;
-        if (sign == v.sign) {
-            res.sign = sign;
-            res.a = add_vec(a, v.a);
-        }
-        else if (abs_less(*this, v)) {
-            res.sign = v.sign;
-            res.a = sub_vec(v.a, a);
-        }
-        else {
-            res.sign = sign;
-            res.a = sub_vec(a, v.a);
-        }
-        res.trim();
-        return res;
-    }
-    BigIntBase operator-(const BigIntBase &v) const { return *this + (-v); }
-    BigIntBase &operator+=(const BigIntBase &v) {
-        if (sign != v.sign) return *this = *this + v;
-        // changed: adds in place when the signs agree. No branches in the loop, because a carry is a coin toss that the
-        // processor can't predict: cur is negative if there is no carry, and then its sign bits select BASE.
-        if (a.size() < v.a.size()) a.resize(v.a.size());
-        size_t i = 0, n = v.a.size();
+    static void add_in_place(Limbs &a, const Limbs &b) {
+        if (a.size() < b.size()) a.resize(b.size());
+        size_t i = 0, n = b.size();
         int *x = a.data(), carry = 0;
-        const int *y = v.a.data();
+        const int *y = b.data();
         for (; i < n; i++) {
             int cur = x[i] - BASE + y[i] + carry, no_carry = cur >> 31;
             x[i] = cur + (BASE & no_carry);
@@ -234,42 +402,194 @@ struct BigIntBase {
             x[i] = carry ? 0 : x[i] + 1;
         }
         if (carry) a.push_back(1);
+    }
+
+    static void sub_in_place(Limbs &a, const Limbs &b) {  // |a| >= |b|, distinct objects
+        size_t i = 0, n = b.size();
+        int *x = a.data(), borrow = 0;
+        const int *y = b.data();
+        for (; i < n; i++) {
+            int cur = x[i] - y[i] - borrow, neg = cur >> 31;
+            x[i] = cur + (BASE & neg);
+            borrow = -neg;
+        }
+        for (; borrow && i < a.size(); i++) {
+            borrow = x[i] == 0;
+            x[i] = borrow ? BASE - 1 : x[i] - 1;
+        }
+        while (!a.empty() && a.back() == 0) a.pop_back();
+    }
+
+    static BigIntBase add_signed(const BigIntBase &x, int sx, const BigIntBase &y, int sy) {
+        BigIntBase res;
+        if (sx == sy) {
+            res.sign = sx;
+            res.a = add_vec(x.a, y.a);
+        }
+        else if (abs_less(x, y)) {
+            res.sign = sy;
+            res.a = sub_vec(y.a, x.a);
+        }
+        else {
+            res.sign = sx;
+            res.a = sub_vec(x.a, y.a);
+        }
+        res.trim();
+        return res;
+    }
+
+    BigIntBase operator+(const BigIntBase &v) const { return add_signed(*this, sign, v, v.sign); }
+    BigIntBase operator-(const BigIntBase &v) const { return add_signed(*this, sign, v, -v.sign); }
+    BigIntBase &operator+=(const BigIntBase &v) {
+        if (v.a.empty()) return *this;
+        if (sign == v.sign) {
+            add_in_place(a, v.a);
+            return *this;
+        }
+        if (abs_less(*this, v)) {
+            a = sub_vec(v.a, a);
+            sign = v.sign;
+        } else {
+            sub_in_place(a, v.a);
+        }
+        trim();
         return *this;
     }
-    BigIntBase &operator-=(const BigIntBase &v) { return *this = *this - v; }
+    BigIntBase &operator-=(const BigIntBase &v) {
+        if (this == &v) {
+            a.clear();
+            sign = 1;
+            return *this;
+        }
+        if (v.a.empty()) return *this;
+        if (sign != v.sign) {
+            add_in_place(a, v.a);
+            return *this;
+        }
+        if (abs_less(*this, v)) {
+            a = sub_vec(v.a, a);
+            sign = -v.sign;
+        } else {
+            sub_in_place(a, v.a);
+        }
+        trim();
+        return *this;
+    }
 
     // ---- multiplication ----
-    static vector<int> mul_simple(const vector<int> &x, const vector<int> &y) {  // schoolbook, O(n * m)
-        if (x.empty() || y.empty()) return {};
-        if (x.size() > y.size()) return mul_simple(y, x);
-        vector<int> res(x.size() + y.size());
-        for (size_t i = 0; i < x.size(); i++) {
-            ull carry = 0, xi = x[i];
-            for (size_t j = 0; j < y.size(); j++) {
-                ull cur = res[i + j] + xi * y[j] + carry;
-                res[i + j] = (int)(cur % BASE);
-                carry = cur / BASE;
-            }
-            res[i + y.size()] = (int)carry;
+    // Reduces a 128-bit column sum mod BASE without 128-bit division (__udivti3), using 2^64 = Q64 * BASE + R64.
+    static constexpr ull Q64 = (ull)(((u128)1 << 64) / BASE);
+    static constexpr ull R64 = (ull)(((u128)1 << 64) % BASE);
+    static int split_base(u128 sum, ull &carry) {
+        const ull lo = (ull)sum, hi = (ull)(sum >> 64);
+        if (hi == 0) {
+            carry = lo / BASE;
+            return (int)(lo % BASE);
         }
+        const ull rem = hi * R64 + (lo % BASE);
+        carry = hi * Q64 + (lo / BASE) + (rem / BASE);
+        return (int)(rem % BASE);
+    }
+
+    // Squaring by columns: only multiplies pairs i < j once and doubles the sum.
+    static Limbs sqr_simple(const int *x, size_t n) {
+        Limbs res;
+        res.resize_uninit(2 * n);
+        int *rp = res.data();
+        ull carry = 0;
+        for (size_t k = 0; k < 2 * n - 1; k++) {
+            const size_t lo = k < n ? 0 : k - n + 1, mid = (k + 1) / 2;
+            u128 off = 0;
+            for (size_t i = lo; i < mid;) {
+                // 16 products per accumulator * 4 accumulators = 64 products: each stays below 16 * 2^60 = 2^64
+                const size_t end = min(i + 64, mid);
+                ull s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+                for (; i + 3 < end; i += 4) {
+                    s0 += (ull)(unsigned)x[i] * (unsigned)x[k - i];
+                    s1 += (ull)(unsigned)x[i + 1] * (unsigned)x[k - i - 1];
+                    s2 += (ull)(unsigned)x[i + 2] * (unsigned)x[k - i - 2];
+                    s3 += (ull)(unsigned)x[i + 3] * (unsigned)x[k - i - 3];
+                }
+                for (; i < end; i++) s0 += (ull)(unsigned)x[i] * (unsigned)x[k - i];
+                off += (u128)s0 + s1 + s2 + s3;
+            }
+            u128 sum = (off << 1) + carry;
+            if ((k & 1) == 0) sum += (ull)(unsigned)x[k >> 1] * (unsigned)x[k >> 1];
+            rp[k] = split_base(sum, carry);
+        }
+        rp[2 * n - 1] = (int)carry;
         while (!res.empty() && res.back() == 0) res.pop_back();
         return res;
     }
 
+    // Schoolbook by columns: only one division by BASE per output limb instead of per product, and four independent
+    // 64-bit accumulators to break carry chains.
+    static Limbs mul_simple(const int *x, size_t n, const int *y, size_t m) {
+        if (n == 0 || m == 0) return {};
+        if (n > m) return mul_simple(y, m, x, n);
+        if (n <= 15) {  // <= 15 products + carry < 15 * 2^60 + 2^35 < 2^64, so every column fits in 64 bits
+            Limbs res;
+            res.resize_uninit(n + m);
+            int *rp = res.data();
+            ull carry = 0;
+            for (size_t k = 0; k < n + m - 1; k++) {
+                const size_t lo = k < m ? 0 : k - m + 1, hi = min(k + 1, n);
+                ull sum = carry;
+                for (size_t i = lo; i < hi; i++) sum += (ull)(unsigned)x[i] * (unsigned)y[k - i];
+                rp[k] = (int)(sum % BASE);
+                carry = sum / BASE;
+            }
+            rp[n + m - 1] = (int)carry;
+            while (!res.empty() && res.back() == 0) res.pop_back();
+            return res;
+        }
+        if (x == y || (n == m && memcmp(x, y, n * sizeof(int)) == 0)) return sqr_simple(x, n);
+        Limbs res;
+        res.resize_uninit(n + m);
+        int *rp = res.data();
+        ull carry = 0;
+        for (size_t k = 0; k < n + m - 1; k++) {
+            const size_t lo = k < m ? 0 : k - m + 1, hi = min(k + 1, n);
+            u128 sum = carry;
+            for (size_t i = lo; i < hi;) {
+                const size_t end = min(i + 64, hi);
+                ull s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+                for (; i + 3 < end; i += 4) {
+                    s0 += (ull)(unsigned)x[i] * (unsigned)y[k - i];
+                    s1 += (ull)(unsigned)x[i + 1] * (unsigned)y[k - i - 1];
+                    s2 += (ull)(unsigned)x[i + 2] * (unsigned)y[k - i - 2];
+                    s3 += (ull)(unsigned)x[i + 3] * (unsigned)y[k - i - 3];
+                }
+                for (; i < end; i++) s0 += (ull)(unsigned)x[i] * (unsigned)y[k - i];
+                sum += (u128)s0 + s1 + s2 + s3;
+            }
+            rp[k] = split_base(sum, carry);
+        }
+        rp[n + m - 1] = (int)carry;
+        while (!res.empty() && res.back() == 0) res.pop_back();
+        return res;
+    }
+    static Limbs mul_simple(const Limbs &x, const Limbs &y) { return mul_simple(x.data(), x.size(), y.data(), y.size()); }
+
     // changed: with the faster NTT above. It keeps one array of residues for each prime, and only uses 64-bit numbers.
-    // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs
-    static vector<int> mul_ntt(const vector<int> &x, const vector<int> &y) {
+    // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs.
+    // Kept out-of-line so GCC doesn't inline it into cold functions (like main in benchmarks) and turn / BASE into divq.
+    [[gnu::noinline]] static Limbs mul_ntt(const int *x, size_t nx, const int *y, size_t ny) {
         constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
         using Mod2 = Montgomery<M2>;
         using Mod3 = Montgomery<M3>;
-        const vector<unsigned> r1 = fast_convolve<M1>(x, y), r2 = fast_convolve<M2>(x, y), r3 = fast_convolve<M3>(x, y);
+        const vector<unsigned> r1 = fast_convolve<M1>(x, nx, y, ny), r2 = fast_convolve<M2>(x, nx, y, ny),
+                               r3 = fast_convolve<M3>(x, nx, y, ny);
         constexpr unsigned M1_MOD_M3 = Mod3::from(M1), INV1 = Mod2::inverse(Mod2::from(M1)),
                            INV12 = Mod3::inverse(Mod3::multiply(M1_MOD_M3, Mod3::from(M2)));
 
         // each coefficient is c = r1 + M1 t2 + M1 M2 t3 (Garner), and M1 M2 = HIGH * BASE + LOW
         constexpr ull HIGH = (ull)M1 * M2 / BASE, LOW = (ull)M1 * M2 % BASE;
         static_assert(HIGH < (1ULL << 62) / M3, "the carry must fit in 64 bits");
-        vector<int> res(r1.size());
+        Limbs res;
+        res.reserve(r1.size() + 3);
+        res.resize_uninit(r1.size());
+        int *rp = res.data();
         ull carry = 0;
         for (size_t i = 0; i < r1.size(); i++) {
             // the multiples of M2 and M3 keep the differences positive, and all of them are below 2^32
@@ -277,16 +597,17 @@ struct BigIntBase {
             const unsigned rest = r3[i] + 3 * M3 - r1[i] + 2 * M3 - Mod3::multiply(t2, M1_MOD_M3);
             const unsigned t3 = Mod3::reduce_once(Mod3::multiply(rest, INV12));
             const ull low = carry + r1[i] + (ull)M1 * t2 + LOW * t3;
-            res[i] = (int)(low % BASE);
+            rp[i] = (int)(low % BASE);
             carry = low / BASE + HIGH * t3;
         }
         for (; carry > 0; carry /= BASE) res.push_back((int)(carry % BASE));
         while (!res.empty() && res.back() == 0) res.pop_back();
         return res;
     }
+    static Limbs mul_ntt(const Limbs &x, const Limbs &y) { return mul_ntt(x.data(), x.size(), y.data(), y.size()); }
 
-    static vector<int> mul_vec(const vector<int> &x, const vector<int> &y) {  // schoolbook if small, else NTT
-        if (min(x.size(), y.size()) <= 60) return mul_simple(x, y);
+    static Limbs mul_vec(const Limbs &x, const Limbs &y) {  // schoolbook if small, else NTT
+        if (min(x.size(), y.size()) <= 100) return mul_simple(x, y);
         return mul_ntt(x, y);
     }
 
@@ -319,8 +640,8 @@ struct BigIntBase {
     }
     BigIntBase operator*(ll v) const { BigIntBase res = *this; res *= v; return res; }
 
-    static pair<vector<int>, ll> div_small(const vector<int> &x, ll b) {  // {limbs / b, remainder}
-        vector<int> res(x.size());
+    static pair<Limbs, ll> div_small(const Limbs &x, ll b) {  // {limbs / b, remainder}
+        Limbs res(x.size());
         ll rem = 0;
         for (int i = (int)x.size() - 1; i >= 0; --i) {
             ll cur = x[i] + rem * BASE;
@@ -328,12 +649,18 @@ struct BigIntBase {
             rem = cur % b;
         }
         while (!res.empty() && res.back() == 0) res.pop_back();
-        return {res, rem};
+        return {std::move(res), rem};
     }
     BigIntBase &operator/=(ll v) {
         if (!is_short(v)) return *this /= BigIntBase(v);
         if (v < 0) { sign = -sign; v = -v; }
-        a = div_small(a, v).first;
+        ll rem = 0;
+        int *xp = a.data();
+        for (int i = (int)a.size() - 1; i >= 0; --i) {
+            ll cur = xp[i] + rem * BASE;
+            xp[i] = (int)(cur / v);
+            rem = cur % v;
+        }
         trim();
         return *this;
     }
@@ -341,13 +668,16 @@ struct BigIntBase {
 
     ll mod_small(ll v) const {
         if (!is_short(v)) return (*this % BigIntBase(v)).to_ll();
-        ll r = div_small(a, v < 0 ? -v : v).second;
-        return sign < 0 ? -r : r;
+        const ll b = v < 0 ? -v : v;
+        ll rem = 0;
+        const int *xp = a.data();
+        for (int i = (int)a.size() - 1; i >= 0; --i) rem = (xp[i] + rem * BASE) % b;
+        return sign < 0 ? -rem : rem;
     }
 
     // ---- full bigint / bigint division & modulo ----
     // Knuth algorithm D on limbs: x = q y + r with 0 <= r < y, O(m (n - m + 1))
-    static void divmod_simple(const vector<int> &x, const vector<int> &y, vector<int> &q, vector<int> &r) {
+    static void divmod_simple(const Limbs &x, const Limbs &y, Limbs &q, Limbs &r) {
         int n = (int)x.size(), m = (int)y.size();
         if (n < m) { q.clear(); r = x; return; }
         if (m == 1) {
@@ -359,12 +689,15 @@ struct BigIntBase {
         }
         // normalize so the top limb of v is >= BASE / 2; then qhat is off by at most 2
         ll norm = BASE / (y.back() + 1), carry = 0;
-        vector<ll> u(n + 1), v(m);
+        ll u_stack[65], v_stack[64];
+        vector<ll> u_heap, v_heap;
+        ll *u = n < 64 ? u_stack : (u_heap.resize((size_t)n + 1), u_heap.data());
+        ll *v = m <= 64 ? v_stack : (v_heap.resize((size_t)m), v_heap.data());
         for (int i = 0; i < n; i++) { ll cur = x[i] * norm + carry; u[i] = cur % BASE; carry = cur / BASE; }
         u[n] = carry;
         carry = 0;
         for (int i = 0; i < m; i++) { ll cur = y[i] * norm + carry; v[i] = cur % BASE; carry = cur / BASE; }
-        q.assign(n - m + 1, 0);
+        q.assign((size_t)(n - m + 1), 0);
         for (int j = n - m; j >= 0; j--) {
             ll num = u[j + m] * BASE + u[j + m - 1];
             ll qhat = num / v[m - 1], rhat = num % v[m - 1];
@@ -394,16 +727,23 @@ struct BigIntBase {
                 t += carry;
             }
             u[j + m] = t;
-            q[j] = (int)qhat;
+            q[(size_t)j] = (int)qhat;
         }
         while (!q.empty() && q.back() == 0) q.pop_back();
-        r = div_small(vector<int>(u.begin(), u.begin() + m), norm).first;
+        r.resize((size_t)m);
+        ll rem = 0;
+        for (int i = m - 1; i >= 0; --i) {
+            ll cur = u[i] + rem * BASE;
+            r[(size_t)i] = (int)(cur / norm);
+            rem = cur % norm;
+        }
+        while (!r.empty() && r.back() == 0) r.pop_back();
     }
 
     static BigIntBase inverse(const BigIntBase &d) {  // floor(BASE^(2p) / d) for d > 0 with p limbs, Newton
         int p = (int)d.a.size();
         if (p <= 32) {
-            vector<int> num(2 * p + 1, 0);
+            Limbs num((size_t)(2 * p + 1), 0);
             num.back() = 1;
             BigIntBase q, r;
             divmod_simple(num, d.a, q.a, r.a);
@@ -432,13 +772,20 @@ struct BigIntBase {
 
     // q = a1 / b1 (truncated), r = a1 % b1 (sign of a1), b1 != 0: Knuth D or Newton, whichever is faster for these lengths
     static void divmod(const BigIntBase &a1, const BigIntBase &b1, BigIntBase &q, BigIntBase &r) {
-        BigIntBase x = a1.abs_val(), y = b1.abs_val();
-        if (abs_less(x, y)) { q = BigIntBase(); r = a1; return; }
-        int n = (int)x.a.size(), m = (int)y.a.size();
-        if (m <= 500 || n - m + 1 <= 150) divmod_simple(x.a, y.a, q.a, r.a);
-        else divmod_newton(x, y, q, r);
-        q.sign = a1.sign * b1.sign;
-        r.sign = a1.sign;
+        if (abs_less(a1, b1)) { q = BigIntBase(); r = a1; return; }
+        const int a_sign = a1.sign, b_sign = b1.sign;
+        const int n = (int)a1.a.size(), m = (int)b1.a.size();
+        if (m <= 500 || n - m + 1 <= 150) {
+            if (&q == &a1 || &q == &b1 || &r == &a1 || &r == &b1) {
+                BigIntBase x = a1, y = b1;
+                divmod_simple(x.a, y.a, q.a, r.a);
+            } else {
+                divmod_simple(a1.a, b1.a, q.a, r.a);
+            }
+        }
+        else divmod_newton(a1.abs_val(), b1.abs_val(), q, r);
+        q.sign = a_sign * b_sign;
+        r.sign = a_sign;
         q.trim();
         r.trim();
     }

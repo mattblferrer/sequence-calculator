@@ -9,6 +9,13 @@
 
 #include "num/ntt.hpp"
 
+// Root tables for DynamicSimdNTT (power series modulo a runtime prime p < 2^30). Built in normal C++ so no AVX2
+// instructions are emitted outside DynamicSimdNTT.
+struct SimdModTable {
+    unsigned p = 0, neg_inv = 0;
+    array<vector<unsigned>, 32> levels;  // levels[L] has 2 * max(2^L, lanes) entries: values and Shoup quotients
+};
+
 #if defined __wasm__ || defined __x86_64__
 #define HAS_SIMD_NTT
 
@@ -160,9 +167,9 @@ struct SimdNTT {
     }
 
     // the limbs mod P, with zeros up to length n, transformed
-    static vector<unsigned> transformed(const vector<int> &limbs, size_t n) {
+    static vector<unsigned> transformed(const int *limbs, size_t len, size_t n) {
         vector<unsigned> f(n);
-        copy(limbs.begin(), limbs.end(), f.begin());
+        copy(limbs, limbs + len, f.begin());
         const Factor one = factor(1);
         for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], multiply(Lanes::load(&f[i]), one));  // now below 2P
         transform(f);
@@ -170,13 +177,13 @@ struct SimdNTT {
     }
 
     // the same as NTT::convolve
-    static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {
-        const size_t size = x.size() + y.size() - 1;
+    static vector<unsigned> convolve(const int *x, size_t nx, const int *y, size_t ny) {
+        const size_t size = nx + ny - 1;
         size_t n = 2 * COUNT;
         while (n < size) n *= 2;
-        vector<unsigned> f = transformed(x, n);
-        const bool square = x == y;
-        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, n);
+        vector<unsigned> f = transformed(x, nx, n);
+        const bool square = x == y || (nx == ny && equal(x, x + nx, y));
+        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, ny, n);
         const vector<unsigned> &g = square ? f : other;
         const Factor inverse_n = factor(Mod::inverse(Mod::from((unsigned)n)));  // 2^32 / n, against the / 2^32
         for (size_t i = 0; i < n; i += COUNT)
@@ -185,6 +192,123 @@ struct SimdNTT {
         for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], reduce_once(Lanes::load(&f[i])));
         f.resize(size);
         return f;
+    }
+    static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {
+        return convolve(x.data(), x.size(), y.data(), y.size());
+    }
+};
+
+// The same SIMD NTT, but for a prime p < 2^30 known at run time (for power series in modular_series.cpp).
+// Works directly on Montgomery residues because multiplying a Montgomery value by a plain root stays in Montgomery form.
+struct DynamicSimdNTT {
+    using Numbers = Lanes::Numbers;
+    static constexpr size_t COUNT = Lanes::COUNT;
+
+    struct Factor { Numbers value, quotient; };
+    static Factor load_factor(const unsigned *roots, size_t j) {
+        return {Lanes::load(roots + 2 * j), Lanes::load(roots + 2 * j + COUNT)};
+    }
+    static Numbers multiply(Numbers x, const Factor &factor, Numbers vp) {
+        const Numbers multiple = Lanes::multiply_low(Lanes::multiply_high(x, factor.quotient), vp);
+        return Lanes::subtract(Lanes::multiply_low(x, factor.value), multiple);
+    }
+    static Numbers multiply_both(Numbers a, Numbers b, Numbers vp, Numbers vpos_inv) {
+        const Numbers multiple = Lanes::multiply_low(Lanes::multiply_low(a, b), vpos_inv);
+        return Lanes::add(Lanes::subtract(Lanes::multiply_high(a, b), Lanes::multiply_high(multiple, vp)), vp);
+    }
+    static Numbers add(Numbers x, Numbers y, Numbers v2p) {
+        const Numbers sum = Lanes::add(x, y);
+        return Lanes::smaller(sum, Lanes::subtract(sum, v2p));
+    }
+    static Numbers minus(Numbers x, Numbers v2p) { return Lanes::subtract(v2p, x); }
+    static Numbers reduce_once(Numbers x, Numbers vp) { return Lanes::smaller(x, Lanes::subtract(x, vp)); }
+
+    static void step(Numbers &x, Numbers &y, const Factor &root, Numbers vp, Numbers v2p) {
+        const Numbers difference = Lanes::add(x, minus(y, v2p));
+        x = add(x, y, v2p);
+        y = multiply(difference, root, vp);
+    }
+    static void step_back(Numbers &x, Numbers &y, const Factor &root, Numbers vp, Numbers v2p) {
+        const Numbers product = multiply(y, root, vp);
+        y = add(x, minus(product, v2p), v2p);
+        x = add(x, product, v2p);
+    }
+
+    template <size_t K>
+    static void short_steps(Numbers &x, Numbers &y, const array<Factor, 3> &factors, Numbers vp, Numbers v2p) {
+        Lanes::sort<K>(x, y);
+        if constexpr (K == 1) {
+            const Numbers difference = add(x, minus(y, v2p), v2p);
+            x = add(x, y, v2p);
+            y = difference;
+        } else {
+            step(x, y, factors[__builtin_ctz(K)], vp, v2p);
+        }
+        Lanes::sort_back<K>(x, y);
+        if constexpr (K > 1) short_steps<K / 2>(x, y, factors, vp, v2p);
+    }
+    template <size_t K>
+    static void short_steps_back(Numbers &x, Numbers &y, const array<Factor, 3> &factors, Numbers vp, Numbers v2p) {
+        if constexpr (K > 1) short_steps_back<K / 2>(x, y, factors, vp, v2p);
+        Lanes::sort<K>(x, y);
+        if constexpr (K == 1) {
+            const Numbers difference = add(x, minus(y, v2p), v2p);
+            x = add(x, y, v2p);
+            y = difference;
+        } else {
+            step_back(x, y, factors[__builtin_ctz(K)], vp, v2p);
+        }
+        Lanes::sort_back<K>(x, y);
+    }
+    template <bool BACK>
+    static void short_levels(vector<unsigned> &f, const SimdModTable &table, Numbers vp, Numbers v2p) {
+        const array<Factor, 3> factors{load_factor(table.levels[0].data(), 0), load_factor(table.levels[1].data(), 0),
+                                       load_factor(table.levels[2].data(), 0)};
+        unsigned *a = f.data();
+        for (size_t i = 0; i < f.size(); i += 2 * COUNT) {
+            Numbers x = Lanes::load(a + i), y = Lanes::load(a + i + COUNT);
+            if constexpr (BACK) short_steps_back<COUNT / 2>(x, y, factors, vp, v2p);
+            else short_steps<COUNT / 2>(x, y, factors, vp, v2p);
+            Lanes::store(a + i, x);
+            Lanes::store(a + i + COUNT, y);
+        }
+    }
+    template <bool BACK>
+    static void long_level(vector<unsigned> &f, size_t k, const SimdModTable &table, Numbers vp, Numbers v2p) {
+        const unsigned *root = table.levels[__builtin_ctz((unsigned)k)].data();
+        for (size_t i = 0; i < f.size(); i += 2 * k) {
+            unsigned *a = &f[i], *b = a + k;
+            for (size_t j = 0; j < k; j += COUNT) {
+                Numbers x = Lanes::load(a + j), y = Lanes::load(b + j);
+                if constexpr (BACK) step_back(x, y, load_factor(root, j), vp, v2p);
+                else step(x, y, load_factor(root, j), vp, v2p);
+                Lanes::store(a + j, x);
+                Lanes::store(b + j, y);
+            }
+        }
+    }
+    // Forward transform in place; input below 2p, output normalized to [0, p - 1]. Length >= 2 * COUNT, power of 2.
+    static void transform(vector<unsigned> &f, const SimdModTable &table) {
+        const Numbers vp = Lanes::all(table.p), v2p = Lanes::all(2 * table.p);
+        for (size_t k = f.size() / 2; k >= COUNT; k /= 2) long_level<false>(f, k, table, vp, v2p);
+        short_levels<false>(f, table, vp, v2p);
+        for (size_t i = 0; i < f.size(); i += COUNT) Lanes::store(&f[i], reduce_once(Lanes::load(&f[i]), vp));
+    }
+    // Inverse transform in place, scaled by inv_n = 1/n mod p (plain residue, not Montgomery), normalized to [0, p - 1].
+    static void transform_back(vector<unsigned> &f, const SimdModTable &table, unsigned inv_n) {
+        const Numbers vp = Lanes::all(table.p), v2p = Lanes::all(2 * table.p);
+        short_levels<true>(f, table, vp, v2p);
+        for (size_t k = COUNT; k < f.size(); k *= 2) long_level<true>(f, k, table, vp, v2p);
+        const Factor scale{Lanes::all(inv_n), Lanes::all((unsigned)(((ull)inv_n << 32) / table.p))};
+        for (size_t i = 0; i < f.size(); i += COUNT)
+            Lanes::store(&f[i], reduce_once(multiply(Lanes::load(&f[i]), scale, vp), vp));
+        reverse(f.begin() + 1, f.end());
+    }
+    // Pointwise Montgomery multiplication a[i] = a[i] * b[i] / 2^32 mod p, output below 2p. Length a multiple of COUNT.
+    static void pointwise_mul(vector<unsigned> &a, const vector<unsigned> &b, unsigned p, unsigned neg_inv) {
+        const Numbers vp = Lanes::all(p), vpos_inv = Lanes::all(0u - neg_inv);
+        for (size_t i = 0; i < a.size(); i += COUNT)
+            Lanes::store(&a[i], multiply_both(Lanes::load(&a[i]), Lanes::load(&b[i]), vp, vpos_inv));
     }
 };
 
@@ -208,11 +332,24 @@ inline bool can_use_simd() {
 #endif
 }
 
+inline size_t simd_lanes() {
+#ifdef HAS_SIMD_NTT
+    return Lanes::COUNT;
+#else
+    return 0;
+#endif
+}
+
 // the same as NTT::convolve, in the fastest way that this computer can
 template <unsigned P>
-vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
+vector<unsigned> fast_convolve(const int *x, size_t nx, const int *y, size_t ny) {
 #ifdef HAS_SIMD_NTT
-    if (can_use_simd()) return SimdNTT<P>::convolve(x, y);
+    if (can_use_simd()) return SimdNTT<P>::convolve(x, nx, y, ny);
 #endif
-    return NTT<P>::convolve(x, y);
+    return NTT<P>::convolve(x, nx, y, ny);
+}
+
+template <unsigned P>
+vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
+    return fast_convolve<P>(x.data(), x.size(), y.data(), y.size());
 }
