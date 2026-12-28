@@ -404,12 +404,213 @@ void test_sand_piles() {
     check_list(56219, {sum.begin() + 1, sum.end()});
 }
 
+// ---- rings ----
+
+using Ring = vector<int>;
+
+Ring add_neighbors(const Ring &ring, int middle, int modulus) {
+    const size_t n = ring.size();
+    Ring next(n);
+    for (size_t i = 0; i < n; i++) next[i] = (ring[(i + n - 1) % n] + middle * ring[i] + ring[(i + 1) % n]) % modulus;
+    return next;
+}
+
+template <class State>
+ll cycle_length(State state, const function<State(const State &)> &next, ll most) {  // 0 if it is longer than "most"
+    State saved = state;
+    for (ll since = 1, save = 1;; since++) {
+        state = next(state);
+        if (state == saved) return since;
+        if (since < save) continue;
+        if (save > most) return 0;
+        saved = state, save *= 2, since = 0;
+    }
+}
+
+struct RingRule {
+    int id, middle, modulus;
+};
+const vector<RingRule> RING_RULES{{85587, 0, 2}, {85589, 0, 3}, {85590, 1, 3}, {85591, 2, 3},
+                                  {85592, 0, 4}, {85593, 1, 4}, {85595, 3, 4}};
+
+void test_rings() {
+    for (auto [id, middle, modulus] : RING_RULES)
+        for (ll n = find_native(id)->offset; n <= 40; n++) {
+            Ring cell(n);
+            cell[0] = 1;
+            const ll length = cycle_length<Ring>(
+                cell, [&](const Ring &ring) { return add_neighbors(ring, middle, modulus); }, 30000);
+            if (length) CHECK_EQUAL(term(id, n).to_string(), std::to_string(length));
+        }
+    for (ll n = 3; n <= 40; n++) {
+        using Pair = pair<Ring, Ring>;  // the last two states
+        Pair start{Ring(n), Ring(n)};
+        start.second[0] = 1;
+        const ll length = cycle_length<Pair>(start, [](const Pair &pair) {
+            Ring next = add_neighbors(pair.second, 1, 2);
+            for (size_t i = 0; i < next.size(); i++) next[i] = (next[i] + pair.first[i]) % 2;
+            return Pair{pair.second, next};
+        }, 30000);
+        if (length) CHECK_EQUAL(term(85596, n).to_string(), std::to_string(length));
+    }
+}
+
+// matrices modulo m, for steps that would take too long one by one
+using Matrix = vector<Ring>;
+
+Matrix product(const Matrix &a, const Matrix &b, int modulus) {
+    const size_t n = a.size();
+    Matrix c(n, Ring(n));
+    for (size_t i = 0; i < n; i++)
+        for (size_t k = 0; k < n; k++)
+            if (a[i][k])
+                for (size_t j = 0; j < n; j++) c[i][j] += a[i][k] * b[k][j];
+    for (Ring &row : c)
+        for (int &x : row) x %= modulus;
+    return c;
+}
+
+Ring after(const vector<Matrix> &powers, Ring state, Num steps, int modulus) {
+    for (size_t i = 0; !steps.is_zero(); i++, steps = steps / 2) {
+        if (!steps.is_odd()) continue;
+        Ring next(state.size());
+        for (size_t row = 0; row < next.size(); row++) {
+            for (size_t k = 0; k < next.size(); k++) next[row] += powers.at(i)[row][k] * state[k];
+            next[row] %= modulus;
+        }
+        state = next;
+    }
+    return state;
+}
+
+// Checks that "period" is the least one of a state on a cycle, with the primes in it
+void check_period(const Matrix &one_step, const Ring &start, const Num &period, int modulus) {
+    vector<Matrix> powers{one_step};
+    for (Num p = period; p > Num(1); p = p / 2) powers.push_back(product(powers.back(), powers.back(), modulus));
+    CHECK(after(powers, start, period, modulus) == start);
+    Num odd = period;
+    while (!odd.is_odd()) odd = odd / 2;
+    vector<ll> primes;
+    if (odd != period) primes.push_back(2);
+    for (ll p = 3; p < 100; p += 2)
+        while ((odd % p).is_zero()) odd = odd / p, primes.push_back(p);
+    for (const Factor &factor : factorize(odd.small(), no_limits)) primes.push_back(factor.prime);
+    for (ll p : primes) CHECK(after(powers, start, period / p, modulus) != start);
+}
+
+void test_long_periods() {
+    for (int id : {85587, 85589, 85590, 85591, 85592, 85593, 85595, 85596, 83843, 86839})  // none is too long to factor
+        for (ll n = find_native(id)->offset; n <= *find_native(id)->largest; n++) CHECK(term(id, n) >= Num(1));
+    for (auto [id, middle, modulus] : RING_RULES)
+        for (int n : {41, 53, 59, 64, 72, 79, 81, 82, 101, 107, 126, 130}) {
+            if (n > *find_native(id)->largest) continue;
+            Matrix rule(n, Ring(n));
+            for (int i = 0; i < n; i++) rule[i][(i + 1) % n]++, rule[i][(i + n - 1) % n]++, rule[i][i] += middle;
+            Ring state(n);
+            state[0] = 1;
+            for (int i = 0; i < 4 * n; i++) state = add_neighbors(state, middle, modulus);
+            check_period(rule, state, term(id, n), modulus);
+        }
+    for (int n : {41, 53, 60, 64}) {  // the last two states as one
+        Matrix rule(2 * n, Ring(2 * n));
+        for (int i = 0; i < n; i++) {
+            rule[i][n + i] = rule[n + i][i] = rule[n + i][n + i] = 1;
+            rule[n + i][n + (i + 1) % n] = rule[n + i][n + (i + n - 1) % n] = 1;
+        }
+        Ring state(2 * n);
+        state[n] = 1;
+        check_period(rule, state, term(85596, n), 2);
+    }
+}
+
+void test_cycles_of_rule_90() {
+    for (int n = 3; n <= 17; n++) {
+        const int states = 1 << n;
+        auto next = [&](int x) { return ((x << 1 | x >> (n - 1)) ^ (x >> 1 | x << (n - 1))) & (states - 1); };
+        vector<int> visit(states);
+        ll cycles = 0;
+        for (int start = 0; start < states; start++) {
+            int x = start;
+            while (!visit[x]) visit[x] = start + 1, x = next(x);
+            cycles += visit[x] == start + 1;  // it closed a cycle that no earlier start had found
+        }
+        CHECK_EQUAL(term(83843, n).to_string(), std::to_string(cycles));
+    }
+    // Burnside's lemma for larger rings with short periods: the average number of states that k steps don't change
+    for (int n : {28, 30, 31, 33, 34, 42, 48, 51, 56, 60, 62}) {
+        const ll period = term(85587, n).small();
+        using Mask = unsigned long long;
+        const Mask all = (Mask(1) << n) - 1;
+        auto step = [&](Mask x) { return ((x << 1 | x >> (n - 1)) ^ (x >> 1 | x << (n - 1))) & all; };
+        auto rank = [](vector<Mask> rows) {
+            int r = 0;
+            for (int column = 0; column < 64; column++)
+                for (size_t i = r; i < rows.size(); i++) {
+                    if (!(rows[i] >> column & 1)) continue;
+                    swap(rows[i], rows[r]);
+                    for (size_t j = r + 1; j < rows.size(); j++)
+                        if (rows[j] >> column & 1) rows[j] ^= rows[r];
+                    r++;
+                    break;
+                }
+            return r;
+        };
+        vector<Mask> on_cycles;  // these span the states on cycles
+        for (int i = 0; i < n; i++) {
+            Mask x = Mask(1) << i;
+            for (int k = 0; k < n; k++) x = step(x);
+            on_cycles.push_back(x);
+        }
+        const int size = rank(on_cycles);
+        Num sum = 0;
+        vector<Mask> moved = on_cycles;
+        for (ll k = 0; k < period; k++) {
+            vector<Mask> change;
+            for (int i = 0; i < n; i++) change.push_back(moved[i] ^ on_cycles[i]), moved[i] = step(moved[i]);
+            sum = sum + (1LL << (size - rank(change)));
+        }
+        CHECK_EQUAL(term(83843, n).to_string(), (sum / period).to_string());
+    }
+}
+
+void test_reversal() {
+    // as the program in the entry: the most steps that any state needs until it is reversed
+    for (int n = 1; n <= 8; n++) {
+        const int length = 2 * n, states = 1 << length;
+        ll most = 0;
+        for (int start = 0; start < states; start++) {
+            int mirrored = 0;
+            for (int i = 0; i < length; i++) mirrored |= (start >> i & 1) << (length - 1 - i);
+            ll steps = 0;
+            for (int x = start; x != mirrored; x = (x >> 1 ^ x << 1) & (states - 1)) steps++;
+            most = max(most, steps);
+        }
+        CHECK_EQUAL(term(86839, n).to_string(), std::to_string(most));
+    }
+    // for longer rows, the power of the matrix has to be the reversal
+    for (int n = 9; n <= 64; n += 5) {
+        const int length = 2 * n;
+        Matrix power(length, Ring(length)), result(length, Ring(length)), reversal(length, Ring(length));
+        for (int i = 0; i < length; i++) {
+            result[i][i] = reversal[i][length - 1 - i] = 1;
+            if (i > 0) power[i][i - 1] = 1;
+            if (i + 1 < length) power[i][i + 1] = 1;
+        }
+        for (Num steps = term(86839, n); !steps.is_zero(); steps = steps / 2) {
+            if (steps.is_odd()) result = product(result, power, 2);
+            power = product(power, power, 2);
+        }
+        CHECK(result == reversal);
+    }
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_triangles, test_far_cells, test_numbers, test_counts_of_30, test_counts_of_110,
                                    test_counts_of_182, test_counts_of_150, test_other_counts, test_far_counts,
                                    test_two_rules, test_leftward, test_rhombus, test_right_edge, test_primes,
-                                   test_blocks, test_others, test_sand_piles};
+                                   test_blocks, test_others, test_sand_piles, test_rings, test_long_periods,
+                                   test_cycles_of_rule_90, test_reversal};
     return run_part(tests, argc, argv);
 }
