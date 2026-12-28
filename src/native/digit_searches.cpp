@@ -57,11 +57,11 @@ vector<string> split_apart(const string &text) {
     return pieces;
 }
 
-// The terms of A005150 split into only 91 different pieces, so it is enough to know how often each one is there. This
+// The terms of A005150, and those from another start, split into only 91 different pieces, so it is enough to know how often each one is there. This
 // adds up a weight of the pieces, for the terms 1 to last.
-vector<Num> look_and_say_totals(ll last, ll (*weight)(const string &piece), Limits &limits) {
+vector<Num> look_and_say_totals(ll last, const string &start_term, ll (*weight)(const string &piece), Limits &limits) {
     vector<Num> totals;
-    string term = "1";
+    string term = start_term;
     for (; totals.size() < 7; term = look_and_say(term)) totals.push_back(weight(term));
 
     vector<string> pieces;
@@ -284,8 +284,10 @@ vector<NativeSequence> digit_searches() {
     const string PIECES = "Splits the terms into Conway's pieces, which develop independently, and counts how often each one is "
                           "there.";
     return {
-        from_list(5341, 1, 20000, [](ll n, Limits &limits) { return look_and_say_totals(n, length_of, limits); }, PIECES),
-        from_list(4977, 1, 20000, [](ll n, Limits &limits) { return look_and_say_totals(n, digits_of, limits); }, PIECES),
+        from_list(5341, 1, 20000, [](ll n, Limits &limits) { return look_and_say_totals(n, "1", length_of, limits); }, PIECES),
+        from_list(4977, 1, 20000, [](ll n, Limits &limits) { return look_and_say_totals(n, "1", digits_of, limits); }, PIECES),
+        // A022470 describes with the digit first, which gives the terms of A006751 backward: https://oeis.org/A022475
+        from_list(22475, 1, 20000, [](ll n, Limits &limits) { return look_and_say_totals(n, "2", digits_of, limits); }, PIECES),
         by_sweep(5349, 20000000, harshad, "Goes through all numbers and divides each by the sum of its digits."),
         by_sweep(6753, 1000000, smith, "Factors the numbers block by block with a sieve, and compares the digit sums."),
         by_sweep(5360, 30000, flimsy,
