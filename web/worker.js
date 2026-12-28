@@ -13,6 +13,7 @@ const starting = createCalculator().catch((error) => {
   if (!String(error.message).includes("CompileError")) throw error;
   throw new Error("This browser is too old to run the calculator. Update it, or try another one.");
 });
+starting.catch(() => {}); // each request reports it, so it isn't an unhandled error if it comes before the first one
 fetch("data/snapshot.json")
   .then((response) => response.json())
   .then((snapshot) => postMessage({ type: "ready", sequences: snapshot.sequences, date: snapshot.oeis_date }))

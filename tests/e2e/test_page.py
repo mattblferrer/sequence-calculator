@@ -214,6 +214,11 @@ def test_old_browser(page):
     # only reload when everything is there: WebKit reports downloads that a reload cuts off as errors
     expect(page.locator("#first-terms li").first).to_be_visible()
     page.route("**/calculator.wasm", lambda route: route.fulfill(body=unknown, content_type="application/wasm"))
+    # the first request comes late, so the calculator has already failed by then
+    page.add_init_script("""
+        const post = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (message) { setTimeout(() => post.call(this, message), 300); };
+    """)
     page.reload()
     calculate(page, "A000045", "10")
     expect(page.locator("#problem-detail")).to_contain_text("This browser is too old to run the calculator.")
