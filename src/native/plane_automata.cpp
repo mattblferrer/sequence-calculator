@@ -31,6 +31,27 @@ Num parity_of_five(const Num &n, Limits &) {
     return product;
 }
 
+// A253908, partial sums of A072272 (Rule 614): https://oeis.org/A253908
+// Extending a run of r ones with state (S(r), S(r - 1)) by a 1 gives (3 S(r) + 2 S(r - 1), S(r)), and by a 0 gives
+// (S(r), S(r)). Both steps are linear, so summing over 0 <= k <= n tracks prefixes strictly below n and equal to n.
+Num sum_parity_of_five(const Num &n, Limits &) {
+    const ll v = n.small();
+    Num less_a = 0, less_b = 0, eq_a = 1, eq_b = 1;
+    const int bits = v > 0 ? 64 - countl_zero((Word)v) : 0;
+    for (int i = bits - 1; i >= 0; i--) {
+        Num next_a = less_a * 4 + less_b * 2, next_b = less_a * 2;
+        if (v >> i & 1) {
+            next_a = next_a + eq_a;
+            next_b = next_b + eq_a;
+            const Num next_eq = eq_a * 3 + eq_b * 2;
+            eq_b = eq_a, eq_a = next_eq;
+        }
+        else eq_b = eq_a;
+        less_a = next_a, less_b = next_b;
+    }
+    return less_a + eq_a;
+}
+
 // 3^(ones of k in binary), added up over k < n. For the highest one of n in place i, the numbers below 2^i add 4^i, and
 // the others are those below n - 2^i with one more one each.
 Num sum_of_powers_of_3(ll n, Limits &limits) {
@@ -280,6 +301,8 @@ vector<NativeSequence> plane_automata() {
     return {
         {72272, 0, ANY_64_BIT, parity_of_five,
          "Multiplies S(k) over the runs of k ones of n in binary, where S(k) = 3 S(k - 1) + 2 S(k - 2)."},
+        {253908, 0, ANY_64_BIT, sum_parity_of_five,
+         "Sums A072272(k) over 0 <= k <= n from the binary digits of n, tracking (S(r), S(r - 1)) across runs of ones."},
         {79314, 0, nullopt, holladay_ulam, "3 to one less than the number of ones of n in binary, plus 1."},
         {79315, 0, ANY_64_BIT / 2, turned_on, "Adds up 3^(ones of k in binary) for all k up to n / 2, in blocks of 2^i."},
         {79316, 0, ANY_64_BIT / 2, on_in_quadrant,
