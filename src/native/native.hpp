@@ -141,6 +141,7 @@ vector<NativeSequence> number_searches();
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
+vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();

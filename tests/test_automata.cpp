@@ -180,6 +180,8 @@ void test_far_counts() {
         CHECK(term(71053, 2 * n) == term(71053, n));
         CHECK(term(71053, 2 * n + 1) == term(71053, n) + term(71053, n / 2) * 2);
         CHECK(term(71051, 2 * n + 1) == term(71051, n) + term(1316, n) * 2);
+        CHECK(term(72272, 4 * n + 1) == term(72272, n) * 5);
+        CHECK(term(72272, 4 * n + 3) == term(72272, 2 * n + 1) * 3 + term(72272, n) * 2);
     }
     // and for A071049, a recurrence for Rule 110 from n = 2854 on (N. J. A. Sloane)
     const vector<Num> a = find_native(71049)->list(20000, no_limits);
@@ -604,13 +606,110 @@ void test_reversal() {
     }
 }
 
+// ---- the plane, cell by cell ----
+
+struct Grid {
+    int size;
+    vector<char> cells;
+    explicit Grid(int size): size(size), cells(size * size) {}
+    char &at(int x, int y) { return cells[y * size + x]; }
+};
+
+void test_plane() {
+    constexpr int LAST = 150, SIZE = 2 * LAST + 5, MIDDLE = SIZE / 2;
+    Grid parity(SIZE), changing(SIZE), growing(SIZE);
+    parity.at(MIDDLE, MIDDLE) = changing.at(MIDDLE, MIDDLE) = growing.at(MIDDLE, MIDDLE) = 1;
+    vector<Num> of_parity, on_now, in_quadrant, turned_on{0, 1}, born{1};
+    for (int stage = 0; stage <= LAST; stage++) {
+        of_parity.push_back(count(parity.cells.begin(), parity.cells.end(), 1));
+        on_now.push_back(count(changing.cells.begin(), changing.cells.end(), 1));
+        ll quadrant = 0;
+        for (int y = MIDDLE; y < SIZE; y++)
+            for (int x = MIDDLE; x < SIZE; x++) quadrant += changing.at(x, y);
+        in_quadrant.push_back(quadrant);
+        const vector<Grid> old{parity, changing, growing};
+        ll turned = 0, new_cells = 0;
+        for (int y = max(MIDDLE - stage - 1, 1); y <= min(MIDDLE + stage + 1, SIZE - 2); y++)
+            for (int x = max(MIDDLE - stage - 1, 1); x <= min(MIDDLE + stage + 1, SIZE - 2); x++) {
+                auto count_in = [&](const Grid &grid) {
+                    const char *cell = &grid.cells[y * SIZE + x];
+                    return cell[-1] + cell[1] + cell[-SIZE] + cell[SIZE];
+                };
+                parity.at(x, y) = (count_in(old[0]) + old[0].cells[y * SIZE + x]) % 2;
+                if (count_in(old[1]) == 1) turned += changing.at(x, y) ^= 1;
+                if (count_in(old[2]) == 1 && !growing.at(x, y))
+                    growing.at(x, y) = 1, new_cells += x >= MIDDLE && y >= MIDDLE;
+            }
+        turned_on.push_back(turned), born.push_back(new_cells);
+    }
+    check_terms(72272, of_parity);
+    check_terms(79317, on_now);
+    check_terms(79316, in_quadrant);
+    turned_on.pop_back(), born.pop_back();
+    check_terms(79315, turned_on);
+    check_terms(79314, born);
+    // the sums of powers of 3 far out, against the change from one stage to the next
+    for (ll n = 987654321012; n < 987654321012 + 20; n++) {
+        const Num turned_off = n % 2 ? Num(0) : term(79315, n);  // all that the stage before turned ON, for odd stages
+        CHECK(term(79317, n) - term(79317, n - 1) == term(79315, n + 1) - turned_off);
+    }
+}
+
+void test_seeds() {
+    using Cell = pair<int, int>;
+    const vector<pair<int, set<Cell>>> patterns{{97981, {{0, 0}, {0, 1}, {1, 0}, {1, 1}}},
+                                                {97995, {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}}},
+                                                {97996, {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {1, 0}}}};
+    for (const auto &[id, pattern] : patterns) {
+        set<Cell> cells = pattern;
+        vector<Num> populations;
+        for (int stage = 0; stage <= 130; stage++) {
+            populations.push_back((ll)cells.size());
+            map<Cell, int> neighbors;
+            for (auto [x, y] : cells)
+                for (int i = -1; i <= 1; i++)
+                    for (int j = -1; j <= 1; j++)
+                        if (i || j) neighbors[{x + i, y + j}]++;
+            set<Cell> next;
+            for (auto [cell, count] : neighbors)
+                if (count == 2 && !cells.count(cell)) next.insert(cell);
+            cells = next;
+        }
+        check_list(id, populations);
+    }
+}
+
+void test_ant() {
+    map<pair<int, int>, int> cells;  // without those in state 0
+    int x = 0, y = 0, direction = 0;
+    vector<Num> squares;
+    for (ll step = 1; step <= 3000; step++) {
+        const int state = cells.count({x, y}) ? cells[{x, y}] : 0;
+        if (state == 3) cells.erase({x, y});
+        else cells[{x, y}] = state + 1;
+        direction = (direction + (state < 2 ? 1 : 3)) % 4;
+        x += array{1, 0, -1, 0}[direction], y += array{0, 1, 0, -1}[direction];
+        int side = 0;
+        while (side * side < (int)cells.size()) side++;
+        if (step == 1 || cells.empty() || side * side != (int)cells.size()) continue;
+        const auto [first_x, first_y] = cells.begin()->first;  // its corner, if this is a square
+        bool square = true;
+        for (auto [cell, value] : cells)
+            square &= value == cells.begin()->second && cell.first < first_x + side && cell.second >= first_y &&
+                      cell.second < first_y + side;
+        if (square) squares.push_back(step);
+    }
+    check_terms(94867, squares);
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
-    const vector<void (*)()> tests{test_triangles, test_far_cells, test_numbers, test_counts_of_30, test_counts_of_110,
-                                   test_counts_of_182, test_counts_of_150, test_other_counts, test_far_counts,
-                                   test_two_rules, test_leftward, test_rhombus, test_right_edge, test_primes,
-                                   test_blocks, test_others, test_sand_piles, test_rings, test_long_periods,
-                                   test_cycles_of_rule_90, test_reversal};
+    const vector<void (*)()> tests{test_triangles,    test_far_cells,    test_numbers,           test_counts_of_30,
+                                   test_counts_of_110, test_counts_of_182, test_counts_of_150,  test_other_counts,
+                                   test_far_counts,   test_two_rules,    test_leftward,          test_rhombus,
+                                   test_right_edge,   test_primes,       test_blocks,            test_others,
+                                   test_sand_piles,   test_rings,        test_long_periods,      test_cycles_of_rule_90,
+                                   test_reversal,     test_plane,        test_seeds,             test_ant};
     return run_part(tests, argc, argv);
 }
