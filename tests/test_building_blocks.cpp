@@ -537,6 +537,102 @@ static void test_step_by_step() {
         if (terms[i].is_odd() && prime(terms[i].small())) CHECK(terms[i - 1] == terms[i] * 2 && terms[i + 1] == terms[i] * 3);
 }
 
+// compares all terms from one calculation, and only some that are computed alone, as each takes about as long
+static void check_list(int id, const vector<Num> &expected) {
+    const NativeSequence &sequence = *find_native(id);
+    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
+    CHECK(listed.size() == expected.size());
+    for (size_t i = 0; i < expected.size(); i++) CHECK_EQUAL(listed.at(i).to_string(), expected[i].to_string());
+    for (size_t i = expected.size(); i > 0; i /= 2)
+        CHECK_EQUAL(term(id, sequence.offset + (ll)i - 1).to_string(), expected[i - 1].to_string());
+}
+
+// RC-1: recurrences straight from their definitions
+static void test_recurrences() {
+    // A002987 by trying every number, as long as they are small, and later the congruences with all earlier terms
+    vector<Num> congruent{1, 2};
+    for (ll n = 3; n <= 17; n++) {
+        for (ll m = 1;; m++) {
+            bool fits = true;
+            for (ll k = 1; k < n && fits; k++) fits = (congruent[(size_t)k - 1] - Num(m)) % Num(n - k) == Num(0);
+            if (!fits) continue;
+            congruent.push_back(m);
+            break;
+        }
+    }
+    check_terms(2987, congruent);
+    const vector<Num> longer = find_native(2987)->list(400, no_limits);
+    Num multiple = 1;  // the lcm of 1, ..., n - 1. Up to there is only one such number, so it is the smallest
+    for (ll n = 3; n <= 400; n++) {
+        multiple = multiple * Num((n - 1) / gcd((multiple % Num(n - 1)).small(), n - 1));
+        const Num &value = longer[(size_t)n - 1];
+        for (ll k = 1; k < n; k++) CHECK((value - longer[(size_t)k - 1]) % Num(n - k) == Num(0));
+        CHECK(value > Num(0) && value <= multiple);
+    }
+
+    vector<BigInt> sums{0, 1}, matchings{0}, odd{1};
+    for (ll n = 1; n < 2500; n++) {
+        BigInt next = 1;
+        for (ll k = 1; k <= n; k++) next += sums[(size_t)(n / k)];
+        sums.push_back(next);
+    }
+    check_list(3318, {sums.begin() + 1, sums.end()});
+
+    for (ll n = 1; n <= 350; n++) {
+        odd.push_back(odd.back() * (2 * n - 1));
+        BigInt next = odd.back() * n;
+        for (ll k = 1; k < n; k++) next -= matchings[(size_t)k] * odd[(size_t)(n - k)];
+        matchings.push_back(next);
+    }
+    check_list(4208, {matchings.begin() + 1, matchings.end()});
+
+    vector<BigInt> goldbach{1, 0, -1};
+    for (ll n = 3; n <= 1300; n++) {
+        BigInt next = -goldbach[(size_t)n - 2];
+        for (ll p = 3; p <= n; p++)
+            if (prime(p)) next += goldbach[(size_t)(n - p)];
+        goldbach.push_back(next);
+    }
+    check_list(2121, {goldbach.begin(), goldbach.end()});
+
+    // A003687: a(n + 1) = a(n) - a(1) a(2) ... a(n - 1)
+    vector<BigInt> coprime{1, 2};
+    BigInt product = 1;
+    for (size_t n = 1; n < 30; n++) {
+        coprime.push_back(coprime[n] - product);
+        product *= coprime[n];
+    }
+    check_function(3687, 30, [&](ll n) { return Num(coprime[(size_t)n]); });
+
+    for (int power : {5, 6}) {
+        vector<BigInt> a{0, 1, 1};
+        for (size_t n = 3; n <= 9; n++) a.push_back((big_pow(a[n - 1], power, no_limits) + BigInt(1)) / a[n - 2]);
+        check_function(power == 5 ? 3820 : 3821, 9, [&](ll n) { return Num(a[(size_t)n]); });
+    }
+
+    // every pair of earlier terms, for every number
+    for (int ways : {2, 3}) {
+        vector<ll> a;
+        for (ll m = 1; m <= 2 * ways; m++) a.push_back(m);
+        for (ll m = a.back() + 1; a.size() < 400; m++) {
+            int found = 0;
+            for (size_t i = 0; i < a.size(); i++)
+                for (size_t j = i + 1; j < a.size(); j++) found += a[i] + a[j] == m;
+            if (found == ways) a.push_back(m);
+        }
+        check_list(ways == 2 ? 3044 : 3045, {a.begin(), a.end()});
+    }
+    vector<ll> steps{1, 2};
+    set<ll> differences{1};
+    while (steps.size() < 1500) {
+        ll step = 1;
+        while (differences.count(step)) step++;
+        for (ll earlier : steps) differences.insert(steps.back() + step - earlier);
+        steps.push_back(steps.back() + step);
+    }
+    check_list(4978, {steps.begin(), steps.end()});
+}
+
 static void test_triangles() {
     const int ROWS = 60;
     vector<Num> narayana, chebyshev, up, down, divides, products, trinomial, parts, first, second, convolution;
@@ -752,6 +848,7 @@ static void test_limits() {
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_prime_factors, test_prime_indices, test_multiplicative, test_digits,
                                    test_primes, test_searches, test_highly_composite, test_formulas,
-                                   test_step_by_step, test_triangles, test_constants, test_glaisher, test_limits};
+                                   test_step_by_step, test_recurrences, test_triangles, test_constants, test_glaisher,
+                                   test_limits};
     return run_part(tests, argc, argv);
 }

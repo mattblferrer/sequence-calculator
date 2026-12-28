@@ -1,7 +1,8 @@
 """Reads formulas for a(n) from OEIS entries, and writes them as src/native/formulas.cpp wants them.
 
 suggestions(text) gives those that an entry states as a fact, such as "2^(2^n)" for the name "a(n) = 2^(2^n)." The
-program fit_formula then checks which of them gives the terms.
+program fit_formula then checks which of them gives the terms. With recurrences=True, they can also have earlier terms,
+such as "n*a(n-1)+1" for "a(n+1) = (n+1)*a(n) + 1".
 
 The entries are data, and never run as code. The Reader of formula_trees.py turns a formula into a tree, and only knows
 numbers, operators and the functions it lists. The Writer here turns the tree into text for the calculator, which has
@@ -13,11 +14,12 @@ from fractions import Fraction
 from math import factorial
 
 import formula_trees
-from formula_trees import END, Unreadable, constant
+from formula_trees import END, Unreadable, constant, parts_of, polynomial, replaced, tree_of, with_parts, without_calls
 from oeis_formulas import split_lines
 from series_writer import PRODUCT, POWER, bracketed
 
 MOST_SUGGESTIONS = 16  # for one sequence
+MOST_WITH_RECURRENCES = 32
 TOO_MUCH = 400         # characters of a formula
 
 
@@ -95,11 +97,12 @@ LETTERS = "kj"  # the indices of sums in the language
 class Writer:
     """Writes a tree, with n for the index of the sequence."""
 
-    def __init__(self, definitions=None, unsigned=False):
+    def __init__(self, definitions=None, unsigned=False, recurrences=False):
         self.indices = {}  # the name of an index in the entry: k or j in the language
         self.definitions = definitions or {}  # for "where p = prime(n)"
         self.inside = set()
         self.unsigned = unsigned  # are Stirling numbers of the first kind without their signs?
+        self.recurrences = recurrences  # can there be earlier terms, such as a(n-1)?
 
     def text(self, tree):
         kind = tree[0]
@@ -221,6 +224,8 @@ class Writer:
             if len(arguments) != 1:
                 raise Unreadable("a product with a comma")
             return f"{bracketed(self.name(name), PRODUCT)}*{bracketed(self.text(arguments[0]), PRODUCT)}"
+        if name == "a" and self.recurrences and len(arguments) == 1:
+            return f"a({self.text(arguments[0])})"
         if re.fullmatch(r"A\d{6}", name) and len(arguments) == 1:
             return f"{name}({self.text(arguments[0])})"
         if name in SAME and len(arguments) == 1:
@@ -274,6 +279,7 @@ def split_constant(tree):
 
 SIGNED = re.compile(r"\s*(-|\[|\() *_[A-Z][^_]*_.*$")  # the signature after a formula
 A_OF_N = re.compile(r"\ba\(n\) *= *")
+SHIFTED_A_OF_N = re.compile(r"\ba\( *n *(?:([-+]) *(\d{1,3}) *)?\) *= *")
 A_OF_N_IN_WORDS = re.compile(r"(?:a\(n\)\s*=\s*|a\(n\)\s+is\s+)?")
 IN_WORDS = [  # the start of a name, and what it is in the language
     (re.compile(r"(?:the )?(?:nearest integer to|integer nearest(?: to)?) ", re.IGNORECASE), "round"),
@@ -321,13 +327,137 @@ def definitions_in(line):
     return found
 
 
-def formulas_in(line, is_name):
+def in_order(tree):
+    """The same tree, with a(n-2) instead of a(n-1-1)"""
+    if tree[0] == "call" and tree[1] == "a" and len(tree[2]) == 1 and (index := polynomial(tree[2][0], "n")):
+        return "call", "a", [tree_of(index, "n")]
+    return with_parts(tree, in_order)
+
+
+def shifted(tree, by):
+    """The formula for a(n), given the one for a(n+by)"""
+    if by:
+        change = ("-" if by > 0 else "+", ("name", "n"), ("number", abs(by)))
+        tree = replaced(without_calls(tree, "n"), ("name", "n"), change)
+    return in_order(tree)
+
+
+# ---- equations with several terms, such as n*a(n) - (2*n-1)*a(n-1) = 0 ----
+
+def distance(tree):
+    """c for a tree a(n+c), or None"""
+    if tree[0] == "call" and tree[1] == "a" and len(tree[2]) == 1 and (index := polynomial(tree[2][0], "n")):
+        if len(index) == 2 and index[1] == 1 and index[0].denominator == 1:
+            return int(index[0])
+    return None
+
+
+def distances(tree):
+    if (found := distance(tree)) is not None:
+        return {found}
+    return set().union(*map(distances, parts_of(tree)))
+
+
+def combined(sign, a, b):
+    """a + b or a - b, where None is 0"""
+    if b is None:
+        return a
+    if a is None:
+        return b if sign == "+" else ("negative", b)
+    return sign, a, b
+
+
+def multiplied(a, b):
+    return b if a == ("number", 1) else a if b == ("number", 1) else ("*", a, b)
+
+
+def negated(tree):
+    """-tree, without a minus sign in front if possible"""
+    if tree[0] == "negative":
+        return tree[1]
+    if tree[0] == "-":
+        return "-", tree[2], tree[1]
+    if tree[0] == "+":
+        return "-", negated(tree[1]), tree[2]
+    if tree[0] in ("*", "/") and tree[1][0] in ("negative", "*", "/", "-"):
+        return tree[0], negated(tree[1]), tree[2]
+    return "negative", tree
+
+
+def linear_in(tree, wanted):
+    """(p, q) for a tree p*a(n+wanted) + q, where None is 0. Unreadable if it isn't one."""
+    if distance(tree) == wanted:
+        return ("number", 1), None
+    if wanted not in distances(tree):
+        return None, tree
+    kind = tree[0]
+    if kind == "negative":
+        return tuple(combined("-", None, part) for part in linear_in(tree[1], wanted))
+    if kind in ("+", "-"):
+        a, b = linear_in(tree[1], wanted), linear_in(tree[2], wanted)
+        return combined(kind, a[0], b[0]), combined(kind, a[1], b[1])
+    if kind == "*":
+        (p, q), (r, s) = linear_in(tree[1], wanted), linear_in(tree[2], wanted)
+        if p is None or r is None:
+            p, q, other = (p, q, s) if r is None else (r, s, q)
+            return tuple(part and multiplied(other, part) for part in (p, q))
+    if kind == "/" and wanted not in distances(tree[2]):
+        return tuple(part and ("/", part, tree[2]) for part in linear_in(tree[1], wanted))
+    raise Unreadable("an equation that isn't linear in the last term")
+
+
+def solved(left, right):
+    """The formula for a(n) from an equation, by its term that is furthest on"""
+    found = distances(left) | distances(right)
+    if not found:
+        raise Unreadable("an equation without terms")
+    zero = ("number", 0)
+    whole = left if right == zero else right if left == zero else ("-", left, right)
+    p, q = linear_in(whole, max(found))
+    if p is None or q is None:
+        raise Unreadable("an equation without a solution")
+    p, value = (p[1], q) if p[0] == "negative" else (p, negated(q))
+    return shifted(value if p == ("number", 1) else ("/", value, p), max(found))
+
+
+EQUATION_START = re.compile(r"^|[:;.,] +|\b(?:recurrence|equation|satisfies|have|and)\b:? *")
+
+
+def equations_in(line):
+    """The formulas for a(n) from the equations in a line"""
+    end = 0
+    for match in EQUATION_START.finditer(line):
+        if match.end() < end or "a(" not in line[match.end():]:
+            continue
+        reader = Reader(line[match.end():match.end() + TOO_MUCH])
+        try:
+            left = reader.expression()
+            reader.expect("=")
+            right = reader.expression()
+        except (Unreadable, RecursionError):
+            continue
+        if not END.match(reader.text, reader.at):
+            continue
+        end = match.end() + reader.at
+        try:
+            yield solved(without_calls(left, "n"), without_calls(right, "n"))
+        except Unreadable:
+            continue
+
+
+def formulas_in(line, is_name, recurrences=False):
     """The trees of everything in a line that could be a formula for a(n), with how to wrap it"""
     line = SIGNED.sub("", line)
-    for match in A_OF_N.finditer(line):
+    for match in (SHIFTED_A_OF_N if recurrences else A_OF_N).finditer(line):
         if match.start() > 0 and line[match.start() - 1] in "[{":  # "[x^n]" and other notation before it
             continue
+        if recurrences and line[:match.start()].rstrip()[-1:] in tuple("+-*/^"):  # the end of an equation, see below
+            continue
+        by = int(match[1] + match[2]) if recurrences and match[2] else 0
         for tree in sides(line[match.end():match.end() + TOO_MUCH]):
+            yield shifted(tree, by) if recurrences else tree, None
+    if recurrences:
+        for tree in equations_in(line):
             yield tree, None
     if is_name:
         for pattern, function in IN_WORDS:
@@ -350,16 +480,18 @@ def formulas_in(line, is_name):
 USES_N = re.compile(r"(?<![A-Za-z])n(?![A-Za-z])")
 
 
-def suggestions(text):
+def suggestions(text, recurrences=False):
     """All formulas for a(n) that an entry states as a fact, the name first. text: the entry in the OEIS format."""
+    most = MOST_WITH_RECURRENCES if recurrences else MOST_SUGGESTIONS
     facts, _, _ = split_lines(text)
     names = {line[11:] for line in text.splitlines() if line.startswith("%N")}
     found = {}
     for line in facts:
         is_name = line in names
         for line in ways_to_read(line):
-            writer = Writer(definitions_in(line), unsigned=re.search(r"\bunsigned\b", line, re.IGNORECASE) is not None)
-            for tree, function in formulas_in(line, is_name):
+            unsigned = re.search(r"\bunsigned\b", line, re.IGNORECASE) is not None
+            writer = Writer(definitions_in(line), unsigned, recurrences)
+            for tree, function in formulas_in(line, is_name, recurrences):
                 try:
                     written = writer.text(tree)
                 except (Unreadable, RecursionError):
@@ -367,7 +499,7 @@ def suggestions(text):
                 if not USES_N.search(written) and tree[0] != "number":
                     continue
                 found.setdefault(f"{function}({written})" if function else written)
-                if len(found) >= MOST_SUGGESTIONS:
+                if len(found) >= most:
                     return list(found)
     return list(found)
 
