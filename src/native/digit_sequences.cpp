@@ -1042,9 +1042,9 @@ vector<NativeSequence> digit_sequences() {
                             "is larger than the one before and isn't followed by a 0."));
     all.push_back(from_list(4065, 0, 1 << 20, binary_predecessors,
                             "Computes all terms up to n, each as the sum of the earlier ones it comes from."));
-    all.push_back(from_list(52, 1, 99999, by_name(false),
+    all.push_back(from_list(52, 1, 100000, by_name(false),
                             "Names the numbers with 1 digit, 2 digits, and so on in English, and sorts each group."));
-    all.push_back(from_list(1058, 1, 99999, by_name(true),
+    all.push_back(from_list(1058, 1, 100000, by_name(true),
                             "Names the numbers with 1 digit, 2 digits, and so on in English, and sorts each group "
                             "backward."));
     return all;
