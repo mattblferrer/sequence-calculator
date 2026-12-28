@@ -5,7 +5,8 @@ usage: python scripts/full_check.py path/to/oeisdata
 It takes about an hour in a cloud session, and longer the first time, to download the b-files. Other pull requests can be
 merged while it runs: the next full check covers them. The steps are
   1. make the branch full-check-... from origin/main
-  2. build, and run the steps in docs/to_finish/ of all merged branches. It then empties that folder
+  2. build, and run the steps in docs/to_finish/ of all merged branches. It then empties that folder,
+     and moves the rows in docs/ai_use/ to docs/AI_USE.md
   3. get the b-files, pack the site data, and run the tests
   4. run check_native on all native sequences, and record what passed in the ledger
   5. commit. It never pushes
@@ -17,6 +18,7 @@ stopped, so it can also check one that you made yourself, such as for an update 
 import json
 import sys
 
+import ai_use
 import finish
 import ready
 from finish import NATIVE, commit, git, run, script
@@ -67,6 +69,7 @@ def main():
     names = finish.run_steps([file for file in waiting if file.suffix == ".txt"], oeisdata)
     for file in waiting:
         file.unlink()
+    ai_use.collect()
     commit("Run the steps of the merged branches", "\n".join(names))
     full_check(oeisdata)
     if left := ready.whats_left():
