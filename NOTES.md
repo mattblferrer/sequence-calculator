@@ -1032,6 +1032,20 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A016106 roots of palindromic squares that are "non-core" | the entry doesn't say what "non-core" means |
   | A018785 happy numbers without the nines at the end | the published terms are wrong from n = 11 on: it has 888888, but 178 is right, as the formulas in A001273 also say |
   | A023052 sums of equal powers of their digits | the b-file goes to 258 digits |
+- **DF-5: 99 of the 100 are native.** All 651,269 published terms match. `check_native` takes 5 seconds for them.
+- **They are in `src/native/digit_bases.cpp`,** except the endings of powers of 2 (A023406 to A023415), which are in
+  `digit_powers.cpp` with the others.
+  - **Numbers whose digits in some base are in order or all different** (A023745 to A023810) are counted by their length
+    and then by each next digit, so the term for n = 10^11 takes no search. A023796, A023797 and A023803 to A023810 are
+    finite, and end where the digits run out.
+  - **Fractional bases** (A024629 to A024664) all follow from two numbers, p and q.
+  - **A025016** sums the factorials with Horner's method, from the first one that ends in enough zeros.
+- **Direct calculations for DF-5** are in `tests/test_digit_bases.cpp`, in 7 parts.
+- **Left out of DF-5:**
+
+  | Sequence | Why |
+  |---|---|
+  | A025491 sums of the digits of Lucas numbers in base 11 | the b-file needs all Lucas numbers up to k = 2,528,952, about 80 billion steps, so it takes minutes |
 
 ## b-files
 
