@@ -11,12 +11,12 @@ This is which tool and model made what, and what it cost. The titles of the pull
 | #4 | Claude Code | Claude Opus 5.6 | 2.69 |
 | #5 | Claude Code | Claude Opus 5.6 and Haiku 5.5 | 8.03 |
 | #6 | Claude Code | Claude Opus 5.6 | 0.94 |
-| #7 | Claude Code | Claude Opus 5.6 | 45.47 |
+| #7 | Claude Code | Claude Opus 5.6 | 38.97 |
 | #8 | Claude Code | Claude Opus 5.6 and Haiku 5.5 | 22.76 |
 | #9 | Claude Code | Claude Opus 5.6 | 13.54 |
-| #10 | Claude Code | Claude Opus 5.6 | in another row |
+| #10 | Claude Code | Claude Opus 5.6 | 5.00 |
 | #11 | Claude Code | Claude Opus 5.6 | 14.46 |
-| #12 | Claude Code | Claude Opus 5.6 | in another row |
+| #12 | Claude Code | Claude Opus 5.6 | 1.50 |
 | #13 | Claude Code | Claude Opus 5.6 and 5.5 | 44.90 |
 | #14 | Claude Code | Claude Opus 5.6 and 5.5 | 10.63 |
 | #15 | Claude Code | Claude Opus 5.6 | 6.04 |
