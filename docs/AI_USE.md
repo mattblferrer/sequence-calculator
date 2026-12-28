@@ -52,7 +52,3 @@ This is which tool and model made what, and what it cost. The titles of the pull
 | #45 | Claude Code | Claude Opus 5.6 | 0.33 |
 | #46 | Claude Code | Claude Opus 5.6 | 26.98 |
 | #47 | Claude Code | Claude Opus 5.6 | 4.81 |
-
-The costs are estimates from the logs of Claude Code, not a bill. The logs only say which branch was checked out, so work on
-two pull requests at once is divided by time. #1 and #3 were made on the developer's computer. #10 and #12 are in the sum of
-another pull request, probably #7.
