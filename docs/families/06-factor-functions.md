@@ -4,7 +4,7 @@
 
 Other functions of the divisors or prime factors of n, and of gcds and residues.
 
-27 of 12,321 are native. [All families](README.md)
+27 of 12,401 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -132,4 +132,5 @@ Other functions of the divisors or prime factors of n, and of gcds and residues.
 | [ ] FF-122 | A400581 to A402706 | 0/100 |  |
 | [ ] FF-123 | A003415 to A403954 | 1/54 | A003415 |
 | [x] FF-124 | A001414 to A276085 | 11/11 | all |
-| [ ] FF-125 | A002326 to A392870 | 0/58 |  |
+| [ ] FF-125 | A002326 to A392870 | 0/100 |  |
+| [ ] FF-126 | A235589 to A386406 | 0/38 |  |

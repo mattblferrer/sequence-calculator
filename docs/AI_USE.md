@@ -51,4 +51,11 @@ This is which tool and model made what, and what it cost. The titles of the pull
 | #44 | Claude Code | Claude Opus 5.6 | 4.29 |
 | #45 | Claude Code | Claude Opus 5.6 | 0.33 |
 | #46 | Claude Code | Claude Opus 5.6 | 26.98 |
-| #47 | Claude Code | Claude Opus 5.6 | 4.81 |
+| #47 | Claude Code | to be filled in | 4.94 |
+| #48 | Claude Code | Claude Opus 5.6 | 9.52 |
+| #49 | Claude Code | to be filled in | 7.87 |
+| #50 | Claude Code | to be filled in | 4.22 |
+| #51 | Claude Code | Claude Opus 5.6 | 6.02 |
+| #52 | Claude Code | to be filled in | 3.10 |
+| #53 | Claude Code | to be filled in | 8.17 |
+| #54 | Claude Code | Claude Opus 5.6 | 9.54 |

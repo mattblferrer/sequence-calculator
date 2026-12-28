@@ -35,6 +35,9 @@ A033143,1,recurrence,proven,7 0 1 -7,1 7 49 344,
 A033144,1,recurrence,proven,8 0 1 -8,1 8 64 513,
 A033145,1,recurrence,proven,9 0 1 -9,1 9 81 730,
 A033146,1,recurrence,proven,10 0 1 -10,1 10 100 1001,
+A033150,1,constant,,,,"1+sum(1-1/zeta(k),2)"
+A033151,0,fraction,,terms 0,,"1+sum(1-1/zeta(k),2)"
+A033156,1,formula,,,1,n+a(floor(n/2))+a(ceiling(n/2))
 A033171,1,recurrence,proven,1 0 0 1 -1,365 730 1095 1461 1826,
 A033174,1,recurrence,proven,1 0 0 1 -1,366 731 1096 1461 1827,
 A033175,0,recurrence,proven,11 -10,1 31,
@@ -44,13 +47,16 @@ A033191,0,recurrence,proven,8 -21 20 -5,1 1 2 5 14,
 A033192,0,recurrence,proven,3 1 -5 -1 1,0 1 1 3 6,
 A033193,0,recurrence,proven,8 -21 20 -5,1 2 6 19 62,
 A033196,1,multiplicative,,,,p^e*p^(2*e-1)*(p+1)
+A033259,0,constant,,,,"sqrt(solve(tanh(x)-1/x-0,1.5)^2-1)"
+A033260,0,fraction,,terms 0,,"sqrt(solve(tanh(x)-1/x-0,1.5)^2-1)"
 A033275,4,recurrence,proven,5 -10 10 -5 1,0 5 21 56 120,
 A033276,5,recurrence,proven,7 -21 35 -35 21 -7 1,0 14 84 300 825 1925 4004,
-A033286,1,formula,,20000000000,,n*A000040(n)
+A033286,1,formula,,100000000000,,n*A000040(n)
+A033298,1,formula,,15000000,1,"a(n-1)+digitsum(a(n-1)^2,10)"
 A033303,0,recurrence,proven,2 1 -1,1 3 7,
 A033304,0,recurrence,proven,2 1 -1,2 6 11,
 A033305,0,recurrence,proven,1 1 1 1 -1,1 0 1 2 4,
-A033320,0,formula,,1000000,,floor(sqrt(2)*(3/2)^n)
+A033320,0,formula,,1500000,,floor(sqrt(2)*(3/2)^n)
 A033322,1,recurrence,proven,1,2 1 0,
 A033324,1,recurrence,proven,1,4 2 1 1 0,
 A033325,1,recurrence,proven,1,5 2 1 1 1 0,
@@ -175,15 +181,23 @@ A033445,0,recurrence,proven,4 -6 4 -1,1 0 5 22,
 A033453,0,recurrence,proven,4 -2 1,1 5 18,
 A033455,1,recurrence,proven,6 -15 20 -15 6 -1,1 8 34 104 259 560,
 A033463,0,recurrence,proven,10 -40 80 -80 32,1 8 50 248 1048,
+A033464,0,series,,1 1 0 1000,,exp(x)*(1+3*x+x^2)/(1+exp(x)*x*(1+x))
 A033478,0,recurrence,proven,0 0 1,3 10 5 16 8 4 2 1,
 A033479,0,recurrence,proven,0 0 1,9 28 14 7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1,
 A033480,0,recurrence,proven,0 0 1,15 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1,
 A033481,0,recurrence,proven,0 0 1,21 64 32 16 8 4 2 1,
 A033482,0,recurrence,proven,0 8 0 -11,1 2 5 12 30,
 A033484,0,recurrence,proven,3 -2,1 4,
+A033485,1,formula,,,,A000123(n)/2
 A033486,0,recurrence,proven,5 -10 10 -5 1,0 12 60 180 420,
 A033487,0,recurrence,proven,5 -10 10 -5 1,0 6 30 90 210,
 A033488,0,recurrence,proven,5 -10 10 -5 1,0 4 20 60 140,
+A033489,1,formula,,50000,1,2*a(n-1)+a(floor(n/2))
+A033490,1,formula,,50000,1 2,2*a(n-1)+a(floor(n/2))
+A033497,1,formula,,50000,1 2 4,2*a(n-1)+a(floor(n/2))
+A033498,1,formula,,2000000,1 3,a(n-1)+a(round(2*(n-1)/3))+a(round((n-1)/3))
+A033499,1,formula,,2000000,1 1,a(n-1)+a(round(2*(n-1)/3))+a(round((n-1)/3))
+A033500,1,formula,,2000000,1 2,a(n-1)+a(round(2*(n-1)/3))+a(round((n-1)/3))
 A033505,0,recurrence,proven,3 1 -1,1 3 10,
 A033506,0,recurrence,proven,4 14 0 -10 0 1,1 3 22 131 823 5096,
 A033507,0,recurrence,proven,9 41 -41 -111 91 29 -23 -1 1,1 5 71 823 10012 120465 1453535 17525619 211351945,
@@ -193,12 +207,15 @@ A033517,0,recurrence,proven,25 76 -209 -159 119 40 -3 -1,1 11 342 9213 253880 69
 A033537,0,recurrence,proven,3 -3 1,0 7 18,
 A033538,0,recurrence,proven,4 -2 -1,1 1 5,
 A033539,0,recurrence,proven,3 -1 -1,1 1 1 4,
-A033542,0,formula,,200,0,"2*(n^2)!*product(k=1,n-1,k!/(n+k)!)"
+A033540,1,formula,,70000,1,floor((1+exp(1))*(n-1)!)-1
+A033542,0,formula,,300,0,"2*(n^2)!*product(k=1,n-1,k!/(n+k)!)"
+A033543,0,series,,0 1 0 5000,,(1-sqrt((1-2*x)*(1-6*x)))/(2*x*(2-3*x))
 A033544,0,recurrence,proven,6 -15 20 -15 6 -1,0 27 210 822 2328 5433,
 A033547,0,recurrence,proven,4 -6 4 -1,0 2 6 14,
 A033550,0,recurrence,proven,5 -8 5 -1,2 2 5 15,
 A033551,1,formula,,,,round(pi/4*n^2)
 A033562,0,recurrence,proven,4 -6 4 -1,1 3 17 55,
+A033564,0,formula,,19,1,"concat(a(n-1),a(n-1))+1"
 A033566,0,recurrence,proven,3 -3 1,-1 9 35,
 A033567,0,recurrence,proven,3 -3 1,1 3 21,
 A033568,0,recurrence,proven,3 -3 1,1 2 15,
@@ -231,15 +248,53 @@ A033595,0,recurrence,proven,5 -10 10 -5 1,1 0 21 136 465,
 A033596,0,recurrence,proven,5 -10 10 -5 1,3 0 3 48 195,
 A033622,0,recurrence,proven,1 6 -6 -8 8,1 5 19 41 109,
 A033627,1,recurrence,proven,2 -1,1 2 4 7,
-A033633,1,formula,,20000000000,,A000040(n)%19
+A033633,1,formula,,100000000000,,A000040(n)%19
 A033634,1,multiplicative,,,,"sum(k,0,e,(1 if k=0; (k)%2)*(p^k))"
-A033636,1,formula,,200,,"(n-1)!*product(k=1,n-1,(2*n)!-2*k-1)"
+A033636,1,formula,,300,,"(n-1)!*product(k=1,n-1,(2*n)!-2*k-1)"
 A033638,0,recurrence,proven,2 0 -2 1,1 1 2 3,
 A033669,0,formula,,,,n^6*(n^6+1)*(n^2-1)
 A033683,0,multiplicative,,,0,1 if e%2=0 and p>3; 0
 A033684,0,multiplicative,,,0,1 if e%2=0 and p!=3; 0
+A033685,0,series,,0 1 0 200000,,"2*x*theta(x^6,(x^6)^3)*theta(x^6,x^12)+x*theta(x^3,x^3)*theta(x^3,x^15)"
+A033686,0,series,,0 1 0 50000,,(eta(x^3)^3/eta(x))^2
+A033687,0,series,,0 1 0 200000,,"(2*theta(x^2,(x^2)^3)*theta(x^2,x^4)+theta(x,x)*theta(x,x^5))/3"
+A033690,0,series,,0 1 0 50000,,(eta(x^3)^3/eta(x))^4
 A033713,1,recurrence,proven,21 -120 100,0 9 189,
 A033714,1,recurrence,proven,21 -120 100,1 10 190,
+A033719,0,series,,0 1 0 500000,,"theta(x,x)*theta(x^7,x^7)"
+A033722,0,series,,0 1 0 200000,,"product(d|10,theta(x^d,x^d))"
+A033729,0,series,,0 1 0 500000,,"product(d|17,theta(x^d,x^d))"
+A033730,0,series,,0 1 0 100000,,"product(d|18,theta(x^d,x^d))"
+A033731,0,series,,0 1 0 500000,,"product(d|19,theta(x^d,x^d))"
+A033732,0,series,,0 1 0 100000,,"product(d|20,theta(x^d,x^d))"
+A033733,0,series,,0 1 0 200000,,"product(d|21,theta(x^d,x^d))"
+A033734,0,series,,0 1 0 200000,,"product(d|22,theta(x^d,x^d))"
+A033735,0,series,,0 1 0 500000,,"product(d|23,theta(x^d,x^d))"
+A033736,0,series,,0 1 0 50000,,"product(d|24,theta(x^d,x^d))"
+A033737,0,series,,0 1 0 200000,,"product(d|25,theta(x^d,x^d))"
+A033738,0,series,,0 1 0 200000,,"product(d|26,theta(x^d,x^d))"
+A033739,0,series,,0 1 0 200000,,"product(d|27,theta(x^d,x^d))"
+A033740,0,series,,0 1 0 100000,,"product(d|28,theta(x^d,x^d))"
+A033741,0,series,,0 1 0 500000,,"product(d|29,theta(x^d,x^d))"
+A033742,0,series,,0 1 0 50000,,"product(d|30,theta(x^d,x^d))"
+A033743,0,series,,0 1 0 500000,,"product(d|31,theta(x^d,x^d))"
+A033744,0,series,,0 1 0 100000,,"product(d|32,theta(x^d,x^d))"
+A033745,0,series,,0 1 0 200000,,"product(d|33,theta(x^d,x^d))"
+A033746,0,series,,0 1 0 200000,,"product(d|34,theta(x^d,x^d))"
+A033747,0,series,,0 1 0 200000,,"product(d|35,theta(x^d,x^d))"
+A033748,0,series,,0 1 0 50000,,"product(d|36,theta(x^d,x^d))"
+A033749,0,series,,0 1 0 500000,,"product(d|37,theta(x^d,x^d))"
+A033750,0,series,,0 1 0 200000,,"product(d|38,theta(x^d,x^d))"
+A033751,0,series,,0 1 0 200000,,"product(d|39,theta(x^d,x^d))"
+A033752,0,series,,0 1 0 50000,,"product(d|40,theta(x^d,x^d))"
+A033753,0,series,,0 1 0 500000,,"product(d|41,theta(x^d,x^d))"
+A033754,0,series,,0 1 0 50000,,"product(d|42,theta(x^d,x^d))"
+A033755,0,series,,0 1 0 500000,,"product(d|43,theta(x^d,x^d))"
+A033756,0,series,,0 1 0 100000,,"product(d|44,theta(x^d,x^d))"
+A033757,0,series,,0 1 0 100000,,"product(d|45,theta(x^d,x^d))"
+A033758,0,series,,0 1 0 200000,,"product(d|46,theta(x^d,x^d))"
+A033759,0,series,,0 1 0 500000,,"product(d|47,theta(x^d,x^d))"
+A033760,0,series,,0 1 0 50000,,"product(d|48,theta(x^d,x^d))"
 A033761,0,formula,,,,A002325(8*n+3)/2
 A033762,0,formula,,,,A002324(2*n+1)
 A033813,1,recurrence,proven,3 -2 -1 1,4 15 37 77,
@@ -247,6 +302,7 @@ A033814,1,recurrence,proven,3 -2 -1 1,7 25 61 126,
 A033816,0,recurrence,proven,3 -3 1,3 8 17,
 A033817,1,recurrence,proven,3 -2 -1 1,7 10 16 21,
 A033818,1,recurrence,proven,3 -2 -1 1,3 5 9 14,
+A033876,0,series,,0 1 1 10000,,((1-4*x)^(-3/2)-1)/2
 A033887,0,recurrence,proven,4 1,1 3,
 A033888,0,recurrence,proven,7 -1,0 3,
 A033889,0,recurrence,proven,7 -1,1 5,
@@ -254,6 +310,8 @@ A033890,0,recurrence,proven,7 -1,1 8,
 A033891,0,recurrence,proven,7 -1,2 13,
 A033931,1,recurrence,proven,0 4 0 -6 0 4 0 -1,6 12 60 60 210 168 504 360,
 A033934,0,recurrence,proven,111 -1110 1000,4 121 10201,
+A033935,0,series,,0 1 0 237,,"(N!)^2*sum(n=0,1/(n!*n!)*x^n)^N"
+A033936,0,formula,,1000000,1,"a(n-1)+sumdigits(k,a(n-1),10,k^2)"
 A033937,0,recurrence,proven,3 -2 -1 1,2 7 17 35,
 A033940,0,recurrence,proven,1 0 -1 1,1 3 2 6,
 A033951,0,recurrence,proven,3 -3 1,1 8 23,

@@ -2,7 +2,12 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A183010,0,recurrence,proven,2 -1,-1 23,
 A183030,1,constant,,,,zeta3^2
 A183031,1,constant,,,,pi^8/8100
+A183034,0,series,,0 1 0 1000000,,"solve(A=A(x^4)*(1+x)^2/(1+x^2),1+2*x)"
+A183035,1,series,,0 1 0 50000,,"x*(1-x^2)*product(n=1,(1+x^(4^n))^3)"
+A183036,0,series,,0 1 0 5000,,"solve(A=(1-x^2)/(1-x)^2*A(x^2)^2/A(x^4),1+2*x)"
+A183038,0,series,,0 1 0 5000,,"solve(A=(1-x^3)/(1-x)^3*A(x^3)^2/A(x^9),1)"
 A183066,0,recurrence,proven,5 -10 10 -5 1,1 26 123 364 845,
+A183067,0,series,,0 1 0 200,,"sum(n=0,(4*n)!/(n!)^4*x^(2*n)/(1-2*x)^(4*n+1))"
 A183091,1,multiplicative,,,,p^(e*(e+1)/2)
 A183097,1,multiplicative,,,,coeff((1-p^6*x^6)/((1-x)*(1-p^2*x^2)*(1-p^3*x^3)))
 A183111,0,recurrence,proven,3 1 -1 -6,0 1 3 9 25,
@@ -17,17 +22,26 @@ A183122,0,recurrence,proven,3 1 -3,0 1 3 7 19 53 153,
 A183123,0,recurrence,proven,4 -2 -4 3,0 1 4 11 30 83 236,
 A183124,0,recurrence,proven,4 -2 -4 3,0 1 3 7 19 53 153 451 1339,
 A183125,0,recurrence,proven,5 -6 -2 7 -3,0 1 4 11 30 83 236 687 2026,
-A183130,1,formula,,50,,"sum(k=0,n-1,n*binomial(n-1,k)^(k^2+k)/(n-k))"
-A183137,1,formula,,200000,,"sum(k=1,n,floor(k/(((1+sqrt(5))/2)^2)))"
+A183128,0,series,,0 1 0 9,,"exp(sum(n=1,sum(k=0,binomial(n+k-1,k)^(k^2+1)*x^k)*x^n/n))"
+A183129,0,series,,0 1 0 9,,"exp(sum(n=1,sum(k=0,binomial(n+k-1,k)^(k^2+k)*x^k)*x^n/n))"
+A183130,1,formula,,150,,"sum(k=0,n-1,n*binomial(n-1,k)^(k^2+k)/(n-k))"
+A183137,1,formula,,700000,,"sum(k=1,n,floor(k/(((1+sqrt(5))/2)^2)))"
 A183138,1,formula,,,,floor(n/(2+sqrt(2)))
+A183141,0,constant,,,,-stieltjes(6)
 A183142,1,formula,,,,floor(2*n/(3+sqrt(3)))
-A183143,1,formula,,1000000,,"sum(k=1,n,floor(k/sqrt(3)))"
-A183144,1,formula,,500000,,"sum(k=1,n,floor(k/((3+sqrt(3))/2)))"
+A183143,1,formula,,2000000,,"sum(k=1,n,floor(k/sqrt(3)))"
+A183144,1,formula,,1000000,,"sum(k=1,n,floor(k/((3+sqrt(3))/2)))"
+A183145,0,series,,0 1 0 200,,"sum(n=0,sum(k=0,n,binomial(n,k)^3*x^k)^2*x^n)"
+A183146,0,series,,0 1 0 100,,"sum(n=0,sum(k=0,n,binomial(n,k)^2*x^k)^3*x^n)"
 A183155,0,recurrence,proven,4 -5 2,1 1 3,
 A183156,0,recurrence,proven,5 -9 7 -2,1 2 7 22,
 A183159,0,recurrence,proven,3 1 -11 12 -4,1 1 4 12 38,
-A183160,0,formula,,5000,1,"sum(k=0,floor(n/2),binomial(3*n-2*k-1,n-2*k))"
+A183160,0,formula,,50000,1,"sum(k=0,floor(n/2),binomial(3*n-2*k-1,n-2*k))"
+A183165,0,series,,0 1 0 100,,"sum(n=0,sum(k=0,n-1,binomial(n-1,k)^2*x^k)^n*x^n/(1-x)^(2*n^2-n))"
+A183166,0,series,,0 1 0 100,,"sum(n=0,sum(k=0,n,binomial(n,k)^2*x^k)^n*x^n)"
+A183167,0,constant,,,,-stieltjes(7)
 A183188,0,recurrence,proven,3 0 1,1 2 6,
+A183206,0,constant,,,,-stieltjes(8)
 A183207,1,recurrence,proven,1 2 -2 -1 1,1 2 9 12 25,
 A183570,0,formula,,,,n+floor(sqrt(n+1))
 A183571,1,formula,,,,n+floor(sqrt(n+2))
@@ -35,7 +49,11 @@ A183572,1,formula,,,,n+floor(sqrt(2*n-1))
 A183573,1,formula,,,,n+floor(sqrt(2*n+1))
 A183574,1,formula,,,,n+floor(sqrt(2*n+2))
 A183575,1,recurrence,proven,2 0 -2 1,0 2 6 10,
-A183609,0,formula,,500,1,"sum(k=0,n-1,binomial(n^2+k^2,k)*(n-k)^2/(n^2+k^2))"
+A183604,0,series,,1 1 0 200,,"sum(n=0,(1+x)^(n^2)*x^n/n!)"
+A183608,0,series,,0 1 0 22,,"sum(n=0,x^n*solve(A=1+x*A^2,1)^(n^2))"
+A183609,0,formula,,700,1,"sum(k=0,n-1,binomial(n^2+k^2,k)*(n-k)^2/(n^2+k^2))"
+A183611,0,series,,1 1 0 400,,"solve(A=1+A*integral(1+x*A),1)"
+A183612,1,series,,0 1 0 500,,"sum(n=1,n*((n+1)!)^2*x^n)/sum(n=0,((n+1)!)^2*x^n)"
 A183623,1,recurrence,proven,10 -35 50 -24,19 87 355 1383,
 A183627,1,recurrence,proven,6 -11 6,309 447 741,
 A183628,1,recurrence,proven,6 -11 6,859 1125 1675,
@@ -88,6 +106,7 @@ A183863,1,recurrence,proven,2 -1 0 0 1 -2 1,1 3 6 10 14 20 26,
 A183865,1,recurrence,proven,2 -1 0 0 1 -2 1,1 4 8 13 19 27 36,
 A183871,1,recurrence,proven,2 -1 0 0 1 -2 1,2 3 5 8 10 14 17,
 A183873,1,recurrence,proven,2 -1 0 0 1 -2 1,1 2 4 7 9 13 16,
+A183876,0,series,,0 1 0 200,,"solve(A=sum(n=0,x^(2*n)*A^(2*n)*sum(k=0,binomial(n+k,k)^2*x^k)),1+x)"
 A183880,1,recurrence,proven,25 -275 1769 -7437 21579 -44393 65339 -68374 49672 -23808 6768 -864,4 89 1566 20527 183310 1347565 8984158 56952323 351661806 2141759809 12950960686 78020943223 469112191342 2817757426037,
 A183887,1,recurrence,proven,14 -79 240 -435 486 -329 124 -20,1 241 8681 63645 363749 1905097 9681073 48678653 243871365 1220204441 6102563585,
 A183977,1,recurrence,proven,3 0 -6 4,4 8 14 26,

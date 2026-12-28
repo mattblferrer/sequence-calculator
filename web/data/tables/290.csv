@@ -1,13 +1,19 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A290000,0,formula,,1000,,"product(k=1,n-1,3^k+1)"
+A290003,0,series,,0 1 0 2050,,"sum(n=0,(x-x^n)^n)+sum(n=1,x^(n^2)*(x^(n+1)-1)^(-n))"
 A290004,1,recurrence,proven,35 -395 1761 -2916 972,3 72 1419 26580 487839,
+A290009,0,series,,0 1 0 20000,,"691*(1+240*sum(n=1,n^3*x^n/(1-x^n)))^3*(1+65520/691*sum(n=1,n^11*x^n/(1-x^n)))"
+A290010,0,series,,0 1 0 20000,,"691*(1-504*sum(n=1,n^5*x^n/(1-x^n)))^2*(1+65520/691*sum(n=1,n^11*x^n/(1-x^n)))"
 A290026,1,recurrence,proven,8 -24 32 -16,0 0 4 32,
 A290027,1,recurrence,proven,10 -40 80 -80 32,0 0 3 102 900,
 A290028,1,recurrence,proven,12 -60 160 -240 192 -64,0 0 0 288 5664 50688,
 A290029,1,recurrence,proven,14 -84 280 -560 672 -448 128,0 0 0 640 34720 533760 4735360,
 A290031,0,recurrence,proven,8 -24 32 -16,0 0 0 16,
-A290044,0,formula,,1000,,"abs(sum(k=0,n,(-1)^k*product(j=0,floor(((2*k)-1)/2),(2*k)-2*j)))"
-A290046,0,formula,,1000,,"abs(sum(k=0,n,(-1)^k*product(j=0,floor(((3*k)-1)/2),(3*k)-2*j)))"
+A290044,0,formula,,3000,,"abs(sum(k=0,n,(-1)^k*product(j=0,floor(((2*k)-1)/2),(2*k)-2*j)))"
+A290046,0,formula,,3000,,"abs(sum(k=0,n,(-1)^k*product(j=0,floor(((3*k)-1)/2),(3*k)-2*j)))"
+A290048,2,series,,0 1 0 20000,,"x^2*(1-504*sum(n=1,n^5*x^n/(1-x^n)))*(eta(x)^24)^2"
+A290049,0,series,,0 1 0 10000,,"691*(1+480*sum(n=1,n^7*x^n/(1-x^n)))*(1-264*sum(n=1,n^9*x^n/(1-x^n)))*(1+65520/691*sum(n=1,n^11*x^n/(1-x^n)))"
+A290050,0,series,,0 1 0 20000,,"691^2*(1-504*sum(n=1,n^5*x^n/(1-x^n)))*(1+65520/691*sum(n=1,n^11*x^n/(1-x^n)))^2"
 A290055,0,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,0 1 5 10 26 40 80 110 190,
 A290056,1,recurrence,proven,8 -26 44 -41 20 -4,1 2 8 27 76 192,
 A290059,1,formula,,100000,,"binomial(2*A000040(n)-1,A000040(n)-1)"
@@ -23,13 +29,26 @@ A290114,0,recurrence,proven,3 -2,1 3 5 11,
 A290124,1,recurrence,proven,1 12,1 2,
 A290127,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,40 252 1457 6168 20773 59279 149271 340821 719187,
 A290140,1,recurrence,proven,3 -2 -1 1,1 2 5 9 13 19,
+A290147,0,series,,0 1 0 5000,,(1-sqrt(1-8*x-8*x^2))/(4*x)
+A290152,3,series,,0 1 0 20000,,"x^3*(1+240*sum(n=1,n^3*x^n/(1-x^n)))*(eta(x)^24)^3"
 A290156,0,recurrence,proven,1 1 1,99202581681909167232 67600144946390082339 139344212815127987596,
 A290157,0,recurrence,proven,1 1 1,151646890045 836564809606 942785024683,
+A290158,0,series,,1 1 0 385,,"x*derivative(reverse(x/exp((-1)*x)))/reverse(x/exp((-1)*x))*compose(1/(1+lambertw(-x)),reverse(x/exp((-1)*x)))"
+A290159,0,series,,0 1 0 5000,,numerator((1+x+x^2)^(1/2))
 A290168,0,recurrence,proven,1 3 -3 -3 3 1 -1,0 0 2 3 12 15 36,
+A290178,2,series,,0 1 0 20000,,"x^2*(1+240*sum(n=1,n^3*x^n/(1-x^n)))*(eta(x)^24)^2"
+A290180,2,series,,0 1 0 20000,,"x^2*(1+480*sum(n=1,n^7*x^n/(1-x^n)))*(eta(x)^24)^2"
+A290181,2,series,,0 1 0 20000,,"x^2*(1-264*sum(n=1,n^9*x^n/(1-x^n)))*(eta(x)^24)^2"
+A290182,2,series,,0 1 0 20000,,"x^2*(1-24*sum(n=1,n^13*x^n/(1-x^n)))*(eta(x)^24)^2"
 A290186,0,recurrence,proven,4 -3 -1,1 5 17,
+A290215,0,series,,1 1 0 385,,"x*derivative(reverse(x/exp((-1)*x)))/reverse(x/exp((-1)*x))*compose((-1)*lambertw(-x),reverse(x/exp((-1)*x)))"
+A290219,0,series,,1 1 0 386,,"x*derivative(reverse(x/exp(-x)))/reverse(x/exp(-x))*compose(exp(exp(x)-1),reverse(x/exp(-x)))"
 A290220,0,recurrence,proven,1 0 1 -1,0 2 6 10 18 26 34 42 58 70,
 A290221,0,recurrence,proven,0 0 1,0 2 4 4 8 8 8 8 16 12,
+A290269,0,series,,0 1 0 10000,,"product(n=1,1+x^n+2*x^(2*n)+3*x^(3*n))"
 A290270,3,recurrence,proven,1 1 0 0 -1 -1 1,3 4 7 6 6 15 15,
+A290271,0,series,,0 1 1 2000,,"(1+240*sum(n=1,n^3*x^n/(1-x^n)))^3/eta(x)^24*x*product(n=1,(1+x^n)^24)"
+A290272,0,series,,0 1 1 2000,,"(1+240*sum(n=1,n^3*x^n/(1-x^n)))^3/eta(x)^24*x*product(n=1,((1-x^(5*n))/(1-x^n))^6)"
 A290273,1,recurrence,proven,0 1 1 1 0 -1,2 2 3 5 7 8,
 A290309,1,multiplicative,derived,,,p^(e-1)*(p-5 if p%5=1; p-2 if p=5; p-1)
 A290312,0,recurrence,proven,5 -10 10 -5 1,1 8 29 75 160,
@@ -47,8 +66,11 @@ A290378,1,recurrence,proven,4 -3 -4 4 -1 1 3 -3 0 2 3 0 -1,2 8 8 16 37 80 156 30
 A290379,1,recurrence,proven,0 1 3 4 4 1 2 3 5 4 2,2 6 7 18 39 75 155 310 638 1295 2624,
 A290391,1,recurrence,proven,3 -3 1,0 0 0 0 0 0 30 120 294,
 A290392,1,recurrence,proven,3 -3 1,0 0 0 0 4 13 98 415 1151 2471 4385,
+A290395,0,series,,0 1 0 2000,,"product(n=1,1/(1+x^n+2*x^(2*n)+3*x^(3*n)))"
 A290396,0,recurrence,proven,13 -56 92 -48,13 55 277 1513,
 A290398,0,recurrence,proven,1 1 1 -1,1 7 14 28 49,
+A290403,-2,series,,0 1 2 5000,,(eta(x^2)^2/(eta(x)*eta(x^4)))^48
+A290405,0,series,,0 1 0 10000,,(1+x*9*(eta(x^9)/eta(x))^3)^3
 A290470,1,recurrence,proven,1 2 6 2 2 -2 -2 -1 1,3 7 15 59 143 367 1039 2755 7395,
 A290471,2,recurrence,proven,1 3 1 -5 -5 0 4 3 1,1 5 7 17 31 52 99 169 301,
 A290477,1,recurrence,proven,6 0 0 0 1 -6,3 19 118 709 4259 25557,
@@ -60,6 +82,7 @@ A290561,0,recurrence,proven,2 -2 2 -1,1 1 1 3,
 A290562,0,recurrence,proven,2 -2 2 -1,-1 1 3 3,
 A290565,1,constant,,,,"sum(1/(Fibonacci(k)*Fibonacci(k+1)),1)"
 A290570,1,constant,,,,1/3*Gamma(1/3)^2/Gamma(2/3)
+A290579,0,series,,1 1 0 300,,reverse(x*cos(x)/(1+sin(x)))/x
 A290587,1,recurrence,proven,10 -43 104 -155 146 -85 28 -4,3 16 81 265 729 1786 4060 8833 18786 39586 83273,
 A290588,1,recurrence,proven,6 -10 4 -5 6,5 13 35 113 355,
 A290589,3,recurrence,proven,11 -45 74 1 -140 100 58 -49 19 -57 -4 40 -2 -7 -11 0 4,41 113 320 908 2574 7317 20855 59582 170681 490180 1411207 4072092 11774998 34114389 99006951 287783255 837649471 2441108294,
@@ -68,9 +91,12 @@ A290604,0,recurrence,proven,2 1 -2,2 2 9,
 A290608,3,recurrence,proven,0 1 2 1,2 8 12 16,
 A290612,4,recurrence,proven,1 1 0 -1,4 3 6 6,
 A290616,0,recurrence,proven,2 1 2 -2 0 -1,2 5 12 31 80 205,
+A290630,1,formula,,150000,3,"a(n-1)+(greatest(k=a(n-1)-1,isprime(k))%10)"
 A290631,1,recurrence,proven,4 -6 4 -1,2 15 50 119,
 A290641,1,multiplicative,,,,A000040(p-1)^e
+A290650,1,formula,,70000,1,"if(a(n-1)%2=0,a(n-1)/2,a(n-1)*n)"
 A290651,1,recurrence,proven,7 -17 17 -6,4 6 11 26,
+A290690,0,series,,1 1 0 1000,,exp(x^2*(1+4*x+x^2)/(1-x)^4)
 A290698,1,recurrence,proven,2 5 12 11 5 -3 -4 -1 1,2 14 74 286 1157 4778 19623 80478 330293,
 A290699,0,recurrence,proven,5 -9 7 -2,0 2 6 14 28,
 A290700,1,recurrence,proven,1 2 6 2 2 -2 -2 -1 1,1 5 25 49 141 389 1009 2761 7441,
@@ -89,11 +115,18 @@ A290757,2,recurrence,proven,16 -78 112 -49,167 1666 14861 125972,
 A290762,1,recurrence,proven,6 -14 19 -21 18 -11 7 -2 1,2 6 15 38 90 200 434 934 1995,
 A290764,1,recurrence,proven,5 -7 3,3 15 54,
 A290768,1,recurrence,proven,3 -3 1,3 6 12,
-A290770,0,formula,,200,,"product(k=1,n,k^(2*k))"
+A290770,0,formula,,500,,"product(k=1,n,k^(2*k))"
 A290775,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 2 24 138 532 1596,
 A290778,0,recurrence,proven,2 0 0 -2 -2 3 0 3 -2 -2 0 0 2 -1,0 0 0 2 5 11 22 37 61 95 141 203 288 393,
 A290779,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 0 1 57 486 2360 8394 24354,
 A290781,0,recurrence,proven,2 -1,15 35,
+A290840,0,series,,1 1 0 365,,1/((1+lambertw(-x))*(1+lambertw(lambertw(-x))))
+A290845,1,formula,,1000000,1,2*A003318(n-1)
+A290879,1,series,,1 2 -1 200,,reverse(integral(sqrt(cosh(2*x))))
+A290880,0,series,,1 2 0 200,,cosh(reverse(integral(sqrt(cosh(2*x)))))
+A290881,1,series,,1 2 -1 200,,reverse(integral(sqrt((1+2*x^2)/(1+x^2))))
+A290882,0,series,,1 1 0 200,,exp(reverse(integral(sqrt(cosh(2*x)))))
+A290883,0,series,,1 2 0 100,,sqrt(cosh(2*reverse(integral(sqrt(cosh(2*x))))))
 A290890,0,recurrence,proven,4 -5 4 -1,0 1 4 11,
 A290891,0,recurrence,proven,6 -15 21 -15 6 -1,0 0 1 6 21 57,
 A290892,0,recurrence,proven,8 -28 56 -69 56 -28 8 -1,0 0 0 1 8 36 120 331,

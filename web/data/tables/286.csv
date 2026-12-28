@@ -1,8 +1,16 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
-A286033,1,formula,,1000000,,"binomial(2*n-2,n-1)+(-1)^n"
+A286032,0,formula,,50000,1 1,a(n-1)-n*a(n-2)
+A286033,1,formula,,1500000,,"binomial(2*n-2,n-1)+(-1)^n"
 A286040,1,recurrence,unproven,2 0 -2 1,0 0 0 0 4 12 24 28 33 40 49 60 77 98 112 124 136 156 176 200 220 242 264,
 A286062,0,recurrence,proven,2 1 -1,2 3 6,
 A286069,1,recurrence,proven,2 0 -2 1,1 4 9 16 21 24 25 36 48 60 72 84 92 98 113 132 153 168 185 200 221 242 265,
+A286128,0,series,,0 1 0 200000,,x^2*eta(x)*eta(x^12)*eta(x^15)*eta(x^20)
+A286129,0,series,,0 1 0 200000,,x^3*eta(x^3)*eta(x^4)*eta(x^5)*eta(x^60)
+A286131,0,series,,0 1 0 200000,,x^4*eta(x)*eta(x^30)*eta(x^35)*eta(x^42)
+A286132,0,series,,0 1 0 200000,,x^5*eta(x^3)*eta(x^10)*eta(x^14)*eta(x^105)
+A286133,0,series,,0 1 0 200000,,x^4*eta(x^2)*eta(x^15)*eta(x^21)*eta(x^70)
+A286134,0,series,,0 1 0 200000,,x^9*eta(x^5)*eta(x^6)*eta(x^7)*eta(x^210)
+A286137,0,series,,0 1 0 200000,,x^2*eta(x)*eta(x^2)*eta(x^15)*eta(x^30)
 A286182,1,recurrence,unproven,6 -11 4 5 -2 -1,3 13 51 167 503 1441,
 A286184,1,recurrence,proven,9 -31 51 -40 12,6 19 56 157 430,
 A286186,1,recurrence,proven,6 -9 4,7 22 73,
@@ -12,10 +20,14 @@ A286193,0,constant,,,,"sum(1/(k^k+k),1)"
 A286229,0,constant,,,,"sum(1/(prime(k)^3-1),1)"
 A286264,1,recurrence,proven,2 0 -2 1,3 5 11 17,
 A286283,0,recurrence,proven,2 -2 2 -1 0 1 -2 2 -2 1 0 -1 2 -2 2 -1 0 1 -2 2 -2 1,0 0 0 1 2 3 5 7 9 11 14 17 21 24 28 32 37 42 47 52 58 64,
+A286286,0,formula,,30000,0,(2*n-1)*a(n-1)+1
 A286311,0,recurrence,proven,2 -1 0 1,0 1 1 3,
 A286324,1,multiplicative,,,,e+(e%2)
+A286346,0,series,,0 1 0 20000,,eta(x)^24/eta(x^2)^12
 A286350,0,recurrence,proven,2 -1 0 1,0 2 2 3,
+A286389,0,formula,,20000000,0,n-a(floor(a(n-1)/2))
 A286390,0,recurrence,proven,0 1 -2 1,0 2 -1 3,
+A286399,0,series,,0 1 0 20000,,x^2*eta(x^2)^12*eta(x^4)^8/eta(x)^8
 A286437,3,recurrence,proven,5 -10 10 -5 1,0 9 48 153 372,
 A286438,3,recurrence,proven,7 -21 35 -35 21 -7 1,0 4 63 494 2247 7396 19739 45518,
 A286439,3,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 1 25 747 7459 42983 176373 575775 1595487 3908979 8701313,
@@ -25,11 +37,11 @@ A286444,3,recurrence,proven,3 -1 -5 5 1 -3 1,0 3 10 32 70 143 252,
 A286445,3,recurrence,proven,3 0 -7 3 6 0 -6 -3 7 0 -3 1,0 2 14 97 398 1290 3366 7731 15888 30248 53850 91147 147496,
 A286446,3,recurrence,proven,2 3 -5 -8 3 19 4 -24 -15 15 24 -4 -19 -3 8 5 -3 -2 1,0 1 6 142 1280 7301 29603 96485 266636 652908 1452054 2992513 5789499 10629381 18660890 31530854 51525116 81772345 126449707 191075297 282794784,
 A286507,0,recurrence,proven,0 10,1 1,
-A286624,1,formula,,10000000000,,A000040(1+n)*A000040(n)+A000040(n)+1
+A286624,1,formula,,30000000000,,A000040(1+n)*A000040(n)+A000040(n)+1
 A286651,0,constant,,,,1/824633702441
 A286654,1,formula,,,,1-floor((n+1)*(1-1/sqrt(7)))+floor(n*(1-1/sqrt(7)))
 A286655,1,formula,,,,1-floor((n+1)*(1-1/sqrt(8)))+floor(n*(1-1/sqrt(8)))
-A286679,3,formula,,20000000000,,(2*A000040(n)^2+1)/3
+A286679,3,formula,,100000000000,,(2*A000040(n)^2+1)/3
 A286716,0,recurrence,proven,0 1 0 0 1 0 -1,0 0 1 1 1 1 2,
 A286717,0,recurrence,proven,1 0 0 0 1 -1,0 1 2 3 2 3,
 A286719,0,recurrence,proven,25 -230 950 -1689 945,1 25 395 5075 58086,
@@ -43,12 +55,15 @@ A286814,0,recurrence,proven,4 -2 -4 -1,2 3 10 29,
 A286850,0,recurrence,proven,0 2 2 4 0 -8,1 2 4 6 16 20,
 A286879,1,recurrence,proven,6 -15 20 -15 6 -1,2 5 28 66 140 272 489 828 1339,
 A286887,1,recurrence,proven,1 1 0 1 0 -1,2 3 5 9 15 26,
-A286888,2,formula,,20000000000,,floor((A000040(n)-2)/(n-1))
+A286888,2,formula,,100000000000,,floor((A000040(n)-2)/(n-1))
 A286902,1,recurrence,proven,1 2 3 4 5,1 2 3 4 5,
 A286910,0,recurrence,proven,1 2 1,3 1 5,
 A286911,0,recurrence,proven,6 3 -2,1 1 7,
 A286930,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 72 4608 52488 294912 1125000 3359232,
 A286945,1,recurrence,proven,2 0 0 1 1,1 2 5 11 24,
+A286946,1,formula,,500,1,"sum(k=1,n-1,a(n-1)/gcd(a(k),a(n-1)))"
+A286952,0,series,,0 1 0 10000,,"product(n=1,(1-x^n)/(1-x^(3*n))^3)"
+A286953,0,series,,0 1 0 10000,,"product(n=1,(1-x^n)/(1-x^(4*n))^4)"
 A286954,1,recurrence,proven,0 1 1 1 1 0 -1 -2 -1 2 1 0 0 -1,0 2 3 6 10 11 14 14 30 62 66 99 143 212,
 A286983,1,recurrence,proven,3 1 -5 -1 1,1 2 4 9 20,
 A286984,1,constant,,,,(2+sqrt(5)+sqrt(15-6*sqrt(5)))/2

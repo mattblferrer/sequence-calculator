@@ -11,16 +11,16 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [LR](01-linear-recurrences.md) | Linear recurrences | 37,170 | 37,170 | 372 |
 | [RC](02-recurrences.md) | Other recurrences | 8 | 6,151 | 63 |
 | [FM](03-formulas.md) | Formulas | 9,149 | 18,654 | 188 |
-| [SR](04-series.md) | Power series | 99 | 25,432 | 255 |
+| [SR](04-series.md) | Power series | 99 | 24,042 | 255 |
 | [MU](05-multiplicative.md) | Multiplicative functions | 3,009 | 3,009 | 32 |
-| [FF](06-factor-functions.md) | Divisors and factors | 27 | 12,321 | 125 |
-| [DF](07-digit-functions.md) | Digit functions | 18 | 15,093 | 153 |
+| [FF](06-factor-functions.md) | Divisors and factors | 27 | 12,401 | 126 |
+| [DF](07-digit-functions.md) | Digit functions | 18 | 15,681 | 158 |
 | [PS](08-prime-search.md) | Primes with a property | 14 | 16,370 | 164 |
 | [NS](09-number-search.md) | Numbers with a property | 17 | 35,182 | 353 |
 | [VS](10-value-search.md) | Least and largest | 3 | 17,212 | 173 |
-| [GR](11-greedy.md) | Greedy and self-describing | 5 | 2,295 | 25 |
+| [GR](11-greedy.md) | Greedy and self-describing | 5 | 2,328 | 25 |
 | [IT](12-iterations.md) | Iterations | 2 | 2,735 | 28 |
-| [TF](13-transforms.md) | Transforms of other sequences | 5 | 29,153 | 292 |
+| [TF](13-transforms.md) | Transforms of other sequences | 5 | 29,794 | 298 |
 | [TR](14-triangles.md) | Triangles and arrays | 27 | 26,763 | 269 |
 | [PT](15-partitions.md) | Partitions and compositions | 15 | 11,433 | 115 |
 | [PW](16-permutations-words.md) | Permutations and words | 3 | 5,385 | 54 |
@@ -28,9 +28,9 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
 | [CT](19-counting.md) | Graphs, trees and other counts | 23 | 19,122 | 193 |
 | [CA](20-cellular-automata.md) | Cellular automata | 0 | 4,033 | 41 |
-| [CD](21-constant-digits.md) | Digits of constants | 10,786 | 14,676 | 149 |
-| [CF](22-continued-fractions.md) | Continued fractions | 1,371 | 2,656 | 27 |
-| [UN](23-unsorted.md) | Unsorted | 0 | 10,412 | 105 |
+| [CD](21-constant-digits.md) | Digits of constants | 10,786 | 11,959 | 150 |
+| [CF](22-continued-fractions.md) | Continued fractions | 1,371 | 1,664 | 27 |
+| [UN](23-unsorted.md) | Unsorted | 0 | 14,169 | 142 |
 
 Not on the checklist:
 

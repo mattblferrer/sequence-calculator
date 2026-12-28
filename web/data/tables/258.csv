@@ -2,14 +2,28 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A258000,0,recurrence,proven,1 1 1 1 -1 -1 -1 0 1,1 1 2 4 8 14 26 48 89,
 A258011,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 1 -1,1 3 7 9 13 15 21 25 27 31 33 37 43,
 A258016,1,recurrence,proven,1 1 -1,19 39 61,
+A258034,0,series,,0 1 0 500000,,"theta(x,x)*theta(x^9,x^9)"
+A258040,0,series,,0 1 0 20000,,"theta(-x,-x^9)*theta(x^3,x^7)/(theta(x,x^9)*theta(-x^3,-x^7))"
 A258048,0,formula,,,,ceiling((n+1/2)*pi/(pi-1))
 A258054,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,1 6 11 4 9 2 7 12 5 10 3 8,
+A258059,1,series,,0 1 0 500000,,"sum(n=0,n*x^((4^n-1)/3)*(1+x^(2*4^n)+x^(3*4^n))/(1-x^(4*4^n)))"
+A258065,0,series,,0 1 0 200000,,"(theta(-x^3,-x^3)*theta(-x^2,-(-x^2)^2))^2"
 A258073,1,recurrence,proven,3 -2,157115 314229,
 A258085,1,recurrence,proven,0 2 0 0 0 -1,0 1 2 3 4 5 7 8,
 A258087,0,recurrence,proven,1 2 -2 -1 1,0 0 1 3 6 9,
 A258089,0,recurrence,proven,4 3 2 1,0 1 2 3,
+A258090,0,series,,0 1 0 50000,,(eta(x)*eta(x^6)^2/eta(x^3))^2
+A258092,0,series,,0 1 0 10000,,"theta(x,x^2)/theta(x,x^3)^3"
+A258093,-1,series,,0 1 1 20000,,"theta(x,x^3)/theta(x^3,(x^3)^3)^3"
+A258094,-1,series,,0 1 1 10000,,x*12+eta(x)^5*eta(x^3)/(eta(x^2)*eta(x^6)^5)
+A258096,0,series,,0 1 0 50000,,"theta(x^4,(x^4)^3)*theta(-x^4,-x^4)^4/theta(-x,-x)"
+A258099,0,series,,0 1 0 5000,,(eta(x)*eta(x^3)*eta(x^6)/eta(x^2)^3)^2
+A258100,0,series,,0 1 0 10000,,"theta(x,x^3)*theta(-x^9,-(-x^9)^2)^3/((theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2))^2*theta(x^3,(x^3)^3)^4)"
 A258104,0,constant,,,,3*cbrt(2)/(16*pi^4)*Gamma(1/3)^6
+A258108,0,series,,0 1 0 10000,,euler((3*x^1-6*x^2+5*x^3-3*x^4+3*x^5-4*x^6+3*x^7-3*x^8+4*x^9-6*x^10+3*x^11+1*x^12+3*x^13-6*x^14+5*x^15-3*x^16+3*x^17-4*x^18+3*x^19-3*x^20+5*x^21-6*x^22+3*x^23+1*x^24+3*x^25-6*x^26+4*x^27-3*x^28+3*x^29-4*x^30+3*x^31-3*x^32+5*x^33-6*x^34+3*x^35)/(1-x^36))
 A258109,3,recurrence,proven,5 -7 2,1 5 18,
+A258111,0,series,,0 1 0 5000,,euler((-3*x^1+6*x^2-5*x^3+3*x^4-3*x^5+4*x^6-3*x^7+3*x^8-4*x^9+6*x^10-3*x^11-1*x^12-3*x^13+6*x^14-5*x^15+3*x^16-3*x^17+4*x^18-3*x^19+3*x^20-5*x^21+6*x^22-3*x^23-1*x^24-3*x^25+6*x^26-4*x^27+3*x^28-3*x^29+4*x^30-3*x^31+3*x^32-5*x^33+6*x^34-3*x^35)/(1-x^36))
+A258114,0,series,,1 1 0 500,,(1-x*cosh(x))/(1-2*x*cosh(x)+x^2)
 A258121,0,recurrence,proven,3 -1,2 5 15 39,
 A258128,1,recurrence,proven,1 1331714 -1331714 -1 1,5461 813281 7272157205 1083057360705 9684433559760981,
 A258129,1,recurrence,proven,7300803 -7300803 1,698901 5102520783381 37252493940331837461,
@@ -21,19 +35,48 @@ A258146,0,constant,,,,(1-2/pi)/2
 A258147,0,constant,,,,(4-3*sqrt(3)/pi)/6
 A258148,-1,constant,,,,(2-3*sqrt(3)/pi)/6
 A258160,0,recurrence,proven,1 1,16 8,
+A258161,0,formula,,15,,2^F(2*n)
+A258169,0,formula,,12,1 2,a(n-1)^4/a(n-2)
+A258196,0,series,,0 1 0 500000,,"theta(-x^2,-(-x^2)^2)*theta(-x^3,-x^3)"
+A258210,0,series,,0 1 0 100000,,"theta(-x,-(-x)^2)*theta(-x^2,-(-x^2)^2)*theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2)"
+A258228,0,series,,0 1 0 100000,,"theta(x,-x^2)*theta(-x^2,-(-x^2)^2)*theta(x^3,x^3)/theta(x^3,-(x^3)^2)"
 A258232,0,constant,,,,8*pi*sqrt(3/23)*sinh(sqrt(23)*pi/6)/(2*cosh(sqrt(23)*pi/3)-1)
 A258256,0,multiplicative,,,1,1 if p=2; 2*(1+(-1)^e) if p=3; (1+(-1)^e)/2 if p%4=3; e+1 if p%4=1
 A258260,0,multiplicative,,,0,"(2 if e=1; 0) if p=2; (-1 if e=1; 4*(-1)^e) if p=3; kronecker(-4,p)^e"
 A258272,1,recurrence,proven,2 -1,1 3 8 18 38 88 188 388,
 A258274,1,recurrence,proven,2 -1,1 2 3 4 9 19 44 94 194,
+A258277,0,series,,0 1 0 100000,,eta(x)*eta(x^3)*eta(x^6)/eta(x^2)
+A258278,0,series,,0 1 0 500000,,"theta(-x,-x^5)^2"
+A258279,0,series,,0 1 0 50000,,"theta(x,x^3)^2*(theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2))^2"
+A258291,0,series,,0 1 0 100000,,eta(x)*eta(x^2)*eta(x^6)/eta(x^3)
+A258292,0,series,,0 1 0 50000,,"theta(-x,(-x)^3)^2*(theta(x^3,x^3)/theta(x^3,-(x^3)^2))^2"
+A258313,0,series,,0 1 1 500,,reverse(x*(1-2*x^2)^2/((1+x)*(1+2*x)))
+A258314,0,series,,0 1 0 500,,"sqrt(reverse(x*(1-2*x)^2/(1-x+x^2*compose(solve(A=1+x*A^2,1),-x^2))^2)/x)"
+A258315,0,series,,0 1 1 500,,reverse(x^2/(x+2*reverse(x*(1-2*x^2)/(1+x))^2))
 A258321,0,recurrence,proven,2 1 -2 -1,0 2 7 14,
+A258322,0,series,,0 1 0 500000,,"theta(-x,-x)*theta(-x^9,-x^9)"
+A258326,1,formula,,1000000,3,a(n-1)+A000040(n+2)-2*A000040(n+1)+2*A000040(n)-A000040(n-1)
+A258327,0,series,,0 1 0 20000,,"theta(x^3,x^3)/theta(-x^2,-(-x^2)^2)"
 A258331,1,multiplicative,,,,(p^(9*e+3)-1)/(p^3-1)
 A258340,1,recurrence,proven,11 -31 21,1 7 46,
+A258341,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n+1)))"
+A258342,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n+1)*(n+2)))"
+A258343,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n+1)*(n+2)/6))"
+A258344,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n-1)))"
+A258345,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n-1)*(n-2)))"
+A258346,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^(n*(n-1)*(n-2)/6))"
+A258347,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n+1)))"
+A258348,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n-1)))"
+A258349,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n-1)/2))"
+A258350,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n+1)*(n+2)))"
+A258351,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n-1)*(n-2)))"
+A258352,0,series,,0 1 0 2000,,"product(n=1,1/(1-x^n)^(n*(n-1)*(n-2)/6))"
 A258384,1,formula,,100000,,n^(n-1)*(n+1)^n
-A258385,1,formula,,50000,,n^(n+1)*(n-1)^n
-A258387,1,formula,,100000,,(n+1)^n+n^(n-1)
-A258388,0,formula,,100000,,n^(n+1)+(n-1)^n
-A258389,1,formula,,100000,,n^(n+1)-(n-1)^n+((n+1)^n-n^(n-1))
+A258385,1,formula,,70000,,n^(n+1)*(n-1)^n
+A258386,0,series,,0 1 0 5000,,"product(n=1,1/(1-x^n)^(n+(-1)^n))"
+A258387,1,formula,,150000,,(n+1)^n+n^(n-1)
+A258388,0,formula,,150000,,n^(n+1)+(n-1)^n
+A258389,1,formula,,150000,,n^(n+1)-(n-1)^n+((n+1)^n-n^(n-1))
 A258402,0,recurrence,proven,5 -10 10 -5 1,0 11 72 243 608,
 A258403,1,constant,,,,5/2*sqrt((5-sqrt(5))/2)
 A258407,0,constant,,,,2*pi/cosh(sqrt(7)*pi/2)
@@ -43,48 +86,110 @@ A258428,0,constant,,,,arctan(1/e)
 A258439,0,recurrence,proven,0 5 0 -6,1 1 3 2,
 A258440,1,recurrence,proven,2 0 -1 -1 0 2 -1,3 11 25 49 84 132 196,
 A258441,1,recurrence,proven,39203 -39203 1,24486 959892121 37629690894906,
+A258451,0,formula,,15000000,3,"1+a(n-1)/gcd(a(n-1),n)"
+A258453,1,series,,0 1 0 1000000,,"sum(n=1,x^((n^2+n)/2)/(1+x^n))"
 A258500,1,constant,,,,"solve(sqrt(x)^3-(3/2)^x,7.4)"
 A258501,1,constant,,,,"solve(sqrt(x)^5-(5/2)^x,2.9)"
 A258502,1,constant,,,,"solve(sqrt(x)^7-(7/2)^x,2.1)"
 A258503,2,constant,,,,"root(64/27,81)^256"
 A258504,0,constant,,,,"root(27/64,64)^27"
 A258582,0,recurrence,proven,4 -6 4 -1,0 5 30 91,
+A258587,0,series,,0 1 0 500000,,"theta(-x,-x)*theta(x^2,x^10)"
 A258588,1,recurrence,proven,1 1 -1,1 11 16 22,
 A258589,1,recurrence,proven,1 1 -1,1 13 19 26,
+A258590,0,series,,0 1 0 100000,,"theta(-x,(-x)^3)*theta(x^3,x^3)/theta(x^3,-(x^3)^2)*theta(x^12,(x^12)^3)"
+A258591,0,series,,0 1 0 5000,,"(theta(-x^2,-x^2)*theta(-x^4,-x^4)^2/theta(-x,-x)^3)^2"
+A258593,0,series,,0 1 0 10000,,"(theta(x^2,x^2)*theta(x^2,(x^2)^3)/theta(-x,-x)^2)^2"
 A258597,0,recurrence,proven,3,13,
 A258598,0,recurrence,proven,3,17,
 A258617,0,recurrence,proven,4 -6 4 -1,0 12 64 180,
 A258618,0,recurrence,proven,4 -6 4 -1,0 13 68 189,
+A258622,1,formula,,17,2,a(n-1)*(1+(n-1)+a(n-1))/(n-1)
+A258657,0,series,,1 2 0 190,,"solve(A=exp(integral(1/A^2*integral(A^6))),1)"
+A258662,0,series,,1 2 0 150,,"solve(A=exp(integral(A*integral(1/A^2))),1)"
 A258684,0,recurrence,proven,62 -1,1 63,
 A258702,0,recurrence,proven,2 -1 1 -1 -1 2 -3 3 -2 1 1 -1 1 -2 1,1 0 1 2 6 6 21 27 48 73 112 149 224 289 390,
 A258703,1,formula,,,,floor(n/sqrt(2)-1/2)
 A258707,0,constant,,,,((1/e)^(1/e))^2
-A258714,1,constant,,,,"1/(2/(product(1+2/(2^(2^k)-1),0)))-3/2"
-A258715,1,constant,,,,"2/(2/(product(1+2/(2^(2^k)-1),0)))-3"
+A258714,1,constant,,,,"1/product(1-1/2^(2^k),0)-3/2"
+A258715,1,constant,,,,"2/product(1-1/2^(2^k),0)-3"
 A258716,1,constant,,,,"product(1+2/(2^(2^k)-1),0)"
 A258717,2,recurrence,proven,2 0 -2 1,0 3 16 27,
 A258721,0,recurrence,proven,3 -3 1,29 105 229,
+A258723,0,series,,0 1 0 2000,,1/(1-12*x+48*x^2)^(1/2)
+A258724,0,series,,0 1 0 20000,,"theta(-x,-(-x)^2)^11/theta(-x^3,-(-x^3)^2)+27*x*theta(-x^3,-(-x^3)^2)^11/theta(-x,-(-x)^2)"
+A258739,0,series,,0 1 0 20000,,"(theta(-x,-(-x)^2)^3/theta(-x^2,-(-x^2)^2))^6-64*x*(theta(-x^2,-(-x^2)^2)^3/theta(-x,-(-x)^2))^6"
+A258741,0,series,,0 1 0 20000,,"theta(x^4,x^12)/theta(x,x^7)"
+A258747,0,series,,0 1 0 100000,,"theta(-x,-x)/theta(-x,-(-x)^2)*theta(x^3,-(x^3)^2)*theta(-x^6,-(-x^6)^2)"
+A258749,1,constant,,,,pi^3/12
 A258750,1,constant,,,,3/2*pi*zeta3
+A258751,2,constant,,,,19*pi^5/240
 A258752,3,constant,,,,45/2*pi*zeta(5)+5/4*pi^3*zeta3
 A258753,3,constant,,,,-(-275/1344*pi^7-45/2*pi*zeta3^2)
+A258754,4,constant,,,,2835/4*pi*zeta(7)+315/8*pi^3*zeta(5)+133/32*pi^5*zeta3
 A258759,1,constant,,,,7*pi^3/108
 A258760,1,constant,,,,"6*sum(1/16*factorial(2*k)/(4^k*factorial(k))*(1/4)^k/((k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*factorial(k)),0)"
 A258761,2,constant,,,,"-(-24*sum(1/32*factorial(2*k)/(4^k*factorial(k))*(1/4)^k/((k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*factorial(k)),0))"
+A258764,0,series,,0 1 0 100000,,"theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)*theta(-x^3,(-x^3)^3)^2"
+A258770,0,series,,0 1 0 200000,,"theta(-x^2,-(-x^2)^2)^4*theta(-x^3,(-x^3)^3)"
+A258771,0,series,,0 1 0 200000,,"theta(-x,(-x)^3)*theta(x,x)^4"
+A258779,0,series,,0 1 0 200000,,"(theta(-x,-(-x)^2)*theta(x,x))^2"
 A258806,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 2 129 2188 16385 78126 279937 823544,
 A258807,1,recurrence,proven,6 -15 20 -15 6 -1,0 31 242 1023 3124 7775,
 A258808,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 127 2186 16383 78124 279935 823542 2097151,
 A258809,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 255 6560 65535 390624 1679615 5764800 16777215 43046720,
 A258810,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 511 19682 262143 1953124 10077695 40353606 134217727 387420488 999999999,
 A258812,1,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,0 2047 177146 4194303 48828124 362797055 1977326742 8589934591 31381059608 99999999999 285311670610 743008370687,
+A258814,0,constant,,,,"L(-4,7)"
+A258815,0,constant,,,,"L(-4,8)"
+A258816,0,constant,,,,"L(-4,9)"
+A258831,0,series,,0 1 0 200000,,"(theta(-x^3,(-x^3)^3)*theta(-x,x^2))^2"
+A258832,0,series,,0 1 0 500000,,"theta(-x^3,(-x^3)^3)*theta(-x,x^2)"
 A258833,0,formula,,,,ceiling((n+1/4)*sqrt(2))
 A258834,0,formula,,,,ceiling((n-1/4)*(2+sqrt(2)))
+A258835,0,series,,0 1 0 200000,,"theta(x,x^3)^3*theta(x^4,(x^4)^3)"
 A258837,0,recurrence,proven,3 -3 1,1 0 -3,
 A258841,0,recurrence,proven,3 -3 1,1927 1699 1489,
 A258869,1,recurrence,proven,0 0 0 0 0 0 1,1 1 1 0 0 1 0 1 1 1 0 0 1 0 1 0,
 A258870,1,constant,,,,(cosh(sqrt(2)*pi)-cos(sqrt(2)*pi))/(2*pi^2)
 A258871,1,constant,,,,(cosh(pi)-cos(sqrt(3)*pi))*sinh(pi)/(2*pi^3)
+A258872,0,series,,1 1 0 200,,reverse(-x+2*x*exp(-x))/x
+A258873,0,series,,1 3 0 200,,"exp(sum(n=1,x^(3*n)/n^3))"
+A258874,0,series,,1 4 0 200,,"exp(sum(n=1,x^(4*n)/n^4))"
+A258875,1,formula,,150000,1 1 1,ceiling((a(n-1)+a(n-2)+a(n-3))/2)
+A258878,1,series,,1 3 -2 155,,reverse(integral(1/(1-x^3)^(1/3)))
+A258880,0,series,,1 3 1 150,,reverse(integral(1/(1+x^3)))
 A258895,0,constant,,,,32*pi/(Gamma(1/6)*Gamma(1/3))^2
+A258898,1,formula,,10000,1 1,ceiling(exp(1)*a(n-1)-a(n-2))
+A258900,0,series,,1 4 1 114,,reverse(integral(1/(1-x^4)^(1/4)))
+A258901,0,series,,1 4 1 112,,reverse(integral(1/(1+x^4)))
+A258902,1,series,,1 1 0 500,,reverse(x-x^2/2-x^3/3)
+A258911,1,formula,,10000,1 1,ceiling(pi*a(n-1)-a(n-2))
+A258916,0,formula,,20000,1 0,((2*(n-1)^2+2*(n-1)+1)*a(n-1)+(n-1+1)*a(n-2))/(n-1)
+A258917,-1,series,,0 1 1 5000,,((eta(x)/eta(x^3))^6-x*27*(eta(x^3)/eta(x))^6)^2
+A258922,0,series,,1 1 0 200,,reverse(3*x-2*x*exp(x))/x
+A258923,0,series,,1 1 0 200,,reverse(4*x-3*x*exp(x))/x
+A258924,0,series,,1 5 1 100,,reverse(integral(1/(1-x^5)^(1/5)))
+A258925,0,series,,1 5 1 100,,reverse(integral(1/(1+x^5)))
+A258926,0,series,,1 6 1 75,,reverse(integral(1/(1-x^6)^(1/6)))
+A258927,0,series,,1 6 1 75,,reverse(integral(1/(1+x^6)))
+A258936,0,series,,0 1 0 2000,,"sum(n=0,x^n*(1-2^n*x^n)^n)+sum(n=1,x^(n^2-n)*(x^n-2^(-n))^(-n))"
+A258939,0,series,,0 1 0 10000,,"theta(-x^3,-x^5)*theta(x^3,x^13)/(theta(-x,-x^2)*theta(-x^8,-x^16))"
+A258940,0,series,,0 1 0 50000,,euler((-1*x^2+2*x^3+1*x^4+1*x^5-1*x^6-1*x^8-1*x^10+1*x^11+1*x^13-1*x^14-1*x^16-1*x^18+1*x^19+1*x^20+2*x^21-1*x^22-2*x^24)/(1-x^24))
 A258942,1,constant,,,,8*exp(pi/(6*sqrt(3)))*sqrt(pi)^5/Gamma(1/6)^3
+A258948,1,formula,,33,1 2,1/2*a(n-1)*a(n-2)+a(n-1)+a(n-2)
+A258967,1,formula,,69,1 2 3,ceiling(sqrt(a(n-1)*a(n-2)*a(n-3)))
+A258969,0,series,,1 1 0 500,,1+reverse(integral(1/((2+x)*(1+x+x^2))))
+A258970,0,series,,1 1 0 500,,1+reverse(integral(1/(1+(1+x)^4)))
+A258971,0,series,,1 1 0 200,,1+reverse(integral(1/(1+(1+x)^5)))
 A258983,0,constant,,,,3*1/6*pi^2*zeta3-11/2*zeta(5)
+A258984,0,constant,,,,zeta3^2-4/3*1/945*pi^6
+A258985,0,constant,,,,5*1/6*pi^2*zeta(5)+2*zeta3*1/90*pi^4-11*zeta(7)
+A258986,0,constant,,,,9/2*zeta(5)-2*1/6*pi^2*zeta3
+A258987,0,constant,,,,1/2*zeta3^2-1/2*1/945*pi^6
+A258988,0,constant,,,,17*zeta(7)-10*1/6*pi^2*zeta(5)
+A258989,0,constant,,,,25/12*1/945*pi^6-zeta3^2
+A258990,0,constant,,,,10*1/6*pi^2*zeta(5)+zeta3*1/90*pi^4-18*zeta(7)
 A258991,0,constant,,,,1/9450*pi^8/12
+A258994,0,series,,1 1 0 200,,1+reverse(integral(1/(1+(1+x)^6)))
 A258998,0,multiplicative,,,0,-1 if p=2 and e%2=0; 1 if p>2 and e%2=0; 0

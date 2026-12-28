@@ -1,21 +1,89 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
-A112019,0,formula,,2000,,"sum(k=0,n,binomial(n,k)*binomial(n+k,k)^2)"
+A112019,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(n+k,k)^2)"
 A112027,1,recurrence,proven,0 0 0 4 0 0 0 -3,1 2 1 3 7 8 4 6,
-A112028,0,formula,,2000,,"sum(k=0,n,binomial(n+k,k)^3)"
-A112029,0,formula,,5000,,"sum(k=0,n,binomial(n+k,k)^2)"
+A112028,0,formula,,10000,,"sum(k=0,n,binomial(n+k,k)^3)"
+A112029,0,formula,,15000,,"sum(k=0,n,binomial(n+k,k)^2)"
 A112030,0,recurrence,proven,0 -1,3 1,
 A112031,0,recurrence,proven,0 1 0 2,3 1 5 1,
 A112032,0,formula,,,,2^(floor(n/2)+1+(-1)^n)
 A112033,0,recurrence,proven,0 2,12 3,
-A112035,0,formula,,2000,,"sum(k=0,n,k*binomial(n,k)^2*binomial(n+k,k)^3)"
-A112036,0,formula,,2000,,"sum(k=0,n,k*binomial(n,k)^3*binomial(n+k,k))"
+A112035,0,formula,,7000,,"sum(k=0,n,k*binomial(n,k)^2*binomial(n+k,k)^3)"
+A112036,0,formula,,10000,,"sum(k=0,n,k*binomial(n,k)^3*binomial(n+k,k))"
 A112087,1,recurrence,proven,3 -3 1,4 12 28,
 A112091,0,recurrence,proven,6 -10 5,1 2 6,
+A112128,0,series,,0 1 0 5000,,"theta(x^4,x^4)/theta(x,x)"
 A112132,1,recurrence,proven,0 0 0 1,1 3 1 7,
 A112133,1,recurrence,proven,-1 0 1 1,1 11 13 11,
-A112141,0,formula,,10000,,"product(k=1,n,A001358(k))"
-A112228,1,formula,,10000,,"product(k=1,n,A001358(k)-1)"
+A112141,0,formula,,30000,,"product(k=1,n,A001358(k))"
+A112142,0,series,,0 1 0 5000,,"(theta(x,x)/theta(x,-x^2))^12"
+A112143,0,series,,0 1 0 20000,,(eta(x)/eta(x^4))^4
+A112144,0,series,,0 1 0 5000,,eta(x)^4/eta(x^4)^4-x*4^2*eta(x^4)^4/eta(x)^4
+A112145,0,series,,0 1 0 5000,,eta(x^4)^8*eta(x)^4/(eta(x^2)^8*eta(x^8)^4)-x*4*eta(x^2)^8*eta(x^8)^4/(eta(x)^4*eta(x^4)^8)
+A112146,-1,series,,0 1 1 10000,,(eta(x^3)/eta(x^9))^4+x^2*9*(eta(x^9)/eta(x^3))^4
+A112147,-1,series,,0 1 1 5000,,x*(-6)+(eta(x^2)*eta(x^6))^12/(eta(x)*eta(x^3)*eta(x^4)*eta(x^12))^6
+A112148,-1,series,,0 1 1 10000,,"x*(-5)+theta(x,x)^3*theta(-x,(-x)^3)/(theta(x^3,x^3)*theta(-x^3,(-x^3)^3)^3)"
+A112149,0,series,,0 1 0 10000,,eta(x^3)^4/eta(x^6)^4-x*4*eta(x^6)^4/eta(x^3)^4
+A112150,0,series,,0 1 0 10000,,"(theta(x,x)/theta(x,-x^2))^6"
+A112151,0,series,,0 1 0 10000,,(eta(x^2)/eta(x^8))^2+4*x/(eta(x^2)/eta(x^8))^2
+A112152,0,series,,0 1 0 10000,,(eta(x^2)/eta(x^8))^2-4*x/(eta(x^2)/eta(x^8))^2
+A112154,0,series,,0 1 0 10000,,(eta(x^4)*eta(x^8)/(eta(x^2)*eta(x^16)))^2+2*x/(eta(x^4)*eta(x^8)/(eta(x^2)*eta(x^16)))^2
+A112155,0,series,,0 1 0 10000,,(eta(x^4)*eta(x^8)/(eta(x^2)*eta(x^16)))^2-2*x/(eta(x^4)*eta(x^8)/(eta(x^2)*eta(x^16)))^2
+A112156,0,series,,0 1 0 10000,,(eta(x^3)/eta(x^9))^2+3*x/(eta(x^3)/eta(x^9))^2
+A112157,0,series,,0 1 0 20000,,(eta(x)/eta(x^3))^2
+A112158,-1,series,,0 1 1 10000,,x*(-4)+((eta(x^2)*eta(x^10))^2/(eta(x)*eta(x^4)*eta(x^5)*eta(x^20)))^4
+A112159,-1,series,,0 1 1 20000,,x*2+(eta(x)*eta(x^4)*eta(x^10)/(eta(x^2)*eta(x^5)*eta(x^20)))^2
+A112160,0,series,,0 1 0 10000,,(eta(x^2)^2/(eta(x)*eta(x^4)))^4
+A112161,0,series,,0 1 0 20000,,eta(x)*eta(x^2)/(eta(x^3)*eta(x^6))
+A112162,0,series,,0 1 0 5000,,(eta(x^3)*eta(x^4)/(eta(x)*eta(x^12)))^2-x/(eta(x^3)*eta(x^4)/(eta(x)*eta(x^12)))^2
+A112164,0,series,,0 1 0 10000,,eta(x^2)*eta(x^4)/(eta(x^6)*eta(x^12))+3*x/(eta(x^2)*eta(x^4)/(eta(x^6)*eta(x^12)))
+A112165,0,series,,0 2 0 5000,,"(theta(-x^4,-x^4)/theta(-x^4,-(-x^4)^2))^2*(theta(-x^12,-x^12)/theta(-x^12,-(-x^12)^2))^2/(theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)*theta(-x^6,-x^6)/theta(-x^6,-(-x^6)^2))"
+A112166,0,series,,0 1 0 10000,,(eta(x^6)/eta(x^12))^2+2*x/(eta(x^6)/eta(x^12))^2
+A112167,0,series,,0 1 0 10000,,(eta(x^6)/eta(x^12))^2-2*x/(eta(x^6)/eta(x^12))^2
+A112169,-1,series,,0 1 1 10000,,eta(x)*eta(x^7)/(eta(x^4)*eta(x^28))+x+x^2*4/(eta(x)*eta(x^7)/(eta(x^4)*eta(x^28)))
+A112171,0,series,,0 1 0 20000,,eta(x^4)/eta(x^16)+2*x/(eta(x^4)/eta(x^16))
+A112172,0,series,,0 1 0 20000,,eta(x^4)/eta(x^16)-2*x/(eta(x^4)/eta(x^16))
+A112173,0,series,,0 1 0 10000,,((eta(x^2)*eta(x^6))^2/(eta(x)*eta(x^3)*eta(x^4)*eta(x^12)))^2
+A112174,0,series,,0 1 0 10000,,(eta(x^6)*eta(x^9)/(eta(x^3)*eta(x^18)))^2+x/(eta(x^6)*eta(x^9)/(eta(x^3)*eta(x^18)))^2
+A112175,0,series,,0 1 0 20000,,eta(x)*eta(x^3)/(eta(x^2)*eta(x^6))
+A112176,0,series,,0 1 0 10000,,eta(x)*eta(x^6)^4*eta(x^9)/(eta(x^2)*eta(x^3)*eta(x^18))^2
+A112177,0,series,,0 1 0 10000,,eta(x^3)*eta(x^9)/(eta(x^6)*eta(x^18))-2*x/(eta(x^3)*eta(x^9)/(eta(x^6)*eta(x^18)))
+A112178,0,series,,0 1 0 10000,,eta(x^3)*eta(x^18)^2*eta(x^27)/(eta(x^6)*eta(x^9)^2*eta(x^54))-x/(eta(x^3)*eta(x^18)^2*eta(x^27)/(eta(x^6)*eta(x^9)^2*eta(x^54)))
+A112179,0,series,,0 1 0 10000,,((eta(x^2)*eta(x^10))^2/(eta(x)*eta(x^4)*eta(x^5)*eta(x^20)))^2
+A112180,0,series,,0 1 0 10000,,eta(x^4)*eta(x^5)/(eta(x)*eta(x^20))-x/(eta(x^4)*eta(x^5)/(eta(x)*eta(x^20)))
+A112181,0,series,,0 1 0 10000,,eta(x^2)*eta(x^10)/(eta(x^4)*eta(x^20))+2*x/(eta(x^2)*eta(x^10)/(eta(x^4)*eta(x^20)))
+A112182,0,series,,0 1 0 10000,,"theta(-x,-x)/theta(-x,-(-x)^2)*theta(-x^5,-x^5)/theta(-x^5,-(-x^5)^2)"
+A112184,0,series,,0 1 0 20000,,eta(x)*eta(x^11)/(eta(x^2)*eta(x^22))
+A112186,0,series,,0 1 0 10000,,eta(x^6)*eta(x^8)/(eta(x^2)*eta(x^24))+x/(eta(x^6)*eta(x^8)/(eta(x^2)*eta(x^24)))
+A112187,0,series,,0 1 0 10000,,eta(x^6)*eta(x^8)/(eta(x^2)*eta(x^24))-x/(eta(x^6)*eta(x^8)/(eta(x^2)*eta(x^24)))
+A112192,0,series,,0 1 0 5000,,"theta(x^2,x^4)/theta(-x,-x^5)"
+A112193,0,series,,0 1 0 20000,,eta(x^2)*eta(x^9)/(eta(x)*eta(x^18))
+A112194,0,series,,0 1 0 20000,,eta(x^3)^2/(eta(x)*eta(x^9))
+A112197,0,series,,0 1 0 10000,,eta(x^4)*eta(x^14)/(eta(x^2)*eta(x^28))+x/(eta(x^4)*eta(x^14)/(eta(x^2)*eta(x^28)))
+A112198,0,series,,0 1 0 10000,,eta(x^4)*eta(x^14)/(eta(x^2)*eta(x^28))-x/(eta(x^4)*eta(x^14)/(eta(x^2)*eta(x^28)))
+A112199,0,series,,0 1 0 10000,,"(theta(-x^5,-(-x^5)^2)/theta(-x,-x^4))*compose((theta(-x^5,-(-x^5)^2)/theta(-x,-x^4)),x^19)+x^4*(theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3))*compose((theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3)),x^19)"
+A112201,0,series,,0 1 0 10000,,eta(x^6)*eta(x^15)/(eta(x^3)*eta(x^30))-x/(eta(x^6)*eta(x^15)/(eta(x^3)*eta(x^30)))
+A112203,0,series,,0 1 0 10000,,eta(x^6)*eta(x^15)/(eta(x^3)*eta(x^30))+x/(eta(x^6)*eta(x^15)/(eta(x^3)*eta(x^30)))
+A112204,0,series,,0 1 0 5000,,(((eta(x^3)*eta(x^7))^2-x*(eta(x)*eta(x^21))^2)/(eta(x)*eta(x^3)*eta(x^7)*eta(x^21)))^(2/3)
+A112205,0,series,,0 1 0 10000,,eta(x^2)*eta(x^3)^2*eta(x^12)^2*eta(x^18)/(eta(x)*eta(x^4)*eta(x^6)^2*eta(x^9)*eta(x^36))
+A112206,0,series,,0 1 0 10000,,"theta(x,x)/theta(x,-x^2)*theta(x^3,x^3)/theta(x^3,-(x^3)^2)"
+A112207,0,series,,0 1 0 20000,,eta(x^12)*eta(x^18)/(eta(x^6)*eta(x^36))-x/(eta(x^12)*eta(x^18)/(eta(x^6)*eta(x^36)))
+A112208,0,series,,0 1 0 20000,,eta(x^12)*eta(x^18)/(eta(x^6)*eta(x^36))+x/(eta(x^12)*eta(x^18)/(eta(x^6)*eta(x^36)))
+A112209,0,series,,0 1 0 20000,,(eta(x^2)*eta(x^10))^2/(eta(x)*eta(x^4)*eta(x^5)*eta(x^20))
+A112210,-1,series,,0 1 1 10000,,"compose((theta(-x^5,-(-x^5)^2)/theta(-x,-x^4)),x^41)*(theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3))-x^8*compose((theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3)),x^41)*(theta(-x^5,-(-x^5)^2)/theta(-x,-x^4))"
+A112211,0,series,,0 1 0 20000,,eta(x)*eta(x^6)*eta(x^14)*eta(x^21)/(eta(x^2)*eta(x^3)*eta(x^7)*eta(x^42))
+A112212,0,series,,0 1 0 10000,,eta(x^2)^2*eta(x^14)^2/(eta(x)*eta(x^4)*eta(x^7)*eta(x^28))
+A112213,0,series,,0 1 0 20000,,(eta(x^2)*eta(x^22))^2/(eta(x)*eta(x^4)*eta(x^11)*eta(x^44))
+A112214,-1,series,,0 1 2 10000,,x*eta(x^3)*eta(x^18)*eta(x^30)*eta(x^45)/(eta(x^6)*eta(x^9)*eta(x^15)*eta(x^90))+x^2*x^2/(x*eta(x^3)*eta(x^18)*eta(x^30)*eta(x^45)/(eta(x^6)*eta(x^9)*eta(x^15)*eta(x^90)))
+A112215,0,series,,0 1 0 20000,,eta(x)*eta(x^6)*eta(x^10)*eta(x^15)/(eta(x^2)*eta(x^3)*eta(x^5)*eta(x^30))
+A112216,-1,series,,0 1 1 20000,,"x*(-1)+theta(x,x)/theta(x,-x^2)*theta(x^23,x^23)/theta(x^23,-(x^23)^2)"
+A112217,0,series,,0 1 0 10000,,"compose((theta(-x^5,-(-x^5)^2)/theta(-x,-x^4)),x^31)*(theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3))-x^6*compose((theta(-x^5,-(-x^5)^2)/theta(-x^2,-x^3)),x^31)*(theta(-x^5,-(-x^5)^2)/theta(-x,-x^4))"
+A112222,0,series,,0 2 0 10000,,"(theta(x^12,(x^12)^3)*theta(x^14,x^14)-x^2*theta(x^6,x^6)*theta(x^28,(x^28)^3))/(theta(-x^2,-(-x^2)^2)*theta(-x^42,-(-x^42)^2))"
+A112228,1,formula,,30000,,"product(k=1,n,A001358(k)-1)"
 A112238,1,constant,,,,(1/cos(pi/180))^2
+A112240,0,series,,1 1 0 1000,,exp(x/(1-x-2*x^2))
+A112241,0,series,,1 1 0 1000,,exp(x/(1-2*x-2*x^2))
+A112242,0,series,,1 1 0 1000,,exp(x*(1+x)/(1-x))
+A112243,0,series,,1 1 0 1000,,exp(x*(1+x)/(1-2*x))
 A112244,1,constant,,,,1/cos(pi/180)
 A112246,1,constant,,,,(1/cos(pi/180))^4
 A112247,1,constant,,,,(1/cos(pi/180))^3
@@ -35,16 +103,19 @@ A112298,1,multiplicative,,,,"sum(k,0,e,(-6 if (p^k)%12=8; -4 if (p^k)%12=2; -1 i
 A112299,1,recurrence,proven,0 -1 0 -1 0 -1,1 -1 -1 0 1 1,
 A112300,1,recurrence,proven,0 -1 0 -1,1 -2 0 2,
 A112301,1,multiplicative,,,,-2 if p=2 and e=1; 0 if p=2 and e>1; e+1 if p%4=1; (1+(-1)^e)/2 if p%4=3
-A112328,1,formula,,1000000,,"(n+1)*binomial(2*n+2,n+1)-3*4^n+binomial(2*n,n)"
+A112311,1,formula,,22,1 2 9,n*(n-2)*a(n-1)^2/(n-1)
+A112328,1,formula,,1500000,,"(n+1)*binomial(2*n+2,n+1)-3*4^n+binomial(2*n,n)"
 A112329,1,multiplicative,,,,e-1 if p=2; 1+e if p>2
-A112332,0,formula,,200,,"product(k=0,n-1,k!*binomial(2*k,k))"
+A112332,0,formula,,700,,"product(k=0,n-1,k!*binomial(2*k,k))"
 A112335,0,recurrence,proven,2 -1,1 -1 -4,
 A112347,0,multiplicative,,,0,1 if p=2; (-1)^(e*(p-1)/2) if p>2
-A112368,0,formula,,2000,,"sum(k=0,n,2^k*k!)"
-A112369,0,formula,,2000,,"-1+sum(k=0,n,2^k*k!)"
-A112370,0,formula,,2000,,"sum(k=0,n,3^k*k!)"
+A112354,1,series,,0 1 0 449,,"sum(n=1,A008683(n)/n*log(compose(A000142,x^n)))"
+A112368,0,formula,,10000,,"sum(k=0,n,2^k*k!)"
+A112369,0,formula,,10000,,"-1+sum(k=0,n,2^k*k!)"
+A112370,0,formula,,10000,,"sum(k=0,n,3^k*k!)"
 A112385,1,formula,,1000000,,"6*binomial(4*n-1,n-1)/(4*n-1)"
 A112387,0,recurrence,proven,0 1 0 2,1 1 2 1,
+A112403,0,series,,0 1 0 500000,,(1-16*x+28*x^2+56*x^3-140*x^4+56*x^5+28*x^6-16*x^7+x^8)/(x^2-x+1)^8
 A112414,0,recurrence,proven,2 -1,7 10,
 A112415,0,recurrence,proven,5 -10 10 -5 1,12 60 180 420 840,
 A112421,7,recurrence,proven,2 -1 0 0 0 1 -2 1,2 4 6 8 10 12 16 20,
@@ -52,24 +123,32 @@ A112422,7,recurrence,proven,1 0 0 0 0 1 0 -1 0 0 0 0 -1 1,3 11 19 27 35 43 54 65
 A112423,8,recurrence,proven,1 0 0 0 0 0 1 0 -1 0 0 0 0 0 -1 1,6 24 42 60 78 96 114 138 162 198 234 270 306 342 384 426,
 A112447,0,recurrence,proven,0 1 0 2,1 1 3 1,
 A112455,0,recurrence,proven,0 -1 -1,-3 0 2,
+A112459,3,series,,0 1 0 1000000,,x^3*(3+2*x)/(1-x)^7
+A112460,4,series,,0 1 0 1000000,,x^4*(4+3*x)/(1-x)^9
 A112461,5,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,5 59 374 1694 6149 19019 52052 129272 296582 636922 1293292,
+A112462,6,series,,0 1 0 500000,,x^6*(6+5*x)/(1-x)^13
+A112463,7,series,,0 1 0 500000,,x^7*(7+6*x)/(1-x)^15
+A112464,8,series,,0 1 0 500000,,x^8*(8+7*x)/(1-x)^17
 A112469,0,recurrence,proven,0 2 -1,1 1 2,
 A112476,0,recurrence,proven,0 2 2 1,1 -1 2 0,
+A112478,0,series,,0 1 0 10000,,(1+x+sqrt(1+6*x+x^2))/2
 A112494,6,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 63 966 7770 42525 179487 627396 1899612 5135130 12662650 28936908,
 A112495,0,recurrence,proven,10 -40 82 -91 52 -12,3 25 130 546 2037 7071,
 A112496,0,recurrence,proven,20 -175 882 -2835 6072 -8777 8458 -5204 1848 -288,15 210 1750 11368 63805 325930 1561516 7150000 31682651 137031986,
+A112497,0,series,,0 1 0 5000,,"(105-1470*x+8400*x^2-25130*x^3+41615*x^4-36280*x^5+13048*x^6)/product(k=1,5,(1-k*x)^(6-k))"
 A112498,3,recurrence,proven,10 -40 82 -91 52 -12,3 29 164 726 2805 9975,
 A112499,4,recurrence,proven,20 -175 882 -2835 6072 -8777 8458 -5204 1848 -288,6 111 1100 8030 48950 265625 1331540 6310976 28719094 126814819,
 A112502,0,recurrence,proven,10 -40 82 -91 52 -12,1 10 60 282 1149 4272,
 A112503,0,recurrence,proven,20 -175 882 -2835 6072 -8777 8458 -5204 1848 -288,1 20 225 1882 13070 79872 444902 2311828 11388999 53820068,
 A112518,0,recurrence,proven,1 0 -2 -1,1 1 1 -1,
+A112520,0,series,,0 1 0 1000,,2/(3-sqrt(3-2*sqrt(1-4*x)))
 A112522,0,recurrence,proven,0 -5 0 -4 0 -1 0 -5 0 -4,1 3 9 -25 -59 129 273 -563 -1145 2313 4651,
 A112523,0,recurrence,proven,0 -4 0 0 0 -1 0 -4,0 1 3 -8 -17 35 72 -145,
 A112524,1,recurrence,proven,4 -6 4 -1,1 9 27 59,
 A112525,0,recurrence,proven,0 100 100,1 0 100,
 A112526,1,multiplicative,,,,1-0^(e-1)
 A112533,0,recurrence,proven,0 9 0 -243 0 19683,4 49 144 9 324 42849,
-A112541,0,formula,,2000,,"sum(k=0,n,(n-k)!*n^k)"
+A112541,0,formula,,7000,,"sum(k=0,n,(n-k)!*n^k)"
 A112553,0,recurrence,proven,1 -2 1 -1,1 1 -1 -2,
 A112575,0,recurrence,proven,2 -1 2 -1,0 1 2 3,
 A112576,0,recurrence,proven,1 3 -1 -1,0 1 1 4,
@@ -80,7 +159,7 @@ A112622,1,multiplicative,,,,e^e
 A112624,1,multiplicative,,,,A000142(e)
 A112627,1,recurrence,proven,1 16 -16,1 3 19,
 A112628,0,constant,,,,2*sqrt(2)/pi
-A112639,0,formula,,500000,,"floor((root(1/2+sqrt(23/108),3)+root(1/2-sqrt(23/108),3))^n)"
+A112639,0,formula,,1500000,,"floor((root(1/2+sqrt(23/108),3)+root(1/2-sqrt(23/108),3))^n)"
 A112651,1,recurrence,proven,1 1 -1,0 1 11,
 A112652,0,recurrence,proven,2 -2 2 -1,0 1 4 9,
 A112653,0,recurrence,proven,1 1 -1,0 1 13,
@@ -95,11 +174,30 @@ A112712,0,recurrence,proven,1 -2 2 -2 1 -1,0 1 1 -1 -1 1,
 A112713,0,recurrence,proven,1 0 0 0 -1 1,0 1 1 1 1 1,
 A112732,0,fraction,,denominators 1,,log(5)/log(2)/4
 A112742,0,recurrence,proven,5 -10 10 -5 1,0 0 4 24 80,
+A112806,0,series,,0 1 0 1000,,"solve(A=1+x*A^2/(1-x^2*A^3),1)"
+A112807,0,series,,0 1 0 500,,"solve(A=1+x*A^3/(1-x^2*A^5),1)"
 A112831,0,recurrence,proven,7 -9,1 2,
+A112845,0,formula,,12,6,a(n-1)^3-3*a(n-1)
 A112848,1,multiplicative,,,,(-1)^e if p=2; -2 if p=3; e+1 if p%6=1; (1+(-1)^e)/2 if p%6=5
 A112851,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 3 21 81 231,
 A112884,0,recurrence,proven,3 -1 -3 2,1 2 3 7,
-A112983,1,formula,,2000000,,2^(n+1)%n
+A112915,0,formula,,700,1,"sum(k=0,n-1,(k+1)*(n-k)*a(k)*a(n-k-1))"
+A112934,0,formula,,700,1,"(2*n-1)*a(n-1)-sum(k=1,n-1,a(k)*a(n-k))"
+A112935,1,series,,0 1 0 100,,"x*derivative((solve(A=1+x+2*x^2*derivative(A)/A,1+x)))/(solve(A=1+x+2*x^2*derivative(A)/A,1+x))"
+A112936,0,series,,0 1 0 1000,,"(-4)/sum(n=0,product(k=0,n,3*k-4)*x^n)"
+A112937,1,series,,0 1 0 500,,"x*derivative(((-4)/sum(n=0,product(k=0,n,3*k-4)*x^n)))/((-4)/sum(n=0,product(k=0,n,3*k-4)*x^n))"
+A112938,0,series,,0 1 0 200,,"solve(A=1+x+4*x^2*derivative(A)/A,1)"
+A112939,1,series,,0 1 0 100,,"x*derivative((solve(A=1+x+4*x^2*derivative(A)/A,1)))/(solve(A=1+x+4*x^2*derivative(A)/A,1))"
+A112940,0,series,,0 1 0 200,,"solve(A=1+x+5*x^2*derivative(A)/A,1)"
+A112941,1,series,,0 1 0 100,,"x*derivative((solve(A=1+x+5*x^2*derivative(A)/A,1)))/(solve(A=1+x+5*x^2*derivative(A)/A,1))"
+A112942,0,series,,0 1 0 200,,"solve(A=1+x+6*x^2*derivative(A)/A,1)"
+A112943,1,series,,0 1 0 100,,"x*derivative((solve(A=1+x+6*x^2*derivative(A)/A,1)))/(solve(A=1+x+6*x^2*derivative(A)/A,1))"
+A112961,0,formula,,15,0 1,a(n-1)^3+a(n-2)^3
+A112969,0,formula,,13,0 1,a(n-1)^4+a(n-2)^4
+A112980,0,formula,,12,0 1,a(n-1)^5+a(n-2)^5
+A112981,1,formula,,17,1 1 1,a(n-1)^3+a(n-2)^3+a(n-3)^3
+A112982,1,formula,,15,1 1 1 1,a(n-1)^4+a(n-2)^4+a(n-3)^4+a(n-4)^4
+A112983,1,formula,,3000000,,2^(n+1)%n
 A112986,0,recurrence,proven,1 0 2 -2 0 -1 1,0 0 0 3 5 7 18,
-A112987,0,formula,,2000000,2,2^(2^n%n)
+A112987,0,formula,,3000000,2,2^(2^n%n)
 A112997,1,formula,,10000000000,,A007504(n)-n*(n+1)/2

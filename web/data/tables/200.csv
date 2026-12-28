@@ -1,4 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A200002,0,series,,0 1 0 100,,"exp(sum(n=1,binomial(2*n,n)^n/2^n*x^n/n))"
 A200003,0,constant,,,,"solve(2*x^2+cos(x)-3*sin(x),0.98)"
 A200005,1,constant,,,,"solve(2*x^2+cos(x)-4*sin(x),1.3)"
 A200006,0,constant,,,,"solve(3*x^2+cos(x)-4*sin(x),0.31)"
@@ -21,10 +22,18 @@ A200024,0,constant,,,,"-solve(x^2-2*cos(x)-4*sin(x),-0.42)"
 A200025,1,constant,,,,"solve(x^2-2*cos(x)-4*sin(x),1.8)"
 A200026,0,constant,,,,"-solve(x^2-3*cos(x)-sin(x),-0.95)"
 A200027,1,constant,,,,"solve(x^2-3*cos(x)-sin(x),1.3)"
+A200028,0,series,,0 1 0 1000,,"solve(A=1+x*A*(A+x)^2,1+x)"
+A200029,0,series,,0 1 0 1000,,"solve(A=1+x*A^3+x^2*A^2+x^3*A,1)"
+A200030,0,series,,0 1 0 1000,,"solve(A=1+x*A*(A-x)^2,1+x)"
+A200031,0,series,,0 1 0 5000,,(1-3*x-sqrt(1-10*x+5*x^2))/(2*x)
+A200044,1,formula,,15000000,1,"if(n>=a(n-1),n*a(n-1),a(n-1)-n)"
 A200047,1,recurrence,proven,2 0 0 -1 -1,0 1 0 1 2,
 A200048,1,recurrence,proven,1 3 -3 -3 3 1 -1,4 59 220 581 1162 2105 3370,
+A200064,1,constant,,,,-(-gamma-log(6)-pi/2*1/tan(2/3*pi)+2*cos(4/3*pi)*log(sin(1/3*pi)))
 A200067,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,0 0 0 1 3 6 12 20,
 A200069,1,recurrence,proven,4 13,1 4,
+A200074,0,series,,0 1 0 1000,,"solve(A=(1+x*A^2)*(1+x^2*A),1)"
+A200075,0,series,,0 1 0 1000,,"solve(A=(1+x*A^2)*(1+x^2*A^3),1)"
 A200093,0,constant,,,,"-solve(x^2-3*cos(x)-2*sin(x),-0.80)"
 A200094,1,constant,,,,"solve(x^2-3*cos(x)-2*sin(x),1.4)"
 A200095,0,constant,,,,"-solve(x^2-3*cos(x)-3*sin(x),-0.67)"
@@ -61,7 +70,14 @@ A200129,1,constant,,,,"solve(2*x^2-4*cos(x)-sin(x),1.1)"
 A200130,0,constant,,,,"-solve(2*x^2-4*cos(x)-3*sin(x),-0.71)"
 A200131,1,constant,,,,"solve(2*x^2-4*cos(x)-3*sin(x),1.3)"
 A200132,0,constant,,,,"-solve(3*x^2-cos(x)-sin(x),-0.41)"
+A200134,1,constant,,,,-(-gamma-log(8)-pi/2*1/tan(3/4*pi)+2*cos(3/2*pi)*log(sin(1/4*pi)))
+A200135,1,constant,,,,-(-gamma-log(10)-pi/2*1/tan(1/5*pi)+2*cos(2/5*pi)*log(sin(1/5*pi))+2*cos(4/5*pi)*log(sin(2/5*pi)))
+A200136,1,constant,,,,-(-gamma-log(10)-pi/2*1/tan(2/5*pi)+2*cos(4/5*pi)*log(sin(1/5*pi))+2*cos(8/5*pi)*log(sin(2/5*pi)))
+A200137,1,constant,,,,-(-gamma-log(10)-pi/2*1/tan(3/5*pi)+2*cos(6/5*pi)*log(sin(1/5*pi))+2*cos(2/5*pi)*log(sin(2/5*pi)))
+A200138,0,constant,,,,-(-gamma-log(10)-pi/2*1/tan(4/5*pi)+2*cos(8/5*pi)*log(sin(1/5*pi))+2*cos(6/5*pi)*log(sin(2/5*pi)))
 A200141,1,recurrence,proven,0 0 0 0 1,1 1 8 5 3 6 5,
+A200212,0,series,,0 1 0 25,,"solve(A=exp(sum(n=1,sum(k=0,n,binomial(n,k)^3*x^k*A^(n-k))*x^n/n)),1)"
+A200215,0,series,,0 1 0 24,,"solve(A=exp(sum(n=1,sum(k=0,n,binomial(n,k)^3*x^k*A^k)*x^n*A^n/n)),1)"
 A200220,0,recurrence,proven,0 3 4 -1 -1 1,1 1 2 6 10 24,
 A200223,0,constant,,,,"-solve(3*x^2-cos(x)-2*sin(x),-0.32)"
 A200224,0,constant,,,,"solve(3*x^2-cos(x)-2*sin(x),0.84)"
@@ -109,10 +125,19 @@ A200302,1,constant,,,,"solve(4*x^2-3*cos(x)-3*sin(x),1.0)"
 A200305,0,constant,,,,"-solve(4*x^2-4*cos(x)-sin(x),-0.74)"
 A200306,0,constant,,,,"solve(4*x^2-4*cos(x)-sin(x),0.90)"
 A200308,1,constant,,,,"solve(4*x^2-4*cos(x)-3*sin(x),1.0)"
+A200309,0,series,,1 1 0 1000,,1/(cos(x)-x)
 A200310,1,recurrence,proven,1 1 -1 1 -1 2 -2,0 1 2 3 5 8 12,
+A200313,0,series,,1 3 0 100,,"solve(A=exp(x^3*A^3/3!),1)"
+A200314,0,series,,1 4 0 100,,"solve(A=exp(x^4*A^4/4!),1)"
+A200315,0,series,,1 5 0 100,,reverse(x*exp((-x^5)/5!))/x
 A200316,1,recurrence,proven,7 -17 19 -10 2,1 2 6 22 84 308,
-A200324,1,formula,,10000000000,,floor(10*(sqrt(A000040(n+1))-sqrt(A000040(n))))
+A200317,1,series,,1 1 0 500,,reverse(x-1+cos(x))
+A200318,1,series,,1 1 0 200,,reverse(1+x-cosh(x))
+A200319,1,series,,1 1 0 500,,reverse(1+x-exp(x^2))
+A200320,1,series,,1 1 0 500,,reverse(1+x-exp(x^2/2))
+A200324,1,formula,,30000000000,,floor(10*(sqrt(A000040(n+1))-sqrt(A000040(n))))
 A200335,1,recurrence,proven,1860497 1860497 -1,137 253772063 472142416783537,
+A200337,0,formula,,500,1,"sum(k=0,n-1,if(xor(n-1,k)<=n-1,a(k)*a(xor(n-1,k)),0))"
 A200338,1,constant,,,,"solve(x^2+1-tan(x),1.1)"
 A200339,1,constant,,,,"solve(x^2+2-tan(x),1.3)"
 A200340,1,constant,,,,"solve(x^2+3-tan(x),1.3)"
@@ -145,6 +170,9 @@ A200366,1,constant,,,,"solve(2*x^2+3*x+1-tan(x),1.4)"
 A200367,1,constant,,,,"solve(2*x^2+3*x+2-tan(x),1.4)"
 A200368,1,constant,,,,"solve(2*x^2+3*x+3-tan(x),1.48)"
 A200369,1,constant,,,,"solve(2*x^2+3*x+4-tan(x),1.49)"
+A200376,0,series,,0 1 0 2000,,1/sqrt(1-10*x^2+x^4/(1-8*x^2))+x/(1-9*x^2)
+A200378,0,series,,0 1 0 200,,"(theta(x,x)*theta(x^3,x^3)+4*x*theta(x^2,(x^2)^3)*theta(x^6,(x^6)^3))^(N+1)/(N+1)"
+A200380,0,series,,1 1 0 5000,,exp(x+x^2-1/6*x^3)
 A200382,1,constant,,,,"solve(2*x^2+4*x+1-tan(x),1.48)"
 A200383,1,constant,,,,"solve(2*x^2+4*x+3-tan(x),1.49)"
 A200384,1,constant,,,,"solve(3*x^2+1-tan(x),1.4)"
@@ -185,7 +213,8 @@ A200423,1,constant,,,,"solve(4*x^2+4*x+3-tan(x),1.5)"
 A200439,1,recurrence,proven,0 1,2 7 3 1,
 A200441,0,recurrence,proven,33 -1,1 33,
 A200442,0,recurrence,proven,31 -1,1 31,
-A200474,5,formula,,10000000000,,floor(10*A001223(n)/log(A000040(n))^2)
+A200474,5,formula,,30000000000,,floor(10*A001223(n)/log(A000040(n))^2)
+A200475,0,series,,0 1 0 200,,"solve(A=(1+x^3*A^6)*(1+x^6*A^12)/((1-x*A^2)*(1-x^4*A^8)),1)"
 A200477,0,constant,,,,"solve(x^2-x+1-tan(x),0.65)"
 A200478,1,constant,,,,"solve(x^2-x+2-tan(x),1.1)"
 A200479,1,constant,,,,"solve(x^2-x+3-tan(x),1.2)"
@@ -213,12 +242,13 @@ A200500,0,constant,,,,"solve(2*x^2-3*x+2-tan(x),0.71)"
 A200501,1,constant,,,,"solve(2*x^2-3*x+3-tan(x),1.1)"
 A200502,1,constant,,,,"solve(2*x^2-3*x+4-tan(x),1.2)"
 A200535,0,recurrence,proven,2 -1,1 1 4 5 9 12 16,
+A200537,0,series,,0 1 0 20000,,(1+x)*(1+x^2)*(1+4*x^2)*(1+4*x^3)/(1-2*x^2)^2
 A200541,0,recurrence,proven,1 4 5 2 -1 1,1 1 4 12 35 104,
 A200543,0,recurrence,proven,2 3 6 -1 0 -1,1 1 2 12 35 117,
 A200561,1,recurrence,proven,-1 2 8,2 -2 6,
 A200562,0,recurrence,proven,-1 2 8,1 -1 3,
 A200563,1,recurrence,proven,-1 2 8,2 6 -2,
-A200564,0,formula,,1000,,(2^(n^2)+2^((n^2+n)/2))/2
+A200564,0,formula,,1500,,(2^(n^2)+2^((n^2+n)/2))/2
 A200584,0,constant,,,,"solve(2*x^2-4*x+1-tan(x),0.21)"
 A200585,0,constant,,,,"solve(2*x^2-4*x+3-tan(x),0.81)"
 A200586,1,constant,,,,"solve(3*x^2-x+2-tan(x),1.4)"
@@ -236,6 +266,7 @@ A200597,0,constant,,,,"solve(3*x^2-4*x+2-tan(x),0.59)"
 A200598,1,constant,,,,"solve(3*x^2-4*x+3-tan(x),1.1)"
 A200599,1,constant,,,,"solve(3*x^2-4*x+4-tan(x),1.3)"
 A200600,1,constant,,,,"solve(4*x^2-x+1-tan(x),1.4)"
+A200601,1,constant,,,,"solve(4*x^2-x+2-tan(x),1.4)"
 A200602,1,constant,,,,"solve(4*x^2-x+3-tan(x),1.4)"
 A200603,1,constant,,,,"solve(4*x^2-x+4-tan(x),1.4)"
 A200604,1,constant,,,,"solve(4*x^2-2*x+1-tan(x),1.4)"
@@ -311,18 +342,30 @@ A200703,0,constant,,,,"solve(1-8*x^2-tan(x),0.29)"
 A200704,0,constant,,,,"solve(1-9*x^2-tan(x),0.28)"
 A200705,0,constant,,,,"solve(1-10*x^2-tan(x),0.26)"
 A200715,0,recurrence,proven,1 -3 1,1 0 0,
+A200716,0,series,,0 1 0 1000,,"solve(A=(1+x*A^3)*(1+x^2*A),1)"
+A200717,0,series,,0 1 1 500,,reverse(x*(1+sqrt(1-4*x*(1+x^2)^2))/(2*(1+x^2)))
+A200718,0,series,,0 1 0 1000,,"solve(A=(1+x*A^2)*(1+x^2*A^6),1)"
+A200719,0,series,,0 1 0 1000,,"solve(A=(1+x*A^2)*(1+x^2*A^5),1)"
 A200724,0,recurrence,proven,35 -1,1 35,
+A200725,0,series,,0 1 0 1000,,"solve(A=(1+x^2)*(1+x*A^3),1)"
 A200728,1,constant,,,,sqrt(385/96)
+A200731,0,series,,0 1 0 1000,,"solve(A=(1+x*A^3)*(1+x^2*A^6),1)"
 A200739,0,recurrence,proven,5 -1 1,1 0 0,
 A200746,1,multiplicative,,,,2^e if p=2; (A000040(primepi(p))*A000040(primepi(p)-1))^e
+A200751,0,series,,0 1 0 2000,,"product(n=1,(1-x^n)^(2^(n-1)))"
 A200752,0,recurrence,proven,3 -1 1,1 0 0,
+A200753,0,series,,0 1 0 1000,,"solve(A=1+(x-x^2)*A^3,1)"
+A200754,0,series,,0 1 0 500,,"solve(A=1+x*A^4-x^2*A^5,1)"
+A200755,0,series,,0 1 0 1000,,"solve(A=1+x*A^3-x^2*A^2,1)"
 A200781,0,recurrence,proven,5 0 -10 5,1 5 25 115,
 A200782,0,recurrence,proven,6 0 -20 15 0 -1,1 6 36 196 1071 5796,
 A200783,0,recurrence,proven,7 0 -35 35 0 -7 1,1 7 49 308 1946 12152 75992,
+A200820,0,series,,1 2 0 500,,1/(1-arctan(1/sqrt(2)*x)^2)
 A200859,0,recurrence,proven,7 -7 -15,-2 1 21,
 A200860,0,recurrence,proven,2 -1,0 682,
 A200862,0,recurrence,proven,2 5 -9,1 2 7,
 A200864,0,recurrence,proven,7 -7 -15,1 7 42,
+A200904,1,series,,1 1 0 390,,"solve(A=x*(2*exp(A)-exp(2*A)),0)"
 A200937,0,recurrence,proven,0 238 0 -8127 0 40868 0 -8127 0 238 0 -1,100 2620 154396 240004 37172564 40080716 7596048140 7694839700 1512067083076 1515423087964 299656796131324 299770801505956,
 A200938,0,recurrence,proven,1 6 -6 -1 1,648 -5400 15336 -20088 100872,
 A200975,1,recurrence,proven,2 -1 0 1 -2 1,1 3 5 7 9 13,

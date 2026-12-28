@@ -3,6 +3,7 @@ A184005,1,recurrence,proven,2 0 -2 1,1 4 9 15,
 A184009,1,recurrence,proven,2 -1 0 0 0 0 1 -2 1,1 3 6 10 15 21 27 35 43,
 A184013,1,recurrence,proven,2 -1 0 0 1 -2 1,1 3 5 7 10 13 17,
 A184017,1,recurrence,proven,2 -1 0 0 0 0 0 0 1 -2 1,1 2 3 5 7 9 12 15 17 21 24,
+A184018,0,series,,0 1 0 5000,,(1-x-x^2-sqrt((1-x-x^2)*(1-5*x-x^2)))/(2*x*(1-x-x^2))
 A184030,1,recurrence,proven,3 0 -6 4,16 40 82 166,
 A184040,1,recurrence,proven,3 0 -6 4,9 21 41 81,
 A184052,0,recurrence,proven,5 -7 -3 16 -14 4,1 2 5 13 30 66,
@@ -18,18 +19,29 @@ A184110,1,formula,,,,n+floor(3*sqrt(n+1))
 A184112,1,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,2 3 4 5 7 9 11 12 15 17,
 A184113,1,formula,,,,n+floor(4*sqrt(n+1))
 A184116,1,formula,,,,n+floor(5*sqrt(n+1))
+A184120,0,series,,0 1 0 2000,,(sqrt(2*x^2+4*x+1)-sqrt(2*x^2+1))/(2*x*sqrt(2*x^2+4*x+1))
 A184160,1,multiplicative,,,,(1+a(primepi(p)))^e
+A184163,0,formula,,7,1 1,a(n-1)^a(n-2)+1
 A184218,1,recurrence,proven,3 -3 1,0 0 0 0 9 14 20,
 A184220,1,recurrence,proven,3 -3 1,0 0 0 0 14 23 34,
 A184327,1,recurrence,proven,6 0 -6 1,1 17 97 577,
 A184334,0,recurrence,proven,1 -1,1 2 2,
 A184336,1,formula,,,,"n+floor(root(3*n,3)-2/3)"
 A184337,0,recurrence,proven,111 -1110 1000,0 81 8811,
-A184357,0,formula,,500,,"sum(k=0,n,binomial(n^2-k^2,n-k)*binomial(k^2,k))"
+A184355,0,series,,0 1 0 100,,"sum(n=0,x^n*(1+x)^(2*n^2-n)/sum(k=0,n-1,binomial(n-1,k)^2*(-x)^k)^n)"
+A184356,0,series,,0 1 0 100,,"sum(n=0,x^n/sum(k=0,n,binomial(n,k)^2*(-x)^k)^n)"
+A184357,0,formula,,700,,"sum(k=0,n,binomial(n^2-k^2,n-k)*binomial(k^2,k))"
 A184358,0,formula,,100000,,((n+1)!)^2/2^n
+A184360,0,series,,0 1 0 200,,"x/reverse(x*sum(n=0,((n+1)!)^2*(x/2)^n))"
+A184362,0,series,,0 1 0 1000000,,"1+sum(n=1,(-1)^n*(n*(3*n-1)/2+1+(n*(3*n+1)/2+1)*x^n)*x^(n*(3*n-1)/2))"
+A184363,0,series,,0 1 0 2000000,,"sum(n=0,(-1)^n*(2*n+1)*(n^2+n+6)/6*x^(n*(n+1)/2))"
+A184365,0,series,,0 1 0 1000000,,"1-sum(n=1,(-1)^n*((n-1)*(3*n+2)+(n+1)*(3*n-2)*x^n)/2*x^(n*(3*n-1)/2))"
+A184366,0,series,,0 1 0 2000000,,"sum(n=0,(-(-1)^n)*(n-2)*(n+3)*(2*n+1)/6*x^(n*(n+1)/2))"
 A184418,0,recurrence,proven,0 2 0 -1,1 2 5 6 10,
-A184423,0,formula,,20000,,(2*n)!*(3*n)!/(n!)^5
-A184424,0,formula,,20000,,"3^n/(n!)^2*product(k=1,n,(6*k-4)*(6*k-5))"
+A184423,0,formula,,30000,,(2*n)!*(3*n)!/(n!)^5
+A184424,0,formula,,30000,,"3^n/(n!)^2*product(k=1,n,(6*k-4)*(6*k-5))"
+A184512,0,series,,0 1 0 1000,,"exp(sum(n=1,x^n/n/sqrt(1-2*(2*x)^n)))"
+A184513,1,series,,0 1 0 1000,,"x*derivative(sum(n=1,x^n/n/sqrt(1-2*(2*x)^n)))"
 A184533,1,recurrence,proven,2 0 -2 1,2 6 13 24 37,
 A184535,1,recurrence,proven,2 -1 0 0 1 -2 1,1 2 5 9 15 21 29 38,
 A184536,1,recurrence,proven,4 -6 4 -1,5 32 108 256 500,
@@ -38,7 +50,7 @@ A184549,0,recurrence,proven,1 0 0 1 -1,0 6 17 23 28,
 A184550,0,recurrence,proven,1 0 0 1 -1,0 6 11 17 28,
 A184551,0,recurrence,proven,1 0 0 1 -1,0 11 17 22 28,
 A184552,0,recurrence,proven,1 0 0 1 -1,0 5 11 22 28,
-A184553,0,formula,,2000,,"sum(k=0,n,binomial(3*n+k,n-k)*binomial(4*n-k,k))"
+A184553,0,formula,,10000,,"sum(k=0,n,binomial(3*n+k,n-k)*binomial(4*n-k,k))"
 A184581,1,formula,,,,floor((n+1/4)*(2+sqrt(2)))
 A184588,1,formula,,,,floor((n+1/2)*exp(1)/(exp(1)-1))
 A184628,1,recurrence,unproven,4 -6 4 -1,2 8 27 64 125,
@@ -53,7 +65,7 @@ A184636,1,recurrence,unproven,3 -3 1,3 8 18 32,
 A184637,1,recurrence,proven,2 -1 1 -2 1,2 6 12 21 33 48 65,
 A184674,1,recurrence,proven,2 0 -2 1,1 2 4 7 10,
 A184676,1,recurrence,proven,2 0 -2 1,1 2 5 7,
-A184731,0,formula,,200,,"sum(k=0,n,binomial(n,k)^(k+1))"
+A184731,0,formula,,700,,"sum(k=0,n,binomial(n,k)^(k+1))"
 A184742,1,formula,,,,floor(n*sqrt(pi)+((-1)/2))
 A184743,1,formula,,,,floor(n*(sqrt(pi)/(sqrt(pi)-1))+((sqrt(pi)/(sqrt(pi)-1))-1)/2)
 A184750,1,recurrence,proven,3 -3 1,0 0 0 0 19 32 48,
@@ -61,6 +73,8 @@ A184809,1,formula,,,,n+floor(sqrt(3/2)*n)
 A184812,1,formula,,,,n+floor(n*sqrt(3)/sqrt(2))+floor(n*sqrt(5)/sqrt(2))
 A184813,1,formula,,,,n+floor(n*sqrt(2)/sqrt(3))+floor(n*sqrt(5)/sqrt(3))
 A184814,1,formula,,,,n+floor(n*sqrt(2)/sqrt(5))+floor(n*sqrt(3)/sqrt(5))
+A184853,0,constant,,,,-stieltjes(9)
+A184854,0,constant,,,,stieltjes(10)
 A184871,1,formula,,,,n+floor(n*log(3)/log(2))+floor(n*log(5)/log(2))
 A184872,1,formula,,,,n+floor(n*log(2)/log(3))+floor(n*log(5)/log(3))
 A184873,1,formula,,,,n+floor(n*log(2)/log(5))+floor(n*log(3)/log(5))
@@ -68,16 +82,16 @@ A184877,0,formula,,200000,,A006882(n)^2
 A184880,0,recurrence,proven,2 1 -6 7 8 -16,1 1 2 -1 1 4,
 A184882,0,recurrence,proven,3 -3 1,1 -7 -23,
 A184884,0,recurrence,proven,1 2 2 -1 1,1 1 2 6 11,
-A184887,0,formula,,20000,,"8^n/(n!)^2*product(k=0,n-1,(16*k+3)*(16*k+5))"
-A184888,0,formula,,20000,,"binomial(2*n,n)*8^n/(n!)^2*product(k=0,n-1,(8*k+3)*(8*k+5))"
-A184889,0,formula,,20000,,"5^n/(n!)^2*product(k=0,n-1,(10*k+2)*(10*k+3))"
-A184890,0,formula,,20000,,"binomial(2*n,n)*5^n/(n!)^2*product(k=0,n-1,(5*k+2)*(5*k+3))"
-A184891,0,formula,,20000,,"5^n/(n!)^2*product(k=0,n-1,(10*k+1)*(10*k+4))"
-A184892,0,formula,,20000,,"binomial(2*n,n)*5^n/(n!)^2*product(k=0,n-1,(5*k+1)*(5*k+4))"
-A184895,0,formula,,20000,,"7^n/(n!)^2*product(k=0,n-1,(14*k+1)*(14*k+6))"
-A184896,0,formula,,20000,,"binomial(2*n,n)*7^n/(n!)^2*product(k=0,n-1,(7*k+1)*(7*k+6))"
-A184897,0,formula,,20000,,"8^n/(n!)^2*product(k=0,n-1,(16*k+1)*(16*k+7))"
-A184898,0,formula,,20000,,"binomial(2*n,n)*8^n/(n!)^2*product(k=0,n-1,(8*k+1)*(8*k+7))"
+A184887,0,formula,,30000,,"8^n/(n!)^2*product(k=0,n-1,(16*k+3)*(16*k+5))"
+A184888,0,formula,,30000,,"binomial(2*n,n)*8^n/(n!)^2*product(k=0,n-1,(8*k+3)*(8*k+5))"
+A184889,0,formula,,30000,,"5^n/(n!)^2*product(k=0,n-1,(10*k+2)*(10*k+3))"
+A184890,0,formula,,30000,,"binomial(2*n,n)*5^n/(n!)^2*product(k=0,n-1,(5*k+2)*(5*k+3))"
+A184891,0,formula,,30000,,"5^n/(n!)^2*product(k=0,n-1,(10*k+1)*(10*k+4))"
+A184892,0,formula,,30000,,"binomial(2*n,n)*5^n/(n!)^2*product(k=0,n-1,(5*k+1)*(5*k+4))"
+A184895,0,formula,,30000,,"7^n/(n!)^2*product(k=0,n-1,(14*k+1)*(14*k+6))"
+A184896,0,formula,,30000,,"binomial(2*n,n)*7^n/(n!)^2*product(k=0,n-1,(7*k+1)*(7*k+6))"
+A184897,0,formula,,30000,,"8^n/(n!)^2*product(k=0,n-1,(16*k+1)*(16*k+7))"
+A184898,0,formula,,30000,,"binomial(2*n,n)*8^n/(n!)^2*product(k=0,n-1,(8*k+1)*(8*k+7))"
 A184901,1,formula,,,,n+floor(n*(((1+sqrt(5))/2)+1)/((1+sqrt(5))/2))+floor(n*(((1+sqrt(5))/2)+2)/((1+sqrt(5))/2))
 A184903,1,formula,,,,n+floor(n*((1+sqrt(5))/2)/(((1+sqrt(5))/2)+2))+floor(n*(((1+sqrt(5))/2)+1)/(((1+sqrt(5))/2)+2))
 A184904,1,formula,,,,"n+floor(n*root(2,3)/sqrt(2))+floor(n*root(2,5)/sqrt(2))"
@@ -87,8 +101,15 @@ A184909,1,formula,,,,"n+floor(n*(root(2,5)^2)/root(2,5))+floor(n*(root(2,5)^3)/r
 A184910,1,formula,,,,"n+floor(n*root(2,5)/(root(2,5)^2))+floor(n*(root(2,5)^3)/(root(2,5)^2))"
 A184911,1,formula,,,,"n+floor(n*root(2,5)/(root(2,5)^3))+floor(n*(root(2,5)^2)/(root(2,5)^3))"
 A184922,1,formula,,,,floor(n*(2+sqrt(2)))-1
-A184937,0,formula,,1000000,3,"binomial(2*n,n)+binomial(2*n-1,n-1)+binomial(2*n+1,n)"
+A184936,0,series,,0 1 0 28,,"solve(A(x/(1-x))=1/(1-x*A-x^2*A^2),1+x)"
+A184937,0,formula,,1500000,3,"binomial(2*n,n)+binomial(2*n-1,n-1)+binomial(2*n+1,n)"
+A184942,0,series,,1 1 0 500,,1/(cos(log(1-x))+sin(log(1-x)))
+A184947,0,series,,1 1 0 1000,,exp(x)*(1-x)^(-x)
+A184949,0,series,,1 1 0 200,,reverse(x*(1-x)^x)/x
 A184959,0,recurrence,proven,1 1,10 9,
+A184972,0,series,,1 1 0 500,,1/(cos(arctanh(x))-sin(arctanh(x)))
+A184975,0,series,,1 1 0 500,,exp((1-sqrt(1-4*log(1+x)))/2)
 A184979,1,formula,,,,n^5%3331
 A184985,1,recurrence,proven,2 -1,0 1 3 4,
+A184990,-1,series,,0 1 1 20000,,"theta(x,x^3)*theta(-x^4,-x^4)/(theta(-x^3,(-x^3)^3)*theta(-x^6,(-x^6)^3))"
 A184997,1,multiplicative,derived,,,(1 if e=1; 2^(e-2)) if p=2; p^(e-1)*(p-2)
