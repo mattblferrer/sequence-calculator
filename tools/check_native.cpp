@@ -8,6 +8,7 @@
 //                                         is 77, which CTest shows as skipped
 //   --tables DIR                          has tables/ in it (default web/data)
 //   --wrong-bfiles FILE                   the b-files that are known to be wrong (default tools/wrong_bfiles.csv)
+//   --wrong-terms FILE                    the same for terms in entries (default tools/wrong_terms.csv)
 
 #include <chrono>
 #include <condition_variable>
@@ -58,6 +59,29 @@ static map<int, WrongBfile> read_wrong_bfiles(const fs::path &path) {
     return found;
 }
 
+// A term in an entry that is known to be wrong (D33).
+struct WrongTerm {
+    Num n, published, computed;
+};
+
+// Lines such as A006447,25,62,124,"why", after one with the names of the columns.
+static map<int, vector<WrongTerm>> read_wrong_terms(const fs::path &path) {
+    map<int, vector<WrongTerm>> found;
+    istringstream lines(read_file(path));
+    string line;
+    getline(lines, line);
+    while (getline(lines, line)) {
+        istringstream row(line);
+        string id, n, published, computed;
+        getline(row, id, ',');
+        getline(row, n, ',');
+        getline(row, published, ',');
+        getline(row, computed, ',');
+        found[stoi(id.substr(1))].push_back({Num(n), Num(published), Num(computed)});
+    }
+    return found;
+}
+
 // One sequence. The threads share its terms in pieces, because a single one would take minutes for some of the long lists.
 struct Check {
     const NativeSequence *native;
@@ -65,6 +89,8 @@ struct Check {
     vector<pair<Num, Num>> terms;  // n and a(n), first those in the b-file
     size_t in_bfile = 0;
     set<size_t> wrong;  // which of the terms
+    vector<WrongTerm> known;  // terms in the entry that are known to be wrong
+    set<size_t> allowed;      // those of them that were found, with exactly these values
     size_t left = 0;    // pieces that aren't done yet
     bool done = false;
 };
@@ -109,6 +135,13 @@ static void prepare(Check &check, const Engine &engine, bool has_bfile, const fs
         check.terms.push_back({native.offset + (ll)i, published->terms[i]});
 }
 
+static bool is_known(const Check &check, size_t i, const Num &computed) {
+    const auto &[n, published] = check.terms[i];
+    return i >= check.in_bfile && any_of(check.known.begin(), check.known.end(), [&](const WrongTerm &term) {
+        return term.n == n && term.published == published && term.computed == computed;
+    });
+}
+
 static void run(const Piece &piece, mutex &lock) {
     Check &check = *piece.check;
     try {
@@ -129,7 +162,7 @@ static void run(const Piece &piece, mutex &lock) {
                                            : compute(n, limits);
             if (term != value) {
                 lock_guard<mutex> guard(lock);
-                check.wrong.insert(i);
+                (is_known(check, i, term) ? check.allowed : check.wrong).insert(i);
             }
         }
     }
@@ -160,7 +193,7 @@ static vector<Piece> split(Check &check) {
 }
 
 // Takes the wrong terms of a b-file that is known to be wrong out of those that count, and says how many there are. If
-// they aren't exactly the ones that are known, the sequence fails. The terms in the entry always count.
+// they aren't exactly the ones that are known, the sequence fails.
 static void allow(Check &check, const WrongBfile &known) {
     const auto entry = check.wrong.lower_bound(check.in_bfile);
     const ll wrong = distance(check.wrong.begin(), entry);
@@ -174,15 +207,27 @@ static void allow(Check &check, const WrongBfile &known) {
     check.wrong.erase(check.wrong.begin(), entry);
 }
 
+// The same for terms in the entry. If the OEIS corrects one, the sequence fails until the list is corrected too.
+static void allow_terms(Check &check) {
+    if (check.allowed.size() == check.known.size())
+        check.text += std::to_string(check.known.size()) + " of them known to be wrong in the entry, ";
+    else check.problem = "the wrong terms in the entry aren't those that tools/wrong_terms.csv says";
+}
+
 // Checks the sequences on all cores, and prints them in order. Each thread takes the next piece of a sequence that is
 // open. If there is none, it opens the next one. So none of them waits for a slow sequence, and only a few are open at a
 // time: the b-files of all of them together may not fit in memory.
 class Checker {
 public:
     Checker(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference,
-            const set<string> &with_bfile, const map<int, WrongBfile> &wrong_bfiles)
+            const set<string> &with_bfile, const map<int, WrongBfile> &wrong_bfiles,
+            const map<int, vector<WrongTerm>> &wrong_terms)
         : engine(engine), reference(reference), with_bfile(with_bfile), wrong_bfiles(wrong_bfiles), checks(sequences.size()) {
-        for (size_t i = 0; i < checks.size(); i++) checks[i].native = sequences[i];
+        for (size_t i = 0; i < checks.size(); i++) {
+            checks[i].native = sequences[i];
+            if (const auto known = wrong_terms.find(sequences[i]->id); known != wrong_terms.end())
+                checks[i].known = known->second;
+        }
     }
 
     int run_all() {  // how many failed
@@ -232,6 +277,7 @@ private:
     void finish(Check &check) {
         const auto known = wrong_bfiles.find(check.native->id);
         if (known != wrong_bfiles.end() && check.problem.empty()) allow(check, known->second);
+        if (!check.known.empty() && check.problem.empty()) allow_terms(check);
         check.text += check.problem.empty() ? std::to_string(check.wrong.size()) + " wrong" : check.problem;
         failed += !check.wrong.empty() || !check.problem.empty();
         terms += check.terms.size();
@@ -255,7 +301,7 @@ private:
 };
 
 static int check_all(const Engine &engine, const vector<const NativeSequence *> &sequences, const fs::path &reference,
-                     const map<int, WrongBfile> &wrong_bfiles) {
+                     const map<int, WrongBfile> &wrong_bfiles, const map<int, vector<WrongTerm>> &wrong_terms) {
     set<string> with_bfile;
     istringstream listed(read_file(reference / "bfiles.txt"));
     for (string id; listed >> id;) with_bfile.insert(id);
@@ -263,7 +309,7 @@ static int check_all(const Engine &engine, const vector<const NativeSequence *> 
         cout << "there is no bfiles.txt in " << reference.string() << ": run scripts/import_oeis.py\n";
         return 1;
     }
-    Checker checker(engine, sequences, reference, with_bfile, wrong_bfiles);
+    Checker checker(engine, sequences, reference, with_bfile, wrong_bfiles, wrong_terms);
     const int failed = checker.run_all();
     cout << checker.terms << " terms compared\n" << sequences.size() << " checked, " << failed << " failed\n";
     return failed ? 1 : 0;
@@ -320,11 +366,11 @@ static vector<const NativeSequence *> read_list(const Engine &engine, const stri
 
 int main(int argc, char **argv) {
     map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"},
-                                {"--wrong-bfiles", "tools/wrong_bfiles.csv"}};
+                                {"--wrong-bfiles", "tools/wrong_bfiles.csv"}, {"--wrong-terms", "tools/wrong_terms.csv"}};
     for (int i = 1; i < argc; i += 2) {
         if (!options.count(argv[i]) || i + 1 == argc) {
             cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR] "
-                    "[--wrong-bfiles FILE]\n";
+                    "[--wrong-bfiles FILE] [--wrong-terms FILE]\n";
             return 2;
         }
         options[argv[i]] = argv[i + 1];
@@ -349,5 +395,6 @@ int main(int argc, char **argv) {
     for (const NativeSequence *native : sequences)
         for (vector<string> paths; !(paths = engine.missing_files(native->id)).empty();)
             for (const string &path : paths) engine.add_file(path, read_file(reference / path));
-    return check_all(engine, sequences, reference, read_wrong_bfiles(options["--wrong-bfiles"]));
+    return check_all(engine, sequences, reference, read_wrong_bfiles(options["--wrong-bfiles"]),
+                     read_wrong_terms(options["--wrong-terms"]));
 }

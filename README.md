@@ -15,7 +15,8 @@ far beyond the ones that are published. It covers more than 59,000 sequences.
 
 The algorithms are written in C++20 and compiled to WebAssembly. Before a sequence is added, its algorithm has to match
 every term in its OEIS entry, and in its longer list of terms, the b-file. The few b-files that are wrong themselves are
-listed in [`tools/wrong_bfiles.csv`](tools/wrong_bfiles.csv).
+listed in [`tools/wrong_bfiles.csv`](tools/wrong_bfiles.csv), and wrong terms in entries in
+[`tools/wrong_terms.csv`](tools/wrong_terms.csv).
 
 ## On the command line
 

@@ -30,6 +30,7 @@ add_test_in_parts(rational_fractions 8)
 add_test_in_parts(factor_sequences 22)
 add_test_in_parts(factor_values 11)
 add_test_in_parts(digit_sequences 17)
+add_test_in_parts(automata 25)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -102,5 +103,6 @@ set_tests_properties(page PROPERTIES SKIP_RETURN_CODE 77)
 
 add_test(NAME published_terms COMMAND check_native
          --reference ${CMAKE_SOURCE_DIR}/reference --tables ${CMAKE_SOURCE_DIR}/web/data
-         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv)
+         --wrong-bfiles ${CMAKE_SOURCE_DIR}/tools/wrong_bfiles.csv
+         --wrong-terms ${CMAKE_SOURCE_DIR}/tools/wrong_terms.csv)
 set_tests_properties(published_terms PROPERTIES SKIP_RETURN_CODE 77)
