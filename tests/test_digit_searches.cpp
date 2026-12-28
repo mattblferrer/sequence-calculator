@@ -43,29 +43,6 @@ string written(const vector<ll> &digits) {
     return text.empty() ? "0" : text;
 }
 
-// For a long list, where each term alone computes the list again: the list, and a few terms alone
-void check_list(int id, const vector<Num> &expected) {
-    const NativeSequence &sequence = *find_native(id);
-    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
-    CHECK_EQUAL(listed.size(), expected.size());
-    for (size_t i = 0; i < min(listed.size(), expected.size()); i++)
-        if (listed[i] != expected[i]) {
-            cerr << a_number(id) << " at n = " << sequence.offset + (ll)i << "\n";
-            CHECK_EQUAL(listed[i].to_string(), expected[i].to_string());
-            break;
-        }
-    for (size_t i = 0; i < expected.size(); i += expected.size() / 5 + 1)
-        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
-}
-
-// all numbers up to the bound that belong to the sequence
-void check_all_up_to(int id, ll bound, const function<bool(ll n)> &belongs) {
-    vector<Num> expected;
-    for (ll n = 1; n <= bound; n++)
-        if (belongs(n)) expected.push_back(n);
-    check_list(id, expected);
-}
-
 const vector<ll> LARGE{1234567890123456789, 999999999999999999, 1000000000000000001, 4611686018427387904, LLONG_MAX};
 
 // ---- the digits of n ----

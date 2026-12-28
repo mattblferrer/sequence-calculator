@@ -537,16 +537,6 @@ static void test_step_by_step() {
         if (terms[i].is_odd() && prime(terms[i].small())) CHECK(terms[i - 1] == terms[i] * 2 && terms[i + 1] == terms[i] * 3);
 }
 
-// compares all terms from one calculation, and only some that are computed alone, as each takes about as long
-static void check_list(int id, const vector<Num> &expected) {
-    const NativeSequence &sequence = *find_native(id);
-    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
-    CHECK(listed.size() == expected.size());
-    for (size_t i = 0; i < expected.size(); i++) CHECK_EQUAL(listed.at(i).to_string(), expected[i].to_string());
-    for (size_t i = expected.size(); i > 0; i /= 2)
-        CHECK_EQUAL(term(id, sequence.offset + (ll)i - 1).to_string(), expected[i - 1].to_string());
-}
-
 // RC-1: recurrences straight from their definitions
 static void test_recurrences() {
     // A002987 by trying every number, as long as they are small, and later the congruences with all earlier terms

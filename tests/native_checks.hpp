@@ -43,6 +43,29 @@ inline void check_search(int id, ll first, ll bound, const function<bool(ll n)> 
     check_terms(id, expected);
 }
 
+// For a long list, where each term alone computes the list again: the list, and a few terms alone
+inline void check_list(int id, const vector<Num> &expected) {
+    const NativeSequence &sequence = *find_native(id);
+    const vector<Num> listed = sequence.list(sequence.offset + (ll)expected.size() - 1, no_limits);
+    CHECK_EQUAL(listed.size(), expected.size());
+    for (size_t i = 0; i < min(listed.size(), expected.size()); i++)
+        if (listed[i] != expected[i]) {
+            cerr << a_number(id) << " at n = " << sequence.offset + (ll)i << "\n";
+            CHECK_EQUAL(listed[i].to_string(), expected[i].to_string());
+            break;
+        }
+    for (size_t i = expected.size(); i > 0; i /= 2)
+        CHECK_EQUAL(term(id, sequence.offset + (ll)i - 1).to_string(), expected[i - 1].to_string());
+}
+
+// all numbers up to the bound that belong to the sequence
+inline void check_all_up_to(int id, ll bound, const function<bool(ll n)> &belongs, ll first = 1) {
+    vector<Num> expected;
+    for (ll n = first; n <= bound; n++)
+        if (belongs(n)) expected.push_back(n);
+    check_list(id, expected);
+}
+
 inline vector<ll> divisors_of(ll n) {
     vector<ll> divisors;
     for (ll d = 1; d <= n; d++)
