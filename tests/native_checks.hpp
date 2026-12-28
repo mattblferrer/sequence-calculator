@@ -54,8 +54,8 @@ inline void check_list(int id, const vector<Num> &expected) {
             CHECK_EQUAL(listed[i].to_string(), expected[i].to_string());
             break;
         }
-    for (size_t i = 0; i < expected.size(); i += expected.size() / 5 + 1)
-        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
+    for (size_t i = expected.size(); i > 0; i /= 2)
+        CHECK_EQUAL(term(id, sequence.offset + (ll)i - 1).to_string(), expected[i - 1].to_string());
 }
 
 // all numbers up to the bound that belong to the sequence
