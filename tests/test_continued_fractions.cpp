@@ -173,10 +173,11 @@ static void test_rows() {
     CHECK(*sequence("terms 1", "pi", 1).largest == 149999);
     CHECK(*sequence("terms 0", "e").largest == 39999);
     CHECK(*sequence("terms 0", "e+pi").largest == 149999);
-    CHECK(*sequence("terms 0", "tanh(1/2)").largest == 1699);
-    CHECK(*sequence("terms 0", "tanh(tanh(1))").largest == 13583);
+    CHECK(*sequence("terms 0", "tanh(1/2)").largest == 5999);
+    CHECK(*sequence("terms 0", "tanh(tanh(1))").largest == 48514);
     CHECK(*sequence("terms 0", "sqrt(e)").largest == 39999);
-    CHECK(*sequence("terms 0", "exp(pi)").largest == 38811);
+    CHECK(*sequence("terms 0", "exp(pi)").largest == 149999);
+    CHECK(*sequence("terms 0", "gamma").largest == 55112);
     CHECK(*sequence("numerators -2", "pi", 1).largest == 20002);
     CHECK(*sequence("terms 0", "khinchin").largest == 5820);
     // a fraction has no more terms, but the calculator can't know that it is one
