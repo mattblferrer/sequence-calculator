@@ -625,9 +625,6 @@ string say_10(const string &term, ll, Limits &) { return say(term, 10); }
 string say_3(const string &term, ll, Limits &) { return say(term, 3); }
 string say_2(const string &term, ll, Limits &) { return say(term, 2); }
 
-// A006711: reads the term before from the right: https://oeis.org/A006711
-string say_from_right(const string &term, ll, Limits &) { return say(reversed(term), 10); }
-
 // A006937 and A006938: the term before in binary: https://oeis.org/A006938
 string in_binary(const string &term, ll, Limits &limits) { return written_in_base(Num(term), 2, limits).to_string(); }
 
