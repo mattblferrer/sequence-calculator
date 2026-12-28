@@ -1,17 +1,58 @@
 # AI use
 
 AI tools wrote most of this project, directed by the developer, who makes the decisions and merges the changes.
-This is which tool and model made what. The titles of the pull requests name their checklist items.
+This is which tool and model made what, and what it cost. The titles of the pull requests name their checklist items.
 
-| Pull requests | Tool | Model |
-|---|---|---|
-| #1 - #47 | Claude Code | Claude Opus 5.6 and 5.5 |
+| Pull request | Tool | Model | Cost at API prices (USD) |
+|---|---|---|---|
+| #1 | Claude Code | Claude Opus 5.6 | not recorded |
+| #2 | Claude Code | Claude Opus 5.6 and 5.5 | 8.77 |
+| #3 | Claude Code | Claude Opus 5.6 | not recorded |
+| #4 | Claude Code | Claude Opus 5.6 | 2.69 |
+| #5 | Claude Code | Claude Opus 5.6 and Haiku 5.5 | 8.03 |
+| #6 | Claude Code | Claude Opus 5.6 | 0.94 |
+| #7 | Claude Code | Claude Opus 5.6 | 45.47 |
+| #8 | Claude Code | Claude Opus 5.6 and Haiku 5.5 | 22.76 |
+| #9 | Claude Code | Claude Opus 5.6 | 13.54 |
+| #10 | Claude Code | Claude Opus 5.6 | in another row |
+| #11 | Claude Code | Claude Opus 5.6 | 14.46 |
+| #12 | Claude Code | Claude Opus 5.6 | in another row |
+| #13 | Claude Code | Claude Opus 5.6 and 5.5 | 44.90 |
+| #14 | Claude Code | Claude Opus 5.6 and 5.5 | 10.63 |
+| #15 | Claude Code | Claude Opus 5.6 | 6.04 |
+| #16 | Claude Code | Claude Opus 5.6 | 5.23 |
+| #17 | Claude Code | Claude Opus 5.6 | 8.52 |
+| #18 | Claude Code | Claude Opus 5.6 | 6.01 |
+| #19 | Claude Code | Claude Opus 5.6 | 1.16 |
+| #20 | Claude Code | Claude Opus 5.6 | 1.20 |
+| #21 | Claude Code | Claude Opus 5.6 | 5.41 |
+| #22 | Claude Code | Claude Opus 5.6 | 2.56 |
+| #23 | Claude Code | Claude Opus 5.6 | 3.19 |
+| #24 | Claude Code | Claude Opus 5.6 and Haiku 5.5 | 7.82 |
+| #25 | Claude Code | Claude Opus 5.6 | 2.87 |
+| #26 | Claude Code | Claude Opus 5.6 | 2.47 |
+| #27 | Claude Code | Claude Opus 5.6 | 3.32 |
+| #28 | Claude Code | Claude Opus 5.6 | 0.59 |
+| #29 | Claude Code | Claude Opus 5.6 | 4.53 |
+| #30 | Claude Code | Claude Opus 5.6 | 6.71 |
+| #31 | Claude Code | Claude Opus 5.6 | 8.48 |
+| #32 | Claude Code | Claude Opus 5.6 | 29.04 |
+| #33 | Claude Code | Claude Opus 5.6 | 24.07 |
+| #34 | Claude Code | Claude Opus 5.6 | 0.83 |
+| #35 | Claude Code | Claude Opus 5.6 and 5.5 | 38.07 |
+| #36 | Claude Code | Claude Opus 5.6 | 9.78 |
+| #37 | Claude Code | Claude Opus 5.6 and 5.5 | 16.21 |
+| #38 | Claude Code | Claude Opus 5.6 | 8.26 |
+| #39 | Claude Code | Claude Opus 5.6 | 3.29 |
+| #40 | Claude Code | Claude Opus 5.6 and 5.5 | 10.81 |
+| #41 | Claude Code | Claude Opus 5.6 and 5.5 | 13.09 |
+| #42 | Claude Code | Claude Opus 5.6 | 3.40 |
+| #43 | Claude Code | Claude Opus 5.6 | 2.22 |
+| #44 | Claude Code | Claude Opus 5.6 | 4.29 |
+| #45 | Claude Code | Claude Opus 5.6 | 0.33 |
+| #46 | Claude Code | Claude Opus 5.6 | 26.98 |
+| #47 | Claude Code | Claude Opus 5.6 | 4.81 |
 
-## Cost
-
-| Until | Cost at API prices |
-|---|---|
-| December 28, 2026 | about $500 |
-
-This is the sum of the estimates that Claude Code shows for its five cloud sessions, not a bill. It includes work that
-isn't merged yet. The first sessions, on the developer's computer, aren't in it.
+The costs are estimates from the logs of Claude Code, not a bill. The logs only say which branch was checked out, so work on
+two pull requests at once is divided by time. #1 and #3 were made on the developer's computer. #10 and #12 are in the sum of
+another pull request, probably #7.
