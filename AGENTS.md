@@ -343,12 +343,14 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
-- `docs/AI_USE.md` lists which AI tool and model made which pull requests, and what that cost. If you are an AI, write the
-  row of your pull request yourself, before you say that it is finished: `python scripts/ai_use.py 48` makes
-  `docs/ai_use/48.md` from the log of Claude Code. For another tool, write the row by hand with the same columns, naming
-  the specific model (such as `Gemini Neon`, not just `Gemini`) and noting which model did what if more than one was used.
-  Commit that on the branch. Don't add it to the table, because all pull requests would conflict there: the full check
-  does. Nothing about it goes into the text of the pull request.
+- `docs/AI_USE.md` lists which AI tool, model, and effort level made which pull requests, and what that cost. If you are
+  an AI, write the row of your pull request yourself, before you say that it is finished: `python scripts/ai_use.py 48
+  --effort High` makes `docs/ai_use/48.md` from the log of Claude Code. For another tool, write the row by hand with the
+  same columns, naming the specific model (such as `Gemini Neon`, not just `Gemini`), its effort level (`Low`, `Medium`,
+  or `High`), and noting which model did what if more than one was used. When a row lists more than one model, list one
+  effort level per model in the same order, comma-separated (such as `High, High` or `High, Low`). Commit that on the
+  branch. Don't add it to the table, because all pull requests would conflict there: the full check does. Nothing about
+  it goes into the text of the pull request.
 - Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
