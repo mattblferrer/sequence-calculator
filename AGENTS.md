@@ -336,8 +336,10 @@ it in WSL. GitHub Actions runs both.
 - Every open subtask in `docs/CHECKLIST.md` has its own ID (such as `P9.11.1`), is scoped to **one pull request**, and is
   tagged with **one effort level** (`Light`, `Standard`, or `Deep`), mapped there to recommended OpenAI, Anthropic, and
   Google models (D34). Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
-  steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each (and keep families after
-  batch 1 to one batch per pull request).
+  steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each. After batch 1 of a family,
+  prefer whole-family table/pattern passes (one PR per major pattern class or engine extension), then multi-batch PRs
+  (3 to 5 batches, ~300 to 500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a
+  D30-style cutoff once diminishing-return one-offs remain.
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.
