@@ -213,8 +213,25 @@ def test_chosen_sequences():
     chosen = finish.sample(ledger)
     assert [sum(low <= int(id[1:]) < high for id in chosen) for low, high in ((1, 11), (100, 200), (1000, 2000))] \
         == [10, 20, 40] and len(chosen) == 70
+    # compiled-in IDs already checked on merged branches are sampled just like ledger sequences
+    extra = {f"A{id:06}" for id in range(3000, 3050)}
+    with_extra = finish.sample(ledger, extra)
+    assert sum(1000 <= int(id[1:]) < 3050 for id in with_extra) == 42  # 1050 // 25 = 42
     ledger[5000] = families.Row("x-hard")
     assert finish.count_by_family({"A000100", "A000001", "A000101", "A005000"}, ledger) == {"FM": 2, "SR": 1, "x-hard": 1}
+
+
+@in_repository
+def test_checked_compiled(repo):
+    assert finish.checked_compiled("main", repo.folder) == set()
+    repo.save({
+        "docs/to_finish/a.json": json.dumps({"changes": "1", "compiled": ["A000001", "A000002"]}),
+        "docs/to_finish/b.json": json.dumps({"changes": "2", "new": {"DF": 1}}),
+    })
+    repo.git("switch", "--quiet", "--create", "branch")
+    repo.save({"docs/to_finish/branch.json": json.dumps({"changes": "3", "compiled": ["A000003"]})})
+    # reads origin/main ("main" here), so the branch's own record doesn't exclude its own sequences
+    assert finish.checked_compiled("main", repo.folder) == {"A000001", "A000002"}
 
 
 def test_steps():
@@ -259,7 +276,7 @@ def test_titles_of_commits(repo):
 
 
 if __name__ == "__main__":
-    for test in (test_ready, test_ready_after_full_check, test_prod, test_merge, test_chosen_sequences, test_steps,
-                 test_titles, test_titles_of_commits):
+    for test in (test_ready, test_ready_after_full_check, test_prod, test_merge, test_chosen_sequences,
+                 test_checked_compiled, test_steps, test_titles, test_titles_of_commits):
         test()
     print("finish tests passed")
