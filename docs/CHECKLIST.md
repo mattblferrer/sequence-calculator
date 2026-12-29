@@ -6,7 +6,7 @@ Legend: `[ ]` to do · `[x]` done · **Gate** = run the tests, summarize what ch
 
 A sequence or batch is only done when every term matches the OEIS (D18).
 
-This file has the phases. P7 is phase 7, and P7.4 is its fourth step. IDs never change, so new steps go at the end of a phase. The checklist of every sequence, by family and in batches of 100, is in [families/README.md](families/README.md).
+This file has the phases. P7 is phase 7, P7.4 is its fourth step, and P9.11.1 is the first subtask of P9.11. IDs never change, so new steps go at the end of a phase and new subtasks at the end of a step. The checklist of every sequence, by family and in batches of 100, is in [families/README.md](families/README.md).
 
 ## Effort levels and pull request sizing
 
@@ -98,61 +98,61 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.17 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
-  - [x] `FF-1` and `FF-2` (#37, #40)
-  - [ ] Remaining `FF` batches (`FF-3` onward, one batch per PR) — **Standard**
-  - [x] `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
-  - [ ] Remaining `DF` batches (`DF-7` onward, one batch per PR) — **Standard**
+  - [x] **P9.5.1** `FF-1` and `FF-2` (#37, #40)
+  - [ ] **P9.5.2** Remaining `FF` batches (`FF-3` onward, one batch per PR) — **Standard**
+  - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
+  - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` onward, one batch per PR) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
-  - [ ] `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `PS` batches (`PS-2` to `PS-164`, one batch or table pass per PR) — **Standard**
-  - [ ] `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `NS` batches (`NS-2` to `NS-353`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
-  - [ ] `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `TF` batches (`TF-2` onward, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` onward, one batch or table pass per PR) — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
-  - [ ] `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `TR` batches (`TR-2` to `TR-269`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
-  - [ ] `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `PT` batches (`PT-2` to `PT-115`, one batch or table pass per PR) — **Standard**
-  - [ ] `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `WL` batches (`WL-2` to `WL-129`, one batch or table pass per PR) — **Standard**
-  - [ ] `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `GT` batches (`GT-2` to `GT-369`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.9.6** Remaining `GT` batches (`GT-2` to `GT-369`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
-  - [ ] `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `PW` batches (`PW-2` to `PW-54`, one batch or table pass per PR) — **Standard**
-  - [ ] `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `CT` batches (`CT-2` to `CT-193`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.10.2** Remaining `PW` batches (`PW-2` to `PW-54`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.10.3** `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.10.4** Remaining `CT` batches (`CT-2` to `CT-193`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
-  - [ ] `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `VS` batches (`VS-2` to `VS-173`, one batch or table pass per PR) — **Standard**
-  - [ ] `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `IT` batches (`IT-2` to `IT-28`, one batch or table pass per PR) — **Standard**
-  - [ ] `GR-1`: greedy/self-describing engine and batch 1 (**Gate**) — **Deep**
-  - [ ] Remaining `GR` batches (`GR-2` to `GR-25`, one batch or table pass per PR) — **Standard**
-  - [x] `CA-1`: first batch of cellular automata (#48)
-  - [ ] `CA` table-driven 1D/2D rules (PR #56 open) — **Deep**
-  - [ ] Remaining hand-coded `CA` batches (one batch per PR) — **Standard**
+  - [ ] **P9.11.1** `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.11.2** Remaining `VS` batches (`VS-2` to `VS-173`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.11.3** `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.11.4** Remaining `IT` batches (`IT-2` to `IT-28`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.11.5** `GR-1`: greedy/self-describing engine and batch 1 (**Gate**) — **Deep**
+  - [ ] **P9.11.6** Remaining `GR` batches (`GR-2` to `GR-25`, one batch or table pass per PR) — **Standard**
+  - [x] **P9.11.7** `CA-1`: first batch of cellular automata (#48)
+  - [ ] **P9.11.8** `CA` table-driven 1D/2D rules (PR #56 open) — **Deep**
+  - [ ] **P9.11.9** Remaining hand-coded `CA` batches (one batch per PR) — **Standard**
 - [ ] **P9.12** Unsorted (UN): move each one to a family
-  - [ ] Add classification rules to `scripts/families.py` for recurring `UN` patterns — **Standard**
-  - [ ] Move remaining `UN` batches to their families with `families.py move` (one batch or pass per PR) — **Light**
+  - [ ] **P9.12.1** Add classification rules to `scripts/families.py` for recurring `UN` patterns — **Standard**
+  - [ ] **P9.12.2** Move remaining `UN` batches to their families with `families.py move` (one batch or pass per PR) — **Light**
 - [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
 - [ ] **P9.16** The about 5,400 power series that P9.1 left out. See [NOTES.md](../NOTES.md), under "All batches"
-  - [ ] Theta series of arbitrary quadratic forms (vector counting) — **Deep**
-  - [ ] McKay-Thompson series and mock theta functions — **Deep**
-  - [ ] Systems of coupled generating-function equations with multiple unknown series — **Deep**
-  - [ ] Constant terms of products and negative-power (`1/x`) shifts — **Deep**
-  - [ ] Extend `oeis_series.py` for unread/misread generating functions — **Standard**
-  - [ ] Re-run `power_series.py SR` once missing referenced sequences become native — **Light**
+  - [ ] **P9.16.1** Theta series of arbitrary quadratic forms (vector counting) — **Deep**
+  - [ ] **P9.16.2** McKay-Thompson series and mock theta functions — **Deep**
+  - [ ] **P9.16.3** Systems of coupled generating-function equations with multiple unknown series — **Deep**
+  - [ ] **P9.16.4** Constant terms of products and negative-power (`1/x`) shifts — **Deep**
+  - [ ] **P9.16.5** Extend `oeis_series.py` for unread/misread generating functions — **Standard**
+  - [ ] **P9.16.6** Re-run `power_series.py SR` once missing referenced sequences become native — **Light**
 - [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
-  - [ ] Big-integer primality and factoring above 2^63 for `FM` and `RC` — **Deep**
-  - [ ] Formula language extensions: constants by A-number (Beatty sequences), piecewise conditions, real powers with real exponents, and Gamma of other fractions — **Deep**
-  - [ ] Extend `oeis_closed_forms.py` and `oeis_rules.py` for unread formulas and word rules (least/smallest, conditions, digits) — **Standard**
-  - [ ] Re-run `formulas.py FM` and `formulas.py RC` once missing referenced sequences become native — **Light**
+  - [ ] **P9.17.1** Big-integer primality and factoring above 2^63 for `FM` and `RC` — **Deep**
+  - [ ] **P9.17.2** Formula language extensions: constants by A-number (Beatty sequences), piecewise conditions, real powers with real exponents, and Gamma of other fractions — **Deep**
+  - [ ] **P9.17.3** Extend `oeis_closed_forms.py` and `oeis_rules.py` for unread formulas and word rules (least/smallest, conditions, digits) — **Standard**
+  - [ ] **P9.17.4** Re-run `formulas.py FM` and `formulas.py RC` once missing referenced sequences become native — **Light**
 
 **Gate** after the first batch of each family, and after each family.
 

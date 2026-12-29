@@ -11,8 +11,8 @@ AREAS = "native", "num", "engine", "cli", "web", "scripts", "tools", "tests", "b
 MOST_CHARACTERS = 72
 FAMILY = "|".join(sorted(families.CODES.values()))
 FORMAT = re.compile(rf"(?:(?P<family>{FAMILY})(?:-\d+)?|{'|'.join(AREAS)}): [A-Z].*[^.\s]")
-# a step of the checklist, a batch, a sequence or a decision
-ID = rf"(?:P\d+\.\d+|(?:{FAMILY})-\d+|A\d{{6}}|D\d+)"
+# a step or subtask of the checklist, a batch, a sequence or a decision
+ID = rf"(?:P\d+\.\d+(?:\.\d+)?|(?:{FAMILY})-\d+|A\d{{6}}|D\d+)"
 ENDS_WITH_IDS = re.compile(rf" \({ID}(?:, {ID})*\)$")
 
 

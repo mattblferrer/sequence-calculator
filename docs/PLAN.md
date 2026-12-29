@@ -16,12 +16,13 @@ Use these everywhere, in conversation too, instead of describing what is meant.
 |---|---|---|
 | P7 | Phase 7 | [CHECKLIST.md](CHECKLIST.md) |
 | P7.4 | Step 4 of phase 7 | [CHECKLIST.md](CHECKLIST.md) |
+| P9.11.1 | Subtask 1 of step 11 of phase 9 | [CHECKLIST.md](CHECKLIST.md) |
 | LR | A family, here linear recurrences | [families/README.md](families/README.md) has all 23 codes |
 | LR-12 | Batch 12 of that family | [families/README.md](families/README.md), and the ledger |
 | D11 | Decision 11 | [DECISIONS.md](DECISIONS.md) |
 | A000045 | A sequence | The OEIS |
 
-IDs never change and are never used again for something else. New steps go at the end of their phase.
+IDs never change and are never used again for something else. New steps go at the end of their phase, and new subtasks at the end of their step.
 
 ---
 
