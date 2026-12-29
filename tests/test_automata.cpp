@@ -644,15 +644,20 @@ void test_plane() {
         turned_on.push_back(turned), born.push_back(new_cells);
     }
     check_terms(72272, of_parity);
+    vector<Num> sum_parity;
+    Num running = 0;
+    for (const Num &count : of_parity) running = running + count, sum_parity.push_back(running);
+    check_terms(253908, sum_parity);
     check_terms(79317, on_now);
     check_terms(79316, in_quadrant);
     turned_on.pop_back(), born.pop_back();
     check_terms(79315, turned_on);
     check_terms(79314, born);
-    // the sums of powers of 3 far out, against the change from one stage to the next
+    // the sums of powers of 3 and Rule 614 far out, against the change from one stage to the next
     for (ll n = 987654321012; n < 987654321012 + 20; n++) {
         const Num turned_off = n % 2 ? Num(0) : term(79315, n);  // all that the stage before turned ON, for odd stages
         CHECK(term(79317, n) - term(79317, n - 1) == term(79315, n + 1) - turned_off);
+        CHECK(term(253908, n) - term(253908, n - 1) == term(72272, n));
     }
 }
 

@@ -7,6 +7,7 @@
 //     A009006,0,series,,1 1 0 1000,,1+tan(x)
 //     A019609,1,constant,,,,pi*e
 //     A002485,0,fraction,,numerators -2,,pi
+//     A248860,0,automaton,,2d 483 on,,
 //
 // Which columns are used depends on the kind. A multiplicative function has the status derived if its formula isn't in the
 // OEIS. A formula with commas is in quotation marks.
@@ -55,10 +56,11 @@ NativeSequence read_table_row(const string &line) {
         else if (kind == "series") sequence = read_generating_function(row);
         else if (kind == "constant") sequence = read_constant(row);
         else if (kind == "fraction") sequence = read_continued_fraction(row);
+        else if (kind == "automaton") sequence = read_automaton(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
-        sequence.from_oeis = row.status != "derived";  // a formula that we derived, because the OEIS has none
+        sequence.from_oeis = kind != "automaton" && row.status != "derived";  // a formula that we derived, because the OEIS has none
         return sequence;
     }
     catch (const exception &error) {
