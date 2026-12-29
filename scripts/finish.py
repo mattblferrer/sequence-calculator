@@ -7,9 +7,10 @@ undo it. The steps are
   1. merge origin/main. If there are conflicts, it stops: resolve them, "git add" the files, and run it again
   2. build, and run the tests
   3. try the steps in docs/to_finish/, get the b-files, and run check_native on the sequences that they changed, on new
-     ones, and on the sample
-  4. undo what the steps wrote, and record in docs/to_finish/ that these changes were checked, and how many sequences of
-     each family are native now but not in the ledger yet, with those in the code of others merged before
+     compiled-in ones of this branch, and on the sample (including a sample of compiled-in ones already checked by
+     merged branches in docs/to_finish/)
+  4. undo what the steps wrote, and record in docs/to_finish/ that these changes were checked, how many new sequences
+     this branch adds to each family, and any new compiled-in IDs it added
   5. commit. It never pushes
 If anything fails, it stops and says why. Run it again after fixing that. The files that the steps make, the site data
 and the ledger only change in the next full check, see full_check.py. Otherwise, all branches would conflict in them.
@@ -163,12 +164,25 @@ def different(before, after):
     return {sequence for sequence in before.keys() | after.keys() if before.get(sequence) != after.get(sequence)}
 
 
-def sample(ledger):
-    """The same ones every time: every 25th native sequence of a family, but at least 20, or all if it has fewer"""
+def checked_compiled(main="origin/main", folder=ROOT):
+    """Compiled-in sequence IDs already checked and recorded by merged branches in docs/to_finish/*.json."""
+    files = git("ls-tree", "--name-only", main, f"{TO_FINISH}/", folder=folder)[1].splitlines()
+    found = set()
+    for path in files:
+        if path.endswith(".json"):
+            data = json.loads(git("show", f"{main}:{path}", folder=folder)[1])
+            found.update(data.get("compiled", ()))
+    return found
+
+
+def sample(ledger, extra=()):
+    """The same ones every time: every 25th native sequence of a family, but at least 20, or all if it has fewer.
+    extra holds compiled-in IDs already checked on merged branches that aren't marked native in the ledger yet."""
     of_family = {}
     for id, row in sorted(ledger.items()):
-        if row.status == "native":
-            of_family.setdefault(row.family, []).append(f"A{id:06}")
+        sequence = f"A{id:06}"
+        if row.status == "native" or sequence in extra:
+            of_family.setdefault(row.family, []).append(sequence)
     return {sequence for ids in of_family.values() for sequence in ids[::max(1, min(25, len(ids) // 20))]}
 
 
@@ -193,18 +207,22 @@ def check_native(sequences):
 
 
 def quick_check(oeisdata):
-    """What to record: how many sequences it checked, and how many are native that the ledger doesn't have yet"""
+    """What to record: how many sequences it checked, how many new ones this branch adds per family, and its new
+    compiled-in sequence IDs."""
     build(oeisdata)
     run("ctest", "--preset", "native", "--exclude-regex", "published_terms")
     ledger, before = families.read_ledger(), table_rows()
     known = {f"A{id:06}" for id, row in ledger.items() if row.status == "native"}
-    chosen = sample(ledger) if ready.changed_files(["src", "tools"]) else set()
+    earlier = checked_compiled()
+    chosen = sample(ledger, earlier) if ready.changed_files(["src", "tools"]) else set()
     try:
         run_steps(own_steps(), oeisdata)
         native = native_sequences()
+        after = table_rows()
         if gone := sorted(known - set(native)):
             print(f"\n{len(gone):,} sequences aren't native anymore: {', '.join(gone[:20])}{', ...' * (len(gone) > 20)}")
-        own = different(before, table_rows()) | (set(native) - known)
+        own_compiled = sorted((set(native) - set(after)) - known - earlier)
+        own = different(before, after) | set(own_compiled)
         for path in WRONG:
             wrong_before = read_rows(git("show", f"origin/main:{path}", fine=(0, 128))[1])  # 128 if it is new
             own |= different(wrong_before, read_rows((ROOT / path).read_text(encoding="utf-8")))
@@ -215,7 +233,10 @@ def quick_check(oeisdata):
     finally:  # there were no other changes before, so this only undoes what the steps wrote
         git("restore", "--staged", "--worktree", "--source=HEAD", "--", *MADE)
         git("clean", "--force", "--quiet", "-d", "--", *MADE)
-    return {"sequences_checked": len(sequences), "new": count_by_family(set(native) - known, ledger)}
+    record = {"sequences_checked": len(sequences), "new": count_by_family((set(native) - known) - earlier, ledger)}
+    if own_compiled:
+        record["compiled"] = own_compiled
+    return record
 
 
 def leave_made_files():

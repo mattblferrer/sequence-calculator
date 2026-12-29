@@ -138,9 +138,10 @@ git push
 ```
 
 It merges `main`, runs the tests, tries the steps, checks the sequences of the branch and the sample, and records that in
-`docs/to_finish/`. What the steps wrote is undone, because the full check runs them again. It takes 10 to 20 minutes, and
-longer for thousands of sequences. Push only if it says "Finished". If there are conflicts, it says so: resolve them, `git
-add` the files, and run it again.
+`docs/to_finish/` (including the IDs of any new compiled-in sequences, so later branches before the next full check sample
+them when code changes instead of re-checking all of them). What the steps wrote is undone, because the full check runs
+them again. It takes 10 to 20 minutes, and longer for thousands of sequences. Push only if it says "Finished". If there
+are conflicts, it says so: resolve them, `git add` the files, and run it again.
 
 ### The full check
 
