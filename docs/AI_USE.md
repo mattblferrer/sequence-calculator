@@ -59,3 +59,4 @@ This is which tool and model made what, and what it cost. The titles of the pull
 | #52 | Claude Code | Claude Opus 5.6 and 5.5 | 3.10 |
 | #53 | Claude Code | Claude Opus 5.6 and 5.5 | 8.17 |
 | #54 | Claude Code | Claude Opus 5.6 | 9.54 |
+| #57 | Claude Duet | Claude Opus 5.6 | not recorded |
