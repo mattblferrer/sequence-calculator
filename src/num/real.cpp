@@ -254,6 +254,7 @@ BigInt rounded_up(double x) {
 }
 
 vector<Num> continued_fraction(const BigInt &a, const BigInt &b, Limits &limits) { return euclid_quotients(a, b, SIZE_MAX, limits); }
+ll continued_fraction_length(const BigInt &a, const BigInt &b, Limits &limits) { return euclid_length(a, b, limits); }
 
 // The numbers whose continued fractions start with the same terms have no others between them. So if both ends of an
 // interval start with the same terms, all numbers in it do.

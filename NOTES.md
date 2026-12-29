@@ -92,7 +92,10 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   `modular_series.cpp`), skipped matrix-matrix products at the top level, multiplied only by the lower limbs when updating
   from recursive calls, and raised the split cutoff to 400 limbs. On 4 cores with AVX2, `big_gcd` is 3.0 times faster at
   3,000 limbs (34 vs 98 ms) and 7.6 times faster at 10,000 limbs (132 vs 1,007 ms); `euclid_quotients` is 1.2 to 1.5 times
-  faster from 120 to 10,000 limbs.
+  faster from 120 to 10,000 limbs. Later, unrolled 63-bit unsigned Lehmer steps (with a `4 * 10^9` bound), single-pass
+  in-place updates of numbers and half-GCD matrices, a compact 64-bit quotient buffer without recursive copies (lowering
+  the split cutoff to 120 limbs), and `euclid_length` for length-only sequences cut `check_native --only A070986` from
+  65.5 s (past the 60 s limit on a 2.3 GHz CPU) to 28.6 s.
 - **Power series** (P11.12): 28% was in the transforms modulo a runtime prime, in regular C++. `DynamicSimdNTT` in
   `ntt_simd.hpp` runs the same AVX2 / SIMD128 Shoup transforms directly on `Field`'s Montgomery residues, with lazy
   per-level root tables, SIMD pointwise multiplication, and one transform less for squares. On AVX2, transforms and series

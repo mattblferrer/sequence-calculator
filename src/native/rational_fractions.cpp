@@ -21,6 +21,7 @@ struct Ratio {
 }
 
 static Terms terms_of(const Ratio &x, Limits &limits) { return continued_fraction(x.top, x.bottom, limits); }
+static ll term_count(const Ratio &x, Limits &limits) { return continued_fraction_length(x.top, x.bottom, limits); }
 
 // Calls use(a) for the terms of a / b, until it returns false
 template <class Use>
@@ -202,15 +203,20 @@ static Num after_first(const Terms &terms) { return statistic(Terms(terms.begin(
 static const string FRACTION_METHOD = "Euclid's algorithm gives the continued fraction of a rational number.";
 
 static NativeSequence about(int id, ll offset, ll largest_n, const MakeSource &make, Statistic statistic) {
+    auto value = [=](const Ratio &x, Limits &limits) -> Num {
+        if (statistic == length) return term_count(x, limits);
+        if (statistic == after_first<length>) return term_count(x, limits) - 1;
+        return statistic(terms_of(x, limits));
+    };
     return {.id = id, .offset = offset, .largest = largest_n,
             .compute = [=](const Num &n, Limits &limits) {
-                return statistic(terms_of(make(n.small(), limits)(n.small(), limits), limits));
+                return value(make(n.small(), limits)(n.small(), limits), limits);
             },
             .method = FRACTION_METHOD,
             .list = [=](ll last, Limits &limits) {
                 const Source source = make(last, limits);
                 vector<Num> found;
-                for (ll n = offset; n <= last; n++) found.push_back(statistic(terms_of(source(n, limits), limits)));
+                for (ll n = offset; n <= last; n++) found.push_back(value(source(n, limits), limits));
                 return found;
             }};
 }
@@ -335,13 +341,13 @@ static vector<NativeSequence> searches() {
         listed(139001, 1, 10000, [](ll n, Limits &limits) {  // partial sums of the lengths for harmonic numbers
             const Source source = HARMONIC(n, limits);
             vector<Num> sums;
-            for (ll k = 1, total = 0; k <= n; k++) sums.push_back(total += (ll)terms_of(source(k, limits), limits).size());
+            for (ll k = 1, total = 0; k <= n; k++) sums.push_back(total += term_count(source(k, limits), limits));
             return sums;
         }),
         listed(71112, 1, 5000, [](ll n, Limits &limits) {  // at least n terms
             vector<Num> found;
             for (ll k = 1; (ll)found.size() < n; k++) {
-                const ll length = (ll)terms_of(compound_interest(k, limits), limits).size();
+                const ll length = term_count(compound_interest(k, limits), limits);
                 while ((ll)found.size() < min(n, length)) found.push_back(k);
             }
             return found;

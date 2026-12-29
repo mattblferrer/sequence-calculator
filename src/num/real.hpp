@@ -64,6 +64,7 @@ vector<Num> continued_fraction(const Real &x, size_t most);
 
 // All terms for a / b with b > 0. The last one is at least 2, except for the number 1.
 vector<Num> continued_fraction(const BigInt &a, const BigInt &b, Limits &limits);
+ll continued_fraction_length(const BigInt &a, const BigInt &b, Limits &limits);
 
 // floor(x * base^places), where places can be negative; or nothing if x isn't known well enough. x >= 0.
 optional<BigInt> digits_up_to(const Real &x, ll base, ll places);

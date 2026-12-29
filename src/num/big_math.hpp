@@ -15,7 +15,7 @@ BigInt big_gcd(BigInt a, BigInt b, Limits &limits);                // never nega
 
 // Several steps of Euclid's algorithm at once: a and b become p a + q b and r a + s b
 struct EuclidSteps {
-    ll p = 1, q = 0, r = 0, s = 1;  // below 10^9
+    ll p = 1, q = 0, r = 0, s = 1;  // below 4 * 10^9
     void apply(BigInt &a, BigInt &b, Limits &limits) const;
 };
 // a >= b > 0. If q is 0, b is too small, so divide instead. The quotients of the steps go to the end of the list.
@@ -24,6 +24,9 @@ EuclidSteps euclid_steps(const BigInt &a, const BigInt &b, vector<ll> *quotients
 // All quotients of Euclid's algorithm for a and b >= 0 until b is 0 or "most" are found, or a few more. The first can be
 // negative. Long numbers take about n log(n)^2 steps instead of n^2.
 vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits);
+
+// The number of quotients in euclid_quotients(a, b, SIZE_MAX, limits), without building the list of Num values.
+ll euclid_length(BigInt a, BigInt b, Limits &limits);
 
 // Runs Euclid's algorithm in halves on a > b > 0 until b has about half as many limbs as a, applying the same
 // steps to u and v.
