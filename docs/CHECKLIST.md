@@ -10,12 +10,12 @@ This file has the phases. P7 is phase 7, P7.4 is its fourth step, and P9.11.1 is
 
 ## Effort levels and pull request sizing
 
-From P9.5 onward, every open subtask is scoped to **one pull request** and has **one effort level** (D34). A larger step can span several pull requests by listing its subtasks underneath; for families after batch 1, each batch (`FF-3`, `DF-7`, etc.) is one pull request. Pick the matching tier from this table (update models here when newer ones replace them):
+From P9.5 onward, every open subtask is scoped to **one pull request** and has **one effort level** (D34). A larger step can span several pull requests by listing its subtasks underneath. After batch 1 of a family, prefer **whole-family table/pattern passes** (one PR per major pattern class or engine extension, as in `SR`, `CD`, `FM`, `RC`, and `CA`), then **multi-batch PRs** (3–5 batches, ~300–500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a D30-style cutoff once diminishing-return one-offs remain. Pick the matching tier from this table (update models here when newer ones replace them):
 
 | Level | Effort | When to use | OpenAI | Anthropic | Google |
 |---|---|---|---|---|---|
 | **Light** | Low | Routine scripts (`finish.py`, `full_check.py`, timing the ledger), `UN` moves, simple doc or config edits | GPT-6 Luna | Claude Haiku 5.5 | Gemini Helium (low) |
-| **Standard** | Medium | Later batches of a family with an existing engine, parser/rule extensions, porting existing code, direct-calculation tests | GPT-6.2 Sol | Claude Opus 5.6 (medium) | Gemini Neon (medium) |
+| **Standard** | Medium | Whole-family table/pattern passes and multi-batch hand-coded passes on an existing engine, parser/rule extensions, porting existing code, direct-calculation tests | GPT-6.2 Sol | Claude Opus 5.6 (medium) | Gemini Neon (medium) |
 | **Deep** | High | Batch 1 and engine design for a new family, new math algorithms (`P9.16`, `P9.17`), `BigInt`/SIMD/performance work | GPT-6.3 Astra | Claude Opus 5.6 (high) | Gemini Neon (high) |
 
 ## P1: Numbers and engine
@@ -99,45 +99,45 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.17 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
   - [x] **P9.5.1** `FF-1` and `FF-2` (#37, #40)
-  - [ ] **P9.5.2** Remaining `FF` batches (`FF-3` onward, one batch per PR) — **Standard**
+  - [ ] **P9.5.2** Remaining `FF` batches (`FF-3` to `FF-126`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
-  - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` onward, one batch per PR) — **Standard**
+  - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` to `DF-158`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [ ] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [ ] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` onward, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [ ] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [ ] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.6** Remaining `GT` batches (`GT-2` to `GT-369`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.9.6** Remaining `GT` batches (`GT-2` to `GT-369`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
   - [ ] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.10.2** Remaining `PW` batches (`PW-2` to `PW-54`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.10.2** Remaining `PW` batches (`PW-2` to `PW-54`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.10.3** `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.10.4** Remaining `CT` batches (`CT-2` to `CT-193`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.10.4** Remaining `CT` batches (`CT-2` to `CT-193`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
   - [ ] **P9.11.1** `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.2** Remaining `VS` batches (`VS-2` to `VS-173`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.11.2** Remaining `VS` batches (`VS-2` to `VS-173`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.11.3** `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.4** Remaining `IT` batches (`IT-2` to `IT-28`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.11.4** Remaining `IT` batches (`IT-2` to `IT-28`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.11.5** `GR-1`: greedy/self-describing engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.6** Remaining `GR` batches (`GR-2` to `GR-25`, one batch or table pass per PR) — **Standard**
+  - [ ] **P9.11.6** Remaining `GR` batches (`GR-2` to `GR-25`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [x] **P9.11.7** `CA-1`: first batch of cellular automata (#48)
   - [ ] **P9.11.8** `CA` table-driven 1D/2D rules (PR #56 open) — **Deep**
-  - [ ] **P9.11.9** Remaining hand-coded `CA` batches (one batch per PR) — **Standard**
+  - [ ] **P9.11.9** Remaining hand-coded `CA` batches (multi-batch passes until cutoff) — **Standard**
 - [ ] **P9.12** Unsorted (UN): move each one to a family
   - [ ] **P9.12.1** Add classification rules to `scripts/families.py` for recurring `UN` patterns — **Standard**
-  - [ ] **P9.12.2** Move remaining `UN` batches to their families with `families.py move` (one batch or pass per PR) — **Light**
+  - [ ] **P9.12.2** Move remaining `UN` batches to their families with `families.py move` (multi-batch passes per PR) — **Light**
 - [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
