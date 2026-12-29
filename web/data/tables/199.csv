@@ -3,6 +3,7 @@ A199000,0,constant,,,,"solve(4*x^2-4*cos(x)-(-3),0.40)"
 A199001,0,constant,,,,"solve(4*x^2-4*cos(x)-(-1),0.71)"
 A199002,0,constant,,,,"solve(4*x^2-4*cos(x)-1,0.92)"
 A199003,1,constant,,,,"solve(4*x^2-4*cos(x)-3,1.0)"
+A199015,0,series,,0 1 0 50000,,"1/(1-x)*product(n=1,(1-x^(2*n))^2/(1-x^(2*n-1))^2)"
 A199018,0,recurrence,proven,12 -11,1 16,
 A199019,0,recurrence,proven,12 -11,2 32,
 A199020,0,recurrence,proven,12 -11,3 43,
@@ -55,6 +56,9 @@ A199079,0,constant,,,,"solve(3*x^2+sin(x)-2,0.67)"
 A199080,1,constant,,,,"-solve(x^2+2*sin(x)-1,-1.7)"
 A199081,0,constant,,,,"solve(x^2+2*sin(x)-1,0.42)"
 A199083,0,constant,,,,"solve(x^2+2*sin(x)-2,0.77)"
+A199102,0,series,,0 1 0 100,,"solve(A=exp(sum(n=1,x^n/n*sum(k=0,n,binomial(n,k)*A(x^(n+k))))),1+2*x)"
+A199103,0,series,,0 1 0 200,,"solve(A=exp(sum(n=1,(1+x)^n*A(x^n)*x^n/n)),1+x)"
+A199104,0,series,,0 1 0 100,,"solve(A=exp(sum(n=1,A(x^n)/(1-x)^n*x^n/n)),1+x)"
 A199106,0,recurrence,proven,13 -12,3 47,
 A199107,0,recurrence,proven,13 -12,4 59,
 A199108,0,recurrence,proven,4 -3,5 13,
@@ -66,6 +70,7 @@ A199113,0,recurrence,proven,4 -3,6 17,
 A199114,0,recurrence,proven,4 -3,12 34,
 A199115,0,recurrence,proven,5 -4,6 21,
 A199116,0,recurrence,proven,5 -4,7 25,
+A199137,0,series,,0 1 0 500,,"solve(A=exp(sum(n=1,binomial(2*n,n)/2*A(x^n)*x^n/n)),1+x)"
 A199150,1,constant,,,,"-solve(3*x^2+sin(x)-3,-1.1)"
 A199151,0,constant,,,,"solve(3*x^2+sin(x)-3,0.86)"
 A199152,0,constant,,,,"-solve(3*x^2+2*sin(x)-1,-0.93)"
@@ -78,6 +83,8 @@ A199158,1,constant,,,,"-solve(3*x^2+3*sin(x)-1,-1.1)"
 A199159,0,constant,,,,"solve(3*x^2+3*sin(x)-1,0.26)"
 A199160,1,constant,,,,"-solve(3*x^2+3*sin(x)-2,-1.2)"
 A199161,0,constant,,,,"solve(3*x^2+3*sin(x)-2,0.46)"
+A199163,0,series,,1 1 0 500,,"product(n=1,1/(1-x^n/n!)^(2^n))"
+A199164,0,series,,0 1 0 100,,"exp(sum(n=1,x^n/n/sum(k=0,n,binomial(n,k)^2*(-x)^k)))"
 A199170,1,constant,,,,"-solve(x^2+x*cos(x)-1,-1.1)"
 A199171,0,constant,,,,"solve(x^2+x*cos(x)-1,0.68)"
 A199172,1,constant,,,,"-solve(x^2+x*cos(x)-2,-1.4)"
@@ -98,6 +105,7 @@ A199186,1,constant,,,,"-solve(x^2+3*x*cos(x)-3,-1.6)"
 A199187,1,constant,,,,"solve(x^2+3*x*cos(x)-3,3.5)"
 A199188,0,constant,,,,"-solve(2*x^2+x*cos(x)-1,-0.88)"
 A199189,0,constant,,,,"solve(2*x^2+x*cos(x)-1,0.52)"
+A199202,0,series,,1 1 0 320,,"solve(A=exp(x*(A+1/A(-x))/2),1)"
 A199207,0,recurrence,proven,5 -4,8 29,
 A199208,0,recurrence,proven,5 -4,10 37,
 A199209,0,recurrence,proven,5 -4,11 41,
@@ -108,6 +116,9 @@ A199213,0,recurrence,proven,6 -5,2 8,
 A199214,0,recurrence,proven,6 -5,4 16,
 A199215,0,recurrence,proven,6 -5,5 21,
 A199216,0,recurrence,proven,6 -5,7 31,
+A199247,0,series,,0 1 1 500,,reverse(x/(1+x)-x^3-x^4)
+A199248,0,series,,0 1 1 500,,reverse(x*(1-x)*(1-x^3)*(1-x^4)/(1-x^12))
+A199257,0,series,,0 1 1 500,,reverse(x*(1-x)^2/((1-x+x^2)*(1+x^2)^2))
 A199264,0,recurrence,proven,1 0 0 0 0 0 0 0 -1 1,9 8 7 6 5 4 3 2 1 0,
 A199265,1,constant,,,,"-solve(2*x^2+x*cos(x)-2,-1.1)"
 A199266,0,constant,,,,"solve(2*x^2+x*cos(x)-2,0.84)"
@@ -190,6 +201,8 @@ A199403,1,recurrence,proven,2 0 0 1 -2,1 0 3 6 13,
 A199404,1,recurrence,proven,0 11 0 -1,1 4 7 43,
 A199405,1,recurrence,proven,0 11 0 -1,1 14 25 155,
 A199406,1,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 144 12111 358120 5131650 45528756 288936634 1433251296 5887880415 20842168600 65402344161 185788177224 485443851256,
+A199409,0,series,,0 1 0 200,,"solve(A=sum(n=0,A^n*x^(n^2)*(1-x^(2*n+1))/(1-x)),1+x)"
+A199410,0,series,,0 1 0 200,,"solve(A=sum(n=0,A^n*x^(n*(n+1)/2)*(1-x^(n+1))/(1-x)),1+x)"
 A199411,0,recurrence,proven,7 -6,9 49,
 A199412,0,recurrence,proven,7 -6,2 11,
 A199413,0,recurrence,proven,7 -6,10 55,
@@ -247,6 +260,8 @@ A199470,1,constant,,,,"solve(x^2-3*x*sin(x)-3*cos(x),2.0)"
 A199471,0,constant,,,,"solve(2*x^2-x*sin(x)-cos(x),0.79)"
 A199472,0,constant,,,,"solve(2*x^2-x*sin(x)-2*cos(x),0.98)"
 A199473,1,constant,,,,"solve(2*x^2-x*sin(x)-3*cos(x),1.0)"
+A199475,0,series,,0 1 0 500,,"solve(A=1/((1-x)*(1-x*A^2)),1)"
+A199480,0,series,,1 1 0 500,,exp(x*(1+log(1+x))/(1-log(1+x)))
 A199483,0,recurrence,proven,8 -7,7 43,
 A199484,0,recurrence,proven,8 -7,3 19,
 A199485,0,recurrence,proven,8 -7,9 57,
@@ -269,6 +284,9 @@ A199509,0,constant,,,,"solve(3*x^2-2*x*sin(x)-2*cos(x),0.95)"
 A199510,1,constant,,,,"solve(3*x^2-2*x*sin(x)-3*cos(x),1.0)"
 A199511,1,constant,,,,"solve(3*x^2-3*x*sin(x)-cos(x),1.0)"
 A199513,1,constant,,,,"solve(3*x^2-3*x*sin(x)-2*cos(x),1.1)"
+A199543,0,series,,0 1 0 21,,"solve(A=sum(n=0,x^n*A^(n*(n+1)/2)*(1-A^(n+1))/(1-A)),1+2*x)"
+A199544,0,series,,0 1 0 18,,"solve(A=sum(n=0,x^n*A^(n^2)*(1-A^(2*n+1))/(1-A)),1+3*x)"
+A199548,0,series,,0 1 0 500,,"solve(A=1+x*A*(2+A^2)-x^2*A^3,1)"
 A199550,1,constant,,,,"solve(x^(x^x)-2,1.4)"
 A199552,0,recurrence,proven,9 -8,5 33,
 A199553,0,recurrence,proven,9 -8,6 41,
@@ -288,7 +306,8 @@ A199566,0,recurrence,proven,10 -9,4 32,
 A199567,0,recurrence,proven,10 -9,8 64,
 A199572,0,recurrence,proven,0 4,1 0,
 A199573,0,recurrence,proven,0 4,1 0 2,
-A199575,0,formula,,2000000,,"floor(root(F(n),4))"
+A199575,0,formula,,3000000,,"floor(root(F(n),4))"
+A199576,0,series,,1 1 0 200,,"solve(A=1+sum(n=1,2*cosh(n*x)*(x*A)^(n^2)),1+2*x)"
 A199579,0,recurrence,proven,16 -72 96 -24,1 4 28 232,
 A199589,1,constant,,,,sqrt(4/3)*cos(pi/18)
 A199590,0,constant,,,,"-solve(6*x^3+18*x^2+12*x+2,-0.25)"
@@ -309,6 +328,7 @@ A199609,1,constant,,,,"solve(x^2+3*x*cos(x)-3*sin(x),1.1)"
 A199610,1,constant,,,,"solve(x^2+3*x*cos(x)-3*sin(x),3.0)"
 A199611,1,constant,,,,"-solve(x+4*cos(x),-1.2)"
 A199612,1,constant,,,,"solve(x+4*cos(x),3.5)"
+A199613,1,constant,,,,"-solve(x^2+4*x*cos(x)-sin(x),-1.0)"
 A199614,1,constant,,,,"solve(x^2+4*x*cos(x)-sin(x),3.5)"
 A199615,0,constant,,,,"-solve(x^2+4*x*cos(x)-2*sin(x),-0.85)"
 A199616,1,constant,,,,"solve(x^2+4*x*cos(x)-2*sin(x),3.5)"
@@ -325,6 +345,7 @@ A199626,0,recurrence,proven,0 1 0 1 0 -1,0 -4 -6 -8 -7 -12,
 A199627,0,recurrence,proven,2 -2 2 -1,1 2 1 1 2 2 4 7 8 9,
 A199628,0,recurrence,proven,2 -2 2 -1,1 4 7 14 32 50 71 122 185 238 319 430 528 626 752 884 1000 1116 1249 1384 1503,
 A199629,0,recurrence,proven,2 -2 2 -1,1 6 16 35 86 182 317 558 975 1514 2249 3366 4749 6338 8417 10920 13563 16538 19961 23514 27123 30974 34997 38994 42972 47048 51197 55285 59313 63408 67567 71660,
+A199659,0,series,,0 1 0 20000,,(eta(x)/eta(x^3))^3
 A199661,0,constant,,,,"solve(2*x^2+2*x*cos(x)-3*sin(x),0.58)"
 A199662,0,constant,,,,"-solve(3*x+cos(x),-0.31)"
 A199663,0,constant,,,,"solve(3*x^2+x*cos(x)-2*sin(x),0.33)"
@@ -334,6 +355,8 @@ A199666,0,constant,,,,"-solve(3*x+2*cos(x),-0.56)"
 A199667,0,constant,,,,"-solve(3*x^2+2*x*cos(x)-sin(x),-0.30)"
 A199668,0,constant,,,,"solve(3*x^2+2*x*cos(x)-3*sin(x),0.35)"
 A199669,0,constant,,,,"solve(3*x^2+2*x*cos(x)-4*sin(x),0.71)"
+A199670,0,series,,1 1 0 500,,"derivative(reverse(sum(n=0,(-x)^(3*n)/(3*n)!)-exp(-x)))"
+A199675,0,series,,1 1 0 1000,,"1/(exp(-x)-sum(n=0,(-x)^(3*n+2)/(3*n+2)!))"
 A199677,0,recurrence,proven,10 -9,9 73,
 A199678,0,recurrence,proven,10 -9,11 91,
 A199679,0,recurrence,proven,10 -9,3 25,
@@ -376,8 +399,8 @@ A199740,1,constant,,,,"solve(2*x^2-x*cos(x)-3*sin(x),1.2)"
 A199741,1,constant,,,,"solve(2*x^2-x*cos(x)-2*sin(x),1.0)"
 A199742,0,constant,,,,"solve(2*x^2-x*cos(x)-sin(x),0.79)"
 A199744,0,recurrence,proven,-1 -2 -2 -1,1 -1 -1 1,
-A199747,0,formula,,50000,,"binomial(n*(3*n+1)/2,n)"
-A199748,0,formula,,50000,,"binomial(n*(3*n-1)/2,n)"
+A199747,0,formula,,70000,,"binomial(n*(3*n+1)/2,n)"
+A199748,0,formula,,70000,,"binomial(n*(3*n-1)/2,n)"
 A199750,0,recurrence,proven,12 -11,3 23,
 A199751,0,recurrence,proven,12 -11,2 17,
 A199752,0,recurrence,proven,12 -11,4 34,
@@ -424,6 +447,11 @@ A199798,1,recurrence,proven,0 0 66 0 0 -1,4 13 21 132 837 1373,
 A199802,0,recurrence,proven,2 -2 1 -1,1 2 2 1,
 A199803,0,recurrence,proven,-1 1 1 -1,1 -1 2 -2,
 A199804,0,recurrence,proven,-1 0 -1,1 -1 1,
+A199805,0,series,,0 1 0 10000,,1/(1+x+5*x^2-x^3+x^4)
+A199813,0,series,,0 1 0 200,,"exp(sum(n=1,A000984(n)*A000172(n)*x^n/n))"
+A199814,0,constant,,,,"solve(x^(x^2)-2*x-0,0.5)"
+A199816,0,series,,0 1 0 200,,"exp(sum(n=1,A000984(n)*A000172(n)/4*x^n/n))"
+A199822,1,series,,0 1 0 100,,"solve(A(A)=(1-4*x-sqrt(1-8*x))/(8*x),x)"
 A199853,0,recurrence,proven,2 1 -1,1 -1 -1 -3,
 A199861,0,constant,,,,"-solve(1323*x^12+9711*x^11+32535*x^10+67005*x^9+94338*x^8+94761*x^7+68955*x^6+36367*x^5+13740*x^4+3619*x^3+630*x^2+65*x+3,-0.22)"
 A199862,0,constant,,,,"solve(4*x^2-x*cos(x)-4*sin(x),0.98)"
@@ -438,6 +466,13 @@ A199870,0,constant,,,,"solve(4*x^2-3*x*cos(x)-2*sin(x),0.90)"
 A199871,0,constant,,,,"solve(4*x^2-3*x*cos(x)-sin(x),0.76)"
 A199872,1,constant,,,,"solve(4*x^2-4*x*cos(x)-3*sin(x),1.0)"
 A199873,0,constant,,,,"solve(4*x^2-4*x*cos(x)-sin(x),0.86)"
+A199874,0,series,,0 1 0 1000,,"solve(A=(1+x*A^2)*(1+x^2*A^2),1)"
+A199875,0,series,,0 1 0 100,,"solve(A=exp(sum(n=1,sum(k=0,n,binomial(n,k)^3*x^k)*x^n*A^n/n)),1+x)"
+A199876,0,series,,0 1 0 500,,"solve(A=(1+x*A^3)*(1+x^2*A^3),1)"
+A199877,0,series,,0 1 0 500,,"solve(A=(1+x*A^4)*(1+x^2*A^4),1)"
+A199879,0,fraction,,terms 0,,"solve(x^(x^2)-2*x-0,0.5)"
+A199880,1,fraction,,Engel 0,,"solve(x^(x^2)-2*x-0,0.5)"
+A199918,0,series,,0 1 0 10000,,"1+sum(n=1,x^n*product(k=1,n-1,1+(-x)^k))"
 A199923,0,recurrence,proven,6 -9,1 2 8,
 A199925,1,recurrence,proven,1 1 1 0 -1,0 0 0 1 2 4 8,
 A199926,1,recurrence,proven,1 1 1 0 -1,0 0 0 1 1 1 2,

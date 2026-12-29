@@ -1,4 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A195005,0,series,,1 1 0 217,,"sum(n=0,2^n*(exp(n*x)-1)^n)"
+A195010,1,series,,0 1 0 200,,1/N*1/(1-N^2*x)^(1/N)
 A195013,1,recurrence,proven,0 2 0 -1,2 3 4 6,
 A195014,0,recurrence,proven,1 2 -2 -1 1,0 2 5 9 15,
 A195015,0,recurrence,proven,2 0 -2 1,0 2 12 24,
@@ -38,8 +40,12 @@ A195057,0,constant,,,,pi^2/11
 A195058,0,recurrence,proven,2 0 -2 1,0 1 23 47,
 A195059,0,constant,,,,pi^2/13
 A195062,1,recurrence,proven,0 0 0 0 0 0 1,1 0 1 0 1 0 1,
+A195070,1,constant,,,,"sum(1/factorial(10*k),0)"
 A195072,1,formula,,,,n-floor(n/sqrt(3))
 A195084,0,recurrence,proven,-1 1 1,2 1 3,
+A195094,1,series,,0 1 0 100000,,"sum(n=1,(-A008683(2*n))*x^n/(1-x^n)^3)"
+A195103,0,constant,,,,"L(-4,1/2)"
+A195105,1,series,,1 2 -2 200,,sqrt(cos(x)^6+sin(x)^6)
 A195116,0,recurrence,proven,12 -47 72 -36,12 25 77 319,
 A195119,0,formula,,,0,2*n-floor(n*sqrt(2))
 A195120,0,formula,,,0,2*n-floor(n*sqrt(3))
@@ -51,7 +57,9 @@ A195126,0,formula,,,0,2*n-floor(n*((1+sqrt(5))/2)/4)
 A195127,0,formula,,,0,2*n-floor(n*((1+sqrt(5))/2)/5)
 A195128,0,formula,,,0,2*n-floor(n*sqrt(1/2))
 A195129,0,formula,,,0,2*n-floor(n*sqrt(1/3))
-A195136,1,formula,,100000,,((n+1)^(n-1)+(n-1)^(n-1))/2
+A195134,0,series,,1 1 0 200,,reverse(x/(cosh(x)+sin(x)))/x
+A195135,0,series,,1 1 0 200,,x/reverse(x*(cos(x)+sin(x)))
+A195136,1,formula,,150000,,((n+1)^(n-1)+(n-1)^(n-1))/2
 A195140,0,recurrence,proven,0 2 0 -1,0 1 5 3,
 A195142,0,recurrence,proven,2 0 -2 1,0 1 10 21,
 A195143,0,recurrence,proven,2 0 -2 1,0 1 12 25,
@@ -60,6 +68,7 @@ A195146,0,recurrence,proven,2 0 -2 1,0 1 16 33,
 A195147,0,recurrence,proven,2 0 -2 1,0 1 18 37,
 A195148,0,recurrence,proven,2 0 -2 1,0 1 20 41,
 A195149,0,recurrence,proven,2 0 -2 1,0 1 22 45,
+A195154,1,series,,0 1 0 22,,"solve(A(A)=(1+x-x^2)*A,x)"
 A195156,0,recurrence,proven,17 -16,0 5,
 A195158,0,recurrence,proven,2 0 -2 1,0 1 24 49,
 A195159,0,recurrence,proven,0 2 0 -1,0 1 7 3,
@@ -79,8 +88,17 @@ A195180,0,formula,,,0,5*n-floor(3*n*sqrt(2))
 A195181,0,formula,,,0,6*n-floor(3*n*sqrt(3))
 A195197,3,recurrence,proven,0 1 1 1 -1 1 -1 -1 -1 -1 1 0 1,3 8 0 6 7 12 3 30 0 34 13 56 3,
 A195198,0,multiplicative,,,1,1 if p=3; 1 if e%2=0; 0
+A195200,0,series,,0 1 0 8200,,"solve(A=A(x^2)^3+x*A(x^2)^2,1)"
 A195201,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 11 37 29 23 233 2333 23333 661 601 6011 6679 997 907 313 241 2411 47 53 41 137 17 59 599 857 953 9533 13619 19457 821,
+A195203,0,series,,1 1 0 500,,"sum(n=0,(n+1)^(n-1)*x^n/n!)^x"
 A195241,0,recurrence,proven,3 -3 1,1 2 3 23 59,
+A195242,0,series,,0 1 0 371,,"sum(n=0,n^n*x^n/(1-n*x)^n)"
+A195254,0,series,,0 1 0 200,,"sum(n=0,2*(n+2)^(n-1)*x^n/(1+n*x)^n)"
+A195255,0,series,,0 1 0 100,,"sum(n=0,3*(n+3)^(n-1)*x^n/(1+n*x)^n)"
+A195256,0,series,,1 1 0 2000,,"solve(A=1+integral(4*exp(4*x)/(1-x)),1)"
+A195257,0,series,,0 1 0 100,,"sum(n=0,5*(n+5)^(n-1)*x^n/(1+n*x)^n)"
+A195262,0,series,,0 1 0 22,,"solve(A=sum(n=0,x^n*A^A001969(n+1)),1+x)"
+A195263,0,series,,1 1 0 210,,"sum(n=0,3^n*(exp(n*x)-1)^n)"
 A195284,1,constant,,,,2/3*sqrt(10)
 A195285,0,constant,,,,"(sqrt(1+solve(x*((3/5*x+4/5)^2+(3/5*x+4/5))-(1+x^2)*3/5,0.333333)^2)*(1+1/(3/5*solve(x*((3/5*x+4/5)^2+(3/5*x+4/5))-(1+x^2)*3/5,0.333333)+4/5))+sqrt(1+solve(x*((4/5*x+3/5)^2+(4/5*x+3/5))-(1+x^2)*4/5,0.500000)^2)*(1+1/(4/5*solve(x*((4/5*x+3/5)^2+(4/5*x+3/5))-(1+x^2)*4/5,0.500000)+3/5))+sqrt(1+solve(x*(x^2+x)-(1+x^2),1.000000)^2)*(1+1/solve(x*(x^2+x)-(1+x^2),1.000000)))/12"
 A195286,1,constant,,,,"sqrt(1+solve(x*(2*(5/13*x+12/13)^2+2*(5/13*x+12/13))-(1+x^2)*10/13,0.200000)^2)*(2+2/(5/13*solve(x*(2*(5/13*x+12/13)^2+2*(5/13*x+12/13))-(1+x^2)*10/13,0.200000)+12/13))"
@@ -133,10 +151,12 @@ A195362,0,constant,,,,"(sqrt(1+solve(x*(10/(7+sqrt(29))*(2/sqrt(29)*x+5/sqrt(29)
 A195365,0,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5))^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(2)/sqrt(5),0.356394)^2)*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))/(sqrt(2)/sqrt(5)*solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5))^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(2)/sqrt(5),0.356394)+sqrt(3)/sqrt(5)))"
 A195366,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(3)/sqrt(5),0.474498)^2)*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))/(sqrt(3)/sqrt(5)*solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(3)/sqrt(5),0.474498)+sqrt(2)/sqrt(5)))"
 A195367,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*x^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*x)-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5)),1.000000)^2)*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))/solve(x*(sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*x^2+sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*x)-(1+x^2)*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5)),1.000000))"
+A195368,0,constant,,,,(2*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(sqrt(2)^2+(sqrt(3)+sqrt(5))^2)/(sqrt(3)+sqrt(5))+2*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(sqrt(3)^2+(sqrt(5)+sqrt(2))^2)/(sqrt(5)+sqrt(2))+2*sqrt(2)*sqrt(3)/(sqrt(2)+sqrt(3)+sqrt(5))*sqrt(2))/(sqrt(2)+sqrt(3)+sqrt(5))
 A195369,0,constant,,,,"sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*1/sqrt(3),0.317837)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/(1/sqrt(3)*solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*1/sqrt(3),0.317837)+sqrt(2)/sqrt(3)))"
 A195370,0,constant,,,,"sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*sqrt(2)/sqrt(3),0.517638)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/(sqrt(2)/sqrt(3)*solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*sqrt(2)/sqrt(3),0.517638)+1/sqrt(3)))"
 A195371,0,constant,,,,"sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*x^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*x)-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3)),1.000000)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*x^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*x)-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3)),1.000000))"
 A195372,0,constant,,,,"(sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*1/sqrt(3),0.317837)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/(1/sqrt(3)*solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(1/sqrt(3)*x+sqrt(2)/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*1/sqrt(3),0.317837)+sqrt(2)/sqrt(3)))+sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*sqrt(2)/sqrt(3),0.517638)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/(sqrt(2)/sqrt(3)*solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3))^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*(sqrt(2)/sqrt(3)*x+1/sqrt(3)))-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3))*sqrt(2)/sqrt(3),0.517638)+1/sqrt(3)))+sqrt(1+solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*x^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*x)-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3)),1.000000)^2)*(sqrt(2)/(1+sqrt(2)+sqrt(3))+sqrt(2)/(1+sqrt(2)+sqrt(3))/solve(x*(sqrt(2)/(1+sqrt(2)+sqrt(3))*x^2+sqrt(2)/(1+sqrt(2)+sqrt(3))*x)-(1+x^2)*sqrt(2)/(1+sqrt(2)+sqrt(3)),1.000000)))/(1+sqrt(2)+sqrt(3))"
+A195380,0,constant,,,,(2*sqrt(3)/(1+sqrt(3)+2)*sqrt(1^2+(sqrt(3)+2)^2)/(sqrt(3)+2)+2*sqrt(3)/(1+sqrt(3)+2)*sqrt(sqrt(3)^2+(2+1)^2)/(2+1)+2*sqrt(3)/(1+sqrt(3)+2)*sqrt(2))/(1+sqrt(3)+2)
 A195381,1,constant,,,,sqrt(12)/phi^2
 A195383,1,constant,,,,"sqrt(1+solve(x*(2*sqrt(5)/(2+sqrt(5)+3)*(sqrt(5)/3*x+2/3)^2+2*sqrt(5)/(2+sqrt(5)+3)*(sqrt(5)/3*x+2/3))-(1+x^2)*2*sqrt(5)/(2+sqrt(5)+3)*sqrt(5)/3,0.447214)^2)*(2*sqrt(5)/(2+sqrt(5)+3)+2*sqrt(5)/(2+sqrt(5)+3)/(sqrt(5)/3*solve(x*(2*sqrt(5)/(2+sqrt(5)+3)*(sqrt(5)/3*x+2/3)^2+2*sqrt(5)/(2+sqrt(5)+3)*(sqrt(5)/3*x+2/3))-(1+x^2)*2*sqrt(5)/(2+sqrt(5)+3)*sqrt(5)/3,0.447214)+2/3))"
 A195384,1,constant,,,,"sqrt(1+solve(x*(2*sqrt(5)/(2+sqrt(5)+3)*x^2+2*sqrt(5)/(2+sqrt(5)+3)*x)-(1+x^2)*2*sqrt(5)/(2+sqrt(5)+3),1.000000)^2)*(2*sqrt(5)/(2+sqrt(5)+3)+2*sqrt(5)/(2+sqrt(5)+3)/solve(x*(2*sqrt(5)/(2+sqrt(5)+3)*x^2+2*sqrt(5)/(2+sqrt(5)+3)*x)-(1+x^2)*2*sqrt(5)/(2+sqrt(5)+3),1.000000))"
@@ -144,7 +164,8 @@ A195385,0,constant,,,,"(sqrt(1+solve(x*(2*sqrt(5)/(2+sqrt(5)+3)*(2/3*x+sqrt(5)/3
 A195386,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(2)/sqrt(7)*x+sqrt(5)/sqrt(7))^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(2)/sqrt(7)*x+sqrt(5)/sqrt(7)))-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(2)/sqrt(7),0.289690)^2)*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))/(sqrt(2)/sqrt(7)*solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(2)/sqrt(7)*x+sqrt(5)/sqrt(7))^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(2)/sqrt(7)*x+sqrt(5)/sqrt(7)))-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(2)/sqrt(7),0.289690)+sqrt(5)/sqrt(7)))"
 A195387,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(5)/sqrt(7)*x+sqrt(2)/sqrt(7))^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(5)/sqrt(7)*x+sqrt(2)/sqrt(7)))-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(5)/sqrt(7),0.550760)^2)*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))/(sqrt(5)/sqrt(7)*solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(5)/sqrt(7)*x+sqrt(2)/sqrt(7))^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*(sqrt(5)/sqrt(7)*x+sqrt(2)/sqrt(7)))-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(5)/sqrt(7),0.550760)+sqrt(2)/sqrt(7)))"
 A195388,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*x^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*x)-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7)),1.000000)^2)*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))/solve(x*(sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*x^2+sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*x)-(1+x^2)*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7)),1.000000))"
-A195390,0,formula,,20000,,(6*n)!
+A195389,0,constant,,,,(2*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(sqrt(2)^2+(sqrt(5)+sqrt(7))^2)/(sqrt(5)+sqrt(7))+2*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(sqrt(5)^2+(sqrt(7)+sqrt(2))^2)/(sqrt(7)+sqrt(2))+2*sqrt(2)*sqrt(5)/(sqrt(2)+sqrt(5)+sqrt(7))*sqrt(2))/(sqrt(2)+sqrt(5)+sqrt(7))
+A195390,0,formula,,30000,,(6*n)!
 A195391,0,formula,,20000,,(7*n)!
 A195392,0,formula,,20000,,(8*n)!
 A195393,0,formula,,20000,,(9*n)!
@@ -152,6 +173,7 @@ A195394,0,formula,,20000,,(10*n)!
 A195395,1,constant,,,,"sqrt(1+solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(3)/sqrt(8)*x+sqrt(5)/sqrt(8))^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(3)/sqrt(8)*x+sqrt(5)/sqrt(8)))-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(3)/sqrt(8),0.341999)^2)*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))/(sqrt(3)/sqrt(8)*solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(3)/sqrt(8)*x+sqrt(5)/sqrt(8))^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(3)/sqrt(8)*x+sqrt(5)/sqrt(8)))-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(3)/sqrt(8),0.341999)+sqrt(5)/sqrt(8)))"
 A195396,1,constant,,,,"sqrt(1+solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(5)/sqrt(8)*x+sqrt(3)/sqrt(8))^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(5)/sqrt(8)*x+sqrt(3)/sqrt(8)))-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(5)/sqrt(8),0.490314)^2)*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))/(sqrt(5)/sqrt(8)*solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(5)/sqrt(8)*x+sqrt(3)/sqrt(8))^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*(sqrt(5)/sqrt(8)*x+sqrt(3)/sqrt(8)))-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(5)/sqrt(8),0.490314)+sqrt(3)/sqrt(8)))"
 A195397,1,constant,,,,"sqrt(1+solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*x^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*x)-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8)),1.000000)^2)*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))/solve(x*(sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*x^2+sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*x)-(1+x^2)*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8)),1.000000))"
+A195398,0,constant,,,,(2*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(sqrt(3)^2+(sqrt(5)+sqrt(8))^2)/(sqrt(5)+sqrt(8))+2*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(sqrt(5)^2+(sqrt(8)+sqrt(3))^2)/(sqrt(8)+sqrt(3))+2*sqrt(3)*sqrt(5)/(sqrt(3)+sqrt(5)+sqrt(8))*sqrt(2))/(sqrt(3)+sqrt(5)+sqrt(8))
 A195399,1,constant,,,,"sqrt(1+solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*(sqrt(7)/4*x+3/4)^2+sqrt(7)*3/(sqrt(7)+3+4)*(sqrt(7)/4*x+3/4))-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4)*sqrt(7)/4,0.377964)^2)*(sqrt(7)*3/(sqrt(7)+3+4)+sqrt(7)*3/(sqrt(7)+3+4)/(sqrt(7)/4*solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*(sqrt(7)/4*x+3/4)^2+sqrt(7)*3/(sqrt(7)+3+4)*(sqrt(7)/4*x+3/4))-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4)*sqrt(7)/4,0.377964)+3/4))"
 A195400,1,constant,,,,"sqrt(1+solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*(3/4*x+sqrt(7)/4)^2+sqrt(7)*3/(sqrt(7)+3+4)*(3/4*x+sqrt(7)/4))-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4)*3/4,0.451416)^2)*(sqrt(7)*3/(sqrt(7)+3+4)+sqrt(7)*3/(sqrt(7)+3+4)/(3/4*solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*(3/4*x+sqrt(7)/4)^2+sqrt(7)*3/(sqrt(7)+3+4)*(3/4*x+sqrt(7)/4))-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4)*3/4,0.451416)+sqrt(7)/4))"
 A195401,1,constant,,,,"sqrt(1+solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*x^2+sqrt(7)*3/(sqrt(7)+3+4)*x)-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4),1.000000)^2)*(sqrt(7)*3/(sqrt(7)+3+4)+sqrt(7)*3/(sqrt(7)+3+4)/solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*x^2+sqrt(7)*3/(sqrt(7)+3+4)*x)-(1+x^2)*sqrt(7)*3/(sqrt(7)+3+4),1.000000))"
@@ -159,14 +181,17 @@ A195402,0,constant,,,,"(sqrt(1+solve(x*(sqrt(7)*3/(sqrt(7)+3+4)*(sqrt(7)/4*x+3/4
 A195403,0,constant,,,,"sqrt(1+solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(1/((1+sqrt(5))/2)*x+sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2))^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(1/((1+sqrt(5))/2)*x+sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)))-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*1/((1+sqrt(5))/2),0.346014)^2)*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)/(1/((1+sqrt(5))/2)*solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(1/((1+sqrt(5))/2)*x+sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2))^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(1/((1+sqrt(5))/2)*x+sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)))-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*1/((1+sqrt(5))/2),0.346014)+sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)))"
 A195404,0,constant,,,,"sqrt(1+solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)*x+1/((1+sqrt(5))/2))^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)*x+1/((1+sqrt(5))/2)))-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2),0.485868)^2)*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)/(sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)*solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)*x+1/((1+sqrt(5))/2))^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*(sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2)*x+1/((1+sqrt(5))/2)))-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*sqrt((1+sqrt(5))/2)/((1+sqrt(5))/2),0.485868)+1/((1+sqrt(5))/2)))"
 A195405,0,constant,,,,"sqrt(1+solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*x^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*x)-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2),1.000000)^2)*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)/solve(x*(sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*x^2+sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*x)-(1+x^2)*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2),1.000000))"
+A195406,0,constant,,,,(2*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*sqrt(1^2+(sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)^2)/(sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)+2*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*sqrt(sqrt((1+sqrt(5))/2)^2+((1+sqrt(5))/2+1)^2)/((1+sqrt(5))/2+1)+2*sqrt((1+sqrt(5))/2)/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)*sqrt(2))/(1+sqrt((1+sqrt(5))/2)+(1+sqrt(5))/2)
 A195407,0,constant,,,,"sqrt(1+solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(((1+sqrt(5))/2-1)/sqrt(3)*x+(1+sqrt(5))/2/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(((1+sqrt(5))/2-1)/sqrt(3)*x+(1+sqrt(5))/2/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2-1)/sqrt(3),0.184483)^2)*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))/(((1+sqrt(5))/2-1)/sqrt(3)*solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(((1+sqrt(5))/2-1)/sqrt(3)*x+(1+sqrt(5))/2/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(((1+sqrt(5))/2-1)/sqrt(3)*x+(1+sqrt(5))/2/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2-1)/sqrt(3),0.184483)+(1+sqrt(5))/2/sqrt(3)))"
 A195408,0,constant,,,,"sqrt(1+solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(1+sqrt(5))/2/sqrt(3),0.688500)^2)*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))/((1+sqrt(5))/2/sqrt(3)*solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*(1+sqrt(5))/2/sqrt(3),0.688500)+((1+sqrt(5))/2-1)/sqrt(3)))"
 A195409,0,constant,,,,"sqrt(1+solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*x^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*x)-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3)),1.000000)^2)*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))/solve(x*(((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*x^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*x)-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3)),1.000000))"
+A195410,0,constant,,,,(2*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*sqrt(((1+sqrt(5))/2-1)^2+((1+sqrt(5))/2+sqrt(3))^2)/((1+sqrt(5))/2+sqrt(3))+2*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*sqrt(((1+sqrt(5))/2)^2+(sqrt(3)+((1+sqrt(5))/2-1))^2)/(sqrt(3)+((1+sqrt(5))/2-1))+2*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))*sqrt(2))/((1+sqrt(5))/2-1+(1+sqrt(5))/2+sqrt(3))
 A195411,0,constant,,,,"(sqrt(1+solve(x*((3/5*x+4/5)^2+4/5*(3/5*x+4/5))-(1+x^2)*12/25,0.299939)^2)*(1+4/5/(3/5*solve(x*((3/5*x+4/5)^2+4/5*(3/5*x+4/5))-(1+x^2)*12/25,0.299939)+4/5))+sqrt(1+solve(x*(4/3*(4/5*x+3/5)^2+4/5*(4/5*x+3/5))-(1+x^2)*16/25,0.398572)^2)*(4/3+4/5/(4/5*solve(x*(4/3*(4/5*x+3/5)^2+4/5*(4/5*x+3/5))-(1+x^2)*16/25,0.398572)+3/5))+sqrt(1+solve(x*(4/3*x^2+x)-(1+x^2),0.908560)^2)*(4/3+1/solve(x*(4/3*x^2+x)-(1+x^2),0.908560)))/12"
 A195412,1,constant,,,,"sqrt(1+solve(x*(5/3*(5/13*x+12/13)^2+20/13*(5/13*x+12/13))-(1+x^2)*100/169,0.192307)^2)*(5/3+20/13/(5/13*solve(x*(5/3*(5/13*x+12/13)^2+20/13*(5/13*x+12/13))-(1+x^2)*100/169,0.192307)+12/13))"
 A195413,1,constant,,,,"sqrt(1+solve(x*(4*x^2+5/3*x)-(1+x^2)*5/3,0.746901)^2)*(4+5/3/solve(x*(4*x^2+5/3*x)-(1+x^2)*5/3,0.746901))"
 A195414,1,constant,,,,"sqrt(1+solve(x*(4*(12/13*x+5/13)^2+20/13*(12/13*x+5/13))-(1+x^2)*240/169,0.450318)^2)*(4+20/13/(12/13*solve(x*(4*(12/13*x+5/13)^2+20/13*(12/13*x+5/13))-(1+x^2)*240/169,0.450318)+5/13))"
-A195422,1,formula,,2000,,"sum(k=0,n,(-2)^k*2*n*binomial(2*n-k,k)*(n-k)!/(2*n-k))"
+A195422,1,formula,,7000,,"sum(k=0,n,(-2)^k*2*n*binomial(2*n-k,k)*(n-k)!/(2*n-k))"
+A195423,0,constant,,,,gamma+2-log(4*pi)
 A195424,0,constant,,,,"(sqrt(1+solve(x*(5/3*(5/13*x+12/13)^2+20/13*(5/13*x+12/13))-(1+x^2)*100/169,0.192307)^2)*(5/3+20/13/(5/13*solve(x*(5/3*(5/13*x+12/13)^2+20/13*(5/13*x+12/13))-(1+x^2)*100/169,0.192307)+12/13))+sqrt(1+solve(x*(4*(12/13*x+5/13)^2+20/13*(12/13*x+5/13))-(1+x^2)*240/169,0.450318)^2)*(4+20/13/(12/13*solve(x*(4*(12/13*x+5/13)^2+20/13*(12/13*x+5/13))-(1+x^2)*240/169,0.450318)+5/13))+sqrt(1+solve(x*(4*x^2+5/3*x)-(1+x^2)*5/3,0.746901)^2)*(4+5/3/solve(x*(4*x^2+5/3*x)-(1+x^2)*5/3,0.746901)))/30"
 A195425,1,constant,,,,"sqrt(1+solve(x*(7/3*(7/25*x+24/25)^2+56/25*(7/25*x+24/25))-(1+x^2)*392/625,0.140000)^2)*(7/3+56/25/(7/25*solve(x*(7/3*(7/25*x+24/25)^2+56/25*(7/25*x+24/25))-(1+x^2)*392/625,0.140000)+24/25))"
 A195426,2,constant,,,,"sqrt(1+solve(x*(8*x^2+7/3*x)-(1+x^2)*7/3,0.663176)^2)*(8+7/3/solve(x*(8*x^2+7/3*x)-(1+x^2)*7/3,0.663176))"
@@ -180,6 +205,7 @@ A195433,0,constant,,,,"sqrt(1+solve(x*(1/3*(1/sqrt(2)*x+1/sqrt(2))^2+1/(3*sqrt(2
 A195434,0,constant,,,,"sqrt(1+solve(x*(1/3*(1/sqrt(5)*x+2/sqrt(5))^2+2/(3*sqrt(5))*(1/sqrt(5)*x+2/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*1/sqrt(5),0.223603)^2)*(1/3+2/(3*sqrt(5))/(1/sqrt(5)*solve(x*(1/3*(1/sqrt(5)*x+2/sqrt(5))^2+2/(3*sqrt(5))*(1/sqrt(5)*x+2/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*1/sqrt(5),0.223603)+2/sqrt(5)))"
 A195435,1,constant,,,,"sqrt(1+solve(x*(2/3*x^2+1/3*x)-(1+x^2)*1/3,0.793701)^2)*(2/3+1/3/solve(x*(2/3*x^2+1/3*x)-(1+x^2)*1/3,0.793701))"
 A195436,0,constant,,,,"(sqrt(1+solve(x*(1/3*(1/sqrt(2)*x+1/sqrt(2))^2+1/(3*sqrt(2))*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*1/(3*sqrt(2))*1/sqrt(2),0.353210)^2)*(1/3+1/(3*sqrt(2))/(1/sqrt(2)*solve(x*(1/3*(1/sqrt(2)*x+1/sqrt(2))^2+1/(3*sqrt(2))*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*1/(3*sqrt(2))*1/sqrt(2),0.353210)+1/sqrt(2)))+sqrt(1+solve(x*(1/3*(1/sqrt(2)*x+1/sqrt(2))^2+1/(3*sqrt(2))*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*1/(3*sqrt(2))*1/sqrt(2),0.353210)^2)*(1/3+1/(3*sqrt(2))/(1/sqrt(2)*solve(x*(1/3*(1/sqrt(2)*x+1/sqrt(2))^2+1/(3*sqrt(2))*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*1/(3*sqrt(2))*1/sqrt(2),0.353210)+1/sqrt(2)))+sqrt(1+solve(x*(1/3*x^2+1/3*x)-(1+x^2)*1/3,1.000000)^2)*(1/3+1/3/solve(x*(1/3*x^2+1/3*x)-(1+x^2)*1/3,1.000000)))/(2+sqrt(2))"
+A195440,1,series,,0 1 0 22,,"solve(A(x-x*A-x*A^2)=x,x)"
 A195444,1,constant,,,,"sqrt(1+solve(x*(2/3*(2/sqrt(5)*x+1/sqrt(5))^2+2/(3*sqrt(5))*(2/sqrt(5)*x+1/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*2/sqrt(5),0.440620)^2)*(2/3+2/(3*sqrt(5))/(2/sqrt(5)*solve(x*(2/3*(2/sqrt(5)*x+1/sqrt(5))^2+2/(3*sqrt(5))*(2/sqrt(5)*x+1/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*2/sqrt(5),0.440620)+1/sqrt(5)))"
 A195445,0,constant,,,,"(sqrt(1+solve(x*(1/3*(1/sqrt(5)*x+2/sqrt(5))^2+2/(3*sqrt(5))*(1/sqrt(5)*x+2/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*1/sqrt(5),0.223603)^2)*(1/3+2/(3*sqrt(5))/(1/sqrt(5)*solve(x*(1/3*(1/sqrt(5)*x+2/sqrt(5))^2+2/(3*sqrt(5))*(1/sqrt(5)*x+2/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*1/sqrt(5),0.223603)+2/sqrt(5)))+sqrt(1+solve(x*(2/3*(2/sqrt(5)*x+1/sqrt(5))^2+2/(3*sqrt(5))*(2/sqrt(5)*x+1/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*2/sqrt(5),0.440620)^2)*(2/3+2/(3*sqrt(5))/(2/sqrt(5)*solve(x*(2/3*(2/sqrt(5)*x+1/sqrt(5))^2+2/(3*sqrt(5))*(2/sqrt(5)*x+1/sqrt(5)))-(1+x^2)*2/(3*sqrt(5))*2/sqrt(5),0.440620)+1/sqrt(5)))+sqrt(1+solve(x*(2/3*x^2+1/3*x)-(1+x^2)*1/3,0.793701)^2)*(2/3+1/3/solve(x*(2/3*x^2+1/3*x)-(1+x^2)*1/3,0.793701)))/(3+sqrt(5))"
 A195446,0,constant,,,,"sqrt(1+solve(x*(1/3*(1/sqrt(10)*x+3/sqrt(10))^2+3/(3*sqrt(10))*(1/sqrt(10)*x+3/sqrt(10)))-(1+x^2)*3/(3*sqrt(10))*1/sqrt(10),0.158114)^2)*(1/3+3/(3*sqrt(10))/(1/sqrt(10)*solve(x*(1/3*(1/sqrt(10)*x+3/sqrt(10))^2+3/(3*sqrt(10))*(1/sqrt(10)*x+3/sqrt(10)))-(1+x^2)*3/(3*sqrt(10))*1/sqrt(10),0.158114)+3/sqrt(10)))"
@@ -194,9 +220,10 @@ A195454,0,constant,,,,"sqrt(1+solve(x*(sqrt(2)/3*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt
 A195455,1,constant,,,,"sqrt(1+solve(x*(sqrt(3)/3*x^2+sqrt(2)/3*x)-(1+x^2)*sqrt(2)/3,0.934655)^2)*(sqrt(3)/3+sqrt(2)/3/solve(x*(sqrt(3)/3*x^2+sqrt(2)/3*x)-(1+x^2)*sqrt(2)/3,0.934655))"
 A195456,1,constant,,,,"sqrt(1+solve(x*(sqrt(3)/3*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(3)/sqrt(5),0.386331)^2)*(sqrt(3)/3+sqrt(2)*sqrt(3)/(3*sqrt(5))/(sqrt(3)/sqrt(5)*solve(x*(sqrt(3)/3*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(3)/sqrt(5),0.386331)+sqrt(2)/sqrt(5)))"
 A195457,0,constant,,,,"(sqrt(1+solve(x*(sqrt(2)/3*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(2)/sqrt(5),0.316123)^2)*(sqrt(2)/3+sqrt(2)*sqrt(3)/(3*sqrt(5))/(sqrt(2)/sqrt(5)*solve(x*(sqrt(2)/3*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(2)/sqrt(5)*x+sqrt(3)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(2)/sqrt(5),0.316123)+sqrt(3)/sqrt(5)))+sqrt(1+solve(x*(sqrt(3)/3*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(3)/sqrt(5),0.386331)^2)*(sqrt(3)/3+sqrt(2)*sqrt(3)/(3*sqrt(5))/(sqrt(3)/sqrt(5)*solve(x*(sqrt(3)/3*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5))^2+sqrt(2)*sqrt(3)/(3*sqrt(5))*(sqrt(3)/sqrt(5)*x+sqrt(2)/sqrt(5)))-(1+x^2)*sqrt(2)*sqrt(3)/(3*sqrt(5))*sqrt(3)/sqrt(5),0.386331)+sqrt(2)/sqrt(5)))+sqrt(1+solve(x*(sqrt(3)/3*x^2+sqrt(2)/3*x)-(1+x^2)*sqrt(2)/3,0.934655)^2)*(sqrt(3)/3+sqrt(2)/3/solve(x*(sqrt(3)/3*x^2+sqrt(2)/3*x)-(1+x^2)*sqrt(2)/3,0.934655)))/(sqrt(2)+sqrt(3)+sqrt(5))"
+A195458,1,formula,,200000,,"product(k=1,n,floor(sqrt(k)))"
 A195459,1,multiplicative,,,,A000010(3*(p^e))/2
 A195460,1,recurrence,proven,7 -14 8,1 19 103,
-A195462,1,formula,,500,,A000178(n)*A001008(n)/A002805(n)
+A195462,1,formula,,700,,A000178(n)*A001008(n)/A002805(n)
 A195463,0,recurrence,proven,5 -4,11 23,
 A195464,0,recurrence,proven,21 -84 64,13 139 2083,
 A195472,1,constant,,,,"sqrt(1+solve(x*(sqrt(2)/3*x^2+1/3*x)-(1+x^2)*1/3,0.890899)^2)*(sqrt(2)/3+1/3/solve(x*(sqrt(2)/3*x^2+1/3*x)-(1+x^2)*1/3,0.890899))"
@@ -226,7 +253,14 @@ A195495,0,constant,,,,"sqrt(1+solve(x*(((1+sqrt(5))/2-1)/3*(((1+sqrt(5))/2-1)/sq
 A195496,1,constant,,,,"sqrt(1+solve(x*((1+sqrt(5))/2/3*x^2+((1+sqrt(5))/2-1)/3*x)-(1+x^2)*((1+sqrt(5))/2-1)/3,0.725563)^2)*((1+sqrt(5))/2/3+((1+sqrt(5))/2-1)/3/solve(x*((1+sqrt(5))/2/3*x^2+((1+sqrt(5))/2-1)/3*x)-(1+x^2)*((1+sqrt(5))/2-1)/3,0.725563))"
 A195497,0,constant,,,,"sqrt(1+solve(x*((1+sqrt(5))/2/3*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/(3*sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/(3*sqrt(3))*(1+sqrt(5))/2/sqrt(3),0.453036)^2)*((1+sqrt(5))/2/3+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/(3*sqrt(3))/((1+sqrt(5))/2/sqrt(3)*solve(x*((1+sqrt(5))/2/3*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3))^2+((1+sqrt(5))/2-1)*(1+sqrt(5))/2/(3*sqrt(3))*((1+sqrt(5))/2/sqrt(3)*x+((1+sqrt(5))/2-1)/sqrt(3)))-(1+x^2)*((1+sqrt(5))/2-1)*(1+sqrt(5))/2/(3*sqrt(3))*(1+sqrt(5))/2/sqrt(3),0.453036)+((1+sqrt(5))/2-1)/sqrt(3)))"
 A195503,1,recurrence,unproven,4 -1,4 15,
+A195509,0,series,,1 1 0 541,,(exp(x*exp(x))+exp(x/exp(x)))/2
+A195510,0,series,,1 1 0 200,,"solve(A=(exp(x*A)+exp(x/A))/2,1)"
+A195511,0,series,,1 1 0 200,,"solve(A=(exp(x)+exp(x*A^2))/2,1)"
+A195512,0,series,,1 1 0 200,,"solve(A=exp(x)-exp(x*A)+exp(x*A^2),1)"
+A195513,0,series,,1 1 0 200,,"solve(A=exp(x*A)-exp(x*A^2)+exp(x*A^3),1)"
+A195514,0,series,,1 1 0 280,,"solve(A=exp(x/A)-exp(x)+exp(x*A),1)"
 A195572,1,recurrence,unproven,0 0 101 0 0 101 0 0 -1,0 9 11 20 819 1221 2020 83629 124431,
+A195586,0,series,,0 1 0 20000,,"solve(A=(1+x+x^2)*(1+x^2+x^4)*A(x^2)^2,1)"
 A195587,1,multiplicative,,,,coeff(((1-3*x) if p=3; 1)*((1+2*x)/(1-4*x) if p=2; 1)/(1-x))
 A195590,1,recurrence,proven,5 -8 4,8 32 100,
 A195591,1,recurrence,proven,6 -13 12 -4,16 90 344 1082,
@@ -236,8 +270,10 @@ A195594,1,recurrence,proven,9 -34 70 -85 61 -24 4,128 2102 15988 81606 327192 11
 A195595,1,recurrence,proven,10 -43 104 -155 146 -85 28 -4,256 6060 58776 358564 1649420 6286658 20984924 63558566,
 A195596,1,constant,,,,"-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)"
 A195597,0,fraction,,terms 0,,"-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)"
+A195598,1,fraction,,Engel 0,,"-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)"
 A195599,1,constant,,,,"3/(2*log(-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)/2))"
 A195600,0,fraction,,terms 0,,"3/(2*log(-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)/2))"
+A195601,1,fraction,,Engel 0,,"3/(2*log(-1/solve(x*exp(x)-(-(1/e)/2),-0.231961)/2))"
 A195605,0,recurrence,proven,2 0 -2 1,2 7 18 31,
 A195614,1,recurrence,proven,17 17 -1,8 136 2448,
 A195615,1,recurrence,proven,17 17 -1,15 273 4895,
@@ -249,6 +285,7 @@ A195621,0,constant,,,,arcsin(1/4)
 A195622,1,recurrence,proven,101 101 -1,20 2020 206040,
 A195623,1,recurrence,proven,101 101 -1,99 10101 1030199,
 A195628,1,constant,,,,arctan(4)
+A195629,1,formula,,30000,2,A000040((A000040(n)%10)+A000720(a(n-1)))
 A195657,1,recurrence,proven,11 -53 147 -259 301 -231 113 -32 4,512 17536 218052 1599820 8500668 36383284 133538996 437500380 1314748124,
 A195658,1,recurrence,proven,12 -64 200 -406 560 -532 344 -145 36 -4,1024 50922 815816 7238864 44693472 216134044 877751236 3130270224 10105541204 30179587994,
 A195659,1,recurrence,proven,13 -76 264 -606 966 -1092 876 -489 181 -40 4,2048 148352 3076180 33175486 239238888 1314160492 5937279840 23174548666 80812754568 257860425672 766319864440,
@@ -294,6 +331,8 @@ A195729,1,constant,,,,arctan(3)
 A195730,1,constant,,,,arctan(sqrt(10))
 A195731,1,constant,,,,arccos(1/4)
 A195744,0,recurrence,proven,3 -2,31 61,
+A195760,0,series,,0 1 0 200000,,"solve(A=A(x^5)*(1-x^5)/(1-x)^5,1)"
+A195761,0,series,,0 1 0 20000,,"solve(A=A(x^5)*solve(A=A(x^5)*(1-x^5)/(1-x)^5,1+5*x),1+5*x)"
 A195769,1,constant,,,,arctan(5)
 A195771,1,constant,,,,arccos(1/5)
 A195772,0,constant,,,,arcsin(1/5)
@@ -322,16 +361,19 @@ A195818,0,recurrence,proven,1 2 -2 -1 1,0 1 11 14 34,
 A195819,0,recurrence,proven,2 -1,0 29,
 A195823,2,constant,,,,8*pi*sqrt(5)
 A195824,0,recurrence,proven,3 -3 1,0 24 96,
+A195848,0,series,,0 1 0 20000,,"1/theta(-x,-x^5)"
 A195855,0,recurrence,proven,7 -18 20 -8,1 101 322 808,
 A195856,0,recurrence,proven,7 -18 20 -8,1 122 387 965,
 A195857,0,recurrence,proven,5 -8 4,1 11 32,
 A195858,0,recurrence,proven,5 -8 4,1 12 35,
 A195859,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 254 6558 65532 390620 1679610 5764794 16777208,
+A195861,0,series,,0 1 0 10000,,"(theta(x,x^3)/theta(x,x))^5"
 A195878,1,recurrence,proven,0 16 0 -1,1 13 29 209,
 A195904,1,recurrence,proven,2 0 0 0 0 1 -2,1 2 4 8 16 32 65,
 A195906,1,recurrence,proven,0 0 0 0 1,22 11 6 54 27,
 A195910,0,formula,,,,ceiling(tan(n))
 A195917,1,recurrence,proven,1 254 -254 -1 1,0 24 120 6240 30624,
 A195938,1,recurrence,proven,0 0 0 2 0 0 0 -1,0 1 0 0 0 3 0 0,
+A195947,0,series,,1 1 0 17,,"solve(A=sum(n=0,A^(n^2)*exp(A^n-1)*x^n/n!),1)"
 A195971,0,recurrence,proven,1 0 1 1,0 1 3 4,
 A195986,1,multiplicative,,,,e+3 if p=2; 1 if p>2

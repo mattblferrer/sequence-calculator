@@ -135,7 +135,9 @@ A020133 Ceiling of Gamma(n+2/3)/Gamma(2/3).
 A020134 Ceiling of Gamma(n + 1/3)/Gamma(1/3).
 A020135 Ceiling of Gamma(n+1/2)/Gamma(1/2).
 A020341 Expansion of 1/((1-5x)(1-7x)(1-12x)).
+A020342 Vampire numbers: (definition 1): n has a nontrivial factorization using n's digits.
 A020343 Expansion of 1/((1-5x)(1-8x)(1-9x)).
+A020344 Fibonacci(a(n)) is the least Fibonacci number beginning with n.
 A020346 Expansion of 1/((1-5x)(1-8x)(1-10x)).
 A020447 Expansion of 1/((1-5*x) * (1-8*x) * (1-11*x)).
 A020448 Expansion of 1/((1-5x)(1-8x)(1-12x)).
@@ -168,6 +170,7 @@ A020539 a(n) = 5th Chebyshev polynomial (first kind) evaluated at 2^n.
 A020540 a(n) = 8^(n+1) - 2^(n+2).
 A020541 a(n) = 4th Chebyshev polynomial (second kind) evaluated at 2^n.
 A020542 a(n) = 5th Chebyshev polynomial (second kind) evaluated at 2^n.
+A020543 a(0) = 1, a(1) = 1, a(n+1) = (n+1)*a(n) + n.
 A020544 Second Bernoulli polynomial evaluated at x=n! (multiplied by 6).
 A020545 Third Bernoulli polynomial evaluated at x=n!.
 A020547 2nd Euler polynomial x^2 - x evaluated at x=n!.
@@ -195,6 +198,9 @@ A020606 Expansion of g.f. 1/((1-6*x)*(1-9*x)*(1-11*x)).
 A020639 Lpf(n): least prime dividing n (when n > 1); a(1) = 1. Or, smallest prime factor of n, or smallest prime divisor of n.
 A020652 Numerators in canonical bijection from positive integers to positive rationals.
 A020653 Denominators in a certain bijection from positive integers to positive rationals.
+A020654 Lexicographically earliest infinite increasing sequence of nonnegative numbers containing no 5-term arithmetic progression.
+A020665 a(n) is the (conjectured) maximal exponent k such that n^k does not contain a digit zero in its decimal expansion.
+A020666 a(n)^n is the least n-th power containing every digit.
 A020695 Pisot sequence E(2,3).
 A020698 a(n) = 5*a(n-1) - 2*a(n-2), with a(0)=2, a(1)=9.
 A020699 Expansion of (1-3*x)/(1-5*x).
@@ -222,14 +228,23 @@ A020723 a(n) = n + 9.
 A020724 G.f.: 1/((1-6*x)*(1-9*x)*(1-12*x)).
 A020725 Integers >= 2. a(n) = n+1.
 A020726 Expansion of g.f. 1/((1-6*x)*(1-10*x)*(1-11*x)).
+A020728 Pisot sequence T(2,9), a(n) = floor(a(n-1)^2/a(n-2)).
 A020729 Pisot sequences E(2,10), L(2,10), P(2,10), T(2,10).
 A020732 Pisot sequence T(4,7).
 A020735 Odd numbers >= 5.
 A020737 Pisot sequence L(5,9).
 A020739 a(n) = 2*n + 6.
+A020741 Pisot sequence T(6,10), a(n) = floor(a(n-1)^2/a(n-2)).
 A020742 Pisot sequence T(7,9).
 A020743 Pisot sequence L(7,10).
 A020744 Pisot sequences P(8,10), T(8,10).
+A020746 Pisot sequence T(3,7), a(n) = floor(a(n-1)^2/a(n-2)).
+A020747 Pisot sequence T(4,6), a(n) = floor(a(n-1)^2/a(n-2)).
+A020748 Pisot sequence T(4,10), a(n) = floor(a(n-1)^2/a(n-2)).
+A020749 Pisot sequence T(5,8), a(n) = floor(a(n-1)^2/a(n-2)).
+A020750 Pisot sequence T(5,9), a(n) = floor(a(n-1)^2/a(n-2)).
+A020751 Pisot sequence T(6,9), a(n) = floor(a(n-1)^2/a(n-2)).
+A020752 Pisot sequence T(7,10), a(n) = floor(a(n-1)^2/a(n-2)).
 A020758 Expansion of 1/((1-6x)(1-10x)(1-12x)).
 A020759 Decimal expansion of (-1)*Gamma'(1/2)/Gamma(1/2) where Gamma(x) denotes the Gamma function.
 A020760 Decimal expansion of 1/sqrt(3).
@@ -248,6 +263,7 @@ A020773 Decimal expansion of 1/4.
 A020774 Decimal expansion of 1/sqrt(17).
 A020775 Decimal expansion of 1/sqrt(18).
 A020776 Decimal expansion of 1/sqrt(19).
+A020777 Decimal expansion of (-1)*Gamma'(1/4)/Gamma(1/4) where Gamma(x) denotes the Gamma function.
 A020778 Decimal expansion of 1/sqrt(21).
 A020779 Decimal expansion of 1/sqrt(22).
 A020780 Decimal expansion of 1/sqrt(23).
@@ -348,6 +364,30 @@ A020875 Number of (undirected) Hamiltonian paths in n-Moebius ladder.
 A020876 a(n) = ((5+sqrt(5))/2)^n + ((5-sqrt(5))/2)^n.
 A020877 Number of matchings in Moebius ladder M_n.
 A020878 Number of maximum matchings in the n-Moebius ladder M_n.
+A020909 Number of bits in the base-2 representation of the n-th Fibonacci number.
+A020911 Number of digits in the base 3 representation of n-th Fibonacci number.
+A020912 Number of terms in base 4 representation of n-th Fibonacci number.
+A020914 Number of digits in the base-2 representation of 3^n.
+A020915 Number of digits in base-3 representation of 2^n.
+A020918 Expansion of 1/(1-4*x)^(7/2).
+A020920 Expansion of 1/(1-4*x)^(9/2).
+A020922 Expansion of 1/(1-4*x)^(11/2).
+A020923 Expansion of (1-4*x)^(11/2).
+A020924 Expansion of 1/(1-4*x)^(13/2).
+A020925 Expansion of (1-4*x)^(13/2).
+A020926 Expansion of 1/(1-4*x)^(15/2).
+A020927 Expansion of (1-4*x)^(15/2).
+A020928 Expansion of 1/(1-4*x)^(17/2).
+A020929 Expansion of (1-4*x)^(17/2).
+A020930 Expansion of 1/(1-4*x)^(19/2).
+A020931 Expansion of (1-4*x)^(19/2).
+A020932 Expansion of 1/(1-4*x)^(21/2).
+A020933 Expansion of (1-4*x)^(21/2).
+A020943 a(2n+1) = |a(2n) - a(2n-1)|, a(2n) = a(n) + a(n-1).
+A020944 a(2n+1) = |a(2n) - a(2n-1)|, a(2n) = a(n) + a(n-1), a(0) = -1.
+A020945 a(2n+1) = |a(2n) - a(2n-1)|, a(2n) = a(n) + a(n-1).
+A020951 a(2n+1)=a(n), a(2n)=a(n)+a(n-1).
+A020952 a(2n+1)=a(n), a(2n)=a(n)+a(n-1).
 A020955 a(n) = n^(2^n - n - 1).
 A020956 a(n) = Sum_{k>=1} floor(tau^(n-k)) where tau is A001622.
 A020957 a(n) = Sum_{k >= 1} floor(2*tau^(n-k)).
@@ -1060,6 +1100,7 @@ A021700 Decimal expansion of 1/696.
 A021701 Decimal expansion of 1/697.
 A021702 Decimal expansion of 1/698.
 A021703 Decimal expansion of 1/699.
+A021704 Expansion of 1/((1-x)(1-3x)(1-9x)(1-12x)).
 A021705 Decimal expansion of 1/701.
 A021706 Decimal expansion of 1/702.
 A021707 Decimal expansion of 1/703.
@@ -1365,6 +1406,50 @@ A022026 Define the sequence T(a(0),a(1)) by a(n+2) is the greatest integer such 
 A022029 a(n) = 3*a(n-1) + a(n-2) - a(n-3) - a(n-5).
 A022033 Expansion of 1/((1-x)(1-5x)(1-6x)(1-7x)).
 A022041 a(n) = 3*a(n-1)+a(n-2)-a(n-3)+a(n-6)-a(n-7)+a(n-10)-a(n-11).
+A022042 Theta series of D_11 lattice.
+A022043 Theta series of D_12 lattice.
+A022044 Theta series of D_13 lattice.
+A022045 Theta series of D_14 lattice.
+A022046 Theta series of D_15 lattice.
+A022047 Theta series of D_16 lattice.
+A022048 Theta series of D_17 lattice.
+A022049 Theta series of D_18 lattice.
+A022050 Theta series of D_19 lattice.
+A022051 Theta series of D_20 lattice.
+A022052 Theta series of D_21 lattice.
+A022053 Theta series of D_22 lattice.
+A022054 Theta series of D_23 lattice.
+A022055 Theta series of D_24 lattice.
+A022056 Theta series of D_25 lattice.
+A022057 Theta series of D_26 lattice.
+A022058 Theta series of D_27 lattice.
+A022059 Theta series of D_28 lattice.
+A022060 Theta series of D_29 lattice.
+A022061 Theta series of D_30 lattice.
+A022062 Theta series of D_31 lattice.
+A022063 Theta series of D_32 lattice.
+A022064 Theta series of D*_11 lattice.
+A022065 Theta series of D*_12 lattice.
+A022066 Theta series of D*_13 lattice.
+A022067 Theta series of D*_14 lattice.
+A022068 Theta series of D*_15 lattice.
+A022069 Theta series of D*_16 lattice.
+A022070 Theta series of D*_17 lattice.
+A022071 Theta series of D*_18 lattice.
+A022072 Theta series of D*_19 lattice.
+A022073 Theta series of D*_20 lattice.
+A022074 Theta series of D*_21 lattice.
+A022075 Theta series of D*_22 lattice.
+A022076 Theta series of D*_23 lattice.
+A022077 Theta series of D*_24 lattice.
+A022078 Theta series of D*_25 lattice.
+A022079 Theta series of D*_26 lattice.
+A022080 Theta series of D*_27 lattice.
+A022081 Theta series of D*_28 lattice.
+A022082 Theta series of D*_29 lattice.
+A022083 Theta series of D*_30 lattice.
+A022084 Theta series of D*_31 lattice.
+A022085 Theta series of D*_32 lattice.
 A022086 Fibonacci sequence beginning 0, 3.
 A022087 Fibonacci sequence beginning 0, 4.
 A022088 Fibonacci sequence beginning 0, 5.
@@ -1614,6 +1699,7 @@ A022400 Fibonacci sequence beginning 1, 30.
 A022401 Fibonacci sequence beginning 1, 31.
 A022402 Fibonacci sequence beginning 1, 32.
 A022403 a(0)=a(1)=3; thereafter a(n) = a(n-1) + a(n-2) + 1.
+A022405 a(n) = a(n-1)*a(n-2) - a(n-3), with a(1) = 0, a(2) = 1, a(3) = 2.
 A022406 a(0)=3, a(1)=7; thereafter a(n) = a(n-1) + a(n-2) + 1.
 A022407 a(n) = a(n-1) + a(n-2) + 1, with a(0)=3, a(1)=8.
 A022408 a(n) = a(n-1) + a(n-2) + 1, with a(0)=3, a(1)=9.
@@ -1628,6 +1714,41 @@ A022454 Expansion of 1/((1-x)*(1-5*x)*(1-7*x)*(1-10*x)).
 A022455 Expansion of 1/((1-x)*(1-5*x)*(1-7*x)*(1-11*x)).
 A022456 Expansion of 1/((1-x)*(1-5*x)*(1-7*x)*(1-12*x)).
 A022469 Expansion of 1/((1-x)*(1-5*x)*(1-8*x)*(1-9*x)).
+A022470 Describe the previous term! (method B - initial term is 2).
+A022475 Sum of digits in n-th term of A022470.
+A022476 Length of n-th term of A006711.
+A022478 Number of 2's in n-th term of A006711.
+A022479 Number of 3's in n-th term of A006711.
+A022480 Sum of digits in n-th term of A006711.
+A022481 Describe previous term from the right (method B - initial term is 1).
+A022482 Describe previous term from the right (method A - initial term is 2).
+A022484 Number of 1's in n-th term of A022482.
+A022485 Number of 2's in n-th term of A022482.
+A022486 Number of 3's in n-th term of A022482.
+A022487 Sum of digits in n-th term of A022482.
+A022488 Describe previous term from the right (method B - initial term is 2).
+A022499 Describe the previous term! (method B - initial term is 3).
+A022500 Describe the previous term! (method B - initial term is 4).
+A022501 Describe the previous term! (method B - initial term is 5).
+A022502 Describe the previous term! (method B - initial term is 6).
+A022503 Describe the previous term! (method B - initial term is 7).
+A022504 Describe the previous term! (method B - initial term is 8).
+A022505 Describe the previous term! (method B - initial term is 9).
+A022506 Describe previous term from the right (method A - initial term is 0).
+A022507 Describe previous term from the right (method A - initial term is 3).
+A022508 Describe previous term from the right (method A - initial term is 4).
+A022509 Describe previous term from the right (method A - initial term is 5).
+A022510 Describe previous term from the right (method A - initial term is 6).
+A022511 Describe previous term from the right (method A - initial term is 7).
+A022512 Describe previous term from the right (method A - initial term is 8).
+A022513 Describe previous term from the right (method A - initial term is 9).
+A022514 Describe previous term from the right (method B - initial term is 3).
+A022515 Describe previous term from the right (method B - initial term is 4).
+A022516 Describe previous term from the right (method B - initial term is 5).
+A022517 Describe previous term from the right (method B - initial term is 6).
+A022518 Describe previous term from the right (method B - initial term is 7).
+A022519 Describe previous term from the right (method B - initial term is 8).
+A022520 Describe previous term from the right (method B - initial term is 9).
 A022521 a(n) = (n+1)^5 - n^5.
 A022522 Nexus numbers (n+1)^6 - n^6.
 A022523 Nexus numbers (n + 1)^7 - n^7.
@@ -1650,14 +1771,200 @@ A022539 Nexus numbers (n+1)^23 - n^23.
 A022540 Nexus numbers (n+1)^24 - n^24.
 A022554 a(n) = Sum_{k=0..n} floor(sqrt(k)).
 A022565 Expansion of 1/((1-x)*(1-5*x)*(1-8*x)*(1-10*x)).
+A022567 Expansion of Product_{m>=1} (1+x^m)^2.
+A022568 Expansion of Product_{m>=1} (1+x^m)^3.
+A022569 Expansion of Product_{m>=1} (1+x^m)^4.
+A022570 Expansion of Product_{m>=1} (1+x^m)^5.
+A022571 Expansion of Product_{m>=1} (1+x^m)^6.
+A022572 Expansion of Product_{m>=1} (1+x^m)^7.
+A022573 Expansion of Product_{m>=1} (1+x^m)^8.
+A022574 Expansion of Product_{m>=1} (1+x^m)^9.
+A022575 Expansion of Product_{m>=1} (1+x^m)^10.
+A022576 Expansion of Product_{m>=1} (1+x^m)^11.
+A022577 Expansion of Product_{m>=1} (1+x^m)^12.
+A022578 Expansion of Product_{m>=1} (1+x^m)^13.
+A022579 Expansion of Product_{m>=1} (1+x^m)^14.
+A022580 Expansion of Product_{m>=1} (1+x^m)^15.
+A022581 Expansion of Product_{m>=1} (1+x^m)^16.
+A022582 Expansion of Product_{m>=1} (1+x^m)^17.
+A022583 Expansion of Product_{m>=1} (1+x^m)^18.
+A022584 Expansion of Product_{m>=1} (1+x^m)^19.
+A022585 Expansion of Product_{m>=1} (1+x^m)^20.
+A022586 Expansion of Product_{m>=1} (1+x^m)^21.
+A022587 Expansion of Product_{m>=1} (1 + x^m)^22.
+A022588 Expansion of Product_{m>=1} (1 + x^m)^23.
+A022589 Expansion of Product_{m>=1} (1 + q^m)^25.
+A022590 Expansion of Product_{m>=1} (1+q^m)^26.
+A022591 Expansion of Product_{m>=1} (1+q^m)^27.
+A022592 Expansion of Product_{m>=1} (1+q^m)^28.
+A022593 Expansion of Product_{m>=1} (1+q^m)^29.
+A022594 Expansion of Product_{m>=1} (1+q^m)^30.
+A022595 Expansion of Product_{m >=1} (1+q^m)^31.
+A022596 Expansion of Product_{m>=1} (1+q^m)^32.
+A022597 Expansion of Product_{m >= 1} (1 + q^m)^(-2).
+A022598 Expansion of Product_{m>=1} (1+q^m)^(-3).
+A022599 Expansion of Product_{m>=1} (1+q^m)^(-4).
+A022600 Expansion of Product_{m>=1} (1+q^m)^(-5).
+A022601 Expansion of Product_{m>=1} (1+q^m)^(-6).
+A022602 Expansion of Product_{m>=1} (1+q^m)^(-7).
+A022604 Expansion of Product_{m>=1} (1+q^m)^(-9).
+A022605 Expansion of Product_{m>=1} (1+q^m)^(-10).
+A022606 Expansion of Product_{m>=1} (1+q^m)^(-11).
+A022608 Expansion of Product_{m>=1} (1+q^m)^(-13).
+A022609 Expansion of Product_{m>=1} (1+q^m)^(-14).
+A022610 Expansion of Product_{m>=1} (1+q^m)^(-15).
+A022611 Expansion of Product_{m>=1} (1+q^m)^(-16).
+A022612 Expansion of Product_{m>=1} (1+q^m)^(-17).
+A022613 Expansion of Product_{m>=1} (1+q^m)^(-18).
+A022614 Expansion of Product_{m>=1} (1+q^m)^(-19).
+A022615 Expansion of Product_{m>=1} (1+q^m)^(-20).
+A022616 Expansion of Product_{m>=1} (1+q^m)^(-21).
+A022617 Expansion of Product_{m>=1} (1+q^m)^(-22).
+A022618 Expansion of Product_{m>=1} (1+q^m)^(-23).
+A022620 Expansion of Product_{m>=1} (1+q^m)^(-25).
+A022621 Expansion of Product_{m>=1} (1+q^m)^(-26).
+A022622 Expansion of Product_{m>=1} (1+q^m)^(-27).
+A022623 Expansion of Product_{m>=1} (1+q^m)^(-28).
+A022624 Expansion of Product_{m>=1} (1+q^m)^(-29).
+A022625 Expansion of Product_{m>=1} (1+q^m)^(-30).
+A022626 Expansion of Product_{m>=1} (1+q^m)^(-31).
+A022627 Expansion of Product_{m>=1} (1+q^m)^(-32).
 A022628 Expansion of 1/((1-x)*(1-5*x)*(1-8*x)*(1-11*x)).
+A022629 Expansion of Product_{m>=1} (1 + m*q^m).
+A022630 Expansion of Product_{m>=1} (1 + m*q^m)^2.
+A022631 Expansion of Product_{m>=1} (1 + m*q^m)^3.
+A022632 Expansion of Product_{m>=1} (1 + m*q^m)^4.
+A022633 Expansion of Product_{m>=1} (1 + m*q^m)^5.
+A022634 Expansion of Product_{m>=1} (1 + m*q^m)^6.
+A022635 Expansion of Product_{m>=1} (1 + m*q^m)^7.
+A022636 Expansion of Product_{m>=1} (1 + m*q^m)^8.
+A022637 Expansion of Product_{m>=1} (1 + m*q^m)^9.
+A022638 Expansion of Product_{m>=1} (1 + m*q^m)^10.
+A022639 Expansion of Product_{m>=1} (1 + m*q^m)^11.
+A022640 Expansion of Product_{m>=1} (1 + m*q^m)^12.
+A022641 Expansion of Product_{m>=1} (1 + m*q^m)^13.
+A022642 Expansion of Product_{m>=1} (1 + m*q^m)^14.
+A022643 Expansion of Product_{m>=1} (1 + m*q^m)^15.
+A022644 Expansion of Product_{m>=1} (1 + m*q^m)^16.
+A022645 Expansion of Product_{m>=1} (1 + m*q^m)^17.
+A022646 Expansion of Product_{m>=1} (1 + m*q^m)^18.
+A022647 Expansion of Product_{m>=1} (1 + m*q^m)^19.
+A022648 Expansion of Product_{m>=1} (1 + m*q^m)^20.
+A022649 Expansion of Product_{m >=1} (1+m*q^m)^21.
+A022650 Expansion of Product_{m>=1} (1+m*q^m)^22.
+A022651 Expansion of Product_{m>=1} (1+m*q^m)^23.
+A022652 Expansion of Product_{m>=1} (1+m*q^m)^24.
+A022653 Expansion of Product_{m>=1} (1+m*q^m)^25.
+A022654 Expansion of Product_{m>=1} (1+m*q^m)^26.
+A022655 Expansion of Product_{m>=1} (1+m*q^m)^27.
+A022656 Expansion of Product_{m>=1} (1+m*q^m)^28.
+A022657 Expansion of Product_{m>=1} (1+m*q^m)^29.
+A022658 Expansion of Product_{m>=1} (1+m*q^m)^30.
+A022659 Expansion of Product_{m>=1} (1+m*q^m)^31.
+A022660 Expansion of Product_{m>=1} (1+m*q^m)^32.
+A022661 Expansion of Product_{m>=1} (1-m*q^m).
+A022662 Expansion of Product_{m>=1} (1 - m*q^m)^2.
+A022663 Expansion of Product_{m>=1} (1 - m*q^m)^3.
+A022664 Expansion of Product_{m>=1} (1 - m*q^m)^4.
+A022665 Expansion of Product_{m>=1} (1 - m*q^m)^5.
+A022666 Expansion of Product_{m>=1} (1 - m*q^m)^6.
+A022667 Expansion of Product_{m>=1} (1 - m*q^m)^7.
+A022668 Expansion of Product_{m>=1} (1 - m*q^m)^8.
+A022669 Expansion of Product_{m>=1} (1 - m*q^m)^9.
+A022670 Expansion of Product_{m >= 1} (1-m*q^m)^10.
+A022671 Expansion of Product_{m >= 1} (1-m*q^m)^11.
+A022672 Expansion of Product_{m >= 1} (1-m*q^m)^12.
+A022673 Expansion of Product_{m >= 1} (1-m*q^m)^13.
+A022674 Expansion of Product_{m >= 1} (1-m*q^m)^14.
+A022675 Expansion of Product_{m >= 1} (1-m*q^m)^15.
+A022676 Expansion of Product_{m >= 1} (1-m*q^m)^16.
+A022677 Expansion of Product_{m>=1} (1-m*q^m)^17.
+A022678 Expansion of Product_{m>=1} (1-m*q^m)^18.
+A022679 Expansion of Product_{m>=1} (1-m*q^m)^19.
+A022680 Expansion of Product_{m>=1} (1-m*q^m)^20.
+A022681 Expansion of Product_{m>=1} (1-m*q^m)^21.
+A022682 Expansion of Product_{m>=1} (1-m*q^m)^22.
+A022683 Expansion of Product_{m>=1} (1-m*q^m)^23.
+A022684 Expansion of Product_{m>=1} (1-m*q^m)^24.
+A022685 Expansion of Product_{m>=1} (1-m*q^m)^25.
+A022686 Expansion of Product_{m>=1} (1-m*q^m)^26.
+A022687 Expansion of Product_{m>=1} (1-m*q^m)^27.
+A022688 Expansion of Product_{m>=1} (1-m*q^m)^28.
+A022689 Expansion of Product_{m>=1} (1-m*q^m)^29.
+A022690 Expansion of Product_{m>=1} (1-m*q^m)^30.
+A022691 Expansion of Product_{m>=1} (1-m*q^m)^31.
+A022692 Expansion of Product_{m>=1} (1-m*q^m)^32.
+A022693 Expansion of Product_{m>=1} 1/(1 + m*q^m).
+A022694 Expansion of Product_{m>=1} (1 + m*q^m)^-2.
+A022695 Expansion of Product_{m>=1} (1 + m*q^m)^-3.
+A022696 Expansion of Product_{m>=1} (1 + m*q^m)^-4.
+A022697 Expansion of Product_{m>=1} 1/(1 + m*q^m)^5.
+A022698 Expansion of Product_{m>=1} 1/(1 + m*q^m)^6.
+A022699 Expansion of Product_{m>=1} 1/(1 + m*q^m)^7.
+A022700 Expansion of Product_{m>=1} 1/(1 + m*q^m)^8.
+A022701 Expansion of Product_{m>=1} 1/(1 + m*q^m)^9.
+A022702 Expansion of Product_{m>=1} (1+m*q^m)^(-10).
+A022703 Expansion of Product_{m>=1} (1+m*q^m)^-11.
+A022704 Expansion of Product_{m>=1} (1+m*q^m)^-12.
+A022705 Expansion of Product_{m>=1} (1+m*q^m)^-13.
+A022706 Expansion of Product_{m>=1} (1+m*q^m)^-14.
+A022707 Expansion of Product_{m>=1} (1+m*q^m)^-15.
+A022708 Expansion of Product_{m>=1} (1+m*q^m)^-16.
+A022709 Expansion of Product_{m>=1} (1+m*q^m)^-17.
+A022710 Expansion of Product_{m>=1} (1+m*q^m)^-18.
+A022711 Expansion of Product_{m>=1} (1+m*q^m)^-19.
+A022712 Expansion of Product_{m>=1} (1+m*q^m)^-20.
+A022713 Expansion of Product_{m>=1} (1+m*q^m)^-21.
+A022714 Expansion of Product_{m>=1} (1+m*q^m)^-22.
+A022715 Expansion of Product_{m>=1} (1+m*q^m)^-23.
+A022716 Expansion of Product_{m>=1} (1+m*q^m)^-24.
+A022717 Expansion of Product_{m>=1} (1+m*q^m)^-25.
+A022718 Expansion of Product_{m>=1} (1+m*q^m)^-26.
+A022719 Expansion of Product_{m>=1} (1+m*q^m)^-27.
+A022720 Expansion of Product_{m>=1} (1+m*q^m)^-28.
+A022721 Expansion of Product_{m>=1} (1+m*q^m)^-29.
+A022722 Expansion of Product_{m>=1} (1+m*q^m)^(-30).
+A022723 Expansion of Product_{m>=1} (1+m*q^m)^-31.
+A022724 Expansion of Product_{m>=1} (1+m*q^m)^-32.
 A022725 Expansion of 1/((1-x)*(1-5*x)*(1-8*x)*(1-12*x)).
+A022726 Expansion of 1/Product_{m>=1} (1 - m*q^m)^2.
+A022727 Expansion of Product_{m>=1} (1-m*q^m)^-3.
+A022728 Expansion of Product_{m>=1} (1-m*q^m)^-4.
+A022729 Expansion of Product_{m>=1} 1/(1 - m*q^m)^5.
+A022730 Expansion of Product_{m>=1} 1/(1 - m*q^m)^6.
+A022731 Expansion of Product_{m>=1} 1/(1 - m*q^m)^7.
+A022732 Expansion of Product_{m>=1} 1/(1 - m*q^m)^8.
+A022733 Expansion of Product_{m>=1} 1/(1 - m*q^m)^9.
+A022734 Expansion of Product_{m>=1} (1-m*q^m)^-10.
+A022735 Expansion of Product_{m>=1} (1-m*q^m)^-11.
+A022736 Expansion of 1/Product_{m>=1} (1 - m*q^m)^12.
+A022737 Expansion of Product_{m>=1} (1-m*q^m)^-13.
+A022738 Expansion of Product_{m>=1} (1-m*q^m)^-14.
+A022739 Expansion of Product (1-m*q^m)^-15; m=1..infinity.
+A022740 Expansion of Product (1-m*q^m)^-16; m=1..inf.
+A022741 Expansion of 1/Product_{m>=1} (1 - m*q^m)^17.
+A022742 Expansion of 1/Product_{m>=1} (1 - m*q^m)^18.
+A022743 Expansion of 1/Product_{m>=1} (1 - m*q^m)^19.
+A022744 Expansion of 1/Product_{m>=1} (1 - m*q^m)^20.
+A022745 Expansion of 1/Product_{m>=1} (1 - m*q^m)^21.
+A022746 Expansion of 1/Product_{m>=1} (1 - m*q^m)^22.
+A022747 Expansion of 1/Product_{m>=1} (1 - m*q^m)^23.
+A022748 Expansion of 1/Product_{m>=1} (1 - m*q^m)^24.
+A022749 Expansion of 1/Product_{m>=1} (1 - m*q^m)^25.
+A022750 Expansion of 1/Product_{m>=1} (1 - m*q^m)^26.
+A022751 Expansion of 1/Product_{m>=1} (1 - m*q^m)^27.
+A022752 Expansion of 1/Product_{m>=1} (1 - m*q^m)^28.
+A022753 Expansion of 1/Product_{m>=1} (1 - m*q^m)^29.
+A022754 Expansion of 1/Product_{m>=1} (1 - m*q^m)^30.
+A022755 Expansion of 1/Product_{m>=1} (1 - m*q^m)^31.
+A022756 Expansion of 1/Product_{m>=1} (1 - m*q^m)^32.
 A022797 a(n) = n-th prime + n-th nonprime.
 A022804 a(n) = B(n) + c(n) where B(n) is Beatty sequence [ n*sqrt(2) ] and c is the complement of B.
 A022815 Number of terms in 5th derivative of a function composed with itself n times.
 A022816 Number of terms in 6th derivative of a function composed with itself n times.
 A022817 Number of terms in 7th derivative of a function composed with itself n times.
 A022819 a(n) = floor(1/(n-1) + 2/(n-2) + 3/(n-3) + ... + (n-1)/1).
+A022833 a(0)=2; thereafter a(n) = a(n-1) + prime(n) if a(n-1) < prime(n), otherwise a(n) = a(n-1) - prime(n). Cf. A008348.
 A022838 Beatty sequence for sqrt(3); complement of A054406.
 A022839 Beatty sequence for sqrt(5).
 A022841 Beatty sequence for sqrt(7).
@@ -1667,8 +1974,50 @@ A022845 Expansion of 1/((1-x)*(1-5*x)*(1-9*x)*(1-10*x)).
 A022846 Nearest integer to n*sqrt(2).
 A022851 a(n) = integer nearest n*x, where x = sqrt(8).
 A022853 a(n) = integer nearest n*Pi.
+A022854 a(n) = [ a(n-1)/a(1) + a(n-1)/a(2) + ... + a(n-1)/a(n-1) ] for n >= 3, with initial terms 1,1.
+A022855 a(n) = [ a(n-1)/a(1) ] + [ a(n-1)/a(2) ] + ... + [ a(n-1)/a(n-1) ] for n >= 3, with initial terms 1,1.
 A022856 a(n) = n-2 + Sum_{i = 1..n-2} (a(i+1) mod a(i)) for n >= 3 with a(1) = a(2) = 1.
+A022857 a(n) = [ a(n-1)/a(1) + a(n-2)/a(2) + ... + a(1)/a(n-1) ], for n >= 3.
+A022858 a(n) = [ a(n-1)/a(1) ] + [ a(n-2)/a(2) ] + ... + [ a(1)/a(n-1) ], for n >= 3.
+A022860 a(n) = [ a(n-1)/a(1) ] + [ a(n-3)/a(3) ] + [ a(n-5)/a(5) ] + ..., for n >= 3.
+A022862 a(n) = [ a(n-1)/a(1) ] + [ a(n-1)/a(2) ] + ... + [ a(n-1)/a(n-1) ] for n >= 3, with initial terms 1,2.
+A022864 a(n) = [ a(n-1)/a(1) ] + [ a(n-2)/a(2) ] + ... + [ a(1)/a(n-1) ], for n >= 3.
+A022865 a(n) = [ a(n-1)/a(1) + a(n-3)/a(3) + a(n-5)/a(5) + ... ], for n >= 3.
+A022866 a(n) = [ a(n-1)/a(1) ] + [ a(n-3)/a(3) ] + [ a(n-5)/a(5) ] + ..., for n >= 3.
+A022867 a(n) = [ a(n-1)/a(1) + a(n-1)/a(2) + ... + a(n-1)/a(n-1) ] for n >= 3, with initial terms 2,2.
+A022868 a(n) = [ a(n-1)/a(1) ] + [ a(n-1)/a(2) ] + ... + [ a(n-1)/a(n-1) ] for n >= 3, with initial terms 2,2.
+A022869 a(n) = [ a(n-1)/a(1) + a(n-2)/a(2) + ... + a(1)/a(n-1) ], for n >= 3.
+A022870 a(n) = [ a(n-1)/a(1) ] + [ a(n-2)/a(2) ] + ... + [ a(1)/a(n-1) ], for n >= 3.
+A022871 a(n) = [ a(n-1)/a(1) + a(n-3)/a(3) + a(n-5)/a(5) + ... ], for n >= 3.
+A022872 a(n) = [ a(n-1)/a(1) ] + [ a(n-3)/a(3) ] + [ a(n-5)/a(5) ] + ..., for n >= 3.
+A022873 a(n) = [ a(n-1)/a(1) + a(n-1)/a(2) + ... + a(n-1)/a(n-1) ] for n >= 3, with initial terms 2,1.
+A022874 a(n) = [ a(n-1)/a(1) ] + [ a(n-1)/a(2) ] + ... + [ a(n-1)/a(n-1) ] for n >= 3, with initial terms 2,1.
+A022875 a(n) = [ a(n-1)/a(1) + a(n-2)/a(2) + ... + a(1)/a(n-1) ], for n >= 3.
+A022876 a(n) = [ a(n-1)/a(1) ] + [ a(n-2)/a(2) ] + ... + [ a(1)/a(n-1) ], for n >= 3.
+A022878 a(n) = [ a(n-1)/a(1) ] + [ a(n-3)/a(3) ] + [ a(n-5)/a(5) ] + ..., for n >= 3.
+A022905 a(n) = M(n) + m(n) for n >= 2, where M(n) = max{ a(i) + a(n-i): i = 1..n-1 }, m(n) = min{ a(i) + a(n-i): i = 1..n-1 }.
 A022916 Multinomial coefficient n!/([n/3]![(n+1)/3]![(n+2)/3]!).
+A022935 a(n) = a(n-1) + c(n-1) for n >= 2, a( ) increasing, given a(1)=3, where c( ) is complement of a( ).
+A022936 a(n) = a(n-1) + c(n-1) for n >= 2, a( ) increasing, given a(1)=4; where c( ) is complement of a( ).
+A022937 a(n) = a(n-1) + c(n-1) for n >= 2, a( ) increasing, given a(1)=5; where c( ) is complement of a( ).
+A022938 a(n) = a(n-1) + c(n-1) for n >= 2, a( ) increasing, given a(1)=6; where c( ) is complement of a( ).
+A022939 Unique increasing sequence satisfying a(n) = a(n-2) + c(n-2); where c( ) is complement of a( ).
+A022940 a(n) = a(n-1) + b(n-2) for n >= 3, a( ) increasing, given a(1) = 1, a(2) = 3; where b( ) is complement of a( ).
+A022941 a(n) = a(n-1) + c(n-2) for n >= 3, a( ) increasing, given a(1)=1, a(2)=2; where c( ) is complement of a( ).
+A022942 a(n) = a(n-2) + c(n-1) for n >= 3, a( ) increasing, given a(1)=1, a(2)=2; where c( ) is complement of a( ).
+A022943 a(n) = a(n-2) + c(n-1) for n >= 3, a( ) increasing, given a(1)=2, a(2)=3, where c( ) is complement of a( ).
+A022944 a(n) = a(n-2) + c(n-1) for n >= 3, a( ) increasing, given a(1)=2, a(2)=4; where c( ) is complement of a( ).
+A022946 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=1 a(2)=2; where c( ) is complement of a( ).
+A022947 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=1 a(2)=3; where c( ) is complement of a( ).
+A022949 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=1 a(2)=6; where c( ) is complement of a( ).
+A022950 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=1 a(2)=7; where c( ) is complement of a( ).
+A022951 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=2, a(2)=3; where c( ) is complement of a( ).
+A022952 a(n) = a(n-1) + c(n) for n >= 3, a( ) increasing, given a(1)=3 a(2)=6; where c( ) is complement of a( ).
+A022953 a(n) = a(n-1) + c(n+1) for n >= 3, a( ) increasing, given a(1)=1, a(2)=7; where c( ) is complement of a( ).
+A022954 a(n) = a(n-1) + c(n+1) for n >= 3, a( ) increasing, given a(1)=1, a(2)=8; where c( ) is complement of a( ).
+A022955 Unique increasing sequence satisfying a(n) = a(n-3) + c(n-3); where c( ) is complement of a( ).
+A022956 Unique increasing sequence satisfying a(n) = a(n-4) + c(n-4); where c( ) is complement of a( ).
+A022957 Unique increasing sequence satisfying a(n) = a(n-5) + c(n-5); where c( ) is complement of a( ).
 A022958 a(n) = 2 - n.
 A022959 a(n) = 3-n.
 A022960 a(n) = 4-n.
@@ -1718,11 +2067,63 @@ A023038 a(n) = 12*a(n-1) - a(n-2).
 A023039 a(n) = 18*a(n-1) - a(n-2), with a(0) = 1 and a(1) = 9.
 A023054 Simon Plouffe's conjectured extension of sequence A008368.
 A023105 Number of distinct quadratic residues mod 2^n.
+A023106 a(n) is a power of the sum of its digits.
 A023110 Squares which remain squares when the last digit is removed.
 A023111 Squares that remain square when the digit 1 is appended.
+A023362 a(n+1) = a(n) converted to base 5 from base 2 (written in base 10).
+A023363 a(n+1) = a(n) converted to base 6 from base 2 (written in base 10).
+A023364 a(n+1) = a(n) converted to base 7 from base 2 (written in base 10).
 A023365 a(n) = 2^(3^(n-1)).
+A023366 a(n+1) = a(n) converted to base 9 from base 2 (written in base 10).
+A023367 a(n+1) = a(n) converted to base 4 from base 3 (written in base 10).
+A023368 a(n+1) = a(n) converted to base 5 from base 3 (written in base 10).
+A023369 a(n+1) = a(n) converted to base 6 from base 3 (written in base 10).
+A023370 a(n+1) = a(n) converted to base 7 from base 3 (written in base 10).
+A023371 a(n+1) = a(n) converted to base 8 from base 3 (written in base 10).
+A023372 a(1) = 3; for n>=1, a(n+1) = a(n) converted to base 10 from base 3 (written in base 10).
+A023373 a(n+1) = a(n) converted to base 5 from base 4 (written in base 10).
+A023374 a(n+1) = a(n) converted to base 6 from base 4 (written in base 10).
+A023375 a(n+1) = a(n) converted to base 7 from base 4 (written in base 10).
+A023376 a(n+1) = a(n) converted to base 8 from base 4 (written in base 10).
+A023377 a(n+1) = a(n) converted to base 9 from base 4 (written in base 10).
+A023378 a(n+1) = a(n) converted to base 10 from base 4 (written in base 10); a(1)=4.
+A023379 a(n+1) = a(n) converted to base 6 from base 5 (written in base 10).
+A023380 a(n+1) = a(n) converted to base 7 from base 5 (written in base 10).
+A023381 a(n+1) = a(n) converted to base 8 from base 5 (written in base 10).
+A023382 a(n+1) = a(n) converted to base 9 from base 5 (written in base 10).
+A023383 a(n+1) = a(n) converted to base 10 from base 5 (written in base 10).
+A023384 a(n+1) = a(n) converted to base 7 from base 6 (written in base 10).
+A023385 a(n+1) = a(n) converted to base 8 from base 6 (written in base 10).
+A023386 a(n+1) = a(n) converted to base 9 from base 6 (written in base 10).
+A023387 a(n+1) = a(n) converted to base 10 from base 6 (written in base 10).
+A023388 a(n+1) = a(n) converted to base 8 from base 7 (written in base 10).
+A023389 a(n+1) = a(n) converted to base 9 from base 7 (written in base 10).
+A023391 a(n+1) = a(n) converted to base 9 from base 8 (written in base 10).
+A023392 a(n+1) = a(n) converted to base 10 from base 9 (written in base 10).
+A023396 If any odd power of 2 ends with k 1's and 2's, they must be the first k terms of this sequence in reverse order.
+A023397 In base 10, if any power of 2 ends with k 2's and 3's, they must be the first k terms of this sequence in reverse order.
+A023398 If any power of 2 ends with k 2's and 5's, they must be the first k terms of this sequence in reverse order.
+A023399 If any power of 2 ends with k 2's and 7's, they must be the first k terms of this sequence in reverse order.
+A023400 If any power of 2 ends with k 2's and 9's, they must be the first k terms of this sequence in reverse order.
+A023401 If any even power of 2 ends with k 1's and 4's, they must be the first k terms of this sequence in reverse order.
+A023402 If any power of 2 ends with k 3's and 4's, they must be the first k terms of this sequence in reverse order.
+A023403 If any power of 2 ends with k 4's and 5's, they must be the first k terms of this sequence in reverse order.
+A023404 If any power of 2 ends with k 4's and 7's, they must be the first k terms of this sequence in reverse order.
+A023405 If any power of 2 ends with k 4's and 9's, they must be the first k terms of this sequence in reverse order.
+A023406 If any even power of 2 ends with k 1's and 6's, they must be the first k terms of this sequence in reverse order.
+A023407 If any power of 2 ends with k 3's and 6's, they must be the first k terms of this sequence in reverse order.
+A023408 If any power of 2 ends with k 5's and 6's, they must be the first k terms of this sequence in reverse order.
+A023409 If any power of 2 ends with k 6's and 7's, they must be the first k terms of this sequence in reverse order.
+A023410 In base 10, if any power of 2 ends with k 6's and 9's, they must be the first k terms of this sequence in reverse order.
+A023411 If any even power of 2 ends with k 1's and 8's, they must be the first k terms of this sequence in reverse order.
+A023412 If any power of 2 ends with k 3's and 8's, they must be the first k terms of this sequence in reverse order.
+A023413 If any power of 2 ends with k 5's and 8's, they must be the first k terms of this sequence in reverse order.
+A023414 If any power of 2 ends with k 7's and 8's, they must be the first k terms of this sequence in reverse order.
+A023415 If any power of 2 ends with k 8's and 9's, they must be the first k terms of this sequence in reverse order.
 A023416 Number of 0's in binary expansion of n.
 A023424 Expansion of (1+2*x+3*x^2+4*x^3+5*x^4)/(1-x-x^2-x^3-x^4-x^5).
+A023425 Generalized Catalan numbers: a(0) = 1, a(n) = a(n-1) + Sum_{k=1..n-4} a(k) * a(n-k).
+A023426 a(n) = a(n-1) + Sum_{k=0..n-4} a(k)*a(n-4-k), a(0) = 1. Generalized Catalan Numbers.
 A023434 Dying rabbits: a(n) = a(n-1) + a(n-2) - a(n-4).
 A023435 Dying rabbits: a(n) = a(n-1) + a(n-2) - a(n-5).
 A023436 Dying rabbits: a(n) = a(n-1) + a(n-2) - a(n-6).
@@ -1790,14 +2191,61 @@ A023607 a(n) = n * Fibonacci(n+1).
 A023610 Convolution of Fibonacci numbers and {F(2), F(3), F(4), ...}.
 A023619 Convolution of Lucas numbers and (F(2), F(3), F(4), ...).
 A023620 Convolution of Lucas numbers and odd numbers.
+A023745 Plaindromes: numbers whose digits in base 3 are in nondecreasing order.
+A023746 Plaindromes: numbers whose digits in base 4 are in nondecreasing order.
+A023747 Plaindromes: numbers whose digits in base 5 are in nondecreasing order.
+A023748 Plaindromes: numbers whose digits in base 6 are in nondecreasing order.
+A023749 Plaindromes: numbers whose digits in base 7 are in nondecreasing order.
+A023750 Plaindromes: numbers whose digits in base 8 are in nondecreasing order.
+A023751 Plaindromes: numbers whose digits in base 9 are in nondecreasing order.
+A023752 Plaindromes: numbers whose digits in base 11 are in nondecreasing order.
+A023753 Plaindromes: numbers whose digits in base 12 are in nondecreasing order.
+A023754 Plaindromes: numbers whose digits in base 13 are in nondecreasing order.
+A023755 Plaindromes: numbers whose digits in base 14 are in nondecreasing order.
+A023756 Plaindromes: numbers whose digits in base 15 are in nondecreasing order.
+A023757 Plaindromes: numbers whose digits in base 16 are in nondecreasing order.
+A023759 Nialpdromes: digits in base 3 are in nonincreasing order.
+A023760 Nialpdromes: digits in base 4 are in nonincreasing order.
+A023761 Nialpdromes: digits in base 5 are in nonincreasing order.
+A023762 Nialpdromes: digits in base 6 are in nonincreasing order.
+A023763 Nialpdromes: digits in base 7 are in nonincreasing order.
+A023764 Nialpdromes: digits in base 8 are in nonincreasing order.
+A023765 Nialpdromes: digits in base 9 are in nonincreasing order.
+A023766 Nialpdromes: digits in base 11 are in nonincreasing order.
+A023767 Nialpdromes: digits in base 12 are in nonincreasing order.
+A023768 Nialpdromes: digits in base 13 are in nonincreasing order.
+A023769 Nialpdromes: digits in base 14 are in nonincreasing order.
+A023770 Nialpdromes: digits in base 15 are in nonincreasing order.
+A023771 Nialpdromes: digits in base 16 are in nonincreasing order.
 A023772 Expansion of 1/((1-x)(1-5x)(1-9x)(1-12x)).
+A023796 Katadromes: digits in base 15 are in strict descending order.
+A023797 Katadromes: digits in base 16 are in strict descending order.
+A023803 Xenodromes: all digits in base 8 are different.
+A023804 Xenodromes: all digits in base 9 are different.
+A023805 Xenodromes: all digits in base 11 are different.
+A023806 Xenodromes: all digits in base 12 are different.
+A023807 Xenodromes: all digits in base 13 are different.
+A023808 Xenodromes: all digits in base 14 are different.
+A023809 Xenodromes: all digits in base 15 are different.
+A023810 Xenodromes: all digits in base 16 are different.
 A023813 a(n) = n^(n*(n+1)/2).
 A023855 a(n) = 1*(n) + 2*(n-1) + 3*(n-2) + ... + (n+1-k)*k, where k = floor((n+1)/2).
 A023856 a(n) = 1*(n+1-1) + 2*(n+1-2) + ... + k*(n+1-k), where k = floor((n+1)/2).
 A023857 a(n) = 1*(n+3-1) + 2*(n+3-2) + .... + k*(n+3-k), where k=floor((n+1)/2).
 A023865 a(n) = 1*t(n) + 2*t(n-1) + ... + k*t(n+1-k), where k=floor((n+1)/2) and t(n)=2*n-1 (odd numbers).
+A023871 Expansion of Product_{k>=1} (1 - x^k)^(-k^2).
+A023872 Expansion of Product_{k>=1} (1 - x^k)^(-k^3).
+A023873 Expansion of Product_{k>=1} (1 - x^k)^(-k^4).
+A023874 Expansion of Product_{k>=1} (1 - x^k)^(-k^5).
+A023875 Expansion of Product_{k>=1} (1 - x^k)^(-k^6).
+A023876 G.f.: Product_{k>=1} (1 - x^k)^(-k^7).
+A023877 Expansion of Product_{k>=1} (1 - x^k)^(-k^8).
+A023878 Expansion of Product_{k>=1} (1 - x^k)^(-k^9).
+A023882 Expansion of g.f.: 1/Product_{n>0} (1 - n^n * x^n).
 A023896 Sum of positive integers in smallest positive reduced residue system modulo n. a(1) = 1 by convention.
 A023900 Dirichlet inverse of Euler totient function (A000010).
+A023916 Theta series of A*_4 lattice.
+A023918 Theta series of A*_6 lattice.
 A023946 Expansion of g.f. 1/((1-x)*(1-5*x)*(1-10*x)*(1-11*x)).
 A023947 Expansion of g.f. 1/((1-x)*(1-5*x)*(1-10*x)*(1-12*x)).
 A023948 Expansion of 1/((1-x)(1-5x)(1-11x)(1-12x)).
@@ -1809,7 +2257,19 @@ A023953 Expansion of g.f. 1/((1-x)*(1-6*x)*(1-7*x)*(1-12*x)).
 A023954 Expansion of g.f. 1/((1-x)*(1-6*x)*(1-8*x)*(1-9*x)).
 A023955 Expansion of g.f. 1/((1-x)*(1-6*x)*(1-8*x)*(1-10*x)).
 A023956 Expansion of 1/((1-x)(1-6x)(1-8x)(1-11x)).
+A023957 n-th digit after the decimal point of the n-th root of n.
+A023959 n-th binary digit in fractional part of n-th root of n.
+A023961 First digit after decimal point of square root of n.
+A023962 First digit after decimal point of cube root of n.
+A023963 First digit after decimal point of 4th root of n.
+A023964 First digit after decimal point of 5th root of n.
+A023965 First digit after decimal point of 6th root of n.
+A023966 First digit after decimal point of 7th root of n.
+A023967 First digit after decimal point of 8th root of n.
+A023968 First digit after decimal point of 9th root of n.
 A023969 a(n) = round(sqrt(n)) - floor(sqrt(n)).
+A023977 First digit after the decimal point of the n-th root of n.
+A023989 Look and Say sequence: describe the previous term! (method C - initial term is 2).
 A023999 Absolute value of determinant of n X n matrix whose entries are the integers from 1 to n^2 spiraling inward, starting in a corner.
 A024000 a(n) = 1 - n.
 A024001 a(n) = 1 - n^3.
@@ -1991,6 +2451,7 @@ A024196 a(n) = 2nd elementary symmetric function of the first n+1 odd positive i
 A024197 a(n) = 3rd elementary symmetric function of the first n+2 odd positive integers.
 A024198 4th elementary symmetric function of the first n+3 odd positive integers.
 A024199 a(n) = (2n-1)!! * Sum_{k=0..n-1}(-1)^k/(2k+1).
+A024200 a(0) = 1, a(1) = 0, a(n+1) = 2*a(n) + (2*n-1)^2*a(n-1).
 A024201 [ (2nd elementary symmetric function of S(n))/(first elementary symmetric function of S(n)) ], where S(n) = {first n+1 odd positive integers}.
 A024202 a(n) = [ (3rd elementary symmetric function of S(n))/(first elementary symmetric function of S(n)) ], where S(n) = {first n+2 odd positive integers}.
 A024204 [ (3rd elementary symmetric function of S(n))/(2nd elementary symmetric function of S(n)) ], where S(n) = {first n+2 odd positive integers}.
@@ -2001,6 +2462,84 @@ A024214 a(n) = 4th elementary symmetric function of first n+3 positive integers 
 A024215 Sum of squares of first n positive integers congruent to 1 mod 3.
 A024219 a(n) = floor( (2nd elementary symmetric function of S(n))/(first elementary symmetric function of S(n)) ), where S(n) = {first n+1 positive integers congruent to 1 mod 3}.
 A024224 a(n) = floor((4th elementary symmetric function of S(n))/(3rd elementary symmetric function of S(n))), where S(n) = {first n+3 positive integers congruent to 1 mod 3}.
+A024225 Expansion of tan(sin(x))*x/2.
+A024226 Expansion of sin(tan(x))*x/2.
+A024227 Expansion of sinh(x)*sin(sin(x))/2.
+A024228 Expansion of tanh(x)*tan(sin(x))/2.
+A024229 Expansion of e.g.f.: tanh(x)*sin(tan(x))/2 (even part).
+A024230 Expansion of e.g.f. sin(x)*sin(sinh(x))/2 (even powers only).
+A024231 Expansion of tanh(tan(x))*sin(x)/2.
+A024232 Expansion of sinh(sin(x))*sin(x)/2.
+A024233 Expansion of tan(tanh(x))*sin(x)/2.
+A024234 Expansion of sin(tan(x)*sin(x))/2.
+A024235 Expansion of e.g.f. tan(x)*sin(x)/2 (even powers only).
+A024236 Expansion of log(1+tan(x)*x)/2.
+A024237 Expansion of sin(sin(x)*x)/2.
+A024238 Expansion of sinh(sin(x)*x)/2.
+A024239 Expansion of tanh(tan(x)*sin(x))/2.
+A024240 Expansion of sinh(tan(x)*sin(x))/2.
+A024241 E.g.f. tan(x)*sin(tanh(x))/2 (even powers only).
+A024242 Expansion of tanh(sin(x))*tan(x)/2.
+A024243 Expansion of tanh(sin(x)*x)/2.
+A024244 Expansion of tan(sin(x)*x)/2.
+A024245 Expansion of tan(tan(x)*sin(x))/2.
+A024246 Expansion of tan(sin(x))*sinh(x)/2.
+A024247 Expansion of e.g.f. sinh(x)*sin(tan(x))/2, even powers only.
+A024248 Expansion of sin(tan(x)*x)/2.
+A024249 Expansion of tanh(tan(x))*tan(x)/2.
+A024250 Expansion of tan(x)*sin(sinh(x))/2.
+A024251 Expansion of tan(x)*sinh(sin(x))/2.
+A024252 Expansion of tan(x)*tan(tanh(x))/2.
+A024253 Expansion of sin(sin(x))*x/2.
+A024254 Expansion of sin(sin(x)^2)/2.
+A024256 Expansion of log(1+sinh(x)*x)/2.
+A024257 Expansion of tanh(tan(x)*x)/2.
+A024258 Expansion of sinh(sin(x)^2)/2.
+A024259 Expansion of sinh(tan(x))*sin(x)/2.
+A024260 Expansion of tan(sinh(x))*sin(x)/2.
+A024261 Expansion of log(1+tan(x)*sin(x))/2.
+A024262 Expansion of tanh(sin(x)^2)/2.
+A024263 Expansion of sinh(tan(x)*x)/2.
+A024264 Expansion of tan(sin(x)^2)/2.
+A024265 Expansion of tan(tan(x) * x)/2.
+A024266 Expansion of tanh(x)*tan(tan(x))/2.
+A024267 Expansion of sin(tan(x)*sinh(x))/2.
+A024268 Expansion of tanh(tan(x)*sinh(x))/2.
+A024269 Expansion of tan(x)*sin(tan(x))/2.
+A024270 Expansion of sin(x)*sin(sin(x))/2.
+A024271 E.g.f. tan(x)*tan(sin(x))/2, even powers only.
+A024272 E.g.f. tan(x)*sinh(x)/2 (even powers only).
+A024273 Expansion of sin(tanh(x))*x/2.
+A024274 Expansion of e.g.f. tan(sinh(x))*x/2 (even powers only).
+A024275 E.g.f: log(1+sinh(x)*sin(x))/2 (even powers only).
+A024276 Expansion of sinh(tan(x)*sinh(x))/2.
+A024277 E.g.f.: log(1+tanh(x)*tan(x))/2 (even powers only).
+A024278 Expansion of e.g.f.: tan(tan(x))*sin(x)/2.
+A024279 Expansion of tan(tan(x)*sinh(x))/2.
+A024280 Expansion of tanh(tan(x)^2)/2.
+A024281 Expansion of sin(tan(x)^2)/2.
+A024282 Expansion of e.g.f. tanh(x)*sin(sin(x))/2, even powers only.
+A024283 E.g.f. (1/2) * tan(x)^2 (even powers only).
+A024284 Expansion of sin(x)*sin(tanh(x))/2.
+A024285 Expansion of tanh(sin(x))*sin(x)/2.
+A024286 Expansion of e.g.f. log(1+sin(x)*x)/2 (even coefficients).
+A024287 Expansion of sinh(tan(x)^2)/2.
+A024288 Expansion of log(1+tanh(x)*sinh(x))/2.
+A024289 Expansion of e.g.f. of tan(tan(x))*x/2 (even powers only).
+A024290 Expansion of tan(tan(x)^2)/2.
+A024291 Expansion of tan(x)*sinh(tan(x))/2.
+A024292 Expansion of tan(x)*tan(sinh(x))/2.
+A024293 Expansion of e.g.f. log(1 + sin(x)^2)/2 (even-indexed coefficients).
+A024294 Expansion of tan(tan(x))*sinh(x)/2.
+A024295 Expansion of log(1+tanh(x)*x)/2.
+A024296 E.g.f.: log(1+tan(x)*sinh(x))/2 (even powers only).
+A024297 Expansion of e.g.f. tan(x)*tan(tan(x))/2 (even powers only).
+A024298 Expansion of log(1+tanh(x)*sin(x))/2.
+A024300 Expansion of tan(sin(x))*sin(x)/2.
+A024301 E.g.f.: sin(x)*sin(tan(x))/2 (even powers only).
+A024302 Expansion of sin(sinh(x))*x/2.
+A024303 Expansion of tan(tanh(x))*x/2.
+A024304 Expansion of tan(x)*sin(sin(x))/2.
 A024305 a(n) = 2*(n+1) + 3*n + ... + (k+1)*(n+2-k), where k = floor((n+1)/2).
 A024309 a(n) = s(1)*t(n) + s(2)*t(n-1) + ... + s(k)*t(n+1-k), where k = floor((n+1)/2), s = (natural numbers >= 2), t = (Fibonacci numbers).
 A024310 a(n) = s(1)*t(n) + s(2)*t(n-1) + ... + s(k)*t(n+1-k), where k = floor((n+1)/2), s = (natural numbers >= 2), t = (Lucas numbers).
@@ -2008,8 +2547,22 @@ A024312 a(n) = s(1)*s(n) + s(2)*s(n-1) + ... + s(k)*s(n+1-k), where k = floor((n
 A024313 a(n) = s(1)*t(n) + s(2)*t(n-1) + ... + s(k)*t(n+1-k), where k = floor((n+1)/2), s = (natural numbers >= 3), t = A023531.
 A024314 a(n) = s(1)*t(n) + s(2)*t(n-1) + ... + s(k)*t(n+1-k), where k = floor((n+1)/2), s = (natural numbers >= 3), t = A023532.
 A024315 a(n) = s(1)t(n) + s(2)t(n-1) + ... + s(k)t(n-k+1), where k = floor(n/2), s = (natural numbers >= 3), t = (Fibonacci numbers).
+A024329 Expansion of log(1+log(1+x)^2)/2.
+A024330 Expansion of tanh(log(1+x))*log(1+x)/2.
+A024331 Expansion of log(1+x)*log(1+tanh(x))/2.
+A024332 E.g.f.: sin(log(1+x))*log(1+x)/2.
+A024333 Expansion of e.g.f: tanh(log(1+x)^2)/2.
+A024334 Expansion of e.g.f.: sin(log(1+x)^2)/2.
+A024335 Expansion of sinh(log(1+x)^2)/2.
+A024336 Expansion of e.g.f.: tan(log(1+x)^2)/2.
+A024337 Expansion of sinh(log(1+x))*log(1+x)/2.
+A024338 Expansion of log(1+x)*log(1+tan(x))/2.
+A024339 Expansion of tan(log(1+x))*log(1+x)/2.
+A024342 Expansion of e.g.f. tanh(x)*tan(x), coefficients of powers x^(4*n+2).
+A024343 Expansion of e.g.f. sin(x^2) in powers of x^(4*n + 2).
 A024346 Expansion of 1/((1-x)*(1-6*x)*(1-9*x)*(1-11*x)).
 A024347 Expansion of 1/((1-x)*(1-6*x)*(1-9*x)*(1-12*x)).
+A024348 Expansion of tan(x^2).
 A024352 Numbers which are the difference of two positive squares, c^2 - b^2 with 1 <= b < c.
 A024378 a(n) = 2nd elementary symmetric function of the first n+1 positive integers congruent to 1 mod 4.
 A024379 a(n) = 3rd elementary symmetric function of the first n+2 positive integers congruent to 1 mod 4.
@@ -2026,6 +2579,8 @@ A024419 a(n) = n! (1/C(n,0) + 1/C(n,1) + ... + 1/C(n,[ n/2 ])).
 A024420 a(n) = n! * Sum_{j=0..floor(n/2)} (-1)^j/binomial(n,j).
 A024422 a(n) = floor(Sum_{m=1..n} Stirling2(n,m) / binomial(n-1,m-1)).
 A024427 S(n,1) + S(n-1,2) + S(n-2,3) + ... + S(n+1-k,k), where k = floor((n+1)/2) and S(i,j) are Stirling numbers of the second kind.
+A024429 Expansion of e.g.f. sinh(exp(x)-1).
+A024430 Expansion of e.g.f. cosh(exp(x)-1).
 A024434 Expansion of 1/((1-x)(1-6x)(1-10x)(1-11x)).
 A024435 Expansion of 1/((1-x)(1-6x)(1-10x)(1-12x)).
 A024436 Expansion of 1/((1-x)(1-6x)(1-11x)(1-12x)).
@@ -2064,7 +2619,49 @@ A024505 a(n) = [ C(2n,n)/2^(n+2) ].
 A024506 a(n) = [ C(2n,n)/2^(n+3) ].
 A024537 a(n) = floor( a(n-1)/(sqrt(2) - 1) ), with a(0) = 1.
 A024551 a(n) = floor(a(n-1)/(sqrt(5) - 2)) for n > 0 and a(0) = 1.
+A024557 a(n) = [ a(n-1)/(sqrt(6) - 2) ], where a(0) = 1.
+A024562 a(n) = integer nearest a(n-1)/(sqrt(6) - 2), where a(0) = 1.
+A024567 a(n) = integer nearest a(n-1)/(sqrt(7) - 2), where a(1) = 1.
+A024576 a(n) = [ e*a(n-1) ], where a(0) = 1.
+A024581 a(n) = integer nearest e*a(n-1), where a(0) = 1.
+A024582 a(n) = floor( a(n-1)/(Pi - 3) ) with n>0, a(0)=1.
 A024598 a(n) = s(1)*s(n) + s(2)*s(n-1) + ... + s(k)*s(n+1-k), where k = floor((n+1)/2), s = (odd natural numbers).
+A024629 n written in fractional base 3/2.
+A024630 n written in fractional base 4/2.
+A024631 n written in fractional base 4/3.
+A024632 n written in fractional base 5/2.
+A024633 n written in fractional base 5/3.
+A024634 n written in fractional base 5/4.
+A024635 n written in fractional base 6/2.
+A024636 n written in fractional base 6/3.
+A024637 n written in fractional base 6/4.
+A024638 n written in fractional base 6/5.
+A024639 n written in fractional base 7/2.
+A024640 n written in fractional base 7/3.
+A024641 n written in fractional base 7/4.
+A024642 n written in fractional base 7/5.
+A024643 n written in fractional base 7/6.
+A024644 n written in fractional base 8/2.
+A024645 n written in fractional base 8/3.
+A024646 n written in fractional base 8/4.
+A024647 n written in fractional base 8/5.
+A024648 n written in fractional base 8/6.
+A024649 n written in fractional base 8/7.
+A024650 n written in fractional base 9/2.
+A024651 n written in fractional base 9/3.
+A024652 n written in fractional base 9/4.
+A024653 n written in fractional base 9/5.
+A024654 n written in fractional base 9/6.
+A024655 n written in fractional base 9/7.
+A024656 n written in fractional base 9/8.
+A024657 n written in fractional base 10/2.
+A024658 n written in fractional base 10/3.
+A024659 n written in fractional base 10/4.
+A024660 n written in fractional base 10/5.
+A024661 n written in fractional base 10/6.
+A024662 n written in fractional base 10/7.
+A024663 n written in fractional base 10/8.
+A024664 n written in fractional base 10/9.
 A024698 a(n) = (prime(n+1) - 1)/4 if this is an integer or (prime(n+1) + 1)/4 otherwise.
 A024699 a(n) = (prime(n+2)-1)/6 if this is an integer or (prime(n+2)+ 1)/6 otherwise.
 A024700 a(n) = (prime(n+2)^2 - 1)/3.
@@ -2074,6 +2671,18 @@ A024718 a(n) = (1/2)*(1 + Sum_{k=0..n} binomial(2*k, k)).
 A024719 a(n) = (1/3)*(2 + Sum_{k=0..n} C(3k,k)).
 A024720 a(n) = (1/4)*(3 + Sum_{k=0..n} C(4k,k)).
 A024721 a(n) = (1/5)*(4 + Sum_{k=0..n} C(5*k,k)).
+A024722 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1.
+A024723 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=2.
+A024725 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=3.
+A024727 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=4.
+A024729 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=5.
+A024731 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=6.
+A024733 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(2)=1 and a(3)=7.
+A024735 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=2 and a(2)=a(3)=1.
+A024737 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=3 and a(2)=a(3)=1.
+A024739 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=a(3)=2 and a(2)=1.
+A024741 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=2, a(2)=1, and a(3)=3.
+A024743 a(n) = Sum_{i=1..floor((n+1)/4)} a(2*i-1) * a(n-2*i+1), with a(1)=3, a(2)=1, and a(3)=2.
 A024771 Expansion of 1/((1-x)(1-8x)(1-9x)(1-10x)).
 A024772 Expansion of 1/((1-x)(1-8x)(1-9x)(1-11x)).
 A024778 Expansion of 1/((1-x)(1-8x)(1-9x)(1-12x)).
@@ -2099,11 +2708,26 @@ A024927 a(n) = Sum_{k=1..n} k*floor( prime(k)/k ).
 A024929 a(n) = Sum_{k = 1..n} k*floor((n + prime(k))/k).
 A024932 a(n) = Sum_{k=1..n} k*[ (n/k)*[ n/k ] ].
 A024933 a(n) = Sum_{k=1..n} k*[ (n/k)*[ (n/k)*[ n/k ] ] ].
+A024945 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=2.
+A024947 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=3.
+A024949 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=4.
+A024951 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=5.
+A024953 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=6.
+A024955 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(2)=1 and a(3)=7.
+A024957 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=2 and a(2)=a(3)=1.
+A024958 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=3 and a(2)=a(3)=1.
+A024959 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=a(3)=2 and a(2)=1.
+A024961 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=2, a(2)=1, and a(3)=3.
+A024963 a(n) = Sum_{i=1..floor((n+2)/4)} a(2i-1)*a(n-2i+1), with a(1)=3, a(2)=1, and a(3)=2.
 A024966 7 times triangular numbers: 7*n*(n+1)/2.
 A024999 Expansion of 1/((1-x)(1-8x)(1-10x)(1-11x)).
+A025004 a(1) = 3; a(n+1) = a(n)-th nonprime, where nonprimes begin at 1.
+A025005 a(1) = 5; a(n+1) = a(n)-th nonprime, where nonprimes begin at 1.
+A025006 a(1) = 7; a(n+1) = a(n)-th nonprime, where nonprimes begin at 1.
 A025007 Expansion of 1/((1-x)(1-8x)(1-10x)(1-12x)).
 A025008 Expansion of 1/((1-x)(1-8x)(1-11x)(1-12x)).
 A025009 Expansion of 1/((1-x)(1-9x)(1-10x)(1-11x)).
+A025016 Final digits of !n = Sum_{i=0..n} i! (A003422) for very large n, read from right.
 A025030 Number of antichains in the product of a fence poset with n elements and a chain with 6 elements; also number of paths with n turns when light is reflected from 7 glass plates.
 A025031 Expansion of 1/((1-x)*(1-9*x)*(1-10*x)*(1-12*x)).
 A025051 Numbers of the form j*k + k*i + i*j, where i,j,k >= 1.
@@ -2112,6 +2736,10 @@ A025098 a(n) = s(1)t(n) + s(2)t(n-1) + ... + s(k)t(n-k+1), where k = [ n/2 ], s 
 A025106 a(n) = s(1)*t(n) + s(2)*t(n-1) + ... + s(k)*t(n-k+1), where k = [ n/2 ], s = (F(2), F(3), F(4), ...), t = (odd natural numbers).
 A025112 a(n) = s(1)s(n) + s(2)s(n-1) + ... + s(k)s(n-k+1), where k = floor(n/2), s = (odd natural numbers).
 A025130 Expansion of 1/((1-x)(1-9x)(1-11x)(1-12x)).
+A025164 a(n) = a(n-2) + (2n-1)a(n-1); a(0)=1, a(1)=1.
+A025166 Expansion of e.g.f. -exp(-x/(1-2*x))/(1-2*x).
+A025167 E.g.f: exp(x/(1-2*x))/(1-2*x).
+A025168 Expansion of e.g.f.: exp(x/(1-2*x)).
 A025169 a(n) = 2*Fibonacci(2*n+2).
 A025170 Expansion of g.f.: 1/(1 + 2*x + 9*x^2).
 A025171 Reciprocal Chebyshev polynomial of second kind evaluated at 4 multiplied by (-1)^n.
@@ -2125,13 +2753,61 @@ A025205 a(n) = floor(Sum_{k=2..n} log(k)^2).
 A025211 Expansion of 1/((1-2x)(1-3x)(1-4x)(1-5x)).
 A025218 a(n) = floor( Sum_{k=1..n} sqrt(k+1) ).
 A025224 a(n) = floor(Sum_{k=1..n} sqrt(k)).
+A025225 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 2. Also a(n) = (2^n)*C(n-1), where C = A000108 (Catalan numbers).
+A025226 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 2. Also a(n) = 3^n*C(n-1), where C = A000108 (Catalan numbers).
+A025227 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-1)*a(1) for n >= 3.
+A025228 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 3, with initial terms 2,1.
+A025229 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 3, with initial terms 1,3.
+A025230 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 3, with initial terms 3,1.
+A025231 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 3, with initial terms 2,3.
+A025232 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 3, with initial terms 3,2.
+A025233 Expansion of Product_{m>=1} (1 + q^m)^48.
 A025234 An L-tile is a 2 X 2 square with the upper 1 X 1 subsquare removed; no rotations are allowed. a(n) = number of tilings of a 4 X n rectangle using tiles that are either 1 X 1 squares or L-tiles.
+A025237 Expansion of (1 -x -sqrt(1-2*x-11*x^2))/(6*x^2).
+A025238 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-2)*a(2) for n >= 3.
+A025239 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-2)*a(2) for n >= 3.
+A025240 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-2)*a(2) for n >= 3.
+A025243 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 2, 1, 1.
+A025244 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 1, 2, 2.
+A025246 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 0, 1, 1.
+A025247 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 2, 0, 1, 2.
+A025248 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 0, 2, 2.
+A025250 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 0, 1, 1, 0.
+A025251 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 0, 1, 2, 0.
+A025253 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 0, 2, 1, 0.
+A025254 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 3, 1, 1, 3.
+A025255 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 3, 1, 1.
+A025256 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, 1, 3, 3.
+A025258 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 1, -1, 1, 1.
+A025259 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 2, -1, 1, 2.
+A025260 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 2, -2, 1, 2.
+A025261 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-3)*a(3) for n >= 4, with initial terms 3, -2, 1, 3.
+A025262 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-1)*a(1) for n >= 4.
+A025263 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 4, with initial terms 1,2,1.
+A025264 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 4, starting 2,1,1.
+A025265 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-1)*a(1) for n >= 4.
+A025266 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-1)*a(1) for n >= 4.
+A025267 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 4, with initial terms 1,-1,1.
+A025268 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,1,1,1.
+A025269 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 2,1,1,1.
+A025270 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,2,1,1.
+A025271 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,1,2,1.
+A025272 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,1,1,2.
+A025273 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, starting 1,0,1,1.
+A025274 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, starting 1,1,1,0.
+A025275 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,0,1,0.
+A025276 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ... + a(n-1)*a(1) for n >= 5, with a(1) = 1, a(2) = a(3) = 0, a(4) = 1.
+A025277 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 0,0,1,1.
+A025278 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, with initial values 1,-1,1,1.
+A025279 a(n) = a(1)*a(n-1) + a(2)*a(n-2) + ...+ a(n-1)*a(1) for n >= 5, starting 1,0,-1,1.
 A025440 Expansion of 1/((1-2x)(1-3x)(1-4x)(1-6x)).
 A025445 Expansion of 1/((1-2*x)*(1-3*x)*(1-4*x)*(1-7*x)).
 A025467 Expansion of 1/((1-2*x)*(1-3*x)*(1-4*x)*(1-8*x)).
 A025470 Expansion of 1/((1-2*x)*(1-3*x)*(1-4*x)*(1-9*x)).
 A025487 Least integer of each prime signature A124832; also products of primorial numbers A002110.
+A025523 a(n) = 1 + Sum_{ k < n and k | n} a(k).
 A025551 a(n) = 3^n*(3^n + 1)/2.
+A025577 Expansion of (x/(1-x))*sqrt((1+x)/(1-3*x)).
 A025579 a(1)=1, a(2)=2, a(n) = 4*3^(n-3) for n >= 3.
 A025592 Number of n-move bishop paths on 8x8 board from given corner to any square.
 A025593 Number of n-move bishop paths on 8x8 board from given corner to same corner.
@@ -2378,6 +3054,7 @@ A025997 Expansion of 1/((1-2*x)*(1-5*x)*(1-8*x)*(1-9*x)).
 A025998 Expansion of 1/((1-2*x)*(1-5*x)*(1-8*x)*(1-10*x)).
 A025999 Expansion of g.f. 1/((1-2*x)*(1-5*x)*(1-8*x)*(1-11*x)).
 A026006 Expansion of 1/((1-2x)*(1-5x)*(1-8x)*(1-12x)).
+A026011 Expansion of Product_{m>=1} (1 + q^m)^(2*m).
 A026016 a(n) = binomial(2*n-1, n) - binomial(2*n-1, n+3).
 A026019 a(n) = binomial(3*n,n) - binomial(3*n,n-3).
 A026020 a(n) = binomial(4n, n) - binomial(4n, n - 3).
@@ -2434,17 +3111,83 @@ A026382 a(n) = T(n,n-3), where T is the array in A026374.
 A026383 a(n) = 5*a(n-2), starting 1,2.
 A026384 a(n) = Sum_{j=0..i, i=0..n} T(i,j), where T is the array in A026374.
 A026385 Sum{T(n-k,k)}, 0<=k<=[ n/2 ], where T is the array in A026374.
+A026390 Expansion of (2 + x + x^2)/((1 - x)*(1 - x - x^2)).
 A026391 Expansion of 1/((1-2x)(1-6x)(1-7x)(1-10x)).
 A026393 a(n) = T(n,n-2), where T is the array in A026386.
 A026394 a(n) = T(n,n-3), where T is the array in A026386.
 A026395 a(n) = 5*a(n-2), starting 1,2,4.
 A026396 Sum_{T(i,j)}, 0<=j<=i, 0<=i<=n, where T is the array in A026386.
 A026397 Sum{T(n-k,k)}, 0<=k<=[ n/2 ], where T is the array in A026386.
+A026417 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<j<=n, with initial terms 1,3.
+A026419 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<j<=n, with initial terms 1,4.
+A026420 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<j<=n, with initial terms 2,4.
+A026421 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<j<=n, with initial terms 3,4.
+A026422 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1 <= i <= j < n.
+A026423 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<=j<=n, n >= 2.
+A026425 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<=j<=n, n >= 2.
+A026426 a(n) = least positive integer > a(n-1) and not a(i)*a(j) for 1<=i<=j<=n, n >= 2.
+A026427 a(n) = least positive integer > a(n-1) and not equal to a(i)*a(j) for 1<=i<=j<=n.
+A026431 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 1,2.
+A026432 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 1,3.
+A026433 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 2,3.
+A026434 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 1,4.
+A026435 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 2,4.
+A026436 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1<=i<j<=n, with initial terms 3,4.
+A026437 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 1,2.
+A026438 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 1,3.
+A026439 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 2,3.
+A026440 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 1,4.
+A026441 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 2,4.
+A026442 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-1 for 1 <= i <= j < n, n >= 2, with initial terms 3,4.
+A026443 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+2 for 1<=i<j<=n, with initial terms 1,2.
+A026444 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+2 for 1<=i<j<=n, with initial terms 1,3.
+A026445 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+2 for 1<=i<j<=n, with initial terms 2,3.
+A026446 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+2 for 1<=i<j<=n, with initial terms 2,4.
+A026447 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+2 for 1<=i<j<=n, with initial terms 3,4.
+A026453 a(n) = least positive integer > a(n-1) and not equal to a(i)*a(j)-2 for 1<=i<j<=n-1.
+A026454 a(n) = least positive integer > a(n-1) and not equal to a(i)*a(j)-2 for 1<=i<j<=n.
+A026458 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<j<=n.
+A026460 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<=j<=n, n >= 2.
+A026461 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<=j<=n.
+A026462 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<=j<=n, n >= 2.
+A026463 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<=j<=n, n >= 2.
+A026464 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-2 for 1<=i<=j<=n.
+A026466 a(1) = 1; for n > 1, a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 for 1<=i<j<=n-1.
+A026467 a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 for 1<=i<j<=n.
+A026468 a(1) = 1, a(2) = 2; for n >= 3, a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 for 1<=i<=j<=n-1.
+A026469 a(1) = 1; for n > 1, a(n) = least positive integer > a(n-1) and not equal to a(i)^2 + a(j)^2 for 1<=i<=j<=n-1.
+A026470 a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 for 1<=i<=j<=n.
 A026471 a(n) = least positive integer > a(n-1) and not of the form a(i) + a(j) + a(k) for 1 <= i < j < k <= n.
 A026472 {3, 7} together with the numbers congruent to {1, 2} mod 12.
+A026473 a(n) = least positive integer > a(n-1) and not a(i)+a(j)+a(k) for 1<=i<j<k<=n.
 A026474 a(n) = least positive integer > a(n-1) and not equal to a(i)+a(j) or a(i)+a(j)+a(k) for 1<=i<j<k<n (a 3-Stohr sequence).
 A026475 a(1)=1, a(2)=3, otherwise a(n) = least positive integer > a(n-1) and not a(i) + a(j) + a(k) for 1 <= i < j < k <= n.
 A026476 For n>3, a(n) = 7*n - 21 + 2*(-1)^n.
+A026479 a(n) = least positive integer > a(n-1) and not a(i)*a(j)*a(k) for 1<=i<j<k<n.
+A026481 a(n) = least positive integer > a(n-1) and not a(i)*a(j)*a(k) for 1<=i<j<k<n.
+A026482 a(n) = least positive integer > a(n-1) and not equal to a(i)*a(j)*a(k) for 1<=i<=j<=k<n.
+A026483 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-a(k) for 1<=i<j<k<=n.
+A026485 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-a(k) for 1<=i<j<k<n.
+A026486 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-a(k) for 1<=i<=j<=k<n.
+A026487 a(n) = least positive integer > a(n-1) and not a(i)*a(j)-a(k) for 1<=i<j<k<n.
+A026489 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+a(k) for 1<=i<j<k<=n.
+A026491 a(n) = least k > a(n-1) such that A001285(k-1) = A001285(n-1) for n >= 1.
+A026493 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+a(k) for 1<=i<j<k<=n.
+A026494 a(n) = least positive integer > a(n-1) and not a(i)*a(j)+a(k) for 1<=i<=j<=k<=n.
+A026496 a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 + a(k)^2 for 1<=i<=j<=k<=n.
+A026500 For n >= 3, a(n) = least positive integer > a(n-1) and not a(i)^2 + a(j)^2 + a(k)^2 for 1<=i<=j<=k<=n.
+A026502 a(n) = least positive integer > a(n-1) and not a(j)*a(k) + a(k)*a(i) + a(i)*a(j) for 1<=i<=j<=k<=n.
+A026503 a(n) = least positive integer > a(n-1) and not a(j)*a(k) + a(k)*a(i) + a(i)*a(j) for 1<=i<j<k<=n.
+A026504 a(n) = least positive integer > a(n-1) and not a(j)*a(k) + a(k)*a(i) + a(i)*a(j) for 1<=i<=j<=k<=n.
+A026506 a(n) = least positive integer > a(n-1) and not a(j)*a(k) + a(k)*a(i) + a(i)*a(j) for 1<=i<=j<=k<=n.
+A026507 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<j<k<=n.
+A026508 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<=j<=k<=n.
+A026509 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<j<k<=n.
+A026510 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<=j<=k<=n.
+A026511 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<j<k<=n.
+A026512 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 - a(k)^2 for 1<=i<=j<=k<=n.
+A026514 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 + a(k)^2 for 1<=i<=j<=k<=n.
+A026516 a(n) = least positive integer > a(n-1) and not (a(i)+a(j))^2 + a(k)^2 for 1<=i<=j<=k<=n.
 A026532 Ratios of successive terms are 3, 2, 3, 2, 3, 2, 3, 2, ...
 A026534 a(n) = Sum_{i=0..2*n} Sum_{j=0..n-1} A026519(j, i).
 A026542 Expansion of 1/((1-2*x)*(1-6*x)*(1-7*x)*(1-11*x)).
@@ -2534,6 +3277,8 @@ A027277 a(n) = Sum_{k=0..n} binomial(2*k,k)*binomial(2*n-k,k).
 A027286 a(n) = Sum_{k=0..2n} (k+1) * A026584(n, k).
 A027319 a(n) = Sum_{k=0..m} (k+1) * A026082(n, k), where 0 <= k <= m, m=n for n=0,1,2,3; m=2n for n >= 4.
 A027327 a(n) = Sum_{k=0..m} (k+1) * A026120(n, m-k), where m=0 for n=0,1; m=n for n >= 2.
+A027346 Expansion of Product_{m>=1} (1 + q^m)^(3*m).
+A027364 Coefficients of unique normalized cusp form Delta_16 of weight 16 for full modular group.
 A027368 Coordination sequence T4 for Zeolite Code CGS.
 A027376 Number of ternary irreducible monic polynomials of degree n; dimensions of free Lie algebras.
 A027377 Number of irreducible polynomials of degree n over GF(4); dimensions of free Lie algebras.
@@ -2543,7 +3288,14 @@ A027380 Number of irreducible polynomials of degree n over GF(8); dimensions of 
 A027381 Number of irreducible polynomials of degree n over GF(9); dimensions of free Lie algebras.
 A027382 a(n) = n^4 - 6*n^3 + 12*n^2 - 4*n + 1.
 A027383 a(2*n) = 3*2^n - 2; a(2*n+1) = 2^(n+2) - 2.
+A027386 Write digits for n, count endpoints (version 1).
+A027387 Write digits for n, count endpoints (version 2).
+A027388 Write digits for n, count endpoints (version 3).
+A027389 Write decimal digits for n, count endpoints (version 4).
+A027412 a(n) = 2*a(n-1) + (n-2)*a(n-2) with a(0) = 1, a(1) = 2.
+A027414 G.f. for Moebius transform is x * (1 + x) / (1 + x^4).
 A027431 Continued fraction for Pi^3/zeta(3).
+A027434 a(1) = 2; then defined by property that a(n) = smallest number >= a(n-1) such that successive runs have lengths 1,1,2,2,3,3,4,4.
 A027437 a(n) = floor( e * 2^n ).
 A027439 Expansion of 1/(1 - 4*x + 5*x^2 - 3*x^3).
 A027441 a(n) = (n^4 + n)/2 (Row sums of an n X n X n magic cube, when it exists).
@@ -2569,13 +3321,16 @@ A027559 Number of 4-balanced strings of length n: let d(S)= #(1)'s in S - #(0)'s
 A027560 Number of 5-balanced strings of length n: let d(S)= #(1)'s in S - #(0)'s, then S is k-balanced if every substring T has -k<=d(T)<=k; here k=5.
 A027561 Number of 4-unbalanced strings of length n (=2^n-A027559(n)).
 A027562 Number of 5-unbalanced strings of length n (=2^n-A027560(n)).
+A027574 Palindromes of form n^2 + (n+1)^2 + (n+2)^2.
 A027575 a(n) = n^2 + (n+1)^2 + (n+2)^2 + (n+3)^2.
+A027577 Palindromes of form n^2 + (n+1)^2 + (n+2)^2 + (n+3)^2.
 A027578 Sums of five consecutive squares: a(n) = n^2 + (n+1)^2 + (n+2)^2 + (n+3)^2 + (n+4)^2.
 A027599 a(n) = 3*n^2 - 7*n + 6.
 A027602 a(n) = n^3 + (n+1)^3 + (n+2)^3.
 A027603 a(n) = n^3 + (n+1)^3 + (n+2)^3 + (n+3)^3.
 A027604 a(n) = n^3 + (n+1)^3 + (n+2)^3 + (n+3)^3 + (n+4)^3.
 A027608 Expansion of 1/((1-x)*(1-2*x)^4).
+A027615 Number of 1's when n is written in base -2.
 A027620 a(n) = n + (n+1)^2 + (n+2)^3.
 A027621 a(n) = n + (n+1)^2 + (n+2)^3 + (n+3)^4.
 A027622 a(n) = n + (n+1)^2 + (n+2)^3 + (n+3)^4 + (n+4)^5.
@@ -2600,6 +3355,11 @@ A027657 Expansion of (1+4*x)/(1-34*x+x^2).
 A027658 a(n) = binomial(n+2, 2) + binomial(n+4, 5).
 A027659 a(n) = binomial(n+2,2) + binomial(n+3,3) + binomial(n+4,4) + binomial(n+5,5).
 A027660 a(n) = C(n+2, 2) + C(n+2, 3) + C(n+2, 4) + C(n+2, 5).
+A027662 a(n)/1000 gives sqrt(n) to 3 places after the decimal point.
+A027663 a(n)/100000 gives sqrt(n) to 5 places after the decimal point.
+A027664 a(n)/10000000 gives sqrt(n) to 7 places.
+A027665 a(n)/100000 gives log_10(n) to 5 places.
+A027666 a(n)/10000000 gives log_10(n) to 7 places.
 A027670 Number of different bracelets with 6 beads of at most n colors, allowing turning over.
 A027674 Numerical distance between m-th and (m+n)-th spheres in loxodromic sequence of spheres in which each 5 consecutive spheres are in mutual contact.
 A027688 a(n) = n^2 + n + 3.
@@ -2610,6 +3370,15 @@ A027692 a(n) = n^2 + n + 7.
 A027693 a(n) = n^2 + n + 8.
 A027694 a(n) = n^2 + n + 9.
 A027711 Number of binary sequences of length n with an even number of ones, at least two of the ones being contiguous.
+A027713 Palindromes of form k^2 + k + 2.
+A027715 Palindromes of form k^2 + k + 3.
+A027717 Palindromes of form k^2 + k + 4.
+A027720 Palindromes of form k^2 + 1.
+A027721 Palindromes of form k^2 + k + 6.
+A027723 Palindromes of form k^2 + k + 7.
+A027725 Palindromes of form k^2 + k + 8.
+A027727 Palindromes of form k^2 + k + 9.
+A027728 Palindromes of form k^2 + k + 5.
 A027764 a(n) = (n+1)*binomial(n+1,4).
 A027765 a(n) = (n+1)*binomial(n+1,5).
 A027766 a(n) = (n+1)*binomial(n+1,6).
@@ -2676,7 +3445,11 @@ A027847 a(n) = Sum_{d|n} sigma(n/d)*d^3.
 A027848 a(n) = Sum_{ d|n } sigma(n/d)*d^4.
 A027849 a(n) = (n+1)*(5*n^2+4*n+1).
 A027850 a(n) = (n+1)*(14*n^3+13*n^2+6*n+1).
+A027859 Theta series of odd Leech lattice (the unique unimodular 24-dimensional lattice with minimal norm 3).
 A027865 Sums of six consecutive squares: a(n) = n^2 + (n+1)^2 + (n+2)^2 + (n+3)^2 + (n+4)^2 + (n+5)^2.
+A027868 Number of trailing zeros in n!; highest power of 5 dividing n!.
+A027869 Number of 0's in n!.
+A027870 Number of zero digits in 2^n.
 A027871 a(n) = Product_{i=1..n} (3^i - 1).
 A027872 a(n) = Product_{i=1..n} (5^i - 1).
 A027873 a(n) = Product_{i=1..n} (6^i - 1).
@@ -2687,6 +3460,7 @@ A027878 a(n) = Product_{i=1..n} (10^i - 1).
 A027879 a(n) = Product_{i=1..n} (11^i - 1).
 A027880 a(n) = Product_{i=1..n} (12^i - 1).
 A027903 a(n) = n*(n + 1)*(3*n + 1).
+A027906 Expansion of Product_{m>=1} (1+q^m)^(4*m).
 A027907 Triangle of trinomial coefficients T(n,k) (n >= 0, 0 <= k <= 2*n), read by rows: n-th row is obtained by expanding (1 + x + x^2)^n.
 A027927 Number of plane regions after drawing (in general position) a convex n-gon and all its diagonals.
 A027928 a(n) = T(n, 2*n-5), T given by A027926.
@@ -2741,6 +3515,7 @@ A027989 a(n) = self-convolution of row n of array T given by A027926.
 A027990 a(n) = Sum_{k=0..n} T(n,k)*T(n,2*n-k), T given by A027926.
 A027993 a(n) = 1*T(n,2n) + 2*T(n,2n-1) + ... + (2n+1)*T(n,0), T given by A027926.
 A027994 a(n) = (F(2n+3) - F(n))/2 where F() = Fibonacci numbers A000045.
+A027998 Expansion of Product_{m>=1} (1+q^m)^(m^2).
 A028000 Expansion of 1/((1-2*x)*(1-6*x)*(1-9*x)*(1-11*x)).
 A028001 Expansion of 1/((1-2x)(1-6x)(1-9x)(1-12x)).
 A028002 Expansion of 1/((1-2*x)*(1-6*x)*(1-10*x)*(1-11*x)).
@@ -2976,8 +3751,11 @@ A028242 Follow n+1 by n. Also (essentially) Molien series of 2-dimensional quate
 A028243 a(n) = 3^(n-1) - 2^n + 1 (essentially Stirling numbers of second kind).
 A028244 a(n) = 4^(n-1) - 3*3^(n-1) + 3*2^(n-1) - 1 (essentially Stirling numbers of second kind).
 A028245 a(n) = 5^(n-1) - 4*4^(n-1) + 6*3^(n-1) - 4*2^(n-1) + 1 (essentially Stirling numbers of second kind).
+A028248 Expansion of exp(exp(exp(x) - 1 - x) - 1).
 A028249 Molien series for complete weight enumerator of self-dual code over GF(4) containing 1^n.
 A028253 n mod Fibonacci(n).
+A028254 Engel expansion of sqrt(2).
+A028257 Engel expansion of sqrt(3).
 A028258 Expansion of 1/((1-2*x)*(1-4*x)(1-8*x)(1-16*x)).
 A028288 Molien series for complex 4-dimensional Clifford group of order 92160 and genus 2. Also Molien series of ring of biweight enumerators of Type II self-dual binary codes.
 A028289 Expansion of (1+x^2+x^3+x^5)/((1-x)(1-x^3)(1-x^4)(1-x^6)).
@@ -2986,19 +3764,31 @@ A028291 Expansion of 1/((1-x)^2(1-x^2)(1-x^3)(1-x^5)) in powers of x.
 A028293 Period 7.
 A028294 a(n) = n^5 - (65/6)*n^4 + (173/6)*n^3 + (148/3)*n^2 - (862/3)*n + 265.
 A028295 a(n) = n^6 - (883/60)*n^5 + (157/3)*n^4 + (2155/12)*n^3 - (4570/3)*n^2 + (42767/15)*n - 967.
+A028296 Expansion of e.g.f. Gudermannian(x) = 2*arctan(exp(x)) - Pi/2.
+A028300 a(1) = 1; thereafter a(n+1) = a(n)^2 + n.
+A028301 a(n) = a(n-1)^2 + prime(n-1), with a(1) = 1.
 A028302 a(n) = prime(n)*Catalan(n).
 A028303 a(n) = floor( binomial(n, floor(n/2))/(1 + ceiling(n/2)) ) (interpolates between Catalan numbers).
 A028304 a(n) = ceiling( binomial(n, floor(n/2))/(1 + ceiling(n/2)) ) (interpolates between Catalan numbers).
 A028309 Molien series for ring of symmetrized weight enumerators of self-dual codes (with respect to Euclidean inner product) of length n over GF(4).
 A028310 Expansion of (1 - x + x^2) / (1 - x)^2 in powers of x.
 A028329 Twice central binomial coefficients.
+A028339 Coefficient of x^2 in expansion of (x+1)*(x+3)*...*(x+2*n-1).
+A028340 Coefficient of x^3 in expansion of (x+1)*(x+3)*...*(x+2*n-1).
+A028341 Coefficient of x^4 in expansion of (x+1)*(x+3)*...*(x+2*n-1).
+A028342 Expansion of Product_{i>=1} (1 - x^i)^(-1/i); also of exp(Sum_{n>=1} (d(n)*x^n/n)) where d is number of divisors function.
+A028343 Expansion of Product_{i>=1} (1-x^i)^(1/i); also of exp(- Sum_{n>=1}(d(n)*x^n/n)) where d(n) is the number of divisors of n.
 A028344 Molien series for complete weight enumerator of self-dual code over GF(5).
 A028345 Molien series for complete weight enumerator of self-dual code over GF(5) containing all-1's vector.
 A028346 Expansion of 1/((1-x)^4*(1-x^2)^2).
 A028347 a(n) = n^2 - 4.
+A028349 Palindromes of form n^2 + 3*n + 1.
+A028350 Expansion of -1/x + 6*3F2( 5/6, 1, 7/6; 3/2, 2; 108*x).
+A028353 Coefficient of x^(2*n+1) in arctanh(x)/sqrt(1-x^2), multiplied by (2*n+1)!.
 A028356 Simple periodic sequence underlying clock sequence A028354.
 A028357 Partial sums of A028356.
 A028358 Partial sums of A028357.
+A028359 Two-bell analog of A028355.
 A028360 Continued fraction for (e + 1)/3.
 A028366 a(n) = (2^n - 1)!.
 A028367 a(n) = (2^n-2)!.
@@ -3007,6 +3797,7 @@ A028369 a(n) = 2^(2^(n-1) + n - 2).
 A028370 a(n) = (2^(n-1))!*2^(2^(n-1)-1).
 A028371 a(n) = (2^(n-1)-1)!*2^((2^(n-1)-1)-1).
 A028375 Squares of (odd numbers not divisible by 5).
+A028377 Expansion of Product_{m>0} (1+q^m)^(m(m+1)/2).
 A028379 a(n) = 6*(n+1)*(2*n+6)!/((n+3)!*(n+5)!).
 A028387 a(n) = n + (n+1)^2.
 A028390 Nearest integer to 3n/4 unless that is an integer, when 3n/2.
@@ -3017,34 +3808,178 @@ A028400 a(n) = (2^n + 1)^2.
 A028401 The (2^n+1)-th triangular number (cf. A000217).
 A028402 Number of types of Boolean functions of n variables under a certain group.
 A028403 Number of types of Boolean functions of n variables under a certain group.
+A028414 Palindromes of form k^2 + k + 1.
+A028423 Clog sequence in base 2. Right to left concatenation of n,int(log_2(n)),int(log_2(int(log_2(n)))),... in base 2.
+A028424 Clog sequence in base 3. Right to left concatenation of n,int(log_3(n)),int(log_3(int(log_3(n)))),... in base 3.
+A028425 Clog sequence in base 4. Right to left concatenation of n, int(log_4(n)), int(log_4(int(log_4(n)))), ... in base 4.
+A028426 Clog sequence in base 5. Right to left concatenation of n,int(log_5(n)),int(log_5(int(log_5(n)))),... in base5.
+A028427 Clog sequence in base 6. Right to left concatenation of n,int(log_6(n)),int(log_6(int(log_6(n)))),... in base6.
+A028428 Clog sequence in base 7. Right to left concatenation of n,int(log_7(n)),int(log_7(int(log_7(n)))),... in base7.
+A028429 Clog sequence in base 8. Right to left concatenation of n, int(log_8(n)),int(log_8(int(log_8(n)))),... in base8.
+A028430 Clog sequence in base 9. Right to left concatenation of n, int(log_9(n)), int(log_9(int(log_9(n)))),... in base9.
+A028431 Clog sequence in base 10. Right to left concatenation of n, int(log_10(n)), int(log_10(int(log_10(n)))),... in base10.
+A028432 Golc sequence in base 2. Left to right concatenation of n,int(log_2(n)),int(log_2(int(log_2(n)))),... in base 2.
+A028433 Golc sequence in base 3. Left to right concatenation of n,int(log_3(n)),int(log_3(int(log_3(n)))),... in base 3.
+A028434 Golc sequence in base 4. Left to right concatenation of n,int(log_4(n)),int(log_4(int(log_4(n)))),... in base 4.
+A028435 Golc sequence in base 5. Left to right concatenation of n,int(log_5(n)),int(log_5(int(log_5(n)))),... in base5.
+A028436 Golc sequence in base 6. Left to right concatenation of n,int(log_6(n)),int(log_6(int(log_6(n)))),... in base6.
+A028437 Golc sequence in base 7. Left to right concatenation of n,int(log_7(n)),int(log_7(int(log_7(n)))),... in base7.
+A028438 Golc sequence in base 8. Left to right concatenation of n,int(log_8(n)),int(log_8(int(log_8(n)))),... in base8.
+A028439 Golc sequence in base 9. Left to right concatenation of n,int(log_9(n)),int(log_9(int(log_9(n)))),... in base9.
+A028440 Golc sequence in base 10. Left to right concatenation of n,int(log_10(n)),int(log_10(int(log_10(n)))),... in base 10.
 A028455 Number of perfect matchings in graph P_{2} X C_{3} X P_{n}.
 A028456 Number of perfect matchings in graph P_{2} X C_{4} X P_{n}.
 A028468 Number of perfect matchings in graph P_{6} X P_{n}.
 A028469 Number of perfect matchings in graph P_{7} X P_{2n}.
 A028470 Number of perfect matchings in graph P_{8} X P_{n}.
 A028479 Number of perfect matchings in graph C_{8} X P_{n}.
+A028493 a(0) = 16, a(n+1) = 3a(n) - (6-n)^2.
 A028494 a(n) = -(1/2)*(n+2)*(n^2 - 6*n - 1).
 A028495 Expansion of g.f. (1-x^2)/(1-x-2*x^2+x^3).
 A028507 Continued fraction expansion for log_2(3).
 A028508 Continued fraction expansion for log_2(5).
 A028509 Continued fraction expansion for log_2(7).
 A028510 Continued fraction expansion for log_2(9).
+A028513 Expansion of A007245^4.
+A028514 Expansion of A007245^5.
+A028515 Expansion of A007245^6.
+A028516 Expansion of A007245^8.
+A028517 Expansion of A007245^24.
 A028552 a(n) = n*(n+3).
+A028554 Palindromes of form n(n+3).
+A028556 Palindromes of form k*(k+4).
 A028557 a(n) = n*(n+5).
 A028560 a(n) = n*(n + 6).
+A028562 Palindromes of form k*(k+6).
 A028563 a(n) = n*(n+7).
+A028565 Palindromes of form k*(k+7).
 A028566 a(n) = n*(n+8).
 A028569 a(n) = n*(n + 9).
+A028571 Palindromes of form k*(k+9).
+A028572 Expansion of theta_3(z)*theta_3(2z) + theta_2(z)*theta_2(2z) in powers of q^(1/4).
+A028573 Expansion of theta_3(z)*theta_3(4z)+theta_2(z)*theta_2(4z).
 A028574 Expansion of 1/((1-16*x)^2*(1 - 14*x + 56*x^2 - 64*x^3)).
+A028577 Expansion of (theta_3(z)*theta_3(2z)+theta_2(z)*theta_2(2z))^2.
+A028578 Expansion of (theta_3(z)*theta_3(2z)+theta_2(z)*theta_2(2z))^3.
+A028579 Expansion of (theta_3(z)*theta_3(2z)+theta_2(z)*theta_2(2z))^4.
+A028583 Expansion of (theta_3(z)*theta_3(4z)+theta_2(z)*theta_2(4z))^2.
+A028584 Expansion of (theta_3(z)*theta_3(4z)+theta_2(z)*theta_2(4z))^3.
+A028585 Expansion of (theta_3(z)*theta_3(4z)+theta_2(z)*theta_2(4z))^4.
+A028586 Theta series of lattice with Gram matrix [2 1; 1 3].
+A028587 Expansion of (theta_3(z)*theta_3(5z)+theta_2(z)*theta_2(5z))^2.
+A028588 Expansion of (theta_3(z)*theta_3(5z)+theta_2(z)*theta_2(5z))^3.
+A028589 Expansion of (theta_3(z)*theta_3(5z)+theta_2(z)*theta_2(5z))^4.
+A028590 Expansion of (theta_3(z)*theta_3(6z)+theta_2(z)*theta_2(6z)).
+A028591 Expansion of (theta_3(z)*theta_3(6z)+theta_2(z)*theta_2(6z))^2.
+A028592 Expansion of (theta_3(z)*theta_3(6z)+theta_2(z)*theta_2(6z))^3.
+A028593 Expansion of (theta_3(z)*theta_3(6z)+theta_2(z)*theta_2(6z))^4.
+A028594 Expansion of (theta_3(q) * theta_3(q^7) + theta_2(q) * theta_2(q^7))^2 in powers of q.
+A028596 Expansion of (theta_3(z)*theta_3(7z) + theta_2(z)*theta_2(7z))^4.
+A028597 Expansion of theta_3(z) * theta_3(8*z) + theta_2(z) * theta_2(8*z) in powers of q^(1/4).
+A028598 Expansion of (theta_3(z)*theta_3(8z)+theta_2(z)*theta_2(8z))^2.
+A028599 Expansion of (theta_3(z)*theta_3(8z)+theta_2(z)*theta_2(8z))^3.
+A028600 Expansion of (theta_3(z)*theta_3(8z)+theta_2(z)*theta_2(8z))^4.
+A028601 Expansion of (theta_3(z)*theta_3(9z) + theta_2(z)*theta_2(9z)).
+A028602 Expansion of (theta_3(z)*theta_3(9z)+theta_2(z)*theta_2(9z))^2.
+A028603 Expansion of (theta_3(z)*theta_3(9z)+theta_2(z)*theta_2(9z))^3.
+A028604 Expansion of (theta_3(z)*theta_3(9z)+theta_2(z)*theta_2(9z))^4.
+A028605 Expansion of (theta_3(z)*theta_3(10z)+theta_2(z)*theta_2(10z)).
+A028606 Expansion of (theta_3(z)*theta_3(10z)+theta_2(z)*theta_2(10z))^2.
+A028607 Expansion of (theta_3(z)*theta_3(10z)+theta_2(z)*theta_2(10z))^3.
+A028608 Expansion of (theta_3(z)*theta_3(10z)+theta_2(z)*theta_2(10z))^4.
+A028609 Expansion of (theta_3(z)*theta_3(11z) + theta_2(z)*theta_2(11z)).
+A028610 Expansion of (theta_3(z)*theta_3(11z) + theta_2(z)*theta_2(11z))^2.
+A028611 Expansion of (theta_3(z)*theta_3(11z) + theta_2(z)*theta_2(11z))^3.
+A028612 Expansion of (theta_3(z)*theta_3(11z) + theta_2(z)*theta_2(11z))^4.
+A028613 Expansion of theta_3(q) * theta_3(q^12) + theta_2(q) * theta_2(q^12) in powers of q^(1/4).
+A028614 Expansion of (theta_3(z)*theta_3(12z)+theta_2(z)*theta_2(12z))^2.
+A028615 Expansion of (theta_3(z)*theta_3(12z)+theta_2(z)*theta_2(12z))^3.
+A028616 Expansion of (theta_3(z)*theta_3(12z)+theta_2(z)*theta_2(12z))^4.
+A028617 Expansion of (theta_3(z)*theta_3(13z) + theta_2(z)*theta_2(13z)).
+A028618 Expansion of (theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z))^2.
+A028619 Expansion of (theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z))^3.
+A028620 Expansion of (theta_3(z)*theta_3(13z)+theta_2(z)*theta_2(13z))^4.
+A028621 Expansion of (theta_3(z)*theta_3(14z)+theta_2(z)*theta_2(14z)).
+A028622 Expansion of (theta_3(z)*theta_3(14z)+theta_2(z)*theta_2(14z))^2.
+A028623 Expansion of (theta_3(z)*theta_3(14z)+theta_2(z)*theta_2(14z))^3.
+A028624 Expansion of (theta_3(z)*theta_3(14z)+theta_2(z)*theta_2(14z))^4.
+A028625 Expansion of (theta_3(z)*theta_3(15z)+theta_2(z)*theta_2(15z)).
+A028626 Expansion of (theta_3(z)*theta_3(15z) + theta_2(z)*theta_2(15z))^2.
+A028627 Expansion of (theta_3(z)*theta_3(15z) + theta_2(z)*theta_2(15z))^3.
+A028628 Expansion of (theta_3(z)*theta_3(15z) + theta_2(z)*theta_2(15z))^4.
+A028629 Expansion of (theta_3(z)*theta_3(16z)+theta_2(z)*theta_2(16z)).
+A028630 Expansion of (theta_3(z)*theta_3(16z)+theta_2(z)*theta_2(16z))^2.
+A028631 Expansion of (theta_3(z)*theta_3(16z)+theta_2(z)*theta_2(16z))^3.
+A028632 Expansion of (theta_3(z)*theta_3(16z)+theta_2(z)*theta_2(16z))^4.
+A028633 Expansion of (theta_3(z)*theta_3(17z) + theta_2(z)*theta_2(17z)).
+A028634 Expansion of (theta_3(z)*theta_3(17z)+theta_2(z)*theta_2(17z))^2.
+A028635 Expansion of (theta_3(z)*theta_3(17z)+theta_2(z)*theta_2(17z))^3.
+A028636 Expansion of (theta_3(z)*theta_3(17z)+theta_2(z)*theta_2(17z))^4.
+A028637 Expansion of (theta_3(z)*theta_3(18z)+theta_2(z)*theta_2(18z)).
+A028638 Expansion of (theta_3(z)*theta_3(18z)+theta_2(z)*theta_2(18z))^2.
+A028639 Expansion of (theta_3(z)*theta_3(18z)+theta_2(z)*theta_2(18z))^3.
+A028640 Expansion of (theta_3(z)*theta_3(18z)+theta_2(z)*theta_2(18z))^4.
+A028641 Expansion of theta_3(q) * theta_3(q^19) + theta_2(q) * theta_2(q^19) in powers of q.
+A028642 Expansion of (theta_3(z)*theta_3(19z) + theta_2(z)*theta_2(19z))^2.
+A028643 Expansion of (theta_3(z)*theta_3(19z) + theta_2(z)*theta_2(19z))^3.
+A028644 Expansion of (theta_3(z)*theta_3(19z) + theta_2(z)*theta_2(19z))^4.
+A028645 Expansion of (theta_3(z)*theta_3(20z)+theta_2(z)*theta_2(20z)).
+A028646 Expansion of (theta_3(z)*theta_3(20z)+theta_2(z)*theta_2(20z))^2.
+A028647 Expansion of (theta_3(z)*theta_3(20z)+theta_2(z)*theta_2(20z))^3.
+A028648 Expansion of (theta_3(z)*theta_3(20z)+theta_2(z)*theta_2(20z))^4.
+A028649 Expansion of (theta_3(z)*theta_3(21z) + theta_2(z)*theta_2(21z)).
+A028650 Expansion of (theta_3(z)*theta_3(21z)+theta_2(z)*theta_2(21z))^2.
+A028651 Expansion of (theta_3(z)*theta_3(21z)+theta_2(z)*theta_2(21z))^3.
+A028652 Expansion of (theta_3(z)*theta_3(21z)+theta_2(z)*theta_2(21z))^4.
+A028653 Expansion of (theta_3(z)*theta_3(22z)+theta_2(z)*theta_2(22z)).
+A028654 Expansion of (theta_3(z)*theta_3(22z)+theta_2(z)*theta_2(22z))^2.
+A028655 Expansion of (theta_3(z)*theta_3(22z)+theta_2(z)*theta_2(22z))^3.
+A028656 Expansion of (theta_3(z)*theta_3(22z)+theta_2(z)*theta_2(22z))^4.
+A028658 Expansion of (theta_3(z)*theta_3(23z) + theta_2(z)*theta_2(23z))^2.
+A028659 Expansion of (theta_3(z)*theta_3(23z) + theta_2(z)*theta_2(23z))^3.
+A028660 Expansion of (theta_3(z)*theta_3(23z)+theta_2(z)*theta_2(23z))^4.
+A028661 Expansion of (theta_3(z)*theta_3(24z)+theta_2(z)*theta_2(24z)) in powers of q^(1/4).
+A028662 Expansion of (theta_3(z)*theta_3(24z)+theta_2(z)*theta_2(24z))^2.
+A028663 Expansion of (theta_3(z)*theta_3(24z)+theta_2(z)*theta_2(24z))^3.
+A028664 Expansion of (theta_3(z)*theta_3(24z)+theta_2(z)*theta_2(24z))^4.
 A028692 23-factorial numbers.
 A028694 25-factorial numbers.
+A028696 Expansion of (theta_3(z^4)^3 + theta_2(z^4)^3)^3.
+A028697 Expansion of (theta_3(z^4)^3 + theta_2(z^4)^3)^4.
+A028698 Expansion of (theta_3(z)*theta_3(2z)*theta_3(4z)+theta_2(z)*theta_2(2z)*theta_2(4z)).
+A028699 Expansion of (theta_3(z)*theta_3(2z)*theta_3(4z)+theta_2(z)*theta_2(2z)*theta_2(4z))^2.
+A028700 Expansion of (theta_3(z)*theta_3(2z)*theta_3(4z)+theta_2(z)*theta_2(2z)*theta_2(4z))^3.
+A028701 Expansion of (theta_3(z)*theta_3(2z)*theta_3(4z)+theta_2(z)*theta_2(2z)*theta_2(4z))^4.
+A028702 Expansion of (theta_3(z)*theta_3(3z)*theta_3(9z)+theta_2(z)*theta_2(3z)*theta_2(9z)).
+A028703 Expansion of (theta_3(z)*theta_3(3z)*theta_3(9z)+theta_2(z)*theta_2(3z)*theta_2(9z))^2.
+A028704 Expansion of (theta_3(z)*theta_3(3z)*theta_3(9z)+theta_2(z)*theta_2(3z)*theta_2(9z))^3.
+A028705 Expansion of (theta_3(z)*theta_3(3z)*theta_3(9z)+theta_2(z)*theta_2(3z)*theta_2(9z))^4.
+A028706 Expansion of (theta_3(z)*theta_3(4z)*theta_3(16z)+theta_2(z)*theta_2(4z)*theta_2(16z)).
+A028707 Expansion of (theta_3(z)*theta_3(4z)*theta_3(16z)+theta_2(z)*theta_2(4z)*theta_2(16z))^2.
+A028708 Expansion of (theta_3(z)*theta_3(4z)*theta_3(16z)+theta_2(z)*theta_2(4z)*theta_2(16z))^3.
+A028709 Expansion of (theta_3(z)*theta_3(4z)*theta_3(16z)+theta_2(z)*theta_2(4z)*theta_2(16z))^4.
+A028710 Expansion of (theta_3(z)*theta_3(5z)*theta_3(25z)+theta_2(z)*theta_2(5z)*theta_2(25z)).
+A028711 Expansion of (theta_3(z)*theta_3(5z)*theta_3(25z)+theta_2(z)*theta_2(5z)*theta_2(25z))^2.
+A028712 Expansion of (theta_3(z)*theta_3(5z)*theta_3(25z)+theta_2(z)*theta_2(5z)*theta_2(25z))^3.
+A028713 Expansion of (theta_3(z)*theta_3(5z)*theta_3(25z)+theta_2(z)*theta_2(5z)*theta_2(25z))^4.
+A028714 Expansion of (theta_3(z)*theta_3(6z)*theta_3(36z)+theta_2(z)*theta_2(6z)*theta_2(36z)).
+A028715 Expansion of (theta_3(z)*theta_3(6z)*theta_3(36z)+theta_2(z)*theta_2(6z)*theta_2(36z))^2.
+A028716 Expansion of (theta_3(z)*theta_3(6z)*theta_3(36z)+theta_2(z)*theta_2(6z)*theta_2(36z))^3.
+A028717 Expansion of (theta_3(z)*theta_3(6z)*theta_3(36z)+theta_2(z)*theta_2(6z)*theta_2(36z))^4.
+A028718 Expansion of (theta_3(z)*theta_3(7z)*theta_3(49z)+theta_2(z)*theta_2(7z)*theta_2(49z)).
+A028719 Expansion of (theta_3(z)*theta_3(7z)*theta_3(49z)+theta_2(z)*theta_2(7z)*theta_2(49z))^2.
+A028720 Expansion of (theta_3(z)*theta_3(7z)*theta_3(49z)+theta_2(z)*theta_2(7z)*theta_2(49z))^3.
+A028721 Expansion of (theta_3(z)*theta_3(7z)*theta_3(49z)+theta_2(z)*theta_2(7z)*theta_2(49z))^4.
 A028723 a(n) = (1/4)*floor(n/2)*floor((n-1)/2)*floor((n-2)/2)*floor((n-3)/2).
 A028724 a(n) = (1/2)*floor(n/2)*floor((n-1)/2)*floor((n-2)/2).
 A028725 a(n) = floor(n/2) * floor((n-1)/2) * floor((n-2)/2) * floor((n-3)/2) * floor((n-4)/2) / 12.
 A028814 Expansion of (1-2*x)/((1-x)^3*(1-4*x)).
 A028815 a(n) = prime(n) + 1 (starting with 1).
 A028831 Expansion of g.f. (1+2*x+3*x^2)/(1-x-x^2-x^3-x^4).
+A028832 Number of distinct integers in period of continued fraction for sqrt(n), or 0 if n is a square.
+A028833 Index of redundancy in period of continued fraction for sqrt(n).
 A028837 Iterated sum of digits of n is a square.
+A028839 Sum of digits of n is a square.
 A028859 a(n+2) = 2*a(n+1) + 2*a(n); a(0) = 1, a(1) = 3.
 A028860 a(n+2) = 2*a(n+1) + 2*a(n); a(0) = -1, a(1) = 1.
 A028861 a(n) = floor( tan(Fibonacci(n)) ).
@@ -3053,12 +3988,31 @@ A028875 a(n) = n^2 - 5.
 A028878 a(n) = (n+3)^2 - 6.
 A028881 a(n) = n^2 - 7.
 A028884 a(n) = (n + 3)^2 - 8.
+A028890 Product of digits of n is a nonzero Fibonacci number.
 A028892 a(n) = Fibonacci(n) - 2^(floor(n/2)).
 A028895 5 times triangular numbers: a(n) = 5*n*(n+1)/2.
 A028896 6 times triangular numbers: a(n) = 3*n*(n+1).
+A028897 If n = Sum c_i 10^i then a(n) = Sum c_i 2^i.
+A028898 Map n = Sum c_i 10^i to a(n) = Sum c_i 3^i.
+A028899 Map n = Sum c_i 10^i to a(n) = Sum c_i 4^i.
+A028900 Map n = Sum c_i 10^i to a(n) = Sum c_i 5^i.
+A028901 Map n = Sum c_i*10^i to a(n) = Sum c_i*6^i.
+A028902 Map n = Sum c_i 10^i to a(n) = Sum c_i 7^i.
+A028903 Map n = Sum c_i 10^i to a(n) = Sum c_i 8^i.
+A028904 Map n = Sum c_i 10^i to a(n) = Sum c_i 9^i.
+A028907 Arrange digits of squares in ascending order.
+A028908 Arrange digits of squares in descending order.
+A028909 Arrange digits of 2^n in ascending order.
+A028910 Arrange digits of 2^n in descending order.
 A028917 a(n) = (3*n+1)! / (24*n).
 A028918 (3n+1)!/(4*(3n-1)).
 A028919 Congruent to 0, 6, 10, 12 (mod 14).
+A028928 Theta series of quadratic form (or lattice) with Gram matrix [ 3, 1; 1, 5 ].
+A028930 Theta series of quadratic form (or lattice) with Gram matrix [ 4, 1; 1, 6 ].
+A028953 Theta series of quadratic form (or lattice) with Gram matrix [ 3, 1; 1, 4 ].
+A028956 Theta series of quadratic form (or lattice) with Gram matrix [ 4, 1; 1, 4 ].
+A028959 Theta series of quadratic form with Gram matrix [ 2, 1; 1, 12 ].
+A028985 Nonsquare palindromes whose sum of divisors is odd.
 A028991 Odd 9-gonal (or enneagonal) numbers.
 A028992 Even 9-gonal (or enneagonal) numbers.
 A028993 Odd 10-gonal (or decagonal) numbers.
@@ -3515,14 +4469,32 @@ A029546 Expansion of 1/( (1-x)*(1-34*x+x^2) ).
 A029547 Expansion of g.f. 1/(1 - 34*x + x^2).
 A029548 Expansion of 1/(1 - 32*x + x^2).
 A029549 a(n + 3) = 35*a(n + 2) - 35*a(n + 1) + a(n), with a(0) = 0, a(1) = 6, a(2) = 210.
+A029552 Expansion of phi(x) / f(-x) in powers of x where phi(), f() are Ramanujan theta functions.
 A029578 The natural numbers interleaved with the even numbers.
 A029579 a(2*n) = n+1, a(2*n-1) = 2*n-1.
+A029582 E.g.f. sin(x) + cos(x) + tan(x).
+A029583 Expansion of sin x + cos x + tan x + sec x.
+A029584 Expansion of cos x + tan x + sec x.
+A029585 E.g.f. 1/(1+sin(x)+sin(x)^2).
+A029589 Expansion of (1+sin(x)+sin(x)^2)/(1-sin(x)+sin(x)^2).
+A029594 Theta series of quadratic form with Gram matrix [ 1, 0, 0; 0, 2, 0; 0, 0, 3 ].
+A029680 Theta series of quadratic form with Gram matrix [ 4, 2, 2; 2, 4, 1; 2, 1, 6 ].
+A029683 a(n) = n-th digit after decimal point of cube root of n.
+A029684 n-th digit after decimal point of 4th root of n.
+A029685 n-th digit after decimal point of 5th root of n.
+A029686 n-th digit after decimal point of 6th root of n.
+A029687 n-th digit after decimal point of 7th root of n.
+A029688 n-th digit after decimal point of 8th root of n.
+A029689 n-th digit after decimal point of 9th root of n.
+A029691 n-th binary digit in fractional part of square root of n.
+A029693 n-th binary digit in fractional part of cube root of n.
 A029697 Number of words of length 2n in the 6 transpositions of S[ 4 ] equivalent to the identity.
 A029698 Number of words of length 2n in the 10 transpositions of S[5] equivalent to the identity.
 A029699 Number of words of length 4 in the n(n-1)/2 transpositions of S[ n ] equivalent to the identity.
 A029700 Number of words of length 6 in the n(n-1)/2 transpositions of S[ n ] equivalent to the identity.
 A029711 a(n) = n^(n+1) + (n-1)^2.
 A029739 Numbers that are congruent to {1, 3, 4} mod 6.
+A029742 Nonpalindromic numbers.
 A029744 Numbers of the form 2^k or 3*2^k.
 A029745 Expansion of (1 + 2x + 6x^2 + x^3)/(1 - 2x^2).
 A029746 Numbers of the form 2^k or 7*2^k.
@@ -3532,10 +4504,30 @@ A029749 Numbers of the form 2^k times 1, 5 or 7.
 A029750 List of numbers of the form 2^k times 1, 3, 5 or 7.
 A029757 a(n) = 5^n mod 2^n.
 A029767 a(n) = (n-1)!*(2^n-1) for n>=1, a(0)=0.
+A029769 Expansion of eta(q^2)^12 / theta_3(q)^3 in powers of q.
+A029772 Every digit that appears in k also appears at least once in k^2.
+A029776 Digits of n appear in n^3.
+A029778 Digits of n^3 appear in n.
+A029783 Exclusionary squares: numbers n such that no digit of n is present in n^2.
+A029806 n in base 8 is a palindromic square.
+A029817 Average theta series of odd unimodular lattices of dimension 16 (multiplied by 17).
 A029826 Expansion of 1/(x^10+x^9-x^7-x^6-x^5-x^4-x^3+x+1) (inverse of Salem polynomial).
 A029835 a(n) = floor(log(prime(n))).
+A029837 Binary order of n: log_2(n) rounded up to next integer.
+A029838 Expansion of square root of q times normalized Hauptmodul for Gamma(4) in powers of q^8.
+A029839 McKay-Thompson series of class 16B for the Monster group.
+A029840 Expansion of Product_{m>=1} ((1+q^(2*m-1))/(1+q^(2*m)))^3.
+A029841 McKay-Thompson series of class 8E for the Monster group.
+A029842 Expansion of Product_{m>=1} ((1+q^(2*m-1))/(1+q^(2*m)))^5.
+A029843 Expansion of Product_{m>=1} ((1+q^(2*m-1))/(1+q^(2*m)))^6.
+A029844 Expansion of Product_{m>=1} ((1+q^(2*m-1))/(1+q^(2*m)))^7.
+A029845 Expansion of 16/lambda(z) in powers of nome q = exp(Pi*i*z).
 A029848 a(n) = 1 + C(2*n,n) + C(3*n,n).
 A029858 a(n) = (3^n - 3)/2.
+A029862 Expansion of q^(5/24) / (eta(q) * eta(q^2)^2) in powers of q.
+A029863 Expansion of Product_{k >= 1} 1/(1-x^k)^c(k), where c(1), c(2), ... = 2 3 2 3 2 3 2 3 ....
+A029877 Euler transform of Thue-Morse sequence A001285.
+A029881 Möbius transform of Thue-Morse sequence A001285 (when shifted once right).
 A029898 Pitoun's sequence: a(n+1) is digital root of a(0) + ... + a(n).
 A029906 Zack's sequence (the pattern is evident).
 A029907 a(n+1) = a(n) + a(n-1) + Fibonacci(n), with a(0) = 0 and a(1) = 1.
@@ -3546,3 +4538,8 @@ A029935 a(n) = Sum_{d divides n} phi(d)*phi(n/d).
 A029938 a(n) = (p-5)(p-7)/24, where p=prime(n).
 A029939 a(n) = Sum_{d|n} phi(d)^2.
 A029941 Number of symmetric types of (4,2n)-hypergraphs under action of complementing group C(4,2).
+A029943 Substring of both its square and its cube.
+A029944 a(n)^2 contains n-th prime as a substring.
+A029946 a(n)^3 contains n-th prime as a substring.
+A029950 Odd palindromes.
+A029951 Even palindromes.

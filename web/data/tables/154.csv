@@ -21,6 +21,7 @@ A154024,1,recurrence,proven,49 -1,0 7,
 A154025,1,recurrence,proven,64 -1,0 8,
 A154026,1,recurrence,proven,81 -1,0 9,
 A154027,1,recurrence,proven,100 -1,0 10,
+A154028,0,formula,,,,n/2*(n/2+1)/2|((n-1)/2)!
 A154031,4,recurrence,proven,1,55 118 138 97 37 21 15,
 A154098,0,constant,,,,log(9)/log(22)
 A154102,0,constant,,,,log(9)/log(23)
@@ -104,6 +105,7 @@ A154217,1,constant,,,,log(13)/log(3)
 A154222,0,recurrence,proven,6 -13 12 -4,1 2 4 8 17,
 A154223,0,recurrence,proven,3 1 -9 4 6 -4,1 1 2 3 5 9 16,
 A154224,1,constant,,,,log(13)/log(4)
+A154232,0,formula,,20000,0 1,(n/2)^2-n/2-1+a(2*n/2-2)|(((n-1)/2)^2-(n-1)/2-1)*a(2*(n-1)/2-1)
 A154235,1,recurrence,proven,8 -10,1 8,
 A154236,1,recurrence,proven,10 -19,1 10,
 A154237,1,recurrence,proven,12 -30,1 12,
@@ -133,6 +135,8 @@ A154278,1,constant,,,,log(13)/log(6)
 A154281,1,recurrence,proven,1,1 0 0 1 0,
 A154282,1,multiplicative,,,,(-1)^(e/2) if p=2 and e%2=0; 0
 A154286,0,recurrence,proven,5 -10 10 -5 1,5 25 75 175 350,
+A154288,0,series,,0 1 0 500,,"numerator(1/sum(n=1,x^(n-1)/((2*n-1+1)!/(2^n*n!))))"
+A154289,0,series,,0 1 0 500,,"denominator(1/sum(n=1,x^(n-1)/((2*n-1+1)!/(2^n*n!))))"
 A154292,1,recurrence,proven,1 2 -2 -1 1,11 13 46 50 105,
 A154293,1,recurrence,proven,3 -5 7 -7 5 -3 1,0 1 6 11 13 20 35,
 A154294,1,constant,,,,log(13)/log(7)
@@ -244,6 +248,7 @@ A154609,0,recurrence,proven,2 -1,5 18,
 A154612,0,recurrence,proven,2 -1,7 24,
 A154615,0,recurrence,proven,0 3 0 -3 0 1,0 1 16 9 64 25,
 A154617,0,recurrence,proven,3 -3 1,0 11 66,
+A154623,0,series,,0 1 0 1000,,1/2*(3-sqrt((1-9*x)/(1-5*x)))
 A154626,0,recurrence,proven,6 -4,1 2,
 A154627,0,recurrence,proven,8 -4,1 3,
 A154629,0,recurrence,proven,0 0 0 0 0 0 0 0 1,9 3 1 3 3 1 3 9 1,
@@ -254,7 +259,7 @@ A154637,0,recurrence,proven,20 -3,1 2 66,
 A154638,0,recurrence,proven,3 3 -6,1 5 20 70,
 A154639,0,recurrence,proven,3 6 -12,1 5 20 80,
 A154678,0,constant,,,,log(15)/log(16)
-A154682,0,formula,,50000,,(2*n-1)^(2*n+1)+(2*n+1)^(2*n-1)
+A154682,0,formula,,70000,,(2*n-1)^(2*n+1)+(2*n+1)^(2*n-1)
 A154683,0,constant,,,,log(15)/log(17)
 A154687,0,recurrence,proven,1 0 -1 1,1 4 7 8,
 A154688,0,constant,,,,log(15)/log(18)
@@ -294,9 +299,12 @@ A154808,1,recurrence,unproven,32 1 -32,31 992 31775,
 A154811,0,recurrence,proven,1 0 0 0 0 -1 1,1 2 5 4 7 8 8,
 A154814,1,constant,,,,log(16)/log(14)
 A154815,0,recurrence,proven,0 0 0 0 0 1,8 7 4 5 2 1,
+A154825,0,series,,0 1 0 10000,,(1+3*x-sqrt(1-2*x+9*x^2))/(4*x)
 A154826,1,constant,,,,log(16)/log(15)
 A154827,0,constant,,,,log(16)/log(17)
 A154830,0,constant,,,,log(16)/log(18)
+A154835,1,series,,0 1 0 100,,"solve(A=x+A((x+x^2)*A),x)"
+A154836,1,series,,0 1 0 100,,"solve(A=x+A(x*A/(1-x)),x)"
 A154837,0,constant,,,,log(16)/log(19)
 A154838,0,constant,,,,log(16)/log(20)
 A154839,0,constant,,,,log(16)/log(21)
@@ -341,6 +349,7 @@ A154949,0,recurrence,proven,1 2 0 -1 -1,1 1 3 5 10,
 A154953,1,constant,,,,log(18)/log(10)
 A154954,1,constant,,,,log(18)/log(11)
 A154955,1,recurrence,proven,1,1 -1 0,
+A154956,0,fraction,,Pierce 0,,2/pi
 A154958,0,recurrence,proven,1 1 -2 1 1 -1,1 1 2 1 2 1,
 A154964,0,recurrence,proven,3 6,1 1 5,
 A154968,0,recurrence,proven,4 12,1 1 7,

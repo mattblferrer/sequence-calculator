@@ -8,20 +8,24 @@ A225032,0,recurrence,proven,63 -1589 20515 -142915 509549 -727767 1,1 7 55 493 5
 A225033,0,recurrence,proven,92 -3514 72168 -860019 5943768 -22055962 33922100 -1,1 8 71 715 8212 106205 1514633 23353828,
 A225058,0,recurrence,proven,0 0 0 2 0 0 0 -1,-1 1 1 3 0 5 3 7,
 A225107,1,recurrence,proven,12 -20,3 24,
+A225109,0,series,,1 1 0 500,,(sin(3*x)+cos(x))/cos(4*x)
 A225113,0,constant,,,,1/8*(pi^2*log(4)-7*zeta3)
 A225119,0,constant,,,,Gamma(1/4)^2/(6*sqrt(2*pi))
 A225126,1,recurrence,proven,0 2 0 -1,0 1 4 2 7,
 A225134,1,constant,,,,"solve(x^(x^(x^x))-2,1.4)"
 A225144,0,recurrence,proven,0 3 0 -3 0 1,0 3 11 18 42 45,
 A225146,0,constant,,,,2/(e-1)^2-2/3
+A225149,0,series,,0 2 0 500,,denominator(x/((x^2+1)*arctan(x)))
 A225153,0,fraction,,terms 0,,"solve(x^(x^(x^x))-2,1.446601)"
 A225155,0,constant,,,,pi/(4*e)+e/(3*pi)
-A225190,0,formula,,100000,,(n+2)^(n+2)%n^n
+A225190,0,formula,,150000,,(n+2)^(n+2)%n^n
 A225204,0,fraction,,numerators 0,,sqrt(phi)
 A225205,0,fraction,,denominators 0,,sqrt(phi)
+A225208,1,fraction,,Engel 0,,"solve(x^(x^(x^x))-2,1.4)"
 A225209,1,recurrence,proven,29 -252 736 -512,1 249 8537 186073,
 A225231,3,recurrence,proven,3 -4 4 -3 1,9 16 23 37 53 71 93,
 A225232,3,recurrence,proven,0 3 0 -3 0 1,2 4 4 12 6 24,
+A225294,0,series,,0 1 0 154,,"solve(A=sum(n=0,x^n/product(k=1,n,1-k*x*A)),1+x)"
 A225357,0,constant,,,,4/7*cbrt(43/57)^4
 A225367,1,recurrence,proven,0 3,3 2 6,
 A225374,0,recurrence,proven,111,1,
@@ -30,25 +34,34 @@ A225393,0,recurrence,proven,1 1 0 0 0 -1 0 1,1 1 2 3 5 8 12 19,
 A225394,0,recurrence,proven,1 1 0 0 0 0 -1 0 1,1 1 2 3 5 8 13 20 32,
 A225395,1,multiplicative,,,,primepi(p)^(a(e))
 A225396,0,recurrence,proven,1 1 0 0 0 0 0 0 0 -1 0 1,1 1 2 3 5 8 13 21 34 55 88 142,
+A225439,0,series,,0 1 0 2000,,3*x/((1-(1-9*x)^(1/3))*(1-9*x)^(2/3))
 A225482,0,recurrence,proven,0 0 1 1 1 0 0 -1,1 0 0 1 1 1 1 2,
 A225484,0,recurrence,proven,0 0 1 1 1 1 0 0 -1,1 0 0 1 1 1 2 2 3,
 A225490,0,recurrence,proven,1 1 0 0 -1 -1 1,1 1 2 3 5 7 10,
 A225499,0,recurrence,proven,1 -1 1 0 0 1 0 0 1 -1 1 -1,1 1 0 0 1 1 1 2 2 2 3 4,
 A225500,0,recurrence,proven,1 0 0 0 1 -1 1 0 0 0 1 -1,1 1 1 1 1 2 2 3 4 5 7 9,
 A225501,0,recurrence,proven,0 0 0 1 1 1 1 1 0 0 0 -1,1 0 0 0 1 1 1 1 2 2 3 4,
+A225524,0,series,,0 1 0 1000,,"exp(sum(n=1,(A000203(2*n)-A000203(n))*L(n)*x^n/n))"
 A225539,1,recurrence,proven,1 1 -1,5 16 23,
+A225543,0,series,,0 1 0 100000,,"theta(-x^2,-x^2)^8*theta(x,x^3)^4"
 A225546,1,multiplicative,,,,A019565(e)^(2^(primepi(p)-1))
 A225551,3,recurrence,proven,1 1 -1,1 4 6 7 8 10 11 12 14,
+A225564,0,series,,0 1 0 50000,,(eta(x)*eta(x^4)^4/eta(x^2))^2
 A225566,1,recurrence,proven,2 -1 2 -4 2 -1 2 -1,2 4 6 12 18 24 36 48,
 A225569,0,constant,,,,"sum(1/10^(3^k),0)"
 A225572,0,fraction,,terms 0,,pi/(4*e)+e/(3*pi)
-A225578,1,formula,,200,,"sum(k=1,A000040(n)-1,k^(A000040(n)-1))"
+A225578,1,formula,,500,,"sum(k=1,A000040(n)-1,k^(A000040(n)-1))"
 A225585,1,formula,,2000000,,floor((3^n-1)/n)
 A225586,1,formula,,1000000,,floor((5^n-1)/n)
+A225604,0,series,,0 1 0 11,,"exp(sum(n=1,A002426(n^2)*x^n/n))"
+A225609,0,formula,,1500,0 1,2^n*a(n-1)+a(n-2)
 A225667,1,constant,,,,13-5*sqrt(5)
-A225686,1,formula,,1000,,F(2*n^2)
+A225686,1,formula,,1500,,F(2*n^2)
+A225688,0,series,,1 1 0 500,,(1/cos(x))^3+(1/cos(x))^2*tan(x)
+A225689,0,series,,1 1 0 500,,(1/cos(x))^2*tan(x)+1/cos(x)*tan(x)^2
 A225690,0,recurrence,proven,3 -3 1,1 1 2 5 13 28 48,
 A225691,0,recurrence,proven,4 -6 4 -1,1 1 2 5 14 41 110 245 450 739,
+A225701,0,series,,0 1 0 5000,,"(theta(x,x)/theta(x,-x^2))^5/(theta(x^5,x^5)/theta(x^5,-(x^5)^2))"
 A225746,0,constant,,,,log(glaisher)
 A225785,1,recurrence,proven,1 322 -322 -1 1,0 12 84 3960 27144,
 A225786,1,recurrence,proven,323 -323 1,0 48 15552,
@@ -69,12 +82,21 @@ A225834,0,recurrence,proven,1024 1024 -1048576,1 528 262912,
 A225839,1,recurrence,proven,1 103682 -103682 -1 1,0 378 17766 39209940 1842032556,
 A225847,0,constant,,,,3*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))/(2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2+1)*log((sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))-1)/(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))+1))+3*(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))-1)/(2*(2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2+1))*sqrt(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))/(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))+2))*arctan(2*sqrt(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2+2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3)))/(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2+2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))-1))+3*(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))+1)/(2*(2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2+1))*sqrt(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))/(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))-2))*arctan(2*sqrt(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2-2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3)))/(sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))^2-2*sqrt(1+16/sqrt(3)*cos(arctan(sqrt(229/27))/3))-1))
 A225848,0,constant,,,,"sum(1/(k*factorial(5*k)/(factorial(k)*factorial(5*k-k))),1)"
+A225849,-1,series,,0 1 1 20000,,"theta(x,x)^2/(theta(x,x^9)*theta(x^3,x^7))"
+A225853,0,series,,0 1 0 10000,,"theta(x,x)/theta(-x^4,-(-x^4)^2)"
+A225872,0,series,,0 1 0 100000,,"x*(theta(-x,-(-x)^2)*theta(-x^4,-(-x^4)^2)^2)^4"
 A225875,1,recurrence,proven,1 0 0 0 0 0 1 -1,1 2 2 3 3 4 4 5,
 A225879,0,recurrence,proven,0 0 7 0 0 2,1 1 2 3 7 14,
 A225883,0,recurrence,proven,-3 -2,0 1,
+A225912,0,series,,0 1 0 100000,,"x*(theta(-x^2,-x^2)*theta(-x,(-x)^3)^2)^4"
+A225915,2,series,,0 1 0 5000,,x^2*(eta(x)*eta(x^4)^2/eta(x^2)^3)^16
+A225923,0,series,,0 1 0 50000,,"(theta(x,x)^8-256*x^2*theta(x^2,(x^2)^3)^8)*theta(x,x^3)^4"
+A225925,0,series,,0 1 0 1000,,"exp(sum(n=1,A002129(n^2)*x^n/n))"
 A225928,0,recurrence,proven,21 -84 64,29 113 1169,
 A225948,0,recurrence,proven,0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 -3 0 0 0 0 0 0 0 1,-1 -15 -3 -7 0 9 5 33 3 65 21 105 2 153 45 209 15 273 77 345 6 425 117 513,
 A225954,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 0 13 7 2 9 2 5 1 9 4 13 14 0 2 8 13 6 13 10 14 6 11 2,
+A225956,-1,series,,0 1 1 20000,,"theta(x,x)/theta(x,-x^2)*theta(x^23,x^23)/theta(x^23,-(x^23)^2)"
+A225958,0,series,,0 1 0 28,,"exp(sum(n=1,(A000203(2*n^3)-A000203(n^3))*x^n/n))"
 A225972,0,recurrence,proven,2 1 -4 1 2 -1,0 0 1 6 14 32,
 A225975,0,recurrence,proven,0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 -1,0 2 2 6 1 10 6 14 4 18 10 22 3 26 14 30,
 A225984,0,recurrence,proven,-1 1 -1 0 1,5 -1 3 -7 11,

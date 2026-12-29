@@ -1,33 +1,70 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A143000,0,formula,,20000,0 1,3*(2*(n-1)+1)*a(n-1)+(n-1)^4*a(n-2)
+A143001,0,formula,,20000,0 1,5*(2*(n-1)+1)*a(n-1)+(n-1)^4*a(n-2)
+A143002,0,formula,,20000,0 1,7*(2*(n-1)+1)*a(n-1)+(n-1)^4*a(n-2)
+A143003,0,formula,,15000,0 1,(2*(n-1)+1)*((n-1)^2+(n-1)+5)*a(n-1)-(n-1)^6*a(n-2)
+A143004,0,formula,,15000,0 1,(2*(n-1)+1)*((n-1)^2+(n-1)+13)*a(n-1)-(n-1)^6*a(n-2)
+A143005,0,formula,,15000,0 1,(2*(n-1)+1)*((n-1)^2+(n-1)+25)*a(n-1)-(n-1)^6*a(n-2)
+A143006,0,formula,,15000,0 1,(2*(n-1)+1)*((n-1)^2+(n-1)+41)*a(n-1)-(n-1)^6*a(n-2)
 A143008,0,recurrence,proven,5 -10 10 -5 1,1 13 73 253 661,
 A143009,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 25 253 1445 5741 17861 46705,
 A143010,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 41 661 5741 33001 142001 494341 1465661 3833941,
 A143011,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 61 1441 17861 142001 819005 3713305 13980205 45432805 131091505 342981013,
 A143025,0,recurrence,proven,0 0 0 1,1 8 2 8,
+A143045,1,series,,0 1 0 1000,,"solve(A=x+(x-A^2)^2,x)"
+A143046,0,series,,0 1 0 1000,,"solve(A=1+x*(1-x*A^3)^3,1)"
+A143047,0,series,,0 1 0 1000,,"solve(A=1+x*(1-x*A^4)^4,1)"
+A143048,0,series,,0 1 0 500,,"solve(A=1+x*(1-x*A^5)^5,1)"
+A143049,0,series,,0 1 0 500,,"solve(A=1+x*(1-x*A^6)^6,1)"
 A143055,1,recurrence,proven,2 1 -2 -2,0 1 1 2,
 A143056,1,recurrence,proven,2 0 -2 -1,0 1 1 1,
 A143058,0,recurrence,proven,4 -6 4 -1,1 7 20 41,
 A143059,0,recurrence,proven,5 -10 10 -5 1,1 11 46 121 252,
 A143060,0,recurrence,proven,6 -15 20 -15 6 -1,1 16 96 331 842 1782,
+A143062,0,series,,0 1 0 1000000,,"1-sum(n=1,x^((3*n^2-n)/2)*(1-x^n))"
+A143064,0,series,,0 1 0 100000,,"sum(n=0,(-1)^n*x^(3*n^2+2*n)*(1+x^(2*n+1)))"
+A143066,0,series,,0 1 0 20000,,"theta(x^3,x^3)/theta(x,x^3)"
+A143067,0,series,,0 1 0 10000,,"theta(-x^3,(-x^3)^3)/theta(-x^4,-(-x^4)^2)"
+A143068,0,series,,0 1 0 20000,,"theta(x,x)/theta(-x^6,-x^6)"
 A143075,0,recurrence,proven,4 -5 0 6 -6 1 2 -1,1 4 11 24 47 86 152 262,
 A143079,0,recurrence,proven,18 -72,1 9,
+A143089,0,formula,,15000000,1 1,a(n-a(n-1))+a(floor(2*n/3))
+A143091,0,formula,,20000000,1 1,a(floor(2*n/3))+a(floor(n/3))
+A143092,0,formula,,15000000,1 1,a(n-a(n-1))+a(a(floor(2*n/3)))
 A143095,0,recurrence,proven,0 2,1 4,
 A143096,1,recurrence,proven,3 -2,1 4 5 9,
 A143097,1,recurrence,proven,1 0 1 -1,1 2 4 3 5,
 A143103,1,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 5 17 29 54 96 138 202,
 A143126,0,recurrence,proven,4 -4,1 -2,
 A143131,1,recurrence,proven,4 -6 4 -1,1 5 19 63,
+A143134,1,series,,1 1 0 370,,reverse(x-sin(x)^2)
+A143135,1,series,,1 1 0 370,,"solve(A=sin(x+A^2),x)"
+A143136,1,series,,1 1 0 200,,"solve(A=x+sinh(A)^2,0)"
+A143137,1,series,,1 1 0 200,,"solve(A=sinh(x+A^2),x)"
+A143138,1,series,,1 1 0 200,,reverse(x-(exp(x)-1)^2)
+A143139,1,series,,1 1 0 200,,reverse(log(1+x)-x^2)
 A143148,0,constant,,,,16/25*sqrt(2/pi)
 A143149,1,constant,,,,5*sqrt(2*pi)/4
+A143154,1,series,,1 1 0 200,,reverse(x-log(1-x)^2)
+A143155,1,series,,1 1 0 500,,"solve(A=-log(1-x-A^2),x)"
+A143159,0,series,,0 1 0 200000,,eta(x^2)*eta(x^3)*eta(x^4)^2
+A143160,0,series,,0 1 0 200000,,eta(x)*eta(x^2)*eta(x^3)*eta(x^4)
+A143161,0,series,,0 1 0 10000,,"(theta(-x,-x)/theta(-x,-(-x)^2))^2*theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)"
+A143165,0,series,,1 1 0 1000,,arcsin(2*x)/(2*(1-2*x)^(3/2))
 A143166,0,recurrence,proven,4 -6 4 -1,0 3 22 73,
 A143208,1,recurrence,proven,3 -3 1,2 -1 2 8,
 A143212,1,recurrence,proven,3 1 -5 -1 1,1 2 8 21 60,
-A143215,1,formula,,5000000000,,A000040(n)*A007504(n)
-A143217,0,formula,,2000,,"n!*sum(k=0,n,k!)"
+A143215,1,formula,,10000000000,,A000040(n)*A007504(n)
+A143217,0,formula,,30000,,"n!*sum(k=0,n,k!)"
 A143233,0,constant,,,,catalan/pi
 A143234,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,1 1 3 29 5 5 7 25 9 9 11 21 13 13 15 17 17 17 19 13 21 21 23 9 25 25 27 5 29 29 31 1,
+A143240,0,series,,0 1 0 20000,,euler((1*x^2-1*x^3)/(1-x^3))
+A143241,0,series,,0 1 0 20000,,euler((-1*x^1-1*x^2-1*x^3-1*x^5-1*x^6)/(1-x^6))
+A143242,0,series,,0 1 0 20000,,euler((1*x^1-1*x^2+1*x^3-1*x^7+1*x^8-1*x^9)/(1-x^9))
+A143251,0,series,,0 1 0 500000,,"theta(-x,-x^7)*theta(-x^2,-x^6)"
 A143259,1,multiplicative,,,,(-1)^e if p=2; (1+(-1)^e)/2 if p%2=1
 A143275,1,multiplicative,,,,2*p-3 if e=1; (e*(p-1)+p+2)*(p-1)^2*p^(e-3) if e>1
+A143277,0,series,,0 1 0 20000,,euler((1*x^1-2*x^3)/(1-x^3))
 A143281,0,recurrence,proven,2 0 0 -1 -1,0 0 0 1 2,
 A143282,0,recurrence,proven,2 -1 1 0 -1 0 -1,0 0 0 0 1 2 3,
 A143283,0,recurrence,proven,2 -1 0 1 0 -1 0 0 -1,0 0 0 0 0 1 2 3 4,
@@ -39,9 +76,18 @@ A143288,0,recurrence,proven,2 -1 0 0 0 0 0 0 1 0 -1 0 0 0 0 0 0 0 -1,0 0 0 0 0 0
 A143289,0,recurrence,proven,2 -1 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 0 0 0 0 -1,0 0 0 0 0 0 0 0 0 0 0 1 2 3 4 5 6 7 8 9 10,
 A143290,0,recurrence,proven,2 -1 0 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 0 0 0 0 0 -1,0 0 0 0 0 0 0 0 0 0 0 0 1 2 3 4 5 6 7 8 9 10 11,
 A143298,1,constant,,,,"(2*sum(factorial(2*k)/(factorial(k)*factorial(2*k-k))/(16^k*(2*k+1)^2),0))/2"
+A143301,0,constant,,,,"1-(pi^2/6+log(1+sqrt(e))-log(1+sqrt(e))^2-2*sum((1/(1+sqrt(e)))^k/k^2,1))"
 A143304,0,constant,,,,-((pi^2-6*log(2)*(-3+2*gamma+log(2)+24*log(glaisher)-2*log(pi)))/pi^2)
 A143323,1,multiplicative,,,,"-(-1)^e if p=2 and not (e=0); 1 if p=5; (1+(-1)^e)/2 if p%20 in {11,13,17,19}; e+1 if p%20 in {1,9}; (e+1)*(-1)^e if p%20 in {3,7}"
+A143330,0,series,,0 1 0 10000,,(1-x^2-sqrt(1-4*x-2*x^2+x^4))/(2*x)
 A143335,0,recurrence,proven,-1 0 1 1 1 1 1 0 -1 -1,1 -1 1 -2 1 -2 0 -1 -3 2,
+A143336,0,series,,0 1 0 200000,,"1-8*sum(n=1,n*x^n/(1-(-x)^n))"
+A143337,0,series,,0 1 0 200000,,"1-24*sum(n=1,n*(-x)^n/(1-(-x)^n))"
+A143338,0,series,,0 1 0 200,,"solve(A=1+x*A^3*A(-x),1+x)"
+A143339,0,series,,0 1 0 300,,"solve(A=1+x*A^2/A(-x),1)"
+A143340,0,series,,0 1 0 200,,"solve(A=1+x*A^3/A(-x),1+x)"
+A143341,0,series,,0 1 0 200,,"solve(A=1+x*A^4/A(-x),1+x)"
+A143342,0,series,,0 1 0 100,,"solve(A=1+x*A^5/A(-x),1+x)"
 A143348,1,multiplicative,,,,1-2^(e+1) if p=2; (p^(e+1)-1)/(p-1) if p>2
 A143351,1,recurrence,proven,0 1 0 1 0 0 1 1 1 1,1 0 1 0 2 0 3 1 6 3,
 A143357,1,formula,,200000,,floor((n-1)!/(n*(n+1)))
@@ -51,17 +97,30 @@ A143369,1,recurrence,proven,13 -64 148 -160 64,36604 304804 2137492 13143988 735
 A143372,0,recurrence,proven,-1 2 1 1 3 -2 -2 -3 -2 3 7 3 5,1 -1 3 -4 10 -13 27 -38 70 -99 173 -242 400,
 A143373,1,recurrence,proven,1 0 2 0 2 0 1,1 1 1 3 5 9 17,
 A143375,1,recurrence,proven,0 1 0 0 2 0 0 1 0 1 0 1,1 0 1 0 1 2 1 4 2 6 8 8,
+A143377,0,series,,0 1 0 500000,,"theta(-x,-x)*theta(-x^4,-(-x^4)^2)"
+A143378,0,series,,0 1 0 500000,,"theta(x,x)*theta(-x,-(-x)^2)"
+A143379,0,series,,0 1 0 500000,,"theta(-x,(-x)^3)*theta(-x^4,-(-x^4)^2)"
+A143380,0,series,,0 1 0 100000,,"theta(x,x^3)^2*theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)"
+A143389,0,series,,0 1 0 20000,,(-1)/(5*x^13+10*x^12+12*x^11+10*x^10+7*x^9+3*x^8-5*x^6-8*x^5-9*x^4-8*x^3-6*x^2-3*x-1)
+A143391,1,formula,,11,4,"binomial(a(n-1),n-1)"
+A143392,1,formula,,27,1 2,a(n-1)^2-2*a(n-1)-a(n-2)^2+2*a(n-2)
 A143399,0,recurrence,proven,30 -355 2070 -5944 6720,0 0 0 0 1,
 A143400,0,recurrence,proven,45 -835 8175 -44524 127860 -151200,0 0 0 0 0 1,
 A143401,0,recurrence,proven,63 -1687 24885 -218344 1139292 -3272688 3991680,0 0 0 0 0 0 1,
 A143402,0,recurrence,proven,84 -3066 63504 -816249 6666156 -33775244 97053936 -121080960,0 0 0 0 0 0 0 1,
 A143403,0,recurrence,proven,108 -5154 142632 -2522289 29554812 -229442156 1137868848 -3270729600 4151347200,0 0 0 0 0 0 0 0 1,
 A143404,0,recurrence,proven,135 -8160 290790 -6765213 107358615 -1176812090 8797620060 -42924478536 123418922400 -158789030400,0 0 0 0 0 0 0 0 0 1,
-A143413,0,formula,,1000,-1,"1/(n-1)!*sum(k=0,n+1,(-1)^k*binomial(n+1,k)*(2*n-k)!)"
-A143414,0,formula,,1000,0,"1/(n-1)!*sum(k=0,n-1,binomial(n-1,k)*(2*n-k)!)"
-A143415,0,formula,,1000,,"1/(n+1)!*sum(k=0,n-1,binomial(n-1,k)*(2*n-k)!)"
+A143413,0,formula,,5000,-1,"1/(n-1)!*sum(k=0,n+1,(-1)^k*binomial(n+1,k)*(2*n-k)!)"
+A143414,0,formula,,5000,0,"1/(n-1)!*sum(k=0,n-1,binomial(n-1,k)*(2*n-k)!)"
+A143415,0,formula,,5000,,"1/(n+1)!*sum(k=0,n-1,binomial(n-1,k)*(2*n-k)!)"
 A143419,0,recurrence,proven,-1 0 1 2 3 3 2 0 -2 -4 -5 -4 -2 0 2 3 3 2 1 0 -1 -1,1 -1 1 0 1 1 1 2 2 4 4 7 9 12 17 23 32 44 60 83 113 156,
+A143426,0,series,,0 1 0 235,,"solve(A=1+x*A(x*A)^2,1+x)"
 A143432,0,recurrence,proven,1 -1 1,1 1 0 0 2,
+A143433,0,series,,0 1 0 2000000,,"theta(-x,x^3)"
+A143434,0,series,,0 1 0 2000000,,"theta(x,-x^3)"
+A143435,0,series,,0 1 0 100,,"solve(A=1+x*A(x*A)^3,1+x)"
+A143436,0,series,,0 1 0 100,,"solve(A=1+x*A(x*A)^4,1+x)"
+A143437,0,series,,0 1 0 100,,"solve(A=1+x*A(x*A)^5,1+x)"
 A143438,0,recurrence,proven,0 1 1 1 0 -1,1 0 1 1 2 2,
 A143447,0,recurrence,proven,1 0 0 0 2,1 3 5 7 9,
 A143448,0,recurrence,proven,1 0 0 0 0 2,1 3 5 7 9 11,
@@ -87,10 +146,44 @@ A143487,1,recurrence,proven,2 -2 1 0 0 -1 2 -2 1 0 0 -1 2 -2 1 0 0 -1 2 -2 1,4 3
 A143488,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 -1 1,1 1 1 2 2 1 1 1 2 2 3 3 4,
 A143489,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 -1 1,2 2 3 3 4 4 4 3 3 4 4 4 3,
 A143490,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 -1 1,3 4 4 4 3 3 2 2 1 1 1 2 2,
+A143500,0,series,,0 1 0 230,,"solve(A=1+x*A(x*A^2),1)"
+A143501,0,series,,0 1 0 100,,"solve(A=1+x*A(x*A^3),1+x)"
+A143508,0,series,,0 1 0 100,,"solve(A=1+x*A(x*A^2)^2,1+x)"
 A143520,1,multiplicative,,,,(e-1)*2^e if p=2; (e+1)*p^e if p>2
 A143521,1,multiplicative,,,,(3-e)*2^e if p=2; (e+1)*p^e if p>2
 A143524,0,constant,,,,"-sum(1/prime(k)+log(1-1/prime(k)),1)"
-A143583,0,formula,,2000,,"1/binomial(2*n,n)*sum(k=0,n,binomial(2*k,k)*binomial(4*k,2*k)*binomial(2*n-2*k,n-k)*binomial(4*n-4*k,2*n-2*k))"
+A143546,0,series,,0 1 0 1000,,"compose(solve(A=1+x*A^5,1),x^2)+x*compose(solve(A=1+x*A^5,1),x^2)^3"
+A143547,0,series,,0 1 0 500,,"compose(solve(A=1+x*A^7,1),x^2)+x*compose(solve(A=1+x*A^7,1),x^2)^4"
+A143549,0,series,,0 1 0 600,,"solve(A=1+x*A^4*A(-x),1)"
+A143550,0,series,,0 1 0 370,,"solve(A=1+x*A^4*A(-x)^2,1)"
+A143551,0,series,,0 1 0 200,,"solve(A=1+x*A^5*A(-x),1+x)"
+A143552,0,series,,0 1 0 100,,"solve(A=1+x*A^5*A(-x)^2,1+x)"
+A143553,0,series,,0 1 0 100,,"solve(A=1+x*A^5*A(-x)^3,1+x)"
+A143554,0,series,,0 1 0 500,,"solve(A=1+x*A^5*A(-x)^4,1)"
+A143555,0,series,,0 1 0 200,,"solve(A=1+x*A^2+x^2+x^2*A(-x),1+x)"
+A143556,0,series,,0 1 0 450,,"(1+x^2)*solve(A=1+x*A^3/A(-x)^2,1)"
+A143557,0,series,,0 1 0 100,,"solve(A=1+x*A^4/A(-x)^4,1+x)"
+A143558,0,series,,0 1 0 100,,"solve(A=1+x*A^5/A(-x)^5,1+x)"
+A143559,0,series,,0 1 0 100,,"solve(A=1+x*A^6/A(-x)^6,1+x)"
+A143560,0,series,,0 1 0 360,,"solve(A=1+x*A/A(-x)+x^2*A^2/A(-x)^2,1+x)"
+A143561,0,series,,0 1 0 200,,"solve(A=(1+x*A/A(-x))^2,1+2*x)"
+A143562,0,series,,0 1 0 200,,"solve(A=1+x*A^3/A(-x)^2,1+x)"
+A143563,0,series,,0 1 0 100,,"solve(A=1+x*A^4/A(-x)^2,1+x)"
+A143564,0,series,,0 1 0 100,,"solve(A=1+x*A^4/A(-x)^3,1+x)"
+A143566,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^2/2!)),1)"
+A143567,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^3/3!)),1)"
+A143568,0,series,,1 1 0 525,,"solve(A=exp(x*A(x^4/4!)),1)"
+A143569,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^5/5!)),1)"
+A143570,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^6/6!)),1)"
+A143571,0,series,,1 1 0 566,,"solve(A=exp(x*A(x^7/7!)),1)"
+A143572,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^8/8!)),1)"
+A143573,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^9/9!)),1)"
+A143583,0,formula,,7000,,"1/binomial(2*n,n)*sum(k=0,n,binomial(2*k,k)*binomial(4*k,2*k)*binomial(2*n-2*k,n-k)*binomial(4*n-4*k,2*n-2*k))"
+A143597,0,series,,0 1 0 100,,"solve(A=1+x*A(2*x)*A(-x),1+x)"
+A143598,0,series,,1 2 0 200,,"exp(x*sinh(x*solve(A=cosh(x*A),1)))"
+A143599,0,series,,1 1 0 218,,"exp(x*exp(x*solve(A=cosh(x*A),1)))"
+A143600,0,series,,1 1 0 200,,"exp(x*exp(2*x*compose(solve(A=cosh(x*A),1),2*x)))"
+A143602,0,series,,1 1 0 18,,"solve(A=exp(A*reverse(x*A)),1)"
 A143604,0,recurrence,proven,0 -1 1 0 1 0 1 -1 0 -1,1 0 -1 1 1 -1 0 2 -1 -2,
 A143605,0,recurrence,proven,-1 0 0 0 1 0 0 0 -1 -1,1 -1 1 -1 1 0 -1 2 -3 3,
 A143606,1,recurrence,proven,-1 0 1 0 1 1 1 0 1 0 -1 -1,1 -1 1 0 -1 3 -3 3 0 -2 6 -7,
@@ -106,36 +199,80 @@ A143621,0,formula,,,,"(-1)^binomial(n,4)"
 A143622,0,formula,,,,"(-1)^binomial(n,8)"
 A143623,1,constant,,,,cos(1)+sin(1)
 A143624,0,constant,,,,-(cos(1)-sin(1))
+A143625,1,constant,,,,(2*sqrt(e)^3*(cos(sqrt(3)/2)+sqrt(3)*sin(sqrt(3)/2))+1)/(3*e)
+A143626,1,constant,,,,(4*sqrt(e)^3*cos(sqrt(3)/2)-1)/(3*e)
+A143631,0,formula,,1500,,"sum(k=0,floor((n-1)/3),(-1)^k*stirling2(n,3*k+1))"
+A143633,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^2-1)/2)),1+x)"
+A143634,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^3-1)/3)),1+x)"
+A143635,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^4-1)/4)),1+x)"
+A143636,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^5-1)/5)),1+x)"
+A143637,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^6-1)/6)),1+x)"
+A143638,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^7-1)/7)),1+x)"
+A143639,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^8-1)/8)),1+x)"
+A143640,0,series,,1 1 0 100,,"solve(A=exp(x*A(((x+1)^9-1)/9)),1+x)"
 A143642,1,recurrence,proven,0 0 4 0 0 -1,1 2 3 5 7 12,
 A143644,0,recurrence,proven,0 0 1 1 0 0 -1 0 0 1 1 0 0 -1,1 0 0 1 1 0 1 1 1 1 2 2 2 3,
 A143647,0,recurrence,proven,10 -22,1 5,
 A143648,0,recurrence,proven,8 -10,1 4,
 A143662,0,recurrence,proven,3 -1 -1 -1 -1 -1 -2,0 0 0 0 0 0 1,
-A143669,0,formula,,50000,,"binomial((n+1)^2,n)/(n+1)^2"
+A143669,0,formula,,70000,,"binomial((n+1)^2,n)/(n+1)^2"
+A143684,0,formula,,33,0 0,2*a(n-1)*a(n-2)+1
 A143689,0,recurrence,proven,3 -3 1,1 2 6,
 A143690,0,recurrence,proven,4 -6 4 -1,1 7 27 70,
 A143698,0,recurrence,proven,3 -3 1,0 12 72,
 A143699,0,recurrence,proven,19 -41 19 -1,0 1 19 319,
+A143739,0,series,,0 1 0 200,,"solve(A=(1-x)^3*A^2-x^2*derivative(A),1+3*x)"
+A143740,0,series,,1 1 0 500,,"sum(n=0,(n+1)^(n-1)*(x^2/2)^n*exp((n+1)*x)/n!)"
+A143749,0,series,,0 1 0 5000,,(1-9*x-sqrt(1-22*x+81*x^2))/2
 A143750,0,formula,,1000,,"10^binomial(n,2)*(1-10^n)/9"
+A143751,-1,series,,0 1 1 20000,,eta(x)*eta(x^12)*eta(x^15)*eta(x^20)/(eta(x^3)*eta(x^4)*eta(x^5)*eta(x^60))
+A143752,1,series,,0 1 0 20000,,x*eta(x^3)*eta(x^4)*eta(x^5)*eta(x^60)/(eta(x)*eta(x^12)*eta(x^15)*eta(x^20))
+A143760,1,formula,,23,1,a(n-1)^2+(n-1)^2
+A143761,1,formula,,24,1,a(n-1)^2-(n-1)*a(n-1)+(n-1)^2
+A143762,1,formula,,22,1,a(n-1)^2+(n-1)*a(n-1)+(n-1)^2
+A143763,1,formula,,25,1,(a(n-1)-(n-1))^2
+A143764,1,formula,,22,1,(a(n-1)+(n-1))^2
+A143765,1,formula,,23,1,a(n-1)^2-3*(n-1)*a(n-1)+(n-1)^2
+A143766,1,formula,,22,1,a(n-1)^2+3*(n-1)*a(n-1)+(n-1)^2
+A143768,0,series,,1 1 0 378,,"solve(A=exp(x+x^2*A^2),1)"
 A143769,1,recurrence,proven,-1 -3 -3,-3 0 27,
+A143779,1,formula,,24,0,a(n-1)^2-(n-1)^2
 A143785,1,recurrence,proven,2 1 -4 1 2 -1,3 8 20 36 63 96,
 A143787,0,recurrence,proven,2 3 -1,1 1 4 11,
 A143795,1,recurrence,proven,1 1 -1,1 2 12,
+A143815,0,formula,,1500,,"sum(k=0,floor(n/3),stirling2(n,3*k))"
+A143816,0,formula,,1500,,"sum(k=0,floor((n-1)/3),stirling2(n,3*k+1))"
+A143817,0,formula,,1500,,"sum(k=0,floor((n-2)/3),stirling2(n,3*k+2))"
 A143819,1,constant,,,,1/3*(e+2*cos(sqrt(3)/2)/sqrt(e))
 A143820,1,constant,,,,(e+2*1/sqrt(e)*cos(sqrt(3)/2-2*pi/3))/3
+A143821,0,constant,,,,-((cos(sqrt(3)/2)-sqrt(e)^3+sqrt(3)*sin(sqrt(3)/2))/(3*sqrt(e)))
 A143838,1,recurrence,proven,3 -3 1,1 22 75,
 A143839,1,recurrence,proven,3 -3 1,1 24 79,
+A143840,-1,series,,0 1 1 20000,,"x*theta(x,x^3)/(x*theta(x^9,(x^9)^3))"
 A143845,0,recurrence,proven,1 0 0 -1 1,0 8 12 14 15,
 A143854,1,recurrence,proven,3 -3 1,1 20 71,
 A143855,1,recurrence,proven,3 -3 1,1 10 51,
 A143856,1,recurrence,proven,3 -3 1,1 12 55,
-A143857,0,formula,,100000,,n+(n+1)*(n+2)^(n+3)
+A143857,0,formula,,150000,,n+(n+1)*(n+2)^(n+3)
 A143859,1,recurrence,proven,3 -3 1,1 18 67,
 A143860,1,recurrence,proven,3 -3 1,1 16 63,
 A143861,1,recurrence,proven,3 -3 1,1 14 59,
+A143894,0,series,,0 1 0 5000,,"((theta(x,x)/theta(x,-x^2))^5*theta(-x,-x)/theta(-x,-(-x)^2))^2"
+A143895,0,series,,0 1 0 5000,,"((theta(x,x)/theta(x,-x^2))^4/(theta(-x,-x)/theta(-x,-(-x)^2)))^2"
 A143913,0,fraction,,terms 0,,"exp(solve(x*exp(x)-(e-1),0.784295)/(e-1))"
 A143914,0,fraction,,numerators 0,,"exp(solve(x*exp(x)-(e-1),0.784295)/(e-1))"
 A143915,0,fraction,,denominators 0,,"exp(solve(x*exp(x)-(e-1),0.784295)/(e-1))"
+A143916,0,series,,0 1 0 445,,"solve(A=1+x+x^2*A*derivative(A),1)"
+A143917,0,series,,0 1 0 200,,"solve(A=1/(1-x)+x^2*A*derivative(A),1)"
+A143918,0,series,,0 1 0 500,,"solve(A=1/(1-x)^2+x^2*derivative(A),1)"
+A143920,0,series,,1 1 0 1000,,(1+exp(2*x))/(1+exp(2*x)*(1-2*x))
+A143921,0,series,,1 1 0 200,,"solve(A=exp(x+x*integral(A)),1)"
+A143922,0,series,,1 1 0 400,,"solve(A=1+x*exp(integral(A^2)),1)"
+A143923,0,series,,1 1 0 176,,"solve(A=1+x*exp(integral(A^3)),1)"
+A143924,0,series,,1 1 0 184,,"solve(A=1+x*exp(integral(A^4)),1)"
+A143925,0,series,,1 1 0 250,,"solve(A=exp(x+x^2*derivative(A)),1)"
+A143926,0,series,,0 1 0 200,,"solve(A=1+x*A*A(-x)+x^2*A^2*A(-x)^2,1+x)"
+A143927,0,series,,0 1 0 1000,,"solve(A=(1+x*A+x^2*A^2)^2,1)"
 A143934,0,fraction,,terms 0,,"exp(solve(x*exp(x)-1/e,0.278465)+1)"
 A143938,1,recurrence,proven,4 -6 4 -1,27 109 279 569,
 A143941,1,recurrence,proven,4 -6 4 -1,3 14 37 76,
@@ -143,8 +280,12 @@ A143943,1,recurrence,proven,4 -6 4 -1,8 40 114 248,
 A143945,1,recurrence,proven,6 -15 20 -15 6 -1,0 8 72 320 1000 2520,
 A143959,3,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,7 9 9 7 9 7 1 9 3 1 5 9 9 5 1 1 1 9 9 9,
 A143960,1,recurrence,proven,7 -14 8,2 10 38,
+A143968,0,series,,0 1 0 500,,denominator(exp(1-(1-x)^(1/2)))
 A143975,1,recurrence,proven,2 -1 1 -2 1,1 3 6 9 13,
 A143978,1,recurrence,proven,2 -1 1 -2 1,1 4 8 13 20,
+A143984,0,formula,,23,0,(a(n-1)-2)^2-n
+A143985,0,formula,,21,0,(a(n-1)+2)^2-n
 A143988,1,recurrence,proven,1 1 -1,5 13 23,
+A143991,0,series,,0 1 0 500,,numerator(exp(1-(1-x)^(1/2)))
 A143994,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 1 -1,1752 1780 1820 1848 1876 1916 1944 1972 2000 2028 2056 2084 2124 2152,
 A143995,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 1 -1,1776 1816 1844 1872 1912 1940 1968 1996 2024 2052 2080 2120 2148 2176,

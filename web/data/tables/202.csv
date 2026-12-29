@@ -6,8 +6,16 @@ A202094,1,recurrence,proven,2 6 -14 -14 42 14 -70 0 70 -14 -42 14 14 -6 -2 1,324
 A202095,1,recurrence,proven,2 8 -18 -27 72 48 -168 -42 252 0 -252 42 168 -48 -72 27 18 -8 -2 1,720 3600 12000 40000 105000 275625 617400 1382976 2765952 5531904 10160640 18662400 32076000 55130625 89842500 146410000 228399600 356303376 535927392 806105664,
 A202107,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,2 162 2592 20000 101250 388962 1229312 3359232 8201250,
 A202109,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,3 192 3000 24000 128625 526848 1778112 5184000 13476375 31944000,
+A202135,0,series,,0 1 0 28,,"solve(A=1+sum(n=1,x^n*A^n/(1+x^(2*n)*A^(2*n))),1)"
+A202139,0,series,,1 1 0 1000,,log(1/(1-arctanh(x)))
 A202141,0,recurrence,proven,3 -3 1,5 2 25,
 A202142,1,constant,,,,4/sqrt((1+sqrt(5))/2)
+A202143,0,series,,0 1 0 2000,,"1/sum(n=0,(2*n+1)*(-x)^(n*(n+1)/2))"
+A202144,1,series,,0 1 0 2000,,"x*derivative((-1)/3*log(sum(n=0,(2*n+1)*(-x)^(n*(n+1)/2))))"
+A202145,0,series,,0 1 0 2000,,"1+sum(n=1,x^n*product(k=1,n,(1-x^k)/(1-x^(2*k+1))))"
+A202146,0,series,,0 1 0 2106,,"1/(1-x)+sum(n=1,x^n/(1-x)*product(k=1,n,(1-x^k)/(1-x^(2*k+1))))"
+A202152,0,series,,1 1 0 500,,exp(x*(1+x)^x)
+A202153,0,series,,0 1 0 500,,"sum(n=0,x^n*product(k=0,n-1,1+(2*k+1)*x))"
 A202154,1,constant,,,,sqrt((1+sqrt(5))/2)/(1-(1+sqrt(5))/2/e)
 A202155,1,recurrence,proven,1298 -1,18 23382,
 A202156,1,recurrence,proven,1298 -1,5 6485,
@@ -18,8 +26,11 @@ A202198,1,recurrence,proven,7 -21 35 -35 21 -7 1,756 2688 7560 18144 38808 76032
 A202199,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1176 4704 14700 38808 90552 192192 378378 700700,
 A202200,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1728 7680 26400 76032 192192 439296 926640 1830400 3422848,
 A202201,1,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,2430 11880 44550 138996 378378 926640 2084940 4375800 8664084 16325712,
+A202203,0,series,,1 1 0 500,,"sum(n=0,1/n!*product(k=1,n,-log(1-x^k)))"
 A202206,0,recurrence,proven,3 3,1 2,
 A202207,0,recurrence,proven,3 -1 1,1 2 5,
+A202210,0,series,,0 1 0 2000,,"sum(n=0,3^n*(2*n+1)*x^(n*(n+1)/2))^(1/3)"
+A202211,1,formula,,15000000,2 3,2*(A006530(a(n-1))+A006530(a(n-2)))+1
 A202243,1,constant,,,,"solve(x*sinh(x)-3,1.4)"
 A202244,0,constant,,,,"solve(x*sinh(2*x)-1,0.62)"
 A202245,0,constant,,,,"solve(x*sinh(3*x)-1,0.48)"
@@ -55,12 +66,28 @@ A202354,0,constant,,,,"-solve(x+e-exp(-x),-0.70)"
 A202355,1,constant,,,,"solve(x-1-exp(-x),1.2)"
 A202356,0,constant,,,,"solve(2*x-exp(-x),0.35)"
 A202357,0,constant,,,,"solve(x*exp(x)-1/e,0.278465)"
+A202359,0,series,,0 1 0 200,,denominator(2*arcsinh(sqrt((exp(x)-sin(x)-1)/2)))
+A202365,0,series,,1 1 0 2000,,1/2+1/(2*(1-x)^2)+x+log(1-x)
+A202379,0,series,,0 1 0 500,,denominator(log(x/sin(x)*log(x+1)/x))
+A202380,0,series,,0 2 0 200,,denominator(log(x/sin(x)*arcsin(x)/x))
+A202381,0,series,,0 2 1 100,,denominator(arcsin((x/sin(x)-x/tanh(x))/x))
+A202382,0,series,,0 1 0 200,,denominator(exp((x/sin(x)-x/tanh(x))/x))
+A202383,0,series,,0 2 0 200,,denominator(log(x/sin(x)*tanh(x)/x))
+A202384,0,series,,0 2 1 200,,denominator(2*arcsinh(sqrt((x/sin(x)*arctanh(x)/x-1)/2)))
 A202391,1,recurrence,proven,7 -7 1,5 39 237,
 A202392,0,constant,,,,"solve(3*x-exp(-x),0.25)"
-A202411,0,formula,,20000,1,"sum(k=floor(n/4),((n+(n+1)%2-3)/2),binomial(k,(n+1)%2*k-(-1)^n*(((n+(n+1)%2-3)/2)-k))*binomial(k+1,(n+1)%2*(k+2)-(-1)^n*(((n+(n+1)%2-3)/2)-k+1)))"
+A202394,0,series,,0 1 0 100000,,"theta(-x,-(-x)^2)^3+9*x*theta(-x^9,-(-x^9)^2)^3"
+A202410,0,series,,1 1 0 1000,,exp(x/(x-1))*(2*x-1)/(x-1)
+A202411,0,formula,,70000,1,"sum(k=floor(n/4),((n+(n+1)%2-3)/2),binomial(k,(n+1)%2*k-(-1)^n*(((n+(n+1)%2-3)/2)-k))*binomial(k+1,(n+1)%2*(k+2)-(-1)^n*(((n+(n+1)%2-3)/2)-k+1)))"
+A202436,0,series,,0 1 0 2000,,"sum(n=0,(-10)^n*(2*n+1)*x^(n*(n+1)/2))^(-1/3)"
+A202437,0,series,,0 1 0 2000,,"sum(n=0,9^n*(2*n+1)*(-x)^(n*(n+1)/2))^(-1/9)"
+A202438,0,series,,0 1 0 2000,,"sum(n=0,9^n*(2*n+1)*(-x)^(n*(n+1)/2))^(-1/3)"
 A202462,1,recurrence,proven,5 -6 -4 10 -2 -3 1,1 5 21 70 214 614 1703,
 A202473,1,constant,,,,8*pi-18*arccos(1/3)
+A202474,1,series,,0 1 -1 200,,"product(k=1,N,1+k*x+x^2)"
+A202476,0,series,,0 1 0 500,,"sum(n=0,x^n*product(k=1,n,1+k*x+x^2))"
 A202481,0,recurrence,proven,8 -24 32 -16,1 10 55 231 833,
+A202482,1,series,,0 1 0 2000,,(1-(1-9*x)^(1/3))/(4-(1-9*x)^(1/3))
 A202493,0,recurrence,proven,10 -40 80 -80 32,1 15 105 532 2241 8361,
 A202494,-1,constant,,,,"solve(x-exp(x-3),0.052)"
 A202495,0,constant,,,,"solve(x*exp(x)-2*pi,1.459668)/(2*pi)"
@@ -70,6 +97,11 @@ A202498,0,constant,,,,"solve(x-exp(-2*x),0.42)"
 A202499,0,constant,,,,"solve(x-exp(-3*x),0.34)"
 A202500,0,constant,,,,"solve(x-exp(-pi*x),0.34)"
 A202501,0,constant,,,,"solve(x-exp(-pi*x/2),0.47)"
+A202516,0,series,,0 1 0 100,,"exp(sum(n=1,(2^n+3^n)^n*x^n/n))"
+A202517,0,series,,0 1 0 100,,"exp(sum(n=1,(3^n-2^n)^n*x^n/n))"
+A202518,0,series,,0 1 0 12,,"solve(A=exp(sum(n=1,(2^n-A)^n*x^n/n)),1+x)"
+A202519,0,series,,0 1 0 200,,"solve(A=sqrt((1-(2*A-1)^2*x^2)/(1-(2*A+1)^2*x^2))/(1-(2*A-1)*x),1+x)"
+A202522,2,series,,0 2 0 200,,denominator(log(x/sin(x)*arcsinh(x)/x))
 A202535,1,multiplicative,,,,(p-1)*p if e=1; 0 if e>1
 A202536,0,recurrence,proven,1 1 11 -9 -8 -48 29 23 115 -44 -31 -173 35 19 174 -18 2 -119 10 -14 56 -8 12 -19 4 -5 5 -1 1 -1,1 0 1 3 3 8 21 31 70 165 286 615 1351 2548 5353 11343 22320 46349 96516 193944 400313 826747 1678540 3453642 7105102 14498569 29781633 61158957 125108639 256763850,
 A202537,0,constant,,,,"solve(exp(x)-exp(-2*x)-1,0.38)"
@@ -82,8 +114,14 @@ A202543,0,constant,,,,log(1+phi)
 A202563,1,recurrence,proven,9603 -9603 1,1 12376 118837251,
 A202564,1,recurrence,proven,99 -99 1,1 91 8901,
 A202565,1,recurrence,proven,99 -99 1,1 56 5451,
+A202602,1,series,,0 2 0 200,,denominator(log(x/sin(x)*arctanh(x)/x))
 A202604,1,recurrence,proven,2,1 2 5 12 28 60 124 256,
 A202606,0,recurrence,proven,111 -1110 1000,1 2 67,
+A202617,0,series,,1 1 0 372,,"solve(A=exp(x*(1+A^2)/2),1)"
+A202619,0,series,,0 1 0 200,,denominator(log(x/tan(x)*log(x+1)/x))
+A202620,0,series,,0 2 0 200,,denominator(log(x/tan(x)*arcsin(x)/x))
+A202621,0,series,,0 2 0 200,,denominator(log(x/tan(x)*arctan(x)/x))
+A202622,0,series,,0 2 0 200,,denominator(log(x/tan(x)*arcsinh(x)/x))
 A202623,0,constant,,,,1/3*Gamma(1/3)
 A202628,0,recurrence,proven,26 -65 -1480 -1040 6656 -4096,5 125 4905 104845 2236945 43997205,
 A202637,1,recurrence,proven,0 16 0 -1,2 5 37 82,
@@ -91,12 +129,40 @@ A202638,1,recurrence,proven,0 16 0 -1,1 2 14 31,
 A202654,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 3 52 370 1620 5285,
 A202655,1,recurrence,proven,7 -19 21 6 -42 42 -6 -21 19 -7 1,0 0 0 7 223 2429 15045 66122 230074 675798 1745318,
 A202656,1,recurrence,proven,7 -17 7 43 -77 11 99 -99 -11 77 -43 -7 17 -7 1,0 0 0 0 23 1104 16945 141696 810746 3568352 12948318 40514560 112720393 285073712 666143975,
-A202768,0,formula,,200,,"product(k=0,n-1,(2*k+1)!/(k+1))"
+A202668,0,series,,0 1 0 800,,"solve(0=-(1+x)-x*A+(1+x)*(1-x)^2*A^2-x*(1-x)^2*A^3-x^2*(1+x)*A^4+x^3*A^5,1)"
+A202669,0,series,,0 1 0 500,,"solve(A=sqrt((1-(A-1)^2*x^2)/(1-(A+1)^2*x^2))/(1-(A-1)*x),1)"
+A202768,0,formula,,500,,"product(k=0,n-1,(2*k+1)!/(k+1))"
 A202803,0,recurrence,proven,3 -3 1,0 6 22,
 A202804,0,recurrence,proven,3 -3 1,0 10 32,
+A202814,0,series,,1 1 0 1000,,"(exp(x)*sum(n=0,1/(n!*n!)*(2^2*x^2/4)^n))^2"
+A202824,0,series,,1 1 0 5000,,exp((1+x)^4-1)
+A202825,0,series,,1 1 0 5000,,exp((1+x)^5-1)
+A202826,0,series,,1 1 0 1000,,exp(1/(1-x)^3-1)
+A202827,0,series,,1 1 0 500,,exp(4*x/(1-x))/sqrt(1-x^2)
+A202828,0,series,,1 1 0 500,,exp(4*x/(1-2*x))/sqrt(1-4*x^2)
+A202829,0,series,,1 1 0 500,,exp(4*x/(1-3*x))/sqrt(1-9*x^2)
+A202830,0,series,,1 1 0 5000,,exp(2*x+3*x^2/2)
+A202831,0,series,,1 1 0 500,,exp(4*x/(1-5*x))/sqrt(1-25*x^2)
+A202832,0,series,,1 1 0 5000,,exp(2*x+5*x^2/2)
+A202833,0,series,,1 1 0 500,,exp(9*x/(1-x))/sqrt(1-x^2)
+A202834,0,series,,1 1 0 5000,,exp(3*x+x^2/2)
+A202835,0,series,,1 1 0 500,,exp(9*x/(1-2*x))/sqrt(1-4*x^2)
+A202836,0,series,,1 1 0 500,,exp(9*x/(1-4*x))/sqrt(1-16*x^2)
+A202837,0,series,,1 1 0 5000,,exp(3*x+2*x^2)
+A202878,0,series,,1 1 0 500,,exp(16*x/(1-x))/sqrt(1-x^2)
+A202879,0,series,,1 1 0 5000,,exp(4*x+x^2/2)
 A202900,0,recurrence,proven,4 -4 4 -4,1 1 4 14,
 A202901,1,recurrence,proven,8 -17 32 -70 72 -24,1 14 93 494 2801 16062,
 A202907,0,recurrence,proven,0 0 0 211 0 0 0 7776,1 3 9 27 211 633 1899 5697,
+A202942,0,series,,0 1 0 100,,"sum(n=0,(n+1)*(n+2)/2*2^(n^2)*x^n)^(1/3)"
+A202943,0,series,,0 1 0 100,,"sum(n=0,(n+1)*(n+2)/2*2^(n*(n-1))*x^n)^(1/3)"
+A202944,0,series,,0 1 0 200,,"sum(n=0,(n+1)*(n+2)/2*2^(n*(n-1))*x^n)"
+A202947,0,series,,0 1 0 100,,"sum(n=0,(n+1)*2^(n^2)*x^n)^(1/2)"
 A202949,18,constant,,,,exp(e)^exp(e)
 A202953,57,constant,,,,(pi^pi)^(pi^pi)
+A202980,0,series,,0 1 0 100,,"sum(n=0,(n+1)*(n+2)*(n+3)/3!*3^(n*(n-1))*x^n)^(1/4)"
+A202989,0,series,,0 1 0 10,,"sum(n=0,3^(n^2)*x^n/(1-3^n*x)^(n+1))"
+A202990,0,series,,0 1 0 11,,"sum(n=0,3^n*2^(n^2)*x^n/(1+2*2^n*x)^(n+1))"
+A202991,0,series,,0 1 0 10,,"sum(n=0,3^(n^2)*x^n/(1+2*3^n*x)^(n+1))"
 A202994,1,multiplicative,,,,(p^(4*e+1)-1)/(p-1)
+A202999,0,series,,1 1 0 17,,"solve(A=sum(n=0,A^(n^2)*exp(x*A^n)*x^n/n!),1)"

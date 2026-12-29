@@ -1,17 +1,28 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A264026,0,series,,0 1 0 10000,,"(theta(x^3,-(x^3)^2)/theta(x,-x^2))^6"
 A264038,0,recurrence,unproven,2 2 -3 -2,0 2 3 10,
 A264079,0,recurrence,proven,2 0 -1 1 1 -2,1 4 10 21 41 79 150,
 A264080,0,recurrence,proven,2 2 -1,1 5 13,
-A264100,0,formula,,500000,,"n+sum(k=2,n,k*floor((n-1)/(k-1))*(2*n-(k-1)*floor((n+k-2)/(k-1)))/2)"
+A264100,0,formula,,7000000,,"n+sum(k=2,n,k*floor((n-1)/(k-1))*(2*n-(k-1)*floor((n+k-2)/(k-1)))/2)"
 A264123,1,recurrence,unproven,10,4 45 576 5733 53361,
 A264147,0,recurrence,proven,2 1 -2 -1,0 -1 1 1,
 A264153,0,formula,,50000,,((2*n)!)^2/2^n
 A264185,1,recurrence,unproven,10,8 81 720 7056,
+A264229,1,series,,0 1 0 28,,"solve(A^3=A(x^3/(1-6*x)),x)"
+A264230,1,series,,0 1 0 25,,"solve(A^3=A(x^3/(1-9*x)),x)"
+A264233,1,series,,0 1 0 22,,"solve(A^2=A(x^2/(1-12*x)^2),x)"
 A264236,0,recurrence,proven,12 -37 37 -12 1,1 3 6 13 36,
 A264237,0,recurrence,proven,18 -99 226 -224 92 -12,1 3 9 33 165 1137,
 A264273,1,recurrence,unproven,5,9 48 256,
-A264409,0,formula,,1000,,"sum(k=0,n,binomial(n,k)*binomial((n-k)*k,k))"
-A264411,0,formula,,50000,,"binomial(2*n^2,n)"
+A264407,0,series,,1 1 0 347,,sqrt(lambertw(2*log(1-x))/(2*log(1-x)))
+A264408,0,series,,1 1 0 331,,(lambertw(3*log(1-x))/(3*log(1-x)))^(1/3)
+A264409,0,formula,,1500,,"sum(k=0,n,binomial(n,k)*binomial((n-k)*k,k))"
+A264410,0,series,,0 1 0 30,,"sum(n=0,(n^2)!/(n!)^(n+1)*x^n/(1-x)^(n^2+1))"
+A264411,0,formula,,70000,,"binomial(2*n^2,n)"
+A264412,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+6*x,1)"
+A264413,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+12*x,1)"
+A264414,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+20*x,1)"
+A264415,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+30*x,1)"
 A264443,0,recurrence,proven,4 -6 4 -1,0 11 28 52,
 A264444,0,recurrence,proven,4 -6 4 -1,0 20 48 85,
 A264445,0,recurrence,proven,4 -6 4 -1,0 46 104 175,
@@ -20,15 +31,22 @@ A264447,0,recurrence,proven,5 -10 10 -5 1,0 110 276 510 825,
 A264448,0,recurrence,proven,5 -10 10 -5 1,0 391 910 1575 2405,
 A264449,0,recurrence,proven,6 -15 20 -15 6 -1,0 638 1656 3162 5280 8151,
 A264450,0,recurrence,proven,6 -15 20 -15 6 -1,0 3519 8372 14805 23088 33516,
-A264735,1,formula,,26,,A000040(2^(n-1)*(2*n-1))
+A264591,0,series,,0 1 0 5000,,"sum(n=0,(-1)^n*(1-x^(n+1))*(1-x^(n+2))*(1-x^(2*n+3))*x^((5*n+11)*n/2))/product(n=1,1-x^n)"
+A264592,0,series,,0 1 0 2000,,"sum(n=0,x^(n*(n+4))/product(k=1,n,1-x^k))"
+A264593,0,series,,0 1 0 2000,,"sum(n=0,x^(n*(n+5))/product(k=1,n,1-x^k))"
+A264610,0,formula,,20,1,"-sum(k=1,n,a(n-k)^(2^k))"
+A264685,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)/(1-2*x^n))"
+A264686,0,series,,0 1 0 10000,,"product(n=1,(1+2*x^n)/(1-x^n))"
+A264735,1,formula,,30,,A000040(2^(n-1)*(2*n-1))
 A264736,0,constant,,,,"product(1-1/(prime(k)^2-3*prime(k)+3),2)"
 A264740,1,multiplicative,,,,e+1 if p=2; A000203(p^e) if p>2
-A264748,1,formula,,1000,,"sum(k=1,n,k^n-n^k)"
+A264748,1,formula,,3000,,"sum(k=1,n,k^n-n^k)"
 A264750,5,recurrence,proven,6 -15 20 -15 6 -1,5 29 99 259 574 1134,
 A264754,0,recurrence,proven,1 2 -2 -1 1,1 3 5 7 11,
 A264756,1,recurrence,proven,0 0 2 0 0 -1,1 0 3 3 2 6 3 2,
 A264757,1,recurrence,proven,0 0 0 0 0 3 0 0 0 0 0 -3 0 0 0 0 0 1,4 0 5 6 2 6 6 3 11 6 2 12 6 3 23 6 2 18 6 3,
 A264758,1,recurrence,proven,0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 -6 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 -1,7 0 5 9 3 8 9 2 9 9 3 14 9 3 22 9 2 18 9 3 32 9 3 54 9 2 27 9 3 59 9 3 113 9 2 36 9 3,
+A264763,0,formula,,20000000,1 1,a(n-1)+a(n-2)%5
 A264788,0,recurrence,proven,1 0 1 -1,2 2 4 4 6 10,
 A264800,1,recurrence,proven,1 1,1 1 2 4 5 8,
 A264807,1,constant,,,,"solve(x^(x^x)-pi,1.6)"
@@ -43,6 +61,13 @@ A264891,0,recurrence,proven,5 -10 10 -5 1,0 1 112 783 2839,
 A264892,0,recurrence,proven,5 -10 10 -5 1,0 1 176 1281 4720,
 A264894,0,recurrence,proven,5 -10 10 -5 1,0 1 261 1956 7291,
 A264895,0,recurrence,proven,5 -10 10 -5 1,0 1 370 2835 10660,
+A264905,0,series,,0 1 0 10000,,"product(n=1,1+x^n+x^(3*n))"
+A264923,0,series,,0 1 0 6000,,"1/product(n=0,(1-x^(n+3))^((n+1)*(n+2)/2!))"
+A264924,0,series,,0 1 0 5000,,"1/product(n=0,(1-x^(n+4))^((n+1)*(n+2)*(n+3)/3!))"
+A264925,0,series,,0 1 0 5000,,"1/product(n=0,(1-x^(n+5))^((n+1)*(n+2)*(n+3)*(n+4)/4!))"
+A264926,0,series,,0 1 0 5000,,"1/product(n=0,(1-x^(n+6))^((n+1)*(n+2)*(n+3)*(n+4)*(n+5)/5!))"
+A264928,0,series,,0 1 0 50000,,"product(n=1,1-x^n)^2/(1-x)^3"
+A264933,0,formula,,6,0 1 2,a(n-1)^(a(n-2)^a(n-3))
 A264936,0,constant,,,,"solve(x^(x^x)-gamma,0.45)"
 A264938,0,recurrence,proven,2 -1 1 -2 1,0 1 6 16 29,
 A264981,1,multiplicative,,,,3^(2*floor(e/2)) if p=3; 1 if p!=3

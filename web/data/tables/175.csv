@@ -4,7 +4,8 @@ A175006,1,recurrence,proven,3 -1 -5 5 1 -3 1,1 3 9 21 44 81 139,
 A175014,1,recurrence,proven,178 -1,0 12,
 A175015,1,recurrence,proven,302 -1,0 20,
 A175016,1,recurrence,proven,39206 -1,0 2574,
-A175036,1,formula,,2000000,,2^(n-1)%A000040(n)
+A175019,0,formula,,20000000,1 1,a(n-a(n-2))+2
+A175036,1,formula,,3000000,,2^(n-1)%A000040(n)
 A175049,1,recurrence,proven,1060 -1,0 69,
 A175109,0,recurrence,proven,3 -2 -2 3 -1,1 13 63 171 365,
 A175110,0,recurrence,proven,5 -10 10 -5 1,1 41 313 1201 3281,
@@ -12,7 +13,11 @@ A175111,0,recurrence,proven,5 -9 5 5 -9 5 -1,1 121 1563 8403 29525 80525 185647,
 A175112,0,recurrence,proven,4 -5 0 5 -4 1,1 120 1442 6840 21122 51000 105122,
 A175113,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 365 7813 58825 265721 885781 2413405,
 A175114,0,recurrence,proven,6 -15 20 -15 6 -1,1 364 7448 51012 206896 620060 1527624,
-A175151,1,formula,,2000,,"sum(k=1,n,((k+1)^k-1)/k)"
+A175118,1,formula,,30000,2,"least(k=a(n-1)+1,and(isprime(k),and(k-a(n-1)+1>1,not(isprime(k-a(n-1)+1)))))"
+A175120,1,formula,,30000,2,"least(k=a(n-1)+1,and(isprime(k),and(k-a(n-1)-1>1,not(isprime(k-a(n-1)-1)))))"
+A175138,1,formula,,22,3 5,"product(k=1,n-1,a(k))"
+A175150,1,formula,,5000000,0,"if(A000005(n)>A000005(n-1),a(n-1)+1,if(A000005(n)<A000005(n-1),a(n-1)-1,if(A000005(n)=A000005(n-1),a(n-1),1/0)))"
+A175151,1,formula,,5000,,"sum(k=1,n,((k+1)^k-1)/k)"
 A175161,0,recurrence,proven,3 -2,16 24,
 A175162,0,recurrence,proven,3 -2,32 48,
 A175163,0,recurrence,proven,3 -2,64 96,
@@ -20,17 +25,21 @@ A175164,0,recurrence,proven,3 -2,0 16,
 A175165,0,recurrence,proven,3 -2,0 32,
 A175166,0,recurrence,proven,3 -2,0 64,
 A175167,1,formula,,2000000,,"floor(n/2)*binomial(n+floor(n/2),floor(n/2))/(n+1)"
-A175221,1,formula,,20000000000,,A000040(n)+4
-A175222,1,formula,,20000000000,,A000040(n)+5
-A175223,1,formula,,20000000000,,A000040(n)+7
-A175224,1,formula,,20000000000,,A000040(n)+8
-A175225,1,formula,,20000000000,,A000040(n)+10
+A175214,1,formula,,20000000,1,a(floor(sqrt(n)))+a(floor(sqrt(n-1)))
+A175221,1,formula,,100000000000,,A000040(n)+4
+A175222,1,formula,,100000000000,,A000040(n)+5
+A175223,1,formula,,100000000000,,A000040(n)+7
+A175224,1,formula,,100000000000,,A000040(n)+8
+A175225,1,formula,,100000000000,,A000040(n)+10
 A175237,1,recurrence,proven,11 -10,6 186,
+A175265,1,formula,,1000,1,"least(k=a(n-1)+1,and(A000005(n)=A000005(n),abs(A000005(k)-A000005(a(n-1)))=1))"
 A175287,0,recurrence,proven,3 -2 -2 3 -1,0 1 2 5 9,
 A175288,0,constant,,,,arccos(1/sqrt(phi))
-A175292,1,constant,,,,(pi/2)*(gamma+log(pi))
+A175292,1,constant,,,,pi*(gamma+log(pi))/2
 A175293,1,constant,,,,"pi*sum(1/4*(-1)^k*(-(-pi^2/4))^k/((k+1/2)*(k+1/2)*factorial(2*(k+1))/(1/2*4^(k+1)*factorial(k+1))*factorial(k)),0)"
+A175294,0,constant,,,,"-pi^2/24+gamma*(gamma/2+log(pi))+log(pi)^2/2-pi^2*sum((-1)^k*(-(-pi^2/4))^k/((k+1)*(k+1)*factorial(2*(k+1))/(1/2*4^(k+1)*factorial(k+1))*factorial(k+1)),0)/8"
 A175295,0,constant,,,,"1+(pi^2/2)*(log(pi)-1+gamma-sum(1/4*(-(pi^2/4))^k/((k+1/2)*(k+1/2)*factorial(2*(k+1))/(1/2*4^(k+1)*factorial(k+1))*factorial(k+1)),0))"
+A175296,0,constant,,,,"pi*(pi^2/24-gamma*(gamma/2+log(pi)-1)-log(pi)*(log(pi)/2-1)-1)+pi^3*sum((-1)^k*(-(-pi^2/4))^k/((k+1)*(k+1)*factorial(k+1)*factorial(2*(k+2))/(3/4*4^(k+2)*factorial(k+2))),0)/24"
 A175314,2,constant,,,,exp(pi)+exp(-pi)
 A175315,2,constant,,,,exp(pi)-exp(-pi)
 A175316,1,constant,,,,1/tanh(pi)
@@ -40,26 +49,34 @@ A175379,1,constant,,,,Gamma(1/6)
 A175380,1,constant,,,,Gamma(1/5)
 A175395,0,recurrence,proven,2 2 -1,0 2 2,
 A175408,1,recurrence,proven,0 0 0 0 0 0 0 0 0 1,1 7 2 6 3 5 4 4 5 3,
-A175411,1,formula,,100,,"sum(k=(n*n-n+2)/2,(n*n+n)/2,k!)"
+A175411,1,formula,,500,,"sum(k=(n*n-n+2)/2,(n*n+n)/2,k!)"
 A175430,1,formula,,100000,,(n-1)!*(n+1)!
+A175443,1,formula,,30000,2,"least(k=a(n-1)+1,and(isprime(k),(k+a(n-1))%5=0))"
+A175450,1,formula,,7000,2,"least(k=a(n-1)+1,and(isprime(k),(k+a(n-1))%19=0))"
+A175475,0,constant,,,,"1-log(3)+log(3)^2/2-pi^2/12+sum((1/3)^k/k^2,1)"
 A175476,1,constant,,,,sqrt(pi)^3
 A175478,1,constant,,,,log(3)^2
 A175485,1,recurrence,proven,0 0 0 0 0 3 0 0 0 0 0 -3 0 0 0 0 0 1,1 5 14 15 11 91 20 51 95 77 46 325 63 145 248 187 105 703,
-A175510,1,formula,,200000,,A001097(2*n)-2*A001097(n)
-A175558,0,formula,,200000,,167^n
+A175510,1,formula,,700000,,A001097(2*n)-2*A001097(n)
+A175539,1,formula,,30000,1,ceiling(sqrt(2)*a(n-1))
+A175558,0,formula,,300000,,167^n
 A175567,1,formula,,100000,,(n!)^2%(n*(n+1)/2)
+A175570,0,constant,,,,"L(-4,6)"
 A175571,0,constant,,,,5*pi^5/1536
+A175572,0,constant,,,,"L(-4,4)"
 A175573,1,constant,,,,"root(pi,4)/Gamma(3/4)"
 A175574,1,constant,,,,sqrt(pi)/Gamma(3/4)^2
 A175575,0,constant,,,,Gamma(3/4)^2/sqrt(pi)^3
 A175576,1,constant,,,,Gamma(1/4)^2/(2*sqrt(pi))
+A175587,1,formula,,1000,4,"least(k=1,and(A001222(k)=2,isprime(k-a(n-1))))"
+A175588,1,formula,,500000,4,"least(k=a(n-1)+1,and(A001222(k)=2,A001222(k-a(n-1))=2))"
 A175601,1,recurrence,proven,11 -10,7 637,
 A175602,1,recurrence,proven,11 -10,56 776,
 A175603,1,recurrence,proven,11 -10,40 760,
 A175604,1,recurrence,proven,11 -10,24 744,
 A175615,0,constant,,,,sinh(pi)/(4*pi)
 A175616,0,constant,,,,"product(1-1/k^5,2)"
-A175617,0,constant,,,,"product(1-1/k^6,2)"
+A175617,0,constant,,,,(1+cosh(sqrt(3)*pi))/(12*pi^2)
 A175618,0,constant,,,,"product(1-1/k^7,2)"
 A175619,0,constant,,,,(cosh(sqrt(2)*pi)-cos(sqrt(2)*pi))*sinh(pi)/(16*pi^3)
 A175624,1,formula,,200000,,n!%(n*(n+1)*(n+2)/3)
@@ -68,6 +85,10 @@ A175629,0,recurrence,proven,-1 -1 -1 -1 -1 -1,0 1 1 -1 1 -1,
 A175631,1,recurrence,proven,3 -3 1,0 2 0 2 5,
 A175633,1,recurrence,proven,254 -1,1 127,
 A175640,1,constant,,,,"product(1+(3*prime(k)^2-1)/((prime(k)^2-1)*prime(k)*(prime(k)+1)),1)"
+A175644,0,constant,,,,"sum(1/prime(k,1,3)^2,1)"
+A175645,0,constant,,,,"sum(1/prime(k,1,3)^3,1)"
+A175646,1,constant,,,,"product(1/(1-1/prime(k,1,3)^2),1)"
+A175647,1,constant,,,,"product(1/(1-1/prime(k,1,4)^2),1)"
 A175654,0,recurrence,proven,3 1 -6,1 2 6,
 A175655,0,recurrence,proven,3 1 -6,1 4 8,
 A175656,0,recurrence,proven,3 0 -4,1 3 6,
@@ -86,9 +107,10 @@ A175714,0,recurrence,proven,1 1 -5 4,-1 -1 -2 2,
 A175715,0,recurrence,proven,1 1 0 3 -4 2,1 1 2 3 8 10,
 A175717,0,recurrence,proven,-1 -1 -1 -1 -1 -1 -1 2 2 2 2 2 2 2 2 -1 -1 -1 -1 -1 -1 -1 -1,0 3 2 3 -5 12 6 3 -22 33 10 3 -33 48 14 3 -74 93 18 3 -85 108 22,
 A175722,0,recurrence,proven,-1 3 1 -3 1,1 -1 4 -6 14,
+A175723,1,formula,,20000000,1 1,A006530(a(n-1)+a(n-2))
 A175724,0,recurrence,proven,3 -3 1 0 0 1 -3 3 -1,0 0 0 0 1 3 6 10 15,
 A175740,0,recurrence,proven,1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 -1,1 1 1 1 1 1 1 1 1 1 2 3 4 5 6 7 8 9 10 12,
-A175771,1,formula,,50000,,((n^2+1)^n-1)/n^3
+A175771,1,formula,,70000,,((n^2+1)^n-1)/n^3
 A175772,0,recurrence,proven,1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 -1,1 1 1 1 1 1 1 1 1 2 3 4 5 6 7 8 9 11,
 A175773,0,recurrence,proven,1 0 0 0 0 1 0 0 0 0 1 -1,1 1 1 1 1 1 2 3 4 5 6 8,
 A175774,1,recurrence,proven,11 -10,35 665,
@@ -99,7 +121,7 @@ A175780,0,recurrence,proven,3 -3 1 0 0 0 0 0 0 0 0 1 -3 3 -1,0 0 0 0 0 1 2 4 6 9
 A175782,0,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -1,1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 22,
 A175790,0,recurrence,proven,-1 0 1 2 1,1 -1 1 0 1,
 A175798,0,recurrence,proven,1 2 -3 -1 4 -1 -2 1,3 2 4 2 4 3 5 6,
-A175802,1,formula,,2000000,,2^(A018252(n)-1)%A018252(n+1)
+A175802,1,formula,,3000000,,2^(A018252(n)-1)%A018252(n+1)
 A175803,1,formula,,200000,,2^(A000040(n)-2)%A000040(n+2)
 A175805,0,recurrence,proven,2,21,
 A175806,0,recurrence,proven,2,27,
@@ -116,6 +138,7 @@ A175833,0,recurrence,proven,0 0 1,4 7 11,
 A175842,0,recurrence,proven,3 -3 1 0 0 0 0 0 0 0 0 0 0 1 -3 3 -1,0 1 2 3 5 7 10 14 19 25 33 42 53 66 80 97 116,
 A175846,0,recurrence,proven,2 -1 1 -2 2 -2 1 -1 2 -1,0 1 2 3 5 7 10 14 19 25,
 A175848,0,recurrence,proven,3 -3 1 0 0 0 0 1 -3 3 -1,0 1 2 3 4 6 9 13 17 23 30,
+A175856,1,formula,,1500000,,"if(and(n>1,not(isprime(n))),a(n-1)-1,n)"
 A175864,0,recurrence,proven,3 -3 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -3 3 -1,0 1 2 3 4 6 8 11 15 20 26 33 41 50 61 73 87 103 121 140 162 186,
 A175868,0,recurrence,proven,3 -3 1 0 0 0 0 0 0 1 -3 3 -1,0 1 2 3 4 6 8 11 15 20 25 32 40,
 A175869,0,recurrence,proven,3 -3 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -3 3 -1,0 1 2 3 4 6 8 11 14 18 23 29 36 44 53 63 75 88 103 119 137 157 179 202 228 256,
@@ -126,12 +149,18 @@ A175886,1,recurrence,proven,1 1 -1,1 12 14,
 A175887,1,recurrence,proven,1 1 -1,1 14 16,
 A175898,0,recurrence,proven,3 -1 -5 5 1 -3 1,1 6 26 76 186 386 726,
 A175899,1,recurrence,proven,0 1 1 2,0 2 3 10,
-A175908,1,formula,,2000000,,"3*sum(k=1,n,floor(k^2/n))-n^2"
+A175908,1,formula,,50000000,,"3*sum(k=1,n,floor(k^2/n))-n^2"
 A175921,1,recurrence,proven,0 0 0 0 1,1 2 2 -1 1,
 A175922,1,recurrence,proven,0 0 0 0 1,1 1 2 -1 2,
 A175925,0,formula,,200000,,(2*n+1)*(n+1)!
 A175926,1,multiplicative,,,,(p^(3*e+1)-1)/(p-1)
 A175976,0,recurrence,proven,6 -9 4,2 2 11,
+A175978,1,formula,,10,1,a(n-1)^(n-1)+1
+A175981,1,formula,,11,1,a(n-1)^(n-1)-1
+A175984,1,formula,,10,1,(a(n-1)+1)^(n-1)+1
+A175985,1,formula,,10,,2^A000142(n-1)-1
+A175986,1,formula,,11,1,(a(n-1)-1)^(n-1)-1
+A175988,1,formula,,10,1,(a(n-1)-1)^n
 A175991,4,formula,,,,"binomial(binomial(binomial(n,2),3),4)/5"
 A175993,1,constant,,,,exp(1+1/e)
 A175996,0,constant,,,,(e-1)*(exp(1/e)-1)
