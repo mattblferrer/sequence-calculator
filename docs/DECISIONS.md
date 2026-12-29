@@ -39,6 +39,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D31 | What if the b-files of A006784, A014012, A059176 and A118326 are wrong? | **Use the definitions**, chosen by the developer, as in D24. These are the Engel expansions of pi, 1/pi, the square root of 5 and tanh(1). Exactly the last two terms are wrong in each, probably because they were made from too few digits. Another program gives the same terms as the calculator, and the terms in the entries are right. |
 | D32 | Which license for the code? | **GNU General Public License, version 3**, chosen by the developer. Before, the code had none. It is version 3 only, not "or any later version", because the developer can still allow later versions, but couldn't take that back. The data and the fonts keep their own licenses. See PLAN.md, section 7. |
 | D33 | What if a term in the entry of A006447 is wrong? | **Use the definition**, chosen by the developer, as in D24. The entry has a(25) = 62, but the pattern in a strip of 25 columns repeats after 124 stages, and after 62 only in the 15 columns on the left. Two programs agree, and the other 51 terms match. `tools/wrong_terms.csv` lists the term with both values. `check_native` reports it, and fails if either value changes or another term is wrong. For n = 25, the calculator shows the published value and says that it computed something else. Another wrong term needs its own decision. |
+| D34 | How are checklist tasks sized and matched to AI models? | **One pull request and one effort level per subtask**, chosen by the developer. Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to a single pull request (multi-PR steps list their subtasks underneath; families after batch 1 are one batch per pull request) and tagged **Light**, **Standard**, or **Deep**, mapped in one table to recommended OpenAI, Anthropic, and Google models. |
 
 ## Changes
 
@@ -63,3 +64,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-27, D31:** added.
 - **2026-12-27, D32:** added.
 - **2026-12-28, D33:** added.
+- **2026-12-29, D34:** added.

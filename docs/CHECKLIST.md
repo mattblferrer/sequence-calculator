@@ -8,6 +8,16 @@ A sequence or batch is only done when every term matches the OEIS (D18).
 
 This file has the phases. P7 is phase 7, and P7.4 is its fourth step. IDs never change, so new steps go at the end of a phase. The checklist of every sequence, by family and in batches of 100, is in [families/README.md](families/README.md).
 
+## Effort levels and pull request sizing
+
+From P9.5 onward, every open subtask is scoped to **one pull request** and has **one effort level** (D34). A larger step can span several pull requests by listing its subtasks underneath; for families after batch 1, each batch (`FF-3`, `DF-7`, etc.) is one pull request. Pick the matching tier from this table (update models here when newer ones replace them):
+
+| Level | Effort | When to use | OpenAI | Anthropic | Google |
+|---|---|---|---|---|---|
+| **Light** | Low | Routine scripts (`finish.py`, `full_check.py`, timing the ledger), `UN` moves, simple doc or config edits | GPT-6 Luna | Claude Haiku 5.5 | Gemini Helium (low) |
+| **Standard** | Medium | Later batches of a family with an existing engine, parser/rule extensions, porting existing code, direct-calculation tests | GPT-6.2 Sol | Claude Opus 5.6 (medium) | Gemini Neon (medium) |
+| **Deep** | High | Batch 1 and engine design for a new family, new math algorithms (`P9.16`, `P9.17`), `BigInt`/SIMD/performance work | GPT-6.3 Astra | Claude Opus 5.6 (high) | Gemini Neon (high) |
+
 ## P1: Numbers and engine
 
 - [x] **P1.1** CMake project with a native build, a sanitizer build and CTest, and a GitHub Actions run
@@ -88,18 +98,61 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.3** Digits of constants (CD), then continued fractions (CF)
 - [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.17 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
+  - [x] `FF-1` and `FF-2` (#37, #40)
+  - [ ] Remaining `FF` batches (`FF-3` onward, one batch per PR) — **Standard**
+  - [x] `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
+  - [ ] Remaining `DF` batches (`DF-7` onward, one batch per PR) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
+  - [ ] `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `PS` batches (`PS-2` to `PS-164`, one batch or table pass per PR) — **Standard**
+  - [ ] `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `NS` batches (`NS-2` to `NS-353`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
+  - [ ] `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `TF` batches (`TF-2` onward, one batch or table pass per PR) — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
+  - [ ] `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `TR` batches (`TR-2` to `TR-269`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
+  - [ ] `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `PT` batches (`PT-2` to `PT-115`, one batch or table pass per PR) — **Standard**
+  - [ ] `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `WL` batches (`WL-2` to `WL-129`, one batch or table pass per PR) — **Standard**
+  - [ ] `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `GT` batches (`GT-2` to `GT-369`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
+  - [ ] `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `PW` batches (`PW-2` to `PW-54`, one batch or table pass per PR) — **Standard**
+  - [ ] `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `CT` batches (`CT-2` to `CT-193`, one batch or table pass per PR) — **Standard**
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
+  - [ ] `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `VS` batches (`VS-2` to `VS-173`, one batch or table pass per PR) — **Standard**
+  - [ ] `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `IT` batches (`IT-2` to `IT-28`, one batch or table pass per PR) — **Standard**
+  - [ ] `GR-1`: greedy/self-describing engine and batch 1 (**Gate**) — **Deep**
+  - [ ] Remaining `GR` batches (`GR-2` to `GR-25`, one batch or table pass per PR) — **Standard**
+  - [x] `CA-1`: first batch of cellular automata (#48)
+  - [ ] `CA` table-driven 1D/2D rules (PR #56 open) — **Deep**
+  - [ ] Remaining hand-coded `CA` batches (one batch per PR) — **Standard**
 - [ ] **P9.12** Unsorted (UN): move each one to a family
+  - [ ] Add classification rules to `scripts/families.py` for recurring `UN` patterns — **Standard**
+  - [ ] Move remaining `UN` batches to their families with `families.py move` (one batch or pass per PR) — **Light**
 - [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
-- [ ] **P9.16** The about 5,400 power series that P9.1 left out. Many need new algorithms, such as theta series of any quadratic form, McKay-Thompson series, and systems of equations with several unknown series. See [NOTES.md](../NOTES.md), under "All batches"
-- [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. Many need rules or formulas that the scripts can't read yet, and others need prime factors of numbers above 2^63. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
+- [ ] **P9.16** The about 5,400 power series that P9.1 left out. See [NOTES.md](../NOTES.md), under "All batches"
+  - [ ] Theta series of arbitrary quadratic forms (vector counting) — **Deep**
+  - [ ] McKay-Thompson series and mock theta functions — **Deep**
+  - [ ] Systems of coupled generating-function equations with multiple unknown series — **Deep**
+  - [ ] Constant terms of products and negative-power (`1/x`) shifts — **Deep**
+  - [ ] Extend `oeis_series.py` for unread/misread generating functions — **Standard**
+  - [ ] Re-run `power_series.py SR` once missing referenced sequences become native — **Light**
+- [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
+  - [ ] Big-integer primality and factoring above 2^63 for `FM` and `RC` — **Deep**
+  - [ ] Formula language extensions: constants by A-number (Beatty sequences), piecewise conditions, real powers with real exponents, and Gamma of other fractions — **Deep**
+  - [ ] Extend `oeis_closed_forms.py` and `oeis_rules.py` for unread formulas and word rules (least/smallest, conditions, digits) — **Standard**
+  - [ ] Re-run `formulas.py FM` and `formulas.py RC` once missing referenced sequences become native — **Light**
 
 **Gate** after the first batch of each family, and after each family.
 
@@ -125,7 +178,7 @@ It doesn't depend on the other phases, so it can be done at any time.
 **Gate.** Look at the measurements before changing any code.
 
 - [x] **P11.2** Check the speed on Windows too, with the GCC from MSYS2: Fibonacci(4,000,000) went from 490 to 57 ms in a cloud session
-- [ ] **P11.3** Copy the new NTT to `big_integer.cpp` in the competitive programming library, and submit it to Yosupo: multiplication and division of big integers, decimal and hexadecimal
+- [ ] **P11.3** Copy the new NTT to `big_integer.cpp` in the competitive programming library, and submit it to Yosupo: multiplication and division of big integers, decimal and hexadecimal — **Standard**
 - [x] **P11.4** A benchmark of `BigInt` in this repo that also runs in WebAssembly, because Yosupo only tests normal processors
 - [x] **P11.5** SIMD128 for the web page
 - [x] **P11.6** AVX2 for the command line, chosen when the program starts. Test it on Windows: GCC has a known bug there with AVX data on the stack
@@ -139,9 +192,11 @@ What to speed up next, the most useful first. The measurements are in [NOTES.md]
 - [x] **P11.11** Continued fractions: Euclid's algorithm in halves (half-GCD), so that its time no longer grows with the square of the length. Fractions in lowest terms use it too
 - [x] **P11.12** Power series: SIMD for the transforms modulo a prime, like in `BigInt`
 - [x] **P11.13** Short numbers in `BigInt`: fewer memory allocations, and faster products below 60 limbs
-- [ ] **P11.14** Time all native sequences again for the ledger, after the steps above: most of its times are from before P11.1
+- [ ] **P11.14** Time all native sequences again for the ledger, after the steps above: most of its times are from before P11.1 — **Light**
 
 ## Later
 
-- Published terms for sequences that have no algorithm yet
-- Identify a sequence from its first terms
+- [ ] Published terms for sequences that have no algorithm yet — **Standard**
+- [ ] Identify a sequence from its first terms
+  - [ ] Index format and lookup engine — **Deep**
+  - [ ] Web UI and tests — **Standard**
