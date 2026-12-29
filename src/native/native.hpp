@@ -116,6 +116,9 @@ NativeSequence read_multiplicative(const TableRow &row);
 // automaton_table.cpp
 NativeSequence read_automaton(const TableRow &row);
 
+// digit_table.cpp
+NativeSequence read_digit_function(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);

@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative multiplicative_formulas automaton_table engine)
+foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -97,6 +97,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
          ${CMAKE_CURRENT_SOURCE_DIR}/test_continued_fractions.py $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
+add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)

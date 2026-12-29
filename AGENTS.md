@@ -279,6 +279,14 @@ python scripts/fetch_bfiles.py path\to\oeisdata CA
 python scripts/automata.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
+The table of digit functions (`circular`, `map`, `iter`, `pal`, `pow_first`, `concat`, `filter`, `comp`, `frac_base`,
+`digitwise`) comes from there too, for the whole family at once. It takes about 4 minutes:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata DF
+python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
 After adding native sequences, `full_check.py` does these three. To run them alone:
 
 ```powershell

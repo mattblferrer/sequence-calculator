@@ -57,10 +57,11 @@ NativeSequence read_table_row(const string &line) {
         else if (kind == "constant") sequence = read_constant(row);
         else if (kind == "fraction") sequence = read_continued_fraction(row);
         else if (kind == "automaton") sequence = read_automaton(row);
+        else if (kind == "digit") sequence = read_digit_function(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
-        sequence.from_oeis = kind != "automaton" && row.status != "derived";  // a formula that we derived, because the OEIS has none
+        sequence.from_oeis = kind != "automaton" && kind != "digit" && row.status != "derived";  // a formula that we derived, because the OEIS has none
         return sequence;
     }
     catch (const exception &error) {
