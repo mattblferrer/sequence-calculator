@@ -1,4 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A267004,0,series,,0 1 0 10000,,"product(n=1,(1+n*x^n)/(1-x^n))"
+A267005,0,series,,0 1 0 10000,,"product(n=1,(1-n*x^n)/(1-x^n))"
+A267007,0,series,,0 1 0 10000,,"product(n=1,1+(n-1)*x^n)"
+A267008,0,series,,0 1 0 10000,,"product(n=1,1+(n+1)*x^n)"
 A267017,0,recurrence,proven,0 0 0 0 0 0 0 0 1,0 1 5 6 7 2 3 4 8 9,
 A267027,1,recurrence,proven,2 -2 2 -2 2 -1,1 4 5 7 9 10,
 A267031,0,recurrence,proven,4 -6 4 -1,0 10 84 286,
@@ -18,7 +22,7 @@ A267081,0,recurrence,proven,10 135 135 10 -1,-9 35 -969 -14359 -279261 -4862231 
 A267082,0,recurrence,proven,14 90 -350 90 14 -1,0 6 456 6240 131238 2238780 41011296 730283034,
 A267083,0,recurrence,proven,13 104 -260 -260 104 13 -1,3 -15 -111 -1419 -32847 -549633 -10161885 -180368529 -3250331151,
 A267092,1,multiplicative,,,,(e+2)*2^(e-1) if p=2; p^e if p>2 and e>0
-A267096,0,formula,,10,,"product(k=0,n,A000040(k+2)^binomial(n,k))"
+A267096,0,formula,,15,,"product(k=0,n,A000040(k+2)^binomial(n,k))"
 A267099,1,multiplicative,,,,"(2 if p=2; (prime(primepi(p,1,4)-(0),3,4) if p%4=1; prime(primepi(p,3,4)+0,1,4)))^e"
 A267141,10,formula,,200000,,6*n!/10!
 A267142,0,recurrence,proven,0 0 0 0 0 0 0 0 1,1 0 0 0 0 0 0 0 0,
@@ -34,6 +38,7 @@ A267255,0,recurrence,proven,0 17 0 -16,1 6 7 122 31 2018 95 32738 95,
 A267270,0,recurrence,unproven,0 11001 0 -10011000 0 10000000,1 101 1100 1101111 1100000 11101111111 1100000000,
 A267313,0,recurrence,proven,1 0 2 -2 0 -1 1,0 -1 1 4 0 5 11,
 A267314,0,recurrence,proven,1 -2 2 -1 1,0 2 6 0 -8,
+A267315,0,constant,,,,7*pi^4/720
 A267316,0,constant,,,,15*zeta(5)/16
 A267317,0,recurrence,proven,1 -1 1,0 1 3 7,
 A267318,0,recurrence,proven,0 0 2 0 0 -1,1 4 1 1 14 1,
@@ -46,7 +51,7 @@ A267522,0,recurrence,proven,4 -6 4 -1,8 56 176 400,
 A267523,0,recurrence,proven,101 -100,1 100 10011,
 A267537,0,recurrence,proven,1,1 1 0 0 1,
 A267541,0,recurrence,proven,1 0 0 0 1 -1,2 6 7 8 10 13,
-A267573,1,formula,,20000000000,,A000040(n)+A000040(n)%4
+A267573,1,formula,,100000000000,,A000040(n)+A000040(n)%4
 A267587,0,recurrence,proven,1,1 0 1 0 0 1,
 A267615,0,recurrence,proven,3 -2,12 13,
 A267649,0,recurrence,proven,1,2 2 4,
@@ -61,6 +66,7 @@ A267707,0,recurrence,proven,5 -10 10 -5 1,1 3 10 28 66,
 A267711,1,recurrence,proven,1 0 1 -1,0 1 2 15,
 A267747,1,recurrence,proven,1 1 -1,0 1 30,
 A267755,0,recurrence,proven,1 0 0 0 1 -1,1 3 4 5 9 12,
+A267781,1,series,,0 1 -1 1000000,,(x*((-14)*x^6-32*x^5+16*x^4+30*x^3-x+14)+17)/((x-1)^2*(x+1))
 A267796,0,recurrence,proven,32 -256,4 128,
 A267797,1,recurrence,proven,18 -1,76 1364,
 A267799,1,recurrence,proven,6 -11 6,3 7 18,
@@ -70,18 +76,19 @@ A267808,0,recurrence,proven,1 0 0 0 0 1 -1,1 1 2 3 5 4 5,
 A267809,1,recurrence,proven,0 1 0 0 0 1 0 -1 0 0 0 -1 0 1 1 0 -1 1 0 -1 -1 0 1 -1 0 1 1 0 -1 0 0 0 -1 0 1 0 0 0 1 0 -1,1 1 2 3 5 8 13 11 14 15 19 24 23 27 30 27 37 34 41 35 46 41 47 48 55 53 58 61 59 70 59 79 68 87 75 92 77 99 86 105 91,
 A267811,0,recurrence,proven,111 -1110 1000,1 1 11011 1110111 111101111,
 A267831,0,recurrence,proven,1 -2 2 -1 1,1 6 -3 -16 1,
-A267844,0,formula,,500000,,A000108(n)^2*(4*n+3)
+A267844,0,formula,,700000,,A000108(n)^2*(4*n+3)
+A267852,0,series,,0 1 0 20000,,"theta(x,x^3)*theta(x^9,(x^9)^3)*theta(-x^3,-(-x^3)^2)/theta(x^3,(x^3)^3)^2"
 A267874,0,recurrence,proven,3 -3 1,1 2 6 13 22,
 A267878,0,recurrence,proven,1,1 0 1 0 1,
-A267896,2,formula,,10000000000,,(A000040(n+1)^2-A000040(n)^2)/8
-A267897,1,formula,,10000,,A000040(n)!-A000040(n)
-A267898,1,formula,,10000,,A000040(n)!+A000040(n)
+A267896,2,formula,,30000000000,,(A000040(n+1)^2-A000040(n)^2)/8
+A267897,1,formula,,15000,,A000040(n)!-A000040(n)
+A267898,1,formula,,15000,,A000040(n)!+A000040(n)
 A267942,0,recurrence,proven,1 2 -2 -1 1,3 3 2 6 3,
 A267958,1,recurrence,proven,1 0 1 -1,0 4 12 16,
-A267968,0,formula,,200,,"product(k=1,n,k^(k+1))"
-A267980,0,formula,,500000,,A000108(n)^2*(4*n+1)
-A267981,0,formula,,500000,,A000108(n)^2*(4*n+2)
-A267982,0,formula,,500000,,4*n*A000108(n)^2
+A267968,0,formula,,700,,"product(k=1,n,k^(k+1))"
+A267980,0,formula,,700000,,A000108(n)^2*(4*n+1)
+A267981,0,formula,,700000,,A000108(n)^2*(4*n+2)
+A267982,0,formula,,700000,,4*n*A000108(n)^2
 A267984,1,recurrence,proven,1 1 -1,17 23 47,
 A267985,1,recurrence,proven,1 1 -1,7 13 37,
-A267987,0,formula,,500000,,A000108(n)^2*(4*n+4)
+A267987,0,formula,,700000,,A000108(n)^2*(4*n+4)

@@ -7,20 +7,49 @@ A207075,1,recurrence,proven,1 0 6 -6 0 -1 1,0 280 637 1437 2937 4960 9580,
 A207076,1,recurrence,proven,1 0 6 -6 0 -1 1,0 185 836 1461 2436 6125 9740,
 A207077,1,recurrence,proven,1 0 0 0 0 0 0 0 6 -6 0 0 0 0 0 0 0 -1 1,0 91 216 355 387 528 568 795 1120 1491 1960 2635 3408 3588 4387 4615 5916 7791 9940,
 A207078,1,recurrence,proven,1 0 0 0 0 0 0 0 6 -6 0 0 0 0 0 0 0 -1 1,0 33 156 308 365 584 665 969 1380 1533 1700 2349 3185 3504 4745 5208 6956 9333 10220,
-A207136,0,formula,,200,,"sum(k=0,n,binomial(n^2,k*(n-k)))"
-A207140,0,formula,,200,,"sum(k=0,n,binomial(n,k)*binomial(n^2,k^2))"
+A207081,0,series,,0 1 0 300,,"sum(n=0,x^n*product(k=1,n,1+(1+x)^k))"
+A207135,0,series,,0 1 0 13,,"exp(sum(n=1,x^n/n*sum(k=0,n,binomial(n^2,k*(n-k)))))"
+A207136,0,formula,,500,,"sum(k=0,n,binomial(n^2,k*(n-k)))"
+A207137,0,series,,0 1 0 17,,"exp(sum(n=1,x^n/n*sum(k=0,n,binomial(n^2,k*(n-k))*x^k)))"
+A207138,1,series,,0 1 0 16,,"x*derivative(sum(n=1,x^n/n*sum(k=0,n,binomial(n^2,k*(n-k))*x^k)))"
+A207139,0,series,,0 1 0 12,,"exp(sum(n=1,x^n/n*sum(k=0,n,binomial(n,k)*binomial(n^2,k^2))))"
+A207140,0,formula,,500,,"sum(k=0,n,binomial(n,k)*binomial(n^2,k^2))"
+A207214,0,series,,1 1 0 180,,"sum(n=0,exp(n*x)*product(k=1,n,exp(k*x)-1))"
 A207262,1,recurrence,proven,17 -16,5 65,
-A207332,1,formula,,20000,,A006882(A000040(n)-2)
+A207326,1,series,,1 1 0 200,,"solve(2*A-exp(A)+1=sin(x),0)"
+A207332,1,formula,,30000,,A006882(A000040(n)-2)
 A207361,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 11 53 173 448,
-A207480,2,formula,,10000000000,,3/2*(1+A000040(n))-A000040(n+1)
+A207434,1,series,,0 1 0 250,,"x*derivative(log(sum(n=0,product(k=1,n,(1+x)^k-1))))"
+A207480,2,formula,,30000000000,,3/2*(1+A000040(n))-A000040(n+1)
+A207528,0,constant,,,,(e^4-4*e^2-25)/8
 A207539,0,recurrence,proven,1 1 1 1 1 1 1 1 1 1 1 1,1 1 1 1 1 1 1 1 1 1 1 1,
-A207643,0,formula,,2000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-j)/j)))"
-A207644,0,formula,,2000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-k-j+1)/j)))"
+A207541,0,series,,0 1 0 200000,,"theta(x,x)^3*theta(-x,-x)"
+A207556,0,series,,0 1 0 170,,"sum(n=0,(1+x)^n*product(k=1,n,(1+x)^k-1))"
+A207557,0,series,,0 1 0 135,,"sum(n=0,1/(1+x)^(n^2-n)*product(k=1,n,(1+x)^(2*k-1)-1))"
+A207569,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(2*k-1)-1))"
+A207570,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(3*k-2)-1))"
+A207571,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(3*k-1)-1))"
+A207641,0,series,,0 1 0 20000,,"1/((1+x)*theta(-x,-x))"
+A207642,0,series,,0 1 0 10000,,"sum(n=0,x^(n*(3*n+1)/2)/product(k=0,n,1-x^(n+k+1)))"
+A207643,0,formula,,150000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-j)/j)))"
+A207644,0,formula,,10000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-k-j+1)/j)))"
 A207646,0,formula,,100000,,"product(k=1,n,floor(2*n/k-1))"
 A207647,0,formula,,100000,,"product(k=1,n,floor((2*n+1)/k-1))"
+A207649,0,series,,1 1 0 300,,"sum(n=0,1/n!*product(k=1,n,(1+x)^k-1))"
+A207651,0,series,,0 1 0 310,,"sum(n=0,product(k=1,n,(1-(1-x)^k)/(1-x^k)))"
+A207652,0,series,,0 1 0 210,,"sum(n=0,product(k=1,n,((1+x)^k-1)/(1-x^k)))"
+A207653,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1-(1-x)^(2*k-1))/(1-x^(2*k-1))))"
+A207654,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,((1+x)^(2*k-1)-1)/(1-x^(2*k-1))))"
+A207710,0,series,,0 1 0 2000000,,"theta(-x^7,x^8)+x*theta(x^2,-x^13)"
 A207724,1,recurrence,proven,3 -2 3 -6 0 0 3 1 0 -1,6 36 78 189 490 1113 2449 5474 12036 26100,
+A207735,0,series,,0 1 0 2000000,,"theta(x^7,-x^8)-x*theta(-x^2,x^13)"
 A207809,1,recurrence,proven,2 13 4 -12 1 1,10 100 370 1970 9040 43990,
 A207832,0,recurrence,proven,18 -1,0 2,
 A207836,2,recurrence,proven,8 -18 8 -1,0 3 16 75,
+A207944,0,series,,0 1 0 10000,,"product(n=1,(1+x^(2*n+1))/(1-x^(2*n+1)))"
+A207969,0,series,,0 1 0 1000,,"exp(sum(n=1,5*F(n)^4*x^n/n))"
+A207970,0,series,,0 1 0 1000,,"exp(sum(n=1,5*F(n)^6*x^n/n))"
+A207971,0,series,,0 1 0 100,,"exp(sum(n=1,5*F(n)^(2*n)*x^n/n))"
+A207972,0,series,,0 1 0 14,,"exp(sum(n=1,5*F(n^2)*x^n/n))"
 A207994,1,recurrence,proven,16 -65 92 -48 8,8 81 853 9075 96831,
 A207995,1,recurrence,proven,30 -291 1278 -2901 3519 -2152 516,16 243 3891 63267 1034073 16932816 277458045,

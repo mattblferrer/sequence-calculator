@@ -2,17 +2,20 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A065018,1,multiplicative,,,,"sum(k,0,e,((p^(k+1)-1)/(p-1))^2)"
 A065033,0,recurrence,proven,1 1 -1,1 1 1 2,
 A065034,0,recurrence,proven,4 -4 1,3 4 8,
-A065045,0,fraction,,terms 0,,"sqrt((2*(1+sum((-1)^k*(16^k+1)/16^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(4^k+1)/4^(k*(3*k+1)/2),1))))"
-A065097,0,formula,,500000,1,"binomial(4*n-1,2*n-1)/(2*n+1)"
+A065035,0,formula,,22,0,a(n-1)^2+3*a(n-1)+1
+A065045,0,fraction,,terms 0,,"sqrt(product(1+1/2^(2*k),0))"
+A065076,0,formula,,20000000,0 1,"digitsum(a(n-1),10)+a(n-2)"
+A065097,0,formula,,700000,1,"binomial(4*n-1,2*n-1)/(2*n+1)"
 A065099,1,multiplicative,,,,"121^e if p=11; coeff(1/(1-(cornacchia(4,11)^4-4*p*cornacchia(4,11)^2+2*p^2)*x+(p^4)*x^2)) if kronecker(p,11)=1; (1+(-1)^e)/2*p^(2*e)"
 A065100,0,recurrence,proven,9 -1,3 27,
 A065101,0,recurrence,proven,12 -1,2 24,
 A065102,0,recurrence,proven,18 -1,3 54,
 A065103,1,multiplicative,,,,"sum(k,0,e,kronecker(p,11)^k*p^(4*(e-k)))"
 A065113,1,recurrence,proven,7 -7 1,6 40 238,
-A065133,2,formula,,20000000000,,A000040(n)%A000720(n)
-A065140,0,formula,,50000,,2^n*(2*n)!
-A065141,0,formula,,50000,,(n+1)*2^n*(2*n)!
+A065124,0,formula,,20000000,0 1,"digitsum(a(n-2),10)+a(n-1)"
+A065133,2,formula,,100000000000,,A000040(n)%A000720(n)
+A065140,0,formula,,70000,,2^n*(2*n)!
+A065141,0,formula,,70000,,(n+1)*2^n*(2*n)!
 A065142,0,formula,,50000,,2^n*(n+1)*(3*n)!
 A065164,1,recurrence,proven,1 1 -1,2 4 1 6,
 A065165,1,recurrence,proven,1 1 -1,4 6 2 8 1 10,
@@ -25,19 +28,21 @@ A065173,1,recurrence,proven,0 0 0 2 0 0 0 -1,0 1 2 2 1 3 6 4,
 A065186,1,recurrence,proven,1 0 0 0 1 -1,1 3 5 2 4 6,
 A065190,1,recurrence,proven,1 1 -1,1 3 2 5,
 A065220,0,recurrence,proven,3 -2 -1 1,0 0 -1 -1,
-A065236,0,formula,,20000,,(4*n)!*(n+1)!/(2*n)!
+A065236,0,formula,,30000,,(4*n)!*(n+1)!/(2*n)!
 A065259,1,recurrence,proven,0 0 0 2 0 0 0 -1,3 1 7 2 11 5 15 4,
 A065260,1,recurrence,proven,0 0 0 2 0 0 0 -1,2 4 1 8 6 12 3 16,
 A065262,1,recurrence,proven,0 2 0 -1,1 1 5 2,
-A065309,1,formula,,10000000000,,A000040(n)-A000040(n-A000720(n))
-A065313,1,formula,,2000000,0,A000720(n*A000720(n))
+A065309,1,formula,,30000000000,,A000040(n)-A000040(n-A000720(n))
+A065313,1,formula,,7000000,0,A000720(n*A000720(n))
 A065330,1,multiplicative,,,,1 if p=2; 1 if p=3; p^e if p>3
 A065331,1,multiplicative,,,,2^e if p=2; 3^e if p=3; 1 if p>3
 A065332,1,multiplicative,,,,p^e if p<=3; 0
 A065333,1,multiplicative,,,,1 if p=2; 1 if p=3; 0 if p>3
 A065338,1,multiplicative,,,,(p%4)^e
 A065340,4,recurrence,proven,10 -40 82 -91 52 -12,2 28 182 864 3474 12660,
-A065355,0,formula,,2000,,"n!-sum(k=0,n-1,k!)"
+A065355,0,formula,,30000,,"n!-sum(k=0,n-1,k!)"
+A065359,0,series,,0 1 0 1000000,,"solve(A=x/(1-x^2)-(1+x)*A(x^2),x)"
+A065368,0,series,,0 1 0 1000000,,"solve(A=x*(1+2*x)/(1-x^3)-(1+x+x^2)*A(x^3),x)"
 A065371,1,multiplicative,,,,(p-primepi(p))^e
 A065372,1,multiplicative,,,,"at(at(p^e,(p-primepi(p))^e),(p-primepi(p))^e)"
 A065414,0,constant,,,,"product(1-1/(prime(k)^3-prime(k)^2),1)"
@@ -49,11 +54,11 @@ A065423,1,recurrence,proven,0 2 0 -1,0 0 2 1,
 A065424,1,formula,,500000,,n*A000108(3*n)/(3*n+2)
 A065430,1,multiplicative,,,,3*2^(3*e-3) if p=2; (p^2-1)*p^(3*e-2) if p>2
 A065431,0,fraction,,terms 0,,"product(1-(6*prime(k)^2-4*prime(k)+1)/(prime(k)-1)^4,3)"
-A065440,0,formula,,100000,,(n-1)^n
+A065440,0,formula,,150000,,(n-1)^n
 A065442,1,constant,,,,"sum(1*(2^k+1)/((2^k-1)*2^(k^2)),1)"
 A065443,1,constant,,,,"sum(1/(2^k-1)^2,1)"
 A065444,1,constant,,,,"9*sum(1*(10^k+1)/((10^k-1)*10^(k^2)),1)"
-A065445,1,constant,,,,"sqrt((2*(1+sum((-1)^k*(16^k+1)/16^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(4^k+1)/4^(k*(3*k+1)/2),1))))"
+A065445,1,constant,,,,"sqrt(product(1+1/2^(2*k),0))"
 A065446,1,constant,,,,"(1/(1+sum((-1)^k*(2^k+1)/2^(k*(3*k+1)/2),1)))"
 A065455,0,recurrence,proven,0 3 1,1 2 4,
 A065463,0,constant,,,,"product(1-1/(prime(k)*(prime(k)+1)),1)"
@@ -70,12 +75,12 @@ A065473,0,constant,,,,"product(1-(3*prime(k)-2)/prime(k)^3,1)"
 A065474,0,constant,,,,"product(1-2/prime(k)^2,1)"
 A065475,1,recurrence,proven,2 -1,1 3 4,
 A065476,0,constant,,,,"product(1-(prime(k)+2)/prime(k)^3,2)"
-A065477,0,constant,,,,"5*pi^2*(product(1-(prime(k)+2)/prime(k)^3,2))/48"
+A065477,0,constant,,,,"5*pi^2/48*product(1-(prime(k)+2)/prime(k)^3,2)"
 A065478,0,constant,,,,"product(1-prime(k)/(prime(k)^3-1),1)"
 A065479,0,constant,,,,"product(1-1/(prime(k)^2-prime(k)-1),2)"
 A065480,0,constant,,,,"product(1-1/(prime(k)^2+prime(k)-1),1)"
 A065481,0,constant,,,,"product(1-1/(prime(k)^2-2),1)"
-A065482,1,formula,,2000000,,round(2^n/n)
+A065482,1,formula,,3000000,,round(2^n/n)
 A065483,1,constant,,,,"product(1+1/(prime(k)^2*(prime(k)-1)),1)"
 A065484,1,constant,,,,"product(1+prime(k)/((prime(k)-1)^2*(prime(k)+1)),1)"
 A065485,1,constant,,,,"product(1+1/(prime(k)-1)^2,1)"
@@ -83,24 +88,30 @@ A065486,1,constant,,,,"product(1+1/(prime(k)+1)^2,1)"
 A065487,1,constant,,,,"product(1+1/(prime(k)*(prime(k)^2-1)),1)"
 A065488,1,constant,,,,"product(1+1/(prime(k)^2-prime(k)-1),1)"
 A065489,1,constant,,,,"product(1+1/(prime(k)^2+prime(k)-1),1)"
-A065493,0,constant,,,,"(1+(product(1-2/prime(k)^2,1)))/2"
+A065493,0,constant,,,,"(1+product(1-2/prime(k)^2,1))/2"
 A065494,0,recurrence,proven,0 3 2 -1,1 2 4 8,
 A065495,2,recurrence,proven,2 2 -2 -4,1 2 6 14,
 A065497,0,recurrence,proven,2 3 -4 -5 2,0 0 0 0 1,
 A065502,1,recurrence,proven,2 -2 2 -2 2 -1,2 4 5 6 8 10,
+A065504,1,formula,,7000,1,"a(n-1)+(n-1)+sum(k=1,n-1,and(a(k)<=n-1,and(1<=k,k<=n-1)))"
 A065506,3,recurrence,proven,2 3 -5 -2,1 2 7 15,
 A065530,0,recurrence,proven,0 3 0 -3 0 1,0 1 8 3 24 5,
 A065532,0,recurrence,proven,3 -3 1,-1 47 191,
 A065563,1,recurrence,proven,3 6 -3 -1,2 6 30 120,
 A065565,0,formula,,1000000,,floor((5/4)^n)
+A065597,0,formula,,33,0 1 1,2*a(n-1)*a(n-2)-a(n-3)
+A065598,0,formula,,31,0 1 2,2*a(n-1)*a(n-2)-a(n-3)
 A065599,0,recurrence,proven,0 3 0 -3 0 1,0 1 2 9 4 25,
-A065613,1,formula,,20000,,floor(log(n)*2^n/n)
-A065614,1,formula,,20000,,round(log(n)*2^n/n)
-A065615,1,formula,,20000,,ceiling(log(n)*2^n/n)
+A065613,1,formula,,50000,,floor(log(n)*2^n/n)
+A065614,1,formula,,50000,,round(log(n)*2^n/n)
+A065615,1,formula,,50000,,ceiling(log(n)*2^n/n)
+A065619,1,series,,1 1 0 500,,x*(tan(x)+1/cos(x))
 A065645,0,fraction,,terms 0,,"product(1-1/(prime(k)-1)^2,2)"
 A065646,0,fraction,,denominators 0,,"product(1-1/(prime(k)-1)^2,2)"
 A065647,0,fraction,,numerators 0,,"product(1-1/(prime(k)-1)^2,2)"
 A065651,2,formula,,,,n-2*floor(sqrt(n))
+A065652,0,formula,,5000000,0,"if(and(not(used(a(n-1)-1)),a(n-1)-1>0),a(n-1)-1,a(n-1)*a(n-1)+1)"
+A065653,0,formula,,44,0 1,a(n-2)*a(n-2)+2
 A065678,0,recurrence,proven,0 0 3 0 0 1 0 0 1,0 1 1 1 1 3 3 4 9 11 13,
 A065679,0,recurrence,proven,0 3 0 -3 0 1,0 1 4 3 16 5,
 A065692,0,recurrence,proven,9 -33 52,0 3 24,
@@ -113,11 +124,11 @@ A065759,1,recurrence,proven,0 0 0 0 10,0 655 1461 1642 2361 3442,
 A065764,1,multiplicative,,,,(p^(2*e+1)-1)/(p-1)
 A065766,1,multiplicative,,,,(4^(e+1)-1)/3 if p=2; (p^(2*e+1)-1)/(p-1) if p>2
 A065827,1,multiplicative,,,,(p^(4*e+2)-1)/(p^2-1)
-A065860,1,formula,,50000000000,,A002808(n)%n
-A065861,2,formula,,50000000000,,A002808(n)%A000720(n)
-A065866,0,formula,,100000,,n!*A000108(n+1)
+A065860,1,formula,,100000000000,,A002808(n)%n
+A065861,2,formula,,100000000000,,A002808(n)%A000720(n)
+A065866,0,formula,,150000,,n!*A000108(n+1)
 A065869,2,formula,,200,,(2^(A000040(n)^2)+1)/(2^A000040(n)+1)
-A065870,1,formula,,5000000000,,A000040(n)-A001358(n)
+A065870,1,formula,,10000000000,,A000040(n)-A001358(n)
 A065874,0,recurrence,proven,1 42,1 1,
 A065883,1,multiplicative,,,,coeff(((1-4*x^2)/(1-x^2) if p=2; 1)/(1-p*x))
 A065885,1,recurrence,proven,2 2 -1,2 3 4 5 9 25 26 64 169 441,
@@ -130,6 +141,9 @@ A065958,1,multiplicative,,,,p^(2*e)+p^(2*e-2)
 A065959,1,multiplicative,,,,p^(3*e)+p^(3*e-3)
 A065960,1,multiplicative,,,,p^(4*e)+p^(4*e-4)
 A065961,1,formula,,50000,,(3*n)!/6
-A065982,1,formula,,1000000,,"(n+1)*binomial(2*n,n)-2^(2*n-1)"
-A065994,1,formula,,1000000000,,A000040(A000040(n)-n)
-A065996,2,formula,,10000000000,,A000040(A000040(n)%n)
+A065962,1,formula,,200,1,a(n-1)+A000720(a(n-1))+1
+A065974,0,series,,0 1 0 1000,,numerator((exp(x)-1)^3)
+A065975,0,series,,0 1 0 1000,,denominator((exp(x)-1)^3)
+A065982,1,formula,,1500000,,"(n+1)*binomial(2*n,n)-2^(2*n-1)"
+A065994,1,formula,,3000000000,,A000040(A000040(n)-n)
+A065996,2,formula,,70000000000,,A000040(A000040(n)%n)

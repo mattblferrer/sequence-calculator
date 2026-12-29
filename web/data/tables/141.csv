@@ -1,6 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A141000,1,recurrence,proven,1 1 -1,0 1 4 9 13 16 20 21 24,
 A141001,0,recurrence,proven,3 -4 4 -3 1,1 1 1 2 3 4 7 11 16 21 26 32 38 44,
+A141004,0,series,,1 1 0 1000,,"exp(sum(d|6,(exp(d*x)-1)/d))"
 A141012,0,recurrence,proven,14 -13,0 2 14,
 A141013,0,recurrence,proven,24 -163 336 -196,0 4 24 250 3096,
 A141014,0,recurrence,proven,24 -158 360 -225,0 4 24 260 3528,
@@ -18,24 +19,38 @@ A141046,0,recurrence,proven,5 -10 10 -5 1,0 4 64 324 1024,
 A141054,0,formula,,1000000,,"binomial(n+8,8)*8^n"
 A141060,0,recurrence,proven,17 -16,3 43,
 A141073,1,recurrence,proven,0 1 0 1 0 2 0 1,1 1 4 2 8 4 17 8 35,
-A141074,0,formula,,100000,,n^(n+1)-(n+1)^n+1-(-1)^A000040(n+1)-(-1)^(n+1)
+A141074,0,formula,,150000,,n^(n+1)-(n+1)^n+1-(-1)^A000040(n+1)-(-1)^(n+1)
 A141083,1,formula,,100000,,2^(A000040(n)-2)*(2^A000040(n)-2)
-A141086,1,formula,,100000,,A000040(2*n^2)-2*n^2
+A141086,1,formula,,200000,,A000040(2*n^2)-2*n^2
 A141088,1,formula,,31,,A000040(2^n)-2*n
-A141093,1,formula,,500000000,,A000040(A000040(2*n)-2*n)-2*n
-A141101,1,formula,,20000000000,,A000040(2*n)-2*n
-A141102,1,formula,,24,,A000040(2^n)-n^2
+A141093,1,formula,,2000000000,,A000040(A000040(2*n)-2*n)-2*n
+A141094,0,series,,0 1 0 10000,,eta(x)^3*eta(x^6)/(eta(x^2)^3*eta(x^3))
+A141101,1,formula,,50000000000,,A000040(2*n)-2*n
+A141102,1,formula,,30,,A000040(2^n)-n^2
 A141103,1,formula,,10,,A000040(n^n)-n^n
 A141124,0,recurrence,proven,0 -2 0 -1,1 5 -9 -9,
 A141125,0,recurrence,proven,0 -4,1 4,
-A141127,1,formula,,20000,,A000040(A000040(n*n)-n*n)-n*n
-A141129,1,formula,,200000,,A000040(n^2)-n^2
+A141126,0,formula,,5000000,1,"if(and(a(n-1)-(n-1)^2>0,not(used(a(n-1)-(n-1)^2))),a(n-1)-(n-1)^2,a(n-1)+(n-1)^2)"
+A141127,1,formula,,50000,,A000040(A000040(n*n)-n*n)-n*n
+A141129,1,formula,,300000,,A000040(n^2)-n^2
 A141134,0,recurrence,proven,-2 -3 -4 -3 -2 -1,1 -8 8 1 1 -16,
-A141185,1,formula,,20000,,A000040(A000040(A000040(A000040(A000040(A000040(n)-1)-1)-1)-1)-1)-1
-A141208,1,formula,,50000000,,A000040(A000040(A000040(n)-1)-1)-1
+A141140,1,series,,0 1 0 21,,"solve(A(A)=A+A(x^2),x)"
+A141149,1,series,,0 1 0 18,,"solve(A=x*(1+A(A))/(1-A(A)),x)"
+A141151,1,series,,0 1 0 1000,,"x*derivative(log(sum(n=0,n^n*x^n)))"
+A141152,1,series,,0 1 0 1000,,"x*derivative(log(1+sum(n=1,n^(n-1)*x^n)))"
+A141154,1,series,,0 1 0 1000,,"x*derivative(log(1+sum(n=1,(n-1)!*x^n)))"
+A141185,1,formula,,50000,,A000040(A000040(A000040(A000040(A000040(A000040(n)-1)-1)-1)-1)-1)-1
+A141200,1,series,,0 1 0 100,,"solve(A=x+A(A^2),x)"
+A141201,2,series,,0 1 0 250,,"(solve(A=x+A(A^2),x))^2"
+A141208,1,formula,,150000000,,A000040(A000040(A000040(n)-1)-1)-1
+A141209,0,series,,1 1 0 385,,"solve(A^A=1/(1-x*A),1)"
 A141212,1,recurrence,proven,0 0 0 0 0 1,1 0 1 1 0 0,
-A141217,1,formula,,5000000,,A000040(A000040(A000040(A000040(n)-1)-1)-1)-1
+A141217,1,formula,,10000000,,A000040(A000040(A000040(A000040(n)-1)-1)-1)-1
 A141221,1,recurrence,proven,8 -16 10 -1,0 30 156 826 4406,
+A141222,0,series,,1 1 0 1000,,"exp(2*x)*(1+2*x)*(sum(n=0,1/(n!*n!)*(2^2*x^2/4)^n)+2*x/2*sum(n=0,1/(n!*(n+1)!)*(2^2*x^2/4)^n))"
+A141223,0,series,,0 1 0 10000,,(3-12*x+sqrt(1-4*x))/(4-34*x+72*x^2)
+A141244,0,series,,0 1 0 5000,,numerator((1-sqrt(1-x^2))/(1-x))
+A141245,0,series,,0 1 0 5000,,numerator((1+x-sqrt(1-x^2))/(x*(1-x)))
 A141251,1,constant,,,,"exp(solve(x*exp(x)-1/e,0.278465)+1)"
 A141252,1,constant,,,,"exp(solve(x*exp(x)-1/(2*e),0.157185)+1)"
 A141259,1,recurrence,proven,2 -2 2 -2 2 -2 2 -1,1 3 4 5 7 9 11 12,
@@ -43,13 +58,25 @@ A141287,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 0 1 -1,1760 1788 1828 1856 1
 A141291,0,recurrence,proven,6 -9 4,0 1 7,
 A141310,0,recurrence,proven,0 2 0 -1,1 2 3 2,
 A141317,0,recurrence,proven,3 1 -3,0 0 8,
+A141318,0,series,,0 1 0 1000,,euler(((1-sqrt(1-8*x))/2))
 A141325,0,recurrence,proven,1 1 -1 1 1,1 1 1 1 3,
 A141326,1,recurrence,proven,5 -10 10 -5 1,12 150 738 2316 5640,
+A141344,0,series,,0 1 0 2000,,(2-sqrt(1+4*x))/(2-x-sqrt(1+4*x))
 A141352,0,recurrence,proven,1 0 2 -2 0 -1 1,1 -1 -6 -11 -15 -25 -35,
-A141353,0,formula,,1000000,,A000108(n)+2^n-0^n
+A141353,0,formula,,1500000,,A000108(n)+2^n-0^n
 A141354,0,recurrence,proven,2 0 -2 1,1 -3 -7 -15,
 A141355,0,recurrence,proven,0 7 0 8,1 1 5 11,
 A141365,0,recurrence,proven,1 0 2 -2 0 -1 1,1 1 -4 -9 -11 -21 -31,
+A141366,1,series,,0 1 0 575,,"solve(A=reverse(x+A(-x^2)),0)"
+A141367,0,series,,0 1 0 40,,"sum(n=0,arcsinh(4^n*x)^n/n!)"
+A141368,0,series,,0 1 0 40,,"sum(n=0,arctanh(4^n*x)^n/n!)"
+A141369,0,series,,1 1 0 405,,"solve(A=exp(x*A(-x)),1)"
+A141370,1,series,,0 1 0 100,,"solve(A=x+A(A(A^2)),x)"
+A141371,1,series,,0 1 0 20,,"solve(A=x+A(A(A)^2),x)"
+A141380,1,series,,0 1 0 100,,"solve(A=x+A(A(A(A^2))),x)"
+A141381,1,series,,0 1 0 19,,"solve(A=x+A(A(A(A)^2)),x)"
+A141382,1,series,,0 1 0 18,,"solve(A=x+A(A(A(A))^2),x)"
+A141383,1,series,,0 1 0 17,,"solve(A=x+A(A(A(A)))^2,x)"
 A141384,0,recurrence,proven,8 -16 10 -1,8 8 32 158 828,
 A141385,0,recurrence,proven,7 -9 1,3 7 31,
 A141397,0,recurrence,proven,4 -2 -4 3,1 5 19 62,
@@ -59,6 +86,7 @@ A141416,0,recurrence,proven,0 1 0 2,-1 -1 2 0,
 A141425,1,recurrence,proven,0 0 0 0 0 1,1 2 4 5 7 8,
 A141430,0,recurrence,proven,1 0 0 0 0 -1 1,1 1 1 2 5 7 7 2 8,
 A141448,0,recurrence,proven,2 1 1 1 1,0 1 2 5 13,
+A141452,1,formula,,500000,1,"least(k=a(n-1)+1,k%A000005(a(n-1))=0)"
 A141478,1,recurrence,proven,4 -6 4 -1,64 256 640 1280,
 A141480,1,recurrence,proven,4 -6 4 -1,125 500 1250 2500,
 A141495,0,recurrence,proven,3,1 3 7,
@@ -67,6 +95,8 @@ A141499,0,recurrence,proven,6 -8,0 1 10 45,
 A141516,0,recurrence,proven,1 -1 3 6,1 2 1 -7 -23,
 A141518,0,recurrence,proven,0 0 0 0 1,1 3 5 7 9,
 A141519,0,recurrence,proven,-1 -1 -1 -1 -1 -1 -1 -1 -1,-1 1 -3 7 -5 3 -7 9 -9,
+A141520,1,formula,,35,0 1 1,a(n-1)*a(n-2)+a(n-2)*a(n-3)
+A141522,1,formula,,35,0 1 1,a(n-1)*a(n-2)+a(n-1)*a(n-3)
 A141523,0,recurrence,proven,1 1 1,3 1 1,
 A141527,1,recurrence,proven,-1 -41,2 -1,
 A141528,1,recurrence,proven,-1 -41,0 -1,
@@ -75,17 +105,24 @@ A141531,0,recurrence,proven,-2,1 1 1,
 A141532,0,recurrence,proven,-6 -15 -20 -15 -6,1 1 1 -2 4 -8,
 A141533,1,recurrence,proven,1 -1 3 6,1 -1 -2 23,
 A141534,1,recurrence,proven,5 -10 10 -5 1,1 4 11 26 55 105,
+A141538,0,constant,,,,(7*sqrt(2)+4+3*log(1+sqrt(2)))/(3*pi^2)
 A141568,1,multiplicative,,,,A018252(p)^(A018252(e))
 A141571,0,recurrence,proven,0 0 1,1 2 0 1 1,
 A141576,0,recurrence,proven,1 -2 1,-1 0 1,
 A141577,0,recurrence,proven,1 -3 3 -1,-1 0 1 -1,
 A141582,0,recurrence,proven,3 -1 -5 5 1 -3 1,0 0 2 8 21 48 93,
 A141583,0,recurrence,proven,2 3 6 -1 0 -1,1 1 1 9 25 81,
-A141602,1,formula,,2000000,,floor(2^n/log(2^n))
+A141602,1,formula,,3000000,,floor(2^n/log(2^n))
 A141606,1,constant,,,,"(solve(x*exp(x)-(e-1),0.784295)/(e-1))^(1/(1-e))"
+A141609,1,formula,,30,1 1 1,(a(n-1)*a(n-2)+a(n-1)^2)/a(n-3)
+A141623,0,series,,1 1 0 100,,"solve(A=exp(x*A(exp(x)-1)),1+x)"
+A141625,0,series,,1 1 0 100,,"solve(A=exp(x*A(sin(x))),1+x)"
+A141626,0,series,,1 1 0 100,,"solve(A=exp(x*A(sin(x^2))),1+x)"
+A141627,0,series,,1 1 0 200,,"solve(A=exp(x*A(sin(x)*x)),1)"
+A141628,0,series,,1 1 0 100,,"solve(A=exp(x*A(tan(x))),1+x)"
 A141631,1,recurrence,proven,3 -3 1,2 7 18,
-A141668,0,formula,,50000,0,A000005(n)*(A000041(n)-1)
-A141670,1,formula,,50000,,A000041(n)*(A000005(n)-1)
+A141668,0,formula,,100000,0,A000005(n)*(A000041(n)-1)
+A141670,1,formula,,100000,,A000041(n)*(A000005(n)-1)
 A141683,1,recurrence,proven,1 2 1,1 1 2 4,
 A141685,1,recurrence,proven,1 2 1,1 1 3 5,
 A141694,0,recurrence,proven,2 -1,12 34,
@@ -93,7 +130,12 @@ A141722,0,recurrence,proven,5 -4,1 25,
 A141725,0,recurrence,proven,5 -4,1 13,
 A141752,0,recurrence,proven,5 -8 5 -1,1 2 5 14,
 A141759,0,recurrence,proven,3 -3 1,15 63 143,
+A141771,0,series,,0 1 0 2000,,(1-sqrt(1-4*x))/(2*x)+8*x^3/(sqrt(1-4*x)*(1+sqrt(1-4*x))^3)
 A141775,0,recurrence,proven,3 -3 2,1 3 5,
+A141819,1,formula,,5000000,1,"least(k=a(n-1)+1,gcd(k,digitsum(n,2))=1)"
+A141820,1,formula,,2000000,1,"least(k=a(n-1)+1,k%digitsum(n,2)=0)"
+A141827,0,formula,,20000,1 4,(n^3*a(n-1)-1)/(n-1)
+A141828,0,formula,,20000,1 5,(n^4*a(n-1)-1)/(n-1)
 A141844,0,recurrence,proven,5 -4 1 -5 4,1 6 27 113 458,
 A141845,1,recurrence,proven,6 -5 0 1 -6 5,1 7 38 194 976 4887,
 A141848,0,constant,,,,"1-product(1-1/2^(2*k+1),0)"

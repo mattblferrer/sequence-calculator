@@ -4,6 +4,8 @@ A400050,0,recurrence,proven,1 0 1 1 0 -2,1 2 4 8 12 20 28,
 A400059,0,recurrence,proven,5 -8 6 -4 0 3 -1,11 16 31 76 191 476 1211,
 A400076,3,recurrence,proven,1 0 3 -1 0 -2,4 9 11 22 43 65,
 A400077,1,recurrence,proven,2 7 -4 -20 16,1 9 25 97 313,
+A400105,0,constant,,,,"sum((-1)^k/log(k*(k+1)/2),2)"
+A400113,1,formula,,15000000,1,"if(a(n-1)%2=1,a(n-1)+n,floor(abs(a(n-1)-n)/2))"
 A400116,1,constant,,,,"sum(1/factorial(2*k)^3,0)"
 A400117,1,constant,,,,"sum(1/factorial(3*k)^3,0)"
 A400118,1,constant,,,,"sum(1/factorial(4*k)^3,0)"
@@ -19,19 +21,52 @@ A400143,1,multiplicative,,,,e+1 if p=2; 2^(A000120(e)) if p>2
 A400144,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e%2=1; (p^(e+1)-1)/(p-1)-p*(p^e-1)/(p^2-1) if e%2=0
 A400145,1,multiplicative,,,,"sum(k,0,e,(2^k if bitand(k,e-k)=0; 0)) if p=2; (p^(e+1)-1)/(p-1)"
 A400146,1,multiplicative,,,,"2^(e+1)-1 if p=2; sum(i,0,e,(binomial(e,i)%2)*p^i) if p>2"
+A400150,0,formula,,15000000,0 1,abs(2*a(n-1)-a(n-2)-2)
 A400197,0,recurrence,proven,3 -3 1,0 1 2 4 9 16,
 A400221,0,recurrence,proven,5 -10 10 -5 1,1 48 297 1024 2625,
 A400223,0,constant,,,,"-sum((-1)^k/factorial(2*k-1)^2,1)"
+A400226,0,formula,,700,1,"sum(k=1,n,binomial(2*n-k,k)*a(n-k))"
 A400232,1,recurrence,proven,4 -6 4 -1,8 25 48 71,
 A400233,1,recurrence,proven,5 -10 10 -5 1,16 79 224 463 784,
 A400234,1,recurrence,proven,48 -624 1154 -624 48 -1,7 350 12096 370300 10626035 292723200,
 A400235,1,recurrence,proven,4 -6 4 -1,6 18 36 57,
+A400241,0,series,,0 1 0 100,,"solve(A=A(x^2/(1-x)^3)/(1-x),1+x)"
+A400242,0,series,,0 1 0 100,,"solve(A=A(x^3/(1-x)^4)/(1-x),1+x)"
+A400243,0,series,,0 1 0 100,,"solve(A=A(x^2/(1-x)^3)/(1-x)^2,1+2*x)"
+A400244,0,series,,0 1 0 100,,"solve(A=A(x^3/(1-x)^4)/(1-x)^2,1+2*x)"
+A400245,0,series,,0 1 0 100,,"solve(A=A(x^2/(1-x)^3)/(1-x)^3,1+3*x)"
+A400246,0,series,,0 1 0 100,,"solve(A=A(x^3/(1-x)^4)/(1-x)^3,1+3*x)"
 A400248,1,multiplicative,,,,"sum(k,0,e,(1 if k=0; p^k if k%p=0; p^(k-1))*(1 if e-k=0; -p*0^((e-k)-1)))"
 A400249,1,multiplicative,,,,(p^e if e%p=0; p^(e-1))-(1 if e-1=0; p^(e-1) if (e-1)%p=0; p^((e-1)-1))
+A400269,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^3*(1+x)^4),1+x)"
+A400270,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^3*(1+x)^5),1+x)"
+A400271,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^4*(1+x)),1+x)"
+A400272,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^4*(1+x)^2),1+x)"
+A400273,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^4*(1+x)^3),1+x)"
+A400274,0,series,,0 1 0 200,,"solve(A=(1+x)*A(x^4*(1+x)^4),1+x)"
+A400303,0,formula,,700,1,"sum(k=1,n,3^(k-1)*binomial(n+k,k)*a(n-k))"
+A400304,0,formula,,700,1,"sum(k=1,n,4^(k-1)*binomial(n+k,k)*a(n-k))"
+A400306,0,formula,,500,1,"sum(k=1,n,k^(k-1)*binomial(n+k,k)*a(n-k))"
+A400313,0,series,,0 1 0 100,,"solve(A=A(x^3/(1-x)^2)/(1-x),1+x)"
+A400314,0,series,,0 1 0 100,,"solve(A=A(x^3/(1-x))/(1-x)^2,1+2*x)"
+A400315,0,series,,0 1 0 100,,"solve(A=A(x^4/(1-x))/(1-x)^2,1+2*x)"
+A400316,0,series,,0 1 0 200,,"solve(A=(1+x)^2*A(x^4*(1+x)),1+2*x)"
+A400318,0,series,,0 1 0 200,,"solve(A=(1+x)^3*A(x^4*(1+x)),1+3*x)"
+A400319,0,series,,0 1 0 200,,"solve(A=(1+x)^4*A(x^4*(1+x)),1+4*x)"
+A400328,1,constant,,,,pi^2*log(2)/4+log(2)^3+3*zeta3/2
 A400334,0,constant,,,,3/2*exp(-cbrt(6))
+A400337,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)^4*(1+x^(2*n))^4/(1-x^(2*n))^12)"
+A400338,0,series,,0 1 0 10000,,"product(n=1,(1+x^(2*n))^8/((1-x^n)^12*(1+x^n)^16))"
+A400341,0,series,,1 1 0 500,,1/(1+x)^sinh(x)
+A400342,0,series,,1 1 0 500,,1/(1+x)^tan(x)
+A400356,0,series,,0 1 0 662,,"solve(A=1+4*x*A^(7/2),1)"
 A400357,0,constant,,,,(sqrt(33)-3)/8
 A400358,0,constant,,,,(3-sqrt(6))/2
 A400359,0,constant,,,,9-5*sqrt(3)-7*sqrt(6)/2+6*sqrt(2)
+A400360,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)*(1+x^(2*n))/(1-x^(2*n))^3)"
+A400372,0,series,,0 1 0 10000,,"product(n=0,1+sum(k=0,x^(3^(n+k))))"
+A400376,0,series,,1 1 0 1000,,1/(1+log(1-x)*sin(x))
+A400377,0,series,,1 1 0 1000,,1/(1+log(1-x)*cos(x))
 A400392,1,multiplicative,,,,e+1 if e%2=1; p^(e/2)+e if e%2=0
 A400393,1,multiplicative,,,,"sum(k,0,e,p^bitand(k,e-k))"
 A400394,1,multiplicative,,,,coeff((1+p*x+p^2*x^2-2*p*x^2-2*p^2*x^3+p*x^3)/((1-x)*(1-p^2*x^2)*(1-p*x^2)))
@@ -39,25 +74,85 @@ A400395,1,multiplicative,,,,(e+1)*p^e if e%2=1; e*p^e+p^(e/2) if e%2=0
 A400396,1,multiplicative,,,,(p^(e+1)-1)/(p-1) if e%2=1; (p^(e+1)-1)/(p-1)-p^(e/2)+1 if e%2=0
 A400397,1,multiplicative,,,,(p^(e+1)-1)/(p-1)+e*(e+1)
 A400398,1,multiplicative,,,,2*(p^((e+1)/2)-1)/(p-1) if e%2=1; 2*(p^(e/2)-1)/(p-1)+1 if e%2=0
+A400407,0,series,,1 1 0 200,,reverse(x*(1-x)^(x^3))/x
+A400408,0,series,,1 1 0 200,,reverse(x*(1-x)^(x^4))/x
+A400409,0,series,,1 1 0 200,,reverse(x*(1-x^3)^x)/x
+A400410,0,series,,1 1 0 500,,reverse(x*(1-x^4)^x)/x
+A400431,0,series,,0 1 0 100,,"solve(A=1+2*x*A(2*x)^(1/2),1+2*x)"
+A400432,0,series,,0 1 0 65,,"solve(A=1+3*x*A(3*x)^(1/3),1+3*x)"
+A400438,0,series,,0 1 0 20000,,"solve(A=(1+x*A(x^2))^2,1)"
+A400439,0,series,,0 1 0 50000,,"solve(A=(1+x*A(x^3))^2,1)"
+A400440,0,series,,0 1 0 100000,,"solve(A=(1+x*A(x^4))^2,1)"
+A400441,0,series,,0 1 0 100000,,"solve(A=(1+x*A(x^5))^2,1)"
+A400445,0,formula,,50000,1 0,(n-1)*(2*a(n-1)+15*a(n-2))/(n+1)
 A400448,0,constant,,,,"5/2*root(5/3,5)*root(2000/161967,5)^3"
 A400453,1,multiplicative,,,,p+1 if e=1; p^2+1 if e=2; (p^2-p+1)*(p^(e-1)-1)/(p-1) if e>=3
+A400476,0,series,,0 1 0 10000,,"solve(A=(1+x*A(x^2))^3,1)"
+A400479,0,series,,0 1 0 10000,,"solve(A=(1+x*A(x^3))^3,1)"
+A400480,0,series,,0 1 0 10000,,"solve(A=(1+x*A(x^2))^4,1)"
 A400481,0,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,0 1 107 120 892 947 3505 3652 9676,
+A400485,1,formula,,10000000,1,"if((a(n-1)+n)%2=1,a(n-1)+n,(a(n-1)+n)/2)"
+A400494,0,series,,0 1 0 2000,,"solve(A=1/(1-x*A(x^5)^2),1)"
+A400495,0,series,,0 1 0 2000,,"solve(A=1/(1-x*A(x^2))^2,1)"
+A400496,0,series,,0 1 0 2000,,"solve(A=1/(1-x*A(x^3))^2,1)"
+A400497,0,series,,0 1 0 2000,,"solve(A=1/(1-x*A(x^4))^2,1)"
+A400498,0,series,,0 1 0 2000,,"solve(A=1/(1-x*A(x^5))^2,1)"
 A400508,1,constant,,,,7*zeta3-pi^2*log(2)
 A400512,0,recurrence,proven,9 -15 -20,0 1 8,
 A400515,0,recurrence,proven,27 -204 448,0 0 9,
+A400527,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^2)^2),1)"
+A400528,0,series,,1 1 0 500,,"solve(A=exp(x*A(x^3)^2),1)"
+A400529,0,series,,1 1 0 500,,"solve(A=exp(2*x*A(x^2)),1+2*x)"
+A400530,0,series,,1 1 0 500,,"solve(A=exp(2*x*A(x^3)),1+2*x)"
 A400531,1,multiplicative,,,,1 if p=2 and e=1; -1 if p=2 and e>=2; 1 if p%4=1; -1 if p%4=3
 A400537,0,recurrence,proven,5 -10 10 -5 1,1 33 257 1025 2881,
 A400538,0,recurrence,proven,4 -6 4 -1,1 99 621 1935,
 A400539,0,recurrence,proven,4 -6 4 -1,1 131 885 2839,
+A400548,0,series,,1 1 0 394,,"solve(A=1/(1-x*A^x),1)"
+A400549,0,series,,1 1 0 415,,"solve(A=1/(1-x^2*A^x),1)"
+A400550,0,series,,1 1 0 424,,"solve(A=1/(1-x^3*A^x),1)"
+A400551,0,series,,1 1 0 407,,"solve(A=1/(1-x*A^(x^2)),1)"
+A400552,0,series,,1 1 0 414,,"solve(A=1/(1-x*A^(x^3)),1)"
+A400553,0,series,,1 1 0 200,,"solve(A=1/(1-x*exp(x*(exp(A-1)-1))),1)"
+A400554,0,series,,1 1 0 200,,"solve(A=1/(1-x^2*exp(x*(exp(A-1)-1))),1)"
+A400555,0,series,,1 1 0 200,,"solve(A=1/(1-x^3*exp(x*(exp(A-1)-1))),1)"
+A400556,0,series,,1 1 0 200,,"solve(A=1/(1-x*exp(x^2*(exp(A-1)-1))),1)"
+A400557,0,series,,1 1 0 200,,"solve(A=1/(1-x*exp(x^3*(exp(A-1)-1))),1+x)"
 A400561,2,recurrence,proven,5 -10 10 -5 1,2 6 14 30 60,
-A400575,1,formula,,2000,,"sum(k=0,n-1,binomial(n+k-1,2*k)*A000108(k)*n^k)"
-A400576,1,formula,,500,,"1/n*sum(k=0,n-1,binomial(n+k-1,k)*binomial(n^2,n-k-1))"
+A400575,1,formula,,7000,,"sum(k=0,n-1,binomial(n+k-1,2*k)*A000108(k)*n^k)"
+A400576,1,formula,,7000,,"1/n*sum(k=0,n-1,binomial(n+k-1,k)*binomial(n^2,n-k-1))"
+A400577,0,formula,,200,1,"sum(k=0,n-1,binomial(n-1,k)*k!*a(k))"
+A400589,0,series,,1 1 0 379,,"solve(A=1/(1-x*A^(x*A)),1)"
+A400590,0,series,,1 1 0 371,,"solve(A=1/(1-x*A^(x*A^2)),1)"
+A400591,0,series,,1 1 0 200,,"solve(A=1/(1-x*exp(x*A*(exp(A-1)-1))),1)"
+A400592,0,series,,1 1 0 200,,"solve(A=1/(1-x*exp(x*A^2*(exp(A-1)-1))),1)"
+A400602,1,formula,,2000,1,"sum(k=1,n-1,a(gcd(n,k))*a(k/gcd(n,k)))"
+A400603,1,formula,,30,1,"sum(k=1,n-1,a((n-1)/gcd(n-1,k))*a(k/gcd(n-1,k)))"
+A400604,1,formula,,23,1,"sumdiv(k,n-1,sumdiv(j,k,a(k)*a((n-1)/k)*a(k/j)))"
 A400618,0,recurrence,proven,4 -6 4 -1,1 21 89 237,
+A400622,0,formula,,700,1,"sum(k=1,n,binomial(2*n+k,k)*a(n-k))"
+A400623,0,formula,,700,1,"sum(k=1,n,binomial(3*n+k,k)*a(n-k))"
 A400624,0,recurrence,proven,0 0 3 3 4 2 1,1 0 0 3 3 4 11,
+A400629,1,formula,,7000,1,"sumdiv(k,n-1,binomial(n-1,k)*a((n-1)/k)*a(k))"
 A400630,4,recurrence,proven,2 0 -2 1,2 8 14 22,
+A400642,0,formula,,200,1,"sum(k=1,n,(-1)^(k+1)*binomial(4*n-3*k,k)*2^(k*(n-k))*a(n-k))"
+A400644,1,formula,,20000,0 0 1,round(sqrt(a(n-1)^2+a(n-2)^2+a(n-3)^2))
+A400645,1,formula,,20000,0 0 0 1,round(sqrt(a(n-1)^2+a(n-2)^2+a(n-3)^2-a(n-4)^2))
+A400652,0,formula,,150,1,a(n-1)*a(floor(n/2))+n
+A400661,0,formula,,500,1,"sum(k=1,n,(-1)^(k+1)*binomial(3*n-2*k,k)*(n-k+1)^k*a(n-k))"
+A400662,0,formula,,500,1,"sum(k=1,n,(-1)^(k+1)*binomial(4*n-3*k,k)*(n-k+1)^k*a(n-k))"
+A400664,0,series,,0 1 0 2000,,((3-x)/(x^2-6*x+1)^(3/2)-1/(x-1)^2)/2
 A400699,0,recurrence,proven,2 -1 1 -2 1,3 7 13 19 31 43,
 A400700,0,recurrence,proven,2 -1 1 -2 1,4 10 18 26 38,
 A400701,0,recurrence,proven,2 -1 1 -2 1,5 13 23 33 47 61 77,
+A400716,0,series,,0 1 0 16,,"solve(A=1+x*A(2*x/(1-2*x))/(1-x),1+x)"
+A400717,0,series,,0 1 0 16,,"solve(A=1+x*A(2*x/(1-2*x)^2)/(1-x),1+x)"
+A400744,0,series,,0 1 0 16,,"solve(A=1+x*A(2*x/(1-x))/(1-2*x),1+x)"
+A400746,0,series,,0 1 0 16,,"solve(A=1+x*A(2*x/(1-2*x))/(1-x)^2,1+x)"
+A400748,0,series,,0 1 0 16,,"solve(A=1+x*A(2*x/(1-x)^2)/(1-2*x),1+x)"
+A400749,0,series,,0 1 0 17,,"solve(A=1+x*A(2*x/(1-2*x)^2)/(1-x)^2,1+x)"
+A400750,0,series,,0 1 0 100,,"solve(A=1+x*A(x/(1-x))/(1-2*x)^2,1+x)"
+A400751,0,series,,0 1 0 100,,"solve(A=1+x*A(x/(1-x)^2)/(1-2*x)^2,1+x)"
 A400753,0,recurrence,proven,10 -27 27,1 4 22,
 A400754,0,recurrence,proven,10 -27 27,1 7 43,
 A400759,1,constant,,16,,sqrt(3)
@@ -75,9 +170,11 @@ A400871,1,multiplicative,,,,"sum(j,1,2*e,sum(k,1,2*e-j,((2*e)%j=0 and (2*e)%k=0 
 A400872,1,multiplicative,,,,A007425(e)
 A400873,1,multiplicative,,,,"sum(k,1,e,(A000005(k)*p^(e/k) if e%k=0; 0))"
 A400874,1,multiplicative,,,,"product(k,0,log(e,2),(p^(2^k)+2 if bitand(e,2^k)!=0; 1))"
-A400936,0,formula,,5000,,"product(k=1,n,((4*k^2+1)^2-k^2)*((4*k^2+1)^2-9*k^2))"
+A400936,0,formula,,10000,,"product(k=1,n,((4*k^2+1)^2-k^2)*((4*k^2+1)^2-9*k^2))"
 A400937,1,recurrence,proven,2 0 -2 1,1 9 25 51,
 A400963,1,constant,,,,"1/(root(2,5)-1)"
 A400967,1,recurrence,proven,4 -6 4 -1,4 9 16 23,
 A400968,1,recurrence,proven,4 -6 4 -1,5 11 13 3,
+A400991,0,series,,0 1 0 14,,"solve(A=1+x*A(3*x/(1+x))/(1+x),1+x)"
+A400992,0,series,,0 1 0 13,,"solve(A=1+x*A(4*x/(1+x))/(1+x),1+x)"
 A400996,0,recurrence,proven,6 -8 2,1 1 3,

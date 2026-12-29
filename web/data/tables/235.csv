@@ -1,50 +1,82 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A235027,0,multiplicative,,,0,"2^e if p=2; sum(j,0,log(p,2),2^(log(p,2)-j)*(floor(p/2^j)%2))^e"
+A235038,1,series,,1 1 0 1000,,(-1+exp(sqrt(2)*x))*(3+2*sqrt(2)+exp(sqrt(2)*x))/((3+2*sqrt(2)-exp(sqrt(2)*x))*(1+exp(sqrt(2)*x)))
 A235089,1,recurrence,proven,1 1 -1,3 10 13,
 A235115,1,recurrence,proven,9 -20,5 24,
 A235118,0,recurrence,proven,20 64,1 24,
+A235128,0,series,,1 1 0 500,,1/(1-sin(7*x))^(1/7)
+A235129,1,series,,1 1 0 380,,"solve(A=0+integral(1+A*exp(A)),0)"
+A235131,0,series,,1 1 0 500,,1/(1-tan(2*x))^(1/2)
+A235132,0,series,,1 1 0 500,,1/(1-tan(3*x))^(1/3)
+A235134,0,series,,1 1 0 500,,1/(1-sinh(2*x))^(1/2)
+A235135,0,series,,1 1 0 500,,1/(1-sinh(3*x))^(1/3)
+A235136,0,formula,,70000,1 1,(2*n-1)*a(n-2)
 A235162,1,constant,,,,(sqrt(33)+1)/2
 A235163,1,recurrence,proven,6 -10 1 6 -1,9 26 75 217 629,
+A235166,0,series,,1 1 0 200,,1/(1-3*reverse(integral(1/(1-9*x^2)^(2/3))))^(1/3)
 A235199,0,multiplicative,,,0,p^e if p<=3; (12-p)^e if p<=7; A000040(a(primepi(p)))^e
 A235200,0,multiplicative,,,0,2^e if p=2; (8-p)^e if p<=5; A000040(a(primepi(p)-1)+1)^e
 A235201,0,multiplicative,,,0,3^floor(e/2)*2^(e%2) if p=2; 4^e if p=3; A000040(a(primepi(p)))^e
 A235214,2,constant,,,,exp(e+1)
 A235269,1,recurrence,proven,2 -1 0 0 0 0 0 0 1 -2 1,0 1 3 6 9 13 17 23 28 35 42,
+A235321,0,series,,1 1 0 500,,1/(1-reverse(integral((1-x^2)^2)))
+A235322,0,series,,1 1 0 380,,1/sqrt(1-2*reverse(integral(sqrt(1-4*x^2))))
+A235329,0,series,,1 1 0 200,,1/(1-3*reverse(integral(1/(1-9*x^2)^(1/3))))^(1/3)
 A235332,0,recurrence,proven,3 -3 1,6 23 49,
 A235338,0,formula,,500000,,"8*binomial(11*n+8,n)/(11*n+8)"
 A235339,0,formula,,500000,,"9*binomial(11*n+9,n)/(11*n+9)"
 A235340,0,formula,,500000,,"10*binomial(11*n+10,n)/(11*n+10)"
+A235345,0,series,,1 1 0 200,,1/(1-4*reverse(integral(1/(1-16*x^2)^(1/4))))^(1/4)
+A235347,0,series,,0 2 1 1000,,reverse(x*(1-3*x^2)/(1-x^2))
+A235348,1,series,,0 1 0 1000,,reverse(x*(1-2*x-5*x^2)/(1-x^2))
+A235349,0,series,,0 1 0 1000,,reverse(x*(1-x-2*x^2)/(1-x))
+A235350,1,series,,0 1 0 1000,,reverse(x*(1-2*x-x^2)/(1-x^2))
+A235351,0,series,,0 1 0 950,,reverse(x*(1-3*x-2*x^2)/(1-x))
+A235352,0,series,,0 2 1 1000,,reverse(x*(1+3*x^2)/(1+x^2))
+A235359,0,series,,1 1 0 500,,1/(1-reverse(integral((1-x^2)^3)))
+A235360,0,series,,1 1 0 500,,1/(1-reverse(integral((1-x)^3*(1+2*x-x^2))))
 A235361,0,formula,,,,floor((n+pi)^2)
 A235362,0,constant,,,,cbrt(2)/2
 A235367,1,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 6 20 72 156 342 600 1056,
+A235369,0,series,,1 1 0 200,,1/(1-2*reverse(integral((1-2*x)^2/(1-x))))
+A235370,0,series,,1 1 0 350,,1/(1-6*reverse(integral(1/(1-36*x^2)^(1/6))))^(1/6)
+A235371,0,series,,1 1 0 358,,1/(1-4*reverse(integral((1-16*x^2)^(1/4))))^(1/4)
+A235372,0,series,,1 1 0 365,,1/(1-3*reverse(integral((1-9*x^2)^(2/3))))^(1/3)
+A235373,0,series,,1 1 0 370,,1/(1-2*reverse(integral((1-4*x^2)^(3/2))))^(1/2)
+A235374,0,series,,1 1 0 500,,1/(1-reverse(integral((1-x^2)^4)))
 A235378,1,formula,,200000,,(-1)^n*(n!-(-1)^n)
 A235384,2,multiplicative,,,,(2 if e=1; 6 if e=2; 4+2^(e-1)+2^e) if p=2; p^e+1
 A235487,0,multiplicative,,,0,7^floor(e/3)*2^(e%3) if p=2; 8^e if p=7; A000040(a(primepi(p)))^e
 A235489,0,multiplicative,,,0,9^floor(e/3)*2^(e%3) if p=2; 8^floor(e/2)*3^(e%2) if p=3; A000040(a(primepi(p)))^e
-A235496,0,formula,,100000,,round(A000312(n)/A000142(n))
+A235496,0,formula,,150000,,round(A000312(n)/A000142(n))
 A235499,0,recurrence,proven,1 0 0 0 1 -1,0 1 2 3 9 10,
 A235509,0,constant,,,,arccos(4/5)
 A235532,0,formula,,,0,floor(n^2*(4-pi))
 A235534,0,formula,,500000,,A001764(2*n)
-A235535,0,formula,,200000,,A001764(3*n)
+A235535,0,formula,,300000,,A001764(3*n)
 A235536,0,formula,,500000,,A002293(2*n)
 A235537,0,recurrence,proven,1 2 -2 -1 1,6 19 23 41 49,
 A235583,1,recurrence,proven,0 1 1 0 -1 -1 0 1 1 0 -1 -1 0 1 1 0 -1 -1 0 1 1 0 -1,1 3 9 11 13 17 19 23 27 29 31 33 37 39 41 43 47 51 53 57 59 61 67,
 A235593,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 0 1 7 31 106,
 A235594,5,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,2 23 135 561 1870 5328 13476 31020 66132,
 A235643,1,recurrence,unproven,6 -7,16 68,
+A235698,0,formula,,700000,0,"a(n-1)+least(k=0,sumdigits(j,a(n-1),10,j=k)>0)+1"
 A235699,0,recurrence,proven,2 -2 2 -1,0 1 3 7 15,
 A235700,1,recurrence,proven,2 -2 2 -1,1 2 4 8,
 A235701,0,recurrence,proven,0 7 0 -14 0 7,1 2 4 8 16 32 64,
 A235702,1,recurrence,proven,5,1 24,
 A235707,1,formula,,,,floor(n^2*log(n))
+A235776,0,series,,1 2 0 500,,"exp(sum(n=1,x^(2*n)*sum(k=1,n,1/k^2)))"
 A235789,0,recurrence,proven,0 -2 0 4 0 8,0 1 -2 0 0 8,
 A235800,1,recurrence,proven,0 2 0 -1,3 1 7 2,
+A235802,0,series,,1 1 0 500,,1/(1-x)^(2/(2-x))
 A235861,0,fraction,,terms 0,,sqrt(4729494)
+A235870,0,series,,0 1 0 20000,,"(theta(-x,-(-x)^2)^12+22*x*theta(-x,-(-x)^2)^6*theta(-x^5,-(-x^5)^2)^6+125*x^2*theta(-x^5,-(-x^5)^2)^12)/(theta(-x,-(-x)^2)*theta(-x^5,-(-x^5)^2))^2"
 A235872,1,multiplicative,,,,2^e if p=2; p^(2*floor(e/2))
+A235915,1,formula,,15000000,1,a(n-1)+(A007953(a(n-1))%5)+1
 A235916,1,constant,,,,3/sqrt(2*pi)
 A235933,1,recurrence,proven,0 1 1 0 -1 -1 0 1 1 0 -1 -1 0 1 1 0 -1 -1 0 1 1 0 -1,1 2 3 4 6 8 9 11 12 13 16 17 18 19 22 23 24 26 27 29 31 32 33,
 A235944,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,4 1 9 7 4 4 9 4 4 7 9 1,
-A235955,1,constant,,,,1/(log(pi)/log(10))
+A235955,1,constant,,,,log(10)/log(pi)
 A235988,1,recurrence,proven,2 1 -4 1 2 -1,3 18 63 144 285 486,
 A235996,0,recurrence,proven,4 -3 -4 3 2,0 0 0 0 1,

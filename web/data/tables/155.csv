@@ -8,9 +8,11 @@ A155017,0,recurrence,proven,10 90,1 1 19,
 A155020,0,recurrence,proven,2 2,1 1 3,
 A155035,1,constant,,,,log(19)/log(5)
 A155041,0,recurrence,proven,0 1 -1 0 1,1 1 2 0 1,
+A155043,0,formula,,5000000,0,1+a(n-A000005(n))
 A155044,1,constant,,,,log(19)/log(6)
 A155046,1,recurrence,proven,0 2 0 1,1 1 3 2,
 A155049,0,recurrence,proven,13 -10,1 18,
+A155051,0,series,,0 1 0 2000,,"compose(solve(A=1+x*A^2,1),x^2)*(1+x)/(1-x)"
 A155059,1,constant,,,,log(19)/log(7)
 A155060,1,constant,,,,log(19)/log(8)
 A155061,1,constant,,,,log(19)/log(9)
@@ -20,9 +22,11 @@ A155064,1,constant,,,,log(19)/log(12)
 A155065,1,constant,,,,log(19)/log(13)
 A155066,1,constant,,,,log(19)/log(14)
 A155068,1,constant,,,,log(19)/log(15)
+A155069,0,series,,0 1 0 10000,,(3-x-sqrt(1-6*x+x^2))/2
 A155073,0,recurrence,proven,12 8,1 18,
 A155079,1,constant,,,,log(19)/log(16)
 A155080,1,constant,,,,log(19)/log(17)
+A155084,0,series,,0 1 0 1000,,"1/(1-2*x*solve(A=1+x*A^2,1)-2*(x*solve(A=1+x*A^2,1))^2)"
 A155086,1,recurrence,proven,1 1 -1,5 8 18,
 A155094,1,constant,,,,log(19)/log(18)
 A155095,1,recurrence,proven,1 1 -1,4 13 21,
@@ -33,6 +37,7 @@ A155107,1,recurrence,proven,1 1 -1,23 30 76,
 A155110,0,recurrence,proven,3 -1,8 16,
 A155115,0,constant,,,,log(19)/log(20)
 A155116,0,recurrence,proven,3 3,1 2 8,
+A155117,0,formula,,70000,1 3 15,4*a(n-1)+4*a(n-2)
 A155119,0,recurrence,proven,5 5,1 4 24,
 A155120,0,recurrence,proven,4 -6 4 -1,-2 4 26 76,
 A155121,0,recurrence,proven,5 -10 10 -5 1,-3 5 57 237 677,
@@ -49,7 +54,7 @@ A155155,0,recurrence,proven,4 -3,18 58,
 A155157,0,recurrence,proven,10 10,1 9 99,
 A155158,0,recurrence,proven,1 -1 1,1 5 7,
 A155159,0,formula,,200000,,1+2*n*n!
-A155160,0,formula,,50000,,"2^n*product(k=0,floor(((n+3)-1)/2),(n+3)-2*k)"
+A155160,0,formula,,200000,,"2^n*product(k=0,floor(((n+3)-1)/2),(n+3)-2*k)"
 A155165,0,constant,,,,log(19)/log(22)
 A155166,0,constant,,,,log(19)/log(23)
 A155168,0,constant,,,,log(19)/log(24)
@@ -63,12 +68,23 @@ A155196,0,recurrence,proven,7 1,1 6 42,
 A155197,0,recurrence,proven,8 1,1 7 56,
 A155198,0,recurrence,proven,9 1,1 8 72,
 A155199,0,recurrence,proven,10 1,1 9 90,
+A155200,0,series,,0 1 0 200,,"exp(sum(n=1,2^(n^2)*x^n/n))"
+A155201,0,series,,0 1 0 200,,"exp(sum(n=1,(2^n+1)^n*x^n/n))"
+A155202,0,series,,0 1 0 200,,"exp(sum(n=1,(2^n-1)^n*x^n/n))"
+A155203,0,series,,0 1 0 100,,"exp(sum(n=1,3^(n^2)*x^n/n))"
+A155204,0,series,,0 1 0 100,,"exp(sum(n=1,(3^n+1)^n*x^n/n))"
+A155205,0,series,,0 1 0 100,,"exp(sum(n=1,(3^n-1)^n*x^n/n))"
+A155206,0,series,,0 1 0 100,,"exp(sum(n=1,(3^n-1)^n/2^(n-1)*x^n/n))"
+A155207,0,series,,0 1 0 100,,"exp(sum(n=1,4^(n^2)*x^n/n))"
+A155208,0,series,,0 1 0 100,,"exp(sum(n=1,(4^n+1)^n*x^n/n))"
+A155209,0,series,,0 1 0 100,,"exp(sum(n=1,(4^n-1)^n*x^n/n))"
+A155210,0,series,,0 1 0 100,,"exp(sum(n=1,(4^n-1)^n/3^(n-1)*x^n/n))"
 A155212,0,recurrence,proven,3 -3 1,2 7 13,
-A155213,1,formula,,20000000000,,floor(A000040(n)/9)
+A155213,1,formula,,100000000000,,floor(A000040(n)/9)
 A155449,1,recurrence,proven,1 1 -1,6 11 23,
 A155450,1,recurrence,proven,1 1 -1,5 18 28,
 A155455,0,recurrence,proven,5 16,0 1,
-A155457,0,formula,,1000,,"1+sum(k=3,n,(k-1)*A010051(k)*(floor(k^n/n)-floor((k^n-1)/n)))"
+A155457,0,formula,,3000,,"1+sum(k=3,n,(k-1)*A010051(k)*(floor(k^n/n)-floor((k^n-1)/n)))"
 A155458,0,recurrence,proven,6 25,1 1 6,
 A155459,0,recurrence,proven,7 36,1 1 7,
 A155460,0,recurrence,proven,8 49,1 1 8,
@@ -81,7 +97,7 @@ A155484,0,recurrence,proven,10042561,3169,
 A155485,0,recurrence,proven,10 -29 20,1 4 20,
 A155490,1,constant,,,,log(20)/log(6)
 A155496,1,constant,,,,log(20)/log(7)
-A155499,0,formula,,100000,,n+(n+1)^(n+2)
+A155499,0,formula,,150000,,n+(n+1)^(n+2)
 A155502,1,constant,,,,log(20)/log(8)
 A155503,1,constant,,,,log(20)/log(9)
 A155522,1,constant,,,,log(20)/log(10)
@@ -99,7 +115,7 @@ A155533,0,constant,,,,log(20)/log(22)
 A155534,0,constant,,,,log(20)/log(23)
 A155535,0,constant,,,,log(20)/log(24)
 A155536,1,constant,,,,log(21)/log(2)
-A155539,0,formula,,100000,,n^(n+3)+(n+3)^n
+A155539,0,formula,,150000,,n^(n+3)+(n+3)^n
 A155541,1,constant,,,,log(21)/log(3)
 A155542,0,recurrence,proven,8 25,2 18,
 A155543,0,recurrence,proven,4,2 4,
@@ -108,7 +124,9 @@ A155553,1,constant,,,,log(21)/log(5)
 A155554,1,constant,,,,log(21)/log(6)
 A155557,1,recurrence,proven,3 -3 1,53089 53093 53101,
 A155559,0,recurrence,proven,2,0 2,
-A155585,0,formula,,200,1,"sum(k=1,n,sum(j=0,k,(-1)^(j+1)*binomial(n+1,k-j)*j^n))"
+A155579,0,formula,,70000,2,3*(3*n-2)*a(n-1)/(n+1)
+A155585,0,formula,,500,1,"sum(k=1,n,sum(j=0,k,(-1)^(j+1)*binomial(n+1,k-j)*j^n))"
+A155587,0,series,,0 1 0 1000,,"(1+x*solve(A=1+x*A^2,1))/(1-x)"
 A155588,0,recurrence,proven,8 -17 10,1 6 28,
 A155589,0,recurrence,proven,9 -20 12,1 7 39,
 A155590,0,recurrence,proven,10 -23 14,1 8 52,
@@ -217,6 +235,7 @@ A155694,1,constant,,,,log(22)/log(3)
 A155695,1,constant,,,,log(22)/log(4)
 A155696,1,constant,,,,log(22)/log(5)
 A155697,1,constant,,,,log(22)/log(6)
+A155698,1,formula,,11,1 1 1,a(n-1)+a(n-2)^a(n-3)
 A155701,0,recurrence,proven,5 -4,3 4,
 A155734,0,recurrence,proven,3,3 1,
 A155735,1,constant,,,,log(22)/log(7)
@@ -243,6 +262,10 @@ A155791,0,constant,,,,log(22)/log(23)
 A155792,0,constant,,,,log(22)/log(24)
 A155793,1,constant,,,,log(23)/log(2)
 A155803,0,recurrence,proven,2 0 1 -2,0 0 0 1,
+A155804,0,series,,1 1 0 18,,"solve(A=sum(n=0,x^n/n!*A^(n*(n-1)/2)),1)"
+A155805,0,series,,1 1 0 17,,"solve(A=sum(n=0,x^n/n!*A^(n*(n+1)/2)),1)"
+A155806,0,series,,1 1 0 17,,"solve(A=sum(n=0,x^n/n!*A^(n^2)),1+x)"
+A155807,0,series,,1 1 0 15,,"solve(A=sum(n=0,x^n/n!*A^(n*(n+1))),1)"
 A155808,1,constant,,,,log(23)/log(3)
 A155818,1,constant,,,,log(23)/log(4)
 A155821,1,constant,,,,log(23)/log(5)
@@ -262,6 +285,7 @@ A155872,0,recurrence,proven,21 -110,2 21,
 A155876,1,constant,,,,log(23)/log(16)
 A155880,1,constant,,,,log(23)/log(17)
 A155883,1,recurrence,proven,4 -6 4 -1,1 33 173 505,
+A155884,0,formula,,1500000,,"if(isprime(n^2-n+41),n^2-n+41,a(n-40))"
 A155889,1,constant,,,,log(23)/log(18)
 A155906,1,constant,,,,log(23)/log(19)
 A155907,1,constant,,,,log(23)/log(20)
@@ -275,8 +299,9 @@ A155922,1,constant,,,,log(24)/log(3)
 A155923,1,recurrence,proven,0 0 6 0 0 -1,13 17 25 53 85 137,
 A155936,1,constant,,,,log(24)/log(4)
 A155944,0,recurrence,proven,2 1 -2,0 2 1,
-A155956,0,formula,,2000,,"sum(k=0,n,(k*n)^k)"
-A155957,0,formula,,50000,,(2*n^2)^n
+A155954,0,formula,,70,2 3 5,"least(k=a(n-1)+a(n-2)+a(n-3),isprime(k))"
+A155956,0,formula,,3000,,"sum(k=0,n,(k*n)^k)"
+A155957,0,formula,,70000,,(2*n^2)^n
 A155958,1,constant,,,,log(24)/log(5)
 A155959,1,constant,,,,log(24)/log(6)
 A155964,1,constant,,,,log(24)/log(7)
@@ -284,6 +309,7 @@ A155965,0,recurrence,proven,4 -6 4 -1,0 5 16 39,
 A155966,0,recurrence,proven,3 -3 1,8 10 16,
 A155968,0,constant,,,,1/2*log(pi)
 A155969,0,constant,,,,gamma^2
+A155970,0,constant,,,,pi/648000
 A155975,1,constant,,,,log(24)/log(8)
 A155976,1,constant,,,,log(24)/log(9)
 A155977,0,recurrence,proven,6 -15 20 -15 6 -1,0 2 40 270 1088 3250,

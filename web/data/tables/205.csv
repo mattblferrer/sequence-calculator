@@ -4,6 +4,8 @@ A205085,0,recurrence,proven,11 -10,11 151,
 A205086,0,recurrence,proven,11 -10,11 161,
 A205087,0,recurrence,proven,11 -10,11 171,
 A205088,0,recurrence,proven,11 -10,11 181,
+A205182,0,series,,1 1 1 500,,-log(cos(x)-sinh(x))
+A205183,0,series,,0 1 0 10000,,euler((2*x^1+1*x^2+1*x^3+2*x^4+1*x^5)/(1-x^5))
 A205184,1,recurrence,proven,0 1 0 0 0 -1 0 1,1 8 4 9 7 8 7 9,
 A205185,1,recurrence,proven,0 0 0 0 0 1,1 8 9 8 1 0,
 A205248,1,recurrence,proven,4 -3,16 40,
@@ -12,21 +14,77 @@ A205296,1,constant,,,,3^(1/pi)
 A205297,1,constant,,,,3^(1/e)
 A205298,1,constant,,,,exp(pi/e)
 A205299,1,constant,,,,exp(e/pi)
+A205325,0,constant,,,,"sum(2/(k+sqrt(k^2+4))-1/k,1)+gamma"
+A205326,0,constant,,,,"1/6*pi^2+sum(4/(k+sqrt(k^2+4))^2-1/k^2,1)"
+A205476,0,series,,0 1 0 500,,"exp(sum(n=1,x^n/n*product(d|n,1+n*x^d/d)))"
+A205477,1,series,,0 1 0 1000,,"x*derivative(sum(n=1,x^n/n*product(d|n,1+n*x^d/d)))"
+A205478,0,series,,0 1 0 1000,,"exp(sum(n=1,x^n/n*product(d|n,1+d*x^n)))"
+A205479,1,series,,0 1 0 2201,,"x*derivative(sum(n=1,x^n/n*product(d|n,1+d*x^n)))"
+A205480,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/n*product(d|n,(1+d*x^(n/d))^d)))"
+A205481,1,series,,0 1 0 200,,"x*derivative(sum(n=1,x^n/n*product(d|n,(1+d*x^(n/d))^d)))"
+A205482,0,series,,0 1 0 500,,"exp(sum(n=1,x^n/n*product(d|n,(1+d*x^n)^d)))"
+A205483,1,series,,0 1 0 500,,"x*derivative(sum(n=1,x^n/n*product(d|n,(1+d*x^n)^d)))"
+A205484,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/n*product(d|n,(1+d*x^d)^n)))"
+A205485,1,series,,0 1 0 200,,"x*derivative(sum(n=1,x^n/n*product(d|n,(1+d*x^d)^n)))"
+A205486,0,series,,0 1 0 100,,"exp(sum(n=1,x^n/n/product(d|n,(1-d*x^(n/d))^d)))"
+A205487,1,series,,0 1 0 100,,"x*derivative(sum(n=1,x^n/n/product(d|n,(1-d*x^(n/d))^d)))"
+A205488,0,series,,0 1 0 500,,"exp(sum(n=1,x^n/n/product(d|n,(1-d*x^n)^d)))"
+A205489,1,series,,0 1 0 500,,"x*derivative(sum(n=1,x^n/n/product(d|n,(1-d*x^n)^d)))"
+A205490,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/n/product(d|n,(1-d*x^d)^n)))"
+A205491,1,series,,0 1 0 200,,"x*derivative(sum(n=1,x^n/n/product(d|n,(1-d*x^d)^n)))"
 A205492,0,recurrence,proven,7 -17 12 15 -26 3 13 -5 -2 1,1 7 31 109 334 937 2475 6267 15393 36976,
+A205498,0,series,,0 1 0 20,,"solve(A=exp(sum(n=1,x^n/n*product(d|n,A(n*x^d/d)))),1+x)"
+A205499,0,series,,0 1 0 200,,"solve(A=exp(sum(n=1,x^n/n*product(d|n,A(d*x^n)))),1+x)"
+A205500,0,series,,0 1 0 200,,"solve(A=exp(sum(n=1,x^n/n*product(d|n,A(d*x^n)^d))),1+x)"
+A205501,0,series,,0 1 0 27,,"solve(A=exp(sum(n=1,x^n/n*product(d|n,A(d*x^d)^n))),1)"
+A205502,0,series,,0 1 0 19,,"solve(A=exp(sum(n=1,x^n/n*product(d|n,A(d*x^(n/d))^d))),1+x)"
+A205503,0,series,,0 1 0 500,,"exp(sum(n=1,x^n/n*exp(sum(k=1,binomial(2*n*k,n*k)*x^(n*k)/k))))"
+A205504,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/n*exp(sum(k=1,binomial(2*n*k,n*k)/2*x^(n*k)/k))))"
 A205505,1,formula,,2000,,F(n*(n+1))/F(n)
 A205527,1,constant,,,,pi^(e/pi)
 A205528,1,constant,,,,pi^(pi/e)
+A205543,1,series,,0 1 0 200,,x*derivative(A000110)/A000110
+A205569,0,series,,1 1 0 1000,,1/(1+x^2-2*x*cosh(x))
+A205570,0,series,,1 1 0 500,,1/sqrt(1+x^2-2*x*cosh(x))
+A205571,0,series,,1 1 0 1000,,1/(1-x*cosh(x))
+A205572,0,series,,1 1 0 500,,1/(cos(x)-sinh(x))
+A205576,0,series,,1 1 0 500,,1/(cos(x)-x*cosh(x))
 A205579,0,recurrence,proven,0 1 1,1 1 2 2 3 4 5 7 9 13 17 22 29,
+A205580,0,series,,1 1 0 500,,1/(cos(x)-sin(x)*cosh(x))
+A205591,1,formula,,15000000,1,a(floor((2*n-1)/3))+a(floor(2*n/3))
+A205633,0,series,,0 1 0 2000000,,"theta(x^3,x^7)"
 A205644,1,recurrence,proven,1 0 0 0 0 0 0 0 6 -6 0 0 0 0 0 0 0 -1 1,0 25 36 205 252 273 328 705 748 861 988 1045 1968 2233 2352 2665 4836 5085 5740,
 A205646,0,recurrence,proven,4 -3,17 19,
 A205650,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,1 6 8 6 1 9 8 3 1 3 8 9,
 A205651,1,recurrence,proven,0 0 0 0 0 1,1 6 5 4 9 0,
 A205672,1,recurrence,proven,1 0 0 0 0 0 0 0 6 -6 0 0 0 0 0 0 0 -1 1,0 87 112 184 235 376 451 595 660 987 1440 1575 1971 2256 3055 3484 4312 4687 6580,
 A205769,1,constant,,,,phi^2/(1+1/phi^2-1/phi)
-A205770,0,formula,,200000,,"round(root(100,5)^n)"
+A205770,0,formula,,300000,,"round(root(100,5)^n)"
+A205772,0,series,,0 1 0 200,,"solve(A=1/product(n=1,1-2*x^n*A(x^n)),1+2*x)"
+A205773,0,series,,0 1 0 200,,"solve(A=1/product(n=1,1-3*x^n*A(x^n)),1+3*x)"
+A205774,0,series,,0 1 0 200,,"solve(A=1/product(n=1,1-x^n*A(x^n)^3),1+x)"
+A205775,0,series,,0 1 0 200,,"solve(A=1/product(n=1,1-x^n*A(x^n)^n),1+x)"
+A205777,0,series,,0 1 0 1000,,"solve(A=1/product(n=1,1-x^n/A(x^n)^n),1+x)"
+A205797,0,series,,0 1 0 3200,,"exp(sum(n=1,A000203(n)^4*x^n/n))"
+A205799,0,series,,1 1 0 2000,,"exp(sum(n=1,x^(n*(n+1)/2)/(n*(n+1)/2)!))"
+A205800,0,series,,1 1 0 2000,,"exp((theta(x,x)-1)/2)"
+A205801,0,series,,1 1 0 2000,,"exp(sum(n=1,x^(n^2)/n^2))"
+A205802,0,series,,1 1 0 2000,,"1/sum(n=0,(-x)^(n^2)/(n^2)!)"
+A205803,1,series,,1 1 0 2000,,"-log(sum(n=0,(-x)^(n*(n+1)/2)/(n*(n+1)/2)!))"
+A205804,1,series,,1 1 0 2000,,"-log(sum(n=0,(-x)^(n^2)/(n^2)!))"
+A205808,0,series,,0 1 0 2000000,,"theta(x^7,x^11)"
+A205809,0,series,,0 1 0 2000000,,"sum(n=0,x^(9*n^2+4*n))+sum(n=1,x^(9*n^2-4*n))"
+A205811,0,series,,0 1 0 500,,"product(n=1,((1-x^n)/(1-(n+1)^n*x^n))^(1/n))"
+A205814,0,series,,0 1 0 500,,"product(n=1,((1-2^n*x^n)/(1-(n+2)^n*x^n))^(1/n))"
 A205824,1,formula,,50000,,(3*n)!/(3*n*n!*(n+1)!)
 A205825,0,formula,,200000,,n!/ceiling(n/2)!
+A205826,-1,series,,0 1 1 10000,,(eta(x)*eta(x^6)*eta(x^10)*eta(x^15)/(eta(x^2)*eta(x^3)*eta(x^5)*eta(x^30)))^3
 A205885,0,constant,,,,Gamma(2/3)/6
-A205955,1,formula,,10000000000,,A000040(n)*(A000040(n+2)-A000040(n+1))
+A205886,1,series,,1 1 0 200,,reverse(x-arctanh(x)^2)
+A205955,1,formula,,20000000000,,A000040(n)*(A000040(n+2)-A000040(n+1))
 A205960,1,recurrence,proven,1 0 0 0 0 0 0 0 10 -10,1 11 3 13 5 15 7 17 9 19 29 39 49 59 69 79 89 99,
 A205961,0,recurrence,proven,1 4 -8 0 32,1 1 5 1 13,
+A205962,-1,series,,0 1 1 10000,,(eta(x^2)*eta(x^3)*eta(x^10)*eta(x^15)/(eta(x)*eta(x^5)*eta(x^6)*eta(x^30)))^2
+A205977,-1,series,,0 1 1 10000,,eta(x^3)*eta(x^5)*eta(x^6)*eta(x^10)/(eta(x)*eta(x^2)*eta(x^15)*eta(x^30))
+A205987,0,series,,0 1 0 2000000,,"sum(n=0,x^(9*n^2+8*n))+sum(n=1,x^(9*n^2-8*n))"
+A205988,0,series,,0 1 0 2000000,,"theta(x,x^9)"
