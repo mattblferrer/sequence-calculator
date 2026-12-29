@@ -108,9 +108,9 @@ description.
 | `finish` | only the commits of `finish.py` and `full_check.py`, and the pull requests of full checks |
 
 - After the area comes a verb with a capital, such as Add, Fix, Remove or Speed up. There is no period at the end.
-- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`. If none fits, it is
-  what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20). Those about a family always have
-  one. The others have one if anything fits.
+- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`, or a subtask such as
+  `(P9.11.1)`. If none fits, it is what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20).
+  Those about a family always have one. The others have one if anything fits.
 - Leave the titles of merge commits as Git and GitHub write them.
 
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
@@ -323,7 +323,12 @@ it in WSL. GitHub Actions runs both.
   terms in entries, listed in `tools/wrong_terms.csv`. See D24, D25, D28, D29, D31 and D33.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
-- Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
+- Refer to things by ID: P7.4 is a step in the checklist, P9.11.1 a subtask, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
+- Every open subtask in `docs/CHECKLIST.md` has its own ID (such as `P9.11.1`), is scoped to **one pull request**, and is
+  tagged with **one effort level** (`Light`, `Standard`, or `Deep`), mapped there to recommended OpenAI, Anthropic, and
+  Google models (D34). Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
+  steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each (and keep families after
+  batch 1 to one batch per pull request).
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.

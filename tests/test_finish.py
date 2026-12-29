@@ -232,7 +232,8 @@ def test_steps():
 def test_titles():
     long = "num: Add " + "x" * 63
     for good in ("CD: Add 7,428 constants from OEIS expressions (P9.3)", "FM-1: Add formulas (P9.1, P9.4)",
-                 "LR: Fix the start of a recurrence (LR-12)", "MU: Fix a term (A000005, D20)", "num: Speed up x",
+                 "VS: Add value-search engine (P9.11.1)", "LR: Fix the start of a recurrence (LR-12)",
+                 "MU: Fix a term (A000005, D20)", "num: Speed up x",
                  "native: Add x (P8.1)", "web: Add x (P10.1)", 'Revert "anything at all."', long):
         assert titles.mistake(good) is None, good
     for bad in ("Add 7,428 constants", "Formulas: sign(x)", "XY: Add a family (P9.3)", "cd: Add a constant (P9.3)",
@@ -241,7 +242,7 @@ def test_titles():
         assert titles.mistake(bad), bad
     # those about a family need an ID at the end
     for bad in ("CD: Add constants", "CD: Add constants P9.3", "CD: Add constants (P9)", "CD (P9.3): Add constants",
-                "CD: Add constants (XY-1)", "CD: Add constants (A45)"):
+                "CD: Add constants (P9.11.1.1)", "CD: Add constants (XY-1)", "CD: Add constants (A45)"):
         assert titles.mistake(bad), bad
 
 
