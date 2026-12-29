@@ -37,42 +37,80 @@ BigInt big_pow(BigInt base, ll exponent, Limits &limits) {
 
 // ---- Lehmer's version of Euclid's algorithm ----
 // Knuth, "The Art of Computer Programming", volume 2, section 4.5.2, algorithm L. The quotients are nearly always small,
-// and the first digits of a and b already tell what they are, for as long as rounding them can't matter.
+// and the leading bits of a and b already tell what they are, for as long as rounding them can't matter.
 
-// The first 18 digits of the larger number a, and the digits of x at the same places
-static pair<ll, ll> leading_digits(const BigInt &a, const BigInt &b) {
-    ll factor = 1;  // moves the digits up, so that the highest limb is full
-    while (a.a.back() * factor * 10 < BigInt::BASE) factor *= 10;
+static constexpr ll STEP_LIMIT = 4000000000LL;  // safe in signed apply ((|p|+|q|) * BASE < LLONG_MAX) and unsigned matrix update
+
+// The top 63 bits of a (in [2^62, 2^63)) and the corresponding bits of b, without division.
+static pair<ull, ull> leading_bits(const BigInt &a, const BigInt &b) {
     const size_t top = a.a.size() - 1;
-    auto digits = [&](const BigInt &x) {
-        auto limb = [&](size_t i) { return i < x.a.size() ? (ll)x.a[i] : 0LL; };
-        const ll low = top >= 2 ? limb(top - 2) : 0;
-        return (limb(top) * BigInt::BASE + limb(top - 1)) * factor + low / (BigInt::BASE / factor);
+    const u128 base = (u128)BigInt::BASE;
+    auto limb = [](const BigInt &x, size_t i) -> u128 { return i < x.a.size() ? (u128)(unsigned)x.a[i] : 0; };
+    const u128 ah = (limb(a, top) * base + limb(a, top - 1)) * base + (top >= 2 ? limb(a, top - 2) : 0);
+    const u128 bh = (limb(b, top) * base + limb(b, top - 1)) * base + (top >= 2 ? limb(b, top - 2) : 0);
+    const ull hi = (ull)(ah >> 64);
+    const int bits = hi ? 128 - __builtin_clzll(hi) : 64 - __builtin_clzll((ull)ah);
+    const int shift = bits - 63;
+    if (shift > 0) return {(ull)(ah >> shift), (ull)(bh >> shift)};
+    return {(ull)ah, (ull)bh};
+}
+
+// Unrolled 2-step unsigned Lehmer (GMP hgcd2 style). At most 47 steps fit below STEP_LIMIT (F_48 > 4 * 10^9).
+static EuclidSteps euclid_steps_into(const BigInt &a, const BigInt &b, ll *out_q, int &out_n) {
+    EuclidSteps res;
+    out_n = 0;
+    if (a.a.size() < 2 || b.a.size() + 1 < a.a.size()) return res;
+    auto [ah, bh] = leading_bits(a, b);
+    // Invariant: true a' = u0*a - v0*b in (ah - v0, ah + u0), true b' = -u1*a + v1*b in (bh - u1, bh + v1).
+    ull u0 = 1, v0 = 0, u1 = 0, v1 = 1;
+    int count = 0;
+    auto next_quotient = [](ull n_min, ull d_max, ull n_max, ull d_min) -> ull {
+        if (n_min < d_max) return 0;
+        if (n_min - d_max < d_max) return n_max - d_min < d_min ? 1 : 0;
+        if (n_min - 2 * d_max < d_max) return n_max - 2 * d_min < d_min ? 2 : 0;
+        const ull q = n_min / d_max;
+        return n_max - q * d_min < d_min ? q : 0;
     };
-    return {digits(a), digits(b)};
+    while (true) {
+        if (bh <= u1 || ah < v0) break;
+        ull q = next_quotient(ah - v0, bh + v1, ah + u0, bh - u1);
+        if (q == 0 || q >= (ull)STEP_LIMIT) break;
+        const u128 nu0 = (u128)u0 + (u128)q * u1, nv0 = (u128)v0 + (u128)q * v1;
+        if (nu0 >= (u128)STEP_LIMIT || nv0 >= (u128)STEP_LIMIT) break;
+        u0 = (ull)nu0, v0 = (ull)nv0;
+        ah -= q * bh;
+        if (out_q) out_q[out_n] = (ll)q;
+        out_n++;
+        count++;
+
+        if (ah <= v0 || bh < u1) break;
+        q = next_quotient(bh - u1, ah + u0, bh + v1, ah - v0);
+        if (q == 0 || q >= (ull)STEP_LIMIT) break;
+        const u128 nu1 = (u128)u1 + (u128)q * u0, nv1 = (u128)v1 + (u128)q * v0;
+        if (nu1 >= (u128)STEP_LIMIT || nv1 >= (u128)STEP_LIMIT) break;
+        u1 = (ull)nu1, v1 = (ull)nv1;
+        bh -= q * ah;
+        if (out_q) out_q[out_n] = (ll)q;
+        out_n++;
+        count++;
+    }
+    if (count == 0) return res;
+    if (count & 1) return {-(ll)u1, (ll)v1, (ll)u0, -(ll)v0};
+    return {(ll)u0, -(ll)v0, -(ll)u1, (ll)v1};
 }
 
 EuclidSteps euclid_steps(const BigInt &a, const BigInt &b, vector<ll> *quotients) {
-    EuclidSteps now;
-    if (a.a.size() < 2 || b.a.size() + 1 < a.a.size()) return now;
-    auto [high, low] = leading_digits(a, b);
-    while (low + now.r != 0 && low + now.s != 0) {
-        const ll quotient = (high + now.p) / (low + now.r);
-        if (quotient != (high + now.q) / (low + now.s)) break;
-        const __int128 r = now.p - (__int128)quotient * now.r, s = now.q - (__int128)quotient * now.s;
-        if (max(r < 0 ? -r : r, s < 0 ? -s : s) >= BigInt::BASE) break;
-        now = {now.r, now.s, (ll)r, (ll)s};
-        if (quotients) quotients->push_back(quotient);
-        const ll rest = high - quotient * low;
-        high = low;
-        low = rest;
-    }
-    return now;
+    ll found[64];
+    int count = 0;
+    const EuclidSteps steps = euclid_steps_into(a, b, quotients ? found : nullptr, count);
+    if (quotients && count > 0) quotients->insert(quotients->end(), found, found + count);
+    return steps;
 }
 
 void EuclidSteps::apply(BigInt &a, BigInt &b, Limits &limits) const {
     const size_t size = max(a.a.size(), b.a.size());
     limits.tick(20 + 8 * (ll)size);  // with the steps that led to it
+    constexpr ll base = BigInt::BASE;
     auto combined = [&](ll x, ll y) {
         x *= a.sign;
         y *= b.sign;
@@ -84,10 +122,9 @@ void EuclidSteps::apply(BigInt &a, BigInt &b, Limits &limits) const {
             for (size_t i = 0; i < size || carry > 0; i++) {
                 if (i < a.a.size()) carry += sign * x * a.a[i];
                 if (i < b.a.size()) carry += sign * y * b.a[i];
-                ll digit = carry % BigInt::BASE;
-                if (digit < 0) digit += BigInt::BASE;
-                carry = (carry - digit) / BigInt::BASE;
-                result.a.push_back((int)digit);
+                const ll q = carry / base, digit = carry - q * base, neg = digit >> 63;
+                result.a.push_back((int)(digit + (neg & base)));
+                carry = q + neg;
             }
             result.sign = sign;
             if (carry == 0) break;
@@ -98,6 +135,33 @@ void EuclidSteps::apply(BigInt &a, BigInt &b, Limits &limits) const {
     BigInt next = combined(p, q);
     b = combined(r, s);
     a = std::move(next);
+}
+
+// Single-pass in-place update for non-negative a >= b > 0 where steps was computed from (a, b),
+// so both results are guaranteed non-negative.
+static void apply_nonnegative_inplace(const EuclidSteps &steps, BigInt &a, BigInt &b, Limits &limits) {
+    const size_t na = a.a.size();
+    limits.tick(20 + 8 * (ll)na);
+    if (b.a.size() < na) b.a.resize(na);
+    int *ap = a.a.data(), *bp = b.a.data();
+    const ll p = steps.p, q = steps.q, r = steps.r, s = steps.s;
+    constexpr ll base = BigInt::BASE;
+    ll ca = 0, cb = 0;
+    for (size_t i = 0; i < na; i++) {
+        const ll ai = ap[i], bi = bp[i];
+        ca += p * ai + q * bi;
+        cb += r * ai + s * bi;
+        const ll qa = ca / base, da = ca - qa * base, nega = da >> 63;
+        ap[i] = (int)(da + (nega & base));
+        ca = qa + nega;
+        const ll qb = cb / base, db = cb - qb * base, negb = db >> 63;
+        bp[i] = (int)(db + (negb & base));
+        cb = qb + negb;
+    }
+    while (ca > 0) a.a.push_back((int)(ca % base)), ca /= base;
+    while (cb > 0) b.a.push_back((int)(cb % base)), cb /= base;
+    a.trim();
+    b.trim();
 }
 
 namespace {
@@ -116,34 +180,75 @@ struct Matrix {  // the product of {{q, 1}, {1, 0}} over some quotients q, which
                  negative != m.negative};
     }
 };
+
+// Compact quotient buffer: stores almost all quotients as plain 64-bit integers and only uses BigInt for huge ones.
+struct QuotientList {
+    static constexpr ll BIG_MARK = LLONG_MIN;
+    vector<ll> small;
+    vector<BigInt> big;
+
+    size_t size() const { return small.size(); }
+    void push_big(BigInt &&v) {
+        if (v.fits_ll() && v.to_ll() != BIG_MARK) small.push_back(v.to_ll());
+        else small.push_back(BIG_MARK), big.push_back(std::move(v));
+    }
+    bool back_is_one() const { return small.back() == 1; }
+    BigInt pop_back_big() {
+        const ll v = small.back();
+        small.pop_back();
+        if (v != BIG_MARK) return BigInt(v);
+        BigInt out = std::move(big.back());
+        big.pop_back();
+        return out;
+    }
+    vector<Num> to_nums() && {
+        vector<Num> out;
+        out.reserve(small.size());
+        size_t big_index = 0;
+        for (const ll v : small) {
+            if (v != BIG_MARK) out.emplace_back(v);
+            else out.emplace_back(std::move(big[big_index++]));
+        }
+        return out;
+    }
+};
 }  // namespace
 
-static constexpr size_t LONG_ENOUGH = 400;  // limbs, from where splitting the numbers is faster than Lehmer alone
+static constexpr size_t LONG_ENOUGH = 120;  // limbs, from where splitting the numbers is faster than Lehmer alone
 
-// a * x + b * y for non-negative a, b and 0 <= x, y < BASE
-static BigInt linear_combine(const BigInt &a, ll x, const BigInt &b, ll y) {
-    const size_t n = max(a.a.size(), b.a.size());
-    BigInt res;
-    res.a.reserve(n + 2);
-    ull carry = 0;
-    for (size_t i = 0; i < n || carry > 0; i++) {
-        if (i < a.a.size()) carry += (ull)x * a.a[i];
-        if (i < b.a.size()) carry += (ull)y * b.a[i];
-        res.a.push_back((int)(carry % BigInt::BASE));
-        carry /= BigInt::BASE;
+// In-place (u, v) = (x*u + z*v, y*u + w*v) for non-negative u, v and 0 <= x, y, z, w < STEP_LIMIT.
+static void combine_pair_inplace(BigInt &u, BigInt &v, ull x, ull y, ull z, ull w) {
+    const size_t n = max(u.a.size(), v.a.size());
+    u.a.reserve(n + 2);
+    v.a.reserve(n + 2);
+    if (u.a.size() < n) u.a.resize(n);
+    if (v.a.size() < n) v.a.resize(n);
+    int *up = u.a.data(), *vp = v.a.data();
+    constexpr ull base = (ull)BigInt::BASE;
+    ull cu = 0, cv = 0;
+    for (size_t i = 0; i < n; i++) {
+        const ull ui = (unsigned)up[i], vi = (unsigned)vp[i];
+        cu += x * ui + z * vi;
+        cv += y * ui + w * vi;
+        up[i] = (int)(cu % base);
+        cu /= base;
+        vp[i] = (int)(cv % base);
+        cv /= base;
     }
-    res.trim();
-    return res;
+    while (cu > 0) u.a.push_back((int)(cu % base)), cu /= base;
+    while (cv > 0) v.a.push_back((int)(cv % base)), cv /= base;
+    u.trim();
+    v.trim();
 }
 
 // Multiplies matrix on the right by the inverse of steps, which is {{s, -q}, {-r, p}} or its negative.
 static void append_euclid_steps(Matrix &matrix, const EuclidSteps &steps, Limits &limits) {
-    limits.tick(4 * (1 + (ll)matrix.a.a.size()));
+    limits.tick(4 * (1 + (ll)max(matrix.a.a.size(), matrix.b.a.size())));
     const bool odd = steps.q > 0;  // q alternates sign with each step: positive after an odd number of steps
-    const ll sign = odd ? -1 : 1, x = sign * steps.s, y = -sign * steps.q, z = -sign * steps.r, w = sign * steps.p;
-    BigInt na = linear_combine(matrix.a, x, matrix.b, z), nb = linear_combine(matrix.a, y, matrix.b, w);
-    BigInt nc = linear_combine(matrix.c, x, matrix.d, z), nd = linear_combine(matrix.c, y, matrix.d, w);
-    matrix.a = std::move(na), matrix.b = std::move(nb), matrix.c = std::move(nc), matrix.d = std::move(nd);
+    const ll sign = odd ? -1 : 1;
+    const ull x = (ull)(sign * steps.s), y = (ull)(-sign * steps.q), z = (ull)(-sign * steps.r), w = (ull)(sign * steps.p);
+    combine_pair_inplace(matrix.a, matrix.b, x, y, z, w);
+    combine_pair_inplace(matrix.c, matrix.d, x, y, z, w);
     matrix.negative ^= odd;
 }
 
@@ -168,11 +273,12 @@ static pair<BigInt, BigInt> apply_steps_split(const BigInt &a, const BigInt &b, 
 }
 
 // One division, or several steps at once. b > 0. The matrix can be empty.
-static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *matrix, Limits &limits) {
-    vector<ll> found;
-    if (const EuclidSteps steps = a < b ? EuclidSteps() : euclid_steps(a, b, &found); steps.q != 0) {
-        steps.apply(a, b, limits);
-        quotients.insert(quotients.end(), found.begin(), found.end());
+static void short_steps(BigInt &a, BigInt &b, QuotientList &quotients, Matrix *matrix, Limits &limits) {
+    ll found[64];
+    int count = 0;
+    if (const EuclidSteps steps = a < b ? EuclidSteps() : euclid_steps_into(a, b, found, count); steps.q != 0) {
+        apply_nonnegative_inplace(steps, a, b, limits);
+        quotients.small.insert(quotients.small.end(), found, found + count);
         if (matrix) append_euclid_steps(*matrix, steps, limits);
         return;
     }
@@ -184,7 +290,7 @@ static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *ma
         rest += b;
     }
     if (matrix) matrix->append(quotient);
-    quotients.push_back(std::move(quotient));
+    quotients.push_big(std::move(quotient));
     a = std::move(b);
     b = std::move(rest);
 }
@@ -193,7 +299,7 @@ static void short_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *ma
 // of these steps (Knuth and Schoenhage). At the end of that, some can be wrong. All are right exactly if a > b >= 0 still
 // holds for the whole numbers, at the end and so also after each step before, because then every quotient was the only
 // possible one. Only builds "out" when it is not null, so the top level skips matrix-matrix multiplications.
-static void half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matrix *out, Limits &limits) {
+static void half_of_the_steps(BigInt &a, BigInt &b, QuotientList &quotients, Matrix *out, Limits &limits) {
     Matrix matrix;
     const size_t end = a.a.size() / 2 + 1, initial_half = a.a.size() / 2 + 2;
     while (b.a.size() > end) {
@@ -205,42 +311,56 @@ static void half_of_the_steps(BigInt &a, BigInt &b, vector<Num> &quotients, Matr
         const size_t take = min(2 * (size - end) + 2, min(initial_half, size - 4));
         const int unused = (int)(size - take);
         BigInt first_a = a.shift(-unused), first_b = b.shift(-unused);
-        vector<Num> found;
+        const size_t mark = quotients.size();
         Matrix steps;
-        half_of_the_steps(first_a, first_b, found, &steps, limits);
+        half_of_the_steps(first_a, first_b, quotients, &steps, limits);
         auto [next_a, next_b] = apply_steps_split(a, b, first_a, first_b, unused, steps, limits);
         const auto is_wrong = [&] {
             if (next_b.sign < 0 || next_a <= next_b) return true;
-            return next_b.is_zero() && found.back() == Num(1);  // before this step, both numbers were the same
+            return next_b.is_zero() && quotients.back_is_one();  // before this step, both numbers were the same
         };
-        while (!found.empty() && is_wrong()) {  // takes the last step back
-            const BigInt q = found.back().to_big();
-            found.pop_back();
+        while (quotients.size() > mark && is_wrong()) {  // takes the last step back
+            const BigInt q = quotients.pop_back_big();
             tie(next_a, next_b) = make_pair(next_a * q + next_b, next_a);
             tie(steps.a, steps.b) = make_pair(steps.b, steps.a - steps.b * q);
             tie(steps.c, steps.d) = make_pair(steps.d, steps.c - steps.d * q);
             steps.negative = !steps.negative;
         }
-        if (found.empty()) {
+        if (quotients.size() == mark) {
             short_steps(a, b, quotients, out ? &matrix : nullptr, limits);
             continue;
         }
         a = std::move(next_a);
         b = std::move(next_b);
         if (out) matrix.append(steps, limits);
-        quotients.insert(quotients.end(), found.begin(), found.end());
     }
     if (out) *out = std::move(matrix);
 }
 
-vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits) {
-    vector<Num> quotients;
+static QuotientList collect_euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits) {
+    QuotientList quotients;
+    if (a.a.size() >= 16) quotients.small.reserve(min(most, a.a.size() * 20));
     while (quotients.size() < most && !b.is_zero()) {
         const bool similar = b.a.size() > a.a.size() / 2 + 1;  // otherwise there would be no step
         if (a.sign > 0 && b < a && similar && b.a.size() >= LONG_ENOUGH) half_of_the_steps(a, b, quotients, nullptr, limits);
         else short_steps(a, b, quotients, nullptr, limits);
     }
     return quotients;
+}
+
+vector<Num> euclid_quotients(BigInt a, BigInt b, size_t most, Limits &limits) {
+    return collect_euclid_quotients(std::move(a), std::move(b), most, limits).to_nums();
+}
+
+ll euclid_length(BigInt a, BigInt b, Limits &limits) {
+    if (b.is_zero()) return 0;
+    if (a.sign > 0 && b.sign > 0 && a.fits_ll() && b.fits_ll()) {
+        limits.tick(10);
+        ll x = a.to_ll(), y = b.to_ll(), count = 0;
+        while (y != 0) count++, x = exchange(y, x % y);
+        return count;
+    }
+    return (ll)collect_euclid_quotients(std::move(a), std::move(b), SIZE_MAX, limits).size();
 }
 
 // Whether a - b >= BASE^end for a >= b >= 0, without allocating a - b
@@ -263,29 +383,37 @@ static bool diff_at_least(const BigInt &a, const BigInt &b, size_t end) {
 // Returns false once a - b < BASE^end, where no further step can keep both numbers >= BASE^end.
 static bool guarded_step(BigInt &a, BigInt &b, size_t end, Matrix *matrix, Limits &limits) {
     if (!diff_at_least(a, b, end)) return false;
-    if (const EuclidSteps steps = euclid_steps(a, b); steps.q != 0) {
-        // Check r * a + s * b first; if it stays >= BASE^end, apply without copying a and b.
-        const size_t size = max(a.a.size(), b.a.size());
-        auto combine = [&](ll x, ll y) {
-            BigInt result;
-            result.a.reserve(size + 1);
-            ll carry = 0;
-            for (size_t i = 0; i < size || carry > 0; i++) {
-                if (i < a.a.size()) carry += x * a.a[i];
-                if (i < b.a.size()) carry += y * b.a[i];
-                ll digit = carry % BigInt::BASE;
-                if (digit < 0) digit += BigInt::BASE;
-                carry = (carry - digit) / BigInt::BASE;
-                result.a.push_back((int)digit);
+    int unused_count = 0;
+    if (const EuclidSteps steps = euclid_steps_into(a, b, nullptr, unused_count); steps.q != 0) {
+        // Check r * a + s * b first; if it stays >= BASE^end, update a in place without copying b twice.
+        const size_t na = a.a.size(), nb = b.a.size();
+        constexpr ll base = BigInt::BASE;
+        limits.tick(20 + 8 * (ll)na);
+        const int *ap = a.a.data(), *bp = b.a.data();
+        BigInt next_b;
+        next_b.a.resize_uninit(na + 1);
+        int *nbp = next_b.a.data();
+        ll cb = 0;
+        for (size_t i = 0; i < na; i++) {
+            cb += steps.r * (ll)ap[i] + (i < nb ? steps.s * (ll)bp[i] : 0);
+            const ll q = cb / base, d = cb - q * base, neg = d >> 63;
+            nbp[i] = (int)(d + (neg & base));
+            cb = q + neg;
+        }
+        nbp[na] = (int)cb;
+        next_b.trim();
+        if (next_b.a.size() > end) {
+            int *amut = a.a.data();
+            ll ca = 0;
+            for (size_t i = 0; i < na; i++) {
+                ca += steps.p * (ll)amut[i] + (i < nb ? steps.q * (ll)bp[i] : 0);
+                const ll q = ca / base, d = ca - q * base, neg = d >> 63;
+                amut[i] = (int)(d + (neg & base));
+                ca = q + neg;
             }
-            result.trim();
-            return result;
-        };
-        limits.tick(20 + 8 * (ll)size);
-        BigInt nb = combine(steps.r, steps.s);
-        if (nb.a.size() > end) {
-            a = combine(steps.p, steps.q);
-            b = std::move(nb);
+            while (ca > 0) a.a.push_back((int)(ca % base)), ca /= base;
+            a.trim();
+            b = std::move(next_b);
             if (matrix) append_euclid_steps(*matrix, steps, limits);
             return true;
         }
@@ -365,8 +493,9 @@ BigInt big_gcd(BigInt a, BigInt b, Limits &limits) {
             hgcd(a, b, nullptr, limits);
             if (b.is_zero()) break;
         }
-        if (const EuclidSteps steps = euclid_steps(a, b); steps.q != 0) {
-            steps.apply(a, b, limits);
+        int unused_count = 0;
+        if (const EuclidSteps steps = euclid_steps_into(a, b, nullptr, unused_count); steps.q != 0) {
+            apply_nonnegative_inplace(steps, a, b, limits);
             continue;
         }
         tick_division(a, b, limits);

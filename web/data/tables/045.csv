@@ -1,18 +1,34 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A045379,0,series,,1 1 0 1000,,exp(4*x+exp(x)-1)
+A045412,1,formula,,7000000,3,"if(used(n),a(n-1)+1,a(n-1)+3)"
+A045478,-1,series,,0 1 1 2000,,(1+x*32*(eta(x^2)/eta(x))^24+x^2*(64*(eta(x^2)/eta(x))^24)^2)/(eta(x^2)/eta(x))^24
+A045479,-1,series,,0 1 1 5000,,x*16+(eta(x)/eta(x^2))^24
+A045481,-1,series,,0 1 1 5000,,x*9+(eta(x)/eta(x^3))^12
+A045482,-1,series,,0 1 1 5000,,x*10+(eta(x)/eta(x^5))^6+x^2*125/(eta(x)/eta(x^5))^6
+A045483,-1,series,,0 1 1 10000,,x*7+(eta(x)/eta(x^5))^6
+A045485,-1,series,,0 1 1 5000,,x*(-5)+(eta(x^2)*eta(x^3)/(eta(x)*eta(x^6)))^12
+A045486,-1,series,,0 1 1 10000,,x*8+(eta(x)*eta(x^3)/(eta(x^2)*eta(x^6)))^6
+A045487,-1,series,,0 1 1 10000,,x*5+(eta(x)*eta(x^2)/(eta(x^3)*eta(x^6)))^4
+A045488,-1,series,,0 1 1 10000,,x*6+eta(x)^5*eta(x^3)/(eta(x^2)*eta(x^6)^5)
+A045489,-1,series,,0 1 1 5000,,x*(-7)+((eta(x)/eta(x^7))^4+x*7)^2/(eta(x)/eta(x^7))^4
+A045490,-1,series,,0 1 1 10000,,x*(-4)+(eta(x^2)*eta(x^4)/(eta(x)*eta(x^8)))^8
 A045496,1,recurrence,proven,1,1 1 3 1 20 24 63 288 1,
 A045497,1,recurrence,proven,1,1 2 4 1 25 25 64 289 1,
 A045502,0,recurrence,proven,99 -99 1,0 40 3960,
 A045513,0,recurrence,proven,1 2 0 -1 -4 -1 0 3 6 1 0 -4 -5 -5 0 5 5 4 0 -1 -6 -3 0 1 4 1 0 -2 -1 1,1 1 3 5 10 15 27 39 63 90 135 187 270 364 505 670 902 1173 1545 1976 2550 3218 4081 5083 6357 7825 9659 11772 14366 17342,
+A045529,0,formula,,14,1,5*a(n-1)^3-3*a(n-1)
 A045543,0,recurrence,proven,24 -240 1280 -3840 6144 -4096,1 24 336 3584 32256 258048,
+A045545,0,formula,,3000,1,"sum(k=0,n-1,if(gcd(k,n)=1,a(k),0))"
 A045572,1,recurrence,proven,1 0 0 1 -1,1 3 7 9 11,
 A045618,0,recurrence,proven,6 -13 12 -4,1 6 23 72,
-A045621,0,formula,,2000000,,2^n-A001405(n)
+A045621,0,formula,,3000000,,2^n-A001405(n)
 A045623,0,recurrence,proven,4 -4,1 2 5,
 A045624,1,recurrence,proven,17 -102 272 -272,1 11 101 851,
 A045651,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 16 128 688 2944 10448 31616 83824 199424,
 A045661,1,formula,,,,"proddiv(k,n,n/k+k)"
-A045754,0,formula,,20000,,"product(k=0,n-1,7*k+1)"
-A045755,0,formula,,20000,,"product(k=0,n-1,8*k+1)"
+A045754,0,formula,,100000,,"product(k=0,n-1,7*k+1)"
+A045755,0,formula,,100000,,"product(k=0,n-1,8*k+1)"
+A045756,0,series,,1 1 0 2000,,(1-9*x)^(-1/9)
 A045771,1,multiplicative,,,,1 if p=2; (e+1)*p^e+2*(1+(e*p-e-1)*p^e)/(p-1)^2
 A045794,1,recurrence,proven,0 0 3 0 0 1 0 0 1,1 1 1 3 3 4 9 11 13,
 A045797,1,recurrence,proven,1 0 0 1 -1,1 3 7 9 21,
@@ -24,8 +40,15 @@ A045803,1,recurrence,proven,1 0 0 1 -1,17 19 31 33 117,
 A045804,1,recurrence,proven,1 0 0 1 -1,9 41 63 87 109,
 A045805,1,recurrence,proven,1 0 0 1 -1,51 57 93 99 151,
 A045809,1,recurrence,proven,1 0 0 1 -1,13 37 59 91 113,
+A045819,0,series,,0 1 0 50000,,"1/2*((2*theta(x^2,x^6))^2*theta(x,x)^6+x*(2*theta(x^2,x^6))^6*theta(x,x)^2)"
+A045820,0,series,,0 1 0 100000,,"1/2*(2*theta(x^2,x^6))^2*theta(x,x)^6"
 A045821,0,recurrence,proven,2 2 2 -1,-1 1 1 1,
+A045828,0,series,,0 1 0 200000,,"theta(x,x)*theta(x^2,(x^2)^3)^2"
 A045833,0,multiplicative,,,0,0^e if p=3; e+1 if p%3=1; (1+(-1)^e)/2 if p%3=2
+A045834,0,series,,0 1 0 200000,,"theta(x,x)^2*theta(x^2,(x^2)^3)"
+A045836,1,series,,0 1 0 200000,,"x*theta(x,x)*theta(x^4,(x^4)^3)^2"
+A045844,0,formula,,500000,1,"a(n-1)+greatest(k=9,sumdigits(j,a(n-1),10,j=k)>0)"
+A045868,0,series,,0 1 0 5000,,((1-x-sqrt(1-6*x+5*x^2))/(2*x))^2
 A045873,0,recurrence,proven,2 -5,0 1,
 A045883,0,recurrence,proven,3 0 -4,0 1 3,
 A045889,0,recurrence,proven,7 -19 25 -16 4,1 7 30 102 303,
@@ -40,7 +63,7 @@ A045946,0,recurrence,proven,3 -3 1,0 24 84,
 A045947,0,recurrence,proven,3 -2 -2 3 -1,0 0 2 7 17,
 A045949,0,recurrence,proven,3 -2 -2 3 -1,0 6 38 116 262,
 A045950,0,recurrence,proven,4 -6 4 -1,0 10 59 177,
-A045952,0,formula,,500000,,"2^(2*n-1)*binomial(2*n,n)+2^(4*n-1)"
+A045952,0,formula,,700000,,"2^(2*n-1)*binomial(2*n,n)+2^(4*n-1)"
 A045991,0,recurrence,proven,4 -6 4 -1,0 0 4 18,
-A045992,0,formula,,1000000,,"binomial(2*n,n)-n"
+A045992,0,formula,,1500000,,"binomial(2*n,n)-n"
 A045993,0,recurrence,proven,10 -18 8,1 9 72,

@@ -1,8 +1,12 @@
 A240022 Total number of digits in palindromes with n digits.
 A240023 Product of factorials of prime divisors of n (with multiplicity).
+A240071 Irregular triangle of the simple continued fraction of sqrt(n).
+A240072 Least number k with continued fraction of sqrt(k) having periodic part of length 2*n.
 A240091 a(n) = (10^n - 1)^n.
 A240134 Numerator of (n-1) * ceiling(n/2) / n.
 A240137 Sum of n consecutive cubes starting from n^3.
+A240165 E.g.f.: exp( x*(1 + exp(2*x)) ).
+A240172 O.g.f.: Sum_{n>=0} n! * x^n * (1+x)^n.
 A240226 4-adic value of 1/n, n >= 1.
 A240264 Decimal expansion of Sum_{n >= 1} (-1)^(n+1)*H(n,2)/n, where H(n,2) = A007406(n)/A007407(n) is the n-th harmonic number of order 2.
 A240277 Minimal number of people such that exactly n days are required to spread gossip.
@@ -38,18 +42,27 @@ A240547 Number of non-congruent solutions of x^2 + y^2 + z^2 + t^2 == 0 mod n.
 A240558 a(n) = 2^n*n!/((floor(n/2)+1)*floor(n/2)!^2).
 A240571 a(n) = round(n^n/n!) where round(1/2)=0.
 A240572 a(n) = floor(4^n/(2 + sqrt(2))^n).
+A240586 Expansion of (((8-8 / sqrt(1-8*x)) / (2*sqrt(8*x+2*sqrt(1-8*x)+2))+4 / sqrt(1-8*x))*((x*(sqrt(8*x+2*sqrt(1-8*x)+2)-sqrt(1-8*x)-1))-4*x^2)) / (sqrt(8*x+2*sqrt(1-8*x)+2)-sqrt(1-8*x)-1)^2.
 A240607 a(n) = 2*a(n-2) + a(n-3) + a(n-4) for n>=4, a(n) = binomial(n,3) for n<4.
 A240671 a(n) = floor(4^n/(2+2*cos(2*Pi/7))^n).
+A240688 Expansion of -(x*sqrt(-4*x^2-4*x+1)-2*x^2-3*x) / ((x+1)*sqrt(-4*x^2-4*x+1)+ 4*x^3+8*x^2+3*x-1).
 A240707 Sum of the middle parts in the partitions of 4n-1 into 3 parts.
 A240711 Sum of the largest parts in the partitions of 4n into 4 parts with smallest part = 1.
 A240717 Decimal expansion of 1/sqrt(2*Pi*e), one of the Traveling Salesman constants.
+A240721 Expansion of -(4*x + sqrt(1-8*x) - 1)/(sqrt(1-8*x)*(4*x^2+x) + 8*x^2 - x).
+A240722 Expansion of log'((-1-sqrt(1-8*x)+sqrt(2+2*sqrt(1-8*x)+8*x))/(4*x)).
 A240733 a(n) = floor(6^n/(2+2*cos(Pi/9))^n).
 A240734 a(n) = floor(6^n/(2+sqrt(5))^n).
 A240735 a(n) = floor(6^n/(3+sqrt(3))^n).
 A240805 Coefficients in expansion of graph zeta function for complete graph K_4.
 A240806 Coefficients in expansion of graph zeta function of graph obtained by adding 4 vertices to each edge of K_5.
+A240809 a(n) = n for 1 <= n <= 4; thereafter a(n) = a(n - a(n-2)) + a(n - a(n-4)).
 A240826 Number of ways to choose three points on a centered hexagonal grid of size n.
+A240827 a(n) = n for 1<=n<=6; thereafter a(n) = a(n-a(n-3))+a(n-a(n-6)).
 A240828 a(1)=a(2)=0, a(3)=2; thereafter a(n) = Sum( a(n-i-s-a(n-i-1)), i=0..k-1 ), where s=0, k=3.
+A240829 a(1)=-1, a(2)=0, a(3)=1; thereafter a(n) = Sum(a(n-i-s-a(n-i-1)),i=0..k-1) where s=0, k=3.
+A240830 a(n)=1 for n <= s+k; thereafter a(n) = Sum(a(n-i-s-a(n-i-1)),i=0..k-1) where s=0, k=7.
+A240835 a(n)=1 for n <= s+k; thereafter a(n) = Sum_{i=0..k-1} a(n-i-s-a(n-i-1)) where s=0, k=4.
 A240836 Numbers n such that n^3 = x*y*z where 2 <= x <= y <= z , n^3+1 = (x-1)*(y+1)*(z+1).
 A240840 Floor(6^n/(1+1/(2*cos(5*Pi/11)))^n).
 A240841 a(n) = floor(8^n/(1+2*sin(6*Pi/13)/(2*sin(Pi/13)))^n).
@@ -59,8 +72,10 @@ A240871 Number of partitions p of n into distinct parts such that max(p) = 3 + m
 A240872 Number of partitions p of n into distinct parts such that max(p) = 4 + min(p).
 A240873 Number of partitions p of n into distinct parts such that max(p) = 5 + min(p).
 A240876 Expansion of (1 + x)^11 / (1 - x)^12.
+A240880 Expansion of g.f.: (-1 + sqrt(1+12*x+48*x^2)) / (6*x).
 A240916 a(n) = 6*a(n-1) + 2*2^(n-1) - 2 for n > 2, a(0) = a(1) = 0, a(2) = 3.
 A240917 a(n) = 2*3^(2*n) - 3*3^n + 1.
+A240921 G.f.: Sum_{n>=0} n^n * x^n * (1 + n*x)^n / (1 + n*x + n^2*x^2)^(n+1).
 A240924 Digital root of squares of numbers not divisible by 2, 3 or 5.
 A240928 Number of 8-digit positive integers in base n where the sum of the first k digits equals the sum of the last k digits.
 A240929 Number of 10-digit positive integers in base n where the sum of the first k digits equals the sum of the last k digits.
@@ -69,13 +84,25 @@ A240931 a(n) = n^8 - n^7.
 A240932 a(n) = n^9 - n^8.
 A240933 a(n) = n^10 - n^9.
 A240935 Decimal expansion of 3*sqrt(3)/(4*Pi).
+A240946 Decimal expansion of the average distance traveled in three steps of length 1 for a random walk in the plane starting at the origin.
 A240947 Decimal expansion of the moment of order 1 at Pi/3 of Ls_4, where Ls_4 is a generalized log-sine integral.
+A240948 Expansion of chi(x^5)^6 + x * chi(x)^6 in powers of x where chi() is a Ramanujan theta function.
 A240951 Maximum number of dividing subsets of a set of n natural numbers.
+A240956 G.f.: Sum_{n>=0} n^n * x^n * (2 + n*x)^n / (1 + n*x)^(2*n+2).
+A240957 G.f.: Sum_{n>=0} n^n * x^n * (3 + 2*n*x)^n / ((1 + n*x)*(1 + 2*n*x))^(n+1).
+A240958 G.f.: Sum_{n>=0} n^n * x^n * (1 + 2*n*x)^n / (1 + n*x + 2*n^2*x^2)^(n+1).
 A240964 Decimal expansion of Sum_{n>=1} n/sinh(n*Pi).
+A240965 Decimal expansion of integral_(0..1) K(1-x^2)^3 dx, where K is the complete elliptic integral of the first kind.
+A240966 Decimal expansion of zeta'(-2) (the derivative of Riemann's zeta function at -2).
+A240969 Decimal expansion of the breadth of the "caliper", the broadest worm of unit length.
 A240976 Decimal expansion of 3*zeta(3)/(2*Pi^2), a constant appearing in the asymptotic evaluation of the average LCM of two integers chosen independently from the uniform distribution [1..n].
 A240984 Decimal expansion of the infinite product of e*(1-1/n^2)^(n^2) for n >= 2, which evaluates as Pi/e^(3/2).
 A240985 Decimal expansion of the infinite product of e*(1-1/(4*n^2))^(4*n^2) for n >= 2.
+A240989 Expansion of e.g.f. exp(x^2 * (exp(x) - 1)).
 A240995 Decimal expansion of Pi^2/(12*log(2)*log(10)), a constant appearing in several contexts, namely, Khintchine-Lévy Constants, Gauss-Kuzmin distribution and Pell's equation.
+A241001 G.f. satisfies: A(x)^3 = x + A(x*A(x)^3)^2.
+A241009 Decimal expansion of Sierpiński's S^ (Ŝ or "S hat" as named by S. Finch), a constant appearing in the asymptotics of the number of representations of a positive integer as a sum of two squares.
+A241011 Decimal expansion of Sierpiński's S~ (S "tilde" as named by S. Finch), a constant appearing in the asymptotics of the number of representations of a positive integer as a sum of two squares.
 A241029 Sum of n-th powers of divisors of 22.
 A241030 Sum of n-th powers of divisors of 26.
 A241031 Sum of n-th powers of divisors of 28.
@@ -86,6 +113,8 @@ A241095 a(n) = (5^n - 1)^n.
 A241098 a(n) = (4^n - 1)^n.
 A241140 Decimal expansion of an infinite product involving the ratio of n! to its Stirling approximation.
 A241149 Decimal expansion of sqrt(2) + sqrt(3) + sqrt(5).
+A241154 a(n)=1 for n <= s+k; thereafter a(n) = Sum(a(n-i-s-a(n-i-1)),i=0..k-1) where s=0, k=5.
+A241155 a(n)=1 for n <= s+k; thereafter a(n) = Sum_{i=0..k-1} a(n-i-s-a(n-i-1)) where s=0, k=6.
 A241170 Steffensen's bracket function [n,n-3].
 A241193 a(n) = Sum_{k=1..n} ((3*n-k-1)/(2*n-k))*(3*n-k-2)!/((n-1)!*(n-1)!*(n-k)!).
 A241199 Numbers n such that 4 consecutive terms of binomial(n,k) satisfy a quadratic relation for 0 <= k <= n/2.
@@ -105,8 +134,11 @@ A241290 The integer-valued quartic beginning: 0, 9, 0, 9, 7.
 A241405 Sum of modified exponential divisors: if n = Product p_i^r_i then me-sigma(x) = Product (sum p_i^s_i such that s_i+1 divides r_i+1).
 A241406 Numbers n such that n^2 == -1 (mod 61).
 A241407 Numbers n such that n^2 == -1 (mod 73).
+A241420 Decimal expansion of D(1/2), where D(x) is the infinite product function defined in the formula section (or in the Finch reference).
+A241421 Decimal expansion of D(1), where D(x) is the infinite product function defined in the formula section (or in the Finch reference).
 A241452 a(n) = pg(3, n) + pg(4, n) + ... + pg(n, n) where pg(m, n) is the n-th m-th-order polygonal number.
 A241496 Expansion of (1 + 4*x + x^2) / (1 - x^2)^3.
+A241517 Decimal expansion of the positive solution to log(x)/x == -3*Pi/2.
 A241520 Numbers k such that k^2 == -1 (mod 89).
 A241521 Numbers k such that k^2 == -1 (mod 97).
 A241526 Number of different positions in which a square with side length k, 1 <= k <= n - floor(n/3), can be placed within a bi-symmetric triangle of 1 X 1 squares of height n.
@@ -116,6 +148,9 @@ A241532 Decimal expansion of 2*e^(-2*gamma), gamma being the Euler constant.
 A241574 Number of ternary words of length n avoiding the pattern 11-11.
 A241577 a(n) = n^3 + 4*n^2 - 5*n + 1.
 A241592 Degree of Somos4-oid polynomial s_n(x).
+A241593 a(0)-a(5) are -1, 0, 1, 12, -432, 93312; thereafter a(n) = (144*a(n-3)*a(n-1)+432*a(n-2)^2)/a(n-4).
+A241594 a(n) = -(8*a(n-4)*a(n-1)+57*a(n-3)*a(n-2))/a(n-5) with initial values 1, 0, -1, 1, 8, 57, -455.
+A241595 a(n) = -(8*a(n-4)*a(n-1) - 57*a(n-3)*a(n-2))/a(n-5) with initial values -1, 0, 1, -1, -8, 57, 455.
 A241606 A linear divisibility sequence of the fourth order related to A003779.
 A241624 Decimal expansion of 'c', one of Polya's Random Walk constants, related to the asymptotics of the number of 3-D random walks starting from and returning to the origin.
 A241663 Number of positive integers k less than or equal to n such that gcd(k,n) = gcd(k+1,n) = gcd(k+2,n) = gcd(k+3,n) = 1.
@@ -152,6 +187,7 @@ A241979 (0,1) sequence such that lengths of three consecutive runs are always di
 A241991 Decimal expansion of the infinite product for n >= 1 of (1+1/n^2)^(n^2)/e.
 A241992 Decimal expansion of the limit when n -> infinity of the product Product_{k=1..2n+1} e^(-1/4)*(1 - 1/(k+1))^((1/2)*k*(k+1)*(-1)^k).
 A241993 Decimal expansion of the limit when n -> infinity of the product Product_{k=1..2n} e^(1/4)*(1 - 1/(k+1))^((1/2)*k*(k+1)*(-1)^k).
+A241994 Decimal expansion of lim_{n -> infinity} Product_{k=1..2n} (1 - 2/(2*k+1))^(k*(-1)^k).
 A241995 Decimal expansion of the limit when n -> infinity of the product Product_{k=1..2n+1} (1 - 2/(2*k+1))^(k*(-1)^k).
 A242000 Decimal expansion of delta = (1+alpha)/4, a constant appearing in Koecher's formula for Euler's gamma constant, where alpha is A065442, the Erdős-Borwein Constant.
 A242001 Decimal expansion of the two-dimensional series Sum_{i,j=-infinity..infinity} (-1)^(i+j)/(i^2+(3*j+1)^2).
@@ -161,6 +197,7 @@ A242019 a(n) = Sum_{k=0..n} Stirling2(2*n+k, k) * C(n, k).
 A242023 Decimal expansion of Sum_{n >= 1} (-1)^(n + 1)*24/(n*(n + 1)*(n + 2)*(n + 3)).
 A242024 Decimal expansion of Sum_{n>=1} (-1)^(n+1)*6/(n*(n+1)*(n+2)).
 A242026 Number of non-palindromic n-tuples of 4 distinct elements.
+A242042 Expansion of (b(q) * c(q^3) / 3)^2 in powers of q where b(), c() are cubic AGM theta functions.
 A242049 Decimal expansion of 'lambda', the Lyapunov exponent characterizing the asymptotic growth rate of the number of odd coefficients in Pascal trinomial triangle mod 2, where coefficients are from (1+x+x^2)^n.
 A242051 Decimal expansion of B, a constant appearing in the asymptotic number of integers the prime factorization of which has decreasing exponents.
 A242053 Decimal expansion of 1/log(2)-1, the mean value of a random variable following the Gauss-Kuzmin distribution.
@@ -168,6 +205,8 @@ A242055 Decimal expansion of c, a constant appearing in the asymptotic lower bou
 A242056 Decimal expansion of 2*Pi*phi(0), a constant appearing in connection with a study of zeros of the integral of xi(z), where phi(t) and xi(z) are functions related to Riemann's zeta function (see Finch reference for the definition of these functions).
 A242062 Expansion of x * (1 - x^12) / ((1 - x^3) * (1 - x^4) * (1 - x^7)) in powers of x.
 A242067 Number of triangular numbers between n^2 and n^3 (excluding the bounds).
+A242069 Decimal expansion of the supremum of all real s such that zeta(s+i*t) = 1 for some real t.
+A242070 Decimal expansion of the supremum of all real s such that zeta'(s+i*t) = 0 for some real t.
 A242073 a(n) = - (a(n-1)*a(n-4) + a(n-2)*a(n-3)) / a(n-5) with a(0)=1, a(1)=a(2)=-1, a(3)=-2, a(4)=1.
 A242091 a(n) = r * (n-1)! where r is the rational number that satisfies the equation Sum_{k>=n} (-1)^(k + n)/C(k,n) = n*2^(n-1)*log(2) - r.
 A242112 a(n) = floor((2*n+6)/(5-(-1)^n)).
@@ -179,7 +218,10 @@ A242182 Numbers with four C's in Roman numerals.
 A242206 Number of length n binary words which contain 00 and 01 and 10 and 11 as (possibly overlapping) contiguous subsequences.
 A242215 a(n) = 18*n + 5.
 A242220 Decimal expansion of (10^(1/3)-1)/2, an approximation to the Euler-Mascheroni constant.
+A242227 a(n) = (2*n-1) * a(n-1) - a(n-2), a(0) = 1, a(1) = 2.
 A242228 a(n) = Sum_{k=1..n} k^(2*n-1) * k! * Stirling2(n,k).
+A242232 a(n) = 2*a(n-1)^2 - 1, a(0)=6.
+A242240 Expansion of Jacobi sn(x, 1/2) / cd(x, 1/2).
 A242278 Number of non-palindromic n-tuples of 3 distinct elements.
 A242279 Number of inequivalent (mod D_4) ways four checkers can be placed on an n X n board.
 A242280 a(n) = Sum_{k=0..n} (k! * Stirling2(n,k))^3.
@@ -189,11 +231,13 @@ A242329 a(n) = 5^n + 4.
 A242358 Number of inequivalent (mod D_4) ways five checkers can be placed on an n X n board.
 A242369 a(n) = P(n, 1, -2*n-1, 1-2*n)/(n+1), P the Jacobi polynomial.
 A242371 Modified eccentric connectivity index of the cycle graph with n vertices, C[n].
+A242405 Expansion of (b(q) / b(q^2))^2 in powers of q where b() is a cubic AGM theta function.
 A242406 Decimal expansion of the Rendezvous Constant.
 A242412 a(n) = (2*n-1)^2 + 14.
 A242426 a(n) = floor(n! / n^3).
 A242427 n! mod n^3.
 A242436 a(n) = n^5 - 2n.
+A242439 Decimal expansion of the coefficient C used in the asymptotic evaluation of the number of primitive Pythagorean triangles with area less than n, as C*sqrt(n).
 A242446 a(n) = Sum_{k=1..n} C(n,k) * k^(2*n).
 A242449 a(n) = Sum_{k=0..n} C(n,k) * (2*k+1)^(2*n+1).
 A242452 Number of length n words on {1,2,3} with no more than one consecutive 1 and no more than two consecutive 2's and no more than three consecutive 3's.
@@ -201,6 +245,7 @@ A242461 Decimal expansion of the first positive solution to exp(1-1/x)/x = 1/2, 
 A242474 Numbers n such that A = n - digitsum(n) is divisible by the largest power of 10 <= A.
 A242475 a(n) = 2^n + 8.
 A242477 a(n) = floor(3*n^2/4).
+A242494 Decimal expansion of Sum_{k > 0} (-1)^k*log(k)^2/k.
 A242495 Number of length n words on {1,2,3,4} with at most one consecutive 1 and at most two consecutive 2's and at most three consecutive 3's and at most four consecutive 4's.
 A242496 a(n)=sum_{j=0..n} sum_{i=0..j} F(i)*L(j), where F(n)=A000045(n) and L(n)=A000032(n).
 A242497 Sides of (Heronian) triangles where sides are consecutive integers and area is an integer.
@@ -210,8 +255,10 @@ A242536 Number of n-length words on {1,2,3,4} such that the maximal runs of iden
 A242537 Number of n-length words on {1,2,3,4,5} such that the maximal runs of identical odd integers are of odd length and the maximal runs of identical even integers are of even length.
 A242558 a(n) = Sum_{j=0..n} Sum_{i=0..j} L(i)*F(j) where L(i)=A000032(i) and F(j)=A000045(j).
 A242563 a(n) = 2*a(n-1) - a(n-3) + 2*a(n-4), a(0)=a(1)=0, a(2)=2, a(3)=3.
+A242566 Expansion of (1-sqrt(1-(2*(1-sqrt(1-4*x^2)))/x))/2.
 A242569 a(n) = n! - 2*n.
 A242570 a(n) = 252 * n.
+A242586 Expansion of 1/(2*sqrt(1-x))*(1/sqrt(1-x)+1/(sqrt(1-5*x))).
 A242588 Decimal expansion of the expected reciprocal Euclidean distance between two random points in the unit cube.
 A242599 Decimal expansion of dilog(phi-1) = polylog(2, 2-phi) with phi = (1 + sqrt(5))/2.
 A242600 Decimal expansion of -dilog(phi) = -polylog(2, 1-phi) with phi = (1 + sqrt(5))/2.
@@ -219,9 +266,16 @@ A242601 Integers repeated twice in a canonical order.
 A242602 Integers repeated thrice in a canonical order.
 A242603 Largest divisor of n not divisible by 7. Remove factors 7 from n.
 A242604 a(n) = (n - 1)*(n^3 + 1) = n^4 - n^3 + n - 1, for n >= 1.
+A242609 Expansion of phi(-q) * phi(q^8) in powers of q where phi() is a Ramanujan theta function.
+A242610 Decimal expansion of 1-gamma-gamma(1), a constant related to the asymptotic expansion of j(n), the counting function of "jagged" numbers, where gamma is Euler-Mascheroni constant and gamma(1) the first Stieltjes constant.
+A242616 Decimal expansion of lim_(n->infinity) ((Sum_(k=1..n) 1/sqrt(k)) - (Integral_{x=1..n} 1/sqrt(x))), a generalized Euler constant which evaluates to zeta(1/2) + 2.
+A242617 Decimal expansion of Kuijlaars-Saff constant, a constant related to Tammes' constants, Thomson's electron problem and Fekete points.
 A242627 Number of divisors of n that are less than 10.
 A242629 Number of n-length words w over a 6-ary alphabet {a_1,...,a_6} such that w contains never more than j consecutive letters a_j (for 1<=j<=6).
+A242634 G.f. A(x) satisfies A(x) = A(x^2) / (1 - x) + x / (1 - x^2).
 A242636 Number of tilings of a 4 X n rectangle using tetrominoes of shapes L, Z, O.
+A242648 Dirichlet g.f.: Product_{n>=2} 1/(1-1/n^s)^sigma(n).
+A242649 Dirichlet g.f.: Product_{n>=2} 1/(1-1/n^s)^d(n), where d(n) = A000005(n) is the number of divisors of n.
 A242658 a(n) = 3*n^2 - 3*n + 2.
 A242659 a(n) = n*(n^2 - 3*n + 4).
 A242660 Nonnegative numbers of the form x^2+xy-2y^2.
@@ -239,15 +293,21 @@ A242723 Decimal expansion of 180*(1 - arctan(2)/Pi).
 A242725 Sequence with all (x, y) = (a(2m), a(2m+-1)) satisfying x|y^2+y+1 and y|x^2+1.
 A242727 Sum of the third largest parts of the partitions of 4n into 4 parts.
 A242728 Sequence a(n) with all (x,y)=(a(2m),a(2m+-1)) satisfying y|x^2+1 and x|y^2+y+1.
+A242743 Decimal expansion of an Ising constant related to the random coloring problem.
+A242749 G.f. satisfies: A(x) = G(x/A(x)) such that A(x*G(x)) = G(x) = Sum_{n>=0} (n+1)^(n+1)*x^n.
 A242761 Decimal expansion of the escape probability for a random walk on the 3-D cubic lattice (a Polya random walk constant).
 A242762 a(n) = -a(n-1) + a(n-3) + 5*(n-2) for n>2, a(0)=2, a(1)=3, a(2)=4.
 A242763 a(n) = 1 for n <= 7; a(n) = a(n-5) + a(n-7) for n>7.
 A242764 a(n) = floor(sqrt((2*n)^n)).
+A242765 a(1) = 2; for n>1, a(n) = product of digits of (a(n-1)^2).
 A242766 a(n) = floor(sqrt(n!+1)).
 A242769 Decimal expansion of the positive solution to the equation x/(1-x) = 1+log(1/(1-x)), an auxiliary constant associated with the problem of enumeration of trees by inversions.
 A242771 Number of integer points in a certain quadrilateral scaled by a factor of n (another version).
 A242774 a(n) = ceiling( n / 2 ) + ceiling( n / 3 ).
 A242780 Decimal expansion of the maximum probability that the convex hull of four points, chosen at random inside a convex planar region, is a quadrilateral (Sylvester's four-point problem).
+A242781 Expansion of (1 - 2*x - sqrt(1-4*x))/(4*x^2 + sqrt(1-4*x)*(3*x+1) - 5*x + 1).
+A242798 Expansion of -x*d(log((1-x*(2/sqrt(3*x)) * sin((1/3) * arcsin(sqrt(27*x/4))))))/dx.
+A242818 a(n) = 2^floor(n/2) n! [x^n] exp(x+x^2/4), where [x^n] f(x) denotes the coefficient of x^n in the expansion of f(x).
 A242822 Decimal expansion of B. Davis' constant Pi^2/(8*G), a Riesz-Kolmogorov constant, where G is Catalan's constant.
 A242850 a(n) = 32*n^5 - 32*n^3 + 6*n.
 A242851 a(n) = 64*n^6 - 80*n^4 + 24*n^2 - 1.
@@ -256,17 +316,30 @@ A242853 a(n) = 256*n^8 - 448*n^6 + 240*n^4 - 40*n^2 + 1.
 A242854 a(n) = 512*n^9 - 1024*n^7 + 672*n^5 - 160*n^3 + 10*n.
 A242856 Number of 2-matchings of the n X n grid graph.
 A242859 Denominators of convergents to 2*Pi.
+A242874 Expansion of b(q)^2 in powers of q where b() is a cubic AGM theta function.
+A242903 G.f. A(x) satisfies: coefficient of x^n in A(x)^(2*n) equals A000172(n) = Sum_{k=0..n} C(n,k)^3, the n-th Franel number.
 A242908 Decimal expansion of exp(7*zeta(3)/(2*Pi^2)).
 A242909 Decimal expansion of exp(-gamma/2).
 A242910 Decimal expansion of exp(sqrt(Pi/24)).
+A242967 Decimal expansion of H, an auxiliary constant used to evaluate some Ising-related constants on triangular and hexagonal lattices (negated).
+A242968 Decimal expansion of an Ising constant related to the triangular lattice.
+A242969 Decimal expansion of an Ising constant related to the hexagonal lattice.
 A242971 Alternate n+1, 2^n.
 A242972 Decimal expansion of a constant related to Niven's constant.
 A242977 Decimal expansion of Sum_{k>1} 1/(k*(k-1)*zeta(k)), a constant related to Niven's constant.
+A242978 Decimal expansion of Efimov's scaling constant.
 A242983 a(n) = (n/2) * (n^3 - 2*n^2 - 2*n + 5).
 A242985 a(n) = 4^n + 2^(n+1).
 A242986 a(n) = 6*(n+1)!/((3+floor(n/2))*(floor(n/2)!)^2).
+A242995 a(n) = a(n-1)^2 + a(n-1)*a(n-2)^2 - a(n-2)^4 with a(1) = 2, a(2) = 3.
+A242996 a(n) = (a(n-1)^2 - a(n-2)^4) * a(n-1) / a(n-2)^2 with a(1) = 1, a(2) = 2.
+A243004 a(n) = - (a(n-1) + 1) * a(n-2) with a(1) = a(2) = 1.
+A243005 a(n) = (a(n-1) - a(n-2)) * a(n-1) / a(n-3) with a(0) = 2, a(1) = 1, a(2) = -1.
 A243006 G.f.: (x - 3*x^2 + 12*x^3 + 6*x^4 - x^5) / ((1 - x) * (1 + x^2))^2.
 A243011 Sum of the three largest parts in the partitions of 4n into 4 parts.
+A243019 Expansion of -(2*x*sqrt(1-8*x^2)-2*x) / (16*x^3+sqrt(1-8*x^2)*(4*x^2+2*x-1)-8*x^2-2*x+1).
+A243022 Expansion of -(2*x)/(1-sqrt(1-(2*(1-sqrt(1-4*x^2)))/x)).
+A243034 Expansion of A(x) = x*F'(x)/(F(x) - F(x)^2), where F(x) = (-1 - sqrt(1-8*x) + sqrt(2 + 2*sqrt(1-8*x) + 8*x))/4.
 A243094 Cardinality of the Weyl alternation set corresponding to the zero-weight in the representation of the Lie algebra sp(2n) whose highest weight is the second fundamental weight.
 A243099 A002061 and A000217 interleaved.
 A243116 a(n) = Sum_{k=0..n} C(n + 2*k, 3*k) * C(3*k, 2*k).
@@ -281,36 +354,68 @@ A243138 a(n) = n^2 + 15*n + 13.
 A243139 a(n) = 2^prime(n) + prime(n).
 A243142 Number of inequivalent (mod D_3) ways to place 3 points on a triangular grid of side n so that they are not vertices of an equilateral triangle of any orientation.
 A243143 Number of inequivalent (mod D_3) ways to place 4 points on a triangular grid of side n so that they are not vertices of an equilateral triangle of any orientation.
+A243156 G.f. satisfies: x = A(x) * (1 - A(x)) / (1 - A(x) - A(x)^3) such that A(0) = 1.
+A243157 Series reversion of x*(1 - x)/(1 - x - x^3).
 A243201 Odd octagonal numbers indexed by triangular numbers.
+A243204 Expansion of 2*x/((1-sqrt(1-2*(1-sqrt(1-4*x))))*sqrt(1-2*(1-sqrt(1-4*x))) * sqrt(1-4*x)).
 A243206 Number of 3-matchings of the n X n grid graph.
 A243208 Number of inequivalent (mod D_3) ways to place 3 points on a triangular grid of side n so that they are not vertices of an equilateral triangle with sides parallel to the grid.
 A243209 Number of inequivalent (mod D_3) ways to place 4 points on a triangular grid of side n so that they are not vertices of an equilateral triangle with sides parallel to the grid.
 A243212 Number of ways to place 3 points on a triangular grid of side n so that no three of them are vertices of an equilateral triangle with sides parallel to the grid.
 A243213 Number of ways to place 4 points on a triangular grid of side length n so that no three of them are vertices of an equilateral triangle with sides parallel to the grid.
 A243215 Number of 4-matchings of the n X n grid graph.
+A243227 G.f.: Sum_{n>=0} n^(2*n) * x^n / (1 + n^2*x)^n.
 A243239 a(n) = 10^n mod 97.
 A243254 Number of compositions of n into parts {3,4,5} when all parts 3,4 and 5 are present.
+A243255 Expansion of 1/2 - (1/2)*(sqrt((2*sqrt(-3*x^2 - 2*x + 1) + 3*x - 2)/x)).
 A243257 Decimal expansion of a constant related to the asymptotic expansion of the Lebesgue constant corresponding to the n-th Chebyshev polynomial.
 A243258 Decimal expansion of a constant related to the asymptotic expansion of the smallest Lebesgue constant corresponding to an optimal interpolation data set.
+A243262 Decimal expansion of the generalized Glaisher-Kinkelin constant A(2).
+A243263 Decimal expansion of the generalized Glaisher-Kinkelin constant A(3).
+A243264 Decimal expansion of the generalized Glaisher-Kinkelin constant A(4).
+A243265 Decimal expansion of the generalized Glaisher-Kinkelin constant A(5).
+A243267 Decimal expansion of 1/2+G/Pi, the highest limiting crest of a square wave Fourier series, where G is the Gibbs-Wilbraham constant.
+A243268 Decimal expansion of 1/2-G/Pi, the lowest limiting trough of a square wave Fourier series, where G is the Gibbs-Wilbraham constant. [negated].
+A243277 Decimal expansion of 'c', a constant related to the asymptotic evaluation of the Lebesgue constants L_n.
+A243278 Decimal expansion of a constant related to the asymptotic evaluation of the Lebesgue constants L_n.
+A243308 Decimal expansion of h_3, a constant related to certain evaluations of the gamma function from elliptic integrals.
 A243309 Decimal expansion of DeVicci's tesseract constant.
 A243311 Decimal expansion of the volume of a regular ideal hyperbolic 4-simplex.
 A243313 Decimal expansion of a 5-dimensional analog of DeVicci's tesseract constant.
 A243317 Decimal expansion of sqrt(8/Pi)*log(2), a constant related to the asymptotic evaluation of the minimum number of one-dimensional random walks that have to be examined to compute the maximum.
 A243340 Decimal expansion of 4*L/(3*Pi), a constant related to the asymptotic evaluation of the number of primes of the form a^2+b^4, where L is Gauss' lemniscate constant.
+A243371 Decimal expansion of 6*K/Pi^2, a constant related to the asymptotic evaluation of the number of positive squarefree integers of the form a^2 + b^2, where K is the Landau-Ramanujan constant.
+A243372 Decimal expansion of 3/(8*K), a constant related to the asymptotic evaluation of the number of positive integers that can be expressed as the sum of two coprime squares, where K is the Landau-Ramanujan constant.
+A243375 Decimal expansion of 1/(4*K), a constant related to the asymptotic evaluation of the number of positive integers all of whose prime factors are congruent to 1 modulo 4, where K is the Landau-Ramanujan constant.
+A243376 Decimal expansion of 2*K/Pi, a constant related to the asymptotic evaluation of the number of positive integers all of whose prime factors are congruent to 3 modulo 4, where K is the Landau-Ramanujan constant.
+A243377 Decimal expansion of a constant related to the asymptotic evaluation of Product_{p prime congruent to 1 modulo 4} (1 + 1/p).
+A243379 Decimal expansion of 1/(2*K^2) = Product_(p prime congruent to 3 modulo 4) (1 - 1/p^2), where K is the Landau-Ramanujan constant.
+A243395 Decimal expansion of 'xiHat', a constant used in the asymptotic evaluation of e.g.f. coefficients for the number of labeled mobiles.
+A243396 Decimal expansion of 'etaHat', a constant used in the asymptotic evaluation of e.g.f. coefficients for the number of labeled mobiles.
+A243398 Decimal expansion of the limiting length appearing in the asymptotic probability involved in the "stick breaking" problem.
 A243399 a(0) = 1, a(1) = 19; for n > 1, a(n) = 19*a(n-1) + a(n-2).
 A243406 Decimal expansion of 8^(1/sqrt(8)).
 A243407 Decimal expansion of Pálfy's constant c_3 = 5/3 + log_9(32).
+A243435 O.g.f.: exp( Integral Sum_{n>=1} n! * n^(n-1) * x^(n-1) / Product_{k=1..n} (1 - k*n*x) dx ).
+A243440 O.g.f.: exp( Integral Sum_{n>=1} n! * n^(n-1) * x^(n-1) / Product_{k=1..n} (1 - k*x) dx ).
 A243443 Decimal expansion of 7^(1/sqrt(7)).
 A243444 Decimal expansion of 6^(1/sqrt(6)).
+A243445 Decimal expansion of the polar angle of the cone circumscribed to a regular dodecahedron from one of its vertices.
 A243446 Decimal expansion of 3/(2*sqrt(Pi)).
 A243447 Decimal expansion of 1-9/(4*Pi)+sqrt(3)/(2*Pi), an extreme value constant.
 A243448 Decimal expansion of 6*arcsec(sqrt(3))/Pi^(3/2), an extreme value constant.
+A243452 Decimal expansion of the variance of the maximum of a size 4 sample from a normal (0,1) distribution.
+A243453 Decimal expansion of the expectation of the maximum of a size 5 sample from a normal (0,1) distribution.
+A243454 Decimal expansion of the variance of the maximum of a size 5 sample from a normal (0,1) distribution.
 A243456 a(n+6) = 6*a(n+4) - 12*a(n+2) + 8*a(n), a(0)..a(5) = 8,0,9,0,8,0.
 A243464 Number of ways 2 domicules can be placed on an n X n square.
 A243465 Number of ways 3 domicules can be placed on an n X n square.
 A243466 Number of ways 4 domicules can be placed on an n X n square.
+A243468 O.g.f.: exp( Integral Sum_{n>=1} (2*n-1)!/(n-1)! * x^(n-1) / Product_{k=1..n} (1 - (2*k-1)*x) dx ).
 A243470 Numerators of the rational convergents to the periodic continued fraction 1/(2 + 1/(7 + 1/(2 + 1/(7 + ...)))).
+A243486 O.g.f.: exp( Integral Sum_{n>=1} (2*n-1)! * x^(n-1) / Product_{k=1..2*n-1} (1 - k*x) dx ).
 A243508 Decimal expansion of the real positive root of 48*x^4 + 16*x^3 - 27*x^2 - 18*x - 3 = 0.
+A243509 O.g.f.: exp( Integral Sum_{n>=1} (2*n)! * x^(n-1) / Product_{k=1..2*n} (1 - k*x) dx ).
 A243520 Numbers that are congruent to {0, 8} mod 11.
 A243521 The number of states in a Tower of Hanoi puzzle with three pegs and n discs, where a larger disc can be placed directly on top of a smaller one at most once per peg.
 A243533 Decimal expansion of 'c', an asymptotic constant related to a variation of the "Secretary problem" with a uniform distribution.
@@ -321,15 +426,36 @@ A243578 Integers j of the form 8k+7 that are sum of distinct squares of the form
 A243579 Integers of the form 8k+7 that can be written as a sum of four distinct squares of the form m, m+2, m+4, m+5, where m == 1 (mod 4).
 A243580 Integers of the form 8k + 7 that can be written as a sum of four distinct squares of the form m, m + 1, m + 3, m + 5, where m == 2 (mod 4).
 A243581 Integers of the form 8k + 7 that can be written as a sum of four distinct squares of the form m, m + 2, m + 3, m + 4, where m == 2 (mod 4).
+A243596 Decimal expansion of the solid angle in steradians (sr) subtended by a cone with the polar angle of 1 radian (rad).
 A243597 Decimal expansion of the fraction of the full solid angle subtended by a cone with the polar angle of 1 radian.
+A243598 Decimal expansion of the fraction of the full solid angle subtended by a cone with the polar angle of 10^(-4) arcseconds.
+A243626 Expansion of (1-3*x-sqrt(x^2-10*x+1))/(4*x+2).
+A243632 Expansion of ((1-sqrt(1-4*x))/2-sqrt(((-sqrt(1-4*x)-11)*(1-sqrt(1-4*x)))/4+1)+1)/4.
+A243633 Expansion of (4*x^3-6*x^2+4*x-1)/(5*x^3-8*x^2+5*x-1).
+A243642 Expansion of -(4*x)/((1-sqrt(1-4*x))/2-sqrt(-3*(1-sqrt(1-4*x))+(1-sqrt(1-4*x))^2/4+1)+1).
+A243644 Expansion of x*log'(((1-sqrt(1-4*x))/2-sqrt(((-sqrt(1-4*x)-11)*(1-sqrt(1-4*x)))/4+1)+1)/4).
 A243645 Number of ways two L-tiles can be placed on an n X n square.
 A243646 Number of ways three L-tiles can be placed on an n X n square.
 A243647 Number of ways four L-tiles can be placed on an n X n square.
+A243658 a(0)=0; thereafter a(n) = noz(n+a(n-1)), where noz(n) = A004719(n).
+A243710 Decimal expansion of the solid angle of an equilateral spherical triangle with a side length of 1 radian.
+A243711 Decimal expansion of the fraction of the full solid angle subtended by an equilateral spherical triangle with a side length of 1 radian.
 A243717 Number of inequivalent (mod D_4) ways to place 2 nonattacking knights on an n X n board.
 A243718 Number of inequivalent (mod D_8) ways to place 3 nonattacking knights on an n X n board.
 A243719 Number of inequivalent (mod D_8) ways to place 4 nonattacking knights on an n X n board.
+A243747 Expansion of (phi(q) - phi(q^2))^2 / 4 in powers of q where phi() is a Ramanujan theta function.
+A243760 Expansion of (sqrt(8*x+4*sqrt(1-4*x)-3)-1)/(2*sqrt(1-4*x)-2).
 A243762 a(n) = 4*n^3 + 5.
+A243763 Expansion of q * phi(q)^3 * psi(q^2)^4 in powers of q where phi(), psi() are Ramanujan theta functions.
+A243764 Expansion of -((2*sqrt(1-4*x)-2)*x)/(sqrt(8*x+4*sqrt(1-4*x)-3)-1).
+A243802 E.g.f.: exp( Sum_{n>=1} (exp(n*x) - 1)^n / n ).
+A243806 G.f.: exp( Integral Sum_{n>=1} (n+1)!*x^(n-1) / Product_{k=1..n} (1-k*x) dx ).
+A243807 G.f.: exp( Integral Sum_{n>=1} n!*n^(n-1)*x^(n-1) / Product_{k=1..n} (1+k*n*x) dx ).
+A243809 G.f.: exp( Integral Sum_{n>=1} n!*n^n*x^(n-1) / Product_{k=1..n} (1+k*n*x) dx ).
+A243814 Expansion of -(x*(1-sqrt((2*(1-sqrt(4*x^2+1)))/x+1)))/(1-sqrt(4*x^2+1)) - 1.
+A243816 Expansion of (x*sqrt(4*x^2+1)-x)/(x*sqrt(-(2*sqrt(4*x^2+1)-x-2)/x) + sqrt(4*x^2+1)-x-1).
 A243860 a(n) = 2^(n+1) - (n-1)^2.
+A243863 G.f. satisfies: A(x) = 1/(1 - x*A(-x)^2).
 A243869 Expansion of x^4/[(1+x)*Product_{k=1..3} (1-k*x)].
 A243892 a(n) = prime(k) with k = n^2 + prime(n)^2.
 A243893 a(n) = prime(k-1) with k = n^2 + prime(n)^2.
@@ -338,29 +464,46 @@ A243895 a(n) = prime(n^2-1).
 A243896 a(n) = prime(n^2+1).
 A243908 Decimal expansion of Johannes Kepler's polyhedron inscribing constant.
 A243918 a(n) = Sum_{k=0..n} binomial(n,k) * (1 + 2^k)^k.
+A243919 G.f.: Sum_{n>=0} (x^n - 1)^n * x^n / (1-x)^(n+1).
+A243938 Expansion of f(-x^5)^10 / f(-x)^2 in powers of x where f() is a Ramanujan theta function.
+A243939 Expansion of f(-q)^10 / f(-q^5)^2 in power of q where f() is a Ramanujan theta function.
+A243942 O.g.f.: Sum_{n>=0} n^(2*n) * x^n / (1 - n*x)^n * exp( -n^2*x / (1 - n*x) ) / n!.
 A243945 a(n) = Sum_{k=0..n} C(2*k, k)^2 * C(n+k, n-k).
+A243946 Expansion of sqrt( (1+x + sqrt(1-18*x+x^2)) / (2*(1-18*x+x^2)) ).
+A243947 Expansion of g.f. sqrt( (1+x - sqrt(1-18*x+x^2)) / (10*x*(1-18*x+x^2)) ).
+A243948 G.f.: Sum_{n>=0} x^n / (1-x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k].
+A243952 E.g.f. A(x) satisfies: A'(x) = A(x) - 1/A(x) + A(x)^3.
+A243953 E.g.f.: exp( Sum_{n>=1} A000108(n-1)*x^n/n ), where A000108(n) = binomial(2*n,n)/(n+1) forms the Catalan numbers.
+A243954 E.g.f.: A(x) = x/Series_Reversion(x*G(x)) where G(x) = Sum_{n>=0} n^n*x^n/n!.
 A243969 Integers j not of form 3m+2 such that for any integer k > 0, j*10^k+1 has a divisor in the set { 7, 11, 13, 37 }.
 A243974 Integers j not of form 3m+1 such that for any integer k>0, j*10^k-1 has a divisor in the set { 7, 11, 13, 37 }.
+A243988 G.f.: Sum_{n>=0} (1 + x^n)^n * x^n / (1-x)^(n+1).
 A243999 Decimal expansion of B (negated), a constant related to Glaisher's constant A and the Gaussian unitary ensemble hypothesis.
+A244000 Decimal expansion of the Bateman-Grosswald constant zeta(2/3)/zeta(2), a constant (negated) arising in the asymptotic evaluation of the number of square-full numbers (also called "powerful" numbers).
 A244004 a(n) = Sum_{k=0..n} binomial(n,k) * (1 + 3^k)^k.
 A244009 Decimal expansion of 1 - log(2).
 A244038 a(n) = 4^n * binomial(3*n/2,n).
 A244039 a(n) = 2^(2*n-1) * ( binomial(3*n/2,n) + binomial((3*n-1)/2,n) ).
 A244046 Decimal expansion of the maximal width of a Reuleaux triangle avoiding all vertices of the integer square lattice.
 A244054 Decimal expansion of the maximal circumradius of a planar convex set containing no lattice point except for the origin where it has its circumcenter, and not protruding in opposite directions outside the square max(|x|,|y|) < 1 unless it protrudes significantly elsewhere, too.
+A244062 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (2*A(x)^(2*n) - A(x)^n).
 A244082 a(n) = 32*n^2.
 A244088 Decimal expansion of 1/2+2/sqrt(13), a constant related to the asymptotic evaluation of the number of self-avoiding rook paths joining opposite corners on a 3 X n chessboard.
 A244089 Decimal expansion of sqrt((3+sqrt(13))/2), a constant related to the asymptotic evaluation of the number of self-avoiding rook paths joining opposite corners on a 3 X n chessboard.
 A244091 Decimal expansion of sqrt(3)/(2*(sqrt(2)-1))^(1/3), the Landau-Kolmogorov constant C(3,1) for derivatives in L_2(0, infinity).
 A244110 Continued fraction expansion of the prime zeta function at 5.
+A244115 Decimal expansion of -zeta'(3) (the first derivative of the zeta function at 3).
 A244151 0-additive sequence: start with a(1) = 2; thereafter, a(n) = smallest number not already in sequence which is not the sum of any previous two terms.
 A244213 Inverse binomial transform of -2 followed by A000032(n+1).
 A244238 Decimal expansion of K = exp(8*G/(3*Pi)), a Kneser-Mahler constant related to an asymptotic inequality involving Bombieri's supremum norm, where G is Catalan's constant. K can be evaluated as Mahler's generalized height measure of the bivariate polynomial (1+x+x^2+y)^2.
 A244239 Number of partitions of n into 3 parts such that every i-th smallest part (counted with multiplicity) is different from i.
+A244257 Decimal expansion of the asymptotic evaluation of the constrained maximum of a certain quadratic form.
 A244258 Decimal expansion of sqrt(2*Pi)*log(2), a constant associated with asymptotic evaluation of random mapping statistics.
 A244262 Decimal expansion of theta = 2.472548..., an auxiliary constant used to compute the best constant in Friedrichs' inequality in one dimension.
 A244263 Decimal expansion of beta = 1.07869..., the best constant in Friedrichs' inequality in one dimension.
 A244274 Decimal expansion of e*gamma, the product of Euler number and Euler-Mascheroni constant.
+A244276 Expansion of q^(-1/4) * eta(q)^8 * eta(q^4)^2 / eta(q^2)^5 in powers of q.
+A244278 G.f. satisfies: A(x*A(-x)) = C(x), where C(x) = 1 + x*C(x)^2 is the Catalan function of A000108.
 A244293 Decimal expansion of 3/2 - gamma / log(2), a coin tossing constant related to the asymptotic evaluation of the expected length of the longest run of consecutive heads.
 A244309 a(n) = F(n)^3 - F(n)^2, where F(n) is the n-th Fibonacci number (A000045).
 A244310 a(n) = L(n)^3 - L(n)^2, where L(n) is the n-th Lucas number (A000032).
@@ -370,14 +513,23 @@ A244335 Decimal expansion of 1/(2*(Pi-2)), the upper bound of the 3-dimensional 
 A244336 Decimal expansion of the upper bound of the 4-dimensional simultaneous Diophantine approximation constant.
 A244337 Decimal expansion of the upper bound of the 5-dimensional simultaneous Diophantine approximation constant.
 A244338 Decimal expansion of the upper bound of the 6-dimensional simultaneous Diophantine approximation constant.
+A244339 Expansion of (-2 * a(q) + 3*a(q^2) + 2*a(q^4)) / 3 in powers of q where a() is a cubic AGM theta function.
 A244340 Floor( n^2*log(n) ) mod n.
 A244342 a(n) = phi(n)*h(n) where phi() is the Euler totient function, A000010, and h() is A092089.
+A244345 Decimal expansion of xi_3 = 5*G, the volume of an ideal hyperbolic cube, where G is Gieseking's constant.
 A244346 Decimal expansion of 56/13, the Korn constant for the sphere.
 A244347 Decimal expansion of 'mu', a Sobolev isoperimetric constant related to the "rod inequality", arising from the elasticity study of a rod that is clamped at both ends.
 A244350 Decimal expansion of 'lambda', a Sobolev isoperimetric constant related to the "rod inequality", arising from the elasticity study of a rod that is clamped at both ends.
 A244352 a(n) = Pell(n)^3 - Pell(n)^2, where Pell(n) is the n-th Pell number (A000129).
+A244366 Expansion of c(q) * c(q^5) / 9 in powers of q where c() is a cubic AGM theta function.
 A244375 Expansion of (a(q) + 3*a(q^2) - 4*a(q^4)) / 6 in powers of q where a() is a cubic AGM theta function.
+A244430 E.g.f.: exp( Sum_{n>=1} Fibonacci(n)*x^n/n ).
+A244432 E.g.f.: exp( Sum_{n>=1} Pell(n)*x^n/n ), where Pell(n) = A000129(n).
+A244437 E.g.f.: exp( Sum_{n>=1} (1 - exp(-n*x))^n / n ).
+A244451 E.g.f.: exp( Sum_{n>=1} Fibonacci(2*n)*x^n/n ).
+A244465 Expansion of f(-x^3, -x^5) in powers of x where f() is Ramanujan's two-variable theta function.
 A244467 Decimal expansion of 1 + 22/60 + 7/60^2 + 42/60^3 + 33/60^4 + 4/60^5 + 40/60^6, Fibonacci's solution to x^3 + 2x^2 + 10x = 20.
+A244468 E.g.f.: Sum_{n>=0} Series_Reversion( x/exp(n*x) )^n / n!.
 A244469 a(0) = 0, thereafter, a(n) = 2^(2*n-1)*( binomial((3*n-1)/2,n) - binomial(3*n/2, n)/3 ).
 A244470 Maximal term in row n of sequence A240388 when regarded as a triangle.
 A244472 2nd-largest term in n-th row of Stern's diatomic triangle A002487.
@@ -391,15 +543,33 @@ A244499 Decimal expansion of e/gamma, the ratio of Euler number and the Euler-Ma
 A244501 Number of ways to place 3 points on an n X n X n triangular grid so that no pair of them has distance sqrt(3).
 A244502 Number of ways to place 4 points on an n X n X n triangular grid so that no pair of them has distance sqrt(3).
 A244503 Number of ways to place 5 points on an n X n X n triangular grid so that no pair of them has distance sqrt(3).
+A244519 Expansion of Product_{n>=1} (1 + H(x^n)) where H(x) is the g.f. of A000081.
+A244525 Expansion of f(-x^1, -x^7) in powers of x where f(, ) is Ramanujan's general theta function.
+A244526 Expansion of f(-x^3, -x^5)^2 in powers of x where f() is Ramanujan's two-variable theta function.
+A244540 Expansion of phi(q) * (phi(q) + phi(q^2)) / 2 in powers of q where phi() is a Ramanujan theta function.
+A244543 Expansion of phi(q^2) * (phi(q) + phi(q^2)) / 2 in powers of q where phi() is a Ramanujan theta function.
+A244544 Expansion of (phi(q) + phi(q^2))^2 / 4 in powers of q where phi() is a Ramanujan theta function.
 A244550 a(n) = first odd Wieferich prime to base a(n-1) for n > 1, with a(1) = 2.
+A244553 Expansion of phi(q^2) * (phi(q) - phi(q^2)) / 2 in powers of q where phi() is a Ramanujan theta function.
+A244554 Expansion of phi(q) * (phi(q) - phi(q^2)) / 2 in powers of q where phi() is a Ramanujan theta function.
+A244560 Expansion of f(-x^1, -x^7)^2 in powers of x where f() is Ramanujan's two-variable theta function.
 A244584 a(n) = n OR 3.
+A244585 E.g.f.: Sum_{n>=1} (exp(n*x) - 1)^n / n.
 A244586 a(n) = n OR 4.
 A244587 a(n) = n OR 5.
 A244588 a(n) = n OR 6.
 A244590 a(n) = sum( floor(k*n/8), k=1..7 ).
 A244593 Decimal expansion of z_c = phi^5 (where phi is the golden ratio), a lattice statistics constant which is the exact value of the critical activity of the hard hexagon model.
+A244594 G.f. satisfies: A(x) = (3 + A(x)^3) / (4 - x).
+A244596 Decimal expansion of the coefficient D appearing in the asymptotic evaluation of P_a(n), the number of primitive Pythagorean triples whose area does not exceed a given bound n.
+A244600 Expansion of f(-x) / f(-x^7) in powers of x where f() is a Ramanujan theta function.
 A244611 Expansion of (phi(q) + phi(q^2) - phi(q^3) - phi(q^6)) / 2 in powers of q where phi() is a Ramanujan theta function.
+A244615 G.f.: Sum_{n>=0} (2 + x^n)^n * x^n / (1-x)^(n+1).
+A244616 G.f.: Sum_{n>=0} (3 + x^n)^n * x^n / (1-x)^(n+1).
+A244617 G.f.: Sum_{n>=0} (4 + x^n)^n * x^n / (1-x)^(n+1).
+A244618 G.f.: Sum_{n>=0} (5 + x^n)^n * x^n / (1-x)^(n+1).
 A244620 Initial terms of Erdős-Wood intervals of length 22.
+A244627 G.f. satisfies: A(x) = (4 + A(x)^3) / (5 - 4*x).
 A244630 a(n) = 17*n^2.
 A244631 a(n) = 19*n^2.
 A244632 a(n) = 23*n^2.
@@ -411,7 +581,10 @@ A244639 Decimal expansion of the sum of the reciprocals of the heptagonal number
 A244641 Decimal expansion of the sum of the reciprocals of the pentagonal numbers (A000326).
 A244645 Decimal expansion of the sum of the reciprocals of the octagonal numbers (A000567).
 A244646 Decimal expansion of the sum of the reciprocals of the 9-gonal (or enneagonal or nonagonal) numbers (A001106).
+A244647 Decimal expansion of the sum of the reciprocals of the decagonal numbers (A001107).
+A244648 Decimal expansion of the sum of the reciprocals of the 11-gonal (or hendecagonal) numbers (A051682).
 A244649 Decimal expansion of the sum of the reciprocals of the 12-gonal (or dodecagonal) numbers (A051624).
+A244659 Decimal expansion of 4*K/Pi, a constant appearing in the asymptotic evaluation of the number of non-hypotenuse numbers not exceeding a given bound, where K is the Landau-Ramanujan constant.
 A244663 Binary representation of 4^n + 2^(n+1) - 1.
 A244664 Decimal expansion of Sum_{n >= 1} H(n,2)/n^2 where H(n,2) = A007406(n)/A007407(n) is the n-th harmonic number of order 2.
 A244665 Decimal expansion of Sum_{n>=1} (H(n,3)/n^3) where H(n,3) = A007408(n)/A007409(n) is the n-th harmonic number of order 3.
@@ -428,6 +601,7 @@ A244729 a(n) = 10*n^3.
 A244730 a(n) = 2*n^4.
 A244735 a(n) = (prime(n) mod 5) mod 2.
 A244738 a(n) = (prime(n) mod 5) mod 3.
+A244745 McKay-Thompson series of class 5A for the Monster group with a(0) = -6.
 A244749 0-additive sequence: a(n) is the smallest number larger than a(n-1) that is not the sum of any subset of earlier terms, starting with initial values {2, 5}.
 A244751 a(n) = Sum_{k=0..n} C(n,k) * (n + 2^k)^(n-k) * 2^(k^2).
 A244753 a(n) = Sum_{k=0..n} C(n,k) * (n + 2^k)^k.
@@ -441,6 +615,9 @@ A244803 The 360 degree spoke (or ray) of a hexagonal spiral of Ulam.
 A244804 The 300-degree spoke (or ray) of a hexagonal spiral of Ulam.
 A244805 The 240-degree spoke (or ray) of a hexagonal spiral of Ulam.
 A244806 The 180-degree spoke (or ray) of a hexagonal spiral of Ulam.
+A244820 E.g.f.: Sum_{n>=0} exp(n*2^n*x) * x^n/n!.
+A244821 E.g.f.: Sum_{n>=0} exp(n*3^n*x) * x^n/n!.
+A244822 E.g.f.: Sum_{n>=0} exp(n*4^n*x) * x^n/n!.
 A244823 Decimal expansion of c/P in SI units (meters), where c is the speed of light in vacuum and P is the number of periods of the radiation corresponding to the transition between the two hyperfine levels of the ground state of the caesium 133 atom in one second.
 A244839 Decimal expansion of the Euler double sum Sum_{m>0}(Sum_{n>0}((-1)^(m+n-1)/((2*m-1)*(m+n-1)^3))) (negated).
 A244842 a(n) = (10^n - 1)*(10^n - 10)/90.
@@ -449,6 +626,7 @@ A244845 Binary representation of 4^n - 2^(n+1) - 1.
 A244847 Decimal expansion of rho_c = (5-sqrt(5))/10, the asymptotic critical density for the hard hexagon model.
 A244854 Decimal expansion of Pi^2/32.
 A244855 a(n) = Fibonacci(n)^4-1.
+A244856 G.f. satisfies: A(x) = (4 + A(x)^4) / (5-x).
 A244858 Decimal expansion of the integral of log(x^2+y^2)/((1+x^2)*(1+y^2)) dx dy over the square [0,1]x[0,1] (negated).
 A244864 a(n) = binomial(n+5,5) + 4*binomial(n+4,5) + 4*binomial(n+3,5) + binomial(n+2,5).
 A244865 Number of 3 X 3 symmetric matrices with row and column sums <= n.
@@ -470,13 +648,17 @@ A244880 Number of magic labelings of the cycle-of-loops graph LOOP X C_8 having 
 A244881 Expansion of (1 + 26*x + 109*x^2 + 109*x^3 + 26*x^4 + x^5) / (1 - x)^8.
 A244882 Expansion of (1 + 2*x + 2*x^2) / (1 - x)^6.
 A244883 Expansion of (1+6*x+16*x^2+8*x^3+x^4)/(1-x)^8.
+A244884 Expansion of (-2 +x^2 +x -x*sqrt(1-2*x-3*x^2))/(-1 +x -sqrt(1-2*x-3*x^2)).
 A244885 Expansion of (1-6*x+12*x^2-8*x^3+x^4)/((1-2*x)^2*(1-3*x+x^2)).
+A244886 G.f.: (1-x+sqrt(1-2*x-3*x^2))/(1-3*x+x^2+x^3+(1-x^2)*sqrt(1-2*x-3*x^2)).
 A244892 a(n) = a(n-a(n-1)) with initial values 5,2,5,2.
 A244893 a(n) = a(n-a(n-1)) with initial values 2,3,2.
 A244895 Period 5: repeat [0, 1, 1, -1, -1].
 A244920 Decimal expansion of 2*log(1+sqrt(2)), the integral over the square [0,1]x[0,1] of 1/sqrt(x^2+y^2) dx dy.
 A244921 Decimal expansion of (sqrt(2)+log(1+sqrt(2)))/3, the integral over the square [0,1]x[0,1] of sqrt(x^2+y^2) dx dy.
 A244922 Decimal expansion of the integral over the square [0,1]x[0,1] of (x^2 + y^2)^(3/2) dx dy.
+A244928 Decimal expansion of Ti_2(2-sqrt(3)), where Ti_2 is the inverse tangent integral function.
+A244929 Decimal expansion of Ti_2(2+sqrt(3)), where Ti_2 is the inverse tangent integral function.
 A244953 a(n) = Sum_{i=0..n} (-i mod 4).
 A244973 a(n) = Sum_{k=0..n} (-1)^k*C(n, k)^2*C(2*k, k), where C(n, k) denotes the binomial coefficient n!/(k!*(n-k)!).
 A244975 a(n) = (7^n - 2*n - 1)/4.
@@ -486,56 +668,123 @@ A244978 Decimal expansion of Pi/32.
 A244979 Decimal expansion of Pi/(2*sqrt(5)).
 A244980 Decimal expansion of Pi/(2*sqrt(6)).
 A244993 Decimal expansion of phi_3(3) = sqrt(3)/(12*Pi^2), an auxiliary constant in the computation of the radial density of a 4-step uniform random walk.
+A244994 Decimal expansion of p_4(2), the maximum radial probability density of a 4-step uniform random walk.
 A244995 Decimal expansion of p_4(1), a particular radial probability density of a 4-step uniform random walk.
 A244996 Decimal expansion of the moment derivative W_3'(0) associated with the radial probability distribution of a 3-step uniform random walk.
 A244997 Decimal expansion of the moment derivative W_4'(0) associated with the radial probability distribution of a 4-step uniform random walk.
 A244998 Number of ways for five teams of a World Cup football group to each have n goals for and n goals against.
+A245009 G.f. satisfies: A(x) = (7 + A(x)^4) / (8 - 8*x).
 A245019 Number of ordered n-tuples of positive integers, whose minimum is 0 and maximum is 4.
 A245020 Number of ordered n-tuples of positive integers, whose minimum is 0 and maximum is 5.
 A245023 Number of cases of tie (no winner) in the n-person rock-paper-scissors game.
+A245026 Decimal expansion of the moment derivative W_4'(2) associated with the radial probability distribution of a 4-step uniform random walk.
 A245031 Numbers m such that 3*m+1 and 8*m+1 are both squares.
 A245032 a(n) = 27*(n - 6)^2 + 4*(n - 6)^3 = ((n - 6)^2)*(4*n + 3).
 A245033 4*(n + 7)^3 - 27*(n + 7)^2 = (4*n +1)*(n+7)^2.
 A245034 a(n) = prime(n)^2 - 4*prime(n).
 A245035 a(n) = (prime(n) - 7)^2 * (4*prime(n) - 1).
 A245036 a(n) = 4*prime(n)^3 - 27*prime(n)^2 = (prime(n)^2)*[4*prime(n) - 27], n >= 4.
+A245043 G.f. satisfies: A(x) = (12 + A(x)^4) / (13 - 27*x).
 A245058 Decimal expansion of the real part of Li_2(I), negated.
 A245073 Decimal expansion of Integral_{x=0..Pi/2} (x^2/sin(x)) dx.
 A245074 Decimal expansion of B, the coefficient of n*log(n)^2 in the asymptotic formula of Ramanujan for Sum_{k=1..n} (d(k)^2), where d(k) is the number of distinct divisors of k.
+A245076 E.g.f.: Sum_{n>=0} exp(n*5^n*x) * x^n/n!.
 A245094 Total squares count in n-th generation of Pythagoras tree variation which is rhombitrihexagonal tiling.
 A245104 a(n) = Sum_{k=0..n} binomial(n,k) * (2^(n-k) + 3^k)^(n-k) * 3^(k^2).
 A245105 a(n) = Sum_{k=0..n} binomial(n,k) * (2^k + 3^k)^(n-k) * 3^(k^2).
 A245106 a(n) = Sum_{k=0..n} binomial(n,k) * 2^((n-k)^2) * 3^(k^2).
+A245112 G.f. A(x) satisfies A(x)^2 = 1 + 4*x*A(x)^5.
+A245113 G.f. A(x) satisfies A(x)^2 = 1 + 4*x*A(x)^6.
+A245114 G.f. A(x) satisfies A(x)^3 = 1 + 9*x*A(x)^5.
+A245115 E.g.f. satisfies: A'(x) = (cos(x) + sin(x)*A(x)) / (cos(x)*A(x) - sin(x)).
+A245116 E.g.f.: (cos(x) + sin(x)*exp(x)) / (cos(x)*exp(x) - sin(x)).
+A245117 E.g.f.: (cos(2*x) + sin(2*x)*exp(x)) / (cos(2*x)*exp(x) - sin(2*x)).
+A245118 G.f. satisfies: A(x) = 1 + x*A(x)^3 / (A(x) - x*A'(x)).
+A245119 G.f. satisfies: A(x) = 1 + x^2 + x^2*A'(x)/A(x).
+A245138 E.g.f.: (cosh(x) + sinh(x)*cosh(2*x)) / sqrt(1 - sinh(x)^2*sinh(2*x)^2).
+A245139 E.g.f.: (cosh(2*x) + sinh(2*x)*cosh(x)) / sqrt(1 - sinh(x)^2*sinh(2*x)^2).
+A245140 E.g.f.: (cosh(2*x) + sinh(2*x)*cosh(x)) / (cosh(x) - sinh(x)*cosh(2*x)).
+A245153 E.g.f.: (cosh(x) + sinh(x)*cosh(3*x)) / sqrt(1 - sinh(x)^2*sinh(3*x)^2).
+A245154 E.g.f.: (cosh(3*x) + sinh(3*x)*cosh(x)) / sqrt(1 - sinh(x)^2*sinh(3*x)^2).
+A245155 E.g.f.: (cosh(3*x) + sinh(3*x)*cosh(x)) / (cosh(x) - sinh(x)*cosh(3*x)).
+A245156 G.f.: Sum_{n>=0} x^n/((1+x)^(2*n)*(1 - (2*n)*x)).
+A245157 G.f.: Sum_{n>=0} x^n/((1+x)^(2*n+1)*(1 - (2*n+1)*x)).
+A245164 E.g.f.: (cosh(2*x) + sinh(2*x)*cosh(3*x)) / sqrt(1 - sinh(2*x)^2*sinh(3*x)^2).
+A245165 E.g.f.: (cosh(3*x) + sinh(3*x)*cosh(2*x)) / sqrt(1 - sinh(2*x)^2*sinh(3*x)^2).
+A245166 E.g.f.: (cosh(3*x) + sinh(3*x)*cosh(2*x)) / (cosh(2*x) - sinh(2*x)*cosh(3*x)).
+A245176 a(n) = 2*a(n-1)+(n-2)*a(n-2)-(n-1)*a(n-3) with initial terms (1,2,4).
 A245179 Numbers of the form 2^k+3 or 3*2^k+1, k >= 2.
+A245198 Decimal expansion of the Landau-Kolmogorov constant C(3,1) for derivatives in the case L_infinity(-infinity, infinity).
+A245201 Decimal expansion of the Landau-Kolmogorov constant C(3,1) for derivatives in the case L_infinity(0, infinity).
 A245207 a(n) = floor((n + sqrt(2))^2).
 A245211 a(n) = Sum_{(d<n) | n} (d * tau(d)).
 A245212 a(n) = n * tau(n) - Sum_{(d<n) | n} (d * tau(d)).
 A245227 Maximum frustration of complete bipartite graph K(n,5).
 A245231 Maximum frustration of complete bipartite graph K(n,4).
+A245238 Decimal expansion of the Dickman function evaluated at 1/4.
 A245239 Maximum frustration of complete bipartite graph K(n,6).
 A245242 a(n) = Sum_{k=0..n} binomial(n^2 - k^2, n*k - k^2).
 A245245 a(n) = C(3*n^2, n^2).
+A245247 E.g.f. satisfies: A'(x) = (1 + x*A(x))^5 with A(0)=1.
+A245248 E.g.f. satisfies: A'(x) = (1 + x*A(x))^6 with A(0)=1.
+A245249 E.g.f. satisfies: A'(x) = (1 + x*A(x))^7 with A(0)=1.
+A245250 Decimal expansion of the average value of the Yekutieli-Mandelbrot parameter, that is the average number of maximal subtrees of an ordered binary tree requiring one less register than the whole tree.
 A245253 Decimal expansion of d_0, the constant term in the asymptotic expansion of the average number of registers needed to evaluate a binary tree.
+A245254 Decimal expansion of U = Product_{k>=1} (k^(1/(k*(k+1)))), a Khintchine-like limiting constant related to Lüroth's representation of real numbers.
 A245259 Decimal expansion of the root of the equation r^(2*r-1) = (r+1)^(2*r).
 A245260 Decimal expansion of the root of the equation r*log(r/(1-r))=1.
 A245263 Decimal expansion of the minimum total length of lines tying together the five points of a regular pentagon having unit sides.
+A245265 E.g.f. satisfies: A(x) = exp(x/(1-x*A(x)^4)).
+A245273 Decimal expansion of zeta''(0)+2, the coefficient of z^2 in the Laurent expansion of zeta(z) at the origin.
+A245275 Decimal expansion of sum_{r in Z}(1/r^2) where Z is the set of all nontrivial zeros r of the Riemann zeta function.
+A245276 Decimal expansion of sum_{r in Z}(1/r^3) where Z is the set of all nontrivial zeros r of the Riemann zeta function.
+A245282 G.f.: Sum_{n>=1} Fibonacci(n+1) * x^n / (1 - x^n).
+A245283 a(n) = a(n-1) * (a(n-1) + a(n-2)) / a(n-4) with a(1) = a(2) = a(3) = a(4) = 1.
 A245286 Decimal expansion of the Landau-Kolmogorov constant C(4,1) for derivatives in L_2(0, infinity).
 A245287 Decimal expansion of the Landau-Kolmogorov constant C(4,2) for derivatives in L_2(0, infinity).
 A245288 a(n) = (4*n^2 - 2*n - 1 + (2*n^2 - 2*n + 1)*(-1)^n)/16.
+A245293 Decimal expansion of the Landau-Kolmogorov constant C(4,1) for derivatives in the case L_infinity(infinity, infinity).
 A245294 Decimal expansion of the square root of 6/5.
+A245295 Decimal expansion of the Landau-Kolmogorov constant C(4,3) for derivatives in the case L_infinity(infinity, infinity).
+A245296 Decimal expansion of the Landau-Kolmogorov constant C(5,1) for derivatives in the case L_infinity(infinity, infinity).
+A245297 Decimal expansion of the Landau-Kolmogorov constant C(5,2) for derivatives in the case L_infinity(infinity, infinity).
+A245298 Decimal expansion of the Landau-Kolmogorov constant C(5,3) for derivatives in the case L_infinity(infinity, infinity).
+A245299 Decimal expansion of the Landau-Kolmogorov constant C(5,4) for derivatives in the case L_infinity(-infinity, infinity).
 A245301 a(n) = n*(7*n^2 + 15*n + 8)/6.
 A245306 a(n) = Fibonacci(n)^2+1.
+A245307 G.f. satisfies: A(x) = A( x/A(x) )^2 / (1+x).
+A245308 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n/n! * ( d/dx x*A(x)^n ) / A(x)^n.
+A245310 G.f. A(x) satisfies: [x^(n+1)] A(x)^n = n*([x^(n-1)] A(x)^n) for n>=1.
+A245311 G.f. satisfies: A(x) = 1 + x*A(x) + x^2*A(x)^2 + x^3*A(x)*A'(x).
+A245313 G.f. satisfies: A(x) = 1 + x*A(x) + x^2*A(x)^2 + 3*x^3*A(x)*A'(x) + x^4*A(x)*A''(x).
+A245322 Expansion of e.g.f. Sum_{n>=0} sin(n*x)^n.
 A245323 a(n) = F(6*n-3)*(L(2*n-1)+1), where F = A000045 are the Fibonacci and L = A000032 are the Lucas numbers.
 A245329 a(n) = sum_{k=0..n}C(n,k)^3*(-8)^k with C(n,k) = n!/(k!(n-k)!).
 A245332 Number of compositions of n into parts 2 and 3 with at least one 2 and one 3.
 A245333 Decimal expansion of the 6th du Bois-Reymond constant.
+A245366 a(n) = 1 + a(n-1) * (a(n-2) - 1) * (a(n-3) - 1) with a(0) = 1, a(1) = 2, a(2) = 3, a(3) = 4.
 A245367 Compositions of n into parts 3, 5 and 7.
 A245368 Compositions of n into parts 3, 4 and 7.
 A245369 Number of compositions of n into parts 3, 5 and 8.
 A245370 Number of compositions of n into parts 3, 5 and 9.
+A245373 G.f.: Sum_{n>=0} x^n / ( (1+x)^(n+1) * (1 - 2*(n+1)*x) ).
+A245374 G.f.: Sum_{n>=0} x^n / ( (1+x)^(n+1) * (1 - 3*(n+1)*x) ).
+A245375 G.f.: Sum_{n>=0} x^n / ( (1+x)^(n+1) * (1 - 4*(n+1)*x) ).
+A245376 G.f.: Sum_{n>=0} x^n / ( (1+x)^(n+1) * (1 - 5*(n+1)*x) ).
+A245378 G.f. satisfies: A(x) = Sum_{n>=0} x^n / ( (1+x)^(n+1) * (1 - (n+1)*x*A(x)) ).
 A245380 a(n) = (7*n^5+5*n^3)/12.
+A245384 a(n) = (1 + a(n-1)) * a(n-2) * a(n-3) with a(1) = 1, a(2) = 2, a(3) = 3.
 A245391 a(n) = 2^n*binomial(2*(n+1), n).
+A245398 Sum of n-th powers of coefficients in full expansion of (z_1 + z_2 + ... + z_n)^n.
+A245421 Expansion of q^(-1) * f(-q^2, -q^7) * f(-q^4, -q^5) / f(-q, -q^8)^2 in powers of q where f() is Ramanujan's two-variable theta function.
+A245424 Expansion of q^(-1) * f(-q^4, -q^5)^2 / (f(-q, -q^8) * f(-q^2, -q^7)) in powers of q where f() is Ramanujan's two-variable theta function.
+A245432 Expansion of f(-q^3, -q^5)^2 / (psi(-q) * phi(q^2)) in powers of q where phi(), psi(), f() are Ramanujan theta functions.
+A245433 Expansion of f(-x^3, -x^5)^2 / (psi(-x) * psi(x^2)) in powers of x where psi() is a Ramanujan theta function and f(, ) is Ramanujan's general theta functions.
+A245434 Expansion of (phi(x) / phi(x^2)) * (f(-x^3, -x^5) / f(-x^1, -x^7)) in powers of x where phi(), f() are Ramanujan theta functions.
+A245436 Expansion of q^(-1) * (f(-q^3, -q^5) / f(-q, -q^7))^2 in powers of x where f(,) is Ramanujan's two-variable theta function.
 A245437 Expansion of x^5/(x^6-x^4-x^2-x+1).
+A245464 G.f.: Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k) * ((1+x)^k - 1)^k.
+A245465 G.f.: Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k) * (1/(1-x)^k - 1)^k.
 A245467 a(n) = ( 4*n^2 - 2*n + 1 - (2*n^2 - 6*n + 1) * (-1)^n )/16.
 A245477 Period 6: repeat [1, 1, 1, 1, 1, 2].
 A245478 Numbers k such that the k-th cyclotomic polynomial has a root mod 5.
@@ -547,11 +796,17 @@ A245487 Number of compositions of n into parts 3,4 where both parts are always p
 A245489 a(n) = (1^n + (-2)^n + 4^n)/3.
 A245490 a(n) = n^(n^3).
 A245492 Number of compositions of n into parts 3 and 5 with at least one 3 and one 5.
+A245493 a(n) = n! * [x^n] (exp(x)+x^2/2!)^n.
+A245494 Constant in the third-order correction term for gravitational potential in natural units, negated.
+A245496 a(n) = n! * [x^n] (exp(x)+x)^n.
 A245524 a(n) = n^2 - floor(n/2)*(-1)^n.
 A245527 Number of compositions of n into parts 4 and 5 with at least one 4 and one 5.
 A245532 Decimal expansion of b_3, a constant associated with the 3rd Du Bois Reymond constant.
 A245534 a(n) = n^2 + floor(n/2)*(-1)^n.
+A245551 Expansion of 1/(1 - 2*x - 3*x^2)^(5/2).
+A245552 G.f.: Sum_{n>=0} (2*n+1)*x^(n^2+n+1).
 A245561 a(n) = 5^n - ( (sqrt(5)*phi)^n + (sqrt(5)/phi)^n ) + 1, where phi = golden ratio A001622.
+A245572 Expansion of phi(q) * phi(q^2) + 2 * phi(-q^2) * phi(q^4) in powers of q where phi() is a Ramanujan theta function.
 A245573 Minimal coin changing sequence for denominations 1, 2, 5 and 10 cents.
 A245578 The number of permutations of {0,0,1,1,...,n-1,n-1} that begin with 0 and in which adjacent elements are adjacent mod n.
 A245579 Number of odd divisors of n multiplied by n.
@@ -563,7 +818,10 @@ A245599 Numbers m with A030101(m) XOR A030109(m) = m for the binary representati
 A245617 Decimal expansion of 'chi', a constant appearing in the asymptotic variance of the number of comparisons required for updating a digital search tree, in case of the "approximate counting" algorithm.
 A245624 Sequence of distinct least positive numbers such that the average of the first n terms is a cube.
 A245638 Decimal expansion of the lower bound of the Berry-Esseen constant.
+A245643 Expansion of eta(q)^6 * eta(q^2) / eta(q^4)^2 in powers of q.
 A245645 Decimal expansion of the common value of A and B in Daniel Shanks' "incredible identity" A = B.
+A245668 Expansion of (chi(q^3) * psi(-q))^3 in powers of q where chi(), psi() are Ramanujan theta functions.
+A245669 Expansion of q * f(q, q^5)^3 in powers of q where f() is Ramanujan's two-variable theta function.
 A245670 Decimal expansion of 28*sqrt(3) - 48.
 A245672 Decimal expansion of k_3 = 3/(2*Pi*m_3), a constant associated with the asymptotic expansion of the probability that a three-dimensional random walk reaches a given point for the first time, where m_3 is A086231 (Watson's integral).
 A245673 Decimal expansion of C, a coin tossing constant related to the asymptotic variance of the length of the longest run of consecutive heads.
@@ -577,14 +835,19 @@ A245719 Decimal expansion of the skewness of the Gumbel distribution.
 A245720 Decimal expansion of the mean cluster density for bond percolation on the triangular lattice.
 A245724 Decimal expansion of 'g', a constant related to the asymptotic distribution of the Q moment and the logarithmic divergence of the Ising specific heat.
 A245725 Decimal expansion of z_tri, a constant related to the enumeration of spanning trees on the triangular lattice (this is different from A242968).
+A245734 G.f. A(x) satisfies 0 = A(0) and 0 = f(x, A(x)) where f(u, v) = (v - u) * (1 + u*v) - v * (v + u).
+A245735 G.f. A(x) satisfies 0 = A(0) and 0 = f(x, A(x)) where f(u, v) = (u - v) * (1 + u*v) - u*v * (1 - u*v).
+A245737 Decimal expansion of z_hc, the bulk limit of the number of spanning trees on a honeycomb lattice.
 A245738 Number of compositions of n into parts 1 and 2 with both parts present.
 A245739 Decimal expansion of z_kag, the bulk limit of the number of spanning trees on a kagomé lattice.
 A245740 Decimal expansion of z_(3-12-12), the bulk limit of the number of spanning trees on a 3-12-12 lattice.
 A245764 a(n) = 2*(n^2 + 1) + n*(1 + (-1)^n).
 A245766 a(n) = 2*(n^2 + 1) - n*(1 + (-1)^n).
+A245768 G.f. satisfies: A(x) = 1 + x*A(x)^4 / (A(x) - x*A'(x)).
 A245769 a(n) = Sum_{k=0..n} C(n, k)*C(n+k, k)/(2k-1), where C(n, k) denotes the binomial coefficient n!/(k!*(n-k)!).
 A245772 Decimal expansion of the entropy of folding of the triangular lattice.
 A245780 Decimal expansion of (1-C_2)/e, a constant connected with two-sided generalized Fibonacci sequences, where C_2 is the Euler-Gompertz constant.
+A245781 Decimal expansion of the infinite product of (j/Pi)*sin(Pi/j), for j >= 2, a constant similar to the Kepler-Bouwkamp constant.
 A245783 Numbers n such that the hexagonal number H(n) is equal to the sum of the pentagonal numbers P(m) and P(m+1) for some m.
 A245799 a(n) = Lucas(3*n) - Fibonacci(n).
 A245804 a(n) = 2*3^n - 3*2^n.
@@ -596,11 +859,18 @@ A245828 Szeged index of the grid graph P_n X P_n.
 A245829 Szeged index of the prism graph C_n X P_2 (n >=3).
 A245830 The Szeged index of a benzenoid consisting of a linear chain of n hexagons.
 A245833 The Szeged index of the triangle-shaped benzenoid T_n (see Fig. 5.7 of the Diudea et al. reference).
+A245834 E.g.f.: exp( x*(1 + exp(3*x)) ).
+A245835 E.g.f.: exp( x*(2 + exp(3*x)) ).
 A245884 Decimal expansion of Gamma(5/2), where Gamma is Euler's gamma function.
 A245885 Decimal expansion of Gamma(7/2), where Gamma is Euler's gamma function.
 A245886 Decimal expansion of Gamma(-3/2), where Gamma is Euler's gamma function.
 A245887 Decimal expansion of Gamma(-5/2), where Gamma is Euler's gamma function.
 A245906 Numbers of the form 4n^2 + 1 or 4n^2 + 8n + 1.
+A245923 G.f.: (1-x + sqrt(1 - 14*x + x^2)) / (2*(1 - 14*x + x^2)).
+A245924 Expansion of (1-x - sqrt(1 - 14*x + x^2)) / (6*x*(1 - 14*x + x^2)).
+A245925 G.f.: Sum_{n>=0} x^n*Sum_{k=0..n} (-1)^k * C(n,k)^2 * Sum_{j=0..k} C(k,j)^2 * x^j.
+A245926 Expansion of g.f. sqrt( (1-x + sqrt(1-14*x+x^2)) / (2*(1-14*x+x^2)) ).
+A245927 G.f.: sqrt( (1-x - sqrt(1-14*x+x^2)) / (6*x*(1-14*x+x^2)) ).
 A245940 a(n) = (2n^7 + 4n^6 - n^5 - 4n^4 - n^3) / 24.
 A245941 a(n) = (16n^6 - 24n^5 + 2n^4 + 11n^3 - 6n^2 + n) / 6.
 A245961 Number of 4-cycles in the Lucas cube Lambda(n).
@@ -611,10 +881,12 @@ A246010 a(n) = floor(5*prime(n)^2 / 4).
 A246030 a(n) = (5*2^(2*n)+(-2)^(n+1))/3.
 A246036 Expansion of g.f. (1+4*x)/((1+2*x)*(1-4*x)).
 A246038 G.f.: (1+2x)(1+2x+4x^2)/(1-3x-8x^3-8x^4).
+A246056 G.f.: Sum_{n>=0} x^n / (1-2*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k].
 A246057 a(n) = (5*10^n - 2)/3.
 A246058 a(n) = (16*10^n - 7)/9.
 A246059 a(n) = (17*10^n - 8)/9.
 A246061 Decimal expansion of lim_{n->infinity} ((1/log(n)^2)*Product_{2 < p < n, p prime} p/(p-2)).
+A246062 G.f.: sqrt( (1 + sqrt(1+8*x)) / (1 + sqrt(1-8*x)) ).
 A246065 a(n) = Sum_{k=0..n} C(n,k)^2 * C(2k,k) / (2k-1), where C(n,k) denotes the binomial coefficient n!/(k!*(n-k)!).
 A246074 Paradigm Shift Sequence for a (-4,5) production scheme with replacement.
 A246075 Paradigm shift sequence for a (-3,5) production scheme with replacement.
@@ -644,37 +916,73 @@ A246172 a(n) = (n^2 + 9*n - 8)/2.
 A246175 The hyper-Wiener index of the Fibonacci cube Gamma(n) (n>=1).
 A246178 Expansion of 1/(1 - 3*x + x^2)^3.
 A246184 Decimal expansion of Hermite's constant gamma_6 = 2/3^(1/6).
+A246240 Sum of fifth powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
+A246241 Sum of sixth powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
+A246242 Sum of seventh powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
+A246243 Sum of eighth powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
+A246244 Sum of ninth powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
+A246245 Sum of tenth powers of coefficients in full expansion of (z_1+z_2+...+z_n)^n.
 A246269 a(1) = 1, a(p(k)) = p(k+1) mod 4 for k-th prime p(k) and a(u * v) = a(u) * a(v) for u, v > 0.
 A246313 G.f.: (-1+6*x)/(1-3*x-2*x^2).
 A246360 a(1) = 1, then A007051 ((3^n)+1)/2 interleaved with A057198 (5*3^(n-1)+1)/2.
 A246416 A permutation of essentially the duplicate nonnegative numbers: a(4n) = n + 1/2 - (-1)^n/2, a(2n+1) = a(4n+2) = 2n+1.
+A246423 G.f.: Sum_{n>=0} x^n / (1-3*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k].
+A246434 Expansion of (3*x/2 - 1 - (7*x - 2)/(2*sqrt(1 - 4*x)))/x.
+A246437 Expansion of (1/2)*(1/(x+1)+1/(sqrt(-3*x^2-2*x+1))).
 A246453 Lucas numbers (A000204) of the form n^2 + 2.
+A246455 G.f.: Sum_{n>=0} x^n / (1-2*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k].
 A246459 a(n) = Sum_{k=0..n} C(n,k)^2*C(2k,k)*(2k+1), where C(n,k) denotes the binomial coefficient n!/(k!*(n-k)!).
 A246461 a(n) = Sum_{k=0..n} ((2k+1)*C(n,k)*C(n+k,k))^2, where C(n,k) denotes the binomial coefficient n!/(k!*(n-k)!).
 A246462 a(n) = Sum_{k=0..n} (2k+1)*C(n,k)^2*C(n+k,k)^2, where C(n,k) denotes the binomial coefficient n!/(k!*(n-k)!).
+A246464 G.f. satisfies: A(x) = Sum_{n>=0} x^n * A(x)^n / (1-x)^(2*n+1) * [ Sum_{k=0..n} C(n,k)^2 * x^k ]^2.
 A246499 Decimal expansion of zeta(2)/exp(gamma), gamma being the Euler-Mascheroni constant.
 A246507 a(n) = 70*(n+1)*binomial(2*n+1,n+1)/(n+5).
 A246508 Digital root of numbers congruent to {1,7,11,13,17,19,23,29} modulo 30.
+A246509 G.f.: Sum_{n>=0} x^n / (1-3*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 4^k * x^k].
+A246510 G.f.: Sum_{n>=0} x^n / (1-4*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 4^k * x^k].
 A246511 a(n) = (Sum_{k=0..n-1} (-1)^k*(2k+1)*C(n-1,k)^2*C(n+k,k)^2)/n, where C(n,k) denotes the binomial coefficient n!/(k!*(n-k)!).
+A246538 G.f.: Sum_{n>=0} 2^n * x^n / (1-x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k]^2.
+A246539 G.f.: Sum_{n>=0} 3^n * x^n / (1-x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k]^2.
+A246540 G.f.: Sum_{n>=0} 4^n * x^n / (1-x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k]^2.
 A246542 a(n) = 2/n^2*( sum_{k=0..n-1} (2*k+1)*C(n-1,k)^2*C(n+k,k) ), where C(m,k) denotes the binomial coefficient m!/(k!*(m-k)!).
 A246543 a(n) = (2/n^3)*( Sum_{k=0..n-1} (-1)^k*(3*k^2+3*k+1)*binomial(n-1,k)^3*binomial(n+k,k)^3 ).
 A246546 Decimal expansion of 'c', a binary search tree constant associated with an asymptotic probability.
 A246552 2-adic valuation of the number of involutions of n (A000085).
+A246563 G.f.: Sum_{n>=0} x^n / (1-x^2)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^(2*k)]^2.
+A246570 G.f.: Sum_{n>=0} x^n / (1-x)^(4*n+1) * [Sum_{k=0..2*n} C(2*n,k)^2 * x^k]^2.
+A246571 G.f.: Sum_{n>=0} x^n / (1-x)^(4*n+3) * [Sum_{k=0..2*n+1} C(2*n+1,k)^2 * x^k]^2.
+A246572 G.f.: sqrt( Sum_{n>=0} x^n / (1-x)^(4*n+1) * [Sum_{k=0..2*n} C(2*n,k)^2 * x^k]^2 ).
+A246573 G.f.: sqrt( Sum_{n>=0} x^n / (1-x)^(4*n+3) * [Sum_{k=0..2*n+1} C(2*n+1,k)^2 * x^k]^2 ).
 A246574 a(n) = 2*(n-1)*Catalan(n).
+A246575 Expansion of (Product_{r>=1} (1-x^r))*x^(k^2) / Product_{i=1..k} (1-x^i)^2 with k=1.
+A246576 G.f.: (Product_{r>=1} (1 - x^r))*x^(k^2)/Product_{i=1..k} ((1 - x^i)^2) with k=2.
+A246577 G.f.: (Product_{r>=1} (1 - x^r))*x^(k^2)/Product_{i=1..k} ((1 - x^i)^2) with k=3.
+A246578 Expansion of g.f. (Product_{r>=1} (1 - x^r))*x^(k^2)/Product_{i=1..k} ((1-x^i)^2) with k=4.
+A246581 G.f.: x^((k^2 + k)/2) / (Product_{i=1..k} (1 - x^i) * Product_{r>=1} (1 + x^r)) with k = 2.
 A246604 a(n) = Catalan(n) - n.
+A246607 Expansion of e.g.f. exp(x - x^3).
+A246608 Expansion of phi(-q) * phi(-q^4)^4 in powers of q where phi() is a Ramanujan theta function.
 A246638 Sequence a(n) = 2 + 3*A001519(n+1) appearing in a certain four circle touching problem together with A246639.
 A246639 Sequence a(n) = 3 + 5*A001519(n+1) appearing in a certain three circle touching problem, together with A246638.
 A246640 Sequence a(n) = 1 + A001519(n+1) appearing in a certain touching problem for three circles and a chord, together with A246638.
 A246641 Sequence a(n) = (1 + A007805(n))/2, appearing in a certain touching problem for three circles and a chord, together with A007805.
 A246642 Sequence appearing in the curvature of a certain four-circle touching problem: (-3 + 5*A007805(n))/2.
 A246643 A sequence used in the touching circle problem described in A247512.
+A246644 Decimal expansion of the real root of s^3 - s^2 + s - 1/3 = 0.
 A246645 Expansion of 1/(1 - 22*x + 81*x^2), used in A246643.
+A246650 Expansion of phi(x) * chi(-x) * psi(x^3) in powers of x where phi(), psi(), chi() are Ramanujan theta functions.
+A246653 G.f.: Sum_{n>=0} x^n / (1-x^2)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * x^(2*k)].
 A246655 Prime powers: numbers of the form p^k where p is a prime and k >= 1.
+A246672 Decimal expansion of 'xi', an optimal stopping auxiliary constant associated with the two choice case.
+A246673 Decimal expansion of 'c', an optimal stopping constant associated with the two choice case.
 A246687 Decimal expansion of integral_{0..infinity} x*log(x)*(1-eta(x)^2) dx, where the function 'eta' is a solution of the Painlevé III differential equation.
+A246707 Expansion of phi(-q) * phi(-q^2) * phi(-q^3) * phi(-q^6) in powers of q.
 A246708 Decimal expansion of the sixth root of 3.
 A246709 Decimal expansion of the seventh root of 3.
 A246710 Decimal expansion of eighth root of 3.
 A246711 Decimal expansion of the tenth root of 3.
+A246712 Expansion of chi(x^2) / phi(x) in powers of x where phi(), chi() are Ramanujan theta functions.
+A246713 Expansion of q^(-1) * f(-q^3, -q^4)^3 / (f(-q^1, -q^6)^2 * f(-q^2, -q^5)) in powers of q where f() is Ramanujan's two-variable theta function.
 A246714 Catalan(n) mod prime(n).
 A246715 n * Lucas(n) - (n - 1) * Lucas(n - 1).
 A246722 Decimal expansion of Hermite's constant gamma_7 = 2^(6/7).
@@ -685,21 +993,58 @@ A246726 Decimal expansion of r_4, the 4th smallest radius < 1 for which a compac
 A246727 Decimal expansion of r_5, the 5th smallest radius < 1 for which a compact packing of the plane exists, with disks of radius 1 and r_5.
 A246730 Decimal expansion of r_9, the 9th smallest radius < 1 for which a compact packing of the plane exists, with disks of radius 1 and r_9.
 A246745 Decimal expansion of Gamma(2/5).
+A246752 Expansion of phi(-x) * chi(x) * psi(-x^3) in powers of x where phi(), psi(), chi() are Ramanujan theta functions.
 A246761 a(n) = Sum_{k=0..n} C(n,k)^3 * C(2k,k) * C(3k,k) * (3k + 1).
+A246762 Expansion of 1 / (chi(x) * chi(x^7)) in powers of x where chi() is a Ramanujan theta function.
 A246763 Catalan(n)^2 mod prime(n).
+A246765 Decimal expansion of a limit associated with the asymptotic number of ways of writing a number as a sum of powers of 2, with each power used at most twice (cardinality of "alternating bit sets" of a given number, also known as Stern's diatomic sequence).
 A246767 a(n) = n^4 - 2n.
 A246768 Decimal expansion of Sum_{k >= 1} log(1 + 1/2^k), a digital tree search constant.
 A246770 Decimal expansion of 'beta', an auxiliary constant associated with the optimal stopping problem on patterns in random binary strings.
 A246771 Decimal expansion of the success probability associated with the optimal stopping problem on patterns in random binary strings.
 A246772 Decimal expansion of 'u', an auxiliary constant associated with the asymptotic number of row-convex polyominoes.
+A246811 Expansion of phi(x)^2 * psi(x^4) in powers of x where phi(), psi() are Ramanujan theta functions.
+A246812 G.f.: Sum_{n>=0} x^n / (1-x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k].
+A246813 G.f.: Sum_{n>=0} x^n / (1-3*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * 3^k * x^k].
+A246814 Expansion of phi(-q) * phi(-q^4)^2 in powers of q where phi() is a Ramanujan theta function.
+A246815 Expansion of phi(-x) * psi(-x^2)^2 in powers of x where phi(), psi() are Ramanujan theta functions.
+A246816 Expansion of phi(q) * phi(-q^2) * phi(-q^4) in powers of q where phi() is a Ramanujan theta function.
+A246820 Decimal expansion of integral_{0..infinity} x*exp(-x)/(1+x^2) dx.
+A246822 Decimal expansion of the expected value of the function max(x-1,0) with respect to the normal distribution (with zero mean and unit standard deviation).
+A246823 Decimal expansion of the asymptotic cost of the minimum edge cover in a complete bipartite graph with independent exponentially distributed edge costs.
 A246825 Decimal expansion of the Narcissus constant, the second real solution of the equation x^(x-1) = x+1.
+A246832 Expansion of psi(x) * psi(x^2) * phi(x^2) in powers of x where phi(), psi() are Ramanujan theta functions.
+A246833 Expansion of psi(-x)^2 * psi(x^4) in powers of x where psi() is a Ramanujan theta function.
+A246835 Expansion of psi(-x)^2 * phi(x^2) in powers of x where phi(), psi() are Ramanujan theta functions.
+A246836 Expansion of phi(x) * psi(-x^2)^2 in powers of x where phi(), psi() are Ramanujan theta functions.
+A246837 Expansion of phi(x) * psi(x) * psi(x^4) in powers of x where phi(), psi() are Ramanujan theta functions.
+A246838 Expansion of f(-x^2) * f(-x^12)^2 / f(x^1, x^5) in powers of x where f() is Ramanujan theta function.
+A246840 Expansion of Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k)^2 * x^(2*k).
 A246846 a(n) = Catalan(n) mod Fibonacci(n).
+A246847 Decimal expansion of beta_0, a threshold constant [the existence or not of a giant component] associated with random graph theory in case of a power law distribution for the degree sequence.
 A246848 Decimal expansion of 1/(1+sqrt(e)), a constant appearing in the computation of a limiting probability concerning the number of cycles of a given length in a random permutation.
+A246849 Decimal expansion of 1-delta_0, where delta_0 is the Hall-Montgomery constant (A143301).
 A246856 Decimal expansion of 'alpha', the threshold angle associated with the best constant in [a variation of] Hardy's inequality for a domain defined as a non-convex plane sector of angle alpha.
+A246861 G.f. satisfies: A(x) = Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k)^2 * (x*A(x))^(2*k).
+A246862 Expansion of phi(x) * f(x^3, x^5) in powers of x where phi(), f() are Ramanujan theta functions.
+A246863 Expansion of phi(x) * f(x^1, x^7) in powers of x where phi(), f() are Ramanujan theta functions.
 A246864 (n^4+1) mod prime(n).
+A246878 a(0) = 1, then a(n) = Sum_{k = floor(log_2(n)) .. n - 1} a(k).
 A246880 a(n) = 6*((10^n-1)/9)*(10^(n+1))+9*(10^n-1)/9.
+A246883 Expansion of Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k)^2 * x^(3*k).
+A246884 Expansion of Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k)^2 * x^(4*k).
+A246926 Expansion of phi(x)^2 * chi(x) * psi(-x^3) in powers of x where phi(), psi(), chi() are Ramanujan theta functions.
+A246927 Expansion of psi(-q) * phi(q^3)^2 * chi(q^3) in powers of q where phi(), psi(), chi() are Ramanujan theta functions.
 A246943 a(4n) = 4*n , a(2n+1) = 8*n+4 , a(4n+2) = 2*n+1.
+A246948 Decimal expansion of the coefficient c appearing in the asymptotic expression of the probability that a random n-permutation is a cube as c/n^3.
+A246950 Expansion of phi(-q) * phi(-q^4) in powers of q where phi() is a Ramanujan theta function.
+A246953 Expansion of phi(-x) * psi(x^2)^2 in powers of x where phi(), psi() are Ramanujan theta functions.
+A246954 Expansion of phi(-x) * psi(-x)^2 in powers of x where phi(), psi() are Ramanujan theta functions.
 A246961 Numerator of the expected number of random moves in Tower of Hanoi problem with n disks starting at a randomly chosen valid configuration and ending with all disks at peg 1.
+A246962 Expansion of psi(-x^3) * phi(-x^2) in powers of x where phi(), psi() are Ramanujan theta functions.
+A246963 G.f. satisfies: A(x) = Sum_{n>=0} A000108(n)^2 * (x-x^2)^n, where A000108(n) = C(2*n,n)/(n+1) is the n-th Catalan number.
+A246966 Decimal expansion of H_2, the analog of Madelung's constant for the planar hexagonal lattice.
+A246967 Decimal expansion of the real positive solution to eta(x) = x.
 A246985 Expansion of (1-8*x+14*x^2)/((1-2*x)*(1-3*x)*(1-6*x)).
 A246986 Expansion of (1-5*x+6*x^2-x^3)/((1-x)*(1-2*x)*(1-3*x)*(1-4*x)).
 A246987 Expansion of (1-11*x+34*x^2-21*x^3+2*x^4)/((1-x)*(1-2*x)*(1-4*x)*(1-5*x)*(1-6*x)).
@@ -708,11 +1053,16 @@ A247003 Decimal expansion of a constant related to A034691.
 A247004 Denominator of (n+4)/gcd(n, 4)^2, a 16-periodic sequence that associates A061037 with A106617.
 A247017 Decimal expansion of integral_{0..infinity} exp(-x^2)*log(x) dx.
 A247018 Numbers of the form 3*z^2 + z + 3 for some integer z.
+A247029 G.f. A(x) satisfies A(x) = A(x)^4 - 9*x.
 A247035 Expansion of 2*(x+1)*(x^4+6*x^3+5*x^2+6*x+1)/(x^6-18*x^3+1).
 A247036 Decimal expansion of 2*G/(Pi*log(2)), a constant appearing in the average root bifurcation ratio of binary trees, where G is Catalan's constant.
 A247037 Decimal expansion of Sum_{k >= 0} 1/(4*k+3)^2.
 A247038 Decimal expansion of Integral_{x=0..1} log(floor(1/x))/(1+x) dx.
 A247039 Decimal expansion of the analog of Lévy's constant in case of the nearest integer continued fraction of -1/2<x<1/2.
+A247040 Decimal expansion of M_6, the 6th Madelung constant.
+A247041 Decimal expansion of zeta(5/2).
+A247042 Decimal expansion of delta_2 (negated), a constant associated with a certain two-dimensional lattice sum.
+A247043 Decimal expansion of gamma_2, a lattice sum constant, analog of Euler's constant for two-dimensional lattices.
 A247060 Dynamic Betting Game D(n,4,1).
 A247061 Dynamic Betting Game D(n,5,1).
 A247062 Dynamic Betting Game D(n,5,2).
@@ -720,32 +1070,57 @@ A247063 Dynamic Betting Game D(n,5,3).
 A247065 Dynamic Betting Game D(n,6,1).
 A247066 Dynamic Betting Game D(n,6,2).
 A247067 Glaisher's chi_12(n).
+A247075 Expansion of e.g.f.: x^2*G'(x)/G(x)^2, where G(x) satisfies G(x) = x*(1+log(1+G(x))).
 A247076 Number of tilings of a 5 X 2n rectangle using 2n pentominoes of shape P.
+A247082 Expansion of e.g.f. (8 - 7*cosh(x)) / (13 - 12*cosh(x)).
+A247083 a(n) = 0 for n <= 0: Starting with n=1, a(n) = 1 + the sum of the digital sums of a(0) through a(n-3).
+A247084 a(n)=0 when n<=0: Starting with n=1, a(n) = 1 + the sum of the digital sums of a(0) through a(n-4).
 A247107 a(0) = 0, a(n) = previous term + repunit of length of previous term for n > 0.
 A247112 Floor of sums of the cubes of the non-integer square roots of n, as partitioned by the integer roots: floor(Sum_{j=n^2+1..(n+1)^2-1} j^(3/2)).
 A247121 Number of tilings of a 5 X 2n rectangle using 2n pentominoes of shapes P, U.
 A247125 Number of tilings of a 5 X n rectangle using n pentominoes of shapes L, U, X.
 A247128 Positive numbers that are congruent to {0,5,9,13,17} mod 22.
+A247133 Expansion of f(-x, -x^11) in powers of x where f() is a Ramanujan theta function.
 A247155 a(n) = 31*n^2 + 1.
 A247160 Dynamic Betting Game D(n,4,3).
 A247161 Dynamic Betting Game D(n,4,2).
+A247162 G.f. 1-(2*x^3)/(-sqrt(-3*x^4-4*x^3-2*x^2+1)-x^2+1).
+A247169 G.f. (4*x+3)/(2*(x+1))*(1+1/sqrt(-4*x^4-4*x^3+1)).
+A247170 Expansion of (-3/2+(x^3+3*x)/(sqrt(x^4-4*x^3-2*x^2+1)*2*x)).
+A247171 G.f.: (2*x^2+4*x+3)/((2*x+2)*sqrt(-4*x^3-4*x^2+1))-1/(2*x+2).
+A247172 Expansion of -1 - (sqrt(x^4 + 4*x^3 - 2*x^2 - 4*x + 1) - x^2 - 2*x - 1)/(4*x).
 A247179 Floor of area enclosed in the interior of n unit circles arranged in a circle.
 A247188 a(0) = 0. a(n) is the number of repeating sums in the collection of all sums of any k elements in [a(0), ... a(n-1)] chosen without replacement for 2 <= k <= n.
 A247194 a(n) = ceiling(Pi*n^3).
+A247195 Expansion of -(sqrt(x^4-4*x^3-6*x^2-4*x+1) +x^2-2*x-1)/4.
 A247198 Coefficients of L-series for elliptic curve "26a3": y^2 + x * y - y = x^3 + x or y^2 + x*y + y = x^3.
 A247207 a(n) = 4^(2^n) + 3^(2^n) + 2^(2^n) + 1.
+A247212 Exponential generating function = (1+x)^(1+x^2).
 A247215 Integers k such that 3k+1 and 6k+1 are both squares.
 A247217 Decimal expansion of theta_3(0, exp(-2*Pi)), where theta_3 is the 3rd Jacobi theta function.
+A247223 Expansion of f(-x^5, -x^7) in powers of x where f() is a Ramanujan theta function.
 A247238 a(n) = Stirling2(2*n+1, n).
+A247249 a(n) = (2*n-1)*a(n-1) + (n-1)*a(n-2) with a(0) = a(1) = 1.
+A247256 Exponential generating function = (1+x)^(1-x^2).
 A247257 The number of octic characters modulo n.
 A247274 Decimal expansion of lambda_3, an analog of the Stolarsky-Harborth constant for the number of elements not divisible by 3 in Pascal's triangle.
 A247281 a(n) = 4^n -(-1)^n.
 A247313 a(n) = 5*a(n-1) - 2^n for n>0, a(0)=1.
 A247314 Decimal expansion of C = 2^(1/3)*e^(1/4)/A^3, a constant associated with the Gaudin-Mehta probability distribution and the Glaisher-Kinkelin constant A.
+A247318 Decimal expansion of p_2, a probability associated with continuant polynomials.
+A247319 Decimal expansion of Integral_{x=0..Pi} x*log(2*cos(x/2))^2 dx, the first of two definite integrals studied by Rutledge and Douglas, and using the constant A_4 (A214508).
+A247320 Decimal expansion of Integral_{x=0..Pi} log(x)/x*log(1 + x)^2 dx, the second of two definite integrals studied by Rutledge and Douglas (negated).
+A247330 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (2 + A(x)^n)^n.
+A247331 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (3 + A(x)^n)^n.
 A247335 The curvature of touching circles inscribed in a special way in the larger segment of circle of radius 10/9 divided by a chord of length 4/3.
 A247343 Moebius transform applied four times to sequence 1,0,0,0,....
 A247344 a(n) = 1 for n <= 4; a(n) = 25*a(n-1) - 200*a(n-2) + 800*a(n-3) - 1600*a(n-4) + 1280*a(n-5) otherwise.
+A247368 a(n) = (a(n-1) * a(n-3) - (-1)^n * a(n-2)^2) / a(n-4) with a(0) = 0, a(1) = ... = a(4) = 1.
+A247369 a(n) = (a(n-1) * a(n-3) + (-1)^n * a(n-2)^2) / a(n-4), with a(0) = 0, a(1) = -1, a(2) = a(3) = a(4) = 1, a(9) = 3.
+A247370 a(n) = (a(n-1) * a(n-3) - (-1)^n * a(n-2)^2) / a(n-4) with a(0) = 1, a(1) = 1, a(2) = 0, a(3) = 1, a(6) = 2.
 A247375 Numbers m such that floor(m/2) is a square.
+A247378 a(n) = (a(n-1) * a(n-3) - (-1)^n * a(n-2)^2) / a(n-4) with a(1) = a(3) = a(4) = 1, a(2) = -2.
+A247382 a(n) = (a(n-1) * a(n-3) - (-1)^n * a(n-2)^2) / a(n-4) with a(0) = -3, a(1) = 7, a(2) = 1, a(3) = 46.
 A247387 Base-n state complexity of partitioned deterministic finite automaton (PDFA) for the periodic sequence (1234567)*.
 A247391 Base-n state complexity of partitioned deterministic finite automaton (PDFA) for the periodic sequence (1234567891011).
 A247412 Decimal expansion of the tetrahedral angle (in degrees).
@@ -753,9 +1128,11 @@ A247435 Base-n state complexity of partitioned deterministic finite automaton (P
 A247436 Base-n state complexity of partitioned deterministic finite automaton (PDFA) for the periodic sequence (123...14)*.
 A247444 Decimal expansion of the infinite product of (1-1/n^2)^(n^2)/(1-1/(4*n^2))^(4*n^2) for n >= 2.
 A247446 Decimal expansion of Pi*sqrt(3)/16.
+A247450 Decimal expansion of c(4), a constant appearing in certain Euler double sums not expressible in terms of well-known constants.
 A247452 a(n) = 3^n*Bell(n).
 A247485 Integer part of 2*sqrt(prime(n)) + 1.
 A247487 Expansion of (2 + x + x^2 + x^3 - x^4 - 2*x^5 - 4*x^6 - 8*x^7) / (1 - x^4 + 16*x^8) in powers of x.
+A247496 a(n) = n!*[x^n](exp(n*x)*BesselI_{1}(2*x)/x), n>=0, main diagonal of A247495.
 A247499 a(n) = hypergeom([1, -n, -n-1], [2], 1).
 A247503 Completely multiplicative with a(prime(n)) = prime(n)^(n mod 2).
 A247508 Decimal expansion of L_2 = -Integral_{x=0..Pi/2} log(2*sin(x/2))^2 dx, a constant appearing in the evaluation of Euler double sums not expressible in terms of well-known constants.
@@ -763,10 +1140,15 @@ A247513 Number of elements in the set {(x,y,z): 1<=x,y,z<=n, gcd(x,y,z)=1, lcm(x
 A247516 Card{(x,y,z,t): 1<=x,y,z,t<=n, gcd(x,y,z,t)=1, lcm(x,y,z,t)=n}.
 A247517 Card{(x,y,z,t,u): 1<=x,y,z,t,u<=n, gcd(x,y,z,t,u)=1, lcm(x,y,z,t,u)=n}.
 A247518 a(n) = a(n-1) * (11*a(n-1) - 16*a(n-2)) / (a(n-1) + 10*a(n-2)) with a(1) = 1, a(2) = 2.
+A247525 a(n) = 5 * a(n-1) - 2 * a(n-1)^2 / a(n-2), with a(0) = 1, a(1) = 2.
 A247526 a(n) = L(n+1) * L(n) * L(n-1) * L(n-2) / 6, where L(n) = Lucas numbers (A000032).
+A247540 a(n) = 2*a(n-1) - 3*a(n-1)^2 / a(n-2), with a(0) = a(1) = 1.
 A247541 a(n) = 7*n^2 + 1.
 A247551 Decimal expansion of Product_{k>=2} 1/(1-1/k!).
+A247553 Decimal expansion of A(rectangles), an analog of Moser's worm constant, which is associated with the class of rectangular regions of the plane.
+A247554 Decimal expansion of a(F_5), the maximum inradius of all triangles that lie in a regular pentagon of width 1.
 A247555 A permutation of the nonnegative numbers: a(4n) = 8n, a(4n+1) = 2n + 1, a(4n+2) = 4n + 2, a(4n+3) = 8n + 4.
+A247559 Product_{k>=3} (1 - Pi^2/(2*k^2))*sec(Pi/k).
 A247560 a(n) = 3*a(n-1) - 4*a(n-2) with a(0) = a(1) = 1.
 A247563 a(n) = 3*a(n-1) - 4*a(n-2) with a(0) = 2, a(1) = 3.
 A247564 a(n) = 3*a(n-2) - 4*a(n-4) with a(0) = 2, a(1) = 1, a(2) = 3, a(3) = 1.
@@ -786,7 +1168,11 @@ A247617 a(4n) = n + 1/2 - (-1)^n/2 + (-1)^n, a(2n+1) = 2*n + 5, a(4n+2) = 2*n + 
 A247618 Start with a single square; at n-th generation add a square at each expandable vertex; a(n) is the sum of all label values at n-th generation. (See comment for construction rules.)
 A247619 Start with a single pentagon; at n-th generation add a pentagon at each expandable vertex; a(n) is the sum of all label values at n-th generation. (See comment for construction rules.)
 A247620 Start with a single hexagon; at n-th generation add a hexagon at each expandable vertex; a(n) is the sum of all label values at n-th generation. (See comment for construction rules.)
+A247621 Decimal expansion of Sum_{k>=1} 1/(2*k)-tanh(1/(2*k)).
+A247641 G.f.: ((1+q)/(1-q))*q*Product_{k>=1} (1 - q^k)^2*(1 - q^(11*k))^2.
 A247643 a(n) = ( 10*n*(n+1)+(2*n+1)*(-1)^n+7 )/8.
+A247667 Decimal expansion of the coefficient c_m in c_m*log(N), the asymptotic mean number of factors in a random factorization of n <= N.
+A247668 Decimal expansion of the coefficient c_v in c_v*log(N), the asymptotic variance of the number of factors in a random factorization of n <= N.
 A247669 Decimal expansion of A_3 = Sum_{n >= 1} H(n)^2/((2n-1)*(2n)*(2n+1))^3, where H(n) is the n-th harmonic number.
 A247671 Decimal expansion of Sum_{n >= 1} coth(Pi*n)/n^7 = (19/56700)*Pi^7.
 A247674 Decimal expansion of the integral over the square [0,1]x[0,1] of sqrt(1+(x-y)^2) dx dy.
@@ -826,6 +1212,10 @@ A247920 Expansion of 1 / (1 + x + x^2 - x^5) in powers of x.
 A248003 a(n) = (sum of totatives of n ) / (2^(omega(n)-1)); a(n) = A023896(n) / A007875(n).
 A248028 a(n) = Sum_{k=0..n} |Stirling1(n, k)|*(n-k)! for n>=0.
 A248045 (2*(n-1))! * (2*n-1)! / (n * (n-1)!^3).
+A248049 a(n) = (a(n-1) + a(n-2)) * (a(n-2) + a(n-3)) / a(n-4) with a(0) = 2, a(1) = a(2) = a(3) = 1.
+A248053 G.f.: Sum_{n>=0} x^n / (1-4*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 4^k * x^k].
+A248055 G.f.: Sum_{n>=0} x^n / (1-4*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * 4^k * x^k].
+A248078 a(1) = 1; a(n+1) = a(n) + product of digits of a(n) + sum of digits of a(n).
 A248086 Sum of the eccentricities of all vertices in the Lucas cube Lambda(n).
 A248088 a(n) = Sum_{k=0..floor(n/4)} binomial(n-3k, k)*(-3)^(3k)*4^(n-4k).
 A248089 a(n) = Sum_{k=0..floor(n/4)} binomial(n-k, 3k)*(-3)^(3k)*4^(n-4k).
@@ -840,11 +1230,17 @@ A248157 Expansion of (1 - 2*x^2)/(1 + x)^2.
 A248158 Expansion of (1 - 2*x^2)/(1 + x)^3. Second column of Riordan triangle A248156.
 A248159 Expansion of (1 - 2*x^2)/(1 + x)^4. Third column of Riordan triangle A248156.
 A248160 Expansion of (1 - 2*x^2)/(1 + x)^5. Fourth column of Riordan triangle A248156.
+A248161 Expansion of (2-x+x^2)/((1+x)*(1-3*x+x^2)).
 A248163 Chebyshev's S polynomials (A049310) evaluated at 34/3 and multiplied by powers of 3 (A000244).
+A248168 Expansion of g.f. 1/sqrt((1-3*x)*(1-11*x)).
 A248176 Decimal expansion of psi(-1/2).
 A248177 Decimal expansion of the real part of psi(i), i being the imaginary unit.
 A248179 Decimal expansion of (2/27)*(9 + 2*sqrt(3)*Pi).
 A248181 Decimal expansion of Sum_{h >= 0} 1/binomial(h, floor(h/2)).
+A248190 Decimal expansion of Dedekind eta(I/2).
+A248191 Decimal expansion of Dedekind eta(2*i).
+A248192 Decimal expansion of Dedekind eta(4*i).
+A248193 Expansion of Sum_{n>=0} x^n * Sum_{k=0..n} C(n,k)^2 * x^(5*k).
 A248198 a(n) = ceiling(n^3*(Pi/2)).
 A248200 Decimal expansion of x in the solution to x^e = e^(-x), where e = exp(1). Also the smallest value of the constant c where there exists a solution to x^c = c^(-x).
 A248205 Indices of centered octagonal numbers (A016754) that are also pentagonal numbers (A000326).
@@ -863,16 +1259,20 @@ A248343 a(n) = 10^n - 8^n.
 A248347 a(n) = floor(1/(Pi - 2^(n+1)*sin(Pi/2^(n+1)))).
 A248358 Floor(1/(Pi - n*sin(Pi/n))).
 A248375 a(n) = floor(9*n/8).
+A248394 q-Expansion of the modular form of weight 3/2, g*theta(2) in Tunnell's notation (see Comments).
 A248411 Decimal expansion of the best lower bound for the Steiner ratio rho_3, the least upper bound on the ratio of the length of the Steiner minimal tree to the length of the minimal tree in dimension 3.
 A248417 Sum of n-th powers of the roots of x^3 +25* x^2 + 31*x - 1.
 A248421 a(n) = floor( 1/(n*tan(Pi/n) - Pi) ).
+A248424 Decimal expansion of the length of a parsec (meters), prior to its redefinition in August 2015.
 A248425 Number of "squares" (repeated identical blocks) in the n-th Fibonacci word.
 A248427 Circumference of the (n,n)-knight graph.
 A248434 Number of length three 0..n arrays with the sum of two elements equal to twice the third.
 A248469 a(n) = floor((2*n^2)/e).
+A248471 E.g.f.: Sum_{n>=0} x^n * (3*exp(n*x) - 2)^n.
 A248474 Numbers congruent to 13 or 17 mod 30.
 A248522 Beatty sequence for 1/(1-exp(-1/3)): a(n) = floor(n/(1-exp(-1/3))).
 A248524 Beatty sequence for 1/(1-Pi^(-1/3)).
+A248545 a(n+1) = a(n)^2 + 75.
 A248557 Decimal expansion of (Pi/2)^(1/4)/Gamma(3/4).
 A248572 a(n) = 29*n + 1.
 A248575 Rounded sums of the non-integer cube roots of n, as partitioned by the integer roots: round(Sum_{j=n^3+1..(n+1)^3-1} j^(1/3)).
@@ -880,12 +1280,17 @@ A248578 a(n) = round(1/(Pi-n*sin(Pi/n))).
 A248586 a(n) = Sum_{i=0..n} C(n,i)*C(2i,i)^2.
 A248589 Decimal expansion of I, a constant appearing (as I^2) in the asymptotic variance of the area of the convex hull of random points in the unit square.
 A248598 a(n) = (2*n+23)*n*(n-1), a coefficient appearing in the formula a(n)*Pi/324+n+1 giving the average number of regions into which n random planes divide the cube.
+A248603 G.f. satisfies: A(x) = Sum_{n>=0} x^n * (A(x) + x^n)^n.
 A248604 Numbers a(n) which are the minimum number of moves needed in a variation of the tower of Hanoi with 4 towers and n disks.
 A248617 Decimal expansion of the solution when Gudermannian(x) equals 1.
 A248618 Decimal expansion of the solution when inverse Gudermannian(x) equals 1.
 A248619 a(n) = (n*(n+1))^4.
 A248621 Floor of sums of the squares of the non-integer cube roots of n, as partitioned by the integer roots: floor(Sum_{j=n^3+1..(n+1)^3-1} j^(2/3)).
 A248646 Expansion of g.f. x*(x^3+x^2+x+2)/(1-2*x).
+A248653 E.g.f.: Sum_{n>=0} x^n * (2 + exp(n*x))^n.
+A248654 E.g.f.: Sum_{n>=0} x^n * (3 + exp(n*x))^n.
+A248655 E.g.f.: Sum_{n>=0} x^n * (2*exp(n*x) - 1)^n.
+A248658 G.f.: Sum_{n>=0} x^n * Sum_{k=0..n} binomial(n,k)^3 * x^(2*k).
 A248678 Decimal expansion of r = sum_{n >= 0} floor(2n/3)!/n!.
 A248682 Decimal expansion of Sum_{n >= 0} (floor(n/2)!)^2/n!.
 A248692 Fully multiplicative with a(prime(i)) = 2^i; If n = Product_{k >= 1} (p_k)^(c_k) where p_k is k-th prime A000040(k) and c_k >= 0 then a(n) = Product_{k >= 1} 2^(k*c_k).
@@ -909,6 +1314,7 @@ A248760 Decimal expansion of Sum_{n >= 1} (2n)!/(3n)!.
 A248761 Decimal expansion of sum_{n >= 1} 1/sqrt(n!).
 A248788 Decimal expansion of (2-sqrt(e))^2, the mean fraction of guests without a napkin in Conway's napkin problem.
 A248789 Decimal expansion of the variance associated with the fraction of guests without a napkin in Conway's napkin problem.
+A248798 E.g.f.: Sum_{n>=0} (exp((n+1)*x) - 1)^n.
 A248800 a(n) = (2*n^2 + 3 + (-1)^n)/2.
 A248803 Decimal expansion of the square root of 101.
 A248814 a(n) = (6n)!/(6!^n).
@@ -922,15 +1328,22 @@ A248873 a(n) = floor(e^(n+1) - e^n).
 A248877 a(1) = 23, a(2) = 71, a(n) = 3*a(n-1) - 2*a(n-2) for n>2.
 A248878 Decimal expansion of a_0, a constant related to a cylindrical random walk probability asymptotics.
 A248880 Number of tilings of an n X 1 rectangle by tiles of dimension 1 X 1 and 2 X 1 such that every tile shares an equal-length edge with a tile of the same size.
+A248882 Expansion of Product_{k>=1} (1+x^k)^(k^3).
+A248883 Expansion of Product_{k>=1} (1+x^k)^(k^4).
+A248884 Expansion of Product_{k>=1} (1+x^k)^(k^5).
 A248885 Decimal expansion of e^(Pi*42^(1/42)).
+A248886 Expansion of f(-x, -x) * f(x^2, x^4) in powers of x where f(, ) is Ramanujan's general theta function.
 A248895 Decimal expansion of Sum_{i >= 1} 1/(4*i^2-1)^3.
 A248896 Decimal expansion of Sum_{i >= 1} 1/(4*i^2-1)^4.
 A248897 Decimal expansion of Sum_{i >= 0} (i!)^2/(2*i+1)!.
 A248909 Completely multiplicative with a(p) = p if p = 6k+1 and a(p) = 1 otherwise.
 A248911 a(n) = floor( prime(n) - (n+1)*log(n) ).
 A248914 Decimal expansion of L = Integral_{t=0..1} 1/(1-2t^2/3) dt, an auxiliary constant associated with one of the integral inequalities studied by David Boyd.
+A248916 Decimal expansion of gamma = 8*lambda^2, a critical threshold of a boundary value problem, where lambda is Laplace's limit constant A033259.
 A248917 a(n) = 2^n * n^2 + 1.
 A248924 Sequence derived from arithmetic relations between powers of phi (A001622): a(n) = phi^n - (-1)^n * (n - phi^-n).
+A248930 Decimal expansion of c = 2*Product_{prime p == 3 (mod 4)} (1 - 2/(p*(p-1)^2)), a constant related to the problem of integral Apollonian circle packings.
+A248938 Decimal expansion of beta = G^2*(2/3)*Product_{prime p == 3 (mod 4)} (1 - 2/(p*(p-1)^2)) (where G is Catalan's constant), a constant related to the problem of integral Apollonian circle packings.
 A248945 Decimal expansion of Sum_{n >= 1} (sin(1/n))^2.
 A248946 Decimal expansion of sum_{n >= 1} sin(1/n^2).
 A248947 Decimal expansion of Sum_{n >= 1} tan(1/n)^2.
@@ -941,9 +1354,13 @@ A248951 Decimal expansion of sum_{n >= 1} (tan(2/n))^2.
 A248959 Number of ternary words of length n in which all digits 0..2 occur in every subword of 4 consecutive digits.
 A248960 Number of ternary words of length n in which all digits 0..2 occur in every 5 consecutive digits.
 A248974 Floor(1/(n*sinh(1/n) + n*sin(1/n) - 2)).
+A249010 Expansion of (P(q) - 3*P(q^2) - 5*P(q^5) + 15*P(q^10)) / 8 in powers of q where P() is a Ramanujan Eisenstein series.
 A249013 a(n) = floor( (n-1) * (n+4) / 10 ).
 A249019 Number of ternary words of length n in which all digits 0..2 occur in every 6 consecutive digits.
 A249020 a(n) = floor( n * (n+5) / 10) + 1.
+A249036 a(1)=1, a(2)=2; thereafter a(n) = a(n-1-(number of even terms so far)) + a(n-1-(number of odd terms so far)).
+A249039 a(1)=1, a(2)=2; thereafter a(n) = a(n-1) + a(n-1-(number of even terms so far)) + a(n-1-(number of odd terms so far)).
+A249043 a(1) = 42; a(n+1) = a(n) + sum of decimal digits of a(n).
 A249056 a(n) = Product_{i=1..floor(n/2)} (2n-i)*(2n+i).
 A249076 a(n) = (n*(n+1))^6.
 A249079 a(n) = 29*n + floor( n/29 ) + 0^( 1-floor( (14+(n mod 29))/29 ) ).
@@ -951,8 +1368,14 @@ A249103 Decimal expansion of (Pi^2/15)^(1/3).
 A249115 Floor(r*n), where r = (5 - sqrt(5))/2; the Beatty complement of A003231.
 A249119 Decimal expansion of Product_{k >= 0} 1+1/(2^(2^k)+1).
 A249127 a(n) = n * floor(3*n/2).
+A249136 Decimal expansion of the largest constant 'beta' for which there exists a solution to the differential equation y''(x)+exp(y(x))=0, with y(0)=y(beta)=0.
+A249137 Decimal expansion of the derivative y'(0) where y(x) is the solution to the differential equation y''(x)+exp(y(x))=0, with y(0)=y(beta)=0 and beta maximum (beta = A249136).
 A249164 Numbers n such that the triangular number T(n) is equal to the sum of the pentagonal numbers P(m) and P(m+1) for some m.
 A249169 Fibonacci 16-step numbers, a(n) = a(n-1) + a(n-2) + ... + a(n-16).
+A249185 Decimal expansion of a constant appearing in the Hankel determinant asymptotics.
+A249186 Decimal expansion of the Goldberg Zero-One constant A(2,1).
+A249187 Decimal expansion of the Goldberg Zero-One constant A(3,1).
+A249188 Decimal expansion of the Goldberg Zero-One constant A(4,1).
 A249189 Decimal expansion of Hayman's constant in Landau's Theorem.
 A249205 Decimal expansion of the logarithmic capacity of the unit disk.
 A249206 Decimal expansion of the logarithmic capacity of the unit equilateral triangle.
@@ -968,23 +1391,32 @@ A249332 a(n) = Sum_{k=0..2*n} binomial(2*n, k)^4.
 A249333 Number of regions formed by extending the sides of a regular n-gon.
 A249354 a(n) = n*(3*n^2 + 3*n + 1).
 A249356 8*A200975(n)-7 where A200975 are the numbers on the diagonals in Ulam's spiral.
+A249371 Expansion of q^3 * f(q) * f(-q^4) * f(q^15) * f(-q^60) * chi(-q^3) * chi(-q^5) in powers of q where chi(), f() are Ramanujan theta functions.
 A249385 Decimal expansion of gamma - 2*Ei(-1), one of the Tauberian constants, where Ei is the exponential integral function.
 A249386 Decimal expansion of the constant 'a' appearing in the asymptotic expression of the number of plane partitions of n as a*n^(-25/36)*exp(b*n^(2/3)).
 A249387 Decimal expansion of the constant 'b' appearing in the asymptotic expression of the number of plane partitions of n as a*n^(-25/36)*exp(b*n^(2/3)).
 A249389 Decimal expansion of the constant 'B' appearing in the asymptotic expression of the number of partitions of n as (B/(2*Pi*n))*exp(2*B*sqrt(n)), in case of partitions into integers, each of which occurring only an odd number of times.
+A249399 Start with a(1) = 1 then a(n) = smallest number, not already in the sequence, such that a(n) divides concat(a(n-1),a(n)).
+A249409 E.g.f.: Sum_{n>=0} x^n * (exp(n*x) - 1)^n.
 A249414 Decimal expansion of r_0, a universal radius associated with mapping properties of analytic functions on the unit disk and with Dirichlet's integral.
 A249450 a(n) = Fibonacci(2*n) - 2.
 A249452 Numbers k such that A249441(k) = 3.
 A249453 a(0) = 4; for n>0, a(n) = a(n-1) + 2^n - 3.
+A249454 E.g.f. exp(x*(sqrt(4*x^2+1)+2*x)).
 A249455 Decimal expansion of 2/sqrt(e), a constant appearing in the expression of the asymptotic expected volume V(d) of the convex hull of randomly selected n(d) vertices (with replacement) of a d-dimensional unit cube.
 A249456 Decimal expansion of a constant appearing in the expression of the asymptotic expected volume V(d) of the convex hull of uniformly selected n(d) points in the interior of a d-dimensional unit cube.
 A249457 The numerator of curvatures of touching circles inscribed in a special way in the larger segment of a unit circle divided by a chord of length sqrt(84)/5.
 A249458 The numerators of curvatures of touching circles inscribed in a special way in the smaller segment of unit circle divided by a chord of length sqrt(84)/5.
 A249459 a(n) = Sum_{k=0..n} k^(2*n).
 A249460 Number of proper colorings of the cube with at most n colors under rotational symmetry.
+A249479 E.g.f.: Sum_{n>=0} x^n / Product_{k=1..n} (k - x^k).
 A249483 Squares (A000290) which are also centered triangular numbers (A005448).
 A249491 Decimal expansion of the expected product of two sides of a random Gaussian triangle (in two dimensions).
 A249492 Decimal expansion of rho(a,b), the cross-correlation coefficient of two sides of a random Gaussian triangle (in two dimensions).
+A249512 Expansion of 1/(1-x*sqrt(4*x^2+1)-2*x^2).
+A249513 Expansion of -(4*x*sqrt(4*x^2+1)+8*x^2+1)/((2*x^2-1)*sqrt(4*x^2+1) +4*x^3+x).
+A249519 Expansion of 4*x/(16*x+(sqrt(2)*sqrt(sqrt(1-16*x)+1)-1)*sqrt(1-16*x)-1).
+A249520 Expansion of g.f. 2-(2*x)/(1-sqrt(sqrt(1-16*x)+1)/sqrt(2)).
 A249521 Decimal expansion of 4/sqrt(Pi), the average distance between two random Gaussian points in three dimensions.
 A249522 Decimal expansion of the expected product of two sides of a random Gaussian triangle in three dimensions.
 A249523 Decimal expansion of rho(a,b), the cross-correlation coefficient of two sides of a random Gaussian triangle in three dimensions.
@@ -992,6 +1424,7 @@ A249538 Decimal expansion of 3*sqrt(Pi), the average perimeter of a random Gauss
 A249539 Decimal expansion of 12/sqrt(Pi), the average perimeter of a random Gaussian triangle in three dimensions.
 A249547 a(n) = (10*n^2+8*n-1+(-1)^n)/8.
 A249564 a(n) = Sum_{k = 0..n} (k*(k+1)/2)^n.
+A249569 a(1) = a(2) = 1; for n > 2, a(n) = a(n-a(n-1)) + a(n-a(a(n-2))).
 A249572 Least positive integer whose decimal digits divide the plane into n+1 regions. Equivalently, least positive integer with n holes in its decimal digits.
 A249576 List of triples (r,s,t): the matrix M = [[1,4,4][1,3,2][1,2,1]] is raised to successive powers, then (r,s,t) are the square roots of M[3,1], M[1,1], M[1,3] respectively.
 A249577 List of triples (r,s,t): the matrix M = [[1,4,4][1,3,2][1,2,1]] is raised to successive negative powers, then (r,s,t) are the square roots of M[3,1], M[1,1], M[1,3] respectively.
@@ -999,10 +1432,12 @@ A249578 List of triples (r,s,t): the matrix M = [[4,12,9][2,7,6][1,4,4]] is rais
 A249579 List of quadruples (r,s,t,u): the matrix M = [[4,12,9][2,5,3][1,2,1]] is raised to successive powers, then (r,s,t,u) are the square roots of M[3,1], M[3,3], M[1,1], M[1,3] respectively.
 A249580 List of quadruples (r,s,t,u): the matrix M = [[4,12,9][2,5,3][1,2,1]] is raised to successive negative powers, then (r,s,t,u) are the square roots of M[1,3], M[1,1], M[3,3], M[3,1] respectively.
 A249581 List of quadruples (r,s,t,u): the matrix M = [[9,24,16][3,10,8][1,4,4]] is raised to successive powers, then (r,s,t,u) are the square roots of M[3,1], M[3,3], M[1,1], M[1,3] respectively.
+A249584 E.g.f.: Sum_{n>=0} (1 - exp(-n^n*x))^n.
 A249586 Sum of the first n^3 cubes.
 A249600 Decimal expansion of 1/phi + 1/phi^3 + 1/phi^5, where phi is the golden ratio.
 A249601 Decimal expansion of 1/phi + 1/phi^3 + 1/phi^5 + 1/phi^7, where phi is the Golden Ratio.
 A249604 a(n) = Sum_{i=1..n} Fibonacci(i)*10^(i-1).
+A249608 Expansion of e.g.f.: exp(x) * BesselI(0, 2*x) * BesselI(0, 2*sqrt(2)*x).
 A249649 Decimal expansion of Integral_{x = 0..1} Li_3(x) dx, where Li_3 is the trilogarithm function.
 A249651 Decimal expansion of Integral_{0..1} Li_2(x)^2 dx, where Li_2 is the dilogarithm function.
 A249652 Decimal expansion of integral_{0..1} Li_3(x)^2 dx, where Li_3 is the trilogarithm function.
@@ -1014,15 +1449,44 @@ A249691 a(n) = binomial(3*n,n)*(5*n+2)/(2*n+1).
 A249693 a(4n) = 3*n+1, a(2n+1) = 3*n+2, a(4n+2) = 3*n.
 A249736 Triangular numbers modulo 30.
 A249748 Decimal expansion of a constant related to A177385.
+A249781 Expansion of q * f(-q)^2 * f(-q^15)^2 * chi(-q) * chi(-q^15) / (chi(-q^3) * chi(-q^5)) in powers of q where f(), chi() are Ramanujan theta functions.
+A249785 E.g.f. A(x) satisfies: (A(x)^3 - 6*x)^2 = (2 - A(x)^2)^3.
+A249786 E.g.f. A(x) satisfies: (A(x)^2 - 4*x)^3 = (2 - A(x)^3)^2.
+A249787 E.g.f. A(x) satisfies: (A(x)^5 - 10*x)^2 = (2 - A(x)^2)^5.
+A249788 E.g.f. A(x) satisfies: (A(x)^2 - 4*x)^5 = (2 - A(x)^5)^2.
+A249789 E.g.f. A(x) satisfies: (A(x)^2 - 4*x)^4 = (2 - A(x)^4)^2.
+A249792 G.f.: Sum_{n>=0} x^n/(1-x)^(4*n) * Sum_{k=0..n} C(n,k)^2 * x^k.
+A249793 G.f.: Sum_{n>=0} x^n/(1-x)^(5*n) * Sum_{k=0..n} C(n,k)^2 * x^k.
+A249794 G.f.: Sum_{n>=0} x^n/(1-x)^(6*n) * Sum_{k=0..n} C(n,k)^2 * x^k.
+A249833 E.g.f. satisfies: A(x) = 1 + Integral A(x) + A(x)^2*log(A(x)) dx.
 A249859 Least common multiple of n + 2 and n - 2.
 A249860 a(n) = Least common multiple of n + 3 and n - 3.
 A249862 A special solution of X(n)^2 - 280*Y(n)^2 = 3^(2*n), n >= 0; here the X member.
 A249863 Chebyshev S polynomial (A049310) evaluated at x = 26/7 and multiplied by powers of 7 (A000420).
 A249864 A special solution of X(n)^2 - 120*Y(n)^2 = 7^(2*n), n >= 0. The present sequence gives the X values.
+A249891 G.f.: Sum_{n>=0} x^n / (1+x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * x^k] * [Sum_{k=0..n} C(n,k)^2 * (-x)^k].
+A249892 G.f.: Sum_{n>=0} x^n / (1 - n*x - n^2*x^2).
+A249908 G.f. (1-x)/(2*sqrt(5*x^2 + 2*x + 1)) - 1/2.
 A249910 Digital root of A003500(n).
 A249911 60-gonal (hexacontagonal) numbers: a(n) = n(29n - 28).
 A249916 a(n) = 4*(n - 1) - a(n-3), n >= 3, a(0) = a(1) = 1, a(2) = 5.
+A249921 G.f.: Sum_{n>=0} x^n / (1-2*x)^(2*n+1) * [Sum_{k=0..n} C(n,k)^2 * 2^k * x^k] * [Sum_{k=0..n} C(n,k)^2 * 4^k * x^k].
+A249922 E.g.f. satisfies: A(x) = x + 4*A(x)^5/5.
+A249923 E.g.f. A(x) satisfies: (A(x)^7 - 14*x)^2 = (2 - A(x)^2)^7.
+A249924 G.f. A(x) satisfies: x = A(x) - 3*A(x)^2 + A(x)^3.
+A249925 G.f. satisfies: A(x) = 1 + 2*x*A(x) + 5*x^2*A(x)^2.
+A249926 G.f. A(x) satisfies: 1+x = A(x)^2 + A(x)^4 - A(x)^5.
+A249927 G.f. A(x) satisfies: 1+x = 2*A(x)^3 - A(x)^5.
+A249928 G.f. A(x) satisfies: 1+x = A(x)^2 + A(x)^5 - A(x)^6.
+A249929 G.f. A(x) satisfies: 1+x = A(x)^3 + A(x)^4 - A(x)^6.
+A249930 G.f. A(x) satisfies: 1+x = A(x)^2 + A(x)^6 - A(x)^7.
+A249931 G.f. A(x) satisfies: 1+x = A(x)^3 + A(x)^5 - A(x)^7.
+A249932 G.f. A(x) satisfies: 1+x = 2*A(x)^4 - A(x)^7.
+A249938 E.g.f.: Sum_{n>=0} exp(n^2*x) / 2^(n+1).
+A249939 Expansion of e.g.f. 1/(5 - 4*cosh(x)).
+A249940 E.g.f.: 1 + Sum_{n>=1} 2*exp(n^2*x) / 2^n.
 A249945 a(n) = n! + 3^n.
+A249946 G.f.: Sum_{n>=0} x^n/(1-x)^(3*n) * Sum_{k=0..n} C(n,k)^2 * x^k.
 A249992 Expansion of 1/((1+x)*(1+2*x)*(1-3*x)).
 A249993 Expansion of 1/((1+x)*(1+2*x)*(1-4*x)).
 A249994 Expansion of 1/((1-2*x)*(1+3*x)*(1-4*x)).

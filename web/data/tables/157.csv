@@ -1,8 +1,8 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A157010,1,recurrence,proven,3 -3 1,1010 5297 12946,
 A157014,1,recurrence,proven,22 -1,1 21,
-A157019,1,formula,,10000000000,,"sumdiv(k,n,binomial(n/k+k-2,k-1))"
-A157020,1,formula,,10000000000,,"sumdiv(k,n,k*binomial(n/k+k-2,k-1))"
+A157019,1,formula,,100000000000,,"sumdiv(k,n,binomial(n/k+k-2,k-1))"
+A157020,1,formula,,100000000000,,"sumdiv(k,n,k*binomial(n/k+k-2,k-1))"
 A157022,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 -1,1 1 1 0 0 0 0 1 1 1 0 0,
 A157024,0,formula,,,1,(3*n-1)*3*n*(3*n+1)/2
 A157040,1,recurrence,proven,3 -3 1,119 480 1083,
@@ -37,7 +37,11 @@ A157122,1,constant,,,,11-3*sqrt(2)
 A157123,1,constant,,,,(11+3*sqrt(2))/(11-3*sqrt(2))
 A157126,0,recurrence,proven,0 0 -4 0 0 -1,1 -2 -3 -3 8 11,
 A157128,0,recurrence,proven,0 0 -2 0 0 -1,1 -1 -1 -1 2 1,
-A157132,1,formula,,10000,,A000040(n)!/n
+A157132,1,formula,,15000,,A000040(n)!/n
+A157133,0,series,,0 1 0 200,,"solve(A=sum(n=0,x^(n*(n+1)/2)*A^n),1)"
+A157134,0,series,,0 1 0 200,,"solve(A=sum(n=0,x^(n^2)*A^n),1+x)"
+A157135,0,series,,0 1 0 100,,"solve(A=sum(n=0,x^(n^2)*A^(n^2+n)),1+x)"
+A157136,0,series,,0 1 1 1000,,"reverse(x/sum(n=0,x^(n^2)))"
 A157142,0,recurrence,proven,-2 -1,1 -3,
 A157176,0,recurrence,proven,0 0 0 0 0 8,1 2 2 3 5 8,
 A157213,1,recurrence,proven,0 0 6 0 0 -1,97 137 277 305 685 1565,
@@ -57,7 +61,7 @@ A157264,1,recurrence,proven,3 -3 1,577 15841 51841,
 A157265,1,recurrence,proven,3 -3 1,21 112 275,
 A157266,1,recurrence,proven,2 -1,1320 3048,
 A157267,1,recurrence,proven,3 -3 1,6049 32257 79201,
-A157279,1,formula,,20000000000,,floor(sqrt(n))!%n
+A157279,1,formula,,30000000000,,floor(sqrt(n))!%n
 A157286,1,recurrence,proven,3 -3 1,35 142 321,
 A157287,1,recurrence,proven,2 -1,1704 3432,
 A157288,1,recurrence,proven,3 -3 1,10081 40897 92449,
@@ -73,6 +77,8 @@ A157297,1,recurrence,proven,0 0 6 0 0 -1,185 233 317 793 1165 1717,
 A157298,1,constant,,,,(251+66*sqrt(2))/233
 A157299,1,constant,,,,(82611+44030*sqrt(2))/54289
 A157300,1,constant,,,,(1683+58*sqrt(2))/1681
+A157315,1,series,,0 2 -1 29,,"sin(sum(n=0,2^((2*n+1)^2)*binomial(2*n,n)/4^n*x^(2*n+1)/(2*n+1)))"
+A157317,0,series,,0 1 0 100,,"exp(sum(n=1,x^n/n*sum(d|n,d*2^(n*d))))"
 A157319,1,recurrence,proven,2 -1,0 3 6 7 9 10 12 13,
 A157324,1,recurrence,proven,3 -3 1,37 146 327,
 A157325,1,recurrence,proven,2 -1,1752 3480,
@@ -103,6 +109,9 @@ A157376,1,recurrence,proven,3 -3 1,1107 13058 38131,
 A157377,1,recurrence,proven,2 -1,218295 749736,
 A157378,1,recurrence,proven,3 -3 1,7263026 85673537 250177490,
 A157411,0,recurrence,proven,5 -10 10 -5 1,-19 11 -19 251 1901,
+A157419,0,formula,,1000000,1,"least(k=A000040(n)+1,gcd(k,a(n-1))=1)"
+A157420,0,formula,,7000,1,"least(k=F(n)+1,gcd(k,a(n-1))=1)"
+A157421,0,formula,,5000000,1,"least(k=n^2+1,gcd(k,a(n-1))=1)"
 A157431,1,recurrence,proven,3 -3 1,410 495 588,
 A157432,1,recurrence,proven,2 -1,648 712,
 A157433,1,recurrence,proven,3 -3 1,13121 15841 18817,
@@ -142,6 +151,9 @@ A157516,1,recurrence,proven,3 -3 1,4801 19601 44401,
 A157517,0,recurrence,proven,3 -3 1,7 13 7,
 A157532,1,recurrence,proven,1,2 3,
 A157534,2,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 3 6 30 135 441 1183 2871 6660,
+A157604,0,formula,,1000000,1,"greatest(k=A000040(n)-1,gcd(k,a(n-1))=1)"
+A157605,2,formula,,7000,1,"greatest(k=F(n)-1,gcd(k,a(n-1))=1)"
+A157606,1,formula,,5000000,1,"greatest(k=n^2-1,gcd(k,a(n-1))=1)"
 A157609,1,recurrence,proven,2 -1,2640 5302,
 A157610,1,recurrence,proven,3 -3 1,28799 116161 262087,
 A157613,1,recurrence,proven,2 -1,2684 5346,
@@ -152,7 +164,7 @@ A157620,1,recurrence,proven,3 -3 1,66249 1302499 4101249,
 A157621,1,recurrence,proven,3 -3 1,314 1825 4586,
 A157622,1,recurrence,proven,2 -1,22150 53400,
 A157623,1,recurrence,proven,3 -3 1,392499 2281249 5732499,
-A157625,1,formula,,100000,,n!*A000984(n)*A034386(n)/A034386(2*n)
+A157625,1,formula,,150000,,n!*A000984(n)*A034386(n)/A034386(2*n)
 A157626,1,recurrence,proven,3 -3 1,6 155 504,
 A157627,1,recurrence,proven,2 -1,1960 9960,
 A157628,1,recurrence,proven,3 -3 1,4801 124001 403201,
@@ -174,6 +186,8 @@ A157667,1,recurrence,proven,3 -3 1,48842 902501 2819042,
 A157668,1,recurrence,proven,3 -3 1,354 2099 5302,
 A157669,1,recurrence,proven,2 -1,13716 33399,
 A157670,1,recurrence,proven,3 -3 1,258065 1530170 3865157,
+A157674,0,series,,0 1 0 2000,,sqrt(1+4*x^2)/(sqrt(1+4*x^2)-x)
+A157675,0,series,,0 1 0 14,,"solve(A=exp(sum(n=1,A(2^n*x)^n*x^n/n)),1+x)"
 A157681,1,recurrence,proven,1 1,29 31,
 A157697,0,constant,,,,sqrt(2/3)
 A157698,1,constant,,,,sqrt(2)*(1+1/sqrt(3))+2*sqrt(2/5+1/sqrt(5))
@@ -182,6 +196,7 @@ A157700,0,constant,,,,log(4/(1+sqrt(2)))
 A157701,0,constant,,,,2*(14*sqrt(5)*log(phi)+5)/625
 A157713,1,formula,,50000,,(2*n+1)!*(2*n-2)!/((n-1)!*(n!)^2*6)
 A157716,1,recurrence,proven,1 2 -2 -1 1,0 15 17 62 66,
+A157718,0,fraction,,Egyptian 0,,log(3)
 A157725,0,recurrence,proven,2 0 -1,2 3 3,
 A157726,0,recurrence,proven,2 0 -1,3 4 4,
 A157727,0,recurrence,proven,2 0 -1,4 5 5,
@@ -230,6 +245,7 @@ A157823,0,recurrence,proven,2,-5 -1,
 A157824,1,recurrence,proven,3 -3 1,14 4063 15312,
 A157825,1,recurrence,proven,2 -1,107760 1835760,
 A157826,1,recurrence,proven,3 -3 1,403201 117014401 440985601,
+A157828,0,series,,0 1 0 10000,,1/(1+264*x^6+440*x^9+24*x^12)
 A157838,1,recurrence,proven,3 -3 1,92 4843 16794,
 A157839,1,recurrence,proven,2 -1,276240 2004240,
 A157840,1,recurrence,proven,3 -3 1,2649601 139478401 483667201,

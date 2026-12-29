@@ -250,6 +250,7 @@ static void test_euclid_quotients() {
         }
         if (round % 11 == 0) a = -a;
         const vector<Num> found = euclid_quotients(a, b, SIZE_MAX, no_limits), some = euclid_quotients(a, b, 50, no_limits);
+        const ll found_length = euclid_length(a, b, no_limits);
         vector<Num> expected;
         while (!b.is_zero()) {
             BigInt quotient = a / b, rest = a - quotient * b;
@@ -258,8 +259,30 @@ static void test_euclid_quotients() {
             a = exchange(b, rest);
         }
         CHECK(found == expected);
+        CHECK(found_length == (ll)expected.size());
         CHECK(some.size() >= min<size_t>(50, expected.size()) && some.size() <= expected.size());
         CHECK(equal(some.begin(), some.end(), expected.begin()));
+    }
+    // Edge cases for euclid_length and continued_fraction_length (small, equal, zero, negative, LLONG_MIN quotient)
+    const BigInt equal_big = random_number(random, 200);
+    for (auto [num, den] : vector<pair<BigInt, BigInt>>{
+             {0, 5}, {5, 5}, {1, 2}, {3, 7}, {355, 113}, {-7, 3}, {-6, 3}, {-1, 2},
+             {BigInt(LLONG_MIN) * BigInt(3), 3}, {BigInt(LLONG_MIN) * BigInt(3) + BigInt(1), 3},
+             {equal_big, equal_big}, {equal_big, equal_big + BigInt(1)}}) {
+        CHECK(continued_fraction_length(num, den, no_limits) == (ll)continued_fraction(num, den, no_limits).size());
+    }
+    CHECK(euclid_length(BigInt(42), BigInt(0), no_limits) == 0);
+    // EuclidSteps::apply with opposite-sign inputs (as used in rational reconstruction)
+    for (int round = 0; round < 50; round++) {
+        const BigInt a = random_number(random, 40), b = random_number(random, 40);
+        if (a < b) continue;
+        const EuclidSteps steps = euclid_steps(a, b);
+        if (steps.q == 0) continue;
+        BigInt u = -random_number(random, 25), v = random_number(random, 25);
+        const BigInt expected_u = BigInt(steps.p) * u + BigInt(steps.q) * v;
+        const BigInt expected_v = BigInt(steps.r) * u + BigInt(steps.s) * v;
+        steps.apply(u, v, no_limits);
+        CHECK(u == expected_u && v == expected_v);
     }
 }
 

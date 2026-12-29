@@ -1,4 +1,9 @@
 A151542 Generalized pentagonal numbers: a(n) = 12*n + 3*n*(n-1)/2.
+A151550 Expansion of g.f. Product_{n >= 1} (1 + x^(2^n-1) + 2*x^(2^n)).
+A151551 G.f.: (1 + 3x) * Product_{n>=1} (1 + x^(2^n-1) + 2*x^(2^n)).
+A151552 G.f.: Product_{k>=1} (1 + x^(2^k-1) + x^(2^k)).
+A151554 G.f.: (1 + 2x) * Product_{n>=1} (1 + x^(2^n-1) + x^(2^n)).
+A151555 G.f.: (1 + 2x) * Product_{n>=1} (1 + x^(2^n-1) + 2*x^(2^n)).
 A151575 G.f.: (1+x)/(1+x-2*x^2).
 A151576 Number of permutations of 1..n arranged in a circle with exactly 3 adjacent element pairs in decreasing order.
 A151583 Number of permutations of 2 indistinguishable copies of 1..n arranged in a circle with exactly 2 adjacent element pairs in decreasing order.
@@ -7,6 +12,7 @@ A151597 Number of permutations of 4 indistinguishable copies of 1..n arranged in
 A151603 Number of permutations of 5 indistinguishable copies of 1..n arranged in a circle with exactly 2 adjacent element pairs in decreasing order.
 A151607 Number of permutations of 6 indistinguishable copies of 1..n arranged in a circle with exactly 2 adjacent element pairs in decreasing order.
 A151610 Number of permutations of 7 indistinguishable copies of 1..n arranged in a circle with exactly 2 adjacent element pairs in decreasing order.
+A151611 a(1) = 4; for n >= 1, a(n+1) = 4 + binomial(a(n), 2).
 A151617 Row sums of A153521.
 A151624 Number of permutations of 2 indistinguishable copies of 1..n with exactly 2 adjacent element pairs in decreasing order.
 A151625 Number of permutations of 2 indistinguishable copies of 1..n with exactly 3 adjacent element pairs in decreasing order.
@@ -20,7 +26,19 @@ A151651 Number of permutations of 6 indistinguishable copies of 1..n with exactl
 A151652 Number of permutations of 6 indistinguishable copies of 1..n with exactly 3 adjacent element pairs in decreasing order.
 A151656 Number of permutations of 7 indistinguishable copies of 1..n with exactly 2 adjacent element pairs in decreasing order.
 A151658 Number of permutations of 8 indistinguishable copies of 1..n with exactly 2 adjacent element pairs in decreasing order.
+A151665 G.f.: Product_{k>=0} (1 + 3*x^(4^k)).
+A151668 G.f.: Product_{k>=0} (1 + 2*x^(3^k)).
+A151669 G.f.: Product_{k>=0} (1 + 2*x^(4^k)).
+A151670 G.f.: Product_{k>=0} (1 + 2*x^(5^k)).
+A151671 G.f.: Product_{k >= 0} (1 + 3*x^(5^k)).
+A151672 G.f.: Product_{k>=0} (1 + 4*x^(3^k)).
+A151673 G.f.: Product_{k>=0} (1 + 4*x^(4^k)).
+A151674 G.f.: Product_{k >= 0} (1 + 4*x^(5^k)).
 A151675 Row sums of A154685.
+A151691 G.f.: Product_{k>=1} (1 + 2*x^(2^k-1) + x^(2^k)).
+A151692 G.f.: Product_{k>=2} (1 + x^(2^k-1) + x^(2^k)).
+A151694 G.f.: Product_{k>=1} (1 + 2*x^(2^k-1) + 2*x^(2^k)).
+A151746 G.f.: (1-2*x-5*x^2+4*x^3)/((1-4*x)*(1-x)^2).
 A151754 Number of n-digit numbers that are divisible by 5^n.
 A151764 a(n) = f(f(n)), where f(n) = A071786(n).
 A151794 a(1)=2, a(2)=4, a(3)=6; a(n+3) = a(n+2)+ 2*a(n), n>=1.
@@ -30,6 +48,22 @@ A151816 a(n) = (2*n)! - ((2*n-1)!!)^2.
 A151817 a(n) = 2*(2*n)!/n!.
 A151821 Powers of 2, omitting 2 itself.
 A151842 a(3n) = n, a(3n+1) = 2n+1, a(3n+2) = n+1.
+A151843 a(0)=0; a(1)=0; a(2)=0; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151845 a(0)=0; a(1)=1; a(2)=1; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151847 a(0)=1; a(1)=0; a(2)=1; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151849 a(0)=1; a(1)=1; a(2)=2; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151851 a(0)=0; a(1)=0; a(2)=0; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151853 a(0)=0; a(1)=1; a(2)=2; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151855 a(0)=1; a(1)=0; a(2)=1; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151857 a(0)=1; a(1)=1; a(2)=3; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151859 a(0)=0; a(1)=0; a(2)=0; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151861 a(0)=0; a(1)=1; a(2)=1; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151863 a(0)=1; a(1)=0; a(2)=2; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151865 a(0)=1; a(1)=1; a(2)=3; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + a(j + 1) except we add 1 if j=2^i-1.
+A151867 a(0)=0; a(1)=0; a(2)=0; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151869 a(0)=0; a(1)=1; a(2)=2; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151871 a(0)=1; a(1)=0; a(2)=2; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
+A151873 a(0)=1; a(1)=1; a(2)=4; for n>=3 if n=2^i + j with 0<=j<2^i then a(n)=2*a(j) + 2*a(j + 1) except we add 1 if j=2^i-1.
 A151881 Sum (number of cycles)^2 over all n! permutations of [1..n].
 A151889 a(1)=2, a(2)=3; a(2k-1)=2a(2k-2)+a(2k-3), a(2k)=3a(2k-2)+2a(2k-3), k >= 2.
 A151898 First differences of Frobenius numbers for 7 successive numbers A138987.
@@ -42,6 +76,7 @@ A151941 2^(2^n)*( (2^(n-1))! )^2*binomial(2*n,n).
 A151946 a(1) = 8127; thereafter a(n) = (a(n-1) with digits sorted into descending order) - (a(n-1) with digits sorted into ascending order) (see the Kaprekar map, A151949).
 A151947 a(1) = 113; thereafter a(n) = (a(n-1) with digits sorted into descending order) - (a(n-1) with digits sorted into ascending order) (see the Kaprekar map, A151949).
 A151951 a(1) = 1113; thereafter a(n) = (a(n-1) with digits sorted into descending order) - (a(n-1) with digits sorted into ascending order) (see the Kaprekar map, A151949).
+A151954 Expansion of Product_{k>0} (1-k^2*x^k)^(-1/k).
 A151955 a(1) = 102; thereafter a(n) = (a(n-1) with digits sorted into descending order) - (a(n-1) with digits sorted into ascending order) (see the Kaprekar map, A151949).
 A151956 a(1) = 1002; thereafter a(n) = (a(n-1) with digits sorted into descending order) - (a(n-1) with digits sorted into ascending order) (see the Kaprekar map, A151949).
 A151961 Semiperimeter of the n-th Heronian triangle.
@@ -57,6 +92,7 @@ A151980 Numbers k such that k^2 - k is divisible by 20.
 A151981 Numbers k such that k^2 - k is divisible by 48.
 A151983 Numbers congruent to {0, 1} mod 32.
 A151984 Numbers that are congruent to {0, 1} mod 64.
+A151988 G.f.: (x*(x^4+1)*(x^2-x+1)*(x^2+x+1))/((x^4+x^3+x^2+x+1)*(x^4-x^3+x^2-x+1)*(x-1)^2).
 A151989 a(n) = A001512(n)/24 = (5*n+1)*(5*n+2)*(5*n+3)*(5*n+4)/24.
 A151990 If p and q are (odd) twin primes and q > p then p*q^2 + (p + q) + 1 is divisible by 6; a(n) = (p*q^2 + (p + q) + 1)/6.
 A151997 a(n) = (n 1's followed by a 3)^2.
@@ -93,21 +129,25 @@ A152106 a(n) = (11^n + 7^n)/2.
 A152107 a(n) = ((6+sqrt(5))^n+(6-sqrt(5))^n)/2.
 A152108 a(n) = ((7+sqrt(5))^n + (7-sqrt(5))^n)/2.
 A152109 a(n) = ((8+sqrt(5))^n + (8-sqrt(5))^n)/2.
+A152110 G.f.: -2*(-2 - 11*x - 4*x^2 + x^3)/(x - 1)^4.
 A152113 A001333 with terms repeated.
 A152115 Decimal expansion of the dilogarithm of (the golden mean minus 1), Li_2(phi-1).
 A152116 Sixth degree product sequence: a(n) = Product_{k=1..(n-1)/2} (1 + 4*cos(k*Pi/n)^2 + 16*cos(k*Pi/n)^4 + 64*cos(k*Pi/n)^6).
 A152118 a(n) = Product_{k=1..floor((n-1)/2)} (4 + 4*cos(k*Pi/n)^2).
 A152119 a(n) = Product_{k=1..(n-1)/2} (5 + 4*cos(k*Pi/n)^2).
+A152121 a(0) = 4; for n>0, a(n) = a(n-1)^2 - 2^(1+2^(n-1)).
 A152132 Maximal length of rook tour on an n X n+1 board.
 A152133 Maximal length of rook tour on an n X n+2 board.
 A152134 Maximal length of rook tour on an n X n+3 board.
 A152135 Maximal length of rook tour on an n X n+4 board.
 A152142 a(n) = Product_{k=1..floor((n-1)/2)} (1 + 4*sin(k*Pi/n)^2 + 16*sin(k*Pi/n)^4).
+A152149 Decimal expansion of the angle B in the doubly golden triangle ABC.
 A152152 a(n) = Product_{k=1..n} (1 + 4*sin(2*Pi*k/n)^2).
 A152161 a(n) = 100*n^2 + 100*n + 21.
 A152163 a(n) = a(n-1)+a(n-2), n>1 ; a(0)=1, a(1)=-1.
 A152166 a(2*n) = 2^n; a(2*n+1) = -(2^(n+1)).
 A152167 a(n)=-a(n-1)+3*a(n-2), n>1 ; a(0)=1, a(1)=-3 .
+A152171 G.f. := (1-sqrt(1-4*x+4*x^2-4*x^3))/(2(1-x+x^2)x).
 A152174 a(n) = -2*a(n-1)+4*a(n-2), n>1 ; a(0) = 1, a(1) = -4.
 A152179 Period 9: repeat [8, 2, 7, 5, 5, 7, 2, 8, 7].
 A152185 a(n) = -3*a(n-1) + 5*a(n-2), n > 1; a(0)=1, a(1)=-5.
@@ -117,6 +157,8 @@ A152223 a(n) = -4*a(n-1) + 6*a(n-2) for n > 1 with a(0) = 1 and a(1) = -6.
 A152224 a(n)=4*a(n-1)+6*a(n-2), n>1 ; a(0)=1, a(1)=6 .
 A152239 a(n) = -5*a(n-1) + 7*a(n-2) for n > 1 with a(0) = 1 and a(1) = -7.
 A152240 a(n)=5*a(n-1)+7*a(n-2), n>1 ; a(0)=1, a(1)=7 .
+A152243 Expansion of a(q) * f(-q)^4 where f() is a Ramanujan theta function and a() is a cubic AGM function.
+A152244 Expansion of a(x) * f(-x^3)^4 in powers of x where f() is a Ramanujan theta function and a() is a cubic AGM function.
 A152256 a(n) = (3^n - 1)*(3^n + 1)^2/32.
 A152257 a(n) = (3^n - 1)^2*(3^n + 1)/16.
 A152258 a(n) = ((3^n - 1)*(3^n + 1))^2 / 2^(7 - (n mod 2)).
@@ -198,6 +240,7 @@ A152649 Decimal expansion of Pi^4/72.
 A152651 Decimal expansion of 3*zeta(5) - zeta(3)*Pi^2/6.
 A152653 a(n) = (n-1)! * Product_{k=1..n-1} k!.
 A152675 Decimal expansion of log_5 (2).
+A152681 [x^(n+1)]Reversion[x*(1-x)/(1-3*x)].
 A152683 Decimal expansion of log_6 (2).
 A152691 Multiples of 64.
 A152692 a(n) = n*3^n - n*2^n - n*1^n.
@@ -246,11 +289,14 @@ A152821 Decimal expansion of log_20 (2).
 A152822 Periodic sequence [1,1,0,1] of length 4.
 A152825 Decimal expansion of log_21 (2).
 A152832 a(0) = -2; a(n) = n - a(n-1) for n > 0.
+A152833 a(0) = -3; a(n) = n-a(n-1).
 A152835 a(0) = -22; a(n) = n-a(n-1).
+A152836 a(0)=-1; a(n)=n^a(n-1)-a(n-1)^n.
 A152855 Period 5: Repeat [1, 2, 0, 2, 0].
 A152856 Periodic sequence [4,0,4,3,4] of period 5.
 A152857 Period 5: repeat [0, 2, 3, 0, 0].
 A152858 Decimal expansion of log_22 (2).
+A152859 Tower of prime powers: a(n)=prime(n)^a(n-1), a(0)=0.
 A152881 Positions of those 1's that are followed by a 0, summed over all Fibonacci binary words of length n. A Fibonacci binary word is a binary word having no 00 subword.
 A152882 Decimal expansion of log_23 (2).
 A152889 Periodic sequence [1,0,4,0,0] of period 5.
@@ -275,11 +321,13 @@ A152932 Number of sets (in the Hausdorff metric geometry) at each location betwe
 A152933 Number of sets (in the Hausdorff metric geometry) at each location between two sets defining a polygonal configuration consisting of k 6-gonal polygonal components chained with string components of length 2 as k varies.
 A152934 Number of sets (in the Hausdorff metric geometry) at each location between two sets defining a polygonal configuration consisting of two m-gonal polygonal components chained with string components of length 3 as m varies.
 A152935 Decimal expansion of log_6 (3).
+A152944 McKay-Thompson series of class 17A for the Monster group with a(0) = 2.
 A152945 Decimal expansion of log_7(3).
 A152947 a(n) = 1 + (n-2)*(n-1)/2.
 A152948 a(n) = (n^2 - 3*n + 6)/2.
 A152949 a(n) = 3 + binomial(n-1,2).
 A152950 a(n) = 3 + n*(n-1)/2.
+A152954 McKay-Thompson series of class 9d for the Monster group with a(0) = -2.
 A152956 Decimal expansion of log_8 (3).
 A152958 Alladi's third-order function phi_3(n).
 A152965 Twice 12-gonal numbers: a(n) = 2*n*(5*n-4).
@@ -305,10 +353,22 @@ A153038 Denominators of the fixed point a=(a_1,a_2,...) of the transformation x'
 A153056 a(0)=2, a(n) = n^2+a(n-1).
 A153057 a(0)=3; a(n) = n^2 + a(n-1) for n>0.
 A153058 a(0)=4; a(n)=n^2+a(n-1) for n>0.
+A153059 a(0) = 0, a(n) = a(n-1)^2 - n.
+A153060 a(0)=4, a(n)=a(n-1)^2 - n for n > 0.
+A153061 a(-1) = 2, a(n) = a(n-1)^2 + n.
+A153062 a(0)=1, a(n)=a(n-1)^2-n^2.
+A153066 Continued fraction for L(2, chi3), where L(s, chi3) is the Dirichlet L-function for the non-principal character modulo 3.
+A153067 Numerators of the convergents of the continued fraction for L(2, chi3), where L(s, chi3) is the Dirichlet L-function for the non-principal character modulo 3.
+A153068 Denominators of the convergents of the continued fraction for L(2, chi3), where L(s, chi3) is the Dirichlet L-function for the non-principal character modulo 3.
+A153069 Numerators of the convergents of the continued fraction for Catalan's constant L(2, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
+A153070 Denominators of the convergents of the continued fraction for Catalan's constant L(2, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
 A153071 Decimal expansion of L(3, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
 A153072 Continued fraction for L(3, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
+A153073 Numerators of the convergents of the continued fraction for L(3, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
+A153074 Denominators of the convergents of the continued fraction for L(3, chi4), where L(s, chi4) is the Dirichlet L-function for the non-principal character modulo 4.
 A153079 a(n) = 13^n + 2.
 A153080 a(n) = 13*n + 2.
+A153084 McKay-Thompson series of class 15C for the Monster group with a(0) = 3.
 A153097 Decimal expansion of log_21 (3).
 A153098 Decimal expansion of log_22 (3).
 A153099 Decimal expansion of log_23 (3).
@@ -337,6 +397,7 @@ A153163 Decimal expansion of log_23 (4).
 A153169 a(n) = 4*n^2 + 12*n + 3.
 A153171 First differences of A046163.
 A153173 a(n) = L(5*n)/L(n) where L(n) = n-th Lucas number A000032(n).
+A153174 Coefficients of the eighth-order mock theta function U_1(q).
 A153175 a(n) = L(7*n)/L(n) where L(n) = Lucas number A000204(n).
 A153177 a(n) = L(9*n)/L(n) where L(n) = Lucas number A000204(n).
 A153186 Period 9: repeat [1, 7, 4, 7, 4, 7, 1, 1, 1].
@@ -350,6 +411,7 @@ A153203 Decimal expansion of log_7(5).
 A153204 Decimal expansion of log_8 (5).
 A153205 Decimal expansion of log_9 (5).
 A153217 a(n) = n^(n+3)-(n+3)^n.
+A153229 a(0) = 0, a(1) = 1, and for n >= 2, a(n) = (n-1) * a(n-2) + (n-2) * a(n-1).
 A153231 a(n) = 2^n * binomial(3n,n)/(2n+1).
 A153232 a(n) = Sum((-1)^(n-i)*binomial(3i,i)*binomial(n+2i,3i)*2^i/(2i+1),i=0..n).
 A153234 a(n) = floor(2^n/9).
@@ -366,6 +428,15 @@ A153268 Decimal expansion of log_10 (5).
 A153269 Decimal expansion of log_11 (5).
 A153284 a(n) = n + Sum_{j=1..n-1} (-1)^j * a(j) for n >= 2, a(1) = 1.
 A153285 a(1)=1; for n > 1, a(n) = n^2 + Sum_{j=1..n-1} (-1)^j*a(j).
+A153291 G.f.: A(x) = F(x*F(x)) where F(x) = 1 + x*F(x)^3 is the g.f. of A001764.
+A153292 G.f.: A(x) = F(x*F(x)^2) where F(x) = 1 + x*F(x)^3 is the g.f. of A001764.
+A153293 G.f.: A(x) = F(x*F(x)^3) = F(F(x)-1) where F(x) = 1 + x*F(x)^3 is the g.f. of A001764.
+A153294 G.f.: A(x) = F(x*F(x)^2) = F(F(x)-1) where F(x) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan).
+A153295 G.f.: A(x) = F(x*G(x)^2) where F(x) = G(x/F(x)) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan) and G(x) = F(x*G(x)) = 1 + x*G(x)^3 is the g.f. of A001764.
+A153296 G.f.: A(x) = F(x*G(x)^3) = F(G(x)-1) where F(x) = G(x/F(x)) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan) and G(x) = F(x*G(x)) = 1 + x*G(x)^3 is the g.f. of A001764.
+A153299 G.f.: A(x) = F(x*G(x)) where F(x) = G(x*F(x)) = 1 + x*F(x)^3 is the g.f. of A001764 and G(x) = F(x/G(x)) = 1 + x*G(x)^2 is the g.f. of A000108 (Catalan).
+A153304 G.f. satisfies: A(x) = x + 2*A(x)^2 + 3*A(x)*A(A(x))^2 + 4*A(x)*A(A(x))*A(A(A(x)))^2 +...
+A153305 G.f. satisfies: A(x) = x + 3*x*A(x) + 6*x*A(x)*A(A(x)) + 10*x*A(x)*A(A(x))*A(A(A(x))) +...
 A153306 Decimal expansion of log_12 (5).
 A153313 Decimal expansion of log_13 (5).
 A153314 Decimal expansion of log_14 (5).
@@ -388,6 +459,13 @@ A153382 a(n) = a(n-1) + 2*a(n-2) - a(n-3) - a(n-4), a(0)=0, a(1)=8, a(2)=10, a(3
 A153386 Decimal expansion of Sum_{n>=1} 1/Fibonacci(2*n).
 A153387 Decimal expansion of Sum_{n>=1} 1/Fibonacci(2*n-1).
 A153388 Second bisection of A153382.
+A153391 G.f.: A(x) = F(x*G(x)^2) where F(x) = G(x*F(x)) = 1 + x*F(x)^3 is the g.f. of A001764 and G(x) = F(x/G(x)) = 1 + x*G(x)^2 is the g.f. of A000108 (Catalan).
+A153392 G.f.: A(x) = F(x*G(x)^3) where F(x) = G(x*F(x)) = 1 + x*F(x)^3 is the g.f. of A001764 and G(x) = F(x/G(x)) = 1 + x*G(x)^2 is the g.f. of A000108 (Catalan).
+A153395 G.f.: A(x) = F(x*G(x)) where F(x) = G(x/F(x)^2) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan) and G(x) = F(x*G(x)^2) = 1 + x*G(x)^4 is the g.f. of A002293.
+A153396 G.f.: A(x) = F(x*G(x)^3) where F(x) = G(x/F(x)^2) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan) and G(x) = F(x*G(x)^2) = 1 + x*G(x)^4 is the g.f. of A002293.
+A153397 G.f.: A(x) = F(x*G(x)^4) = F(G(x)-1) where F(x) = G(x/F(x)^2) = 1 + x*F(x)^2 is the g.f. of A000108 (Catalan) and G(x) = F(x*G(x)^2) = 1 + x*G(x)^4 is the g.f. of A002293.
+A153398 G.f.: A(x) = F(x*G(x)^2) where F(x) = G(x/F(x)) = 1 + x*F(x)^3 is the g.f. of A001764 and G(x) = F(x*G(x)) = 1 + x*G(x)^4 is the g.f. of A002293.
+A153399 G.f.: A(x) = F(x*G(x)^3) where F(x) = G(x/F(x)) = 1 + x*F(x)^3 is the g.f. of A001764 and G(x) = F(x*G(x)) = 1 + x*G(x)^4 is the g.f. of A002293.
 A153415 Decimal expansion of Sum_{n>=1} 1/A000032(2*n).
 A153416 Decimal expansion of Sum_{n>=0} 1/A000032(2*n+1).
 A153420 Decimal expansion of log_16 (5).
@@ -471,6 +549,8 @@ A153647 a(n) = 3^n*(n + 2)!.
 A153703 Partial sums of A069996.
 A153709 Expansion of (1 + 7*x)/(1 - 11*x - 26*x^2).
 A153727 Period 3: repeat [1, 4, 2] ; Trajectory of 3x+1 sequence starting at 1.
+A153728 Expansion of q^(-1/3) * (eta(q)^8 + 8 * eta(q^4)^8) in powers of q^2.
+A153729 Expansion of q^(-1/3) * (eta(q)^8 + 32 * eta(q^4)^8) in powers of q.
 A153735 Decimal expansion of log_23 (7).
 A153736 Decimal expansion of log_24(7).
 A153739 Decimal expansion of log_5 (8).
@@ -550,6 +630,7 @@ A154024 a(n+2) = 49*a(n+1) - a(n), a(1)=0, a(2)=7.
 A154025 a(n+2) = 64*a(n+1) - a(n), a(1)=0, a(2)=8.
 A154026 a(n+2) = 81*a(n+1) - a(n), a(1)=0, a(2)=9.
 A154027 a(n+2) = 100*a(n+1) - a(n), a(1)=0, a(2)=10.
+A154028 a(2n) = n*(n+1)/2, a(2n+1) = n!.
 A154031 Number of planar triangular n X n X n nonnegative integer grids with every similarly oriented 4 X 4 X 4 subtriangle summing to 2.
 A154098 Decimal expansion of log_22 (9).
 A154102 Decimal expansion of log_23 (9).
@@ -633,6 +714,7 @@ A154217 Decimal expansion of log_3 (13).
 A154222 Row sums of number triangle A154221.
 A154223 Diagonal sums of number triangle A154221.
 A154224 Decimal expansion of log_4 (13).
+A154232 a(2n) = (n^2-n-1) + a(2n-2), a(2n+1) = (n^2-n-1)*a(2n-1), with a(0)=0 and a(1)=1.
 A154235 a(n) = ( (4 + sqrt(6))^n - (4 - sqrt(6))^n )/(2*sqrt(6)).
 A154236 a(n) = ( (5 + sqrt(6))^n - (5 - sqrt(6))^n )/(2*sqrt(6)).
 A154237 a(n) = ( (6 + sqrt(6))^n - (6 - sqrt(6))^n )/(2*sqrt(6)).
@@ -662,6 +744,8 @@ A154278 Decimal expansion of log_6 (13).
 A154281 1,0,0,1 followed by 0,0,0...
 A154282 Dirichlet inverse of A154281.
 A154286 a(n) = E(k)*C(n+k,k) = Euler(k)*binomial(n+k,k) for k=4.
+A154288 Numerators of coefficients in expansion of 1/( Sum_{n>=1} x^(n - 1)/(2*n - 1)!! ).
+A154289 Denominators of coefficients in expansion of 1/( Sum_{n>=1} x^(n - 1)/(2*n - 1)!! ).
 A154292 Integers of the form m*(6*m -+ 1)/2.
 A154293 Integers of the form t/6, where t is a triangular number (A000217).
 A154294 Decimal expansion of log_7(13).
@@ -773,6 +857,7 @@ A154609 a(n) = 13*n + 5.
 A154612 a(n) = 17*n + 7.
 A154615 a(n) = A022998(n)^2.
 A154617 Eleven times hexagonal numbers: a(n) = 11*n*(2*n-1).
+A154623 Expansion of 1+(x/(1-5*x))*c(x/(1-5*x)) where c(x) is the g.f. of A000108.
 A154626 a(n) = 2^n*A001519(n).
 A154627 Expansion of (1-5*x)/(1-8*x+4*x^2).
 A154629 Period 9: repeat [9, 3, 1, 3, 3, 1, 3, 9, 1].
@@ -823,9 +908,12 @@ A154808 Numbers such that every run length in base 2 is 5.
 A154811 a(n) = Fibonacci(2*n+1) mod 9.
 A154814 Decimal expansion of log_14 (16).
 A154815 Period 6: repeat [8, 7, 4, 5, 2, 1].
+A154825 Reversion of x*(1-2*x)/(1-3*x).
 A154826 Decimal expansion of log_15 (16).
 A154827 Decimal expansion of log_17 (16).
 A154830 Decimal expansion of log_18 (16).
+A154835 G.f. satisfies: A(x) = x + A((x+x^2)*A(x)) with A(0)=0.
+A154836 G.f. satisfies: A(x) = x + A(x*A(x)/(1-x)) with A(0)=0.
 A154837 Decimal expansion of log_19 (16).
 A154838 Decimal expansion of log_20 (16).
 A154839 Decimal expansion of log_21 (16).
@@ -870,6 +958,7 @@ A154949 Diagonal sums of Riordan array A154948.
 A154953 Decimal expansion of log_10 (18).
 A154954 Decimal expansion of log_11 (18).
 A154955 a(1) = 1, a(2) = -1, followed by 0, 0, 0, ... .
+A154956 Pierce expansion of 2/Pi.
 A154958 Antidiagonal sums of number triangle A154957 regarded as a lower triangular infinite matrix.
 A154964 a(n) = 3*a(n-1) + 6*a(n-2), n>2, a(0)=1, a(1)=1, a(2)=5.
 A154968 a(n) = 4*a(n-1) + 12*a(n-2), n>2 with a(0)=1, a(1)=1, a(2)=7.
@@ -899,9 +988,11 @@ A155017 a(n) = 10*a(n-1) + 90*a(n-2), n>2 ; a(0)=1, a(1)=1, a(2)=19 .
 A155020 a(n) = 2*a(n-1) + 2*a(n-2) for n > 2, a(0)=1, a(1)=1, a(2)=3.
 A155035 Decimal expansion of log_5 (19).
 A155041 Diagonal sums of symmetric (1,-1)-triangle A155040.
+A155043 a(0)=0; for n >= 1, a(n) = 1 + a(n-d(n)), where d(n) is the number of divisors of n (A000005).
 A155044 Decimal expansion of log_6 (19).
 A155046 List of pairs: first pair is (1,1); then follow (x,y) with (x+2y, x+y).
 A155049 Expansion of (1 + 5*x)/(1 - 13*x + 10*x^2).
+A155051 Expansion of c(x^2)*(1+x)/(1-x), c(x) the g.f. of A000108.
 A155059 Decimal expansion of log_7(19).
 A155060 Decimal expansion of log_8 (19).
 A155061 Decimal expansion of log_9 (19).
@@ -911,9 +1002,11 @@ A155064 Decimal expansion of log_12 (19).
 A155065 Decimal expansion of log_13 (19).
 A155066 Decimal expansion of log_14 (19).
 A155068 Decimal expansion of log_15 (19).
+A155069 Expansion of (3 - x - sqrt(1 - 6*x + x^2))/2.
 A155073 Expansion of (1 + 6*x)/(1 - 12*x - 8*x^2).
 A155079 Decimal expansion of log_16 (19).
 A155080 Decimal expansion of log_17 (19).
+A155084 A Catalan transform of [x^n](1/(1-2x-2x^2)) (A002605).
 A155086 Numbers k such that k^2 == -1 (mod 13).
 A155094 Decimal expansion of log_18 (19).
 A155095 Numbers k such that k^2 == -1 (mod 17).
@@ -924,6 +1017,7 @@ A155107 Numbers that are 23 or 30 (mod 53).
 A155110 a(n) = 8*Fibonacci(2n+1).
 A155115 Decimal expansion of log_20 (19).
 A155116 a(n) = 3*a(n-1) + 3*a(n-2), n>2, a(0)=1, a(1)=2, a(2)=8.
+A155117 a(n) = 4*a(n-1) + 4*a(n-2), n>2, a(0)=1, a(1)=3, a(2)=15.
 A155119 a(n) = 5*a(n-1) + 5*a(n-2), n > 2, a(0)=1, a(1)=4, a(2)=24.
 A155120 a(n) = 2*(n^3 + n^2 + n - 1).
 A155121 a(n) = 2*n*(1 + n + n^2 + n^3) - 3.
@@ -954,6 +1048,17 @@ A155196 a(n)=7*a(n-1)+a(n-2), n>2 ; a(0)=1, a(1)=6, a(2)=42 .
 A155197 a(n) = 8*a(n-1) + a(n-2) for n>2, with a(0)=1, a(1)=7, a(2)=56.
 A155198 a(n)=9*a(n-1)+a(n-2), n>2 ; a(0)=1, a(1)=8, a(2)=72 .
 A155199 a(n) = 10*a(n-1) + a(n-2), n > 2 ; a(0) = 1, a(1) = 9, a(2) = 90.
+A155200 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2) * x^n/n ), a power series in x with integer coefficients.
+A155201 G.f.: A(x) = exp( Sum_{n>=1} (2^n + 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155202 G.f.: A(x) = exp( Sum_{n>=1} (2^n - 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155203 G.f.: A(x) = exp( Sum_{n>=1} 3^(n^2) * x^n/n ), a power series in x with integer coefficients.
+A155204 G.f.: A(x) = exp( Sum_{n>=1} (3^n + 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155205 G.f.: A(x) = exp( Sum_{n>=1} (3^n - 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155206 G.f.: A(x) = exp( Sum_{n>=1} (3^n - 1)^n/2^(n-1) * x^n/n ), a power series in x with integer coefficients.
+A155207 G.f.: A(x) = exp( Sum_{n>=1} 4^(n^2) * x^n/n ), a power series in x with integer coefficients.
+A155208 G.f.: A(x) = exp( Sum_{n>=1} (4^n + 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155209 G.f.: A(x) = exp( Sum_{n>=1} (4^n - 1)^n * x^n/n ), a power series in x with integer coefficients.
+A155210 G.f.: A(x) = exp( Sum_{n>=1} (4^n - 1)^n/3^(n-1) * x^n/n ), a power series in x with integer coefficients.
 A155212 a(n) = (n^2 + 9*n + 4)/2.
 A155213 a(n) = floor(prime(n)/9).
 A155449 Numbers k == 6 or 11 (mod 17).
@@ -999,7 +1104,9 @@ A155553 Decimal expansion of log_5 (21).
 A155554 Decimal expansion of log_6 (21).
 A155557 A proximate-prime polynomial sequence generated by 2*n^2 - 2*n + 53089.
 A155559 a(n) = 2*A131577(n).
+A155579 Recursive sequence (n+1)*a(n) = 3*(3*n-2)*a(n-1), a(0) = 2.
 A155585 a(n) = 2^n*E(n, 1) where E(n, x) are the Euler polynomials.
+A155587 Expansion of (1 + x*c(x))/(1 - x), where c(x) is the g.f. of A000108.
 A155588 a(n) = 5^n + 2^n - 1^n.
 A155589 a(n) = 6^n + 2^n - 1.
 A155590 a(n) = 7^n + 2^n - 1.
@@ -1108,6 +1215,7 @@ A155694 Decimal expansion of log_3 (22).
 A155695 Decimal expansion of log_4 (22).
 A155696 Decimal expansion of log_5 (22).
 A155697 Decimal expansion of log_6 (22).
+A155698 a(n)=a(n-1)+a(n-2)^a(n-3); a(1)=a(2)=a(3)=1.
 A155701 a(n) = (4^n + 8)/3.
 A155734 Binomial transform of A154879.
 A155735 Decimal expansion of log_7(22).
@@ -1134,6 +1242,10 @@ A155791 Decimal expansion of log_23 (22).
 A155792 Decimal expansion of log_24(22).
 A155793 Decimal expansion of log_2 (23).
 A155803 A023001 interleaved with 2*A023001 and 4*A023001.
+A155804 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n/n! * A(x)^(n(n-1)/2).
+A155805 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n/n! * A(x)^(n(n+1)/2).
+A155806 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n/n! * A(x)^(n^2).
+A155807 E.g.f. satisfies: A(x) = Sum_{n>=0} x^n/n! * A(x)^(n(n+1)).
 A155808 Decimal expansion of log_3 (23).
 A155818 Decimal expansion of log_4 (23).
 A155821 Decimal expansion of log_5 (23).
@@ -1153,6 +1265,7 @@ A155872 a(n) = 10^n + 11^n.
 A155876 Decimal expansion of log_16 (23).
 A155880 Decimal expansion of log_17 (23).
 A155883 a(n) = 14*n^3 - 30*n^2 + 24*n - 7.
+A155884 a(n) = n^2 - n + 41 if this is a prime, a(n) = a(n-40) otherwise.
 A155889 Decimal expansion of log_18 (23).
 A155906 Decimal expansion of log_19 (23).
 A155907 Decimal expansion of log_20 (23).
@@ -1166,6 +1279,7 @@ A155922 Decimal expansion of log_3 (24).
 A155923 Positive numbers y such that y^2 is of the form x^2+(x+17)^2 with integer x.
 A155936 Decimal expansion of log_4 (24).
 A155944 Jacobsthal numbers A001045, every second term incremented by 1.
+A155954 a(0)=2, a(1)=3, a(2)=5, a(n) = smallest prime greater than or equal to a(n-1) + a(n-2) + a(n-3).
 A155956 a(n) = Sum_{k=0..n} (k*n)^k.
 A155957 a(n) = (2*n^2)^n.
 A155958 Decimal expansion of log_5 (24).
@@ -1175,6 +1289,7 @@ A155965 a(n) = n*(n^2+4).
 A155966 a(n) = 2*n^2 + 8.
 A155968 Decimal expansion of (1/2)*log(Pi).
 A155969 Decimal expansion of the square of the Euler-Mascheroni constant.
+A155970 Decimal expansion of the conversion factor of arcseconds to radians.
 A155975 Decimal expansion of log_8 (24).
 A155976 Decimal expansion of log_9 (24).
 A155977 a(n) = n^5 + n^3.
@@ -1194,10 +1309,12 @@ A156000 Decimal expansion of log_19 (24).
 A156001 Number of cycles of length 4 in the queen graph associated with an n X n chessboard.
 A156002 Partial sums of round(7^n/9).
 A156015 Decimal expansion of log_20 (24).
+A156016 Expansion of (1-x-sqrt(1-6x-3x^2))/(2x).
 A156028 Decimal expansion of log_21 (24).
 A156029 Decimal expansion of log_22 (24).
 A156030 Decimal expansion of log_23 (24).
 A156035 Decimal expansion of 3 + 2*sqrt(2).
+A156036 Numerators in expansion of log(z^2/(cosh(z)-cos(z))) for exponents that are multiples of 4.
 A156039 Number of compositions (ordered partitions) of n into 4 parts, where the first is at least as great as each of the others.
 A156040 Number of compositions (ordered partitions) of n into 3 parts (some of which may be zero), where the first is at least as great as each of the others.
 A156057 Decimal expansion of log(3)/2.
@@ -1215,6 +1332,9 @@ A156091 One fourth of the alternating sum of the squares of the first n Fibonacc
 A156092 Alternating sum of the squares of the first n Fibonacci numbers with index divisible by 4.
 A156093 One ninth of the alternating sum of the squares of the first n Fibonacci numbers with index divisible by 4.
 A156096 Inverse binomial transform of A030186.
+A156100 G.f.: A(x) = exp( Sum_{n>=1} (1 + 2^n*x)^n * x^n/n ).
+A156101 L.g.f.: A(x) = Sum_{n>=1} a(n)*x^n/n = Sum_{n>=1} (1 + 2^n*x)^n*x^n/n .
+A156106 Expansion of F(1/3,2/3;1/2;27*x/2) / F(1/3,-1/3;-1/2;27*x/2).
 A156125 a(n) = 10^n*C(2n,n)/C(n+3,3).
 A156126 Sequence related to Hankel transform of super-ballot numbers.
 A156127 a(n) = 7*2^n - 3.
@@ -1228,14 +1348,23 @@ A156161 a(n) = 34*a(n-1)-a(n-2)-2312 for n > 2; a(1)=289, a(2)=7225.
 A156162 a(n) = 34*a(n-1)-a(n-2)-2312 for n > 2; a(1)=625, a(2)=18769.
 A156163 Decimal expansion of (19+6*sqrt(2))/17.
 A156164 Decimal expansion of 17 + 12*sqrt(2).
+A156170 G.f.: exp( Sum_{n>=1} [Sum_{k>=1} k^n*x^k]^n/n ), a power series in x with integer coefficients.
+A156171 G.f.: A(x) = exp( Sum_{n>=1} x^n/(1 - 2^n*x)^n / n ), a power series in x with integer coefficients.
 A156174 Period 5: repeat [1,-1,1,-1,0].
 A156194 Period 12: repeat [1, 2, 7, 1, 7, 2, 1, 1, 4, 2, 4, 1].
+A156195 a(2n+2) = 6*a(2n+1), a(2n+1) = 6*a(2n) - 5^n*A000108(n), a(0)=1.
 A156198 a(n) = 2*a(n-1)+3 with n>1, a(1)=8.
 A156199 Period 12: repeat [1, 1, 4, 2, 4, 1, 1, 2, 7, 1, 7, 2].
 A156202 a(n) = 2*a(n-1)+3 for n > 1, a(1) = 10.
 A156203 a(n) = 2*a(n-1) + 3 for n>1, a(1)=14.
+A156211 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2)*sigma(n)*x^n/n ), a power series in x with integer coefficients.
+A156213 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2)*C(2*n-1,n)*x^n/n ), a power series in x with integer coefficients.
+A156214 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2)*(x*A(x))^n/n ), a power series in x with integer coefficients.
+A156215 Expansion of (chi(q^3) / chi(q))^6 + q / (chi(q^3) / chi(q))^6 in powers of q where chi() is a Ramanujan theta function.
+A156217 G.f.: A(x) = exp( Sum_{n>=1} sigma(n)^n*x^n/n ), a power series in x with integer coefficients.
 A156227 Period 12: repeat [0,1,3,8,3,1,0,8,6,1,6,8].
 A156232 a(n) is the number of induced subgraphs with odd number of edges in the cycle graph C(n).
+A156234 G.f.: A(x) = exp( Sum_{n>=1} sigma(n)*A000204(n)*x^n/n ).
 A156240 Nearest integer to 16^n/(Pi-3).
 A156266 a(n) = 7^n*Catalan(n).
 A156269 Denominators of a series expansion for Pi/2.
@@ -1246,18 +1375,30 @@ A156276 Denominator of Euler(n, 1/10).
 A156277 Dirichlet inverse of A011655, characteristic function of numbers that are not multiples of 3; Numbers appearing at every third row in the third column of A156241.
 A156279 4 times the Lucas number A000032(n).
 A156283 Period 6: repeat [1, 2, 4, -4, -2, -1].
+A156302 G.f.: A(x) = exp( Sum_{n>=1} sigma(n)^2*x^n/n ), a power series in x with integer coefficients.
+A156303 G.f.: A(x) = exp( Sum_{n>=1} sigma(n^2)*x^n/n ), a power series in x with integer coefficients.
+A156305 G.f.: A(x) = exp( Sum_{n>=1} sigma(n) * C(2*n-1,n) * x^n/n ), a power series in x with integer coefficients.
 A156309 Decimal expansion of the absolute value of the larger solution of (n^2+n)/2 = -1/12. (Real root q of 6n^2 + 6n + 1, the other root being p = -1-q.).
+A156325 E.g.f.: A(x) = exp( Sum_{n>=1} n(n+1)/2 * a(n-1)*x^n/n! ) = Sum_{n>=0} a(n)*x^n/n! with a(0)=1.
+A156326 E.g.f.: A(x) = exp( Sum_{n>=1} n^2 * a(n-1)*x^n/n! ) = Sum_{n>=0} a(n)*x^n/n! with a(0) = 1.
+A156327 E.g.f.: A(x) = exp( Sum_{n>=1} n*(n+3)/2 * a(n-1)*x^n/n! ) = Sum_{n>=0} a(n)*x^n/n! with a(0)=1.
 A156331 a(n)=8*A154811(n).
+A156340 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2-n+1) * x^n/n ), a power series in x with integer coefficients.
 A156341 Expansion of 2*(1 - 3*x)/(1 - 12*x + 11*x^2).
 A156346 Period length 12: repeat 1,2,-4,4,-2,-1,-1,-2,4,-4,2,1.
+A156360 G.f.: A(x) = exp( Sum_{n>=1} sigma_n(2n)*x^n/n ), where sigma_n(2n) is the sum of the n-th powers of the divisors of 2*n.
+A156361 a(2*n+2) = 7*a(2*n+1), a(2*n+1) = 7*a(2*n) - 6^n*A000108(n), a(0) = 1.
+A156362 a(2*n+2) = 8*a(2*n+1), a(2*n+1) = 8*a(2*n) - 7^n*A000108(n), a(0)=1.
 A156376 a(n) = 30*n + 19.
 A156536 Period 12: repeat 7,5,-1,1,-5,-7,-7,-5,1,-1,5,7.
 A156546 Decimal expansion of the central angle of a regular tetrahedron.
 A156547 Decimal expansion of the central angle of a regular dodecahedron.
+A156548 Decimal expansion of the real part of the limit of f(f(...f(0)...)) where f(z)=sqrt(i+z).
 A156550 a(n) = 5*(-1)^n*A078008(n).
 A156551 Period 10: repeat [8, 6, 0, 4, 2, 2, 4, 0, 6, 8].
 A156552 Unary-encoded compressed factorization of natural numbers.
 A156561 Floor(Fibonacci(2n+1)/9).
+A156566 a(2n+2) = 9*a(2n+1), a(2n+1) = 9*a(2n) - 8^n*A000108(n), a(0)=1.
 A156568 a(n) = 6*a(n-1)-a(n-2) for n > 2; a(1)=23, a(2)=115.
 A156569 a(n) = 6*a(n-1)-a(n-2) for n > 2; a(1)=37, a(2)=205.
 A156570 a(n) = 6*a(n-1)-a(n-2) for n > 2; a(1)=17, a(2)=65.
@@ -1266,12 +1407,17 @@ A156572 Squares of the form k^2+(k+23)^2 with integer k.
 A156573 a(n) = 34*a(n-1) - a(n-2) - 4232 for n > 2; a(1)=529, a(2)=13225.
 A156574 a(n) = 34*a(n-1) - a(n-2) - 4232 for n > 2; a(1)=1369, a(2)=42025.
 A156575 a(n) = 34*a(n-1)-a(n-2)-4232 for n > 2; a(1)=289, a(2)=4225.
+A156577 a(2*n+2) = 10*a(2*n+1), a(2*n+1) = 10*a(2*n) - 9^n*A000108(n), a(0) = 1.
 A156589 a(n) = 4^n - 2^n - 1.
 A156590 Decimal expansion of the imaginary part of the limit of f(f(...f(0)...)) where f(z)=sqrt(i+z).
 A156591 First differences of A154570.
 A156605 a(n) = (4^n + 20)/3.
+A156616 G.f.: Product_{n>0} ((1+x^n)/(1-x^n))^n.
 A156619 Numbers congruent to {7, 18} mod 25.
+A156626 a(0)=1; a(1)=2; a(2)=6; a(n+1) = 2*(n+1)*a(n) - n^2*a(n-1), n > 1.
 A156627 a(n) = 4394*n - 1820.
+A156630 G.f.: A(x) = Sum_{n>=0} [ Sum_{k>=1} (2^n + 2^k)^k*x^k/k ]^n / n!, a power series in x with integer coefficients.
+A156631 G.f.: A(x) = Sum_{n>=0} ( Sum_{k>=1} (2^n*2^k*x)^k/k )^n / n!, a power series in x with integer coefficients.
 A156635 a(n) = 144*n^2 - n.
 A156636 a(n) = 4394*n + 1820.
 A156637 Pell numbers A000129 mod 9. Period 24: repeat 0,1,2,5,3,2,7,7,3,4,2,8,0,8,7,4,6,7,2,2,6,5,7,1.
@@ -1295,6 +1441,8 @@ A156718 Numbers k such that k^2 == -1 (mod 13^2).
 A156719 a(n) = 144*n^2 - 127*n + 28.
 A156721 a(n) = 57122*n^2 - 47320*n + 9801.
 A156735 a(n) = 57122*n^2 + 47320*n + 9801.
+A156747 a(1) = a(2) = a(3) = 0, then a(n) = abs(a(n-1) + 2*a(n-2) - a(n-3)) - a(n-2) - 1.
+A156748 a(1) = a(2) = a(3) = a(4) = 0, then a(n) = abs(a(n-1) -a(n-2) +2*a(n-3) -a(n-4)) -a(n-3) -1.
 A156752 a(n) = floor(Catalan(n+1)/Catalan(n)).
 A156755 Period 9: repeat [1, 1, 2, 1, 1, 2, 2, 2, 3].
 A156760 a(n) = 5*4^n - 1.
@@ -1311,6 +1459,9 @@ A156812 a(n) = 225*n^2 - 199*n + 44.
 A156813 a(n) = 225*n^2 - n.
 A156814 a(n) = 225*n^2 + n.
 A156816 Decimal expansion of the positive root of the equation 13x^4 - 7x^2 - 581 = 0.
+A156828 a(1) = 2. a(n) = the smallest prime >= a(n-1) + 4.
+A156829 a(1) = 2. a(n) = the smallest prime >= a(n-1) + 6.
+A156830 a(1) = 2. For n >= 2, a(n) = the smallest prime > a(n-1) + p(n) - p(n-1), where p(n) is the n-th prime.
 A156840 Numbers k >= 1 such that k^2 == 1 (mod 900).
 A156841 a(n) = 529n^2 - 312n + 46.
 A156842 a(n) = 529*n^2 - 746*n + 263.
@@ -1333,6 +1484,13 @@ A156872 Period 12: 1,3,-1,3,1,0,-1,-3,1,-3,-1,0 repeated.
 A156886 a(n) = Sum_{k=0..n} C(n,k) * C(3*n+k,k).
 A156887 a(n) = Sum_{k=0..n} C(n,k) * C(4*n+k,k).
 A156894 a(n) = Sum_{k=0..n} binomial(n,k)*binomial(2*n+k-1,k).
+A156904 G.f. A(x) satisfies: A(x) = 1 + x*Sum_{n>=0} log( A(3^n*x) )^n / n!.
+A156905 G.f. A(x) satisfies: A(x) = 1 + x*Sum_{n>=0} log( A(4^n*x) )^n / n!.
+A156907 G.f.: A(x) = 1 + x*exp( Sum_{k>=1} [A(2^k*x) - 1]^k/k ).
+A156908 G.f.: A(x) = 1 + x*exp( Sum_{k>=1} [A(3^k*x) - 1]^k/k ).
+A156909 G.f.: A(x) = 1 + x*exp( Sum_{k>=1} [A(-(-1)^k*x) - 1]^k/k ).
+A156910 G.f.: A(x) = exp( Sum_{n>=1} 2^(n^2)/(1 - 2^n*x)^n * x^n/n ).
+A156911 G.f.: A(x) = exp( Sum_{n>=1} 3^(n^2)/(1 - 3^n*x)^n * x^n/n ).
 A156928 G.f. of the z^1 coefficients of the FP1 in the second column of the A156921 matrix.
 A156986 a(n) = (n!!)!!.
 A157010 a(n) = 1681*n^2 - 756*n + 85.
@@ -1374,6 +1532,10 @@ A157123 Decimal expansion of (11 + 3*sqrt(2))/(11 - 3*sqrt(2)).
 A157126 Expansion of (1-2x-3x^2+x^3-x^5)/(1+4x^3+x^6).
 A157128 Expansion of (1 - x - x^2 + x^3 - x^5) / ((1 + x)^2*(1 - x + x^2)^2).
 A157132 Factorial of primes divided by prime numbers' respective places in the sequence of primes.
+A157133 G.f. satisfies: A(x) = Sum_{n>=0} x^(n(n+1)/2) * A(x)^n.
+A157134 G.f. satisfies: A(x) = Sum_{n>=0} x^(n^2) * A(x)^n.
+A157135 G.f. satisfies: A(x) = Sum_{n>=0} x^(n^2) * A(x)^(n^2+n).
+A157136 G.f. satisfies: A(x) = Sum_{n>=0} x^(n^2) * A(x)^(n^2).
 A157142 Signed denominators of Leibniz series for Pi/4.
 A157176 a(n+1) = a(n - n mod 2) + a(n - n mod 3), a(0) = 1.
 A157213 Positive numbers y such that y^2 is of the form x^2+(x+137)^2 with integer x.
@@ -1409,6 +1571,8 @@ A157297 Positive numbers y such that y^2 is of the form x^2+(x+233)^2 with integ
 A157298 Decimal expansion of (251+66*sqrt(2))/233.
 A157299 Decimal expansion of (82611+44030*sqrt(2))/233^2.
 A157300 Decimal expansion of (1683 + 58*sqrt(2))/41^2.
+A157315 G.f.: A(x) = sin( Sum_{n>=0} 2^((2n+1)^2) * C(2n,n)/4^n * x^(2n+1)/(2n+1) ); alternating zeros omitted.
+A157317 G.f. A(x) = Product_{n>=1} 1/(1 - 2^(n^2)*x^n).
 A157319 Possible total points for a single team in a game of American football, ignoring safeties (and time constraints).
 A157324 a(n) = 36*n^2 + n.
 A157325 a(n) = 1728*n + 24.
@@ -1439,6 +1603,9 @@ A157376 a(n) = 6561*n^2 - 7732*n + 2278.
 A157377 a(n) = 531441*n - 313146.
 A157378 a(n) = 43046721*n^2 - 50729652*n + 14945957.
 A157411 a(n) = 30*n^4 - 120*n^3 + 120*n^2 - 19.
+A157419 a(0)=1. a(n) = the smallest integer coprime to a(n-1) and greater than the n-th prime.
+A157420 a(0)=1. a(n) = the smallest integer coprime to a(n-1) and greater than the n-th Fibonacci number.
+A157421 a(0)=1. a(n) = the smallest integer coprime to a(n-1) and greater than n^2.
 A157431 a(n) = 4*n^2 + 73*n + 333.
 A157432 a(n) = 64*n + 584.
 A157433 a(n) = 128n^2 + 2336n + 10657.
@@ -1478,6 +1645,9 @@ A157516 a(n) = 5000*n^2 - 200*n + 1.
 A157517 a(n) = 7 + 12*n - 6*n^2.
 A157532 a(1) = 2; for n > 1, a(n) = 3.
 A157534 Half the number of length n integer sequences with sum zero and sum of squares 8.
+A157604 a(0)=1. a(n) = the largest integer coprime to a(n-1) and less than the n-th prime.
+A157605 a(2)=1. a(n) = the largest integer coprime to a(n-1) and less than the n-th Fibonacci number.
+A157606 a(1)=1. a(n) = the largest integer coprime to a(n-1) and less than n^2.
 A157609 a(n) = 2662*n - 22.
 A157610 a(n) = 29282*n^2 - 484*n + 1.
 A157613 a(n) = 2662*n + 22.
@@ -1510,6 +1680,8 @@ A157667 a(n) = 531441*n^2 - 740664*n + 258065.
 A157668 a(n) = 729*n^2 - 442*n + 67.
 A157669 a(n) = 19683*n - 5967.
 A157670 a(n) = 531441*n^2 - 322218*n + 48842.
+A157674 G.f.: A(x) = 1 + x/exp( Sum_{k>=1} (A((-1)^k*x) - 1)^k/k ).
+A157675 G.f.: A(x) = exp( Sum_{n>=1} A(2^n*x)^n * x^n/n ).
 A157681 Fibonacci sequence beginning 29, 31.
 A157697 Decimal expansion of sqrt(2/3).
 A157698 Decimal expansion of sqrt(2)*(1 + 1/sqrt(3)) + 2*sqrt(2/5 + 1/sqrt(5)).
@@ -1518,6 +1690,7 @@ A157700 Decimal expansion of log(4/(1 + sqrt(2))).
 A157701 Decimal expansion of 2*(14*sigma+5)/625 where sigma = sqrt(5)*log(golden ratio).
 A157713 a(n) = (2*n+1)!*(2*n-2)!/((n-1)!*(n!)^2*6).
 A157716 One-eighth of triangular numbers (integers only).
+A157718 Greedy Egyptian fraction expansion of log(3).
 A157725 a(n) = Fibonacci(n) + 2.
 A157726 a(n) = Fibonacci(n) + 3.
 A157727 a(n) = Fibonacci(n) + 4.
@@ -1566,6 +1739,7 @@ A157823 a(n) = A156591(n) + A156591(n+1).
 A157824 a(n) = 3600*n^2 - 6751*n + 3165.
 A157825 a(n) = 1728000*n - 1620240.
 A157826 a(n) = 103680000*n^2 - 194428800*n + 91152001.
+A157828 Expansion of 1/q(x) where q(x)=x^12*p(1/x) and p(x)=24 + 440*x^3 + 264*x^6 + x^12.
 A157838 a(n) = 3600*n^2 - 6049*n + 2541.
 A157839 a(n) = 1728000*n - 1451760.
 A157840 a(n) = 103680000*n^2 - 174211200*n + 73180801.
@@ -1632,6 +1806,7 @@ A158003 a(n) = 196*n^2 - n.
 A158004 a(n) = 392*n - 1.
 A158010 a(n) = 256*n^2 - n.
 A158011 a(n) = 512n - 1.
+A158053 G.f.: A(x) = exp( Sum_{n>=1} (1 + 2^n*x*A(x))^n * x^n/n ).
 A158056 a(n) = 16*n^2 + 2*n.
 A158057 First differences of A051870: 16*n + 1.
 A158058 a(n) = 16*n^2 - 2*n.
@@ -1644,9 +1819,27 @@ A158067 a(n) = 64*n^2 - 2*n.
 A158068 Period 6: repeat [1, 2, 2, 1, 5, 5].
 A158070 a(n) = 64*n^2 + 2*n.
 A158071 a(n) = 64*n + 1.
+A158078 G.f. 1/( (1 + x)^7*(1 -7*x +28*x^2 -84*x^3 +210*x^4 -462*x^5 +924*x^6 -1463*x^7 +1738*x^8 -1463*x^9 +924*x^10 -462*x^11 +210*x^12 -84*x^13 +28*x^14 -7*x^15 +x^16) ).
 A158083 a(n) = Fibonacci(n+3) for n < 5 and 9*n - 15 otherwise.
 A158090 Period 9: repeat [0, 6, 0, 6, 0, 0, 3, 3, 0].
+A158095 G.f.: A(x) = exp( Sum_{n>=1} 2*sigma(n,n-1)*x^n/n ).
+A158096 G.f.: A(x) = exp( Sum_{n>=1} x^n/n * 2^(n^2)/(1 + 2^(n^2)*x^n) ).
+A158097 G.f.: A(x) = exp( Sum_{n>=1} x^n/n * 2^(n^2)/(1 - 2^(n^2)*x^n) ).
+A158098 Euler transform of triangular powers of 2: [2,2^3,2^6,...,2^(n(n+1)/2),...].
+A158099 Euler transform of square powers of 2: [2,2^4,2^9,...,2^(n^2),...].
+A158100 G.f. satisfies: A(x) = 1/AGM(1, 1 - 8*x/A(x) ).
+A158101 G.f. satisfies: A(x^2) = -4*x + 1/AGM(1, 1 - 8*x/(A(x^2) + 4*x) ).
+A158102 a(n) = [x^n] 1/eta(x)^(2^n).
+A158103 a(n) = [x^n] 1/eta(x)^(3^n).
+A158104 a(n) = [x^n] 1/eta(x)^(4^n).
+A158105 a(n) = [x^n] 1/eta(x)^(5^n).
+A158111 E.g.f.: sm^-1(x) = Sum_{n>=0} a(n)*x^(3n+1)/(3n+1)!; a(n) = coefficient of x^(3n+1)/(3n+1)! in the Maclaurin expansion of the inverse of the Dixon elliptic function sm(x,0).
+A158112 a(n) = [x^n] eta(x)^(2^n).
+A158113 a(n) = [x^n] eta(x)^(3^n).
+A158114 a(n) = [x^n] eta(x)^(4^n).
+A158115 a(n) = [x^n] eta(x)^(5^n).
 A158121 Given n points in the complex plane, let M(n) the number of distinct Moebius transformations that take 3 distinct points to 3 distinct points. Note that the triples may have some or all of the points in common.
+A158122 G.f. A(x) satisfies: A(x)^2 = 1/AGM(1, 1 - 8*x/A(x)^2 ).
 A158123 a(n) = 81*n + 1.
 A158127 a(n) = 100*n^2 + 2*n.
 A158128 a(n) = 100*n + 1.
@@ -1662,6 +1855,8 @@ A158138 Number of nondecreasing integer sequences of length 4 with sum zero and 
 A158186 a(n) = 10*n^2 - 7*n + 1.
 A158187 a(n) = 10*n^2 + 1.
 A158194 a(n) = Sum_{i=1..n-1} (-1)^i*binomial(n, i-1)*binomial(n, i)*binomial(n, i+1).
+A158196 Expansion of (1-x^2*c(x)^4)/(1-3*x*c(x)^2), c(x) the g.f. of A000108.
+A158197 Expansion of (1-x^2*c(x)^4)/(1-4*x*c(x)^2), c(x) the g.f. of A000108.
 A158218 a(n) = 169*n^2 - 2*n.
 A158219 a(n) = 169*n - 1.
 A158220 a(n) = 169*n^2 + 2*n.
@@ -1683,6 +1878,9 @@ A158252 a(n) = 289*n^2 - 2*n.
 A158253 a(n) = 289*n - 1.
 A158254 a(n) = 289n^2 + 2n.
 A158255 a(n) = 289n + 1.
+A158265 G.f.: A(x) = exp( Sum_{n>=1} 2*sigma(n,n+1)*x^n/n ).
+A158266 G.f.: A(x) = exp( Sum_{n>=1} C(2n-1,n)^2*x^n/n ).
+A158267 Inverse Euler transform of A156305.
 A158271 a(n) = 324n^2 + 2n.
 A158272 a(n) = 324*n + 1.
 A158289 Period 18 zigzag sequence: repeat [0,1,2,3,4,5,6,7,8,9,8,7,6,5,4,3,2,1].
@@ -1746,6 +1944,7 @@ A158414 a(n) = 961*n + 1.
 A158416 Expansion of g.f. (1+x-x^3)/(1-x^2)^2.
 A158420 a(n) = 1024*n^2 - 2*n.
 A158421 a(n) = 1024*n - 1.
+A158441 G.f.: A(x) = exp( Sum_{n>=1} sigma(n)*x^n/(1+x^n) /n ).
 A158443 a(n) = 16*n^2 - 4.
 A158444 a(n) = 16*n^2 + 4.
 A158445 a(n) = 25*n^2 + 5.
@@ -1771,8 +1970,11 @@ A158491 a(n) = 20*n^2 - 1.
 A158492 a(n) = 100*n^2 + 10.
 A158493 a(n) = 20*n^2 + 1.
 A158494 Boundary area of the T-square fractal.
+A158495 Expansion of ((1-4*x) + sqrt(1-4*x))/(2*(1-2*x)).
 A158496 Expansion of (1-4x+x^2)/(1+x^2)^2.
 A158498 a(n) = (1/2)*(n^3 - 6*n^2 + 13*n - 6).
+A158499 Expansion of (1 + sqrt(1-4*x))/(2-4*x).
+A158500 Expansion of (1 + 2*x)*(1 + sqrt(1+4*x))/(2*sqrt(1+4*x)).
 A158501 Hankel transform of A158500.
 A158506 Determinants of n-times-n matrices M of the form M[i,j] = 2^(i*j).
 A158515 Number of colors needed to paint a wheel graph on n nodes.
@@ -1829,6 +2031,7 @@ A158608 a(n) = a(n-1) + 16*a(n-2), starting a(0)=1, a(1)=4.
 A158609 Expansion of (1+8*x)/(1-x-81*x^2).
 A158610 Expansion of (1+15*x)/(1-x-256*x^2).
 A158613 Expansion of (1 - 2*x^3 - x^4 - x^5 + x^6 + x^7 - x^8)/(1 - x^3)^3.
+A158615 Expansion of Sum_{n>0} n*n!*x^n/(1-n!*x^n).
 A158626 a(n) = 42*n^2 - 1.
 A158627 a(n) = 484*n^2 - 22.
 A158628 a(n) = 44*n^2 - 1.
@@ -1921,12 +2124,19 @@ A158817 a(n) = (binomial(2^n, 2^(n-1)) - binomial(2^(n-1), 2^(n-2)))/2^n.
 A158842 a(n) = 1 + n*(n+1)*(n-1)/2.
 A158869 Number of ways of filling a 2 X 3 X 2n hole with 1 X 2 X 2 bricks.
 A158874 a(n) = (n + 4)*(n + 3)*(n + 2)*(n + 1)*n / 5 = 24*A000389(n+4).
+A158876 Expansion of e.g.f.: exp( Sum_{n>=1} (n-1)! * x^n ).
 A158879 a(n) = 4^n + n.
 A158881 a(n) = (n*2^n + 1)^(n-1).
+A158882 G.f. A(x) satisfies: [x^n] A(x)^n = [x^n] A(x)^(n-1) for n>1 with A(0)=A'(0)=1.
+A158884 G.f. A(x) satisfies d/dx x*A(x) = 1+x + x*[d/dx log(A(x))].
+A158885 G.f. satisfies: A(x) = Sum_{n>=0} x^n * A(2^n*x)^(2n/2^n).
 A158886 a(n) = (n+1)^n * n! * C(1/(n+1), n).
 A158887 a(n) = (n+1)^n * n! * binomial(n-1 + 1/(n+1), n).
+A158888 G.f. satisfies: A(x) = Sum_{n>=0} x^n * A(2^n*x)^n.
+A158889 G.f. satisfies: A(x) = 1 + Sum_{n>=1} x^n * A(n^2*x)^(1/n).
 A158916 Inverse binomial transform of A153130.
 A158920 Binomial transform of A008805 (triangular numbers with repeats).
+A158923 a(1) = 2, a(n) = a(n-1) + round(log(a(n-1))) for n >= 2.
 A158926 First differences of A158916.
 A158927 a(n) = -3a(n-1) - 3a(n-2) - 2a(n-3), n > 3.
 A158933 Decimal expansion of Sum_{n>=1} ((-1)^(n+1))/F(n) where F(n) is the n-th Fibonacci number A000045(n).
@@ -1937,12 +2147,27 @@ A158943 INVERT transform of A027656: (1, 0, 2, 0, 3, 0, 4, 0, 5, ...).
 A158949 Inverse Moebius transform of A065958.
 A159007 Numbers k such that k == 32 or 41 (mod 73).
 A159008 Positive numbers k such that k^2 == 2 (mod 89).
+A159018 a(0)=5; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159020 a(0)=11; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159021 a(0)=19; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159022 a(0)=29; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159023 a(0)=41; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159024 a(0)=55; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159025 a(0)=71; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159026 a(0)=89; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159027 a(0)=109; a(n) = a(n-1) + floor(sqrt(a(n-1))), n > 0.
+A159034 Inverse Euler transform of A155200.
 A159036 a(0)=0, a(1)=1, a(2)=4, a(3)=13; thereafter a(n+3)=4*a(n+2)-4*a(n+1)+2*a(n) for n>=1.
 A159038 a(n) = 8 * n!.
+A159039 E.g.f. sec(x)/(1-x) = 1/( cos(x) * (1-x) ).
 A159075 a(1) = -1, otherwise a(n) = 0.
 A159083 Products of 7 consecutive integers.
+A159200 Decimal expansion of Sum_{k >= 1} (1/(10^(4*k + 2) - 1)) - (1/(10^(2*k + 1) - 1)), negated.
 A159253 a(n) is the smallest positive integer not yet in the sequence such that n * a(n) is a cube.
 A159254 Numbers whose square ends with 49.
+A159256 a(0)=131; for n > 0, a(n) = a(n-1) + floor(sqrt(a(n-1))).
+A159258 a(0)=155; for n > 0, a(n) = a(n-1) + floor(sqrt(a(n-1))).
+A159274 a(0)=209; for n > 0, a(n) = a(n-1) + floor(sqrt(a(n-1))).
 A159284 Expansion of x*(1+x)/(1-x^2-2*x^3).
 A159285 Expansion of (1+3*x)/(1-x^2-2*x^3).
 A159286 Expansion of (x-1)^2/(1-x^2-2*x^3).
@@ -1952,6 +2177,13 @@ A159289 a(n+1) = 5*a(n) - 2*a(n-1), a(0)=5, a(1)=21.
 A159290 A generalized Jacobsthal sequence.
 A159294 Number of ways that a 1 X n rectangular tile T, marked into n unit squares, can be surrounded by one layer of copies of itself laid in the plane grid generated by the units of T. Ways that differ by rotation or reflection are not counted as different. The surrounded tile is the exact surrounded region.
 A159295 Number of ways that a tile in the form of a strip of n congruent regular hexagons stuck together on successive parallel edges can be surrounded by one layer of copies of itself in a plane. Ways that differ by rotation or reflection are not counted as different. The surrounded tile is the exact surrounded region.
+A159308 G.f.: A(x) = exp( Sum_{n>=1} (1 + sigma(n)*x)^n * x^n/n ).
+A159309 L.g.f.: Sum_{n>=1} a(n)*x^n/n = Sum_{n>=1} (1 + sigma(n)*x)^n * x^n/n.
+A159315 E.g.f. satisfies: d/dx log(A(x)) = A(2*x)^(1/2).
+A159316 E.g.f. A(x) satisfies: d/dx log(A(x)) = A(2*x)^2.
+A159320 G.f.: A(x) = exp( Sum_{n>=1} (1 + C(2n-1,n-1)*x)^n * x^n/n ).
+A159321 L.g.f.: Sum_{n>=1} a(n)*x^n/n = Sum_{n>=1} (1 + C(2n-1,n-1)*x)^n * x^n/n.
+A159322 G.f.: A(x) = Sum_{n>=0} log(1+x + 2^n*x^2)^n/n!.
 A159324 n! times the average number of comparisons required by an insertion sort of n (distinct) elements.
 A159328 Transform of 1 by the T_{1,1} transformation (see link).
 A159329 Transform of the finite sequence (1, 0, -1) by the T_{1,1} transformation (see link).
@@ -1979,6 +2211,7 @@ A159466 Positive numbers y such that y^2 is of the form x^2 + (x+127)^2 with int
 A159467 Decimal expansion of (129+16*sqrt(2))/127.
 A159468 Decimal expansion of (34947+21922*sqrt(2))/127^2.
 A159469 Maximum remainder when (k + 1)^n + (k - 1)^n is divided by k^2 for variable n and k > 2.
+A159476 Expansion of e.g.f.: A(x) = exp( Sum_{n>=1} (n-1)!*x^n/n ).
 A159548 Positive numbers y such that y^2 is of the form x^2+(x+199)^2 with integer x.
 A159549 Decimal expansion of (201 + 20*sqrt(2))/199.
 A159550 Decimal expansion of (91443+58282*sqrt(2))/199^2.
@@ -1994,6 +2227,19 @@ A159582 Expansion of (1+6*x+x^2-2*x^3)/((x^2+2*x-1)*(x^2-2*x-1)), bisection is N
 A159589 Positive numbers y such that y^2 is of the form x^2+(x+449)^2 with integer x.
 A159590 Decimal expansion of (451+30*sqrt(2))/449.
 A159591 Decimal expansion of (507363+329222*sqrt(2))/449^2.
+A159593 G.f.: A(x) = exp( Sum_{n>=1} A(3^n*x)^n * x^n/n ).
+A159595 G.f.: A(x) = exp( Sum_{n>=1} [ Sum_{k>=1} sigma(k,n)*x^k ]^n/n ).
+A159596 G.f.: A(x) = exp( Sum_{n>=1} [ D^n x/(1-x)^2 ]^n/n ), where differential operator D = x*d/dx.
+A159597 G.f.: A(x) = exp( Sum_{n>=1} [ D^n x/(1-x)^3 ]^n/n ), where differential operator D = x*d/dx.
+A159598 G.f.: A(x) = exp( Sum_{n>=1} [ D^n x(1+x)/(1-x)^3 ]^n/n ), where differential operator D = x*d/dx.
+A159599 E.g.f.: A(x) = exp( Sum_{n>=1} [ D^n exp(x) ]^n/n ), where differential operator D = x*d/dx.
+A159600 E.g.f. C(x) satisfies: C(x) = (1 - 2*S(x)^2)^(1/4), where S'(x) = C(x)^3 and C'(x) = -S(x) with C(0)=1.
+A159601 E.g.f. S(x) satisfies: S(x) = Integral [1 - 2*S(x)^2]^(3/4) dx with S(0)=0.
+A159602 G.f.: A(x) = Sum_{n>=0} log(1 + x/(1-2^n*x))^n/n!.
+A159603 G.f.: A(x) = Sum_{n>=0} log(1 + Sum_{k>=1} k^n*x^k )^n/n!.
+A159606 G.f. satisfies: A(x) = 1 + x*d/dx log(1 + x/A(x)).
+A159607 G.f. A(x) satisfies A(x) = 1 + x*d/dx log(1 + x*A(x)^2).
+A159608 G.f. satisfies: A(x) = 1 + x*d/dx log(1 + x*A(x)^3).
 A159612 INVERT transform of (1, 3, 1, 3, 1, ...).
 A159616 Expansion of (1-x)/(1-5*x-2*x^2+8*x^3).
 A159617 G.f.: (1-x)/(1-8*x-8*x^2+8*x^3).
@@ -2007,9 +2253,11 @@ A159643 Decimal expansion of (1084467 + 707402*sqrt(2))/647^2.
 A159661 The general form of the recurrences are the a(j), b(j) and n(j) solutions of the 2 equations problem: 11*n(j) + 1 = a(j)*a(j) and 13*n(j) + 1 = b(j)*b(j) with positive integer elements. the solutions of the 2 equations problem: 11*n(j) + 1 = a(j)*a(j); 13*n(j) + 1 = b(j)*b(j); with integer numbers.
 A159664 The general form of the recurrences are the a(j), b(j) and n(j) solutions of the 2 equations problem: 11*n(j) + 1 = a(j)*a(j) and 13*n(j) + 1 = b(j)*b(j), with positive integer numbers.
 A159665 The general form of the recurrences are the a(j), b(j) and n(j) solutions of the 2 equations problem: 11*n(j) + 1 = a(j)*a(j) and 13*n(j) + 1 = b(j)*b(j); with positive integer numbers.
+A159666 a(n) = Sum_{k=1..n} binomial(n,k) * gcd(n,k) * a(k-1), with a(0) = 1.
 A159668 Expansion of (1 - x)/(1 - 28*x + x^2).
 A159669 Expansion of x*(1 + x)/(1 - 28*x + x^2).
 A159671 Continued fraction expansion of Landau's constant L.
+A159672 Continued fraction expansion of A038458.
 A159673 Expansion of 56*x^2/(1 - 783*x + 783*x^2 - x^3).
 A159674 Expansion of (1 - x)/(1 - 32*x + x^2).
 A159675 Expansion of x*(1 + x)/(1 - 32*x + x^2).
@@ -2061,6 +2309,11 @@ A159779 Decimal expansion of (56211 + 34510*sqrt(2))/167^2.
 A159809 Positive numbers y such that y^2 is of the form x^2+(x+223)^2 with integer x.
 A159810 Decimal expansion of (227+30*sqrt(2))/223.
 A159811 Decimal expansion of (105507 + 65798*sqrt(2))/223^2.
+A159813 Expansion of eta(q) * eta(q^4) * eta(q^14)^4 / (eta(q^2) * eta(q^7) * eta(q^28)) in powers of q.
+A159814 Expansion of eta(z)^2*eta(4*z)^6/eta(2*z).
+A159817 Coefficients of L-series for elliptic curve "80b2": y^2 = x^3 - x^2 - x.
+A159818 Expansion of f(q) * f(q^5) in powers of q where f() is a Ramanujan theta function.
+A159819 Coefficients of L-series for elliptic curve "48a4": y^2 = x^3 + x^2 + x.
 A159820 Continued fraction for e*Pi*phi, where phi = (1 + sqrt(5))/2.
 A159821 Continued fraction for (e*Pi*phi)^2, where phi = (1 + sqrt(5))/2.
 A159822 Continued fraction for Pi*e A019609.

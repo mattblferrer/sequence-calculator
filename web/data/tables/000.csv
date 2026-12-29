@@ -24,6 +24,7 @@ A000126,1,recurrence,proven,3 -2 -1 1,1 2 4 8,
 A000127,1,recurrence,proven,5 -10 10 -5 1,1 2 4 8 16,
 A000128,1,recurrence,proven,4 -5 1 2 -1,1 2 4 8 16,
 A000129,0,recurrence,proven,2 1,0 1,
+A000153,0,formula,,100000,0,round(1/2*(n^2+3*n+1)*n!/exp(1))/n
 A000202,1,recurrence,proven,1 0 0 0 0 0 0 1 -1,1 3 4 6 8 9 11 12 14,
 A000204,1,recurrence,proven,1 1,1 3,
 A000211,0,recurrence,proven,2 0 -1,4 3 5,
@@ -37,18 +38,33 @@ A000225,0,recurrence,proven,3 -2,0 1,
 A000244,0,recurrence,proven,3,1,
 A000247,2,recurrence,proven,4 -5 2,0 3 10,
 A000253,0,recurrence,proven,4 -5 3 -2,0 1 4 11,
+A000254,0,formula,,150000,0,n!*(A001008(n)/A002805(n))
+A000255,0,formula,,30000,1 1,n*a(n-1)+(n-1)*a(n-2)
+A000257,0,formula,,1000000,1,3*2^(n-1)*A000108(n)/(n+2)
+A000261,1,formula,,70000,0,round((n-2)!*((n-1)^3+6*(n-1)^2+8*(n-1)+1)*exp(-1)/6)
+A000278,0,formula,,45,0 1,a(n-1)+a(n-2)^2
+A000280,0,formula,,30,0 1,a(n-1)+a(n-2)^3
+A000283,0,formula,,24,0 1,a(n-1)^2+a(n-2)^2
+A000284,0,formula,,16,0 1,a(n-1)^3+a(n-2)
 A000285,0,recurrence,proven,1 1,1 4,
 A000288,0,recurrence,proven,1 1 1 1,1 1 1 1,
+A000289,0,formula,,22,1,"3+product(k=0,n-1,a(k))"
 A000290,0,recurrence,proven,3 -3 1,0 1 4,
 A000292,0,recurrence,proven,4 -6 4 -1,0 1 4 10,
 A000295,0,recurrence,proven,4 -5 2,0 0 1,
 A000297,-1,recurrence,proven,4 -6 4 -1,0 4 12 25,
+A000301,0,formula,,32,1 2,a(n-1)*a(n-2)
 A000302,0,recurrence,proven,4,1,
+A000304,2,formula,,33,2 3,a(n-1)*a(n-2)
+A000308,1,formula,,26,1 2 3,a(n-1)*a(n-2)*a(n-3)
+A000317,1,formula,,24,1 2,a(n-1)^2-a(n-1)*a(n-2)+a(n-2)^2
 A000322,0,recurrence,proven,1 1 1 1 1,1 1 1 1 1,
+A000324,0,formula,,22,1,"4+product(k=0,n-1,a(k))"
 A000325,0,recurrence,proven,4 -5 2,1 1 2,
 A000326,0,recurrence,proven,3 -3 1,0 1 5,
 A000330,0,recurrence,proven,4 -6 4 -1,0 1 5 14,
 A000332,0,recurrence,proven,5 -10 10 -5 1,0 0 0 0 1,
+A000336,1,formula,,25,1 2 3 4 24,a(n-1)^2/a(n-5)
 A000337,0,recurrence,proven,5 -8 4,0 1 5,
 A000338,3,recurrence,proven,3 -3 1,5 18 42 75,
 A000340,0,recurrence,proven,5 -7 3,1 5 18,
@@ -68,6 +84,7 @@ A000453,4,recurrence,proven,10 -35 50 -24,1 10 65 350,
 A000460,3,recurrence,proven,10 -40 82 -91 52 -12,1 11 66 302 1191 4293,
 A000463,1,recurrence,proven,0 3 0 -3 0 1,1 1 2 4 3 9,
 A000466,0,recurrence,proven,3 -3 1,-1 3 15,
+A000472,1,formula,,22,2 5,a(n-1)^2+(a(n-2)+1)*(a(n-1)-a(n-2)^2)
 A000478,6,recurrence,proven,10 -40 82 -91 52 -12,15 105 490 1918 6825 22935,
 A000481,5,recurrence,proven,15 -85 225 -274 120,1 15 140 1050 6951,
 A000486,5,recurrence,proven,13 -67 175 -244 172 -48,16 150 926 4788 22548 100530,
@@ -106,8 +123,11 @@ A000584,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 32 243 1024 3125,
 A000596,3,recurrence,proven,7 -21 35 -35 21 -7 1,4 49 273 1023 3003 7462 16422,
 A000597,4,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,36 820 7645 44473 191620 669188 1999370 5293970 12728936 28285400,
 A000601,0,recurrence,proven,2 0 -1 -1 0 2 -1,1 2 4 7 11 16 23,
+A000643,0,formula,,9,0 0,a(n-1)+2^a(n-2)
 A000655,1,recurrence,proven,1,1 3 5 4,
+A000659,0,formula,,6,0 0,2^a(n-1)+a(n-2)
 A000689,0,recurrence,proven,1 -1 1,1 2 4 8,
+A000698,0,formula,,700,1 1,"(2*(n-1)-1)*a(n-1)+sum(k=1,n-1,a(k)*a(n-1+1-k))"
 A000748,0,recurrence,proven,-3 -3,1 -3,
 A000749,0,recurrence,proven,4 -6 4,0 0 0 1,
 A000750,0,recurrence,proven,-5 -10 -10 -5,1 -5 15 -35,
@@ -119,6 +139,8 @@ A000803,0,recurrence,proven,2 0 0 -1,0 0 8 4,
 A000804,0,recurrence,proven,3 0 -2 -2 -6 2 4 2 2 -1 -1,1 1 2 6 24 120 265 579 1265 2783 6208 13909 31337 70985 161545 369024,
 A000855,0,recurrence,proven,1 0 0 0 0 0 0 0 0 -1 1,1 2 4 8 16 32 64 28 56 12 24 48 96,
 A000861,1,recurrence,proven,1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 -1,0 1 2 3 5 9 12 21 22 23 25 29 31 32 33 35 39 41 42 43 45 49 51 52 53 55 59 61 62 63 65 69 71 72 73 75 79 81 82 83 85 89 91 92 93 95 99 101,
+A000898,0,formula,,30000,1 2,2*(a(n-1)+(n-1)*a(n-2))
+A000904,1,formula,,30000,0 3,(n+2)*a(n-1)+a(n-2)+2*(-1)^n
 A000910,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 0 0 0 0 5,
 A000914,0,recurrence,proven,5 -10 10 -5 1,0 2 11 35 85,
 A000915,1,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,24 274 1624 6769 22449 63273 157773 357423 749463,
@@ -127,6 +149,7 @@ A000919,1,recurrence,proven,10 -35 50 -24,0 0 0 24,
 A000920,1,recurrence,proven,21 -175 735 -1624 1764 -720,0 0 0 0 0 720,
 A000930,0,recurrence,proven,1 0 1,1 1 1,
 A000931,0,recurrence,proven,0 1 1,1 0 0,
+A000932,0,formula,,50000,1 1,a(n-1)+n*a(n-2)
 A000933,1,recurrence,proven,2 -2 3 -3 2 -2 1,0 0 0 0 1 1 1 2 3,
 A000962,0,recurrence,proven,0 7 0 -3 0 1,1 0 0 1 2 5,
 A000963,0,recurrence,proven,0 7 0 -3 0 1,0 1 0 3 7 16,
@@ -138,4 +161,5 @@ A000972,7,recurrence,proven,6 -15 20 -15 6 -1 1 -6 15 -20 15 -6 1,1 12 66 245 71
 A000973,8,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 15 99 429 1430 3978 9690 21318,
 A000975,0,recurrence,proven,2 1 -2,0 1 2,
 A000982,0,recurrence,proven,2 0 -2 1,0 1 2 5,
+A000992,1,formula,,2500,1,"sum(k=1,floor(n/2),a(k)*a(n-k))"
 A000993,0,recurrence,proven,10 30 -300 -129 1290 100 -1000,1 6 22 159 1044 9121 78132 748719,

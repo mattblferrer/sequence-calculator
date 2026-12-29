@@ -1,6 +1,6 @@
-"""Writes the row of a pull request for docs/AI_USE.md: which AI tool and model made it, and what that cost.
+"""Writes the row of a pull request for docs/AI_USE.md: which AI tool, model, and effort made it, and what that cost.
 
-usage: python scripts/ai_use.py 48                     from the log of Claude Code, for the current branch
+usage: python scripts/ai_use.py 48 [--effort High]     from the log of Claude Code, for the current branch
        python scripts/ai_use.py 48 df-1 old-name       for these branches, such as after renaming one
 
 The row goes to docs/ai_use/48.md, because pull requests that are open together would conflict in the table. The next
@@ -64,7 +64,7 @@ def names(models):
     return "Claude " + " and ".join(found)
 
 
-def row(number, branches, folder):
+def row(number, branches, folder, effort="not recorded"):
     costs = {}
     for branch, model, usage in answers(folder):
         if branch in branches:
@@ -73,12 +73,12 @@ def row(number, branches, folder):
             costs[model] = costs.get(model, 0) + cost(model, usage)
     if not costs:
         sys.exit(f"The log has nothing on {', '.join(branches)}. Give the branches that it was made on")
-    return f"| #{number} | Claude Code | {names(costs)} | {sum(costs.values()):.2f} |"
+    return f"| #{number} | Claude Code | {names(costs)} | {effort} | {sum(costs.values()):.2f} |"
 
 
 def number_of(line):
-    """48 for a row such as | #48 | Claude Code | Claude Opus 5.6 | 12.34 |"""
-    match = re.match(r"\| #(\d+) \|(?:[^|]+\|){3}$", line)
+    """48 for a row such as | #48 | Claude Code | Claude Opus 5.6 | High | 12.34 |"""
+    match = re.match(r"\| #(\d+) \|(?:[^|]+\|){4}$", line)
     return int(match[1]) if match else None
 
 
@@ -104,11 +104,18 @@ def collect(root=ROOT):
 
 
 def main():
-    if len(sys.argv) < 2 or not sys.argv[1].isdigit():
+    args, effort = sys.argv[1:], "not recorded"
+    if "--effort" in args:
+        i = args.index("--effort")
+        if i + 1 >= len(args):
+            sys.exit(__doc__)
+        effort = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    if not args or not args[0].isdigit():
         sys.exit(__doc__)
-    branches = sys.argv[2:] or [git("branch", "--show-current")[1]]
-    text = row(int(sys.argv[1]), branches, Path.home() / ".claude" / "projects")
-    file = ROOT / ROWS / f"{sys.argv[1]}.md"
+    branches = args[1:] or [git("branch", "--show-current")[1]]
+    text = row(int(args[0]), branches, Path.home() / ".claude" / "projects", effort=effort)
+    file = ROOT / ROWS / f"{args[0]}.md"
     file.parent.mkdir(exist_ok=True)
     file.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)

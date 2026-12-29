@@ -16,12 +16,13 @@ Use these everywhere, in conversation too, instead of describing what is meant.
 |---|---|---|
 | P7 | Phase 7 | [CHECKLIST.md](CHECKLIST.md) |
 | P7.4 | Step 4 of phase 7 | [CHECKLIST.md](CHECKLIST.md) |
+| P9.11.1 | Subtask 1 of step 11 of phase 9 | [CHECKLIST.md](CHECKLIST.md) |
 | LR | A family, here linear recurrences | [families/README.md](families/README.md) has all 23 codes |
 | LR-12 | Batch 12 of that family | [families/README.md](families/README.md), and the ledger |
 | D11 | Decision 11 | [DECISIONS.md](DECISIONS.md) |
 | A000045 | A sequence | The OEIS |
 
-IDs never change and are never used again for something else. New steps go at the end of their phase.
+IDs never change and are never used again for something else. New steps go at the end of their phase, and new subtasks at the end of their step.
 
 ---
 
@@ -248,6 +249,7 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 ## 8. Working agreement
 
 - [CHECKLIST.md](CHECKLIST.md) has the phases. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
+- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
 - If something here is ambiguous, use the default in [DECISIONS.md](DECISIONS.md), and say so in the phase summary.
 - Commit on a branch without asking, in small commits that can be reverted alone, but never on `main`. No AI attribution in commits or PRs.
 - American English in code, comments and copy.

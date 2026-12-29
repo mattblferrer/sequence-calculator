@@ -14,20 +14,27 @@ A161025,1,multiplicative,,,,p^(13*e-13)*(p^14-1)/(p-1)
 A161139,1,multiplicative,,,,p^(14*e-14)*(p^15-1)/(p-1)
 A161158,0,recurrence,proven,14 -34 14 -1,1 14 161 1792,
 A161159,1,recurrence,proven,40 -248 430 -248 40 -1,9 245 7776 254035 8336079 273725760,
+A161166,0,constant,,,,"sum((2*prime(k)+1)*log(prime(k))/((prime(k)+1)*(prime(k)^2+prime(k)-1)),1)"
 A161167,1,multiplicative,,,,p^(15*e-15)*(p^16-1)/(p-1)
 A161168,0,recurrence,proven,6 -8,2 6,
 A161174,1,constant,,,,log(63/8)
 A161176,0,recurrence,proven,3 -3 1,107 101 103,
+A161199,0,series,,0 1 0 5000,,numerator((1-x)^(-5/2))
+A161200,0,series,,0 1 0 5000,,numerator((1-x)^(3/2))
+A161201,0,series,,0 1 0 5000,,numerator((1-x)^(-7/2))
+A161202,0,series,,0 1 0 5000,,numerator((1-x)^(5/2))
 A161204,0,recurrence,proven,1 1 1 2,2 -1 -1 1,
 A161213,1,multiplicative,,,,p^(16*e-16)*(p^17-1)/(p-1)
-A161320,1,formula,,500,,"floor(sum(k=1,n,sum(j=1,k,2*cosh(pi*j/(2*k))-1)))"
+A161320,1,formula,,700,,"floor(sum(k=1,n,sum(j=1,k,2*cosh(pi*j/(2*k))-1)))"
 A161321,0,constant,,,,(sqrt(35)-5)/10
 A161365,1,recurrence,proven,1 1 -1,9 9 19,
+A161368,1,fraction,,Engel 0,,sqrt(7)
 A161372,1,recurrence,proven,1 2 -2 -1 1,107 101 121 103 143,
 A161374,1,recurrence,proven,0 0 6 0 0 -8,0 1 2 4 8 10 16 22 32 36 64 128 136 256,
 A161376,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,5 7 5 5 4 5 5 6 10 7 9 9,
 A161434,0,recurrence,proven,12 -30 40 -30 12 -2,1 6 57 524 4803 44022 403495,
 A161462,1,recurrence,proven,0 0 0 0 1 0 0 0 0 -1 0 0 0 0 1,1 5 2 2 5 1 0 2 7 5 6 0 7 7 0,
+A161474,0,formula,,100000,1 1 1,n*a(n-3)
 A161478,1,recurrence,proven,1 0 6 -6 0 -1 1,0 52 175 339 615 1312 2260,
 A161480,1,constant,,,,(129+44*sqrt(2))/113
 A161481,1,constant,,,,(16131+6970*sqrt(2))/12769
@@ -40,8 +47,16 @@ A161489,1,constant,,,,(52323+26522*sqrt(2))/36481
 A161495,1,recurrence,proven,15 -32 15 -1,3 35 432 5405,
 A161498,1,recurrence,proven,13 -36 13 -1,1 13 132 1261,
 A161532,0,recurrence,proven,3 -3 1,1 11 25,
-A161537,1,formula,,50000000000,,A002808(n)+n
+A161537,1,formula,,100000000000,,A002808(n)+n
 A161549,0,recurrence,proven,3 -3 1,1 17 37,
+A161559,1,fraction,,Engel 0,,tan(1/2)
+A161565,0,series,,1 1 0 367,,"solve(A=exp(x*exp(2*x*A)),1)"
+A161566,0,series,,1 1 0 367,,"solve(A=exp(2*x*exp(x*A)),1)"
+A161567,0,series,,1 1 0 365,,"solve(A=exp(x*exp(x*A^2)),1)"
+A161568,0,series,,1 1 0 341,,"solve(A=exp(2*x*exp(3*x*A)),1)"
+A161576,1,formula,,2000000,1,"least(k=a(n-1)+1,A000005(k)>A000005(n))"
+A161577,1,formula,,2000000,2,"least(k=a(n-1)+1,A000005(k)>=A000005(n))"
+A161578,1,formula,,1500000,2,"least(k=a(n-1)+1,A000005(k)<=A000005(n))"
 A161581,3,formula,,50000,,(3*n)!/(n!*(n+1)!*(n+2)!)
 A161582,1,recurrence,proven,48 -48 1,0 7 336,
 A161583,1,recurrence,proven,288 -288 1,0 17 4896,
@@ -53,14 +68,25 @@ A161588,1,recurrence,proven,168 -168 1,0 13 2184,
 A161591,1,recurrence,proven,15 -1,1 16,
 A161595,1,recurrence,proven,17 -1,1 16,
 A161599,1,recurrence,proven,17 -1,1 18,
+A161605,0,series,,1 1 0 355,,"solve(A=exp(x*exp(x*A^3)),1)"
 A161617,0,recurrence,proven,3 -3 1,1 29 73,
-A161624,1,formula,,1000000,,"sum(k=n,A000040(n),k)"
+A161618,1,fraction,,Engel 0,,pi^pi
+A161624,1,formula,,10000000,,"sum(k=n,A000040(n),k)"
+A161629,0,series,,1 1 0 200,,"exp(solve(A=x+A^2*exp(A),0))"
+A161630,0,series,,1 1 0 373,,"solve(A=exp(x/(1-x*A)),1)"
+A161631,0,series,,1 1 0 500,,"1+sum(n=1,x^(2*n-1)*n^(n-1)*exp(n*x)/n!)"
+A161632,0,series,,1 1 0 200,,"solve(A=(1+x*exp(x*A))^2,1+2*x)"
+A161633,0,series,,1 1 0 500,,"solve(A=1+x*A*exp(x*A),1)"
+A161634,0,series,,0 1 0 1000,,"solve(A=1+x*A*(1+x*A)^2,1)"
+A161635,0,series,,1 1 0 360,,"solve(A=exp(x/(1-x*A)^2),1)"
+A161637,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/(1-2^(n^2)*x^n)/n))"
 A161680,0,recurrence,proven,3 -3 1,0 0 1,
 A161683,0,fraction,,terms 0,,(pi+e)^pi
 A161684,0,fraction,,terms 0,,pi/(2*sqrt(2))
 A161685,0,fraction,,terms 0,,3*pi/8
 A161686,0,fraction,,terms 0,,pi/(3*sqrt(2))
 A161687,0,fraction,,terms 0,,(24*sqrt(2)-6*sqrt(3)-2*pi)*pi/72
+A161688,0,fraction,,terms 0,,-(zeta(1/2))
 A161701,0,recurrence,proven,6 -15 20 -15 6 -1,1 2 3 4 6 12,
 A161702,0,recurrence,proven,4 -6 4 -1,1 2 7 14,
 A161703,0,recurrence,proven,4 -6 4 -1,1 3 5 15,
@@ -77,22 +103,29 @@ A161713,0,recurrence,proven,6 -15 20 -15 6 -1,1 2 4 7 14 28,
 A161714,0,recurrence,proven,2 -1,1 29,
 A161715,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 2 3 5 6 10 15 30,
 A161718,0,recurrence,proven,-2 -1,1 -2 6,
-A161720,3,formula,,20000000000,,(A000040(n)-7)/2
+A161720,3,formula,,100000000000,,(A000040(n)-7)/2
 A161726,0,recurrence,proven,3 -3 1,9479 8563 7649,
 A161727,0,recurrence,proven,8 -13,1 6,
 A161728,0,recurrence,proven,8 -13,1 7,
 A161729,0,recurrence,proven,16 -52,1 16,
 A161731,0,recurrence,proven,8 -14,1 5,
 A161734,0,recurrence,proven,10 -23,1 6,
-A161744,1,formula,,2000,,A000166(A000040(n))
+A161744,1,formula,,3000,,A000166(A000040(n))
 A161745,0,formula,,20,,A000166(A000045(n))
 A161762,1,recurrence,proven,3 1 -5 -1 1,1 1 3 5 12,
 A161770,1,recurrence,proven,11 -10,1000 11000,
 A161771,39,constant,,,,(70*exp(pi*sqrt(163)))^2
 A161774,1,formula,,50,,n^(3*n^3+2)
-A161782,1,formula,,10000000000,,"sum(k=A000040(n+1)-A000040(n),A000040(n+2)-A000040(n),k)"
+A161782,1,formula,,20000000000,,"sum(k=A000040(n+1)-A000040(n),A000040(n+2)-A000040(n),k)"
+A161797,0,series,,0 1 0 1000,,"solve(A=1/(1-x/(1-x*A)^3),1)"
+A161798,0,series,,0 1 0 1000,,"solve(A=1/(1-x/(1-x*A)^3)^2,1+2*x)"
+A161799,0,series,,0 1 0 1000,,"solve(A=1/(1-x/(1-x*A)^2)^3,1+3*x)"
+A161800,0,series,,0 1 0 10000,,"exp(sum(n=1,A002129(n)*2*A006519(n)*x^n/n))"
+A161809,0,series,,0 1 0 200000,,"solve(A=A(x^3)*(1+x+x^2)/(1-x)^2,1)"
 A161826,1,recurrence,proven,0 1,1 1 3 2 6 1 6 1 5 1 4,
 A161852,1,recurrence,proven,0 16 0 -1,1 5 11 79,
+A161888,1,formula,,1000000,,"least(k=1,and(not(n%k=0),gcd(sum(j=1,n-1,a(j))+k,n)=1))"
+A161889,1,formula,,2000000,2,"least(k=a(n-1)+1,and(gcd(k,n)=1,not(n%(k-a(n-1))=0)))"
 A161905,1,recurrence,proven,13 -65 156 -182 91 -13,2 4 13 52 221 949,
 A161909,0,recurrence,proven,-3 -2 2 4,0 0 1 -3,
 A161934,7,constant,,,,pi^(pi^2+pi)
@@ -105,4 +138,9 @@ A161942,1,multiplicative,,,,A000265((p^(e+1)-1)/(p-1))
 A161944,0,recurrence,proven,6 -7,2 7,
 A161946,1,multiplicative,,,,A000265(p^e+1)
 A161947,0,recurrence,proven,10 -23,2 11,
+A161967,0,series,,1 1 0 100,,"solve(A=exp(x*exp(x*derivative(A)/A)),1)"
+A161968,1,series,,1 1 0 100,,"solve(A=x*exp(x*derivative(A)),0)"
+A161969,0,series,,0 1 0 200000,,"theta(x,-x^2)^8"
+A161970,-1,series,,0 1 1 10000,,"theta(-x,-x)/theta(-x,-(-x)^2)*theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)*theta(-x^7,-x^7)/theta(-x^7,-(-x^7)^2)*theta(-x^14,-x^14)/theta(-x^14,-(-x^14)^2)"
+A161971,0,series,,1 1 0 230,,"solve(A=exp(x*exp(x*derivative(A))),1)"
 A161999,1,recurrence,proven,0 20 0 -99,0 1 1 10,

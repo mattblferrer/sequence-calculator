@@ -11,10 +11,10 @@ import ai_use  # noqa: E402
 
 TABLE = """# AI use
 
-| Pull request | Tool | Model | Cost at API prices (USD) |
-|---|---|---|---|
-| #2 | Claude Code | Claude Opus 5.5 | 1.00 |
-| #10 | Claude Code | Claude Opus 5.6 | not recorded |
+| Pull request | Tool | Model | Effort | Cost at API prices (USD) |
+|---|---|---|---|---|
+| #2 | Claude Code | Claude Opus 5.5 | High | 1.00 |
+| #10 | Claude Code | Claude Opus 5.6 | High | not recorded |
 
 A note.
 """
@@ -36,8 +36,8 @@ def test_row(folder):
         json.dumps({"type": "user", "message": {"content": "hello"}}),
         '{"type": "assis',
     ]))
-    assert ai_use.row(7, ["mu-1"], folder) == "| #7 | Claude Code | Claude Opus 5.6 and 5.5 | 8.30 |"
-    assert ai_use.row(8, ["mu-1", "mu-2"], folder).endswith("| 9.30 |")
+    assert ai_use.row(7, ["mu-1"], folder, effort="High, High") == "| #7 | Claude Code | Claude Opus 5.6 and 5.5 | High, High | 8.30 |"
+    assert ai_use.row(8, ["mu-1", "mu-2"], folder).endswith("| not recorded | 9.30 |")
     assert ai_use.names({"claude-haiku-5-5", "claude-opus-5-6"}) == "Claude Opus 5.6 and Haiku 5.5"
     try:
         ai_use.row(9, ["mu-3"], folder)
@@ -53,7 +53,7 @@ def test_collect(folder):
     table.write_text(TABLE, encoding="utf-8")
     ai_use.collect(folder)
     assert table.read_text(encoding="utf-8") == TABLE
-    new = {number: f"| #{number} | Claude Code | Claude Opus 5.6 | {number}.50 |" for number in (3, 10, 11)}
+    new = {number: f"| #{number} | Claude Code | Claude Opus 5.6 | High | {number}.50 |" for number in (3, 10, 11)}
     for number, row in new.items():
         (rows / f"{number}.md").write_text(row + "\n", encoding="utf-8")
     ai_use.collect(folder)

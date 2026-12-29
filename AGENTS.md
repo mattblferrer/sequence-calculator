@@ -108,9 +108,9 @@ description.
 | `finish` | only the commits of `finish.py` and `full_check.py`, and the pull requests of full checks |
 
 - After the area comes a verb with a capital, such as Add, Fix, Remove or Speed up. There is no period at the end.
-- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`. If none fits, it is
-  what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20). Those about a family always have
-  one. The others have one if anything fits.
+- **The ID at the end is the checklist item**: `CD: Add 7,428 constants from OEIS expressions (P9.3)`, or a subtask such as
+  `(P9.11.1)`. If none fits, it is what the change is about: a batch (LR-12), a sequence (A000045) or a decision (D20).
+  Those about a family always have one. The others have one if anything fits.
 - Leave the titles of merge commits as Git and GitHub write them.
 
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
@@ -138,9 +138,10 @@ git push
 ```
 
 It merges `main`, runs the tests, tries the steps, checks the sequences of the branch and the sample, and records that in
-`docs/to_finish/`. What the steps wrote is undone, because the full check runs them again. It takes 10 to 20 minutes, and
-longer for thousands of sequences. Push only if it says "Finished". If there are conflicts, it says so: resolve them, `git
-add` the files, and run it again.
+`docs/to_finish/` (including the IDs of any new compiled-in sequences, so later branches before the next full check sample
+them when code changes instead of re-checking all of them). What the steps wrote is undone, because the full check runs
+them again. It takes 10 to 20 minutes, and longer for thousands of sequences. Push only if it says "Finished". If there
+are conflicts, it says so: resolve them, `git add` the files, and run it again.
 
 ### The full check
 
@@ -331,7 +332,12 @@ it in WSL. GitHub Actions runs both.
   terms in entries, listed in `tools/wrong_terms.csv`. See D24, D25, D28, D29, D31 and D33.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
-- Refer to things by ID: P7.4 is a step in the checklist, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
+- Refer to things by ID: P7.4 is a step in the checklist, P9.11.1 a subtask, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
+- Every open subtask in `docs/CHECKLIST.md` has its own ID (such as `P9.11.1`), is scoped to **one pull request**, and is
+  tagged with **one effort level** (`Light`, `Standard`, or `Deep`), mapped there to recommended OpenAI, Anthropic, and
+  Google models (D34). Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
+  steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each (and keep families after
+  batch 1 to one batch per pull request).
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.
@@ -345,12 +351,14 @@ it in WSL. GitHub Actions runs both.
   tests, that builds and can be reverted alone. For the titles, see "Titles" above.
 - No AI attribution in commits or pull requests: not in the text, and not as the author or committer. Before pushing,
   check both with `git log --format="%h %an <%ae>, %cn <%ce>" origin/main..HEAD`.
-- `docs/AI_USE.md` lists which AI tool and model made which pull requests, and what that cost. If you are an AI, write the
-  row of your pull request yourself, before you say that it is finished: `python scripts/ai_use.py 48` makes
-  `docs/ai_use/48.md` from the log of Claude Code. For another tool, write the row by hand with the same columns, naming
-  the specific model (such as `Gemini Neon`, not just `Gemini`) and noting which model did what if more than one was used.
-  Commit that on the branch. Don't add it to the table, because all pull requests would conflict there: the full check
-  does. Nothing about it goes into the text of the pull request.
+- `docs/AI_USE.md` lists which AI tool, model, and effort level made which pull requests, and what that cost. If you are
+  an AI, write the row of your pull request yourself, before you say that it is finished: `python scripts/ai_use.py 48
+  --effort High` makes `docs/ai_use/48.md` from the log of Claude Code. For another tool, write the row by hand with the
+  same columns, naming the specific model (such as `Gemini Neon`, not just `Gemini`), its effort level (`Low`, `Medium`,
+  or `High`), and noting which model did what if more than one was used. When a row lists more than one model, list one
+  effort level per model in the same order, comma-separated (such as `High, High` or `High, Low`). Commit that on the
+  branch. Don't add it to the table, because all pull requests would conflict there: the full check does. Nothing about
+  it goes into the text of the pull request.
 - Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
