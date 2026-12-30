@@ -132,7 +132,7 @@ web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
 scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, power_series.py, oeis_series.py,
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
-                constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, families.py, finish.py, full_check.py, ready.py, prod.py
+                constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, oeis_triangle_series.py, families.py, finish.py, full_check.py, ready.py, prod.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
 tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp, fit_triangle.cpp, fit_search.cpp
 docs/           this plan, decisions, checklist
@@ -252,7 +252,7 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 ## 8. Working agreement
 
 - [CHECKLIST.md](CHECKLIST.md) has the phases. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
-- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
+- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). A finished subtask lists the pull requests that did its work instead of an effort level (D36). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
 - If something here is ambiguous, use the default in [DECISIONS.md](DECISIONS.md), and say so in the phase summary.
 - Commit on a branch without asking, in small commits that can be reverted alone, but never on `main`. No AI attribution in commits or PRs.
 - American English in code, comments and copy.

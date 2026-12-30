@@ -271,7 +271,7 @@ def translated(text, translate):
     return read_value(with_calls(cleaned(text), translate))
 
 
-def mathematica_clauses(program):
+def mathematica_clauses(program, translate=mathematica):
     program = re.sub(r"\n\s+", " ", program).replace("/;", "@@")
     program = re.sub(r"(?<=[\w)\]!])[ \t]+(?=[A-Za-z0-9(])", "*", program)
     for statement in parts(program, ";\n"):
@@ -284,12 +284,12 @@ def mathematica_clauses(program):
         condition = after or condition
         try:
             yield Clause(name, [mathematica_pattern(argument) for argument in parts(arguments)],
-                         condition and translated(condition, mathematica), translated(body.split("//")[0], mathematica))
+                         condition and translated(condition, translate), translated(body.split("//")[0], translate))
         except (Unreadable, RecursionError, IndexError, ValueError):
             continue
 
 
-def pari_clauses(program):
+def pari_clauses(program, translate=pari):
     for statement in parts(program, ";\n"):
         match = PARI_CLAUSE.match(statement.strip().lstrip("{ "))
         if not match:
@@ -302,12 +302,12 @@ def pari_clauses(program):
         if body.count("}") > body.count("{"):
             body = body[:body.rindex("}")]
         try:
-            yield Clause(name, [read_value(argument) for argument in parts(arguments)], None, translated(body.strip(" ;"), pari))
+            yield Clause(name, [read_value(argument) for argument in parts(arguments)], None, translated(body.strip(" ;"), translate))
         except (Unreadable, RecursionError, IndexError, ValueError):
             continue
 
 
-def maple_clauses(program):
+def maple_clauses(program, translate=maple):
     program = re.sub(r"\s*\n\s*", " ", re.sub(r"#.*", "", program))
     program = re.sub(r"\boption remember\s*[;:,]?|\boption operator,\s*arrow\s*;?", " ", program).replace("`if`", "if")
     # the statements of a proc aren't apart from it
@@ -321,7 +321,7 @@ def maple_clauses(program):
         try:
             body = with_maple_conditions(re.sub(r"\bprocname\b", name, body)).strip(" ;:")
             yield Clause(name, [read_value(argument.split("::")[0]) for argument in parts(arguments)], None,
-                         translated(body, maple))
+                         translated(body, translate))
         except (Unreadable, RecursionError, IndexError, ValueError):
             continue
 
