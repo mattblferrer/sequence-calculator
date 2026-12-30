@@ -104,7 +104,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.17 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
   - [x] **P9.5.1** `FF-1` and `FF-2` (#37, #40)
-  - [ ] **P9.5.2** `FF`: a table for sums, counts and products over the divisors of n, also with a condition (3,500) — **Standard**
+  - [x] **P9.5.2** `FF`: formulas from the entries over the whole family (#69)
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
   - [x] **P9.5.4** `DF`: first table pass over the whole family (#63)
   - [ ] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) — **Standard**
@@ -116,6 +116,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) — **Standard**
   - [ ] **P9.5.12** `DF`: lexicographically earliest sequences and permutations about digits, and p-adic digits (900) — **Standard**
   - [ ] **P9.5.13** `DF`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.5.14** `FF`: a table for sums, counts and products over the divisors of n, also with a condition (3,500) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) — **Standard**
