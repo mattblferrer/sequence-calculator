@@ -1222,7 +1222,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   prime if the primes that divide n - 1 are known, as for A002200. Others only pass the Baillie-PSW test, which no composite
   number is known to pass. So a search stops there with an error, unless its row has the status `unproven`. `primes.py`
   gives it that status if the published terms need it. In PS-1, only A004051 (primes 2^a + 3^b) is Unproven. A000979 and
-  A004022 stop at the last term that others have proven to be prime.
+  A004022 stop at the last term that others have proven to be prime. A general proof is left for P9.6.5.
 - **`is_prime` for 64 bits is faster,** with products modulo n that need no division (Montgomery). It takes about 0.14
   microseconds for an average number.
 - **Second methods** in `tests/test_prime_sequences.cpp`, further than the published terms: Dirichlet's formula for the
