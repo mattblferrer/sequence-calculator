@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table engine)
+foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table prime_tools engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -36,6 +36,8 @@ add_test_in_parts(digit_powers 18)
 add_test_in_parts(digit_bases 7)
 add_test_in_parts(digit_maps 9)
 add_test_in_parts(automata 25)
+add_test_in_parts(prime_table 10)
+add_test_in_parts(prime_sequences 17)
 add_test_in_parts(triangles 18)
 
 add_executable(test_series test_series.cpp)  # also in parts
@@ -102,6 +104,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
+add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)

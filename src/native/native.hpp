@@ -110,6 +110,14 @@ bool is_recurrence(const string &formula);  // does it have earlier terms, such 
 vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
                                        Limits &limits);
 
+// A formula in n and k for many values of them, such as 2*n+1 for each prime n. It gives nothing where the result isn't a
+// whole number. The function for one calculation remembers what the next value can use.
+using FormulaValue = function<optional<Num>(const Num &n, const Num &k)>;
+function<FormulaValue(Limits &)> formula_in_n_and_k(const string &text);
+
+// prime_table.cpp
+NativeSequence read_prime_search(const TableRow &row);
+
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
 
@@ -158,6 +166,7 @@ vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
+vector<NativeSequence> prime_sequences();
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
