@@ -60,4 +60,4 @@
   | 184 | Too much work: the b-files go to primes of 10^9 to 10^17, such as those that stay prime through 5 iterations of 3x + 4, or with the digit sum 8 |
   | 81 | The search gives other terms. The names have a condition that isn't read, such as "where k is nonprime", or k can be negative (A005471, A080020) |
   | 13 | 12 forms that aren't positive everywhere, such as x^2 + 12xy - y^2, and A214360 with a modulus above 10^8 |
-  | 4 | Indices of primes in A000219 and others, where the b-file needs more terms than the other sequence gives |
+  | 4 | Indices of primes in A000219 and others, where the known terms go further than the other sequence does |
