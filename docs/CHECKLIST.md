@@ -122,7 +122,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.8.8** Hand-coded: the largest groups of entries that share one algorithm in the rest of `TR`, up to about 500 sequences (**Gate**: more groups as new subtasks, or the cutoff) — **Standard**
   - [ ] **P9.8.9** Cutoff for `TR`, as in D30: move what is left to `UN` or mark it `hard` — **Light**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
-  - [ ] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
