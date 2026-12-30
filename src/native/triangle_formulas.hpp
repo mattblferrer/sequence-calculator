@@ -18,6 +18,9 @@
 //   n![x^n](exp(x)-1)^N/N!       the coefficient of x^n in a power series, times n!, where N stands for k. See
 //                                generating_functions.hpp. The n! can be left out
 //   [x^k](1+x+x^2)^N             the coefficient of x^k, where N stands for n. Also with k! before it
+//   [x^(2*k),N=n-1](1+x)^N       another exponent, and what N stands for. Both can be any formula in n and k with whole
+//                                values. With (2*k)! before it, that is multiplied too
+//   if(k=0,1,[x^n](1+x)^N)       another value under a condition, which can also be a power series or a formula in n and k
 
 #include "native/expressions.hpp"
 
@@ -83,6 +86,49 @@ private:
     optional<EntryFormula> from, to;  // the columns of a row
     optional<Steady> steady;
     vector<Row> rows;
+};
+
+// The coefficients of a power series, such as [x^n]x^N/(1-x)^N, as entries
+struct SeriesOfLines {
+    static optional<SeriesOfLines> read(const string &formula);  // nothing if it is another kind of formula
+
+    int factorials = 0;
+    string power, other;  // the exponent of x and N, as formulas in n and k
+    string text;          // for read_series
+
+    // the coefficients for these exponents, with one N. Those of negative ones are 0
+    vector<Num> coefficients(ll line, ll first, ll last, Limits &limits) const;
+};
+
+// The same with other values under conditions. The last piece has no condition.
+struct SeriesInPieces {
+    struct Piece {
+        string condition;
+        optional<SeriesOfLines> series;
+        string formula;  // if it isn't a series
+    };
+    static optional<SeriesInPieces> read(const string &formula);  // nothing if there is no power series in it
+
+    vector<Piece> pieces;
+
+    // Says which piece an entry is in, and finds N and the exponent. The formulas remember something, so each thread needs its
+    // own.
+    class Places {
+    public:
+        explicit Places(const SeriesInPieces &series);
+        struct Place {
+            size_t piece;
+            ll line, exponent;  // for a series
+            Num value;          // for a formula
+        };
+        Place find(const Layout::Entry &entry, Limits &limits) const;
+
+    private:
+        struct Formulas {
+            optional<EntryFormula> condition, power, other, value;
+        };
+        vector<Formulas> pieces;
+    };
 };
 
 // For tools/fit_triangle.cpp: what a formula gives for each entry if the known ones before it are used for T(...). So one

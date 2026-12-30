@@ -54,3 +54,24 @@
   | About 4,300 | The formulas that can be read don't give the terms. Most are for something else, such as the polynomials or the row sums, or for another triangle |
   | About 140 | Too much work, numbers that are too large, recurrences that need a later entry, or only right for the first terms |
   | A194595, A197653, A197654, A197655 | Their formulas fit all terms, but the entries say that they aren't proved in general |
+
+- **The pass for generating functions in one variable (P9.8.3): 917 of the other 19,032.** `scripts/triangles.py` tries them
+  after the formulas, for the entries that no formula fits. `scripts/oeis_triangle_series.py` reads them from names,
+  formulas, comments and programs: of rows, columns and polynomials, `[x^k]` of something, and Riordan arrays (also
+  exponential, inverse, double, and almost-Riordan ones).
+  - **What a line is about** is often only said in words, so the script writes it for rows, columns and other exponents, and
+    `fit_triangle` finds out which it is. It calculates the coefficients modulo a prime for that, once for all layouts. The
+    formula it keeps is then compared with every known term.
+  - **The length of the rows** of polynomials often isn't in the entry. `fit_triangle` finds a formula for it from the
+    degrees, such as `floor((n^2+n-5)/2)`, which has to hold for four more rows than are known.
+  - **New in the language:** another exponent and line, `[x^(n*k),N=n]`, and another value under a condition, which can be a
+    series too: `if(k=0,[x^n,N=0]1/(1-3*x),...)`. Most arrays that need one have another first column. The usual ones, such
+    as 1, 0, 0, ..., are tried even if the entry doesn't state them, because they are compared with the terms anyway.
+  - **Special polynomials,** such as those of Chebyshev, Hermite and Laguerre, are written as sums.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 13,600 | No formula for T(n,k) and no generating function in one variable that can be read. See P9.8.4 to P9.8.8 |
+  | About 4,400 | What can be read doesn't give the terms, neither the formulas nor the generating functions. Many are for something else, such as the row sums, or satisfy a functional equation |
+  | About 180 | Too much work, often because of a long b-file, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |

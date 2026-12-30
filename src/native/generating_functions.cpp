@@ -715,6 +715,7 @@ struct Evaluator {
     }
 
     static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
+static constexpr ll MOST_FOR_TERM = 2000;
 
     Series solve_with_slope(const Node &node, const Series &start) const {
         Series a = start;
@@ -956,10 +957,12 @@ SeriesMaker read_series(const string &text, ll term) {
 
 // ---- the sequences ----
 
-static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker, ll first, ll last, Limits &limits) {
-    static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
+static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
+static constexpr ll MOST_FOR_TERM = 2000;
+
+static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker, ll first, ll last, Limits &limits, ll spare = SPARE) {
     static constexpr ll SPARE_TO_SOLVE = 24;  // and solving an equation, up to three inside each other, needs more
-    const ll size = row.step * last + row.shift + 1 + SPARE;
+    const ll size = row.step * last + row.shift + 1 + spare;
     vector<BigInt> denominators;
     if (row.denominator)
         for (ll n = first; n <= last; n++) denominators.push_back(row.denominator(row.step * n + row.shift, limits));
@@ -1004,7 +1007,22 @@ vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &l
 
 vector<Num> coefficients_of(const string &text, int factorials, ll term, ll first, ll last, Limits &limits) {
     const GeneratingFunction row{.id = 0, .offset = 0, .largest = last, .text = text, .factorials = factorials};
-    return terms(row, read_series(text, term), first, last, limits);
+    const auto with_spare = [&](ll spare) { return terms(row, read_series(text, term), first, last, limits, spare); };
+    try {
+        return with_spare(SPARE);
+    }
+    catch (const out_of_range &) {  // too few are left
+    }
+    catch (const EvalError &error) {
+        if (error.kind != Failure::Internal || term <= 0) throw;
+    }
+    // Perhaps because the power of x depends on the term, as in 1/x^N, which looks like a division by 0 at first
+    try {
+        return with_spare(SPARE + 3 * clamp(term, 0LL, MOST_FOR_TERM));
+    }
+    catch (const out_of_range &) {
+        throw EvalError(Failure::Internal, "the power series has too few coefficients");
+    }
 }
 
 NativeSequence from_generating_function(const GeneratingFunction &row) {
