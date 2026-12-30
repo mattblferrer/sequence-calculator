@@ -117,6 +117,14 @@ bool is_recurrence(const string &formula);  // does it have earlier terms, such 
 vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
                                        Limits &limits, const FindSequence &find = find_native);
 
+// A formula in n and k for many values of them, such as 2*n+1 for each prime n. It gives nothing where the result isn't a
+// whole number. The function for one calculation remembers what the next value can use.
+using FormulaValue = function<optional<Num>(const Num &n, const Num &k)>;
+function<FormulaValue(Limits &)> formula_in_n_and_k(const string &text);
+
+// prime_table.cpp
+NativeSequence read_prime_search(const TableRow &row);
+
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
 
@@ -130,6 +138,11 @@ NativeSequence read_digit_function(const TableRow &row);
 bool is_transform(const string &text);  // of whole sequences, not a formula in n
 NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find);
 NativeSequence read_transform(const TableRow &row, const FindSequence &find);
+
+// triangle_formulas.cpp
+NativeSequence read_triangle(const TableRow &row);
+// first: the entries that the formula doesn't give, such as the top one. See triangle_formulas.hpp for the two texts.
+NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {});
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
@@ -165,6 +178,7 @@ vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
+vector<NativeSequence> prime_sequences();
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
@@ -173,6 +187,8 @@ vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> transform_functions();  // the sequences of TF written by hand
 vector<NativeSequence> triangles();
+vector<NativeSequence> triangle_table();      // triangle_table.cpp, the family TR
+vector<NativeSequence> triangle_functions();  // triangle_functions.cpp, the sequences of TR written by hand
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
 vector<NativeSequence> square_roots();       // the periods of sqrt(1), sqrt(2), ..., in the family CF

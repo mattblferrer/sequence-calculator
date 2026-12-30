@@ -9,6 +9,8 @@
 //     A002485,0,fraction,,numerators -2,,pi
 //     A248860,0,automaton,,2d 483 on,,
 //     A001463,1,transform,,1000000,,sums(A001462)
+//     A000353,1,prime,,,,primes; mod 40 7 19 23; prime (p-1)/2
+//     A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)
 //
 // Which columns are used depends on the kind. A multiplicative function has the status derived if its formula isn't in the
 // OEIS. A formula with commas is in quotation marks.
@@ -60,11 +62,14 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "automaton") sequence = read_automaton(row);
         else if (kind == "digit") sequence = read_digit_function(row);
         else if (kind == "transform") sequence = read_transform(row, find);
+        else if (kind == "prime") sequence = read_prime_search(row);
+        else if (kind == "triangle") sequence = read_triangle(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
-        if (kind == "automaton" || kind == "digit") sequence.from_oeis = false;
-        else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // that is one that we derived, because the OEIS has none
+        // not if it is our own algorithm, or a formula that we derived, because the OEIS has none
+        if (kind == "automaton" || kind == "digit" || kind == "prime") sequence.from_oeis = false;
+        else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // read_transform sets it itself
         return sequence;
     }
     catch (const exception &error) {

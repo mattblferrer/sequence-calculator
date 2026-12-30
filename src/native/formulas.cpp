@@ -18,6 +18,7 @@
 //   rebase(x,b,c)                       the digits of x in base b, read in base c
 //   sumdigits(k,x,b,y), proddigits(k,x,b,y)      y for each digit k of x in base b
 //   a(n-1)                              an earlier term of the sequence itself: then the formula is a recurrence
+//   T(n-1,k)                            an earlier entry of a triangle or array, see triangle_formulas.hpp
 // Conditions are x=y, x<>y, x<y, x<=y, x>y and x>=y, which are 1 or 0. They can be anywhere, but are mostly for these:
 //   if(c,x,y)                           x if the condition c is true, otherwise y. Only one of them is calculated
 //   and(c,d), or(c,d), not(c), isprime(x)
@@ -49,6 +50,7 @@
 #include "native/expressions.hpp"
 #include "native/formula_memory.hpp"
 #include "native/reals.hpp"
+#include "native/triangle_formulas.hpp"
 #include "num/big_math.hpp"
 
 const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b', ","}};
@@ -63,10 +65,20 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"if(", 'I', ",,"},      {"and(", 'K', ","},      {"or(", 'O', ","},      {"not(", 'N'},          {"isprime(", 'i'},
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
-        {"numerator(", '1'},     {"denominator(", '2'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
+        {"numerator(", '1'},     {"denominator(", '3'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
+
+// the entries of a triangle can also have earlier ones, such as T(n-1,k)
+static const vector<FunctionName> &entry_functions() {
+    static const vector<FunctionName> all = [] {
+        vector<FunctionName> functions = FORMULA_FUNCTIONS;
+        functions.push_back({"T(", '2', ","});
+        return functions;
+    }();
+    return all;
+}
 
 // ---- whole numbers and fractions ----
 
@@ -190,7 +202,7 @@ bool has_real(const Node &node) {  // anywhere
 constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 
 // the kinds that Evaluation::small() calculates from the values of all their parts
-const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD";
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2";
 
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
@@ -324,6 +336,7 @@ struct Evaluation {
     };
     map<const Node *, Ways> all_ways = {};
     ll most_steps = 0;  // of a search, if it isn't 0
+    const EntryFormula::Earlier *entry = nullptr;  // for a triangle, how to get T(n, k)
 
     Fraction exact(const Node &node) {
         limits.tick(NODE_WORK);
@@ -369,7 +382,7 @@ struct Evaluation {
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
             case '1': return {in_lowest_terms(x[0], limits).top};
-            case '2': return {in_lowest_terms(x[0], limits).bottom};
+            case '3': return {in_lowest_terms(x[0], limits).bottom};
             case 'g': return {x[0].top.sign(), 1};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
@@ -421,6 +434,7 @@ struct Evaluation {
             case 'V':
             case 'n': return {bitwise(node.kind, whole(x[0]), whole(x[1]))};
             case 'J': return {concatenated(whole(x[0]), whole(x[1]))};
+            case '2': return {earlier_entry(small_whole(x[0]), small_whole(x[1]))};
             case 'D': {
                 const Num value = whole(x[0]), base = whole(x[1]);
                 if (value.sign() < 0 || base < Num(2)) throw EvalError(Failure::Internal, "digitsum needs n >= 0, b >= 2");
@@ -512,6 +526,7 @@ struct Evaluation {
                 if (find_earlier || !earlier || x[0] < offset || x[0] - offset >= (ll)earlier->size()) return nullopt;
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
+            case '2': return as_small(earlier_entry(x[0], x[1]));
             case 'D':
                 if (x[0] < 0 || x[1] < 2) return nullopt;
                 for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
@@ -712,6 +727,11 @@ struct Evaluation {
         if (!earlier || index - offset >= (ll)earlier->size())
             throw EvalError(Failure::Internal, "the recurrence needs a term that isn't known yet");
         return (*earlier)[index - offset];
+    }
+
+    Num earlier_entry(ll n, ll k) const {
+        if (!entry) throw EvalError(Failure::Internal, "only a triangle has entries T(n,k)");
+        return (*entry)(n, k);
     }
 
     void include(Fraction &total, const Fraction &next, bool is_sum) {
@@ -947,6 +967,22 @@ bool is_recurrence(const string &formula) {
     return any_of(formulas.begin(), formulas.end(), [](const Node &node) { return is_recurrence(node); });
 }
 
+function<FormulaValue(Limits &)> formula_in_n_and_k(const string &text) {
+    if (is_recurrence(text)) throw runtime_error("a formula in n and k can't have earlier terms");
+    const auto node = make_shared<const Node>(read_expression(text, FORMULA_FUNCTIONS));
+    return [node](Limits &limits) -> FormulaValue {
+        const auto memory = make_shared<Memory>();
+        const auto evaluation = make_shared<Evaluation>(Evaluation{{}, limits, *memory});
+        return [node, memory, evaluation](const Num &n, const Num &k) -> optional<Num> {
+            evaluation->indices = {n, k};
+            bool all_small = true;
+            const Fraction value = evaluation->one_of_many(*node, all_small);
+            if (value.bottom != Num(1)) return nullopt;
+            return value.top;
+        };
+    };
+}
+
 // The s of s*n + c, for numbers s and c. Nothing if it isn't of that form.
 static optional<double> slope_in_n(const Node &node) {
     if (node.kind == '0') return 0;
@@ -1146,3 +1182,31 @@ NativeSequence read_formula(const TableRow &row) {
     else if (sequence.list) throw runtime_error("a recurrence needs a largest n");
     return sequence;
 }
+
+// ---- the entries of a triangle ----
+
+struct EntryFormula::Remembered {
+    Memory memory;
+};
+
+EntryFormula::EntryFormula(const string &text)
+    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), remembered(make_shared<Remembered>()) {}
+
+EntryFormula::EntryFormula(const EntryFormula &other): formula(other.formula), remembered(make_shared<Remembered>()) {}
+
+EntryFormula &EntryFormula::operator=(const EntryFormula &other) {
+    formula = other.formula;
+    remembered = make_shared<Remembered>();
+    return *this;
+}
+
+Num EntryFormula::at(ll n, ll k, Limits &limits, const Earlier *earlier) const {
+    Evaluation evaluation{{n, k}, limits, remembered->memory};
+    evaluation.entry = earlier;
+    bool all_small = true;
+    Num value = whole(evaluation.one_of_many(*formula, all_small));
+    limits.check_digits((double)value.digits());
+    return value;
+}
+
+bool EntryFormula::has_real_numbers() const { return has_real(*formula); }
