@@ -112,7 +112,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
-  - [ ] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [ ] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**

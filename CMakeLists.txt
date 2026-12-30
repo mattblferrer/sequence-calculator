@@ -85,6 +85,9 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
+  src/native/triangle_formulas.cpp
+  src/native/triangle_table.cpp
+  src/native/triangle_functions.cpp
   src/native/constants.cpp
   src/native/zeta_functions.cpp
   src/native/expansion.cpp
