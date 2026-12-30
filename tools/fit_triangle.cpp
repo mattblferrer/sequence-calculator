@@ -28,7 +28,7 @@
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
-static constexpr double WORK_AT_LARGEST = 3e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7;
+static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7;
 static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
