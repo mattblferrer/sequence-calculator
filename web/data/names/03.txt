@@ -2,6 +2,7 @@ A030003 a(n) = (prime(n)-3)*(prime(n)-5)*(prime(n)-7)/48.
 A030004 a(n) = (prime(n) - 1)*(prime(n) - 3)*(prime(n) - 5)/48.
 A030006 a(n) = (prime(n)-1)*(prime(n)-5)/12.
 A030007 a(n) = (prime(n)-3)*(prime(n)-5)/8.
+A030014 Inverse Moebius transform of {1, primes}.
 A030017 a(1) = 1, a(n+1) = Sum_{k = 1..n} p(k)*a(n+1-k), where p(k) is the k-th prime.
 A030031 Binomial((n+1)^2, prime(n)).
 A030032 a(n+1) = Sum_{k=0..floor(n/3)} a(k) * a(n-k).
@@ -27,6 +28,7 @@ A030101 a(n) is the number produced when n is converted to binary digits, the bi
 A030102 Base-3 reversal of n (written in base 10).
 A030103 Base 4 reversal of n (written in base 10).
 A030110 a(n) = 2^n - n^2 + 1.
+A030111 Triangular array in which k-th entry in n-th row is C([ (n+k)/2 ],k) (1<=k<=n).
 A030112 Number of antichains in the product of a fence poset with n elements and a chain with 7 elements; also number of paths with n turns when light is reflected from 8 glass plates.
 A030113 Number of antichains in the product of a fence poset with n elements and a chain with 8 elements; also number of paths with n turns when light is reflected from 9 glass plates.
 A030114 Number of antichains in the product of a fence poset with n elements and a chain with 9 elements; also number of paths with n turns when light is reflected from 10 glass plates.
@@ -78,6 +80,7 @@ A030219 Expansion of (eta(q^5)*eta(q^7))^2.
 A030220 Expansion of (eta(q^3)*eta(q^5))^3 in powers of q.
 A030221 Chebyshev even-indexed U-polynomials evaluated at sqrt(7)/2.
 A030236 Cycle-path coverings of a family of digraphs.
+A030237 Catalan's triangle with right border removed (n > 0, 0 <= k < n).
 A030240 Scaled Chebyshev U-polynomials evaluated at sqrt(7)/2.
 A030241 Minimal determinant of any n-dimensional even lattice.
 A030267 Compose the natural numbers with themselves, A(x) = B(B(x)) where B(x) = x/(1-x)^2 is the generating function for natural numbers.
@@ -103,8 +106,14 @@ A030495 a(n) = (n+1)! + n.
 A030503 Graham-Sloane-type lower bound on the size of a ternary (n,3,3) constant-weight code.
 A030504 Graham-Sloane-type lower bound on the size of a ternary (n,3,4) constant-weight code.
 A030511 Graham-Sloane-type lower bound on the size of a ternary (n,3,3) constant-weight code.
+A030514 a(n) = prime(n)^4.
 A030517 Number of walks of length n between two vertices on an icosahedron at distance 1.
 A030518 Number of walks of length n between two vertices on an icosahedron at distance 2.
+A030523 A convolution triangle of numbers obtained from A001792.
+A030524 A convolution triangle of numbers obtained from A036068.
+A030526 A convolution triangle of numbers obtained from A036070.
+A030527 A convolution triangle of numbers obtained from A036083.
+A030528 Triangle read by rows: T(n,k) = binomial(k,n-k).
 A030533 Expansion of Molien series for 4-D extraspecial group 2^{1+2*2}.
 A030535 Expansion of Molien series for 16-D extraspecial group 2^{1+2*4}.
 A030538 a(n) = (2^n+2)*(2^n+4)*(4^n+9*2^n+38)/720.
@@ -430,6 +439,8 @@ A032526 a(n) = floor(5*n^2/2).
 A032527 Concentric pentagonal numbers: floor(5*n^2 / 4).
 A032528 Concentric hexagonal numbers: floor(3*n^2/2).
 A032532 Integer part of decimal 'base-2 looking' numbers divided by their actual base-2 values (denominator of a(n) is n, numerator is n written in binary but read in decimal).
+A032553 Arrange digits of cubes in ascending order.
+A032554 Arrange digits of cubes in descending order.
 A032601 a(n) = n-th prime number * n-th lucky number.
 A032602 a(n) = n-th prime number + n-th lucky number.
 A032615 a(n) = floor(n/Pi).
@@ -438,6 +449,7 @@ A032633 a(n) = floor(n^3 / Pi).
 A032637 a(n) = floor(Pi^n / e).
 A032638 a(n) = floor( exp(n) / Pi ).
 A032739 a(n) = floor( (Pi/e)^n ).
+A032741 a(0) = 0; for n > 0, a(n) = number of proper divisors of n (divisors of n which are less than n).
 A032742 a(1) = 1; for n > 1, a(n) = largest proper divisor of n (that is, for n>1, maximum divisor d of n in range 1 <= d < n).
 A032765 a(n) = floor(n*(n+1)*(n+2) / (n + n+1 + n+2)) = floor(n*(n+2)/3).
 A032766 Numbers that are congruent to 0 or 1 (mod 3).
@@ -454,6 +466,7 @@ A032796 Numbers that are congruent to {1, 2, 3, 5, 6} mod 7.
 A032797 Numbers n such that n(n+1)(n+2)...(n+10) /(n+(n+1)+(n+2)+...+(n+10)) is a multiple of n.
 A032801 Number of unordered sets a, b, c, d of distinct integers from 1..n such that a+b+c+d = 0 (mod n).
 A032803 Expansion of Sum_{i>=0} q^i*theta_3^i.
+A032810 Numbers using only digits 2 and 3.
 A032908 One of four 3rd-order recurring sequences for which the first derived sequence and the Galois transformed sequence coincide.
 A032952 Expansion of (1+x*C^4)*C^2, where C = (1-(1-4*x)^(1/2))/(2*x) is g.f. for Catalan numbers, A000108.
 A033076 Numbers in which all pairs of consecutive base-5 digits differ by 3.
@@ -499,6 +512,8 @@ A033171 Number of days in n years (n=4 is the first leap year).
 A033174 Number of days in n years (n=1 is the first leap year).
 A033175 n 3's followed by 1.
 A033183 a(n) = number of pairs (p,q) such that 4*p + 9*q = n.
+A033184 Catalan triangle A009766 transposed.
+A033187 a(n) = (n!)!/n!.
 A033190 a(n) = Sum_{k=0..n} binomial(n,k) * binomial(Fibonacci(k)+1,2).
 A033191 Binomial transform of [ 1, 0, 1, 1, 3, 6, 15, 36, 91, 231, 595, ... ], which is essentially binomial(Fibonacci(k) + 1, 2).
 A033192 a(n) = binomial(Fibonacci(n) + 1, 2).
@@ -506,13 +521,17 @@ A033193 Binomial transform of A033192.
 A033196 a(n) = n^3 * Product_{p|n, p prime} (1 + 1/p).
 A033259 Decimal expansion of Laplace's limit constant.
 A033260 Continued fraction for Laplace's limit constant.
+A033273 Number of nonprime divisors of n.
 A033275 Number of diagonal dissections of an n-gon into 3 regions.
 A033276 Number of diagonal dissections of an n-gon into 4 regions.
+A033282 Triangle read by rows: T(n, k) is the number of diagonal dissections of a convex n-gon into k+1 regions.
 A033286 a(n) = n * prime(n).
+A033291 A Connell-like sequence: take the first multiple of 1, the next 2 multiples of 2, the next 3 multiples of 3, etc.
 A033298 a(n+1) = a(n) + sum of digits of a(n)^2, with a(1) = 1.
 A033303 Expansion of (1 + x)/(1 - 2*x - x^2 + x^3).
 A033304 Expansion of (2 + 2*x - 3*x^2) / (1 - 2*x - x^2 + x^3).
 A033305 Number of permutations (p1,...,pn) such that 1 <= |pk - k| <= 2 for all k.
+A033306 Triangle of coefficients of ordered cycle-index polynomials: T(n,k) = binomial(n,k)*Bell(k)*Bell(n-k).
 A033320 a(n) = floor( sqrt(2) * (3/2)^n ).
 A033322 a(n) = floor(2/n).
 A033324 a(n) = floor(4/n).
@@ -759,13 +778,32 @@ A033814 Convolution of positive integers n with Lucas numbers L(k)(A000032) for 
 A033816 a(n) = 2*n^2 + 3*n + 3.
 A033817 Convolution of natural numbers n >= 1 with Lucas numbers L(k) for k >= -4.
 A033818 Convolution of natural numbers n >= 1 with Lucas numbers L(k) for k >= -2.
+A033820 Triangle read by rows: T(k,j) = ((2*j+1)/(k+1))*binomial(2*j,j)*binomial(2*k-2*j,k-j).
+A033842 Triangle of coefficients of certain polynomials (exponents in decreasing order).
 A033876 Expansion of 1/(2*x) * (1/(1-4*x)^(3/2)-1).
+A033877 Triangular array read by rows associated with Schroeder numbers: T(1,k) = 1; T(n,k) = 0 if k < n; T(n,k) = T(n,k-1) + T(n-1,k-1) + T(n-1,k).
 A033879 Deficiency of n, or 2n - (sum of divisors of n).
+A033880 Abundance of n, or (sum of divisors of n) - 2n.
 A033887 a(n) = Fibonacci(3*n + 1).
 A033888 a(n) = Fibonacci(4*n).
 A033889 a(n) = Fibonacci(4*n + 1).
 A033890 a(n) = Fibonacci(4*n + 2).
 A033891 a(n) = Fibonacci(4*n+3).
+A033893 Sort then Add, a(1)=3.
+A033894 Sort then Add, a(1)=5.
+A033895 Sort then Add, a(1)=7.
+A033896 Sort then Add, a(1) =9.
+A033897 Sort then Add, a(1)=13.
+A033898 Sort then Add, a(1)=15.
+A033899 Sort then Add, a(1)=17.
+A033900 Sort then Add, a(1)=19.
+A033901 Sort then Add, a(1)=21.
+A033902 Sort then Add, a(1)=25.
+A033903 Sort then Add, a(1)=27.
+A033904 Sort then Add, a(1)=29.
+A033905 Sort then Add, a(1)=31.
+A033906 Sort then Add, a(1)=20.
+A033907 Sort then Add, a(1)=32.
 A033931 a(n) = lcm(n,n+1,n+2).
 A033934 a(n) = (10^n + 1)^2.
 A033935 Sum of squares of coefficients in full expansion of (z1+z2+...+zn)^n.
@@ -790,6 +828,7 @@ A034172 Nearest integer to n!/(2*log(2)^(n+1)).
 A034182 Number of not-necessarily-symmetric n X 2 crossword puzzle grids.
 A034198 Number of binary codes (not necessarily linear) of length n with 3 words.
 A034256 Expansion of 2 - (1 - 16*x)^(1/4), related to quartic factorial numbers A034176.
+A034261 Infinite square array f(a,b) = C(a+b,b+1)*(a*b+a+1)/(b+2), a, b >= 0, read by antidiagonals. Equivalently, triangular array T(n,k) = f(k,n-k), 0 <= k <= n, read by rows.
 A034262 a(n) = n^3 + n.
 A034263 a(n) = binomial(n+4,4)*(4*n+5)/5.
 A034264 a(n) = f(n,4) where f is given in A034261.
@@ -800,6 +839,7 @@ A034320 Coefficients of completely replicable function 50a with a(0) = 1.
 A034324 a(n) = (n-1)*(n-2)*(n-3) + n.
 A034326 Hours struck by a clock.
 A034379 Expansion of 1/(1-x)^2/(1-x^2)/(1-x^3)/(1-x^5)/(1-x^8).
+A034380 Ratio of totient to Carmichael's lambda function: a(n) = A000010(n) / A002322(n).
 A034385 Expansion of (1-16*x)^(-1/4), related to quartic factorial numbers.
 A034386 Primorial numbers (second definition): n# = product of primes <= n.
 A034428 E.g.f.: 1 - (1-x)*(tan(x) + sec(x)).
@@ -807,6 +847,7 @@ A034433 Expansion of q^(-3) * (eta(q) * eta(q^8))^8 in powers of q.
 A034436 Expansion of (eta(q) * eta(q^9))^12 in powers of q.
 A034444 a(n) is the number of unitary divisors of n (d such that d divides n, gcd(d, n/d) = 1).
 A034448 usigma(n) = sum of unitary divisors of n (divisors d such that gcd(d, n/d)=1); also called UnitarySigma(n).
+A034460 a(n) = usigma(n) - n, where usigma(n) = sum of unitary divisors of n (A034448).
 A034472 a(n) = 3^n + 1.
 A034474 a(n) = 5^n + 1.
 A034478 a(n) = (5^n + 1)/2.
@@ -886,6 +927,7 @@ A034666 Sum of n-th powers of divisors of 36.
 A034667 Sum of n-th powers of divisors of 40.
 A034668 Sum of n-th powers of divisors of 48.
 A034669 Sum of n-th powers of divisors of 56.
+A034674 Sum of n-th powers of divisors of 128.
 A034676 Sum of squares of unitary divisors of n.
 A034677 Sum of cubes of unitary divisors of n.
 A034678 Sum of fourth powers of unitary divisors.
@@ -900,18 +942,30 @@ A034695 Tau_6 (the 6th Piltz divisor function), the number of ordered 6-factoriz
 A034714 Dirichlet convolution of squares with themselves.
 A034718 Dirichlet convolution of b_n=n with b_n with b_n.
 A034721 a(n) = (10*n^3 - 9*n^2 + 2*n)/3 + 1.
+A034730 Dirichlet convolution of b_n=1 with c_n=3^(n-1).
+A034742 Dirichlet convolution of Moebius function mu(n) (A008683) with Catalan numbers (A000108).
+A034743 a(n) = Sum_{d | n} mu(n/d) * Bell(d-1).
+A034748 Dirichlet convolution of Fibonacci numbers with phi(n).
+A034753 Dirichlet convolution of 3^(n-1) with sigma(n).
 A034761 Dirichlet convolution of sigma(n) with itself.
 A034777 Dirichlet convolution of [ 1,1,1,... ] with Ramanujan numbers (A000594).
 A034778 Dirichlet convolution of Ramanujan numbers (A000594) with themselves.
 A034779 Dirichlet convolution of [ 1,1,1,... ] with A034778.
+A034785 a(n) = 2^(n-th prime).
 A034797 a(0) = 0; a(n+1) = a(n) + 2^a(n).
+A034801 Triangle of Fibonomial coefficients (k=2).
+A034802 Triangle of Fibonomial coefficients (k=3).
 A034803 Consider the sequence of 4-tuples {0,a,b,c} (c>=a+b; a,b,c>0) which have the smallest integer 'c' required to reach {k,k,k,k} in n steps under map {r,s,t,u}->{|r-s|,|s-t|,|t-u|,|u-r|}. This sequence gives the second term 'a' of these quadruples.
 A034806 Number of distinct sets of 2 numbers > 1 such that their product is between n^2 and (n+1)^2.
+A034807 Triangle T(n,k) of coefficients of Lucas (or Cardan) polynomials.
 A034827 a(n) = 2*binomial(n,4).
 A034828 a(n) = floor(n^2/4)*(n/2).
 A034833 a(n) = n-th sept-factorial number divided by 6.
 A034835 Expansion of 1/(1-49*x)^(1/7); related to sept-factorial numbers A045754.
+A034839 Triangular array formed by taking every other term of each row of Pascal's triangle.
 A034841 a(n) = (n^2)! / (n!)^n.
+A034850 Triangular array formed by taking every other term of Pascal's triangle.
+A034851 Rows of Losanitsch's triangle T(n, k), n >= 0, 0 <= k <= n.
 A034856 a(n) = binomial(n+1, 2) + n - 1 = n*(n+3)/2 - 1.
 A034857 a(n) = C(n+2,3) + 2*C(n,2) + 2*(n-2).
 A034858 a(n) = C(n+3,4) + 3*C(n+1,3) + 5*C(n-1,2) + 7*n - 15.
@@ -923,8 +977,19 @@ A034863 a(n) = n!*(4*n^3 - 30*n^2 + 40*n + 3)/24.
 A034864 a(5) = 5, a(6) = 1170, for n >= 7, a(n) = n!*(4*n^3 - 30*n^2 + 40*n + 3)/24.
 A034865 a(n) = n!*(n-4)/2.
 A034866 a(n) = n!*(n-4)/2, n > 4, and a(4) = 4.
+A034867 Triangle of odd-numbered terms in rows of Pascal's triangle.
+A034868 Left half of Pascal's triangle.
+A034869 Right half of Pascal's triangle.
+A034870 Even-numbered rows of Pascal's triangle.
+A034886 Number of digits in n!.
+A034887 Number of digits in 2^n.
+A034888 Number of digits in 3^n.
 A034899 Euler transform of powers of 2 [ 2,4,8,16,... ].
 A034910 One quarter of octo-factorial numbers.
+A034928 Triangle of ballot numbers.
+A034930 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 8.
+A034931 Triangle read by rows: Pascal's triangle (A007318) mod 4.
+A034932 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 16.
 A034933 Expansion of theta_3(q)^2 * theta_3(q^3) in powers of q.
 A034943 Binomial transform of Padovan sequence A000931.
 A034947 Jacobi (or Kronecker) symbol (-1/n).
@@ -935,6 +1000,8 @@ A034951 Expansion of eta(8z)*eta(16z)*theta_3(2z)*theta_3(4z).
 A034967 Sum of digits of numbers between 0 and (10^n)-1.
 A034977 Expansion of 1/(1-64*x)^(1/8), related to octo-factorial numbers A045755.
 A034999 Number of ways to cut a 2 X n rectangle into rectangles with integer sides.
+A035002 Square array read by antidiagonals: T(m,n) = Sum_{k=1..m-1} T(m-k,n) + Sum_{k=1..n-1} T(m,n-k).
+A035004 Number of divisors of the n-th nonprime.
 A035005 Number of possible queen moves on an n X n chessboard.
 A035006 Number of possible rook moves on an n X n chessboard.
 A035008 Total number of possible knight moves on an (n+2) X (n+2) chessboard, if the knight is placed anywhere.
@@ -948,7 +1015,9 @@ A035039 a(n) = 2^n - C(n,0) - C(n,1) - ... - C(n,6).
 A035040 a(n) = 2^n - C(n,0) - C(n,1) - ... - C(n,7).
 A035041 a(n) = 2^n - C(n,0) - C(n,1) - ... - C(n,8).
 A035042 a(n) = 2^n - C(n,0)- ... - C(n,9).
+A035043 Replace any decimal digit '1' with '2' and vice versa.
 A035099 McKay-Thompson series of class 2B for the Monster group with a(0) = 40.
+A035103 Number of 0's in binary representation of n-th prime.
 A035104 First differences give (essentially) A028242.
 A035106 1, together with numbers of the form k*(k+1) or k*(k+2), k > 0.
 A035107 First differences give (essentially) A028242.
@@ -1049,10 +1118,17 @@ A035301 Expansion of Sum_{n>=0} (q^n / Product_{k=1..n+5} (1 - q^k)).
 A035302 a(n+1)=2a(n)-4a(n-1)+4a(n-2).
 A035308 Expansion of 1/(1-100*x)^(1/10), related to deca-factorial numbers A045757.
 A035316 Sum of the square divisors of n.
+A035317 Pascal-like triangle associated with A000670.
+A035324 A convolution triangle of numbers, generalizing Pascal's triangle A007318.
 A035328 a(n) = n*(2*n-1)*(2*n+1).
 A035329 a(n) = n*(2*n+5)*(2*n+7).
 A035331 Base-1000 expansion of Pi.
+A035342 The convolution matrix of the double factorial of odd numbers (A001147).
+A035343 Triangle of coefficients in expansion of (1 + x + x^2 + x^3 + x^4)^n.
 A035344 Expansion of 1/((1 - x)*(1 - 4*x + 2 * x^2)).
+A035347 Triangle of a(n,k) = number of minimal covers of an n-set that cover k points of that set uniquely (n >= 1, k >= 1).
+A035348 Triangle of a(n,k) = number of k-member minimal covers of an n-set (n >= k >= 1).
+A035469 Triangle read by rows, the Bell transform of the triple factorial numbers A007559(n+1) without column 0.
 A035471 Coordination sequence for lattice D*_4 (with edges defined by l_1 norm = 1).
 A035472 Coordination sequence for lattice D*_6 (with edges defined by l_1 norm = 1).
 A035473 Coordination sequence for lattice D*_8 (with edges defined by l_1 norm = 1).
@@ -1061,6 +1137,10 @@ A035475 Coordination sequence for lattice D*_12 (with edges defined by l_1 norm 
 A035476 Coordination sequence for lattice D*_14 (with edges defined by l_1 norm = 1).
 A035477 Coordination sequence for lattice D*_16 (with edges defined by l_1 norm = 1).
 A035508 a(n) = Fibonacci(2*n+2) - 1.
+A035513 Wythoff array read by falling antidiagonals.
+A035523 Reverse and add (in base 3).
+A035524 Reverse and add (in base 4).
+A035529 A convolution triangle of numbers obtained from A034171.
 A035597 Number of points of L1 norm 3 in cubic lattice Z^n.
 A035598 Number of points of L1 norm 4 in cubic lattice Z^n.
 A035599 Number of points of L1 norm 5 in cubic lattice Z^n.
@@ -1071,6 +1151,7 @@ A035603 Number of points of L1 norm 9 in cubic lattice Z^n.
 A035604 Number of points of L1 norm 10 in cubic lattice Z^n.
 A035605 Number of points of L1 norm 11 in cubic lattice Z^n.
 A035606 Number of points of L1 norm 12 in cubic lattice Z^n.
+A035607 Table a(d,m) of number of points of L1 norm m in cubic lattice Z^d, read by antidiagonals (d >= 1, m >= 0).
 A035608 Expansion of g.f. x*(1 + 3*x)/((1 + x)*(1 - x)^3).
 A035610 G.f.: 3/(1 + 2*sqrt(1-12*x)).
 A035613 7 in base n.
@@ -1175,12 +1256,14 @@ A036228 a(1) = 31; a(n+1) = a(n) + sum of decimal digits of a(n).
 A036230 a(n+1) = a(n) + sum of digits of a(n) starting with 110.
 A036231 a(n+1) = a(n) + sum of digits of a(n) starting with 121.
 A036232 a(n+1) = a(n) + sum of digits of a(n) starting with 211.
+A036238 Triangle of numbers a(r,j) = j*(j+1) mod r+2, r>=1, j=1..r.
 A036239 Number of 2-element intersecting families of an n-element set; number of 2-way interactions when 2 subsets of power set on {1..n} are chosen at random.
 A036240 Number of 3-way interactions when 3 subsets of power set on {1..n} are chosen at random; number of Boolean functions of n variables and rank 3 from Post class F(8,inf).
 A036255 Number of inequivalent strings of 2n+1 digits, when 2 strings are equivalent if turning 1 upside down gives the other.
 A036256 a(n) = Sum_{i=0..n} binomial(i,floor(i/2)).
 A036257 Number of inequivalent strings of 2n digits, when 2 strings are equivalent if turning 1 upside down gives the other.
 A036258 Number of inequivalent strings of n digits, when 2 strings are equivalent if turning 1 upside down gives the other.
+A036262 Array of numbers read by upward antidiagonals, arising from Gilbreath's conjecture: leading row lists the primes; the following rows give absolute values of differences of previous row.
 A036287 a(n) = ((2^(3*(2^n))) - 1).
 A036289 a(n) = n*2^n.
 A036290 a(n) = n*3^n.
@@ -1190,6 +1273,7 @@ A036293 a(n) = n*7^n.
 A036294 a(n) = n*8^n.
 A036353 Square pentagonal numbers.
 A036354 Heptagonal square numbers.
+A036355 Fibonacci-Pascal triangle read by rows.
 A036404 a(n) = ceiling(n^2/5).
 A036405 a(n) = ceiling(n^2/7).
 A036406 a(n) = ceiling(n^2/8).
@@ -1200,6 +1284,7 @@ A036410 G.f.: (1+x^6)/((1-x)*(1-x^3)*(1-x^4)).
 A036411 9-gonal square numbers.
 A036428 Square octagonal numbers.
 A036439 a(n) = a(n-1) + prime(n-1), with a(1)=2.
+A036442 a(n) = 2^((n-1)*(n+2)/2).
 A036464 Number of ways to place two nonattacking queens on an n X n board.
 A036486 a(n) = ceiling((n^3)/2).
 A036487 a(n) = floor((n^3)/2).
@@ -1220,7 +1305,10 @@ A036548 a(n) = T(7,n), array T given by A048471.
 A036549 a(n) = T(8,n), array T given by A048471.
 A036550 a(n) = T(0,n) + T(1,n-1) + ... + T(n,0), array T given by A048471.
 A036551 a(n) = 2^(n-1)*(3^n-1) + 1.
+A036553 a(n) = phi(prime(n)) - prime(phi(n)).
 A036557 Number of multiples of 3 in 0..2^n-1 with an even sum of base-2 digits.
+A036560 StirlingS2[ n,m ] triangle summed down the columns.
+A036561 Nicomachus triangle read by rows, T(n, k) = 2^(n - k)*3^k, for 0 <= k <= n.
 A036562 a(n) = 4^(n+1) + 3*2^n + 1.
 A036563 a(n) = 2^n - 3.
 A036564 a(n) = 2^n - 45 with n>5, a(5)=1.
@@ -1270,13 +1358,17 @@ A036915 a(n) = Sum_{k=0..n} C(2*n-2*k,n-k)^2 * C(2*n,k)^2.
 A036916 a(n) = Sum_{k=0..n} binomial(2*n-2*k,n-k)^2 * binomial(n,k)^2.
 A036917 Expansion of g.f. (4/Pi^2)*EllipticK(4*x^(1/2))^2.
 A036968 Genocchi numbers (of first kind): expansion of 2*x/(exp(x)+1).
+A036969 Triangle read by rows: T(n,k) = T(n-1,k-1) + k^2*T(n-1,k), 1 < k <= n, T(n,1) = 1.
 A036973 (7*n^3+4*n^2+4*n)*binomial(2*n,n)/30.
 A036999 Restricted permutations.
+A037012 Triangle read by rows; row 0 is 0; the n-th row for n>0 contains the coefficients in the expansion of (1-x)*(1+x)^(n-1).
+A037027 Skew Fibonacci-Pascal triangle read by rows.
 A037078 In ternary expansion of n, reading from right to left, digits occur in order ...,0,1,2,0,1,2,...
 A037085 Beatty sequence for Pi^2.
 A037086 Beatty sequence for sqrt(Pi).
 A037092 Number of triples {i,j,k}, i>1, j>1, k>1, such that i*j*k < n^3.
 A037123 a(n) = a(n-1) + sum of digits of n.
+A037126 Triangle T(n,k) = prime(k) for k = 1..n.
 A037140 Convolution of natural numbers n >= 1 with Fibonacci numbers F(k), for k >= 5.
 A037141 Convolution of natural numbers n >= 1 with Fibonacci numbers F(k), for k >= -5, with F(-n)=(-1)^(n+1)*F(n);.
 A037145 Expansion of 1/((1-x^2)*(1-x^3)*(1-x^4)*(1-x^5)*(1-x^6)).
@@ -1294,6 +1386,7 @@ A037215 Expansion of ( Sum_{k>=0} k*q^(k^2) )^3.
 A037216 Expansion of ( Sum_{k>=0} k*q^(k^2) )^4.
 A037217 Expansion of ( Sum_{k>=0} k*q^(k^2) )^8.
 A037222 Decimal expansion of Pi*e^2.
+A037225 a(n) = phi(2n+1).
 A037227 If n = 2^m*k, k odd, then a(n) = 2*m+1.
 A037235 a(n) = n*(2*n^2 - 3*n + 4)/3.
 A037236 Expansion of (3+2*x^2)/(1-x)^4.
@@ -1308,12 +1401,14 @@ A037250 a(n) = n^2*(n^2 + 1)*(n-1).
 A037251 a(n) = n^3*(n^3 + 1)*(n-1).
 A037252 a(n) = n^12*(n^6 + 1)*(n^4 - 1)*(n^3 + 1)*(n-1).
 A037253 a(n) = n^12*(n^8+n^4+1)*(n^6-1)*(n^2-1).
+A037254 Triangle read by rows: T(n,k) (n >= 1, 1 <= k< = n) gives number of non-distorting tie-avoiding integer vote weights.
 A037255 For n weights, number of combinations when limited to two weights per pan.
 A037256 a(n) = n!*Sum_{i=0..n-1} (n-i)*(-2)^i/(i+1)!.
 A037267 Number of Boolean functions on n inputs with representing polynomial of max degree n.
 A037269 Expansion of (1+x^30)/((1-x^4)(1-x^5)(1-x^6)(1-x^12)).
 A037270 a(n) = n^2*(n^2 + 1)/2.
 A037293 a(n) = Sum_{i=0..2^(n-1)} binomial(2^(n-1), i)^2.
+A037306 Triangle T(n,k) read by rows: the number of compositions of n into k parts, modulo cyclic shifts.
 A037445 Number of infinitary divisors (or i-divisors) of n.
 A037451 a(n) = Fibonacci(n) * Fibonacci(2*n).
 A037458 a(1)=1; for n > 1, a(n) = n - a(n-floor(sqrt(n))).
@@ -1666,6 +1761,7 @@ A037980 a(n) = (1/16)*( binomial(4*n, 2*n) - (-1)^n*binomial(2*n, n) + (1-(-1)^n
 A037996 Decimal expansion of Pi*exp(2*Pi-Pi^2/2).
 A038039 a(n) = Sum_{d|n} (2^d*3^(n/d)).
 A038040 a(n) = n*d(n), where d(n) = number of divisors of n (A000005).
+A038048 a(n) = (n-1)! * sigma(n).
 A038051 G.f.: B(x/(1-x)) where B is g.f. of A000169.
 A038121 E.g.f.: (1 + 15*x + (45/2)*x^2 + (5/2)*x^3)/(1 - 2*x)^(13/2).
 A038122 Start with {1,2,...,n}, replace any two numbers a,b with |a^2-b^2|, repeat until single number k remains; a(n) = minimal value of k.
@@ -1673,6 +1769,7 @@ A038125 a(n) = Sum_{k=0..n} (k-n)^k.
 A038126 a(n) = floor( sqrt(2*Pi)*n ) (a Beatty sequence).
 A038129 Beatty sequence for cube root of 2.
 A038130 Beatty sequence for 2*Pi.
+A038137 Reflection of A037027: T(n,m) = U(n,n-m), m=0..n, where U is as in A037027.
 A038138 Order of n (mod 7).
 A038148 Number of 3-infinitary divisors of n: if n = Product p(i)^r(i) and d = Product p(i)^s(i), each s(i) has a digit a <= b in its ternary expansion everywhere that the corresponding r(i) has a digit b, then d is a 3-infinitary-divisor of n.
 A038152 Beatty sequence for e^Pi.
@@ -1691,16 +1788,139 @@ A038179 Result of second stage of sieve of Eratosthenes (after eliminating multi
 A038183 One-dimensional cellular automaton 'sigma-minus' (Rule 90): 000,001,010,011,100,101,110,111 -> 0,1,0,1,1,0,1,0.
 A038184 State of one-dimensional cellular automaton 'sigma' (Rule 150): 000,001,010,011,100,101,110,111 -> 0,1,1,0,1,0,0,1 at generation n, converted to a decimal number.
 A038185 One-dimensional cellular automaton 'sigma' (Rule 150).
+A038195 Triangle read by rows: T(n,k) (n >= 2, 0 <= k <= n) = number of over-all crude totals of unbranched k-5-catapolyheptagons.
 A038196 3-wave sequence starting with 1, 1, 1.
 A038197 4-wave sequence.
+A038199 Row sums of triangle T(m,n) = number of solutions to 1 <= a(1) < a(2) < ... < a(m) <= n, where gcd(a(1), a(2), ..., a(m), n) = 1, in A020921.
 A038201 5-wave sequence.
+A038207 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j).
+A038208 Triangle whose (i,j)-th entry is binomial(i,j)*2^i.
+A038210 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*4^j.
+A038212 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*6^j.
 A038213 Top line of 3-wave sequence A038196, also bisection of A006356.
+A038214 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*8^j.
+A038215 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*9^j.
+A038216 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*10^j.
+A038217 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*11^j.
+A038218 Triangle whose (i,j)-th entry is binomial(i,j)*2^(i-j)*12^j (with i, j >= 0).
+A038220 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*2^j.
+A038221 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*3^j.
+A038222 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*4^j.
 A038223 Bottom line of 3-wave sequence A038196, also bisection of A006356.
+A038224 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*6^j.
 A038225 Top line of 4-wave sequence A038197, also bisection of A006357.
+A038226 Triangle read by rows: (i,j)-th entry is binomial(i,j)*3^(i-j)*8^j.
+A038227 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*9^j.
+A038228 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*10^j.
+A038229 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*11^j.
+A038230 Triangle whose (i,j)-th entry is binomial(i,j)*3^(i-j)*12^j.
+A038231 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j).
+A038232 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*2^j.
+A038233 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*3^j.
+A038234 Triangle whose (n, k)-th entry is binomial(n, k)*4^(n - k)*4^k.
 A038235 Bottom line of 4-wave sequence A038197, also bisection of A006357.
+A038236 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*6^j.
 A038237 Second line of 4-wave sequence A038197.
+A038238 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*8^j.
+A038239 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*9^j.
+A038240 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*10^j.
+A038241 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*11^j.
+A038242 Triangle whose (i,j)-th entry is binomial(i,j)*4^(i-j)*12^j.
+A038243 Triangle whose (i,j)-th entry is 5^(i-j)*binomial(i,j).
+A038244 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*2^j.
+A038245 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*3^j.
+A038246 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*4^j.
+A038247 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*5^j.
+A038248 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*6^j.
 A038249 Third line of 4-wave sequence A038197.
+A038250 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*8^j.
+A038251 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*9^j.
+A038252 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*10^j.
+A038253 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*11^j.
+A038254 Triangle whose (i,j)-th entry is binomial(i,j)*5^(i-j)*12^j.
+A038255 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j).
+A038256 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*2^j.
+A038257 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*3^j.
+A038258 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*4^j.
+A038259 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*5^j.
+A038260 Triangle read by rows: T(n,k) = binomial(n,k)*6^(n-k)*6^k, 0<=k<=n.
 A038261 First line of 5-wave sequence A038201, also bisection of A006358.
+A038262 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*8^j.
+A038263 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*9^j.
+A038264 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*10^j.
+A038265 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*11^j.
+A038266 Triangle whose (i,j)-th entry is binomial(i,j)*6^(i-j)*12^j.
+A038268 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*2^j.
+A038269 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*3^j.
+A038270 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*4^j.
+A038271 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*5^j.
+A038272 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*6^j.
+A038273 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*7^j.
+A038274 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*8^j.
+A038275 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*9^j.
+A038276 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*10^j.
+A038277 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*11^j.
+A038278 Triangle whose (i,j)-th entry is binomial(i,j)*7^(i-j)*12^j.
+A038279 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*1^j.
+A038280 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*2^j.
+A038281 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*3^j.
+A038282 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*4^j.
+A038283 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*5^j.
+A038284 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*6^j.
+A038285 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*7^j.
+A038286 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*8^j.
+A038287 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*9^j.
+A038288 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*10^j.
+A038289 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*11^j.
+A038290 Triangle whose (i,j)-th entry is binomial(i,j)*8^(i-j)*12^j.
+A038291 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*1^j.
+A038292 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*2^j.
+A038293 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*3^j.
+A038294 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*4^j.
+A038295 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*5^j.
+A038296 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*6^j.
+A038297 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*7^j.
+A038298 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*8^j.
+A038299 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*9^j.
+A038300 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*10^j.
+A038301 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*11^j.
+A038302 Triangle whose (i,j)-th entry is binomial(i,j)*9^(i-j)*12^j.
+A038303 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*1^j.
+A038304 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*2^j.
+A038305 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*3^j.
+A038306 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*4^j.
+A038307 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*5^j.
+A038308 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*6^j.
+A038309 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*7^j.
+A038310 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*8^j.
+A038311 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*9^j.
+A038312 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*10^j.
+A038313 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*11^j.
+A038314 Triangle whose (i,j)-th entry is binomial(i,j)*10^(i-j)*12^j.
+A038315 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*1^j.
+A038316 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*2^j.
+A038317 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*3^j.
+A038318 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*4^j.
+A038319 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*5^j.
+A038320 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*6^j.
+A038321 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*7^j.
+A038322 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*8^j.
+A038323 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*9^j.
+A038324 Triangle read by rows whose (i,j)-th entry is binomial(i,j)*11^(i-j)*10^j.
+A038325 Triangle read by rows whose (i,j)-th entry is binomial(i,j)*11^(i-j)*11^j.
+A038326 Triangle whose (i,j)-th entry is binomial(i,j)*11^(i-j)*12^j.
+A038327 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*1^j.
+A038328 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*2^j.
+A038329 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*3^j.
+A038330 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*4^j.
+A038331 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*5^j.
+A038332 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*6^j.
+A038333 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*7^j.
+A038334 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*8^j.
+A038335 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*9^j.
+A038336 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*10^j.
+A038337 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*11^j.
+A038338 Triangle whose (i,j)-th entry is binomial(i,j)*12^(i-j)*12^j.
 A038339 Bottom line of 5-wave sequence A038201, also bisection of A006358.
 A038340 Second line of 5-wave sequence A038201.
 A038342 G.f.: 1/(1 - 3 x - 3 x^2 + 4 x^3 + x^4 - x^5).
@@ -1710,6 +1930,7 @@ A038387 a(n) is the smallest number such that the arithmetic mean (A) and geomet
 A038388 Let f(n) be the smallest number such that the arithmetic mean (A) and geometric mean (G) of n and f(n) are both integers; sequence gives G values.
 A038390 Bisection of A028289.
 A038391 Expansion of (x^3+2*x+1) / ((x-1)^4*(x^2+x+1)^2).
+A038455 Triangle read by rows: T(n, k) = [x^k] x*Pochhammer(n + x, n)/(n + x).
 A038458 Decimal expansion of the solution to 127^x - 113^x = 1. This is the smallest known x such that q^x - p^x = 1 for two successive primes p, q.
 A038500 Highest power of 3 dividing n.
 A038502 Remove 3's from n.
@@ -1729,6 +1950,7 @@ A038540 a(n) = number of modules with n elements over the ring of integers in th
 A038541 a(n) = number of modules with n elements over the ring of integers in the imaginary quadratic field of discriminant -20.
 A038544 a(n) = Sum_{i=0..10^n} i^3.
 A038545 a(n) = Sum_{i=0..10^n} i^10.
+A038548 Number of divisors of n that are at most sqrt(n).
 A038566 Numerators in canonical bijection from positive integers to positive rationals <= 1: arrange fractions by increasing denominator then by increasing numerator.
 A038567 Denominators in canonical bijection from positive integers to positive rationals <= 1.
 A038568 Numerators in canonical bijection from positive integers to positive rationals.
@@ -1742,7 +1964,9 @@ A038608 a(n) = n*(-1)^n.
 A038619 Smallest positive number that needs more lines when shown on a 7-segment display (digital clock) than any previous term.
 A038620 Growth function (or coordination sequence) of the infinite cubic graph corresponding to the srs net (a(n) = number of nodes at distance n from a fixed node).
 A038621 Growth function of an infinite cubic graph (number of nodes at distance <=n from fixed node).
+A038622 Triangular array that counts rooted polyominoes.
 A038631 Continued fraction expansion of Sum_{k>=1} 1/(2^k - 1).
+A038675 Triangle read by rows: T(n,k)=A(n,k)*binomial(n+k-1,n), where A(n,k) are the Eulerian numbers (A008292).
 A038702 a(n) = prime(n)^2 mod prime(n-1).
 A038707 a(n) = floor(n*(n+1/2)/2).
 A038709 a(n) = floor(n*(n+1/2)/4).
@@ -1751,11 +1975,15 @@ A038713 a(n) = n XOR (n-1), i.e., nim-sum of sequential pairs, written in binary
 A038714 Pronic numbers repeated 4 times; a(n) = floor(n/4) * ceiling((n+1)/4).
 A038715 a(n) = floor(n/4)*ceiling((n+2)/4).
 A038716 a(n) = floor(n/4)*ceiling((n+3)/4).
+A038717 Triangular array read by rows: T(n,m) = number of ways your team can score m points in n rounds of a soccer competition (loss=0 point, draw=1 point, win=3 points), for n >= 0, 0 <= m <= 3n.
 A038718 Number of permutations P of {1,2,...,n} such that P(1)=1 and |P^-1(i+1)-P^-1(i)| equals 1 or 2 for i=1,2,...,n-1.
+A038719 Triangle T(n,k) (0 <= k <= n) giving number of chains of length k in partially ordered set formed from subsets of n-set by inclusion.
 A038720 a(n) = (n+3)*n!/2.
 A038721 k=2 column of A038719.
+A038722 Take the sequence of natural numbers (A000027) and reverse successive subsequences of lengths 1,2,3,4,... .
 A038723 a(n) = 6*a(n-1) - a(n-2), n >= 2, a(0)=1, a(1)=4.
 A038725 a(n) = 6*a(n-1) - a(n-2), n >= 2, a(0)=1, a(1)=2.
+A038730 Path-counting triangular array T(i,j), read by rows, obtained from array t in A038792 by T(i,j) = t(2*i-j, j) (for i >= 1 and 1 <= j <= i).
 A038731 Number of columns in all directed column-convex polyominoes of area n+1.
 A038737 T(n,n-2), array T as in A038792.
 A038740 a(n) = T(n,n-3), array T as in A038738.
@@ -1765,8 +1993,10 @@ A038759 a(n) = ceiling(sqrt(n))*floor(sqrt(n)).
 A038760 a(n) = n - floor(sqrt(n)) * ceiling(sqrt(n)).
 A038761 a(n) = 6*a(n-1) - a(n-2), n >= 2, a(0)=1, a(1)=9.
 A038762 a(n) = 6*a(n-1) - a(n-2) for n >= 2, with a(0)=3, a(1)=13.
+A038763 Triangular matrix arising in enumeration of catafusenes, read by rows.
 A038764 a(n) = (9*n^2 + 3*n + 2)/2.
 A038765 Next-to-last diagonal of A024462.
+A038792 Rectangular array defined by T(i,1) = T(1,j) = 1 for i >= 1 and j >= 1; T(i,j) = max(T(i-1,j) + T(i-1,j-1), T(i-1,j-1) + T(i,j-1)) for i >= 2, j >= 2, read by antidiagonals.
 A038795 a(n) = T(n,n-5), array T as in A038792.
 A038797 T(n+4,n), array T as in A038792.
 A038802 Factor 2n+1 = (2^m1)*(3^m2)*(5^m3)*...; a(n) = number of initial zero exponents.
@@ -1793,16 +2023,31 @@ A039303 Number of distinct quadratic residues mod 6^n.
 A039304 Number of distinct quadratic residues mod 7^n.
 A039305 Number of distinct quadratic residues mod 8^n.
 A039306 Number of distinct quadratic residues mod 9^n.
+A039598 Triangle formed from odd-numbered columns of triangle of expansions of powers of x in terms of Chebyshev polynomials U_n(x). Sometimes called Catalan's triangle.
+A039599 Triangle formed from even-numbered columns of triangle of expansions of powers of x in terms of Chebyshev polynomials U_n(x).
+A039621 Triangle of Lehmer-Comtet numbers of 2nd kind.
 A039623 a(n) = n^2*(n^2+3)/4.
+A039649 a(n) = phi(n)+1.
+A039653 a(0) = 0; for n > 0, a(n) = sigma(n)-1.
 A039661 Decimal expansion of exp(Pi).
+A039683 Signed double Pochhammer triangle: expansion of x(x-2)(x-4)..(x-2n+2).
 A039685 Numbers m such that m^2 ends in 444.
 A039690 Ambitious numbers: numbers n with the property that if a number ends in n then it is divisible by n.
+A039692 Jabotinsky-triangle related to A039647.
 A039696 If n = Product (p_j^k_j) then a(n) = Product (p_j) + Product (k_j).
 A039697 a(n) = Sum(p_j) * Sum(k_j) where n = Product(p_j^k_j).
 A039704 a(n) = n-th prime modulo 6.
 A039716 a(n) = prime(n)!.
 A039717 Row sums of convolution triangle A030523.
 A039720 Period of n-countdown club-passing juggling pattern.
+A039755 Triangle of B-analogs of Stirling numbers of the second kind.
+A039756 Triangle of B-analogs of Stirling numbers of 2nd kind.
+A039757 Triangle of coefficients in expansion of (x-1)*(x-3)*(x-5)*...*(x-(2*n-1)).
+A039760 Triangle of D-analogs of Stirling numbers of the 2nd kind.
+A039761 Triangle of D-analogs of Stirling numbers of the 2nd kind.
+A039797 Triangle of numbers of Dyck paths.
+A039798 Triangle read by rows: numbers of Dyck paths.
+A039810 Matrix square of Stirling2 triangle A008277: 2-levels set partitions of [n] into k first-level subsets.
 A039823 a(n) = ceiling((n^2 + n + 2)/4).
 A039825 a(n) = floor((n^2 + n + 8) / 4).
 A039834 a(n+2) = -a(n+1) + a(n) (signed Fibonacci numbers) with a(-2) = a(-1) = 1; or Fibonacci numbers (A000045) extended to negative indices.
@@ -1811,5 +2056,7 @@ A039921 Continued fraction expansion of w = 2*cos(Pi/7).
 A039922 Continued fraction for root of x^5 - x - 1.
 A039923 Continued fraction for 2^(1/3) + sqrt(3).
 A039924 G.f.: Sum_{k>=0} x^(k^2)*(-1)^k/(Product_{i=1..k} 1-x^i).
+A039948 A triangle related to A000045 (Fibonacci numbers).
 A039959 Number of ways of numbering the vertices of a cube so sum of the 8 numbers is n.
 A039969 An example of a d-perfect sequence: a(n) = Catalan(n) mod 3.
+A039991 Triangle of coefficients of cos(x)^n in polynomial for cos(nx).

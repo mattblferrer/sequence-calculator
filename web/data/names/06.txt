@@ -3,6 +3,7 @@ A060006 Decimal expansion of real root of x^3 - x - 1 (the plastic constant).
 A060007 Decimal expansion of the positive real root of x^4 - x - 1.
 A060008 a(n) = 9*binomial(n,4) = 3*n*(n-1)*(n-2)*(n-3)/8.
 A060013 New record highs reached in A060000.
+A060016 Triangle T(n,k) = number of partitions of n into k distinct parts, 1 <= k <= n.
 A060018 a(n) = floor(2*sqrt(n-2)).
 A060019 a(n) = floor(2*sqrt(prime(n)-2)) where prime(n) = n-th prime.
 A060022 Expansion of (1-x-x^N)/((1-x)(1-x^2)(1-x^3)...(1-x^N)) for N = 3.
@@ -12,28 +13,40 @@ A060025 Expansion of (1-x-x^N)/((1-x)(1-x^2)(1-x^3)...(1-x^N)) for N = 6.
 A060026 Expansion of (1-x-x^N)/((1-x)(1-x^2)(1-x^3)...(1-x^N)) for N = 7.
 A060027 Expansion of (1-x-x^N)/((1-x)(1-x^2)(1-x^3)...(1-x^N)) for N = 8.
 A060028 Expansion of (1-x-x^N)/((1-x)(1-x^2)(1-x^3)...(1-x^N)) for N = 9.
+A060036 Triangular array T read by rows: T(n,k) = k^2 mod n, for k = 1,2,...,n-1, n = 2,3,...
+A060058 Triangle of numbers related to A000330 (sum of squares) and A000364 (Euler numbers).
 A060060 Third column of triangle A060058.
 A060072 a(n) = (n^(n-1) - 1)/(n-1) for n>1, a(1) = 0.
 A060073 a(n) = (n^(n-1)-1)/(n-1)^2.
+A060074 Triangle A060058 by diagonals.
+A060081 Exponential Riordan array (sech(x), tanh(x)).
+A060086 Convolution triangle A059594 with extra first column.
 A060091 Number of 4-block ordered bicoverings of an unlabeled n-set.
 A060093 Number of 5-block ordered bicoverings of an unlabeled n-set.
+A060096 Numerator of coefficients of Euler polynomials (rising powers).
+A060098 Triangle of partial sums of column sequences of triangle A060086, read by rows.
 A060099 Expansion of g.f. 1/((1-x^2)^3*(1-x)^4).
 A060100 Fifth column (m=4) of triangle A060098.
 A060101 Sixth column (m=5) of triangle A060098.
+A060102 Bisection of triangle A060098: even-indexed members of column sequences of A060098 (not counting leading zeros).
 A060103 Fourth column (m=3) of triangle A060102.
 A060104 Fifth column (m=4) of triangle A060102.
 A060105 Sixth column (m=5) of triangle A060102.
 A060106 Numbers that are congruent to {1, 4, 6, 9, 11} mod 12. The ebony keys on a piano, starting with A0 = the 0th key.
 A060107 Numbers that are congruent to {0, 2, 3, 5, 7, 8, 10} mod 12. The ivory keys on a piano, start with A0 = the 0th key.
+A060136 Square array read by antidiagonals with T(n,k)=T(n,k-1)^2+n*T(n,k-1)+1 and T(n,0)=0.
+A060137 Square array read by antidiagonals with T(n,k)=T(n,k-1)^2-n*T(n,k-1)+1 and T(n,0)=0.
 A060150 a(0) = 1; for n > 0, binomial(2n-1, n-1)^2.
 A060156 a(n) = floor(10^n/n).
 A060157 Number of permutations of [n] with 3 sequences.
 A060158 Number of permutations of [n] with 4 sequences.
 A060160 a(n) = 2^n - 1 + Fibonacci(n-1)*2^(n+1).
 A060161 a(n) = 2^n - 1 + 2*Fibonacci(n-1).
+A060162 Triangle T(n,m) with T(n,m)=T(n-1,|m-1|)+T(n-1,m)+T(n-1,m+1)-2T(n-2,m) and T(0,0)=1.
 A060163 a(n) = (n^3 + 5*n + 18)/6.
 A060182 a(0) = 1, a(1) = 5, a(2) = 13; a(n) = 2*a(n-1) + 2, n > 2.
 A060183 a(0)=1, a(n) = 100*a(n-1) + 36*n - 128.
+A060187 Triangle read by rows: Eulerian numbers of type B, T(n,k) (1 <= k <= n) given by T(n, 1) = T(n,n) = 1, otherwise T(n, k) = (2*n - 2*k + 1)*T(n-1, k-1) + (2*k - 1)*T(n-1, k).
 A060188 A column and diagonal of A060187.
 A060189 A column and diagonal of A060187 (k=3).
 A060190 A column and diagonal of A060187 (k=4).
@@ -42,7 +55,9 @@ A060196 Decimal expansion of 1 + 1/(1*3) + 1/(1*3*5) + 1/(1*3*5*7) + ...
 A060226 a(n) = n^n - n*(n-1)^(n-1).
 A060236 If n mod 3 = 0 then a(n) = a(n/3), otherwise a(n) = n mod 3.
 A060237 a(n) = n!^2 * Sum_{m=1..n}( Sum_{k=1..m} 1/(k*m) ).
+A060238 a(n) = det(M) where M is an n X n matrix with M[i,j] = lcm(i,j).
 A060242 a(n) = (2^n - 1)*(4^n - 1).
+A060281 Triangle T(n,k) read by rows giving number of labeled mappings (or functional digraphs) from n points to themselves (endofunctions) with exactly k cycles, k=1..n.
 A060294 Decimal expansion of Buffon's constant 2/Pi.
 A060295 Decimal expansion of exp(Pi*sqrt(163)).
 A060296 Number of regular convex polytopes in n-dimensional space, or -1 if the number is infinite.
@@ -60,10 +75,12 @@ A060356 Expansion of e.g.f.: -LambertW(-x/(1+x)).
 A060371 a(n) = (prime(n) - 1)! + 1.
 A060375 a(n) = (n+2)^(n+3) - n^(n+1).
 A060381 a(n) = prime(n)*prime(n+1)*...*prime(2*n-1), where prime(i) is the i-th prime.
+A060384 Number of decimal digits in n-th Fibonacci number.
 A060388 Decimal expansion of alpha(2) = Sum_{i>0} prime(i)*2^(-i^2).
 A060402 Continued fraction expansion of tanh(Pi).
 A060405 Sum of n-th Lucas number (A000032(n)) and n-th Pell number (A000129(n)).
 A060416 a(n) = n*4^n - 1, with a(0) = 1.
+A060417 Number of different decimal digits in n-th prime.
 A060422 Number of acute triangles made from vertices of a regular n-gon.
 A060423 Number of obtuse triangles made from vertices of a regular n-gon.
 A060429 a(n) = 4*prime(n)^2+1.
@@ -80,6 +97,7 @@ A060464 Numbers that are not congruent to 4 or 5 mod 9.
 A060469 Smallest positive a(n) such that number of solutions to a(n) = a(j)+a(k) j<k<n is one or less.
 A060470 Smallest positive a(n) such that number of solutions to a(n)=a(j)+a(k) j<k<n is two or less.
 A060471 Smallest positive a(n) such that number of solutions to a(n)=a(j)+a(k) j<k<n is three or less.
+A060475 Triangular array formed from successive differences of factorial numbers, then with factorials removed.
 A060482 New record highs reached in A060030.
 A060483 Number of 5-block tricoverings of an n-set.
 A060484 Number of 6-block tricoverings of an n-set.
@@ -88,13 +106,18 @@ A060493 A diagonal of A036969.
 A060494 a(n) = floor(n^4/64).
 A060497 a(n) = binomial(2^n, prime(n)).
 A060505 a(n) = floor(2^n/(n^2)).
+A060524 Triangle read by rows: T(n,k) = number of degree-n permutations with k odd cycles, k=0..n, n >= 0.
 A060530 Number of inequivalent ways to color edges of a cube using at most n colors.
 A060531 9th binomial transform of (1,0,1,0,1,...), A059841.
 A060532 Number of ways to color vertices of a heptagon using <= n colors, allowing rotations and reflections.
 A060533 Number of homeomorphically irreducible multigraphs (or series-reduced multigraphs or multigraphs without nodes of degree 2) on 3 labeled nodes.
 A060534 Number of homeomorphically irreducible multigraphs (or series-reduced multigraphs or multigraphs without nodes of degree 2) on 4 labeled nodes.
+A060538 Square array read by antidiagonals of number of ways of dividing n*k labeled items into n labeled boxes with k items in each box.
+A060539 Table by antidiagonals of number of ways of choosing k items from n*k.
+A060540 Square array read by antidiagonals downwards: T(n,k) = (n*k)!/(k!^n*n!), (n>=1, k>=1), the number of ways of dividing nk labeled items into n unlabeled boxes with k items in each box.
 A060541 a(n) = binomial(4*n,4).
 A060542 a(n) = (1/6)*multinomial(3*n;n,n,n).
+A060543 Triangle, read by antidiagonals, where T(n,k) = C(n+n*k+k, n*k+k).
 A060544 Centered 9-gonal (also known as nonagonal or enneagonal) numbers. Every third triangular number, starting with a(1)=1.
 A060545 a(n) = binomial(n^2, n)/n.
 A060546 a(n) = 2^ceiling(n/2).
@@ -105,6 +128,7 @@ A060550 a(n) is the number of distinct patterns (modulo geometric D_3-operations
 A060551 a(n) is the number of nonsymmetric patterns (no reflective, nor rotational symmetry) which may be formed by an equilateral triangular arrangement of closely packed black and white cells satisfying the local matching rule of Pascal's triangle modulo 2, where n is the number of cells in each edge of the arrangement. The matching rule is such that any elementary top-down triangle of three neighboring cells in the arrangement contains either one or three white cells.
 A060552 a(n) is the number of distinct (modulo geometric D3-operations) nonsymmetric (no reflective nor rotational symmetry) patterns which can be formed by an equilateral triangular arrangement of closely packed black and white cells satisfying the local matching rule of Pascal's triangle modulo 2, where n is the number of cells in each edge of the arrangement. The matching rule is such that any elementary top-down triangle of three neighboring cells in the arrangement contains either one or three white cells.
 A060553 a(n) is the number of distinct (modulo geometric D3-operations) patterns which can be formed by an equilateral triangular arrangement of closely packed black and white cells satisfying the local matching rule of Pascal's triangle modulo 2, where n is the number of cells in each edge of the arrangement. The matching rule is such that any elementary top-down triangle of three neighboring cells in the arrangement contains either one or three white cells.
+A060556 Bisection of triangle A060098: odd-indexed members of column sequences of A060098 (not counting leading zeros).
 A060557 Row sums of triangle A060556.
 A060558 Fifth column (m=4) of triangle A060556.
 A060560 Number of ways to color the vertices of an octagon using <= n colors, allowing rotations and reflections.
@@ -129,12 +153,16 @@ A060647 Number of alpha-beta evaluations in a tree of depth n and branching fact
 A060648 Number of cyclic subgroups of the group C_n X C_n (where C_n is the cyclic group of order n).
 A060656 a(n) = 2*a(n-1)*a(n-2)/a(n-3), with a(0)=a(1)=1.
 A060690 a(n) = binomial(2^n + n - 1, n).
+A060693 Triangle (0 <= k <= n) read by rows: T(n, k) is the number of Schröder paths from (0,0) to (2n,0) having k peaks.
+A060701 Table by antidiagonals of Mahonian numbers T(n,k): permutations of n letters with k inversions.
 A060708 The Reuleaux Triangle constant.
 A060709 Continued fraction expansion of the Reuleaux Triangle constant.
 A060719 a(0) = 1; a(n+1) = a(n) + Sum_{i=0..n} binomial(n,i)*(a(i)+1).
 A060722 a(n) = 3^(n^2).
 A060724 Number of subgroups of the group C_n X C_n (where C_n is the cyclic group of order n).
 A060725 E.g.f.: exp(-(x^5/5))/(1-x).
+A060734 Natural numbers written as a square array ending in last row from left to right and rightmost column from bottom to top are read by antidiagonals downwards.
+A060736 Array of square numbers read by antidiagonals in up direction.
 A060739 a(n) = (-1)^(n*(n-1)/2) * Product_{k=0..n-1} (n+k-1)!/((k!)^2 * (n-1-k)!).
 A060747 a(n) = 2*n - 1.
 A060757 a(n) = 4^(n^2).
@@ -161,12 +189,15 @@ A060805 Numerators of special continued fraction for 2*zeta(3).
 A060807 Numerators of ordinary continued fraction convergents for 2*zeta(3).
 A060808 Denominators of ordinary continued fraction convergents for 2*zeta(3).
 A060816 a(0) = 1; a(n) = (5*3^(n-1) - 1)/2 for n > 0.
+A060818 a(n) = 2^(n - HammingWeight(n)) = 2^(n - BitCount(n)) = 2^(n - A000120(n)).
 A060819 a(n) = n / gcd(n,4).
 A060820 a(n) = (2*n-1)^2 + (2*n)^2.
+A060821 Triangle read by rows. T(n, k) are the coefficients of the Hermite polynomial of order n, for 0 <= k <= n.
 A060822 a(n) = prime(n) + n^3 + n^2 + 4n - 1.
 A060823 4-wave sequence beginning with 2's with middles dropped.
 A060824 4-wave sequence beginning with 2s.
 A060827 3-wave sequence beginning with 2's.
+A060831 a(n) = Sum_{k=1..n} (number of odd divisors of k) (cf. A001227).
 A060834 a(n) = 6*n^2 + 6*n + 31.
 A060836 Number of permutations of n letters where exactly 5 change position.
 A060839 Number of solutions to x^3 == 1 (mod n).
@@ -205,6 +236,11 @@ A060911 E.g.f.: exp(x*exp(x*exp(x*exp(x))) + 1/2*x^2*exp(x*exp(x*exp(x)))^2).
 A060912 E.g.f.: exp(x*exp(x*exp(x*exp(x*exp(x)))) + 1/2*x^2*exp(x*exp(x*exp(x*exp(x))))^2).
 A060913 E.g.f.: exp(x*exp(x*exp(x*exp(x))) + 1/3*x^3*exp(x*exp(x*exp(x)))^3).
 A060919 Number of corners in a 4-sided fractal.
+A060920 Bisection of Fibonacci triangle A037027: even-indexed members of column sequences of A037027 (not counting leading zeros).
+A060921 Bisection of Fibonacci triangle A037027: odd-indexed members of column sequences of A037027 (not counting leading zeros).
+A060922 Convolution triangle for Lucas numbers A000032(n+1), n >= 0.
+A060923 Bisection of Lucas triangle A060922: even-indexed members of column sequences of A060922 (not counting leading zeros).
+A060924 Bisection of Lucas triangle A060922: odd-indexed members of column sequences of A060922 (not counting leading zeros).
 A060925 a(n) = 2*a(n-1) + 3*a(n-2), a(0) = 1, a(1) = 4.
 A060926 Row sums of triangle A060923 (even part of bisection of Lucas triangle).
 A060927 Row sums of triangle A060924 (odd part of bisection of Lucas triangle).
@@ -219,12 +255,16 @@ A060939 a(n) = (Sum of the first n primes) + n.
 A060943 a(n) = n!^n * Sum_{k=1..n} 1/k^n.
 A060944 a(n) = n!^2 * Sum_{k=1..n} Sum_{j=1..k} 1/j^2.
 A060945 Number of compositions (ordered partitions) of n into 1's, 2's and 4's.
+A060956 Leading digit of 3^n.
+A060959 Table by antidiagonals of generalized Fibonacci numbers: T(n,k) = T(n,k-1) + n*T(n,k-2) with T(n,0)=0 and T(n,1)=1.
 A060961 Number of compositions (ordered partitions) of n into 1's, 3's and 5's.
 A060962 Expansion of (1+x^2)*(1+x^5)/( Product_{j=1..7} (1-x^j) ).
+A060964 Table by antidiagonals where T(n,k) = n*T(n,k-1) - T(n,k-2) with T(n,0) = 2 and T(n,1) = n.
 A060968 Number of solutions to x^2 + y^2 == 1 (mod n).
 A060973 a(2*n+1) = a(n+1)+a(n), a(2*n) = 2*a(n), with a(1)=0 and a(2)=1.
 A060983 Number of primitive sublattices of index n in generic 3-dimensional lattice.
 A060984 a(1) = 1; a(n+1) = a(n) + (largest square <= a(n)).
+A060992 a(n) = Sum_{gcd(i,j) | 0 < i <= j < n and i+j = n}.
 A060995 Number of routes of length 2n on the sides of an octagon from a point to opposite point.
 A060997 Decimal representation of continued fraction 1, 2, 3, 4, 5, 6, 7, ...
 A060999 Nearest integer to (n+1)^3/9.
@@ -237,6 +277,8 @@ A061009 a(n) = -2 + Sum_{j=1..n} (-(n-1)!) mod n.
 A061021 a(n) = a(n-1)*a(n-2) - a(n-3) with a(0) = a(1) = a(2) = 3.
 A061024 a(n) = (prime(n)!)^2.
 A061025 a(n) = prime(n-1)! * prime(n)!.
+A061035 Triangle T(m,n) = numerator of 1/m^2 - 1/n^2, n >= 1, m=n,n-1,n-2,...,1.
+A061036 Triangle T(m,n) = denominator of 1/m^2 - 1/n^2, n >= 1, m=n,n-1,n-2,...,1.
 A061037 Numerator of 1/4 - 1/n^2.
 A061038 Denominator of 1/4 - 1/n^2.
 A061053 a(n) = (n+1)!*Sum_{k=0..n} C(2k, k)*B(n-k), where B(n) is n-th Bernoulli number.
@@ -263,15 +305,19 @@ A061167 a(n) = n^5 - n.
 A061170 Fourth column of Lucas bisection triangle (even part).
 A061171 One half of second column of Lucas bisection triangle (odd part).
 A061172 Third column of Lucas bisection triangle (odd part).
+A061176 Coefficients of polynomials ( (1 -x +sqrt(x))^n + (1 -x -sqrt(x))^n )/2.
+A061177 Coefficients of polynomials ( (1 -x +sqrt(x))^(n+1) - (1 -x -sqrt(x))^(n+1) )/(2*sqrt(x)).
 A061180 Fifth column (m=4) of triangle A060920 (bisection of Fibonacci triangle, even part).
 A061183 One-fourth of the fourth (m=3) column of triangle A060921 (bisection of Fibonacci triangle, odd part).
 A061190 a(n) = n^n - n.
+A061197 Table by antidiagonals T(n,k) of number of partitions of k where the largest part is less than or equal to n and where there are no more than two of any particular sized part.
 A061200 tau_5(n) = number of ordered 5-factorizations of n.
 A061206 a(n) = total number of occurrences of the consecutive pattern 1324 in all permutations of [n+3].
 A061222 a(n) = n^2 + (n + 1)^3 + (n + 2)^4.
 A061223 a(n) = n^3 + (n + 1)^4 + (n + 2)^5.
 A061224 a(n) = n^2 + (n + 1)^3 + (n + 2)^4 + (n + 3)^5.
 A061225 Numbers of the form k^3 + (k + 1)^4 + (k + 2)^5 + (k + 3)^6.
+A061228 a(1) = 2, a(n) = smallest number greater than n that is not coprime to n.
 A061233 Pierce expansion for 4 - Pi.
 A061250 a(n) = (n-2)*(n-1)^n.
 A061252 a(n) = 16^n - 15^n.
@@ -281,46 +327,73 @@ A061256 Euler transform of sigma(n), cf. A000203.
 A061263 a(n) = floor(n^3/9).
 A061278 a(n) = 5*a(n-1) - 5*a(n-2) + a(n-3) with a(1) = 1 and a(k) = 0 if k <= 0.
 A061279 a(n) = Sum_{k >= 0} 2^k * binomial(k+2,n-2*k).
+A061285 a(n) = 2^((prime(n) - 1)/2).
 A061288 Integer part of square root of n-th triangular number.
+A061290 Square array read by antidiagonals of T(n,k) = T(n-1,k) + T(n-1, floor(k/2)) with T(0,0)=1.
 A061292 a(n) = a(n-1)*a(n-2)*a(n-3) - a(n-4) for n>3 with a(0) = a(1) = a(2) = a(3) = 2.
+A061298 Table by antidiagonals of rows of sequences where each row is binomial transform of preceding row and row 1 is (1,2,1,2,1,2,1,2,...).
 A061301 a(n) = 2^(n*2^(n-1)).
+A061312 Triangle T[n,m]: T[n,-1] = 0; T[0,0] = 0; T[n,0] = n*n!; T[n,m] = T[n,m-1] - T[n-1,m-1].
 A061316 a(n) = n*(n+1)*(n^2 + n + 4)/4.
 A061317 Split positive integers into extending even groups and sum: 1+2, 3+4+5+6, 7+8+9+10+11+12, 13+14+15+16+17+18+19+20, ...
 A061318 Column 3 of A061314.
 A061319 Column 4 of A061315.
 A061322 a(n) = a(n-1) * (1 + a(n-1)/n^2) with a(0) = 2.
+A061340 a(n) = n*omega(n)^n where omega(n) is the number of distinct prime divisors of n.
 A061347 Period 3: repeat [1, 1, -2].
 A061349 Sum of antidiagonals of A060736.
 A061350 Maximal size of Aut(G) where G is a finite Abelian group of order n.
+A061356 Triangle read by rows: T(n, k) is the number of labeled trees on n nodes with maximal node degree k (0 < k < n).
 A061360 Decimal expansion of e/Pi.
 A061370 a(n) = floor(ratio of product and sum of first n numbers).
 A061382 Decimal expansion of Pi/e.
 A061389 Number of (1+phi)-divisors of n.
 A061391 a(n) = t(n,3) = Sum_{d|n} tau(d^3), where tau(n) = number of divisors of n, cf. A000005.
 A061392 a(n) = a(floor(n/3)) + a(ceiling(n/3)) with a(0) = 0 and a(1) = 1.
+A061394 Number of distinct prime factors of n-th least prime signature (A025487); also a(n)-th prime is largest prime factor of n-th least prime signature; also a(n)-th primorial number is largest primorial factor of n-th least product of primorial numbers.
 A061395 Let p be the largest prime factor of n; if p is the k-th prime then set a(n) = k; a(1) = 0 by convention.
+A061398 Number of squarefree integers between prime(n) and prime(n+1).
 A061418 a(n) = floor(a(n-1)*3/2) with a(1) = 2.
 A061419 a(n) = ceiling(a(n-1)*3/2) with a(1) = 1.
 A061420 a(n) = a(ceiling((n-1)*2/3)) + 1 with a(0) = 0.
 A061444 Decimal expansion of log(2 * Pi).
+A061452 n*bigomega(n)^n, where bigomega(n) is the number of prime divisors of n, counted with multiplicity.
 A061462 The exact power of 2 that divides the n-th Bell number (A000110). Has period 12.
 A061465 a(n) = floor(Sum_{k=1..n} sqrt(2k-1)).
+A061468 a(n) = d(n) + phi(n), where d(n) is the number of divisors (A000005) and phi(n) is Euler's totient function (A000010).
 A061489 Numbers that are Fibonacci numbers plus or minus 1.
 A061495 a(n) = lcm(3n+1, 3n+2, 3n+3).
 A061501 a(1) = 1, a(n+1) = (a(n) + n) mod 10.
+A061502 a(n) = Sum_{k<=n} tau(k)^2, where tau = number of divisors function A000005.
+A061503 a(n) = Sum_{k=1..n} tau(k^2), where tau is the number of divisors function A000005.
 A061504 a(1) = 1; for n>1, a(n) = numbers of letters in French name for a(n-1).
 A061506 a(n) = lcm(6n+2, 6n+4, 6n+6).
+A061511 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 1.
+A061512 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 2.
+A061513 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 2.
+A061514 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 3.
+A061515 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 3.
+A061516 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 4.
+A061517 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 4.
+A061518 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 5.
+A061519 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 5.
+A061520 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 6.
+A061521 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 6.
+A061522 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 7.
 A061532 Nearest integer to n^7/49.
 A061534 Expansion of (1-x^2)/(1-3*x-x^2+x^3).
 A061536 a(1) = 1 and a(n) = a(n-1) + (the number of primes <= n) for n > 1.
+A061537 Product of the unitary divisors of n: a(n) = Product_{d|n, gcd(d,n/d) = 1} d.
 A061547 Number of 132 and 213-avoiding derangements of {1,2,...,n}.
 A061550 a(n) = (2*n+1)*(2*n+3)*(2*n+5).
 A061551 Number of paths along a corridor width 8, starting from one side.
+A061554 Square table read by antidiagonals: a(n,k) = binomial(n+k, floor(k/2)).
 A061561 Trajectory of 22 under the Reverse and Add! operation carried out in base 2.
 A061566 a(n) = floor(log(n)^n).
 A061570 a(1)=0, a(2)=1, a(n)=3*n-1 for n >= 3.
 A061572 a(n) = (n!)^2 * Sum_{k=1..n} 1/(k^2*(k-1)!).
 A061573 a(n) = (n!)^2*Sum_{k=1..n} 1/k!.
+A061579 Reverse one number (0), then two numbers (2,1), then three (5,4,3), then four (9,8,7,6), etc.
 A061593 Number of ways to place 2n nonattacking kings on a 4 X 2n chessboard.
 A061594 Number of ways to place 3n nonattacking kings on a 6 X 2n chessboard.
 A061600 a(n) = n^3 - n + 1.
@@ -332,6 +405,7 @@ A061650 a(n) = n*20^(n-1).
 A061654 a(n) = (3*16^n + 2)/5.
 A061666 Continued fraction for Pi/e.
 A061667 a(n) = Fibonacci(2*n+1) - 2^(n-1).
+A061669 a(n) = n*(mu(n) + 1), where mu(n) is the Moebius function A008683.
 A061675 a(n) = floor(Pi^n + e^n).
 A061678 Continued fraction for Sum_{k>=0} 1/3^(3^k).
 A061679 Concatenation of n^3 and 7.
@@ -346,7 +420,13 @@ A061719 a(n) = Product_{k=0...n} (k!^3).
 A061722 a(n) = 10*n^2 + 7.
 A061726 If n-th triangular number (A000217(n)) is odd, multiply it by 4; if even, multiply it by 5.
 A061728 Start with (a, b) = (2, 4). The next pair (a', b') is ((b + 1) mod 10, (a + 1) mod 10) where (a, b) is the previous pair.
+A061746 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 7.
+A061747 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 8.
+A061748 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 8.
+A061749 a(0) = 1; a(n) is obtained by incrementing each digit of a(n-1) by 9.
+A061750 a(0) = 0; a(n) is obtained by incrementing each digit of a(n-1) by 9.
 A061761 a(n) = 2^n + 2*n - 1.
+A061765 a(n) = usigma(sigma(n)), where usigma(n) is the sum of unitary divisors of n (A034448) and sigma(n) is the sum of the divisors (A000203).
 A061776 Start with a single triangle; at n-th generation add a triangle at each vertex, allowing triangles to overlap; sequence gives number of triangles in n-th generation.
 A061777 Start with a single triangle; at n-th generation add a triangle at each vertex, allowing triangles to overlap; sequence gives total population of triangles at n-th generation.
 A061778 a(n) = Product_{j=0..floor(n/2)} binomial(n,j).
@@ -359,15 +439,26 @@ A061800 a(n) = n + (-1)^(n mod 3).
 A061801 a(n) = (7*6^n - 2)/5.
 A061803 Sum of n-th row of triangle of 4th powers: 1; 1 16 1; 1 16 81 16 1; 1 16 81 256 81 16 1; ... (cf. A133824).
 A061804 a(n) = 2*n*(2*n^2 + 1).
+A061810 Multiples of 3 with all odd digits.
+A061811 Multiples of 3 with all even digits.
+A061814 Multiples of 4 containing only even digits.
+A061817 Multiples of 9 containing only odd digits.
+A061818 Multiples of 2 containing only digits 0,1,2.
+A061819 Multiples of 3 containing only digits 0,1,2,3.
+A061826 Multiples of 7 containing only even digits.
 A061830 Multiples of 5 having only even digits.
 A061866 a(n) is the number of solutions to x+y+z = 0 mod 3, where 1 <= x < y < z <= n.
 A061884 a(n) = Sum_{ d | n } phi(lcm(d,n/d)), where phi(n) = Euler totient A000010.
 A061885 n + largest triangular number less than or equal to n.
 A061887 n + largest square less than or equal to n; numbers in the range [2k^2,2k^2+2k] for some k.
 A061891 a(0) = 1; for n>0, a(n) = a(n-1) if n is already in the sequence, a(n) = a(n-1) + 3 otherwise.
+A061896 Triangle of coefficients of Lucas polynomials.
 A061898 Swap each prime in factorization of n with "neighbor" prime.
 A061925 a(n) = ceiling(n^2/2) + 1.
 A061927 a(n) = n*(n+1)*(2*n+1)*(n^2+n+3)/30.
+A061929 Triangle with n >= k >= 0 where a(n,k) = 2^k*3^(n-k)*(C(n+1,0)+C(n+1,1)+...C(n+1,k)).
+A061930 Square array read by antidiagonals of T(n,k)=T(n-1,[k/2])+T(n-1,[k/3]) with T(0,0)=1.
+A061980 Square array A(n,k) = A(n-1,k) + A(n-1, floor(k/2)) + A(n-1, floor(k/3)), with A(0,0) = 1, read by antidiagonals.
 A061981 a(n) = 3^n - 2*n - 1.
 A061982 a(n) = 3^n - (n+1)*(n+2)/2.
 A061983 a(n) = 3^n - (3*n^2 + n + 2)/2.
@@ -382,7 +473,10 @@ A061997 Number of ways to place 4 nonattacking kings on an n X n board.
 A061998 Number of ways to place 5 nonattacking kings on an n X n board.
 A061999 a(n) = 2*a(n-1)^2 - 2*a(n-2)^2 with a(0) = 0, a(1) = 1.
 A062000 a(n) = a(n-1)^2 - a(n-2)^2 with a(0) = 0, a(1) = 2.
+A062001 Table by antidiagonals of n-Stohr sequences: T(n,k) is least positive integer not the sum of at most n distinct terms in the n-th row from T(n,1) through to T(n,k-1).
+A062004 a(n) = 2*n*mu(n).
 A062006 a(n) = prime(n)^n + 1.
+A062007 a(n) = mu(n)*prime(n).
 A062009 a(n) = floor(Sum_{k=1..n} sqrt(prime(k))).
 A062013 a(1) = 3, a(n) = a(n-1)^2 + 1.
 A062020 a(n) = Sum_{i=1..n} Sum_{j=1..i} (prime(i) - prime(j)).
@@ -396,6 +490,8 @@ A062039 a(0) = 1; a(n+1) = a(n) - n if a(n) > n, otherwise a(n+1) = a(n) + a(a(n
 A062042 a(1) = 2, a(n) = least number greater than a(n-1) such that a(n-1) + a(n) is a prime.
 A062046 Sum of even numbers between consecutive primes.
 A062048 a(n) = Sum_{k=1..n} floor(sqrt(prime(k))).
+A062068 a(n) = d(sigma(n)), where d(k) is the number of divisors function (A000005) and sigma(k) is the sum of divisor function (A000203).
+A062069 a(n) = sigma(d(n)), where d(k) is the number of divisors function (A000005) and sigma(k) is the sum of divisors function (A000203).
 A062074 a(n) = n^3 * 3^n.
 A062075 a(n) = n^4 * 4^n.
 A062076 a(n) = (2n-1)^n * n^(2n-1).
@@ -405,9 +501,12 @@ A062083 Continued fraction expansion of Sierpiński's Constant.
 A062089 Decimal expansion of Sierpiński's constant.
 A062092 a(n) = 2*a(n-1) - (-1)^n for n > 0, a(0)=2.
 A062098 a(n) = 7 * n!.
+A062105 Square array read by antidiagonals: number of ways a pawn-like piece (with the initial 2-step move forbidden and starting from any square on the back rank) can end at various squares on an infinite chessboard.
 A062107 Diagonal of table A062104.
 A062108 a(n) = floor(n^(3/4)).
 A062109 Expansion of g.f. ((1-x)/(1-2*x))^4.
+A062110 A(n,k) is the coefficient of x^k in (1-x)^n/(1-2*x)^n for n, k >= 0; Table A read by descending antidiagonals.
+A062111 Upper-right triangle resulting from binomial transform calculation for nonnegative integers.
 A062112 a(0)=0; a(1)=1; a(n) = a(n-1) + (3 + (-1)^n)*a(n-2)/2.
 A062113 a(0)=1; a(1)=2; a(n) = a(n-1) + a(n-2)*(3 - (-1)^n)/2.
 A062114 a(n) = 2*Fibonacci(n) - (1 - (-1)^n)/2.
@@ -418,9 +517,16 @@ A062124 Fourth column of A046741.
 A062125 Fifth column of A046741.
 A062126 Sixth column of A046741.
 A062127 Seventh column of A046741.
+A062137 Coefficient triangle of generalized Laguerre polynomials n!*L(n,3,x) (rising powers of x).
+A062138 Coefficient triangle of generalized Laguerre polynomials n!*L(n,5,x)(rising powers of x).
+A062139 Coefficient triangle of generalized Laguerre polynomials n!*L(n,2,x) (rising powers of x).
+A062140 Coefficient triangle of generalized Laguerre polynomials n!*L(n,4,x) (rising powers of x).
+A062145 Triangle read by rows: T(n, k) = [z^k] P(n, z) where P(n, z) = Sum_{k=0..n} binomial(n, k) * Pochhammer(n - k + c, k) * z^k / k! and c = 4.
 A062157 a(n) = 0^n - (-1)^n.
 A062158 a(n) = n^3 - n^2 + n - 1 = (n-1) * (n^2 + 1).
 A062159 a(n) = n^5 - n^4 + n^3 - n^2 + n - 1.
+A062160 Square array T(n,k) = (n^k - (-1)^k)/(n+1), n >= 0, k >= 0, read by falling antidiagonals.
+A062169 Triangle T(n, k) = k! mod n for n >= 1, 1 <= k <= n.
 A062173 a(n) = 2^(n-1) mod n.
 A062174 a(n) = 3^(n-1) mod n.
 A062175 a(n) = 4^(n-1) mod n.
@@ -430,6 +536,8 @@ A062186 a(n) = a(n-1) - a(floor(n/2)), with a(1)=1.
 A062187 a(n+1) = a(n) - a(floor(n/2)), with a(0)=0, a(1)=1.
 A062188 a(n+1) = a(n) + a(floor(n/2)), with a(0)=0, a(1)=1.
 A062189 a(n) = 2 * 3^(n-2)*n*(1+2*n).
+A062190 Coefficient triangle of certain polynomials N(5; m,x).
+A062196 Triangle read by rows, T(n, k) = binomial(n, k)*binomial(n + 2, k).
 A062198 Sum of first n semiprimes.
 A062200 Number of compositions of n such that two adjacent parts are not equal modulo 2.
 A062206 a(n) = n^(2n).
@@ -444,17 +552,30 @@ A062244 McKay-Thompson series of class 36B for the Monster group.
 A062245 Expansion of Hauptmodul for group G'_{27|3}.
 A062246 McKay-Thompson series of class 27c for the Monster group.
 A062248 Expansion of a Schwarzian ({f_{27|3}, tau} / (4*Pi)^2) in powers of q^3.
+A062249 a(n) = n + d(n), where d(n) = number of divisors of n, cf. A000005.
 A062258 Number of (0,1)-strings of length n not containing the substring 0100100.
+A062264 Coefficient triangle of certain polynomials N(4; m,x).
+A062275 Array A(n, k) = n^k * k^n, n, k >= 0, read by antidiagonals.
 A062276 a(n) = floor(n^(n+1) / (n+1)^n).
 A062278 a(n) = floor(3^n / n^3).
+A062283 Square array read by descending antidiagonals: T(n,k) = floor(n^k/k^n).
 A062317 Numbers k such that 5*k-1 is a perfect square.
 A062318 Numbers of the form 3^m - 1 or 2*3^m - 1; i.e., the union of sequences A048473 and A024023.
+A062319 Number of divisors of n^n, or of A000312(n).
 A062321 a(1) = 1; a(n) = gcd {n*(n+1), a(n-1) * (a(n-1) + 1)} for n > 1.
+A062323 Triangle with a(n,n)=1, a(n,k)=(n-1)*a(n-1,k)+a(n-2,k) for n>k.
 A062327 Number of divisors of n over the Gaussian integers.
+A062344 Triangle of binomial(2*n, k) with n >= k.
 A062346 Consider 2n tennis players; a(n) is the number of matches needed to let every possible pair play each other.
+A062348 a(n) = n! / (number of distinct prime divisors of n).
+A062349 a(n) = n! / (number of prime divisors of n, counted with multiplicity).
 A062354 a(n) = sigma(n)*phi(n).
 A062355 a(n) = d(n) * phi(n), where d(n) is the number of divisors function.
+A062356 a(n) = floor(n/phi(n)).
+A062358 a(n) = n! / d(n), where d(n) is the number of divisors of n.
+A062359 a(n) = floor(n!/sigma(n)).
 A062360 a(n) = floor(e^(n*Pi)).
+A062362 a(n) = floor of Sum_{ d divides n } phi(d)/d.
 A062363 a(n) = Sum_{d|n} d!.
 A062367 Multiplicative with a(p^e) = (e+1)*(e+2)*(2*e+3)/6.
 A062368 Multiplicative with a(p^e) = (e+1)*(e+2)*(4*e+3)/6.
@@ -471,6 +592,8 @@ A062394 a(n) = 6^n + 1.
 A062395 a(n) = 8^n + 1.
 A062396 a(n) = 9^n + 1.
 A062397 a(n) = 10^n + 1.
+A062401 a(n) = phi(sigma(n)).
+A062402 a(n) = sigma(phi(n)).
 A062411 a(n) = (-1)^(p-1)*(p-1)! + 1 where p = prime(n).
 A062412 a(n) = Sum_{k=1..n} (k^n + (prime(k) - 1)^n).
 A062415 Integer part of log(n)^(n - 1).
@@ -480,9 +603,14 @@ A062457 a(n) = prime(n)^n.
 A062458 Nearest integer to (n+1)^(n+1)/n^n.
 A062460 Nearest integer to log(n)^n.
 A062481 a(n) = n^prime(n).
+A062501 Number of distinct prime divisors of the nonprimes (including 1).
+A062502 Number of prime divisors (with repetition) of the nonprimes (including 1).
 A062508 a(n) = 3^(2*n) + 7.
+A062509 a(n) = n^omega(n).
 A062510 a(n) = 2^n + (-1)^(n+1).
 A062511 a(n) = round(exp(n * Pi)).
+A062513 Product of unitary divisors of n is divided by n^(number of distinct prime factors).
+A062534 Table by antidiagonals of coefficient of x^k in expansion of 1/((1+x)^2*(1-x)^n).
 A062539 Decimal expansion of the lemniscate constant or Gauss's constant.
 A062540 Continued fraction for the Lemniscate constant or Gauss's constant.
 A062541 a(n) = floor(Pi^n * e^n).
@@ -494,29 +622,40 @@ A062546 Decimal expansion of the second Du Bois-Reymond constant.
 A062547 a(n) is least odd integer not a partial sum of 1, 3, ..., a(n-1).
 A062550 a(n) = Sum_{k = 1..2n} floor(2n/k).
 A062561 a(n) = 3*binomial(2*n, n-1).
+A062562 a(n) = Sum_{k=1..n} mu(k)*sigma(k).
+A062563 a(n) = Sum_{k=1..n} d(k)* mu(k), where d(k) is the number of divisors function.
 A062570 a(n) = phi(2*n).
+A062627 a(n) = mu(n) * Catalan(n).
+A062707 Table by antidiagonals of n*k*(k+1)/2.
 A062708 Write 0,1,2,3,4,... in a triangular spiral; then a(n) is the sequence found by reading the terms along the line from 0 in the direction 0,2,...
 A062709 a(n) = 2^n + 3.
+A062715 Triangle T(i,j) (i >= -1, -1<=j<=i) whose (i,j)-th entry is 1 if j=-1 otherwise binomial(i,j)*2^(i-j).
 A062717 Numbers m such that 6*m+1 is a perfect square.
 A062722 a(n) = ceiling(n/3)*round(n/4).
 A062723 Least common multiple (LCM) of the first n+1 terms of A000792.
 A062724 a(n) = floor(phi^n) + 1, where phi = (1 + sqrt(5))/2.
 A062725 Write 0, 1, 2, 3, 4, ... in a triangular spiral, then a(n) is the sequence found by reading the terms along the line from 0 in the direction 0, 7, ...
 A062728 Second 11-gonal (or hendecagonal) numbers: a(n) = n*(9*n+7)/2.
+A062731 Sum of divisors of 2*n.
 A062741 3 times pentagonal numbers: 3*n*(3*n-1)/2.
+A062745 Generalized Catalan array FS(3; n,r).
 A062748 Fourth column (r=3) of FS(3) staircase array A062745.
 A062749 Sixth column (r=5) of FS(3) staircase array A062745.
 A062756 Number of 1's in ternary (base-3) expansion of n.
+A062758 Product of squares of divisors of n.
 A062765 a(n) = n*(n-1)*(n-3)*(n-5).
 A062769 Smallest number m such that the continued fraction expansion of sqrt(m) has period 2n + 1.
 A062771 Order of automorphism group of the group C_n X C_2 (where C_n is the cyclic group with n elements).
 A062775 Number of Pythagorean triples mod n: total number of solutions to x^2 + y^2 = z^2 mod n.
+A062777 a(n) = 2^n - mu(n).
 A062779 a(n) = 2*n*(2*n)!.
 A062781 Number of arithmetic progressions of four terms and any mean which can be extracted from the set of the first n positive integers.
 A062782 a(n) = (n^2)! / (n^n).
 A062783 a(n) = 3*n*(4*n-1).
 A062786 Centered 10-gonal numbers.
 A062788 Squares of the form 5k*(k-1)+1.
+A062790 Moebius transform of the cototient function A051953.
+A062791 Moebius transform of A001405 (binomial(n, floor(n/2))).
 A062803 Number of solutions to x^2 == y^2 (mod n).
 A062805 a(n) = Sum_{i=1..n} i*n^(n-i).
 A062806 a(n) = Sum_{i=1..n} i*n^i.
@@ -526,8 +665,13 @@ A062809 a(n) = Sum_{i=1..n} (n - i)^(1 + i).
 A062813 a(n) = Sum_{i=0..n-1} i*n^i.
 A062814 a(n) = Sum_{i=0..n-1} i * (n - i)^(n - i).
 A062815 a(n) = Sum_{i=1..n} i^(i+1).
+A062816 a(n) = phi(n)*tau(n) - 2n = A000010(n)*A000005(n) - 2*n.
 A062817 a(n) = Sum_{i=0..n} i^(n - i)*(n - i)^i.
+A062821 Number of divisors of totient of n.
+A062822 Sum of divisors of the squarefree numbers: sigma(A005117(n)).
 A062828 a(n) = gcd(2n, n(n+1)/2).
+A062830 a(n) = #{ 0 <= k <= n : K(n, k) = 0 } where K(n, k) is the Kronecker symbol. This is the number of integers 0 <= k <= n that are not coprime to n.
+A062838 Cubes of squarefree numbers.
 A062839 a(n) = floor((prime(n-1)+prime(n+1))/2).
 A062882 a(n) = (1 - 2*cos(Pi/9))^n + (1 + 2*cos(Pi*2/9))^n + (1 + 2*cos(Pi*4/9))^n.
 A062883 (1-2*cos(1/11*Pi))^n+(1+2*cos(2/11*Pi))^n+(1-2*cos(3/11*Pi))^n+(1+2*cos(4/11*Pi))^n+(1-2*cos(5/11*Pi))^n.
@@ -538,15 +682,22 @@ A062947 a(n) = binomial(n,floor(n/7)).
 A062949 Multiplicative with a(p^e) = ((e+1)*p^(e+1)-(e+2)*p^e+1)/(p-1).
 A062952 Multiplicative with a(p^e) = (p^(2*e+2)-p^(e+1)-p^e+p)/(p^2-1).
 A062953 Multiplicative with a(p^e) = -p.
+A062955 a(n) = phi(n^2) - phi(n) = (n-1) * phi(n).
 A062966 a(n) = C(3+n, n) + C(4+n, n) + C(5+n, n) + C(6+n, n).
+A062967 a(n) = 2*(sigma(n)-n-1)+1, where sigma = A000203, sum of divisors of n.
+A062968 a(n) = n + 1 - d(n), where d(n) is the number of divisors function.
 A062970 a(n) = 1 + Sum_{j=1..n} j^j.
 A062971 a(n) = (2*n)^n.
 A062978 Continued fraction for Pi * (1 + sqrt 5)/2.
 A062979 Continued fraction for 2^sqrt(2), A007507.
 A062980 a(0) = 1, a(1) = 5; for n > 1, a(n) = 6*n*a(n-1) + Sum_{k=1..n-2} a(k)*a(n-k-1).
+A062981 a(n) = n^phi(n).
 A062988 a(n) = binomial(n+6,5) - 1.
 A062989 a(n) = binomial(n+6, 6) - n - 1.
 A062990 Eighth column (r=7) of FS(5) staircase array A062985.
+A062991 Coefficient triangle for certain polynomials N(2; n,x) (rising powers of x).
+A062993 A triangle (lower triangular matrix) composed of Pfaff-Fuss (or Raney) sequences.
+A063007 T(n,k) = binomial(n,k)*binomial(n+k,k), 0 <= k <= n, triangle read by rows.
 A063014 Number of solutions to n^2 = b^2 + c^2 (with c >= b >= 0).
 A063017 a(n) = Catalan(n)*(3^(n+1) - 2^(n+1) + 1)/2.
 A063018 Reversion of x - x^2 - x^3 - x^4.
@@ -566,6 +717,11 @@ A063031 Reversion of y - y^2 - y^3 - y^4 + y^5.
 A063032 Reversion of y - y^2 - y^3 + y^4 + y^5.
 A063033 Reversion of y - y^2 + y^4.
 A063034 Reversion of y - y^2 + y^4 + y^5.
+A063038 a(n) = floor(n*sqrt(n)) - d(n), where d(n) is the number of divisors function.
+A063070 a(n) = phi(n) - d(n), where d(n) is the number of divisors function (A000005).
+A063077 a(n) = phi(n^2 + 1) - 2n.
+A063085 a(n) = usigma(n) - (phi(n) + d(n)), where usigma(n) is the sum of the unitary divisors of n and d(n) is the number of divisors of n.
+A063088 a(n) = Sum_{k=1..n} phi(k) - Sum{k=1..n} d(k), where d() is the number of divisors function.
 A063092 a(0)=1, a(1)=2 and, for n>1, a(n) = a(n-1) + 11*a(n-2).
 A063093 Dimension of the space of weight 2n cusp forms for Gamma_0( 25 ).
 A063097 Dimension of the space of weight 2n cusp forms for Gamma_0( 29 ).
@@ -635,9 +791,11 @@ A063245 Dimension of the space of weight 2n cuspidal newforms for Gamma_0( 98 ).
 A063246 Dimension of the space of weight 2n cuspidal newforms for Gamma_0( 99 ).
 A063249 Doubly hexagonal numbers.
 A063258 a(n) = binomial(n+5,4) - 1.
+A063260 Sextinomial (also called hexanomial) coefficient array.
 A063262 Eighth column (k=7) of sextinomial array A063260.
 A063263 Ninth column (k=8) of sextinomial array A063260.
 A063264 Tenth column (k=9) of sextinomial array A063260.
+A063265 Septinomial (also called heptanomial) coefficient array.
 A063267 Eighth column (k=7) of septinomial array A063265.
 A063270 a(n) = 9^(2*n) + 1.
 A063276 Dimension of the space of weight n cuspidal newforms for Gamma_1( 3 ).
@@ -740,6 +898,7 @@ A063372 Dimension of the space of weight n cuspidal newforms for Gamma_1( 99 ).
 A063373 Dimension of the space of weight n cuspidal newforms for Gamma_1( 100 ).
 A063374 a(n) = Fibonacci(n!).
 A063376 a(-1) = 1; for n >= 0, a(n) = 2^n + 4^n = 2^n*(1 + 2^n).
+A063394 Border sum triangle, read by rows: Let T(n,0)=T(n,n)=1. In general T(n,m) is the sum of the elements (apart from T(n,m) itself) in the border of the rectangle with vertices T(0,0), T(n-m,0), T(n,m) and T(m,m).
 A063396 T(3,n) with T(n,m) as in A063394.
 A063397 T(4,n) with T(n,m) as in A063394.
 A063398 T(5,n) with T(n,m) as in A063394.
@@ -749,6 +908,7 @@ A063404 a(0)=1; a(1)=1; a(2)=1; a(n) = a(n-1) + (1 + a(n-2))*(1 + a(n-3)).
 A063417 Ninth column (k=8) of septinomial array A063265.
 A063436 Write 1, 2, 3, 4, ... counterclockwise in a hexagonal spiral around 0 starting left down, then a(n) is the sequence found by reading from 0 in the vertical upward direction.
 A063438 a(n) = floor((n+1)*Pi) - floor(n*Pi).
+A063439 a(n) = phi(n)^phi(n).
 A063441 a(n) = sigma(n) * mu(n).
 A063445 Moebius transform of f(x) = EulerPhi(x^2) function (A002618).
 A063447 Continued fraction for Pi * sqrt(2).
@@ -776,6 +936,7 @@ A063498 Number of atoms in cluster of n layers around C_60.
 A063503 Continued fraction for e^Pi - Pi^e (A063504 = A039661 - A059850).
 A063504 Decimal expansion of e^Pi - Pi^e.
 A063511 a(n) = a(floor(sqrt(n))) * 2.
+A063514 a(n) = sigma(n) mod phi(n).
 A063521 a(n) = n*(7*n^2-4)/3.
 A063522 a(n) = n*(5*n^2 - 3)/2.
 A063523 a(n) = n*(8*n^2 - 5)/3.
@@ -785,10 +946,16 @@ A063636 a(n) = floor((1287/545)^n).
 A063650 Number of ways to tile a 6 X n rectangle with 1 X 1 and 2 X 2 tiles.
 A063651 Number of ways to tile a 7 X n rectangle with 1 X 1 and 2 X 2 tiles.
 A063652 Number of ways to tile an 8 X n rectangle with 1 X 1 and 2 X 2 tiles.
+A063656 Numbers k such that the truncated square root of k is equal to the rounded square root of k.
+A063657 Numbers whose truncated square root is unequal to rounded square root.
+A063658 The number of integers m in [1..n] for which gcd(m,n) is divisible by a square greater than 1.
 A063659 The number of integers m in [1..n] for which gcd(m,n) is not divisible by a square greater than 1.
 A063694 Remove odd-positioned bits from the binary expansion of n.
 A063727 a(n) = 2*a(n-1) + 4*a(n-2), a(0)=1, a(1)=2.
 A063733 A variant of Recamán's sequence: a(0)=1, a(n) = a(n-1)-(n-1) if positive and new, else a(n) = a(n-1)+(n-1).
+A063736 To get a(n), the pattern of the possible squarefree triple (4n+1, 4n+2, 4n+3) is coded as follows: compute A008966(x) getting one of {000, 001, 010, 011, 100, 101, 110, 111} and convert from binary.
+A063749 a(n) = floor(d(n)*(n+1)/2) - sigma(n), where d = A000005, sigma = A000203.
+A063754 Dirichlet convolution of totient and cototient.
 A063757 Expansion of g.f. (1+3*x+2*x^2)/((1-x)*(1-2*x^2)).
 A063758 a(0)=1, a(n) = 2*Fibonacci(n+4) - 6.
 A063759 Spherical growth series for modular group.
@@ -806,20 +973,30 @@ A063823 Expansion of g.f. (1 - 2*x^2 - 3*x^3)/((1 - x^3)*(1 - 2*x)).
 A063827 a(n) = round(sqrt(a(n-2)^2 + a(n-1)^2)) with a(0) = 1 and a(1) = 2.
 A063842 Number of colorings of K_4 using at most n colors.
 A063843 Number of n-multigraphs on 5 nodes.
+A063845 a(n) = sigma(usigma(n)), where usigma(n) is the sum of unitary divisors of n (A034448) and sigma(n) is the sum of the divisors (A000203).
 A063882 a(n) = a(n - a(n - 1)) + a(n - a(n - 4)), with a(1) = ... = a(4) = 1.
 A063896 a(n) = 2^Fibonacci(n) - 1.
 A063914 Odd numbers interlaced with numbers 3m+2.
 A063915 Expansion of g.f. (1 + Sum_{ i >= 0 } 2^i*x^(2^(i+1)-1)) / (1-x)^2.
 A063916 G.f.: (1 + Sum_{ i >= 0 } 2^i*x^(2^(i+1)-1)) / (1-x)^3.
 A063920 Numbers k such that k = 2*phi(k) + phi(phi(k)).
+A063929 Radius of A-excircle of Pythagorean triangle with a = (n+1)^2 - m^2, b = 2*(n+1)*m and c = (n+1)^2 + m^2.
+A063930 Radius of B-excircle of Pythagorean triangle with a=(n+1)^2-m^2, b=2*(n+1)*m and c=(n+1)^2+m^2.
 A063941 a(n) = 17*39^n.
 A063942 Follow k with k-1 and k-2.
 A063945 Number of nonnegative integers with n digits.
+A063958 Sum of the non-unitary prime divisors of n: sum of those prime divisors for which the exponent in the prime factorization exceeds 1.
+A063960 Sum of non-unitary prime divisors of n!: sum of those prime divisors for which the exponent in the prime factorization exceeds 1.
+A063967 Triangle read by rows, T(n,k) = T(n-1,k) + T(n-2,k) + T(n-1,k-1) + T(n-2,k-1) and T(0,0) = 1.
 A064008 a(n) = (10^n - 1)/9*prime(n).
 A064017 Number of ternary trees (A001764) with n nodes and maximal diameter.
 A064027 a(n) = (-1)^n*Sum_{d|n} (-1)^d*d^2.
+A064030 Product of unitary divisors of n!.
+A064031 Product of non-unitary divisors of n!.
 A064038 Numerator of average number of swaps needed to bubble sort a string of n distinct letters.
 A064043 Number of length 3 walks on an n-dimensional hypercubic lattice starting at the origin and staying in the nonnegative part.
+A064044 Square array read by antidiagonals of number of length k walks on an n-dimensional hypercubic lattice starting at the origin and staying in the nonnegative part.
+A064045 Square array read by antidiagonals of number of length 2k walks on an n-dimensional hypercubic lattice starting and finishing at the origin and staying in the nonnegative part.
 A064046 Number of length 6 walks on an n-dimensional hypercubic lattice starting and finishing at the origin and staying in the nonnegative part.
 A064051 a(n) = 2*prime(n)^2 - prime(n+1)^2.
 A064054 Tenth column of trinomial coefficients.
@@ -827,6 +1004,7 @@ A064058 Ninth column of quintinomial coefficients.
 A064059 Seventh column of Catalan triangle A009766.
 A064061 Eighth column of Catalan triangle A009766.
 A064084 A multiplicative version of 2^n - 1 (A000225).
+A064094 Triangle composed of generalized Catalan numbers.
 A064096 Fifth diagonal of triangle A064094.
 A064098 a(n+1) = (a(n)^2 + a(n-1)^2)/a(n-2), with a(1) = a(2) = a(3) = 1.
 A064100 a(n) = n * (100^n - 1)/99.
@@ -834,6 +1012,8 @@ A064108 a(n) = (20^n - 1)/19.
 A064169 Numerator - denominator in n-th harmonic number, 1 + 1/2 + 1/3 + ... + 1/n.
 A064170 a(1) = 1; a(n+1) = product of numerator and denominator in Sum_{k=1..n} 1/a(k).
 A064179 Infinitary version of Moebius function: infinitary MoebiusMu of n, equal to mu(n) iff mu(n) differs from zero, else 1 or -1 depending on whether the sum of the binary digits of the exponents in the prime decomposition of n is even or odd.
+A064189 Triangle T(n,k), 0 <= k <= n, read by rows, defined by: T(0,0)=1, T(n,k)=0 if n < k, T(n,k) = T(n-1,k-1) + T(n-1,k) + T(n-1,k+1).
+A064190 Triangle T(n,k) generalizing the tangent numbers.
 A064194 a(2n) = 3*a(n), a(2n+1) = 2*a(n+1)+a(n), with a(1) = 1.
 A064195 a(n) = 3*(n-2)*(n-3)*(3*n^2-9)*(3*n^2-9*n-5)/2.
 A064197 a(n) = 27*(n-1)*(n-2)*(n-3)*(3*n-8)/2.
@@ -844,26 +1024,33 @@ A064201 9 times octagonal numbers: a(n) = 9*n*(3*n-2).
 A064202 a(n) = n*(n+1)*(n+2)*(2*n^3 + 6*n^2 + 7*n - 3)/36.
 A064203 a(n) = n*(n^2 - 1)*(n+2)*(2*n^5 + 14*n^4 + 49*n^3 + 91*n^2 + 90*n + 18)/324.
 A064204 a(n) = 280*binomial(n+4,9) + 280*binomial(n+4,8) + 105*binomial(n+3,7) + 77*binomial(n+3,6) + 43*binomial(n+2,5) - 16*binomial(n+2,4) + 20*binomial(n+1,3) - floor(n*(n^2 - 1)*(n^2 - 4)*(n-3)/360).
+A064212 a(n) = sigma(n) + usigma(n) = A000203(n) + A034448(n).
+A064216 Replace each p^e with prevprime(p)^e in the prime factorization of odd numbers; inverse of sequence A048673 considered as a permutation of the natural numbers.
 A064223 a(1) = 1; a(n+1) = a(n) + number of decimal digits of a(n) for n > 0.
 A064225 a(n) = (9*n^2 + 5*n + 2)/2.
 A064226 a(n) = (9*n^2 + 13*n + 6)/2.
 A064263 a(n) = 11*n mod 30.
 A064264 a(n) = 19*n mod 30.
 A064268 a(n) = (a(n-1) * a(n-6) + 2 * a(n-3) * a(n-4)) / a(n-7). a(1) = ... = a(7) = 1. Somos-7 variation.
+A064282 Triangle read by rows: T(n,k) = binomial(3n+3, k)*(n-k+1)/(n+1).
 A064302 Sixth diagonal of triangle A064094.
 A064303 Seventh diagonal of triangle A064094.
 A064304 Eighth diagonal of triangle A064094.
 A064305 Ninth diagonal of triangle A064094.
+A064308 Product of two triangular matrices C*S2.
+A064319 Triangle with a(n,1) = n and a(n,k) = a(n,k-1) * a(n-1,k-1).
 A064320 a(n) = Product_{j=1..n} j^C(n-1,j-1).
 A064321 a(n) = n*(n-1)^3*(n-2)^3*(n-3).
 A064322 Triply triangular numbers.
 A064323 a(n) = a(n-1)+ceiling(a(n-2)/2) with a(0)=0, a(1)=1.
 A064324 a(n) = a(n-1) + floor(a(n-2)/2) with a(0)=1, a(1)=2.
+A064334 Triangle composed of generalized Catalan numbers.
 A064335 a(n) = 6*(2*n)!/(n+2).
 A064349 Generating function: 1/((1-x)*(1-x^2)^2*(1-x^3)^3*(1-x^4)^4).
 A064350 a(n) = (3*n)!/n!.
 A064352 a(n) = (3*n)!/(2*n)!.
 A064365 a(0) = 0; thereafter a(n) = a(n-1)-prime(n) if positive and new, otherwise a(n) = a(n-1)+prime(n), where prime(n) is the n-th prime.
+A064366 a(n) = binomial(sigma(n), phi(n)).
 A064367 a(n) = 2^n mod prime(n).
 A064378 a(0) = 2, a(n) = 2^(n+1)*(n-1)! (n >= 1).
 A064385 a(n) = 2*5^n - 3.
@@ -889,6 +1076,7 @@ A064549 a(n) = n * Product_{primes p|n} p.
 A064551 Ado [Simone Caramel]'s function: a(0) = 1, a(n) = a(n-1) + 2*(Fibonacci(n+1)-n), n > 0.
 A064553 a(1) = 1, a(prime(i)) = i + 1 for i > 0 and a(u * v) = a(u) * a(v) for u, v > 0.
 A064558 a(n) = A064553(A064553(n)).
+A064580 Triangle associated with rooted trees with a degree constraint (A036765).
 A064582 Real half-period for the Weierstrass elliptic function with invariants g2=0, g3=1.
 A064583 a(n) = n^4*(n^4+1)*(n^2-1).
 A064584 Order of twisted group 2G2(3^(2*n + 1)).
@@ -911,9 +1099,11 @@ A064659 a(n) = round(prime(n) - n*log(n)).
 A064661 a(n) = n - floor( prime(n)/log(prime(n)) ).
 A064662 a(n) = n - round( prime(n)/log(prime(n)) ).
 A064663 a(n) = n - ceiling( prime(n)/log(prime(n)) ).
+A064670 Triangle T(n,k) (1 <= k <= n) where the first column (T(n,1)) is the sequence of secant numbers A000364.
 A064680 Halve every even number, double every odd number.
 A064686 a(n) = number of n-digit base-3 biquams.
 A064694 Add column entries of the table with rows (1,2,0,0...), (0,3,4,5,0,0...), (0,0,6,7,8,9,0,0...), (0,0,0,10,11,12,13,14,0,0...), ...
+A064741 Length of A064743(n); Index of the largest prime factor of the n-th term of EKG-sequence.
 A064746 a(n) = n*8^n + 1.
 A064747 a(n) = n*9^n + 1.
 A064748 a(n) = n*10^n + 1.
@@ -933,6 +1123,7 @@ A064763 a(n) = 28*n^2.
 A064767 Order of automorphism group of the group C_n X C_n X C_n (where C_n is the cyclic group of order n).
 A064796 Largest integer m such that every permutation (p_1, ..., p_n) of (1, ..., n) satisfies p_i * p_{i+1} >= m for some i, 1 <= i <= n, where p_{n+1} = p_1.
 A064799 Sum of n-th prime number and n-th composite number.
+A064800 n plus the number of its prime factors: a(n) = n + A001222(n).
 A064803 Number of subgroups of the group C_n X C_n X C_n (where C_n is the cyclic group of order n).
 A064806 a(n) = n + digital root of n.
 A064808 a(n) is the (n+1)st (n+2)-gonal number.
@@ -955,6 +1146,7 @@ A064853 Decimal expansion of the Lemniscate constant.
 A064854 a(n) = ((5^n mod 4^n) mod 3^n) mod 2^n.
 A064855 a(n) = (((6^n mod 5^n) mod 4^n) mod 3^n) mod 2^n.
 A064860 Period of continued fraction for sqrt(7)*n.
+A064861 Triangle of Sulanke numbers: T(n,k) = T(n,k-1) + a(n-1,k) for n+k even and a(n,k) = a(n,k-1) + 2*a(n-1,k) for n+k odd.
 A064862 Period of continued fraction for sqrt(10)*n.
 A064863 Period of continued fraction for sqrt(11)*n.
 A064864 Period of continued fraction for sqrt(13)*n.
@@ -962,8 +1154,11 @@ A064867 The minimal number which has multiplicative persistence 3 in base n.
 A064868 The minimal number which has multiplicative persistence 4 in base n.
 A064887 Period of continued fraction for sqrt(14)*n.
 A064897 Period of continued fraction for sqrt(15)*n.
+A064911 If n is semiprime (or 2-almost prime) then 1 else 0.
 A064912 Period of continued fraction for sqrt(17)*n.
 A064913 Period of continued fraction for sqrt(19)*n.
+A064916 a(n) = n/lpf(n) + lpf(n) - 1, where lpf = A020639 = least prime factor.
+A064920 a(n) = n/gpf(n) + gpf(n) - 1, where gpf = A006530 = greatest prime factor.
 A064925 Period of continued fraction for sqrt(21)*n.
 A064926 Period of continued fraction for sqrt(22)*n.
 A064927 Period of continued fraction for sqrt(23)*n.
@@ -973,14 +1168,18 @@ A064971 a(n) = n*usigma(n), where usigma(n) is the sum of unitary divisors of n 
 A064987 a(n) = n*sigma(n).
 A064988 Multiplicative with a(p^e) = prime(p)^e.
 A064989 Multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p.
+A064992 a(n) = usigma(n+1) - usigma(n), where usigma(n) is the sum of unitary divisors of n (A034448).
 A064999 Partial sums of sequence (essentially A002378): 1, 2, 6, 12, 20, 30, 42, 56, 72, 90, ...
 A065018 a(n) = Sum_{d|n} sigma(d)^2.
 A065019 Let phi be the golden number {1+sqrt(5)}/2 (A001622), let phi(n) be the number phi written in base 10 but truncated to n decimal digits. Sequence gives number of 1's at the beginning of the continued fraction expansion of phi(n).
 A065033 1 appears three times, other numbers twice.
 A065034 a(n) = Lucas(2*n) + 1.
 A065035 a(n+1) = a(n)^2 + 3*a(n) + 1.
+A065040 Triangle read by rows: T(m,k) = exponent of the highest power of 2 dividing the binomial coefficient binomial(m,k).
+A065043 Characteristic function of the numbers with an even number of prime factors (counted with multiplicity): a(n) = 1 if n = A028260(k) for some k then 1 else 0.
 A065045 Continued fraction expansion of the constant Product_{k>=0} (1 + 1/2^(2k))^(1/2) (A065445).
 A065076 a(0) = 0, a(1) = 1, a(n) = (sum of digits of a(n-1)) + a(n-2).
+A065077 Triangle read by rows: T(n,m) = C[n,m,m] where C[i,j,k] is the 3-dimensional Catalan pyramid defined by C[0,0,0]=1 and C[i,j,k]=0 if j>i or k>j and C[i,j,k]=C[i-1,j,k]+C[i,j-1,k]+C[i,j,k-1].
 A065097 a(n) = ((2n+1) + (2n-1) - 1)!/((2n+1)!*(2n-1)!).
 A065098 Sum of reciprocals of terms in period of continued fraction for sqrt(n) is an integer.
 A065099 Weight 5 level 11 cusp form with complex multiplication by Q(sqrt(11)) and trivial character.
@@ -988,6 +1187,7 @@ A065100 a(n+2) = 9*a(n+1) - a(n), a(0) = 3, a(1) = 27.
 A065101 a(0) = c, a(1) = p*c^3; a(n+2) = p*c^2*a(n+1) - a(n), for p = 3, c = 2.
 A065102 a(0) = c, a(1) = p*c^3; a(n+2) = p*c^2*a(n+1) - a(n), for p = 2, c = 3.
 A065103 A level 11 weight 5 form.
+A065109 Triangle T(n,k) of coefficients relating to Bezier curve continuity.
 A065113 Sum of the squares of the a(n)-th and the (a(n)+1)st triangular numbers (A000217) is a perfect square.
 A065114 Sum of terms in the period of continued fraction for sqrt(n) (A010340) is a square.
 A065115 Least k such that the sum of terms in period of continued fraction for sqrt(k) is n.
@@ -996,6 +1196,7 @@ A065133 Remainder when n-th prime is divided by the number of primes not exceedi
 A065140 a(n) = 2^n*(2*n)!.
 A065141 a(n) = (n+1)*2^n*(2*n)!.
 A065142 a(n) = 2^n*(n+1)*(3*n)!.
+A065152 a(n) = cototient(totient(n)) - totient(cototient(n)).
 A065164 Permutation t->t+1 of Z, folded to N.
 A065165 Permutation t->t+2 of Z, folded to N.
 A065168 Permutation t->t-1 of Z, folded to N.
@@ -1004,6 +1205,7 @@ A065170 Permutation t->t-3 of Z, folded to N.
 A065171 Permutation of Z, folded to N, corresponding to the site swap pattern ...26120123456... which ascends infinitely after t=0.
 A065172 Inverse permutation to A065171.
 A065173 Site swap sequence that rises infinitely after t=0. The associated delta sequence p(t)-t for the permutation of Z: A065171.
+A065177 Table M(n,b) (columns: n >= 1, rows: b >= 0) gives the number of site swap juggling patterns with exact period n, using exactly b balls, where cyclic shifts are not counted as distinct.
 A065186 a(1)=1, a(2)=3, a(3)=5, a(4)=2, a(5)=4; for n > 5, a(n) = a(n-5) + 5.
 A065190 Self-inverse permutation of the positive integers: 1 is fixed, followed by an infinite number of adjacent transpositions (n n+1).
 A065220 a(n) = Fibonacci(n) - n.
@@ -1019,26 +1221,32 @@ A065332 3-smooth numbers in their natural position, gaps filled with 0.
 A065333 Characteristic function of 3-smooth numbers, i.e., numbers of the form 2^i*3^j (i, j >= 0).
 A065338 a(1) = 1, a(p) = p mod 4 for p prime and a(u * v) = a(u) * a(v) for u, v > 0.
 A065340 Third diagonal of triangle in A046740.
+A065342 Triangle of sum of two primes: prime(n)+prime(k) with n >= k >= 1.
 A065355 a(n) = n! - Sum_{k=0..n-1} k!.
 A065359 Alternating bit sum for n: replace 2^k with (-1)^k in binary expansion of n.
 A065368 Alternating sum of ternary digits in n. Replace 3^k with (-1)^k in ternary expansion of n.
 A065371 a(1) = 1, a(prime(i)) = prime(i) - i for i > 0 and a(u * v) = a(u) * a(v) for u, v > 0.
 A065372 a(n) = A065371(A065371(n)).
+A065387 a(n) = sigma(n) + phi(n).
+A065395 Commutator of sigma and phi functions.
 A065414 Decimal expansion of rank 2 Artin constant Product_{p prime} (1-1/(p^3-p^2)).
 A065415 Decimal expansion of Product_{p prime} (1-1/(p^4-p^3)).
 A065416 Decimal expansion of Product_{p prime} (1-1/(p^5-p^4)).
 A065418 Decimal expansion of Hardy-Littlewood constant Product_{p prime >= 5} (1-(3*p-1)/(p-1)^3).
 A065419 Decimal expansion of Hardy-Littlewood constant Product_{p prime >= 5} (1-(6*p^2-4*p+1)/(p-1)^4).
+A065420 Triangle T(n,k) = binomial(n+2,k+1)*(binomial(n+2,k+1)-1), n >=0, 0 <= k <= n.
 A065423 Number of ordered length 2 compositions of n with at least one even summand.
 A065424 Catalan-like formula: a(n) = binomial(6*n, 3*n+1)/(9*n+6).
 A065430 Order of commutator subgroup of GL(2,Z_n) (invertible 2 X 2 matrices mod n: A000252).
 A065431 Continued fraction expansion of Hardy-Littlewood constant (A065419) Product_{p prime >= 5} (1-(6*p^2-4*p+1)/(p-1)^4).
+A065432 Triangle related to Catalan triangle: recurrence related to A033877 (Schroeder numbers).
 A065440 a(n) = (n-1)^n.
 A065442 Decimal expansion of Erdős-Borwein constant Sum_{k>=1} 1/(2^k - 1).
 A065443 Decimal expansion of Sum_{k=1..inf} 1/(2^k-1)^2.
 A065444 Decimal expansion of 9*Sum_{k>=1} 1/(10^k-1).
 A065445 Decimal expansion of Product_{k>=0} (1+1/2^(2k))^(1/2).
 A065446 Decimal expansion of Product_{k>=1} (1-1/2^k)^(-1).
+A065451 a(n) = Fibonacci(phi(n)), a(0) = 0.
 A065455 Number of (binary) bit strings of length n in which no even block of 0's is followed by an odd block of 1's.
 A065463 Decimal expansion of Product_{p prime} (1 - 1/(p*(p+1))).
 A065464 Decimal expansion of the carefree constant: Product_{p prime} (1 - (2*p-1)/p^3).
@@ -1076,11 +1284,17 @@ A065504 a(n+1) = a(n) + n + the number of a(k)'s <= n, 1 <= k <= n and a(1) = 1.
 A065506 Number of (binary) bit strings of length n having an even length block of 0's followed by an odd length block of 1's.
 A065530 If n is odd then a(n) = n, else a(n) = n*(n+2).
 A065532 a(n) = 48*n^2 - 1.
+A065547 Triangle of Salie numbers.
+A065550 a(n) = floor(sqrt(phi(w)*sigma(w)+w^2)), where w=10^n.
+A065552 a(n) = floor(sqrt(phi(10^n)*sigma(10^n) + 10^(3*n))).
 A065563 Product of three consecutive Fibonacci numbers.
 A065565 a(n) = floor((5/4)^n).
 A065597 a(0)=0, a(1)=1, a(2)=1; for n >= 3, a(n) = 2*a(n-1)*a(n-2) - a(n-3).
 A065598 a(0)=0, a(1)=1, a(2)=2; for n >= 3, a(n) = 2*a(n-1)*a(n-2) - a(n-3).
 A065599 If n odd, a(n) = n^2 else a(n) = n.
+A065600 Triangle T(n,k) giving number of Dyck paths of length 2n with exactly k hills (0 <= k <= n).
+A065602 Triangle T(n,k) giving number of hill-free Dyck paths of length 2n and having height of first peak equal to k.
+A065608 Sum of divisors of n minus the number of divisors of n.
 A065613 a(n) = floor(log(n)*2^n/n).
 A065614 a(n) = round(log(n)*2^n/n).
 A065615 a(n) = ceiling(log(n)*2^n/n).
@@ -1098,11 +1312,23 @@ A065693 Braided power sequence: A065692 is b(n+1) = 3*b(n) + 2*d(n) - c(n), this
 A065694 Braided power sequence: A065692 is b(n+1) = 3*b(n) + 2*d(n) - c(n), A065693 is c(n+1) = 3*c(n) + 2*b(n) - d(n) and this is d(n+1) = 3*d(n) + 2*c(n) - b(n), starting with b(0) = 0, c(0) = 1 and d(0) = 2.
 A065704 Number of squares or twice squares dividing n.
 A065705 a(n) = Lucas(10*n).
+A065710 Number of 2's in the decimal expansion of 2^n.
+A065712 Number of 1's in decimal expansion of 2^n.
+A065713 Sum of digits of 4^n.
+A065714 Number of 3's in decimal expansion of 2^n.
+A065715 Number of 4's in decimal expansion of 2^n.
+A065716 Number of 5's in decimal expansion of 2^n.
+A065717 Number of 6's in decimal expansion of 2^n.
+A065718 Number of 7's in decimal expansion of 2^n.
+A065719 Number of 8's in decimal expansion of 2^n.
+A065744 Number of 9's in the decimal expansion of 2^n.
 A065745 Sum of squares and twice squares dividing n.
 A065759 For a number k of length L, let f(k) be the sum of the products of the first i digits of k multiplied by the last L-i digits, for i from 1 to L-1, e.g., f(1234) = 1*234 + 12*34 + 123*4 = 1134. Sequence gives k such that f(k) = k.
 A065764 Sum of divisors of square numbers.
+A065765 Sum of divisors of twice square numbers.
 A065766 Sum of divisors of twice a square number, divided by three.
 A065803 a(n) = (sigma_2(n) mod 2) * (sigma_2(n) mod 5). Residue-product modulo 2 and 5 of sum of square of divisors.
+A065826 Triangle with T(n,k) = k*E(n,k) where E(n,k) are Eulerian numbers A008292.
 A065827 Sum of squares of divisors of square numbers.
 A065860 Remainder when the n-th composite number is divided by n.
 A065861 Remainder when the n-th composite number is divided by pi(n), the number of primes not exceeding n.
@@ -1116,6 +1342,8 @@ A065918 Decimal expansion of log(2 + sqrt(3)).
 A065928 (x,y) = (a(n),a(n+1)) are the solutions of (t(x)+t(y))/(1+xy) = t(2) = 3, where t(n) denotes the n-th triangular number t(n) = n(n+1)/2.
 A065929 (x,y) = (a(n),a(n+1)) are the solutions of (t(x)+t(y))/(1+xy) = t(3) = 6, where t(n) denotes the n-th triangular number t(n) = n(n+1)/2.
 A065930 (x,y) = (a(n),a(n+1)) are the solutions of (t(x)+t(y))/(1+xy) = t(4) = 10, where t(n) denotes the n-th triangular number t(n) = n*(n+1)/2.
+A065931 Triangle of coefficients of Bessel polynomials {y_n(x)}'.
+A065941 T(n,k) = binomial(n-floor((k+1)/2), floor(k/2)). Triangle read by rows, for 0 <= k <= n.
 A065949 Bessel polynomial {y_n}'''(0).
 A065958 a(n) = n^2*Product_{distinct primes p dividing n} (1+1/p^2).
 A065959 a(n) = n^3*Product_{distinct primes p dividing n} (1+1/p^3).
@@ -1127,28 +1355,42 @@ A065975 Denominators in expansion of (exp(x)-1)^3.
 A065982 a(n) = (n+1)*binomial(2*n,n) - 2^(2*n-1).
 A065994 a(n) = prime(prime(n) - n).
 A065996 a(n) = prime(prime(n) mod n).
+A065999 Sum of digits of 9^n.
+A066001 Sum of digits of 5^n.
+A066002 Sum of digits of 6^n.
+A066003 Sum of digits of 7^n.
+A066004 Sum of digits of 8^n.
+A066005 Sum of digits of 11^n.
+A066006 Sum of digits of 12^n.
 A066026 a(n) = ceiling(log(n!)).
 A066036 Continued fraction expansion of StieltjesGamma[1].
 A066043 a(1) = 1; for m > 0, a(2m) = 2m, a(2m+1) = 4m+2.
+A066048 Product of smallest and greatest prime factors of n.
 A066061 a(n) = (n^2 + n + 1)!.
 A066066 a(n) = prime(2*n) - 2*prime(n).
 A066067 Number of binary strings u of any length with property that length(u) + number of 0's in u <= n (only one of a string and its reversal are counted).
 A066068 a(n) = n^n + n.
 A066070 a(1) = 1; for m > 0, a(2*m) = 2*(2*m+1), a(2*m+1) = 2*m+1.
 A066084 a(n) = (n!)^2 + n! + n.
+A066088 Number of distinct prime factors of sigma_2(n), where sigma_2(n) = A001157(n).
+A066090 a(n) = binomial(sigma(n), n).
 A066096 a(n) = floor(n*phi), where phi = (1 + sqrt(5))/2.
 A066099 Triangle read by rows, in which row n lists the compositions of n in reverse lexicographic order.
+A066102 Number of distinct prime factors of sigma_4(n), the sum of the 4th powers of divisors of n.
 A066104 a(2*n) = 2*n, a(2*n+1) = 4*(n+1).
 A066106 a(2*n) = (2*n)*(2*n+2); a(2*n+1) = 4*n + 4.
 A066107 a(0) = 0; for n > 0, a(2n+1) = (2n+1)*(2n+3); a(2n) = 2n + 2.
+A066108 Sum n^d over all divisors of n.
 A066114 a(0) = 1; for n > 0, a(n) = (n!*(3*n+1))/2.
 A066116 a(n) = prime(n-2)*prime(n-1)^2*prime(n).
+A066117 Triangle read by rows: T(n,k) = T(n-1,k-1)*T(n,k-1) and T(n,1) = prime(n).
 A066118 a(n) = n!*(3*n-1)/2.
 A066138 a(n) = 10^(2*n) + 10^n + 1.
 A066141 a(n) = n^(n-1) + n + 1.
 A066142 a(n) = (n!)^2 + n! + 1.
 A066143 a(n) = n! + n^2 + n.
 A066164 Sum of interior angles in an n-sided polygon in degrees.
+A066170 Triangle read by rows: T(n,k) = (-1)^n*(-1)^(floor(3*k/2))*binomial(floor((n+k)/2),k), 0 <= k <= n, n >= 0.
 A066178 Nonzero heptanacci numbers, A122189.
 A066199 a(1) = 1; for n > 1, a(n) = a(n-1)-(n+1) if this is positive and has not already appeared in the sequence, otherwise a(n) = a(n-1)+(n+1).
 A066200 a(1) = 1; for n > 1, a(n) = a(n-1)-(n+2) if this is positive and has not already appeared, otherwise a(n) = a(n-1)+(n+2).
@@ -1158,14 +1400,22 @@ A066205 a(n) = Product_{k=1..n} prime(2k-1), where prime(k) is k-th prime.
 A066206 a(n) = Product_{k=1..n} prime(2k), where prime(k) is the k-th prime.
 A066210 a(n) = ((2*n)^(2*n+2) - 1)/(4*n^2 - 1).
 A066211 a(n) = Sum_{j=0..n} (2*n)!/(2*n-j)!.
+A066247 Characteristic function of composite numbers: 1 if n is composite else 0.
 A066258 a(n) = Fibonacci(n)^2 * Fibonacci(n+1).
 A066259 a(n) = Fibonacci(n)*Fibonacci(n+1)^2.
 A066260 In the prime factorization of n replace the k-th prime with the k-th composite number, k > 0.
 A066261 a(n) = A066260(A066260(n)).
+A066272 Number of anti-divisors of n.
 A066279 a(n) = n^n + n + 1.
 A066280 a(n) = 1^n + 2^(n+1) + 3^(n+2).
+A066293 a(n) = A000203(n)^2 - A001157(n) = sigma(n)^2 - sigma_2(n).
+A066294 a(n) = A000203(n)^2 - A001157(n) - 2n = sigma(n)^2 - sigma_2(n) - 2n.
 A066301 a(n) = 0 if n is squarefree, otherwise 1 + a(n/rad(n)) where rad = A007947 (squarefree kernel).
+A066324 Number of endofunctions on n labeled points constructed from k rooted trees.
+A066325 Coefficients of unitary Hermite polynomials He_n(x).
+A066328 a(n) = sum of indices of distinct prime factors of n; here, index(i-th prime) = i.
 A066332 a(1)=1; for n > 0, a(n+1) = rad(a(n))*n where rad=A007947.
+A066340 Fermat's triangle: T(n,m) = m^phi(n) mod n; n >= 2; 1 <= m <= n-1, where phi is Euler's totient function.
 A066345 Winning binary "same game" templates of length n as defined below.
 A066368 a(n) = (n+2)*2^(n-1) - 2*n.
 A066373 a(n) = (3*n-2)*2^(n-3).
@@ -1177,6 +1427,7 @@ A066381 a(n) = Sum_{k=0..n} binomial(4*n,k).
 A066382 a(n) = Sum_{k=0..n} binomial(n^2,k).
 A066383 a(n) = Sum_{k=0..n} binomial(n*(n+1)/2,k).
 A066384 a(n) = Sum_{k=0..n} binomial(2^n,k).
+A066387 Triangle T(n,m) (1<=m<=n) giving number of maps f:N -> N such that f^m(X)=X+n for all natural numbers X.
 A066393 Coordination sequence for (9^3, 3.9^2) net with respect to a vertex of type 9^3.
 A066394 Coordination sequence for ReO_3 net with respect to oxygen atom O_1.
 A066402 From expansion of Belyi function for dodecahedron.
@@ -1185,6 +1436,7 @@ A066404 From expansion of Belyi function for icosahedron.
 A066405 From expansion of Belyi function for octahedron.
 A066406 a(n) = 2^n*(3^n-3).
 A066407 Number of orthogonal arrays OA(6,n,2,1).
+A066412 Number of elements in the set phi_inverse(phi(n)).
 A066414 Numerators of coefficients in series expansion of -512*(1+x)^3/(x-8)^3.
 A066415 Denominators of coefficients in series expansion of -512*(1+x)^3/(x-8)^3.
 A066429 a(n) = 7^n mod n^7.
@@ -1199,14 +1451,18 @@ A066442 a(n) = 12^n mod n.
 A066443 Number of distinct paths of length 2n+1 along edges of a unit cube between two fixed adjacent vertices.
 A066444 a(n) = 11^n mod n^11.
 A066445 a(n) = 12^n mod n^12.
+A066446 Number of unordered divisor pairs of n.
+A066449 a(n) = binomial(n, phi(n)), where phi(n) is the Euler totient function.
 A066455 a(n) = 6*binomial(n,4) + 5*binomial(n,2) - 4*n + 5.
 A066456 Upper bound on number of regular triangulations of cyclic polytope C(n, n-4).
+A066503 a(n) = n - squarefree kernel of n, A007947.
 A066517 Continued fraction expansion of Artin constant of rank 2: product(1-1/(p^3-p^2), p=prime).
 A066524 a(n) = n*(2^n - 1).
 A066526 a(n) = binomial(Fibonacci(n), Fibonacci(n-1)).
 A066530 Expansion of (1+x+x^3)/((1-x)*(1-x^4)).
 A066532 If n is odd a(n) = 1, if n is even a(n) = 2^(n-1).
 A066559 a(n) = ceiling(10^(n-1)/n).
+A066570 Product of numbers <= n that have a prime factor in common with n.
 A066603 a(n) = 5^n mod n.
 A066604 a(n) = 6^n mod n.
 A066606 a(n) = 2^n mod n^2.
@@ -1215,21 +1471,33 @@ A066608 a(n) = 4^n mod n^4.
 A066609 a(n) = 5^n mod n^5.
 A066610 a(n) = 6^n mod n^6.
 A066616 a(1) = 1; a(n) = n*a(n-1) if n does not divide a(n-1), otherwise a(n) = a(n-1).
+A066620 Number of unordered triples of distinct pairwise coprime divisors of n.
 A066629 a(n) = 2*Fibonacci(n+2) + ((-1)^n - 3)/2.
+A066636 a(n) = A066638(n)/n, where A066638(n) is the smallest power of a squarefree kernel of n that is a multiple of n.
 A066643 a(n) = floor(Pi*n^2).
 A066644 a(n) = floor(surface area of a sphere with radius n).
 A066645 a(n) = floor( (4/3)*Pi*n^3 ).
 A066654 Continued fraction for the Hardy-Littlewood constant Product_{p prime >= 5} (1-(3*p-1)/(p-1)^3).
+A066660 Number of divisors of 2n excluding 1.
 A066666 Decimal expansion of area cut out by a rotating Reuleaux triangle.
+A066667 Coefficient triangle of generalized Laguerre polynomials (a=1).
+A066704 Triangle with a(n,k) = C(n,floor(n/k)) with n>=k>=1.
 A066710 RATS: Reverse Add Then Sort the digits applied to previous term, starting with 3.
 A066711 RATS: Reverse Add Then Sort the digits applied to previous term, starting with 9.
+A066760 a(n) = Sum_{1<=k<=n, k is not a divisor of n and k is not coprime to n} k.
+A066767 a(n) = Sum_{k=1..n} sigma(k)*2^(n-k) where sigma(k) = A000203(k) is the sum of divisors of k.
 A066768 a(n) = Sum_{d|n} binomial(2*d-2,d-1).
 A066769 a(n) = Sum_{d|n} d*Fibonacci(n/d).
 A066770 a(n) = 5^n*sin(2n*arctan(1/2)) or numerator of tan(2n*arctan(1/2)).
 A066771 a(n) = 5^n*cos(2*n*arctan(1/2)) or denominator of tan(2*n*arctan(1/2)).
 A066772 Continued fraction expansion for Sum_{k>=1} d(k)/2^k where d(k) are divisors of k, 1 <= d <= k.
 A066778 a(n) = Sum_{i=1..n} floor((3/2)^i).
+A066779 Sum of squarefree numbers <= n.
+A066780 a(n) = Product_{k=1..n} sigma(k); sigma(k) is the sum of the positive divisors of n.
+A066781 a(n) = 2^phi(n).
 A066789 a(n) = binomial(n^3, n^2).
+A066791 a(n) = phi(n^2 + n + 1).
+A066792 a(n) = phi(n^3 + n^2 + n + 1).
 A066796 a(n) = Sum_{i=1..n} binomial(2*i,i).
 A066797 a(n) = Sum_{i=1..n} binomial(4*i,2*i).
 A066798 a(n) = Sum_{i=1..n} binomial(6*i,3*i).
@@ -1239,21 +1507,32 @@ A066806 Expansion of Product_{k>=1} (1+x^k)^A001055(k).
 A066810 Expansion of x^2/((1-3*x)*(1-2*x)^2).
 A066816 Expansion of Product_{k>=1} (1 + A001055(k)*x^k).
 A066827 a(n) = gcd(2^((n*(n+1)/2)) + 1, 2^n + 1).
+A066829 Parity of Omega(n): a(n) = 1 if n is the product of an odd number of primes; 0 if product of even number of primes.
 A066830 a(n) = lcm(n+1, n-1).
 A066833 Continued fraction expansion of Product_{p prime} (1 - 1/(p^4 - p^3)).
 A066834 Continued fraction expansion of Product_{p prime} (1 - 1/(p^5 - p^4)).
+A066842 a(n) = Product_{k|n} k^k; product is over the positive divisors, k, of n.
+A066843 a(n) = Product_{k=1..n} d(k); d(k) = A000005(k) is the number of positive divisors of k.
 A066880 Biased numbers: n such that all terms of the sequence f(n), f(f(n)), f(f(f(n))), ..., 1, where f(k) = floor(k/2), are odd.
 A066885 a(n) = (prime(n)^2 + 1)/2.
 A066886 Sum of the elements in any transversal of a prime(n) X prime(n) array containing the numbers from 1 to prime(n)^2 in standard order.
 A066907 Number of elements in GL(2,Z_n) x with x^2 == I mod n where I is the identity matrix.
 A066910 a(1) = 1; a(n+1) = (sum{k=1 to n} a(k) ) (mod n).
+A066915 a(n) = n^phi(n) + 1.
+A066916 a(n) = n^phi(n) - 1.
+A066959 a(n) = bigomega(n^n) where bigomega(x) is the number of prime factors in x (counted with multiplicity).
+A066971 a(n) = sigma(sigma(sigma(n))).
 A066979 a(n) = floor(n!/2^n).
 A066982 a(n) = Lucas(n+1) - (n+1).
 A066983 a(n+2) = a(n+1) + a(n) + (-1)^n, with a(1) = a(2) = 1.
+A066987 a(n) = Product_{i=2..n} sigma(i)/bigomega(i).
+A066988 a(n) = Product_{i=2..n} phi(i)/bigomega(i).
 A066989 a(n) = (n!)^3 * Sum_{i=1..n} 1/i^3.
 A066990 In canonical prime factorization of n replace even exponents with 2 and odd exponents with 1.
+A066991 Square array read by descending antidiagonals of number of ways of dividing n*k labeled items into k unlabeled orders with n items in each order.
 A066998 a(0)=0; a(n) = n^2*a(n-1) + 1.
 A066999 a(n) = 3^n * Sum_{i=1..n} i^3/3^i.
+A067001 Triangle T(n,k) = d(n-k,n), 0 <= k <= n, where d(l,m) = Sum_{k=l..m} 2^k * binomial(2*m-2*k, m-k) * binomial(m+k, m) * binomial(k, l).
 A067009 Continued fraction expansion of Product_{p prime} (1 + 1/(p+1)^2).
 A067010 a(2n) and a(2n+1) are side lengths of a Beentjes sequence of perfect squared rectangles, starting with a 32 X 33 rectangle.
 A067011 a(2n) and a(2n+1) are side lengths of a Beentjes sequence of perfect squared rectangles, starting with a 33 X 32 rectangle.
@@ -1264,25 +1543,39 @@ A067047 a(n) = lcm(n, n+1, n+2, n+3)/12.
 A067055 a(n) = (n!)^(n*(n+1)/2).
 A067056 a(n) = (1)*(2 + 3 + 4 + ... + n) + (1 + 2)*(3 + 4 + 5 + ... + n) + (1 + 2 + 3)*(4 + 5 + 6 + ... + n) + ... + (1 + 2 + 3 + ... + n-1)*n.
 A067060 A permutation of the positive integers in groups of four such that any two consecutive numbers differ by at least 2.
+A067066 Number of Gnutella users reachable with given connections and hops.
 A067078 a(1) = 1, a(2) = 2, a(n) = (n-1)*a(n-1) - (n-2)*a(n-2).
 A067085 a(n) = floor(Sum_{k=1..n} 1/k^(1/2)).
 A067086 a(n) = floor(Sum_{k=1..n} 1/k^(1/3)).
 A067111 a(n) = floor( product of first n primes / sum of first n primes ).
+A067132 Number of elements in the largest set of divisors of n which are in geometric progression.
+A067147 Triangle of coefficients for expressing x^n in terms of Hermite polynomials.
+A067161 a(n) = prime(sigma(n)).
+A067176 A triangle of generalized Stirling numbers: sum of consecutive terms in the harmonic sequence multiplied by the product of their denominators.
 A067239 a(0)=1, a(n) = 8*n*(2*n-1).
 A067251 Numbers with no trailing zeros in decimal representation.
 A067272 a(n) = 2*10^(n-1) - 1.
 A067273 a(n) = n*(a(n-1)*2+1), a(0) = 0.
 A067275 Number of Fibonacci numbers A000045(k), k <= 10^n, which end in 4.
 A067280 Number of terms in continued fraction for sqrt(n), excl. 2nd and higher periods.
+A067292 a(n) = prime(n)-n*tau(n) where tau(n) is the number of divisors of n.
+A067298 Generalized Catalan triangle, based on C(2,2; n) = A064340(n).
+A067304 Generalized Catalan triangle A067298 with row reversion.
+A067323 Catalan triangle A028364 with row reversion.
+A067330 Triangle read by rows of incomplete convolutions of Fibonacci numbers F(n+1) = A000045(n+1), n>=0.
 A067331 Convolution of Fibonacci F(n+1), n >= 0, with F(n+3), n >= 0.
 A067332 Convolution of Fibonacci F(n+1), n>=0, with F(n+4), n>=0.
 A067334 Convolution of Fibonacci F(n+1), n>=0, with F(n+6), n>=0.
 A067336 a(0)=1, a(1)=2, a(n) = a(n-1)*9/2 - Catalan(n-1) where Catalan(n) = binomial(2n,n)/(n+1) = A000108(n).
+A067337 Triangle where T(n,k)=2*T(n,k-1)+C(n-1,k)-C(n-1,k-1) and n>=k>=0.
+A067349 Number of divisors of sigma(n)+phi(n).
 A067358 Imaginary part of (5+12i)^n.
 A067359 Real part of (5 + 12i)^n.
 A067360 a(n) = 17^n sin(2n arctan(1/4)) or numerator of tan(2n arctan(1/4)).
 A067361 a(n) = 17^n*cos(2*n*arctan(1/4)) or denominator of tan(2*n*arctan(1/4)).
 A067389 a(n) = 3*n^3 + 2*n^2 + n.
+A067392 Sum of numbers <= n which have common prime factors with n.
+A067402 Triangle with columns built from certain power sequences.
 A067403 Third column of triangle A067402.
 A067404 Fourth column of triangle A067402.
 A067405 Fifth column of triangle A067402.
@@ -1290,25 +1583,48 @@ A067406 Sixth column of triangle A067402.
 A067407 Seventh column of triangle A067402.
 A067408 Eighth column of triangle A067402.
 A067409 Ninth column of triangle A067402.
+A067410 Triangle with columns built from certain power sequences.
 A067411 Third column of triangle A067410 and second column of A067417.
 A067412 Fourth column of triangle A067410.
 A067413 Sixth column of triangle A067410.
 A067414 Seventh column of triangle A067410.
 A067415 Eighth column of triangle A067410.
 A067416 Ninth column of triangle A067410.
+A067417 Triangle with columns built from certain power sequences.
 A067419 Fourth column of triangle A067417.
 A067420 Fifth column of triangle A067417.
 A067421 Sixth column of triangle A067417.
 A067422 Seventh column of triangle A067417.
 A067423 Eighth column of triangle A067417.
 A067424 Ninth column of triangle A067417.
+A067425 Triangle with columns built from certain power sequences.
 A067426 Sixth column of triangle A067425.
 A067427 Seventh column of triangle A067425.
 A067428 Eighth column of triangle A067425.
 A067429 Ninth column of triangle A067425.
 A067430 Convolution of Fibonacci F(n+1), n>=0, with F(n+7), n>=0.
+A067460 a(n) = mu(prime(n)-1)+1.
+A067461 a(n) = mu(prime(n)+1)+1.
+A067480 Powers of 2 with initial digit 2.
+A067481 Powers of 3 with initial digit 3.
+A067482 Powers of 4 with initial digit 4.
+A067483 Powers of 5 with initial digit 5.
+A067484 Powers of 6 with initial digit 6.
+A067485 Powers of 7 with initial digit 7.
+A067486 Powers of 8 with initial digit 8.
+A067487 Powers of 9 with initial digit 9.
+A067488 Powers of 2 with initial digit 1.
+A067489 Powers of 3 with initial digit 1.
+A067490 Powers of 4 with initial digit 1.
+A067491 Powers of 5 with initial digit 1.
+A067492 Powers of 6 with initial digit 1.
+A067493 Powers of 7 with initial digit 1.
+A067494 Powers of 8 with initial digit 1.
 A067534 a(n) = 4^n * Sum_{i=1..n} i^4/4^i.
+A067541 a(n) = phi(n*(n+1)/2)/phi(n) where phi is the Euler totient function A000010(n).
 A067550 a(n) = (n-1)!(n+2)!/(3*2^n).
+A067558 Sum of squares of proper divisors of n.
+A067584 Product of divisors of n-th perfect number.
 A067589 Numbers k such that A067588(k) is an odd number.
 A067614 a(n) is the second partial quotient in the simple continued fraction for sqrt(prime(n)).
 A067616 Continued fraction expansion for Sum_{k>=1} 1/(2^k-1)^2.
@@ -1326,6 +1642,7 @@ A067691 a(n) = (a(n-1) + 1)^(n-1) for n > 0, a(0) = 0.
 A067700 a(n) = 2*(n^2)!*Product_{k=0..n-1} k!/(n+k)!.
 A067705 a(n) = 11*n^2 + 22*n.
 A067707 a(n) = 3*n^2 + 12*n.
+A067710 a(n) = n! * Sum_{k|n} (Sum_{j=1..k} 1/j); the k-sum is over the positive divisors, k, of n.
 A067724 a(n) = 5*n^2 + 10*n.
 A067725 a(n) = 3*n^2 + 6*n.
 A067726 a(n) = 6*n^2 + 12*n.
@@ -1334,8 +1651,11 @@ A067728 a(n) = 2*n^2 + 8*n.
 A067736 Decimal expansion of exp(3/2).
 A067749 Numbers k such that k and 3^k end with the same two digits.
 A067761 Positive integers divisible by 5 but not by 7.
+A067763 Square array read by antidiagonals of base n numbers written as 122...222 with k 2's (and a suitable interpretation for n=0, 1 or 2).
 A067764 Numerators of the coefficients in exp(x/(1-x)) power series.
 A067771 Number of vertices in Sierpiński triangle of order n.
+A067802 Triangle read by rows: T(n, k) = binomial(2*n+1, n-k)^2*(2*k+1)/(2*n+1).
+A067804 Triangle read by rows: T(n,k) is the number of walks (each step +-1) of length 2n which have a cumulative value of 0 last at step 2k.
 A067824 a(1) = 1; for n > 1, a(n) = 1 + Sum_{0 < d < n, d|n} a(d).
 A067844 Numbers k such that k and 2^k end with the same digit.
 A067856 Sum_{n >= 1} a(n)/n^s = 1/(Sum_{n >= 1} (-1)^(n + 1)/n^s).
@@ -1349,6 +1669,7 @@ A067870 Numbers k such that k and 3^k end with the same digit.
 A067895 Write 2^n, 2^n+1, 2^n+2, ..., 2^(n+1)-1 in binary and add as if they were decimal numbers.
 A067900 a(n) = 14*a(n-1) - a(n-2); a(0) = 0, a(1) = 8.
 A067902 a(n) = 14*a(n-1) - a(n-2); a(0) = 2, a(1) = 14.
+A067911 Product of gcd(k,n) for 1 <= k <= n.
 A067912 Engel expansion of zeta(4) = Pi^4/90 = Sum_{i>0} 1/i^4.
 A067913 Engel expansion of Riemann zeta(5)=sum(i>0,1/i^5).
 A067914 Engel expansion of zeta(6)=sum(i>0,1/i^6).
@@ -1364,6 +1685,7 @@ A067923 Engel expansion of log(23).
 A067956 Number of nodes in virtual, "optimal", chordal graphs of diameter 4 and degree n+1.
 A067969 Number of nodes in virtual, "optimal", chordal graphs of diameter 5, degree =n+1.
 A067977 Convolution of Fibonacci F(n+1), n>=0, with F(n+9), n>=0.
+A067979 Triangle read by rows of incomplete convolutions of Lucas numbers L(n+1) = A000204(n+1), n>=0.
 A067998 a(n) = n^2 - 2*n.
 A068010 Number of subsets of {1,2,3,...,n} that sum to 0 mod 3.
 A068011 Number of subsets of {1,2,3,...,n} that sum to 0 mod 5.
@@ -1376,6 +1698,7 @@ A068044 Number of subsets of {1,2,3,...,n} that sum to 0 mod 32.
 A068045 Number of subsets of {1,2,3,...,n} that sum to 0 mod 64.
 A068068 Number of odd unitary divisors of n. d is a unitary divisor of n if d divides n and gcd(d,n/d) = 1.
 A068073 Period 4 sequence [ 1, 2, 3, 2, ...].
+A068074 a(n) = Sum_{d|n} (-1)^d*2^omega(n/d) where omega(x) is the number of distinct prime factors in the factorization of x.
 A068079 Decimal expansion of 355 / 113.
 A068082 a(1) = 1, a(n) = smallest triangular number of the form k*a(n-1) + 1 for some positive integer k.
 A068085 Numbers k such that k and 10*k are both triangular numbers.
@@ -1386,6 +1709,8 @@ A068098 a(n) = Lucas(Fibonacci(n)).
 A068099 a(1) = 1; a(n+1) = n! * Sum_{d|n} a(d)/d where the sum is over the positive divisors d of n.
 A068100 a(1) = 1; a(n+1) = n!*Sum_{k|n} a(k)/k!.
 A068102 a(n) = n! * 2^n * Sum_{i=1..n} 1/(i*2^i).
+A068106 Euler's difference table: triangle read by rows, formed by starting with factorial numbers (A000142) and repeatedly taking differences. T(n,n) = n!, T(n,k) = T(n,k+1) - T(n-1,k).
+A068107 a(n) = n!*Sum_{k=1..n} mu(k)/k!, where mu(k) is the Moebius function.
 A068115 Continued fraction expansion for cos(1).
 A068116 Continued fraction expansion for sin(1).
 A068118 Continued fraction expansion for cosh(1).
@@ -1400,15 +1725,24 @@ A068180 (Product_{i=1..4} (x+i)) / (Product_{i=1..4} (x-i)) = Sum_{n>=1} a(n)/A0
 A068203 Chebyshev T-polynomials T(n,15) with Diophantine property.
 A068204 Let (x_n, y_n) be n-th solution to the Pell equation x^2 = 14*y^2 + 1. Sequence gives {y_n}.
 A068210 n-th prime's factorial raised to n-th prime power.
+A068212 a(n) = phi(n) divided by its largest prime factor.
 A068217 Denominators of coefficients in 3*log(sqrt(1+x)) power series.
+A068218 Triangle of numbers of square lattice walks that start and end at origin after 2k steps and contain exactly r steps to the east, not touching origin at intermediate stages.
 A068236 First differences of (n+1)^5 - n^5.
 A068239 1/2 the number of colorings of a 3 X 3 square array with n colors.
 A068244 a(n) = 1/6 the number of colorings of a 3 X 3 rhombic- or staggered- hexagonal array with n colors.
 A068250 a(n) = 1/24 the number of colorings of a 3 X 3 octagonal array with n colors.
 A068293 a(1) = 1; thereafter a(n) = 6*(2^(n-1) - 1).
+A068310 n^2 - 1 divided by its largest square divisor.
+A068318 Sum of prime factors of n-th semiprime.
 A068327 Arithmetic derivative of n^n.
+A068328 Arithmetic derivatives of the squarefree numbers.
 A068334 a(1) = 1; a(n+1) = 1 + Product_{k|n} a(k), product is over the positive divisors, k, of n.
 A068336 a(1) = 1; a(n+1) = 1 + sum{k|n} a(k), sum is over the positive divisors, k, of n.
+A068337 a(n) = n!*Sum_{k=1..n} mu(k)/k, where mu(k) is the Möbius function.
+A068338 a(n) = n!^2 * Sum_{k=1..n} mu(k)/k^2, where mu(k) is the Moebius function.
+A068340 a(n) = Sum_{k=1..n} mu(k)*k, where mu(k) is the Moebius function.
+A068344 Square array read by antidiagonals of T(n,k) = sign(n-k).
 A068346 a(n) = n'' = second arithmetic derivative of n.
 A068353 Decimal expansion of smallest positive root of cos(Pi*x/2)*cosh(Pi*x/2) = -1.
 A068375 Engel expansion of exp(2).
@@ -1420,6 +1754,7 @@ A068388 Engel expansion of sqrt(3/2).
 A068397 a(n) = Lucas(n) + (-1)^n + 1.
 A068409 a(n) = binomial(binomial(2*n,n),n).
 A068415 Engel expansion of log(Pi/2).
+A068424 Triangle of falling factorials, read by rows: T(n, k) = n*(n-1)*...*(n-k+1), n > 0, 1 <= k <= n.
 A068425 a(n) = floor(2^n*Pi).
 A068426 Expansion of log(2) in base 2.
 A068427 Expansion of zeta(2) in base 2.
@@ -1446,6 +1781,7 @@ A068476 a(n) = Sum_{m=1..n} m*n^(m+(-1)^n).
 A068478 Engel expansion of Gamma(3/4) = Sum_{i>0} 1/Product_{n=1..i} 1/a(n).
 A068479 Engel expansion of Gamma(1/4)=3.62560990822190831193...
 A068491 Expansion of Molien series for a certain 4-D group of order 96.
+A068494 a(n) = n mod phi(n).
 A068496 a(n) = n! reduced mod 2^n.
 A068508 a(n) = round((a(n-1) + a(n-2))/a(n-3)) starting with a(1)=a(2)=a(3)=1.
 A068521 Decimal expansion of agm(1, 2).
@@ -1454,13 +1790,17 @@ A068532 a(n) = (5^(2^n)-1)/(3*2^(n+2)).
 A068533 a(n) = (11^(2^n)-1)/2^(n+2)/15.
 A068534 a(n)=(7^(2^n)-1)/2^(n+2)/150.
 A068548 Coefficients of (-x^(2n-6)) in Chebyshev polynomial of degree 2n.
+A068550 a(n) = lcm{1, ..., 2n} / binomial(2n, n).
 A068551 a(n) = 4^n - binomial(2*n,n).
 A068552 2n*binomial(2n,n) - 4^n.
 A068554 a(n) = n*binomial(2n, n) - 4^n.
+A068555 Triangle read by rows in which row n contains (2i)!*(2j)!/(i!*j!*(i+j)!) for i + j = n, i = 0..n.
 A068558 Decimal expansion of the smallest solution > 0 to cos(x) = cos(x^2).
 A068587 Multiplicative 3-wave sequence starting with 1,2,3.
 A068601 a(n) = n^3 - 1.
 A068605 Number of functions from [1,2,...,n] to [1,2,...,n] such that the image contains exactly two elements.
+A068606 Square table by antidiagonals of T(n,k)=n*k*(n+k+1).
+A068607 Triangle of T(n,k)=n*k*(n+k+1) with n>=k>=0.
 A068616 Starting from a(1)=7, each subsequent term is the minimal square obtained by inserting at least one digit into the previous term.
 A068617 Starting from a(1)=8, each subsequent term is the minimal square obtained by inserting at least one digit in the previous term.
 A068623 a(1) = 8; a(n+1) = smallest triangular number > a(n) formed by adding at least one digit to a(n).
@@ -1471,11 +1811,20 @@ A068629 a(1) = 1. a(n) = n*a(n-1) if gcd(n,a(n-1)) = 1, a(n-1)/n if n divides a(
 A068630 a(0)=0; a(n) = n + a(n-1) if gcd(n,a(n-1)) = 1 or a(n-1) = 0; a(n) = a(n-1) - n if n divides a(n-1), otherwise a(n) = a(n-1).
 A068639 a(0) = 0, a(n) = a(n-1) + (-1)^p(n) for n >= 1, where p(n) = highest power of 2 dividing n.
 A068722 Number of solenoidal flows (flow in = flow out) in a 3 X 3 square array with integer velocities -n .. n.
+A068762 Alternating sum sigma(1)-sigma(2)+sigma(3)-sigma(4)+...+((-1)^(n+1))*sigma(n).
+A068773 Alternating sum phi(1) - phi(2) + phi(3) - phi(4) + ... + ((-1)^(n+1))*phi(n).
 A068792 a(n) = (n-1)*n^(n-2) + Sum_{i=1..n} (n-i)*(n^(n-i-1) + n^(n+i-3)).
 A068793 a(n) = Sum_{i=1..n} i*(n^(n-i-1) + n^(n+i-1)).
+A068794 In prime factorization of n replace all primes with the least prime factor of n; a(1)=1.
+A068795 In prime factorization of n replace all primes with the greatest prime factor of n; a(1)=1.
 A068875 Expansion of (1 + x*C)*C, where C = (1 - (1 - 4*x)^(1/2))/(2*x) is the g.f. for Catalan numbers, A000108.
+A068903 Binomial(tau(n),omega(n)), where tau(n) is the number of divisors of n (A000005) and omega the number of distinct prime factors (A001221).
+A068904 a(n) = binomial(sigma(n),tau(n)), where sigma(n) is the sum and tau(n) the number of divisors of n (A000203, A000005).
+A068905 Binomial(sigma(n),omega(n)), where sigma(n) is the sum of divisors of n (A000203) and omega the number of distinct prime factors (A001221).
+A068906 Square array read by ascending antidiagonals of partitions of k modulo n.
 A068911 Number of n-step walks (each step +-1 starting from 0) which are never more than 2 or less than -2.
 A068912 Number of n step walks (each step +/-1 starting from 0) which are never more than 3 or less than -3.
+A068914 Square array read by antidiagonals of number of k step walks (each step +-1 starting from 0) which are never more than n or less than 0.
 A068915 a(n) = n if n<2; a(n) = |a(n/2)-a(n/2-1)| if n is even, and a(n) = a((n-1)/2) + a((n-1)/2+1) if n is odd.
 A068921 Number of ways to tile a 2 X n room with 1 X 2 Tatami mats. At most 3 Tatami mats may meet at a point.
 A068922 Number of ways to tile a 3 X 2n room with 1 X 2 Tatami mats. At most 3 Tatami mats may meet at a point.
@@ -1500,6 +1849,7 @@ A069006 Let M denote the 5 X 5 matrix with rows /1,1,1,1,1/1,1,1,1,0/1,1,1,0,0/1
 A069007 Let M denote the 6 X 6 matrix with rows /1,1,1,1,1,1/1,1,1,1,1,0/1,1,1,1,0,0/1,1,1,0,0,0/1,1,0,0,0,0/1,0,0,0,0,0/ and A(n) the vector (x(n),y(n),z(n),t(n),u(n),v(n)) = M^n*A where A is the vector (1,1,1,1,1,1); then a(n) = y(n).
 A069008 Let M denote the 6 X 6 matrix with rows /1,1,1,1,1,1/1,1,1,1,1,0/1,1,1,1,0,0/1,1,1,0,0,0/1,1,0,0,0,0/1,0,0,0,0,0/ and A(n) the vector (x(n),y(n),z(n),t(n),u(n),v(n)) = M^n*A where A is the vector (1,1,1,1,1,1); then a(n) = z(n).
 A069009 Let M denote the 6 X 6 matrix with rows / 1,1,1,1,1,1 / 1,1,1,1,1,0 / 1,1,1,1,0,0 / 1,1,1,0,0,0 / 1,1,0,0,0,0 / 1,0,0,0,0,0 / and A(n) the vector (x(n),y(n),z(n),t(n),u(n),v(n)) = M^n*A where A is the vector (1,1,1,1,1,1); then a(n) = t(n).
+A069011 Triangle with T(n,k) = n^2 + k^2.
 A069013 a(1)=a(2)=a(3)=1; for n > 3, a(n) = floor(a(n-3) + a(n-2)/a(n-1)).
 A069015 a(n) = n! * 3^n * Sum_{i=1..n} 1/(i * 3^i).
 A069017 Triangular numbers of the form k^2 + k + 1.
@@ -1535,9 +1885,12 @@ A069132 Centered 19-gonal numbers.
 A069133 Centered 20-gonal (or icosagonal) numbers.
 A069134 (n!*(3*n))^2.
 A069135 a(n) = (n!*(n+1)!)^2.
+A069138 Triangle formed by multiplying Stirling numbers of 2nd kind S2(n,m) (A008277) by m+1.
 A069140 a(n) = (4*n-1)*4*n*(4*n+1).
+A069141 a(n) = n^2*(n+1)!/(n^tau(n)) where tau(n) is the number of divisors of n.
 A069152 a(n) = (n-1)!-n^tau(n)/n^2.
 A069153 a(n) = Sum_{d|n} d*(d-1)/2.
+A069158 a(n) = Product_{d|n} mu(d), product over positive divisors, d, of n, where mu(d) = Moebius function (A008683).
 A069173 Centered 22-gonal numbers.
 A069174 Centered 23-gonal numbers.
 A069177 Maximal power of 2 that divides Phi(n), or the size of the Sylow 2-subgroup of the group of units mod n.
@@ -1549,18 +1902,28 @@ A069190 Centered 24-gonal numbers.
 A069193 a(n) = Sum_{d|n} d*phi(n)/phi(d).
 A069194 a(n) = Sum_{d|n} (n/d)*phi(n)/phi(d).
 A069195 Order of first letter of English name of consecutive days of the week starting from a Monday.
+A069201 a(n) = Sum_{k=1..n} mu(k)^2 * 2^omega(k) where omega(k) is the number of distinct primes in the factorization of k.
+A069205 a(n) = Sum_{k=1..n} 2^bigomega(k).
 A069208 a(n) = Sum_{ d divides n } phi(n)/phi(d).
+A069212 a(n) = Sum_{k=1..n} 3^omega(k).
 A069214 Let u(n,k) be the recursion defined by u(n,1)=1, u(n,2)=2, u(n,3)=n, and u(n,k+3) = (u(n,k+2) + u(n,k+1))/u(n,k) if u(n,k) divides u(n,k+2) + u(n,k+1), u(n,k+3) = u(n,k) otherwise. Then u(n,k) is periodic and a(n) = Max(u(n,k), k >= 1).
 A069229 a(n) = n*(2^n + 1).
 A069241 Number of Hamiltonian paths in the graph on n vertices {1,...,n}, with i adjacent to j iff |i-j| <= 2.
+A069249 a(n) = n^2 - phi(n)*sigma(n).
 A069255 a(n) = (2^((2*n-1)^2)+1)/(2^(2*n-1)+1).
 A069256 Size of the Sylow 2-subgroup of the group GL_2(Z_n): maximal power of 2 that divides A000252(n).
+A069260 a(n) = core(1)*core(2)*...*core(n) where core(n) is the squarefree part of n (A007913).
 A069262 a(n) = 4*prime(n)^2.
+A069264 Inverse Moebius transform of bigomega(n).
+A069269 Second level generalization of Catalan triangle (0th level is Pascal's triangle A007318; first level is Catalan triangle A009766; 3rd level is A069270).
+A069270 Third level generalization of Catalan triangle (0th level is Pascal's triangle A007318; first level is Catalan triangle A009766; 2nd level is A069269).
 A069271 a(n) = binomial(4*n+1,n)*2/(3*n+2).
+A069283 a(n) = -1 + number of odd divisors of n.
 A069284 Decimal expansion of li(2) = gamma + log(log(2)) + Sum_{k>=1} log(2)^k / ( k*k! ).
 A069290 Sum of the square roots of the square divisors of n.
 A069294 Number of n X 3 binary arrays with a path of adjacent 1's from upper left corner to anywhere in right hand column.
 A069306 Number of 2 X n binary arrays with a path of adjacent 1's from upper left corner to anywhere in right hand column.
+A069322 Square array read by antidiagonals of floor[(n+k)^(n+k)/(n^n*k^k)].
 A069325 Number of 3 X n binary arrays with path of adjacent 1's from upper right corner to lower left corner.
 A069359 a(n) = n * Sum_{p|n} 1/p where p are primes dividing n.
 A069361 Number of 3 X n binary arrays with a path of adjacent 1's from top row to bottom row.
@@ -1571,6 +1934,7 @@ A069423 Number of n X 3 binary arrays with a path of adjacent 1's and no path of
 A069429 Half the number of 3 X n binary arrays with no path of adjacent 1's or adjacent 0's from top row to bottom row.
 A069440 Half the number of n X 2 binary arrays with no path of adjacent 1's or adjacent 0's from top row to bottom row.
 A069459 a(n) = prime(n)^n - 1.
+A069466 Triangle T(n, k) of numbers of square lattice walks that start and end at origin after 2*n steps and contain exactly k steps to the east, possibly touching origin at intermediate stages.
 A069473 First differences of (n+1)^6-n^6 (A022522).
 A069474 First differences of A069473.
 A069475 First differences of A069474, successive differences of (n+1)^6-n^6.
@@ -1594,6 +1958,7 @@ A069517 a(n) = (-1)*Sum_{d|n} (moebius(d)*(-1)^d).
 A069532 Smallest even number with digit sum n.
 A069534 Smallest multiple of 5 with digit sum n.
 A069546 a(n) = Sum_{d|n} sigma(n*d).
+A069626 Number of sets of integers larger than one whose least common multiple is n.
 A069627 Sum_{k=1..n} floor(n*(n-1)/(2*k)).
 A069685 Denominators of coefficients in -log(1+x)log(1-x) power series.
 A069705 a(n) = 2^n mod 7.
@@ -1607,21 +1972,29 @@ A069756 Frobenius number of the numerical semigroup generated by consecutive squ
 A069759 Frobenius number of the numerical semigroup generated by consecutive hex numbers.
 A069760 Frobenius number of the numerical semigroup generated by consecutive centered square numbers.
 A069764 Frobenius number of the numerical semigroup generated by consecutive octahedral numbers.
+A069777 Array of q-factorial numbers n!_q, read by ascending antidiagonals.
 A069778 q-factorial numbers 3!_q.
 A069779 q-factorial numbers 4!_q.
+A069811 a(n) = Sum_{k=1..n} omega(k)^2.
+A069812 a(n) = Sum_{k=1..n} (bigomega(k)-omega(k)).
 A069813 Maximum number of triangles in polyiamond with perimeter n.
 A069814 Decimal expansion of root of the equation x*cosh(x)=1.
 A069815 Decimal expansion of (negative of) real solution -1<x<1 to zeta(x)=sin(x).
+A069828 Sum of positive integers k for k <= n and gcd(k,n) = gcd(k+1,n).
 A069834 a(n) = n-th reduced triangular number: n*(n+1)/{2^k} where 2^k is the largest power of 2 that divides product n*(n+1).
 A069835 Define an array as follows: b(i,0)=b(0,j)=1, b(i,j) = 2*b(i-1,j-1) + b(i-1,j) + b(i,j-1). Then a(n) = b(n,n).
 A069853 Numerators of coefficients of expansion of sinh(x)/sin(x) (even powers only).
 A069854 Denominators of coefficients of expansion of sinh(x)/sin(x) (even powers only).
 A069855 Decimal expansion of the root of x*tan(x)=1.
 A069856 E.g.f.: exp(x)/(1+LambertW(x)).
+A069859 a(n) = (greatest prime factor of n) modulo (least prime factor of n).
 A069864 Decimal expansion of 2/log(4/3).
 A069865 a(n) = Sum_{k = 0..n} C(n,k)^6.
 A069882 Numbers n such that n and 2n-1 are both palindromes.
+A069891 a(n) = Sum_{k=1..n} A007913(k), the squarefree part of k.
 A069894 Centered square numbers: a(n) = 4*n^2 + 4*n + 2.
+A069897 Integer quotient of the largest and the smallest prime factors of n, with a(1) = 1.
+A069904 Number of prime factors of n-th triangular number (with multiplicity).
 A069905 Number of partitions of n into 3 positive parts.
 A069906 Number of pentagons that can be formed with perimeter n. In other words, number of partitions of n into five parts such that the sum of any four is more than the fifth.
 A069907 Number of hexagons that can be formed with perimeter n. In other words, partitions of n into six parts such that the sum of any 5 is more than the sixth.
@@ -1630,9 +2003,11 @@ A069909 Numbers congruent to +-1, +-4, +-6, +-7 mod 16.
 A069910 Expansion of Product_{i in A069908} 1/(1 - x^i).
 A069911 Expansion of Product_{i in A069909} 1/(1 - x^i).
 A069913 a(n) = Sum_{d|n} (d-1)*tau(n/d).
+A069914 a(n) = Sum_{d|n} (d-1)*sigma(n/d).
 A069915 Sum of (1+phi)-divisors of n (cf. A061389).
 A069921 Define C(n) by the recursion C(0) = 1 + I where I^2 = -1, C(n+1) = 1/(1+C(n)); then a(n) = (-1)^n/Im(C(n)) where Im(z) is the imaginary part of the complex number z.
 A069934 a(n) = lcm_{d|n} sigma(d).
+A069949 a(n) = Sum_{d|n} phi(d+1).
 A069950 Expansion of (1+x^2)*(1+x^5)*(1+x^8)/((1-x)*(1-x^2)*(1-x^3)*(1-x^4)*(1-x^5)*(1-x^6)*(1-x^7)*(1-x^8)*(1-x^9)*(1-x^10)).
 A069951 Continued fraction expansion of the number e^(2/3).
 A069954 a(n) = binomial(2^(n+1), 2^n)/2 = binomial(2^(n+1) - 1, 2^n) = binomial(2^(n+1) - 1, 2^n-1).
