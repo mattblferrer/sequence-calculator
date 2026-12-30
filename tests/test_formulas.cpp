@@ -480,6 +480,41 @@ static void test_digits_and_roots() {
     });
 }
 
+// powmod, order and issquare, which the searches of the family VS use, against direct calculations
+static void test_modular_functions() {
+    auto values = [](const string &formula, ll last) {
+        const NativeSequence sequence = formula_sequence(formula, 0);
+        vector<string> found;
+        for (ll n = 0; n <= last; n++) found.push_back(sequence.compute(n, no_limits).to_string());
+        return found;
+    };
+    vector<string> powers, orders, negative_orders, squares, big_squares;
+    for (ll n = 0; n <= 500; n++) {
+        ll power = 1 % 1000003;
+        for (ll i = 0; i < n; i++) power = power * 3 % 1000003;
+        powers.push_back(to_string(power));
+        auto order = [](ll x, ll m) {  // 0 if x and m have a common factor
+            x = (x % m + m) % m;
+            if (gcd(x, m) != 1) return 0LL;
+            ll k = 1;
+            for (ll y = x % m; y != 1 % m; y = y * x % m) k++;
+            return k;
+        };
+        orders.push_back(to_string(order(n, 101 * 7)));
+        negative_orders.push_back(to_string(order(-n, 11)));
+        squares.push_back(isqrt_slow(n) * isqrt_slow(n) == n ? "1" : "0");
+        const BigInt big = BigInt("1000000000000000000000") + BigInt(n);  // 10^21 + n
+        const BigInt root = big_root(big * big + BigInt(n % 3 == 0 ? 0 : 1), 2, no_limits);
+        big_squares.push_back(n % 3 == 0 ? "1" : (root * root == big * big + BigInt(1) ? "1" : "0"));
+    }
+    CHECK(values("powmod(3,n,1000003)", 500) == powers);
+    CHECK(values("order(n,707)", 500) == orders);
+    CHECK(values("order(-n,11)", 500) == negative_orders);
+    CHECK(values("issquare(n)", 500) == squares);
+    CHECK(values("issquare((10^21+n)^2+(n%3>0))", 500) == big_squares);
+    CHECK(values("powmod(2,10^18+n,10^9+7)", 3)[0] == to_string(pow_mod(2, 1000000000000000000 % 1000000006, 1000000007)));
+}
+
 static void test_real_formulas() {
     const ll LAST = 120;
     auto e = exp_of(1);
@@ -843,6 +878,6 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
-                                   test_memory,    test_memory_after_errors,  test_exactly_whole};
+                                   test_memory,    test_memory_after_errors,  test_exactly_whole, test_modular_functions};
     return run_part(tests, argc, argv);
 }
