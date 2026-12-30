@@ -1,0 +1,308 @@
+"""Makes the lines of web/data/tables for cellular automata, from the names and definitions in OEIS entries.
+
+usage: python scripts/automata.py path/to/oeisdata path/to/seqcalc path/to/check_native [output folder]
+
+It reads the entries of the family CA from the current commit of a local clone, except those that are already in the C++
+code. Each recognized entry describes one of three automaton kinds supported by src/native/automaton_table.cpp:
+  1d <rule> <reading> [shift]   elementary 1D cellular automaton (rule 0..255) from a single cell
+  2d <rule> <reading> [shift]   2D 5-neighbor outer totalistic cellular automaton (rule 0..1023) from a single ON cell
+  odd <mask>                    2D 3x3 parity ("OddRule") automaton (9-bit mask 0..511) from a single ON cell
+
+Every candidate row is checked with check_native against all published terms in the entry and its b-file (so run
+fetch_bfiles.py for CA first). Only rows that match every published term are written. Lines of other kinds stay as they are.
+
+Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
+  248.csv  sequence,offset,kind,status,coefficients,first_terms,formula
+           A248860,0,automaton,,2d 483 on,,
+"""
+
+import re
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+import families
+from import_oeis import entries_at_head, read_entry
+from recurrences import OUTPUT, csv_line, write_table
+
+ROOT = Path(__file__).parent.parent
+AT_ONCE = 1000  # sequences per check_native call
+
+# Sequences already implemented in C++ code whose first differences or partial sums appear in CA.
+KNOWN_AUTOMATA = {
+    1316: ("1d", 60, "on", 0),
+    51023: ("1d", 30, "mid", 0),
+    70952: ("1d", 30, "on", 0),
+    71049: ("1d", 110, "on", 0),
+    72272: ("2d", 614, "on", 0),
+}
+
+
+def has_keyword(text, keyword):
+    for line in text.splitlines():
+        if line.startswith("%K ") and keyword in line[11:].split(","):
+            return True
+    return False
+
+
+def parse_2d(name, offset):
+    """Returns ('2d', rule, reading, shift) or None."""
+    if "stage 2^n" in name or "even-zeroing" in name or "toothpick" in name.lower() or "Ulam-Warburton" in name:
+        return None
+    match = re.search(r'(?:two-dimensional|5-celled|2-D).*?"?Rule (\d+)"?', name, re.I)
+    if not match:
+        return None
+    rule = int(match[1])
+    if not (0 <= rule <= 1023):
+        return None
+
+    if re.search(r"^Partial sums of the number of active \(ON, black\) cells", name):
+        return ("2d", rule, "sum", 0)
+    if re.search(r"^First differences of number of active \(ON, black\) cells", name):
+        return ("2d", rule, "diff", 0)
+    if re.search(r"^Number of cells that are turned from OFF to ON at stage n in Wolfram's 2-D cellular automaton", name):
+        return ("2d", rule, "diff", 1)
+    if re.search(r"^Total number of ON cells at stage 2n\b", name):
+        return ("2d", rule, "on_2n", 0)
+    if re.search(r"^a\(n\) = if n is even, number of ON cells at stage n .* or if n is odd, number of OFF cells", name):
+        return ("2d", rule, "alt_on_off", 0)
+    if re.search(
+        r"^(?:Number of active \(ON, black\) cells|Total number of ON cells at stage n|Number of ON cells at generation n|"
+        r"Total number of cells that are ON at stage n)",
+        name,
+    ):
+        return ("2d", rule, "on", 1 if offset == 1 else 0)
+    if re.search(r"^Binary representation of the x-axis, from the left edge to the origin", name):
+        return ("2d", rule, "x_in_bin", 0)
+    if re.search(r"^Binary representation of the x-axis, from the origin to the right edge", name):
+        return ("2d", rule, "x_out_bin", 0)
+    if re.search(r"^Decimal representation of the x-axis, from the left edge to the origin", name):
+        return ("2d", rule, "x_in_dec", 0)
+    if re.search(r"^Decimal representation of the x-axis, from the origin to the right edge", name):
+        return ("2d", rule, "x_out_dec", 0)
+    if re.search(r"^Binary representation of the diagonal from the origin to the corner", name):
+        return ("2d", rule, "d_out_bin", 0)
+    if re.search(r"^Binary representation of the diagonal from the corner to the origin", name):
+        return ("2d", rule, "d_in_bin", 0)
+    if re.search(r"^Decimal representation of the diagonal from the origin to the corner", name):
+        return ("2d", rule, "d_out_dec", 0)
+    if re.search(r"^Decimal representation of the diagonal from the corner to the origin", name):
+        return ("2d", rule, "d_in_dec", 0)
+    return None
+
+
+def parse_1d(name, text):
+    """Returns ('1d', rule, reading, shift) or None."""
+    if re.search(r"two-dimensional|5-celled|2-D|OddRule|cyclic universe|Bethe lattice|honeycomb|accumulating", name, re.I):
+        return None
+    match = re.search(
+        r'"Rule (\d+)" elementary|Rule (\d+) elementary|generated by "Rule (\d+)"|Rule (\d+) cellular automaton',
+        name,
+        re.I,
+    )
+    if not match:
+        return None
+    rule = int(next(group for group in match.groups() if group is not None))
+    if not (0 <= rule <= 255):
+        return None
+
+    if re.search(r'^Triangle read by rows giving successive states of cellular automaton generated by "Rule \d+"', name):
+        if "within range n from the origin" in name and "{{0},1}" in text:
+            return ("1d", rule, "triangle_inv", 0)
+        return ("1d", rule, "triangle", 0)
+    if re.search(r"^Binary representation of (?:the )?n-th iteration", name):
+        if has_keyword(text, "tabl") or has_keyword(text, "tabf"):
+            return ("1d", rule, "triangle", 0)
+        return ("1d", rule, "row_bin", 0)
+    if re.search(
+        r"^(?:Decimal representation of the n-th iteration|Decimal number generated by the binary bits|"
+        r"Decimal form of binary integer)",
+        name,
+    ):
+        return ("1d", rule, "row_dec", 0)
+    if re.search(r"^Total number of (?:ON|black).*cells", name):
+        return ("1d", rule, "sum_on", 0)
+    if re.search(r"^Total number of OFF", name):
+        return ("1d", rule, "sum_off", 0)
+    if re.search(r"^Number of ON \(black\) cells in the n-th iteration", name):
+        return ("1d", rule, "on", 0)
+    if re.search(r"^Number of OFF \(white\) cells in the n-th iteration", name):
+        return ("1d", rule, "off", 0)
+    if re.search(r"^Binary representation of the middle column", name):
+        return ("1d", rule, "mid_bin", 0)
+    if re.search(r"^Decimal representation of the middle column", name):
+        return ("1d", rule, "mid_dec", 0)
+    if re.search(r"^Middle column of the", name):
+        return ("1d", rule, "mid", 0)
+    return None
+
+
+def parse_odd(name):
+    """Returns ('odd', mask) or None."""
+    match = re.search(r"^Number of ON cells after n generations of the odd-rule cellular automaton defined by OddRule ([0-7]{3})\b", name)
+    if not match:
+        return None
+    return ("odd", int(match[1], 8))
+
+
+def parse_derived(name, offset, terms, known):
+    """Parses 'First differences of Axxxxxx' or 'Partial sums of Axxxxxx' when Axxxxxx is a known 1d or 2d rule."""
+    match = re.match(r"^(First differences|Partial sums) of A(\d{6})\b", name)
+    if not match:
+        return None
+    kind, ref = match[1], int(match[2])
+    base = known.get(ref)
+    if not base:
+        return None
+    dim, rule, reading, base_shift = base
+    first_term = terms[0]
+    if dim == "2d" and reading == "on":
+        if kind == "First differences":
+            # If a(0) = 1 (such as A169708 for Rule 750), a(n) = on(n) - on(n - 1) = diff with shift 1.
+            shift = 1 if (offset == 0 and first_term == 1 and base_shift == 1) else base_shift
+            return ("2d", rule, "diff", shift)
+        if kind == "Partial sums":
+            shift = 1 if (offset == 0 and first_term == 0) else (0 if offset == 0 else base_shift)
+            return ("2d", rule, "sum", shift)
+    if dim == "1d" and reading == "on" and kind == "First differences":
+        # Some entries prepend a(0) = on(0) = 1 before on(1) - on(0); check whether a(0) = 1 and a(1) != 0.
+        shift = 1 if (offset == 0 and len(terms) > 1 and terms[0] == 1 and terms[1] > 0) else base_shift
+        return ("1d", rule, "diff_on", shift)
+    if dim == "1d" and reading == "mid" and kind == "Partial sums":
+        return ("1d", rule, "sum_mid", base_shift)
+    return None
+
+
+def format_spec(spec):
+    if spec[0] == "odd":
+        return f"odd {spec[1]}"
+    dim, rule, reading, shift = spec
+    return f"{dim} {rule} {reading}" + (f" {shift}" if shift else "")
+
+
+def compiled_native(seqcalc):
+    """The A-numbers implemented directly in C++ (ignoring web/data/tables)."""
+    with tempfile.TemporaryDirectory() as empty:
+        result = subprocess.run(
+            [str(Path(seqcalc).resolve()), "--list", "--data", empty],
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return {int(line[1:]) for line in result.stdout.split()}
+
+
+def verify_candidates(check_native, candidates):
+    """Runs check_native on candidate rows in a temporary folder. Returns (passed_ids, failed_reasons)."""
+    if not candidates:
+        return set(), {}
+    passed, failed = set(), {}
+    with tempfile.TemporaryDirectory() as temp:
+        tables = Path(temp) / "tables"
+        lines = [(id, csv_line([f"A{id:06}", offset, "automaton", "", format_spec(spec), "", ""]))
+                 for id, (offset, spec) in sorted(candidates.items())]
+        write_table(tables, lines, stays=lambda row: False)
+        ids = sorted(candidates)
+        for start in range(0, len(ids), AT_ONCE):
+            chunk = ids[start:start + AT_ONCE]
+            arg = ",".join(f"A{id:06}" for id in chunk)
+            result = subprocess.run(
+                [
+                    str(Path(check_native).resolve()),
+                    "--tables",
+                    temp,
+                    "--reference",
+                    str(ROOT / "reference"),
+                    "--wrong-bfiles",
+                    str(ROOT / "tools" / "wrong_bfiles.csv"),
+                    "--wrong-terms",
+                    str(ROOT / "tools" / "wrong_terms.csv"),
+                    "--only",
+                    arg,
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            for line in result.stdout.splitlines():
+                if not re.match(r"^A\d{6}: ", line):
+                    continue
+                id = int(line[1:7])
+                if line.endswith(" 0 wrong"):
+                    passed.add(id)
+                else:
+                    failed[id] = line[9:]
+            for id in chunk:
+                if id not in passed and id not in failed:
+                    failed[id] = result.stderr.strip() or "check_native gave no result"
+    return passed, failed
+
+
+def rows_for(seqcalc, check_native, entries):
+    """(table lines, {id: reason}) for entries [(id, text)]."""
+    native = compiled_native(seqcalc)
+    parsed = {}
+    info = {}
+    for id, text in entries:
+        if id in native:
+            continue
+        entry = read_entry(text)
+        if "offset" not in entry or "terms" not in entry:
+            continue
+        terms = [int(t) for t in entry["terms"].split(",")[:2]]
+        info[id] = (entry["offset"], entry["name"], terms, text)
+        spec = parse_2d(entry["name"], entry["offset"]) or parse_odd(entry["name"]) or parse_1d(entry["name"], text)
+        if spec:
+            parsed[id] = spec
+
+    # Second pass: First differences / Partial sums of parsed or known automata.
+    known = {**KNOWN_AUTOMATA, **{id: spec for id, spec in parsed.items() if spec[0] in ("1d", "2d")}}
+    for id, (offset, name, terms, _) in info.items():
+        if id in parsed:
+            continue
+        spec = parse_derived(name, offset, terms, known)
+        if spec:
+            parsed[id] = spec
+
+    candidates = {id: (info[id][0], spec) for id, spec in parsed.items()}
+    passed, failed = verify_candidates(check_native, candidates)
+    lines = [
+        (id, csv_line([f"A{id:06}", info[id][0], "automaton", "", format_spec(parsed[id]), "", ""]))
+        for id in sorted(passed)
+    ]
+    left_out = {}
+    for id in info:
+        if id in passed:
+            continue
+        if id in failed:
+            left_out[id] = f"doesn't fit ({format_spec(parsed[id])}): {failed[id]}"
+        else:
+            left_out[id] = "not a table automaton"
+    return lines, left_out
+
+
+def main():
+    if len(sys.argv) not in (4, 5):
+        sys.exit(__doc__)
+    oeisdata, seqcalc, check_native = sys.argv[1], sys.argv[2], sys.argv[3]
+    output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
+    ids = {id for id, row in families.read_ledger().items() if row.family == "cellular-automata"}
+    folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
+    entries = sorted((id, text) for id, text in entries_at_head(Path(oeisdata), folders) if id in ids)
+
+    lines, left_out = rows_for(seqcalc, check_native, entries)
+    write_table(output, lines, stays=lambda row: row["kind"] != "automaton")
+    print(f"{len(lines):,} sequences, {sum(len(line) for _, line in lines):,} bytes. {len(left_out):,} are left out:")
+    reasons = defaultdict(list)
+    for id, why in sorted(left_out.items()):
+        reasons[why].append(f"A{id:06}")
+    for why, found in sorted(reasons.items(), key=lambda item: -len(item[1]))[:25]:
+        sample = " ".join(found[:10]) + (f" ... ({len(found)})" if len(found) > 10 else "")
+        print(f"  {why}: {sample}")
+
+
+if __name__ == "__main__":
+    main()

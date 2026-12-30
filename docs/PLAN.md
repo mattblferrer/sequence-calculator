@@ -187,7 +187,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
 | Digits of constants | 86 more, from CD-1, such as A002210 Khinchin's constant, A003957 the solution of cos(x) = x, and pi, e and square roots in bases 2 to 9 | New: `Real`, a number with a bound for its error, and expressions such as `22/7-pi` |
-| Cellular automata | 92 from CA-1, such as A070950 the cells of Rule 30, A071053 the ON cells of Rule 150, and A085587 the periods of Rule 90 on a ring | New: rows of 64 cells at a time, and polynomials modulo 2, 3 and 4 |
+| Cellular automata | 92 from CA-1 and 3,564 more across CA-2 to CA-41 (3,563 in the table from `automata.py` plus A253908), covering 1D elementary rules, 2D 5-neighbor outer totalistic rules, and 2D OddRule parity automata | New: bit-parallel 1D rows and 2D quadrant simulation, O(log n) parity cosets for OddRule, and polynomials modulo 2, 3 and 4 |
 | Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.

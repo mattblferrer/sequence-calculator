@@ -156,8 +156,8 @@ def main():
         reasons[why].append(id)
         lines.append((id, csv_line([f"A{id:06}", offset, *row])))
 
-    # those are from power_series.py, multiplicative.py, constants.py and continued_fractions.py
-    write_table(OUTPUT, lines, stays=lambda row: row["kind"] in ("series", "multiplicative", "constant", "fraction"))
+    # those are from power_series.py, multiplicative.py, constants.py, continued_fractions.py and automata.py
+    write_table(OUTPUT, lines, stays=lambda row: row["kind"] in ("series", "multiplicative", "constant", "fraction", "automaton"))
     print(f"{len(lines)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for why, found in sorted(reasons.items(), key=lambda item: -len(item[1])):
         examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[-20:])
