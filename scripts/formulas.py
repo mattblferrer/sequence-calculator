@@ -30,6 +30,7 @@ import csv
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import families
@@ -42,7 +43,8 @@ from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
 TOO_MUCH = "too much work"  # as fit_formula says it
-GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
+GROUP = 400  # sequences for one run of fit_formula, which shows how far it is
+AT_ONCE = 2  # runs at the same time, because each has to wait for the slowest of its sequences
 
 
 def known_terms(id, text):
@@ -85,18 +87,25 @@ def rows_for(tool, entries, read=closed_forms, native=lambda id: False):
             questions.append((id, offset, terms, found))
         else:
             left_out[id] = "no formula for a(n) that can be read"
-    for start in range(0, len(questions), GROUP):
-        group = questions[start:start + GROUP]
-        for (id, offset, terms, _), answer in zip(group, fit(tool, group, len(questions) > GROUP), strict=True):
-            if answer[0] == "fits":
-                _, _, before, largest, formula = answer
-                first = " ".join(map(str, terms[:int(before)]))
-                lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
-            else:
-                left_out[id] = TOO_MUCH if TOO_MUCH in answer else answer[1]  # the others are about wrong readings
-        if len(questions) > GROUP:
-            print(f"{min(start + GROUP, len(questions))} of {len(questions)} sequences fitted", flush=True)
+    groups = [questions[start:start + GROUP] for start in range(0, len(questions), GROUP)]
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        answers = pool.map(lambda group: fit(tool, group, len(groups) > 1), groups)
+        for done, (group, answered) in enumerate(zip(groups, answers, strict=True), 1):
+            add_rows(group, answered, lines, left_out)
+            if len(groups) > 1:
+                print(f"{min(done * GROUP, len(questions))} of {len(questions)} sequences fitted", flush=True)
     return lines, left_out
+
+
+def add_rows(group, answers, lines, left_out):
+    """Adds the lines for the sequences with a formula, and says why the others have none"""
+    for (id, offset, terms, _), answer in zip(group, answers, strict=True):
+        if answer[0] == "fits":
+            _, _, before, largest, formula = answer
+            first = " ".join(map(str, terms[:int(before)]))
+            lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
+        else:
+            left_out[id] = TOO_MUCH if TOO_MUCH in answer else answer[1]  # the others are about wrong readings
 
 
 def raise_largest(tool, output):
