@@ -133,6 +133,7 @@ def main():
     if family != "linear-recurrences":
         sys.exit("only batches of LR have linear recurrences")
     ids = {id for id, row in families.read_ledger().items() if row.family == family and row.batch <= last}
+    replaced = set(ids)
     ids -= OWN_ALGORITHM
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
 
@@ -156,8 +157,7 @@ def main():
         reasons[why].append(id)
         lines.append((id, csv_line([f"A{id:06}", offset, *row])))
 
-    # those are from power_series.py, multiplicative.py, constants.py, continued_fractions.py and automata.py
-    write_table(OUTPUT, lines, stays=lambda row: row["kind"] in ("series", "multiplicative", "constant", "fraction", "automaton"))
+    write_table(OUTPUT, lines, stays=lambda row: int(row["sequence"][1:]) not in replaced)
     print(f"{len(lines)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for why, found in sorted(reasons.items(), key=lambda item: -len(item[1])):
         examples = "" if why == "listed as a fact" else " ".join(f"A{id:06}" for id in found[-20:])

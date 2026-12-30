@@ -10,27 +10,23 @@
 
 static ll mul_mod(ll a, ll b, ll m) { return (ll)((i128)a * b % m); }
 
-static ll pow_mod(ll a, ll b, ll m) {
-    ll result = 1 % m;
-    for (a %= m; b; b >>= 1, a = mul_mod(a, a, m))
-        if (b & 1) result = mul_mod(result, a, m);
-    return result;
-}
-
 // Is n prime? Certain for every n that fits in a long long, with these bases (Jim Sinclair, see miller-rabin.appspot.com).
 bool is_prime(ll n) {
     if (n < 2) return false;
     for (ll p : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37})
         if (n % p == 0) return n == p;
-    int s = __builtin_ctzll(n - 1);
-    ll d = (n - 1) >> s;
+    if (n < 41 * 41) return true;
+    const int s = __builtin_ctzll(n - 1);
+    const ll d = (n - 1) >> s;
+    const OddModulus mod(n);
+    const ll one = mod.to(1), minus_one = n - one;
     for (ll base : {2, 325, 9375, 28178, 450775, 9780504, 1795265022}) {
-        ll x = pow_mod(base % n, d, n);
-        if (x == 0 || x == 1 || x == n - 1) continue;
+        ll x = mod.power(mod.to(base % n), d);
+        if (x == 0 || x == one || x == minus_one) continue;
         bool composite = true;
         for (int i = 1; i < s && composite; i++) {
-            x = mul_mod(x, x, n);
-            if (x == n - 1) composite = false;
+            x = mod.times(x, x);
+            if (x == minus_one) composite = false;
         }
         if (composite) return false;
     }
