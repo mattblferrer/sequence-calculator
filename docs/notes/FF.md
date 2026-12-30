@@ -1,0 +1,101 @@
+# Divisors and factors (FF)
+
+- **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
+  them in b-files.
+- **Three files, so that `formulas.cpp` stays as it is:**
+  - `src/native/factor_formulas.cpp`: 33 formulas as text, such as `n!*A003418(n+1)`, and four generating functions for
+    MacMahon's generalized sums of divisors, A002127 to A002132. Newton's identities write them with sums of powers of
+    x^m / (1 - x^m)^2.
+  - `src/native/factor_sequences.cpp`: 25 functions for one term at a time: divisors in residue classes, products and
+    counts of numbers coprime to n, the sums of phi and mu with a sieve up to n^(2/3), Wallis's numerators, Cotes's
+    denominators, the longest runs of quadratic residues, Kummer's theorem for the rows of Pascal's triangle, class
+    numbers and genera of quadratic fields, coprime chains, and prime tournaments.
+  - `src/native/factor_searches.cpp`: 20 searches and lists: sweeps with a sieve that factors block by block, Størmer's
+    numbers, the values of phi, sigma, lambda and m - phi(m), superabundant numbers, and superior highly composite and
+    colossally abundant numbers.
+- **Formulas from the entries:** A000441, A000477 and A000499 are sums of k^e sigma(k) sigma(n - k). They use the closed
+  forms with sigma and sigma_3 (Oudra), so they reach 2^63 instead of about 10^6. A002716 uses the recursion in its
+  "Formula" section (Somos), and A002638 Irvine's formula with the number of tournaments. They are marked as from the
+  OEIS.
+- **Records:** superabundant numbers use the search of A002182 with sigma(n) / n. The same argument bounds the
+  exponents, as the comment in the code shows. Superior highly composite and colossally abundant numbers multiply the
+  primes of the critical values of epsilon in order. If two of these were too close to tell apart, it would stop with an
+  error. Up to n = 30,000 that doesn't happen.
+- **Lists:** most searches have a list of all terms too, and the lists that start over for each term are marked
+  `slow_alone`. Without that, `check_native` swept once for each term: A005236 alone took over a minute.
+- **Time:** at the largest n, under 6 seconds for every row on a cloud machine, most under 1. The searches stop at n =
+  10^5 to 2 x 10^7, the factorials where a number passes 10^6 digits, and A002088 and A002321 at n = 10^10, because the
+  sieve up to n^(2/3) takes memory.
+- **Direct calculations** are in `tests/test_factor_sequences.cpp`, in 22 parts. Second methods: Dirichlet's class
+  number formula, Zagier's reduced forms for real quadratic fields, Gaussian elimination for the Newton-Cotes weights,
+  Neder's sums for coprime chains, all tournaments on up to 6 nodes, and known values of the sums of phi and of
+  Mertens's function up to 10^10.
+- **A lesson:** a global `struct Fraction` in a test broke the engine, because `expressions.hpp` has one too, and the
+  linker kept one of the two constructors. Helpers in tests go in an anonymous namespace.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000946 Euclid-Mullin | needs the factors of numbers with over 100 digits |
+  | A001599, A001600 harmonic numbers | the b-file goes to 6 x 10^19 |
+  | A002025 amicable pairs | the b-file goes to 10^17 |
+  | A002093 highly abundant numbers | the b-file goes to 7 x 10^27, and their primes don't have to be the first ones |
+  | A002189 pseudosquares | the b-file goes to 2 x 10^26 |
+  | A002975 primitive weird numbers | the b-file goes to 1.6 x 10^12 |
+  | A003421 records of L(1) | needs L-functions to high precision; the entry says its table is incomplete after 1654 |
+  | A003458 Erdős-Selfridge function | the b-file goes to 6 x 10^31 |
+  | A005326 permanents of the coprime matrix | needs the structure that Sah and Sawhney found, up to n = 74 |
+  | A005670 Mrs. Perkins's quilt | needs an exhaustive search of dissections |
+
+## FF-2
+
+- **91 of the 98 to do are native,** so 93 of the 100 in the batch. All 975,765 published terms match, 970,042 of them
+  in b-files.
+- **Where:**
+  - `factor_formulas.cpp`: 32 more formulas, such as `A000005(A000040(n)-1)` and the Moebius transform of A000670. Four
+    are from the "Formula" sections: A005681 (Irvine), A006580, A007817 and A013928.
+  - `factor_values.cpp`, new: the gcd and lcm of two of n, d(n), sigma(n) and phi(n), the numerators and denominators
+    of sigma_{-k}(n), other functions of the prime factors, recursions over divisors, three squarefree words from
+    substitutions, and A016021, the orders of 1 to n in which each number comes after its divisors.
+  - `factor_searches.cpp`: 15 sweeps, lists and least numbers, and the highly powerful numbers, A005934.
+  - `factor_sequences.cpp`: A006643, a class number.
+- **Highly powerful numbers** use the search of A002182 with the product of the exponents. A record has no exponent 1,
+  and if r is the smallest prime it lacks and p^j > r^2, the exponent of p is at most 2j - 1: otherwise p^(e - j) r^2
+  would be smaller with a product at least as large.
+- **The values of phi with repeats** (A007614, A014197) come from a count for all values at once: one odd prime after
+  the other, it adds count(v) to count(v (p - 1) p^(e - 1)), going down through v. Then the powers of 2.
+- **A016021** goes through the sets of numbers up to n / 2 that hold the divisors of each member. The larger numbers
+  divide none, so it only keeps how many of them are placed: each one can come at any time after its divisors. n = 45,
+  the end of the b-file, takes 0.8 seconds.
+- **Time:** under 6 seconds for each row at its largest n. The slowest are A013928 at n = 2 x 10^12, 5.5 seconds, and
+  A015975 at n = 48, 5 seconds, where the least k is 34,591,207. Recursions with 128-bit numbers stop where the terms
+  pass 2^120: A007551 at 200,000 and A007557 at 180,000.
+- **Direct calculations** are in `tests/test_factor_values.cpp`, in 11 parts. Second methods: Dirichlet's class number
+  formula, a Dirichlet series multiplied out factor by factor for A007896, the orders of all subsets for A016021, and
+  the words letter by letter through the lengths of the images. Long lists are compared all at once, because
+  `check_function` computes each term alone, which builds the list again.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A005680 a squarefree ternary word | no definition: the entry only says it is "apparently essentially the same" as A036582 |
+  | A006145, A006146 Ruth-Aaron numbers | the b-file goes to 2 x 10^9, too far for a sweep |
+  | A007592 hyperperfect numbers | the b-file goes to 10^13, and a search would need a proof that it misses none |
+  | A007626 sigma of superabundant numbers | the b-file needs those of up to 1,000 digits: over a minute |
+  | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
+  | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
+
+## Formulas across all batches
+
+- **1,845 of the 12,201 to do in FF** are in `formulas.txt` (98,477 bytes), from running `scripts/formulas.py` across
+  all 126 batches (closed-form formulas only, skipping compiled-in `FF-1` and `FF-2` sequences).
+- **Reader additions (`scripts/oeis_closed_forms.py`):** added native sequence names commonly used in divisor and factor
+  entries: `PrimeNu` (A001221), `PrimeOmega` (A001222), `CatalanNumber` (A000108), `sopf` (A008472), `sopfr` (A001414),
+  `CarmichaelLambda` (A002322), `usigma` (A034448), `pod` (A007955), `issquarefree` (A008966), and `isprime` (A010051).
+- **Work accounting (`src/native/divisors.cpp`, `src/native/primes.cpp`):** `factorize()` and the Miller-Rabin helpers
+  (`is_it_prime`, `prime_after`, `index_if_prime`) previously did not tick `Limits` for trial division or `is_prime()`,
+  causing `find_largest` in `fit_formula` to overestimate `largest` on sums over `phi(k)` or `isprime(k)` (such as
+  `A049690` and `A063960`) and stall worker threads. Ticking `Limits` for trial division, `is_prime()`, and Pollard's
+  rho steps brought those sums to realistic bounds and kept all worker threads balanced.
+- **Left out:** 5,895 suggested formulas didn't match the terms, 4,297 entries had no readable formula for `a(n)`, 141
+  took too much work, 22 matched only the first terms, and 1 had too few terms to compare with.

@@ -513,7 +513,7 @@ def waiting(family):
 def print_list(family, batch):
     for branch, count in waiting(family):  # not in the output itself, so that it stays a list
         print(f"Not up to date: {count:,} more sequences of {CODES[family]} are native with the branch {branch}. The next "
-              "full check marks them. See NOTES.md for which ones.", file=sys.stderr, flush=True)
+              "full check marks them. See docs/notes/ for which ones.", file=sys.stderr, flush=True)
     names = {}
     for line in (REFERENCE / "names.txt").read_text(encoding="utf-8").splitlines():
         names[int(line[1:7])] = line[8:]
