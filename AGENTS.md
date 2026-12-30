@@ -340,7 +340,7 @@ it in WSL. GitHub Actions runs both.
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
-| `docs/ai_use/` | new rows for it. The full check moves them there |
+| `docs/ai_use/` | new rows for it. The full check moves them there and updates the total |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |

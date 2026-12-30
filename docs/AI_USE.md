@@ -1,7 +1,7 @@
 # AI use
 
 AI tools wrote most of this project, directed by the developer, who makes the decisions and merges the changes.
-This is which tool, model, and effort level made what, and what it cost. When a row lists more than one model, the effort levels are in the same order, comma-separated. The titles of the pull requests name their checklist items.
+This is which tool, model, and effort level made what, and what it cost. When a row lists more than one model, the effort levels are in the same order, comma-separated. The titles of the pull requests name their checklist items. The total only has the costs that were recorded.
 
 | Pull request | Tool | Model | Effort | Cost at API prices (USD) |
 |---|---|---|---|---|
@@ -59,4 +59,20 @@ This is which tool, model, and effort level made what, and what it cost. When a 
 | #52 | Claude Code | Claude Opus 5.6 and 5.5 | High, High | 3.10 |
 | #53 | Claude Code | Claude Opus 5.6 and 5.5 | High, High | 8.17 |
 | #54 | Claude Code | Claude Opus 5.6 | High | 9.54 |
+| #55 | Antigravity | Gemini Neon | High | not recorded |
+| #56 | Antigravity | Gemini Neon | Medium | not recorded |
 | #57 | Claude Duet | Claude Opus 5.6 | High | not recorded |
+| #58 | Antigravity | Gemini Neon | Medium | not recorded |
+| #59 | Antigravity | Gemini Neon | High | not recorded |
+| #60 | Antigravity | Gemini Neon | High | not recorded |
+| #61 | Antigravity | Gemini Neon | Medium | not recorded |
+| #62 | Antigravity | Gemini Neon | Medium | not recorded |
+| #63 | Antigravity | Gemini Neon | Medium | not recorded |
+| #64 | Claude Code | Claude Opus 5.6 | High | 9.05 |
+| #65 | Claude Code | Claude Opus 5.6 | High | 12.56 |
+| #66 | Claude Code | Claude Opus 5.6 and 5.5 | High, High | 12.90 |
+| #67 | Claude Code | Claude Opus 5.6 | High | 6.82 |
+| #68 | Claude Code | Claude Opus 5.6 | High | 3.53 |
+| #69 | Antigravity | Gemini Neon | Medium | not recorded |
+| #70 | Antigravity | Gemini Neon | Medium | not recorded |
+| **Total** | | | | **533.85** |

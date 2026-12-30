@@ -18,6 +18,7 @@ from ready import ROOT, git
 
 TABLE = "docs/AI_USE.md"
 ROWS = "docs/ai_use"
+TOTAL = "| **Total** |"
 # Name in the table, and USD for a million tokens: input, output, read from the cache, written to it for 5 minutes, or
 # for an hour. Opus is from the costs in the logs of Claude Code. Haiku's cache prices are in the same proportion.
 MODELS = {
@@ -78,26 +79,34 @@ def row(number, branches, folder, effort="not recorded"):
 
 def number_of(line):
     """48 for a row such as | #48 | Claude Code | Claude Opus 5.6 | High | 12.34 |"""
-    match = re.match(r"\| #(\d+) \|(?:[^|]+\|){4}$", line)
+    match = re.match(r"\| #(\d+) \|(?:[^|]+\|){3} (?:\d+\.\d\d|not recorded) \|$", line)
     return int(match[1]) if match else None
 
 
+def total(rows):
+    """The last line of the table. Rows without a cost don't count."""
+    costs = [line.split("|")[5].strip() for line in rows]
+    return f"{TOTAL} | | | **{sum(float(cost) for cost in costs if cost != 'not recorded'):.2f}** |"
+
+
 def collect(root=ROOT):
-    """Moves the rows of the merged pull requests into the table, in place of older ones with the same number."""
+    """Moves the rows of the merged pull requests into the table, in place of older ones with the same number, and adds up
+    their costs."""
     files = sorted((root / ROWS).glob("*.md"))
     if not files:
         return
     lines = (root / TABLE).read_text(encoding="utf-8").splitlines()
     rows = {number_of(line): line for line in lines if number_of(line)}
     first = next(i for i, line in enumerate(lines) if number_of(line))
-    rest = [line for line in lines if not number_of(line)]
+    rest = [line for line in lines if not number_of(line) and not line.startswith(TOTAL)]
     for file in files:
         for line in file.read_text(encoding="utf-8").split("\n"):
             if line and not number_of(line):
                 sys.exit(f"{file.name} has a line that isn't a row of {TABLE}: {line}")
             if line:
                 rows[number_of(line)] = line
-    lines = rest[:first] + [rows[number] for number in sorted(rows)] + rest[first:]
+    rows = [rows[number] for number in sorted(rows)]
+    lines = rest[:first] + rows + [total(rows)] + rest[first:]
     (root / TABLE).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     for file in files:
         file.unlink()
