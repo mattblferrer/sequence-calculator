@@ -66,7 +66,7 @@ The first full family, and the test of the whole approach.
 - [x] **P7.3** Label them proven or not by what the OEIS entry says
 - [x] **P7.4** Compare with the b-files too: `fetch_bfiles.py` gets them, and `check_native` fails without them
 - [x] **P7.5** An algorithm that reaches large `n` without computing every term before it
-- [x] **P7.6** **LR-1 only.** The numbers are in [NOTES.md](../NOTES.md), under "Linear recurrences"
+- [x] **P7.6** **LR-1 only.** The numbers are in [notes/LR.md](notes/LR.md)
 
 **Gate.** Look at those numbers before doing more.
 
@@ -142,14 +142,14 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
-- [ ] **P9.16** The about 5,400 power series that P9.1 left out. See [NOTES.md](../NOTES.md), under "All batches"
+- [ ] **P9.16** The about 5,400 power series that P9.1 left out. See [notes/SR.md](notes/SR.md), under "All batches"
   - [ ] **P9.16.1** Theta series of arbitrary quadratic forms (vector counting) — **Deep**
   - [ ] **P9.16.2** McKay-Thompson series and mock theta functions — **Deep**
   - [ ] **P9.16.3** Systems of coupled generating-function equations with multiple unknown series — **Deep**
   - [ ] **P9.16.4** Constant terms of products and negative-power (`1/x`) shifts — **Deep**
   - [ ] **P9.16.5** Extend `oeis_series.py` for unread/misread generating functions — **Standard**
   - [ ] **P9.16.6** Re-run `power_series.py SR` once missing referenced sequences become native — **Light**
-- [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
+- [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. See [notes/FM.md](notes/FM.md), under "FM-2 to FM-187", and [notes/RC.md](notes/RC.md)
   - [ ] **P9.17.1** Big-integer primality and factoring above 2^63 for `FM` and `RC` — **Deep**
   - [ ] **P9.17.2** Formula language extensions: constants by A-number (Beatty sequences), piecewise conditions, real powers with real exponents, and Gamma of other fractions — **Deep**
   - [ ] **P9.17.3** Extend `oeis_closed_forms.py` and `oeis_rules.py` for unread formulas and word rules (least/smallest, conditions, digits) — **Standard**

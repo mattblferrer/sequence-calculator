@@ -6,7 +6,8 @@ Every answer comes from our own algorithms.
 - `docs/PLAN.md`: the design
 - `docs/DECISIONS.md`: what was decided, and why
 - `docs/CHECKLIST.md`: every phase in order, with what is done ticked off. The next step is the first open box
-- `NOTES.md`: smaller decisions and problems from building phases 1 to 6
+- `NOTES.md`: smaller decisions and problems. Those about one family of sequences are in `docs/notes/`, such as
+  `docs/notes/LR.md`, so read and change only the file of your family
 
 ## Setup (Windows, PowerShell)
 
@@ -126,8 +127,8 @@ in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off i
 
 **So `docs/families/` and the ledger only show what the last full check found.** Before choosing a batch, look at what was
 merged since: the files in `docs/to_finish/` say how many new sequences each branch has in each family, and `families.py
-list` warns about them. The section of the family in `NOTES.md` says which sequences were tried and why some were left out,
-because these stay unticked after the full check too.
+list` warns about them. The notes of the family, such as `docs/notes/LR.md`, say which sequences were tried
+and why some were left out, because these stay unticked after the full check too.
 
 ### Finishing a pull request
 
@@ -334,6 +335,7 @@ it in WSL. GitHub Actions runs both.
 | `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
 | `docs/ai_use/` | new rows for it. The full check moves them there |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
+| `docs/notes/` | notes on each family, in a file with its code, such as `LR.md` |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
 
