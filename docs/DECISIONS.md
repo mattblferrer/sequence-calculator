@@ -43,6 +43,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D35 | What if a term in the entries of A138276, A178699 and A254731 is wrong? | **Use the definitions**, chosen by the developer, as in D33. The entries have a(12) = 7110 instead of 7710, a(5) = 8 instead of 16, and a(99) = 9144 instead of 9148. For the first two, a second program gives the same terms as the calculator. For the third, the program in the entry cuts off its grid at the last stage, and with that cut it is 9144. All other terms match. `tools/wrong_terms.csv` lists the three. |
 | D36 | How are finished checklist tasks marked? | **With the pull requests that did the work**, chosen by the developer. An open subtask keeps its effort level (D34). A finished one drops it and lists its pull requests, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull requests of its work the same way. See [CHECKLIST.md](CHECKLIST.md), and PLAN.md, section 8. |
 | D37 | What does an AI session do if its instructions conflict? | **It asks**, chosen by the developer. It says what each one wants and waits, instead of choosing itself, unless `AGENTS.md` already settles it. That settles the names of branches: a session that starts on a branch with a generated name renames it before starting work, even if its own instructions say to push to no other one. Before, sessions decided that differently, and the costs in [AI_USE.md](AI_USE.md) are counted by the name of the branch. |
+| D38 | How are the rules in `AGENTS.md` enforced? | **By scripts where they can be**, chosen by the developer, because an AI tool can weigh them against its other instructions. `scripts/ready.py` keeps a pull request a draft if its branch has a generated name, if its text or commits say that an AI tool made it, or if its row in `docs/ai_use/` is missing. #75 is the last one that may have any branch name. |
 
 ## Changes
 
@@ -72,3 +73,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-30, D35:** added.
 - **2026-12-30, D36:** added. Finished subtasks and steps in [CHECKLIST.md](CHECKLIST.md) list their pull requests instead of an effort level; the pull requests were filled in from the history of `main`.
 - **2026-12-30, D37:** added.
+- **2026-12-30, D38:** added.
