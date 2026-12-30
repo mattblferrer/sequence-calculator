@@ -255,11 +255,33 @@ Num apply_digit_op(const Num &x, const string &op, ll base, ll p1, ll p2, Limits
         const string s = x.to_string();
         return (ll)count(s.begin(), s.end(), char('0' + p1));
     }
+    if (op == "first") {
+        if (x.is_small()) {
+            ll v = x.small();
+            while (v >= base) v /= base;
+            return v;
+        }
+        const string s = x.to_string();
+        if (base == 10) return s[0] - '0';
+        if (s.size() >= 15 && s.size() <= 1000000) {
+            const double mant = stod(s.substr(0, 15)) / 1e14;
+            const double log_b = log10((double)base);
+            const double log_x = (log10(mant) + (double)(s.size() - 1)) / log_b;
+            const double frac = log_x - floor(log_x);
+            ll cand = (ll)floor(pow((double)base, frac));
+            cand = max(1LL, min(base - 1, cand));
+            const double lo = log((double)cand) / log((double)base);
+            const double hi = log((double)(cand + 1)) / log((double)base);
+            constexpr double EPS = 1e-6;
+            if (frac > lo + EPS && frac < hi - EPS) return cand;
+        }
+        const ll k = big_log(x.to_big(), BigInt(base), limits);
+        return Num(x.to_big() / big_pow(base, k, limits));
+    }
     if (op == "repr") return digit_tools::written_in_base(x, base, limits);
     if (op == "sum" && p1 == 1) return digit_sum(x.to_big(), base, limits);
 
     vector<ll> d = digits_msb(x, base, limits);
-    if (op == "first") return d.front();
     if (op == "last_nz") {
         for (auto it = d.rbegin(); it != d.rend(); ++it)
             if (*it != 0) return *it;
