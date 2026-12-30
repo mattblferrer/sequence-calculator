@@ -610,6 +610,53 @@ void test_powers_of_two_operator() {
     }
 }
 
+// A000680 = the product of k (2k - 1) for k from 1 to n, and the partition numbers in A000065, A000070, A001255, A001560
+void test_from_partition_numbers() {
+    vector<Num> products{1};
+    BigInt product = 1;
+    for (ll k = 1; k <= 300; k++) products.push_back(Num(product *= k * (2 * k - 1)));
+    check_terms(680, products);
+    const vector<BigInt> p = knapsack<BigInt>(kinds_from({1}, 1500), false, 1500);
+    vector<Num> less, sums, squares, even;
+    BigInt sum = 0;
+    for (ll n = 0; n <= 1500; n++) {
+        less.push_back(Num(p[n] - BigInt(1)));
+        sums.push_back(Num(sum += p[n]));
+        squares.push_back(Num(p[n] * p[n]));
+        if (n > 0 && p[n] % BigInt(2) == BigInt(0)) even.push_back(n);
+    }
+    check_list(65, less);
+    check_list(70, sums);
+    check_list(1255, squares);
+    check_list(1560, even);
+}
+
+// A000751 and A000733, Boustrophedon transforms: b(n) = sum of C(n, k) a(k) E(n - k), with the up/down numbers E from
+// 2 E(n + 1) = sum of C(n, k) E(k) E(n - k) for n >= 1 (Millar, Sloane and Young, J. Combin. Theory A 76, 1996)
+void test_boustrophedon() {
+    const int last = 300;
+    vector<vector<BigInt>> c;
+    for (int n = 0; n <= last; n++) c.push_back(pascal_row(n));
+    vector<BigInt> e{1, 1};
+    for (int n = 1; n < last; n++) {
+        BigInt sum = 0;
+        for (int k = 0; k <= n; k++) sum += c[n][k] * e[k] * e[n - k];
+        e.push_back(sum / 2);
+    }
+    const vector<BigInt> p = knapsack<BigInt>(kinds_from({1}, last), false, last);
+    vector<BigInt> one_then_p{1};
+    one_then_p.insert(one_then_p.end(), p.begin(), p.end() - 1);
+    for (auto [id, a] : vector<pair<int, const vector<BigInt> *>>{{751, &p}, {733, &one_then_p}}) {
+        vector<Num> expected;
+        for (int n = 0; n <= last; n++) {
+            BigInt sum = 0;
+            for (int k = 0; k <= n; k++) sum += c[n][k] * (*a)[k] * e[n - k];
+            expected.push_back(Num(sum));
+        }
+        check_list(id, expected);
+    }
+}
+
 // ---- the engine, with rules that aren't rows of PT-1 ----
 
 vector<Num> first_terms(const NativeSequence &sequence, ll last) {
@@ -750,6 +797,8 @@ int main(int argc, char **argv) {
                                    test_bessel,
                                    test_towers,
                                    test_powers_of_two_operator,
+                                   test_from_partition_numbers,
+                                   test_boustrophedon,
                                    test_rules,
                                    test_errors,
                                    test_table_rows};
