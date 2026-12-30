@@ -11,6 +11,7 @@
 //   maxof(k=1,n,y), minof(k=1,n,y)      the largest and the smallest y, if there is any
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
+//   numerator(x), denominator(x)        of a fraction in lowest terms, where the denominator is positive
 //   A000040(n)                          a term of a sequence that is native itself
 //   gcd(x,y), max(x,y), min(x,y), xor(x,y), bitor(x,y), bitand(x,y)
 //   concat(x,y)                         the decimal digits of x, and then those of y
@@ -64,7 +65,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"if(", 'I', ",,"},      {"and(", 'K', ","},      {"or(", 'O', ","},      {"not(", 'N'},          {"isprime(", 'i'},
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
-        {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
+        {"concat(", 'J', ","},   {"rebase(", 'd', ",,"},      {"numerator(", '3'},     {"denominator(", '4'}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -384,6 +385,8 @@ struct Evaluation {
             case '!': return {memory.factorials[&node].at(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
+            case '3': return {in_lowest_terms(x[0], limits).top};
+            case '4': return {in_lowest_terms(x[0], limits).bottom};
             case 'g': return {x[0].top.sign(), 1};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
@@ -852,6 +855,9 @@ struct Evaluation {
         return floor_divide(x.top * 2 + x.bottom, x.bottom * 2, limits);  // x + 1/2
     }
 
+    static constexpr int MOST_REAL_LIMBS = 1 << 17;  // more than a million digits
+    static constexpr int SURELY_WHOLE = 1000;        // limbs after the point that are all 0 or all 9
+
     // the same with real numbers, with more and more limbs until it is certain
     Num real_floor(const Node &node) {
         const Node &inside = node.parts[0];
@@ -876,12 +882,17 @@ struct Evaluation {
                 if (node.kind == 'R') x = reals.plus(x, reals.fraction(1, 2));
                 if (node.kind == 'U') x = reals.negative(x);
                 if (optional<BigInt> result = reals.floor(x)) return node.kind == 'U' ? -*result : *result;
+                // No digits are ever enough for a number that is exactly whole, such as sqrt(2)^2
+                if (limbs - (int)x.radius.a.size() > SURELY_WHOLE)
+                    throw EvalError(Failure::Internal, "a real number is too close to a whole one to round it");
                 // A radius of r limbs needs about r more, such as for exp(n) with many digits before the point.
                 next = std::max(next, limbs + (int)x.radius.a.size() + 1);
             }
             catch (const NeedsMorePrecision &) {
             }
             limits.check_time();
+            // or for one that is exactly 0 under a fraction
+            if (next > MOST_REAL_LIMBS) throw EvalError(Failure::TooLarge, "a real number needs too many digits");
             limbs = next;
         }
     }
