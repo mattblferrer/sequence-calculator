@@ -11,6 +11,33 @@ ll isqrt(ll n);  // floor(sqrt(n)) for 0 <= n < 9e18
 
 ll power(ll base, int exponent);  // only where the result fits, such as p^e that divides n
 
+// Products modulo an odd n > 1 without divisions (Montgomery, Math. Comp. 44, 1985). It works with x 2^64 mod n in place of
+// x: to(x) makes that from an x in [0, n), and 0 stays 0.
+class OddModulus {
+public:
+    explicit OddModulus(ll n): n((ull)n), inverse((ull)n) {
+        for (int i = 0; i < 5; i++) inverse *= 2 - this->n * inverse;  // each step doubles the number of right bits
+        const ull r = (0 - this->n) % this->n;                          // 2^64 mod n
+        square = (ull)((unsigned __int128)r * r % this->n);
+    }
+    ll to(ll x) const { return times(x, (ll)square); }
+    ll times(ll a, ll b) const {
+        const unsigned __int128 product = (unsigned __int128)(ull)a * (ull)b;
+        const ull high = (ull)((unsigned __int128)((ull)product * inverse) * n >> 64);
+        const ll result = (ll)((ull)(product >> 64) - high);
+        return result < 0 ? result + (ll)n : result;
+    }
+    ll power(ll a, ll exponent) const {  // exponent >= 0; a and the result are in the form of to()
+        ll result = to(1);
+        for (; exponent; exponent >>= 1, a = times(a, a))
+            if (exponent & 1) result = times(result, a);
+        return result;
+    }
+
+private:
+    ull n, inverse, square;
+};
+
 vector<ll> primes_up_to(ll n, Limits &limits);
 vector<ll> primes_between(ll low, ll high, Limits &limits);  // in [low, high]
 ll count_primes(ll n, Limits &limits);                       // pi(n)
