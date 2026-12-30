@@ -20,6 +20,7 @@ import csv
 import io
 import sys
 from collections import defaultdict
+from math import inf
 from pathlib import Path
 
 import families
@@ -124,6 +125,32 @@ def write_table(folder, lines, stays):
     if both := {id for id, _ in kept} & {id for id, _ in lines}:
         sys.exit(f"these would be in the table twice: {' '.join(f'A{id:06}' for id in sorted(both))}")
     write_blocks(folder, sorted(kept + lines), suffix=".csv", header=csv_line(COLUMNS))
+
+
+def largest_of(row):
+    """The largest n of a row. A formula without one is quick for every n, and other kinds of rows have none."""
+    numbers = row["coefficients"].split() if row["kind"] in ("series", "formula") else []
+    return int(numbers[-1]) if numbers else inf
+
+
+def write_better(folder, lines, ids, kind):
+    """For a family whose rows come from two scripts: writes the lines, which are all of this kind, in place of the rows
+    of the kind that these sequences have. If one has a row of another kind, the one with the larger n is kept. Returns
+    the A-numbers of the lines that were written."""
+    others = {}
+    for path in folder.glob("*.csv"):
+        with path.open(encoding="utf-8", newline="") as file:
+            others |= {int(row["sequence"][1:]): largest_of(row) for row in csv.DictReader(file) if row["kind"] != kind}
+    better = [(id, line) for id, line in lines
+              if id not in others or largest_of(dict(zip(COLUMNS, next(csv.reader([line]))))) > others[id]]
+    written = {id for id, _ in better}
+
+    def stays(row):
+        id = int(row["sequence"][1:])
+        return id not in ids or row["kind"] != kind and id not in written
+
+    write_table(folder, better, stays)
+    return sorted(written)
 
 
 def main():

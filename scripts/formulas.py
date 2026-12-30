@@ -3,6 +3,7 @@ these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
+       PT in place of RC does the partitions, after power_series.py: the row with the larger n is kept
        python scripts/formulas.py --largest path/to/fit_formula [output folder]     only raises the largest n
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
@@ -36,10 +37,11 @@ import oeis_closed_forms
 import oeis_rules
 from import_oeis import entries_at_head, read_entry
 from power_series import run_or_reuse
-from recurrences import OUTPUT, csv_line, longer_list, write_table
+from recurrences import OUTPUT, csv_line, longer_list, write_better, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
-FAMILIES = {"formulas": False, "recurrences": True, "factor-functions": False}  # can a formula have earlier terms?
+FAMILIES = {  # can a formula have earlier terms?
+    "formulas": False, "recurrences": True, "factor-functions": False, "partitions": True}
 TOO_MUCH = "too much work"  # as fit_formula says it
 GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
@@ -112,7 +114,7 @@ def main():
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
     if family not in FAMILIES:
-        sys.exit("only FM, RC and FF are supported by formulas.py")
+        sys.exit("only FM, RC, FF and PT are supported by formulas.py")
     ledger = families.read_ledger()
     in_tables = {int(row["sequence"][1:]) for path in sorted(OUTPUT.glob("*.csv"))
                  for row in csv.DictReader(path.open(encoding="utf-8"))}
@@ -126,7 +128,12 @@ def main():
     lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family])
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
-    write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+    if family == "partitions":
+        written = set(write_better(output, lines, ids, "formula"))
+        print(f"{len(lines) - len(written)} more get further with another row")
+        lines = [(id, line) for id, line in lines if id in written]
+    else:
+        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in lines))
     for why, count in Counter(left_out.values()).most_common():
