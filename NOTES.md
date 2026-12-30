@@ -1348,6 +1348,49 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   that isn't native yet, so another pass after more of PS, NS and FF helps. For 273 (55 %), the script reads nothing: rows,
   columns and diagonals of triangles are the largest group without a transform yet.
 
+## Partitions
+
+- **PT-1: 87 of the 99 are native,** 75 of them new. All 458,642 published terms of the 75 match, in 64 b-files, and
+  `check_native` takes 13 seconds for them (on four cores). Where they are:
+  - **The engine, `partitions.cpp`, 33:** a rule such as `parts=1,5,10,25,50` or `parts=k^2;count<=3` says which parts
+    there are, how many kinds of each, how often each can be used, how many parts, whether order matters, and whether
+    the parts have no common factor. A finite list of parts without a count is a fraction of two polynomials, so a term
+    of the coins is a linear recurrence, which goes to n = 10^21 in under 2 seconds (A001300 to 10^100). Everything else is a power series modulo
+    many primes, as in `generating_functions.cpp`: exp of a sum without a count, a table by the number of parts with one,
+    1/(1 - Y) for compositions, and Moebius inversion for `gcd=1`. The same rules can be rows of `web/data/tables` with
+    the kind `partition`, but none are yet.
+  - **Generating functions, 15:** theta(x)^k for 5 to 24 squares, half the partitions that aren't self-conjugate
+    (A000701), the stacks of Auluck (A001522, A001523), two
+    exponential ones (A000296, A000629), a reversion (A001005), and the bipartite partitions A000291, A000412, A000465
+    and A000491, from a sum over the partitions of the black objects.
+  - **Partitions into non-integral powers, 12:** sums of x^(1/2) or x^(2/3) up to n. With two parts and square roots,
+    A000339 and A000263 are exact formulas with Euclid's algorithm and go to n = 10^6. With three or four parts, the
+    last x is counted at once and the others are gone through. With any number of parts (A000135, A000234, A000298),
+    each x is k^q s with s free of q-th powers, the whole parts are partitions, and the choices for the smallest s are a
+    sorted list that is searched for each choice of the larger ones. Doubles decide unless a sum is within 10^-9 of n;
+    then `Real` does, which always can, because roots of different s are linearly independent (Besicovitch).
+  - **Sums of 4, 6 and 8 squares** (A000118, A000141, A000143) from the formulas of Jacobi with divisors, and A000925 from
+    the primes of n, for any 64-bit n, in `modular_forms.cpp`.
+  - **The rest, 11:** A000065, A000070, A001255, A001560 and two Boustrophedon transforms from the partition numbers in
+    `partition_counts.cpp`, and A000680, the Bessel polynomials at 1 and 2, A001144 and A000630 in
+    `partition_sequences.cpp`.
+- **The largest n** is where a term takes 1 to 7 seconds here: for example 40 for A000298, 1,000 for A000158, 150,000 for
+  p(n) and those from it, and none for the coins.
+- **Direct calculations** are in `tests/test_partitions.cpp`, in 16 parts: tables of ways one part after the other,
+  exactly to 600 and modulo 10^9 + 7 to 12,000, beyond the b-files of 10,001 terms. Partitions, compositions, towers and
+  sums of roots one by one for small n, Lagrange inversion, Jacobi's formulas against convolutions at n = 100,000, the
+  pairs of square roots with integer square roots at n = 8,000, and rules that aren't rows, against an enumeration.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000293, A000334, A000390 | solid partitions and those in more dimensions: there is no formula, only counting |
+  | A000333 | sums of square roots with any number of parts, which may repeat: the search goes through each choice of the larger s, and the b-file goes to a(50) = 1.6 x 10^13 |
+  | A000341, A000348 | pairs with a prime sum: permanents of 0-1 matrices of size n |
+  | A000569, A001130 | graphical partitions: degree sequences of graphs, counted one by one |
+  | A000784, A000785, A000786 | symmetric plane partitions, which need counts of other plane partitions by their size. A000784 may be A005987 - A048141 |
+  | A000980 | the b-file goes to n = 1,668, which needs the coefficients of the product of (1 + x^k) for k up to n, of degree 1.4 million, with numbers of up to 1,000 digits |
+
 ## b-files
 
 - 221,284 sequences have one, 25,644 of them in LR. Those of the 37,212 native sequences take 4.9 GB. With the entries,

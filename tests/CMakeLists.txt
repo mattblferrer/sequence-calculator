@@ -40,6 +40,7 @@ add_test_in_parts(transforms 18)
 add_test_in_parts(prime_table 10)
 add_test_in_parts(prime_sequences 17)
 add_test_in_parts(triangles 17)
+add_test_in_parts(partitions 16)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)

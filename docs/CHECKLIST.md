@@ -115,7 +115,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
-  - [ ] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**

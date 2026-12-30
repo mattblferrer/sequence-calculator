@@ -144,6 +144,10 @@ NativeSequence read_triangle(const TableRow &row);
 // first: the entries that the formula doesn't give, such as the top one. See triangle_formulas.hpp for the two texts.
 NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {});
 
+// partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3"
+NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
+NativeSequence read_partition(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
@@ -176,6 +180,7 @@ vector<NativeSequence> digit_powers();
 vector<NativeSequence> digit_bases();
 vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
+vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
