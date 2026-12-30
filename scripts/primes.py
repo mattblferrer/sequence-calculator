@@ -3,38 +3,41 @@
 usage: python scripts/primes.py path/to/oeisdata path/to/seqcalc path/to/check_native PS-1 [output folder]
 
 It reads the names of the entries of one batch from the current commit of a local clone, or of PS for the whole family, or
-of a list such as A000353,A001122. Sequences that are in the C++ code or in another table are left out. oeis_primes.py
-turns a name into one or more searches in the language of src/native/prime_table.cpp, and BY_HAND has those for names that
-it can't read.
+of a list such as A000353,A001122. Sequences that are in the C++ code are left out. oeis_primes.py turns a name into one or
+more searches in the language of src/native/prime_table.cpp, and BY_HAND has those for names that it can't read.
 
-If a search needs primes above 3.3 * 10^24, no test here proves that they are prime. Then its status is "unproven".
+The program fit_search, from the same build as seqcalc, takes the first one that gives all known terms, so run
+fetch_bfiles.py for the batch first. It also looks for the largest n that is practical, and writes it at the end, as in
+"last 20000", if it is less than usual for such a search. If a search needs primes above 3.3 * 10^24, no test here proves
+that they are prime. Then its status is "unproven". At last, check_native compares every published term. Lines of other
+sequences stay as they are.
 
-A search is only written if it gives every published term, in the entry and in the b-file (check_native decides that), so
-run fetch_bfiles.py for the batch first. Before that, it has to give the first terms within a few seconds, because a wrong
-search may go on for very long. Lines of other sequences stay as they are.
+If a run of the whole family is interrupted, the same command goes on where it stopped, as for power series. Searches in
+other sequences, such as "terms A002113", need those to be native, in C++ or in web/data/tables.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given:
   000.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A000353,1,prime,,,,primes; mod 40 7 19 23; prime (p-1)/2
 """
 
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import families
 import oeis_primes
 from digits import compiled_native
+from formulas import GROUP, TOO_MUCH, known_terms
 from import_oeis import entries_at_head, read_entry
+from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, write_table
 
 ROOT = Path(__file__).parent.parent
 AT_ONCE = 1000  # sequences for one call of check_native
-FIRST_TERMS = 12
-SECONDS = 5  # for the first terms
 
 # Names that don't say how to search, or not in a way that oeis_primes.py can read. {A-number: search}
 BY_HAND = {
@@ -54,9 +57,6 @@ BY_HAND = {
 }
 
 
-TOO_LARGE_FOR_PROOF = "proves that it is prime"  # in the message of prime_table.cpp
-
-
 def row(id, offset, search, status=""):
     return csv_line([f"A{id:06}", offset, "prime", status, "", "", search])
 
@@ -72,15 +72,33 @@ def chosen(text):
     return {id for id, row in ledger.items() if row.family == family == "prime-search" and row.batch == batch}
 
 
-def why_not_first_terms(seqcalc, folder, id, offset, terms):
-    """Empty if the search in the tables of this folder gives these terms soon, or why not"""
-    last = offset + len(terms) - 1
-    result = subprocess.run([seqcalc, f"A{id:06}", f"{offset}..{last}", "--data", folder, "--time", str(SECONDS)],
-                            capture_output=True, text=True, encoding="utf-8")
-    if result.returncode:
-        return result.stderr.strip()
-    found = [line.split()[-1] for line in result.stdout.splitlines()]
-    return "" if found == list(map(str, terms)) else "wrong"
+def fit(tool, questions):
+    """{A-number: the columns of the answer of fit_search after it}"""
+    command, answers = [str(tool), str(OUTPUT.parent)], {}
+    # What is kept for the next run doesn't know if the tables have changed, so it can't have searches in other sequences
+    groups = {False: [], True: []}
+    for question in questions:
+        groups[bool(re.search(r"A\d{6}", " ".join(question[3])))].append(question)
+    for group, reuse in ((groups[False], len(groups[False]) > GROUP), (groups[True], False)):
+        for start in range(0, len(group), GROUP):
+            lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
+                            for id, offset, terms, found in group[start:start + GROUP])
+            for line in run_or_reuse(command, lines, reuse).splitlines():
+                id, *answer = line.split("\t")
+                answers[int(id[1:])] = answer
+            if len(questions) > GROUP:
+                print(f"{len(answers):,} of {len(questions):,} sequences tried", flush=True)
+    return answers
+
+
+def why_not(reasons):
+    """The reason that says the most: the others are often about searches that were wrong from the start"""
+    for reason in reasons:
+        if reason.startswith("needs A"):
+            return "needs a sequence that isn't native"
+    if TOO_MUCH in reasons:
+        return TOO_MUCH
+    return "wrong terms" if reasons[0].startswith("wrong at") else reasons[0]
 
 
 def check(check_native, folder, ids):
@@ -101,61 +119,60 @@ def check(check_native, folder, ids):
     return passed, failed
 
 
-def find_searches(seqcalc, check_native, entries):
-    """({id: (offset, search, status)}, {id: why there is none}) for {id: (name, offset, first terms)}"""
-    found, left_out, candidates = {}, {}, {}
-    for id, (name, _, _) in entries.items():
-        candidates[id] = [(search, "") for search in ([BY_HAND[id]] if id in BY_HAND else oeis_primes.searches(name))]
-        if not candidates[id]:
+def find_searches(tool, entries):
+    """({id: (offset, search, status)}, {id: why there is none}) for {id: the entry in the OEIS format}"""
+    found, left_out, questions = {}, {}, []
+    for id, text in entries.items():
+        searches = [BY_HAND[id]] if id in BY_HAND else oeis_primes.searches(read_entry(text)["name"])
+        if searches:
+            questions.append((id, *known_terms(id, text), searches))
+        else:
             left_out[id] = "no search for its name"
-    while trial := {id: searches.pop(0) for id, searches in candidates.items() if searches and id not in found}:
-        with tempfile.TemporaryDirectory() as folder:
-            # one table for each, so that one with an error doesn't stop the others
-            def try_first(id):
-                _, offset, terms = entries[id]
-                own = Path(folder) / f"A{id:06}"
-                write_table(own / "tables", [(id, row(id, offset, *trial[id]))], stays=lambda row: False)
-                return why_not_first_terms(seqcalc, own, id, offset, terms)
-
-            with ThreadPoolExecutor() as pool:
-                failed = dict(zip(trial, pool.map(try_first, trial)))
-            fits = sorted(id for id, why in failed.items() if not why)
-            together = Path(folder) / "all"
-            write_table(together / "tables", [(id, row(id, entries[id][1], *trial[id])) for id in fits], stays=lambda row: False)
-            passed, wrong = check(check_native, together, fits)
-        failed.update(wrong)
-        for id, (search, status) in trial.items():
-            if id in passed:
-                found[id] = (entries[id][1], search, status)
-                left_out.pop(id, None)
-                continue
-            why = failed[id] or "check_native gave no result"
-            left_out[id] = f"{search}: {why}"
-            if TOO_LARGE_FOR_PROOF in why:  # the same search, but its terms are unproven
-                candidates[id].insert(0, (search, "unproven"))
+    offsets = {id: offset for id, offset, _, _ in questions}
+    for id, (result, *answer) in fit(tool, questions).items():
+        if result == "fits":
+            status, largest, search = answer
+            found[id] = (offsets[id], f"{search}; last {largest}" if largest else search, status)
+        else:
+            left_out[id] = why_not(answer)
     return found, left_out
+
+
+def checked(check_native, found):
+    """The searches that give every published term, and what check_native says about the others"""
+    with tempfile.TemporaryDirectory() as folder:
+        tables = Path(folder) / "tables"
+        shutil.copytree(OUTPUT, tables)  # for the searches in other sequences
+        write_table(tables, [(id, row(id, *line)) for id, line in found.items()],
+                    stays=lambda row: int(row["sequence"][1:]) not in found)
+        passed, wrong = check(check_native, folder, sorted(found))
+    failed = {id: "check_native: " + wrong.get(id, "no result") for id in found.keys() - passed}
+    return {id: line for id, line in found.items() if id in passed}, failed
 
 
 def main():
     if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     oeisdata, seqcalc, check_native = sys.argv[1], *(str(Path(name).resolve()) for name in sys.argv[2:4])
     output = Path(sys.argv[5]) if len(sys.argv) == 6 else OUTPUT
     ids = chosen(sys.argv[4]) - compiled_native(seqcalc)
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = {}
     for id, text in sorted(entries_at_head(Path(oeisdata), folders)):
-        if id in ids and "terms" in (entry := read_entry(text)):
-            terms = [int(term) for term in entry["terms"].split(",") if term][:FIRST_TERMS]
-            entries[id] = (entry["name"], entry["offset"], terms)
+        if id in ids and "terms" in read_entry(text):
+            entries[id] = text
 
-    found, left_out = find_searches(seqcalc, check_native, entries)
+    found, left_out = find_searches(Path(seqcalc).with_name("fit_search"), entries)
+    found, failed = checked(check_native, found)
+    left_out.update(failed)
     lines = [(id, row(id, *line)) for id, line in sorted(found.items())]
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines):,} of {len(entries):,} sequences, {sum(len(line) for _, line in lines):,} bytes")
     for source, count in Counter(search.split(";")[0].split()[0] for _, search, _ in found.values()).most_common():
         print(f"  {source}: {count:,}")
     print(f"  unproven: {sum(status == 'unproven' for _, _, status in found.values()):,}")
+    print(f"  with a smaller largest n: {sum('; last ' in search for _, search, _ in found.values()):,}")
     print("written: " + ",".join(f"A{id:06}" for id in sorted(found)))
     reasons = defaultdict(list)
     for id, why in sorted(left_out.items()):

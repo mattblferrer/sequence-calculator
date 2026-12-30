@@ -207,11 +207,18 @@ def members(name):
         yield f"terms {match[1]}; give k"
 
 
+def both_signs(text):
+    """28*p +- 3 stands for two formulas"""
+    if len(re.findall(r"\+-|\+/-", text)) != 1:
+        return [text]
+    return [re.sub(r"\+-|\+/-", sign, text) for sign in "-+"]
+
+
 def also_prime(name):
     """Primes p such that 2*p+1 and 4*p+3 are also prime."""
     match = re.fullmatch(r"(?:Primes|Prime numbers) ([a-z]) (?:such that|for which) (?:both )?(.+?) (?:is|are)(?: all| both)?(?: also)?(?: a)? primes?", name)
     if match:
-        parts = [formula(part, [match[1]]) for part in re.split(r",? and |, ", match[2])]
+        parts = [formula(part, [match[1]]) for some in re.split(r",? and |, ", match[2]) for part in both_signs(some)]
         if all(parts):
             yield "primes" + "".join(f"; prime {re.sub(match[1], 'p', part)}" for part in parts)
     # Primes that remain prime through 3 iterations of function f(x) = 2x + 1.
@@ -238,11 +245,16 @@ def of_form(name):
     if not match:
         return
     text, _, rest = match[1].partition(",")
-    if not rest:
-        text, _, rest = text.partition(" with ")
+    for word in (" with ", " where "):
+        if not rest:
+            text, _, rest = text.partition(word)
     used = sorted(set(re.findall(r"[a-z]", text)))
     if len(used) == 1 and (inside := formula(text, used)):
         in_k = inside.replace(used[0], "k")
+        if re.fullmatch(rf" ?(?:where |with |for )?(?:{used[0]} (?:is |= )?(?:a |also |also a )?prime|prime {used[0]})(?: number)?", rest):
+            in_p = inside.replace(used[0], "p")
+            yield f"primes; prime {in_p}; give {in_p}"
+            return
         coefficients = polynomial(in_k, "k")
         if coefficients and len(coefficients) == 2:
             b, a = coefficients
