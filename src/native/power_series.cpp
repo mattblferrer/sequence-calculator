@@ -284,6 +284,7 @@ static vector<NativeSequence> generating_functions() {
         {1662, 0, 1500, "reverse(x/2+log(1+2*x)/4)", 1},  // the inverse of (W(exp(4x + 1)) - 1) / 2, for Lambert's W
         {1728, 0, 1500, "cos(x)/cos(4*x)", 1, 2},
         {1861, 0, 3000, "exp(2*(exp(x)-1))", 1},
+        {.id = 2286, .offset = 1, .largest = 500000, .text = "x*eta(x^2)^22/(eta(x)^4*eta(x^4)^4)", .step = 2, .shift = -1},
         {1907, 0, 6000, "exp(-x)/(1-4*x)", 1},
         {.id = 275, .offset = 0, .largest = 2500, .text = "1 / J0(2 sqrt(x)), with the Bessel function J0",
          .factorials = 2, .maker = inverse_bessel},
