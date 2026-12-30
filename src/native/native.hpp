@@ -165,6 +165,8 @@ vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
+vector<NativeSequence> triangle_table();      // triangle_table.cpp, the family TR
+vector<NativeSequence> triangle_functions();  // triangle_functions.cpp, the sequences of TR written by hand
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
 vector<NativeSequence> square_roots();       // the periods of sqrt(1), sqrt(2), ..., in the family CF
