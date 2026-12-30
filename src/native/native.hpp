@@ -188,6 +188,12 @@ vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
 vector<NativeSequence> plane_automata();
+vector<NativeSequence> polynomial_automata();
+vector<NativeSequence> automaton_sums();
+vector<NativeSequence> plane_growth();
+vector<NativeSequence> automaton_steps();
+vector<NativeSequence> automaton_rows();
+vector<NativeSequence> toothpick_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> transform_functions();  // the sequences of TF written by hand

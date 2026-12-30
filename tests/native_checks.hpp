@@ -58,6 +58,23 @@ inline void check_list(int id, const vector<Num> &expected) {
         CHECK_EQUAL(term(id, sequence.offset + (ll)i - 1).to_string(), expected[i - 1].to_string());
 }
 
+// For a sequence where a term alone takes about as long as the list of all: the list, and a few terms alone
+inline void check_all_terms(int id, const vector<Num> &expected) {
+    const NativeSequence &sequence = *find_native(id);
+    const ll last = sequence.offset + (ll)expected.size() - 1;
+    vector<Num> listed;
+    if (sequence.list) listed = sequence.list(last, no_limits);
+    else
+        for (ll n = sequence.offset; n <= last; n++) listed.push_back(term(id, n));
+    CHECK_EQUAL(listed.size(), expected.size());
+    ll wrong = 0;
+    for (size_t i = 0; i < min(listed.size(), expected.size()); i++) wrong += listed[i] != expected[i];
+    if (wrong) cerr << a_number(id) << ": " << wrong << " wrong\n";
+    CHECK_EQUAL(wrong, 0);
+    for (size_t i = 0; i < expected.size(); i += expected.size() / 7 + 1)
+        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
+}
+
 // all numbers up to the bound that belong to the sequence
 inline void check_all_up_to(int id, ll bound, const function<bool(ll n)> &belongs, ll first = 1) {
     vector<Num> expected;
