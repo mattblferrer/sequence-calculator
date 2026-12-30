@@ -13,6 +13,9 @@ other sequences stay as they are.
 If a formula has entries of another triangle in it, such as A028246(n,k), it takes the formula that was found for that
 one. So it goes through the entries that are left over again, until nothing new is found.
 
+Those for which no formula fits then get the generating functions that oeis_triangle_series.py reads: of the rows, the
+columns or Riordan arrays. They come last because a formula is quicker.
+
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   008.csv  sequence,offset,kind,status,coefficients,first_terms,formula
            A008277,1,triangle,,rows 1 1 n 2001000,1,"k*T(n-1,k)+T(n-1,k-1)"
@@ -26,6 +29,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+import oeis_triangle_series
 import oeis_triangles
 from formulas import known_terms
 from import_oeis import entries_at_head
@@ -70,8 +74,8 @@ def rows_for(tool, entries, quick=False):
                 left_out[id] = answer
                 continue
             left_out.pop(id, None)
-            layout, before, formula = answer
-            lines.append((id, csv_line([f"A{id:06}", offset, "triangle", "", layout, " ".join(map(str, terms[:int(before)])), formula])))
+            lines.append(row(id, offset, terms, answer))
+            _, before, formula = answer
             if before == "0" and "T(" not in formula:
                 direct[id] = formula
         done = {id for id, _ in lines}
@@ -81,7 +85,32 @@ def rows_for(tool, entries, quick=False):
         waiting = [(id, text) for id, text in waiting if id not in done and names & set(re.findall(r"A\d{6}", text))]
         if not waiting:
             break
-    return sorted(lines), left_out
+    more, left_out = rows_from_series(tool, entries, {id for id, _ in lines}, left_out, quick)
+    return sorted(lines + more), left_out
+
+
+def row(id, offset, terms, answer):
+    """(A-number, its line in the table)"""
+    layout, before, formula = answer
+    return id, csv_line([f"A{id:06}", offset, "triangle", "", layout, " ".join(map(str, terms[:int(before)])), formula])
+
+
+def rows_from_series(tool, entries, done, left_out, quick):
+    """The same as rows_for with generating functions, for the entries that aren't done"""
+    lines, questions, left_out = [], [], dict(left_out)
+    for id, text in entries:
+        if id in done:
+            continue
+        layouts, found = oeis_triangle_series.suggestions(text)
+        if found:
+            questions.append((id, *known_terms(id, text), layouts, found))
+    for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):
+        if isinstance(answer, str):
+            left_out[id] = answer
+            continue
+        left_out.pop(id, None)
+        lines.append(row(id, offset, terms, answer))
+    return lines, left_out
 
 
 def main():

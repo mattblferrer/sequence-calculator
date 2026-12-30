@@ -61,9 +61,9 @@ ABOUT_ANY_FORMULA = re.compile(r"above|empirical|formula", re.IGNORECASE)
 
 # ---- which lines are conjectures ----
 
-def split_lines(text):
-    """(facts, doubts, notes): the lines with names, comments and formulas that state something, those that conjecture
-    it, and all lines that say more about a conjecture."""
+def split_lines(text, comments=False):
+    """(facts, doubts, notes): the lines with names and formulas, and also comments if asked, that state something, those
+    that conjecture it, and all lines that say more about a conjecture."""
     facts, doubts, notes, in_block = [], [], [], False
     for line in text.splitlines():
         if line[:2] not in ("%N", "%C", "%F", "%H"):
@@ -78,7 +78,7 @@ def split_lines(text):
             # titles of papers have these words too, so of the links, only the one with the signature counts
             if line[1] != "H" or "signature" in body:
                 doubts.append(body)
-        elif line[1] == "N" or line[1] == "F" and not ONLY_EVIDENCE.search(body):
+        elif line[1] == "N" or line[1] in ("FC" if comments else "F") and not ONLY_EVIDENCE.search(body):
             facts.append(body)
         if "(End)" in body:
             in_block = False
