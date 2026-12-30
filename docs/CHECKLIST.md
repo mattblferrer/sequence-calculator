@@ -197,7 +197,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.11.6** `GR`: lexicographically earliest sequences (1,100) — **Standard**
   - [x] **P9.11.7** `CA-1`: first batch of cellular automata (#48)
   - [x] **P9.11.8** `CA`: table-driven 1D and 2D rules (#56)
-  - [ ] **P9.11.9** `CA`: the 370 that are left, by hand where several share a rule, then the cutoff — **Standard**
+  - [x] **P9.11.9** `CA`: 312 more by hand, where several share a rule, then the cutoff
   - [ ] **P9.11.10** `VS`: the least or largest number with a condition about primes (4,000) — **Standard**
   - [ ] **P9.11.11** `VS`: conditions with terms of another sequence (2,500) — **Standard**
   - [ ] **P9.11.12** `VS`: conditions on digits (2,100) — **Standard**
