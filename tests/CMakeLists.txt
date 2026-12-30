@@ -41,6 +41,7 @@ add_test_in_parts(growing_automata 33)
 add_test_in_parts(transforms 18)
 add_test_in_parts(prime_table 10)
 add_test_in_parts(prime_sequences 17)
+add_test_in_parts(value_sequences 15)
 add_test_in_parts(triangles 18)
 add_test_in_parts(partitions 16)
 

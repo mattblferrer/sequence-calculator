@@ -187,6 +187,7 @@ vector<NativeSequence> partition_table();  // partition_sequences.cpp, the seque
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
+vector<NativeSequence> value_sequences();  // value_sequences.cpp, the family VS
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
