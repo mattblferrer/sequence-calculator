@@ -302,6 +302,7 @@ def test_partition_notation():
         "G.f.: 1/(1 - Sum_{k>=1} x^p(k)), where p(k) is the number of partitions of k (A000041).":
             "0 1 0 1/(1-sum(n=1,x^A000041(n)))",
         "G.f.: Product_{j>=1} (1+x^p(j)), where p(j) is the j-th prime.": "0 1 0 product(n=1,1+x^A000040(n))",
+        "G.f.: Sum_{n>=1} p(n-1)*x^n, where p(k) = A000041(k).": "0 1 0 sum(n=1,A000041(n-1)*x^n)",
         "G.f.: product(1 + x^F(j), j=4..infinity).": "0 1 0 product(n=4,1+x^F(n))",
         # coefficients that aren't at step*n + shift
         "a(n) = [x^(n^2)] 1/(1-x).": "0 1 0 at(N^2,1/(1-x))",
@@ -436,6 +437,14 @@ def test_fit_at_positions():
     assert [row[0] for row in results] == ["fits", "none", "fits", "fits", "none"], results
     assert results[1][1] == "gives only the first terms", results[1]
     assert results[0][3] == "at(N^2,product(k=1,N,1/(1-x^k)))" and int(results[0][2].split()[3]) >= 11, results[0]
+
+
+def test_very_high_powers():
+    """x^(k^n) with exponents far above 2^63 is 0 in the first coefficients."""
+    perfect = {a ** b for a in range(2, 9) for b in range(2, 7)}
+    ways = [sum(b ** k == n for b in range(2, 60) for k in range(2, 7)) for n in range(2, 60)]
+    results = answers((999999, 2, ways, ["0 1 0 sum(n=2,sum(k=2,x^(n^k)))"]))
+    assert results[0][0] == "fits" and {n for n, a in enumerate(ways, 2) if a} == {n for n in perfect if n < 60}, results
 
 
 def test_rows_of_two_scripts():

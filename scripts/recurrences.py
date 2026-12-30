@@ -129,7 +129,7 @@ def write_table(folder, lines, stays):
 
 def largest_of(row):
     """The largest n of a row. A formula without one is quick for every n, and other kinds of rows have none."""
-    numbers = row["coefficients"].split() if row["kind"] in ("series", "formula") else []
+    numbers = row["coefficients"].split() if row["kind"] in ("series", "formula", "transform") else []
     return int(numbers[-1]) if numbers else inf
 
 

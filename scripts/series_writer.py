@@ -304,6 +304,8 @@ class Writer:
         plain = name.rstrip("'")
         if self.unknown and plain == self.unknown and len(arguments) == 1:
             return zero, self.of_unknown(self.text(only), name.count("'"))
+        if name in self.numbers and len(arguments) == 1 and not self.has_variable(only):
+            return zero, f"{self.numbers[name]}({self.text(only)})"
         if plain in self.definitions and len(arguments) == 1:
             return self.defined(plain, self.text(only), name.count("'"))
         if name in self.indices or name in self.variables or name in CONSTANTS or name == self.term:  # x(1+x)
@@ -314,8 +316,6 @@ class Writer:
             return zero, self.double_factorial(only)
         if any(map(self.has_variable, arguments)):
             return self.series_function(name, arguments)
-        if name in self.numbers and len(arguments) == 1:
-            return zero, f"{self.numbers[name]}({self.text(only)})"
         if re.fullmatch(r"A\d{6}", name) and len(arguments) == 1:
             return zero, f"{name}({self.text(only)})"
         if name in OF_NUMBERS and len(arguments) == (2 if OF_NUMBERS[name] == "binomial" else 1):

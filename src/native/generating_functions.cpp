@@ -499,6 +499,10 @@ struct Evaluator {
         if (node.kind != '^' || node.parts[1].has_x) return nullopt;
         const auto base = monomial(node.parts[0]);
         if (!base) return nullopt;
+        if (base->degree && !whole(node.parts[1])) {  // x^(p^k) for a p^k above 2^63
+            const Fraction power = exact(node.parts[1]);
+            if (power.bottom == Num(1) && power.top > Num(VERY_HIGH)) return Monomial{f.one(), VERY_HIGH};
+        }
         const auto [top, bottom] = exponent(node.parts[1]);
         if (bottom != 1 || top < 0) return nullopt;
         const bool high = base->degree && top > VERY_HIGH / base->degree;
