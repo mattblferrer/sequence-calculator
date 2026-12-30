@@ -53,6 +53,7 @@ add_library(engine STATIC
   src/native/formula_functions.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
+  src/native/partitions.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
   src/native/digit_patterns.cpp

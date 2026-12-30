@@ -119,6 +119,10 @@ NativeSequence read_automaton(const TableRow &row);
 // digit_table.cpp
 NativeSequence read_digit_function(const TableRow &row);
 
+// partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3"
+NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
+NativeSequence read_partition(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
