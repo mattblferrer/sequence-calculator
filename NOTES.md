@@ -1107,6 +1107,25 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A027676 to A027679 squares and roots of squares with only the digits 1, 4, 6 or 2, 4, 8 | the b-files and entries go to squares with 59 digits, and no fast enough method is known here |
   | A028335 digits of the Mersenne primes | the b-file needs their exponents up to 82,589,933, which takes far too long to check with Lucas-Lehmer |
   | A028987 and A028988 repdigits next to primes | they need primality proofs for numbers with up to 875 digits, and `is_prime` only goes to 64 bits |
+- **Table-driven digit functions (P9.5.4, first whole-family pass): 754 sequences in `web/data/tables` (`kind = "digit"`,
+  27.9 KB).** `scripts/digits.py` parses OEIS entries across all of `DF` and checks every candidate row with `check_native`
+  against all published terms and b-files (~4 minutes total):
+  - **`map` (303):** digit sums/power-sums, products, counts, lengths, runs, distinct digits/runs, first/last/max/min
+    digits, digital roots, reversals, sorted digits, base representations, digit swaps, and digit omissions applied to
+    `n`, linear functions, `n^e`, `b^n`, `n!`, `prime(n)`, `F(n)`, triangular numbers, and compiled-in native sequences.
+  - **`circular` (147):** exact `BigInt` matrix-power trace `Tr(M^n)` for base-`b` circular `n`-digit numbers with
+    adjacent digits differing by at most `d`.
+  - **`iter` (108):** Reverse-and-Add, RATS, Sort-then-Add, reverse+k, add+reverse, and digit-increment iterations.
+  - **`pal` (77):** direct $O(\log n)$ base-`b` palindromes (all, starting with a given digit, and linear transforms
+    `(s(n) + c) / k`).
+  - **`filter` (39):** direct $O(\log n)$ bijective/base-`k` construction for allowed-digit sets on `n`/`pos`, plus
+    filtered multiples, squares, triangular numbers, and run-count congruences.
+  - **`concat` (29):** `1..n`, `0..n`, `n..1`, `1..n..1`, and `n` concatenated with `n+k` across bases.
+  - **`pow_first` (22):** powers of `b` with a given leading decimal digit.
+  - **`frac_base` (17):** fractional base `p/q` representations and digit sums.
+  - **`comp` (12):** compositions `A1(A2(n))` of compiled-in native sequences.
+- **Direct calculations** for the table evaluator are in `tests/test_digit_table.cpp` (698 checks), and parser tests are
+  in `tests/test_digits.py`.
 
 ## Cellular automata
 

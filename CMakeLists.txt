@@ -62,6 +62,7 @@ add_library(engine STATIC
   src/native/digit_searches.cpp
   src/native/digit_sequences.cpp
   src/native/digit_tools.cpp
+  src/native/digit_table.cpp
   src/native/modular_forms.cpp
   src/native/factor_functions.cpp
   src/native/factor_formulas.cpp
