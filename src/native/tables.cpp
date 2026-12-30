@@ -63,7 +63,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "automaton") sequence = read_automaton(row);
         else if (kind == "digit") sequence = read_digit_function(row);
         else if (kind == "transform") sequence = read_transform(row, find);
-        else if (kind == "prime") sequence = read_prime_search(row);
+        else if (kind == "prime") sequence = read_prime_search(row, find);
         else if (kind == "triangle") sequence = read_triangle(row);
         else if (kind == "partition") sequence = read_partition(row);
         else throw runtime_error("unknown kind " + kind);
