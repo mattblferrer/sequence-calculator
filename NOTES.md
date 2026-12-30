@@ -1287,7 +1287,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
     through the entries that are left over again. The same goes for helper functions in programs.
   - **Fractions:** entries with the keyword `frac` often give a formula for the fraction only, so `numerator(...)` and
     `denominator(...)` of it are tried too.
-  - **The largest n** is a third of the work of other families, because the search for it takes most of the half hour that
+  - **The largest n** may take a quarter of the work that SR allows, and a tenth of FM, because the search for it takes most of the half hour that
     the whole family needs.
   - **Exactly whole real numbers,** such as `floor(sqrt(2)*sqrt(2))`, can't be rounded with any number of digits. The
     calculator now gives up once 9,000 digits after the point are all 0 or all 9. Before, it went on until its limit.
