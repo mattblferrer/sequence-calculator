@@ -103,7 +103,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
   - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` to `DF-158`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
-  - [ ] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
