@@ -38,6 +38,10 @@ private:
     ull n, inverse, square;
 };
 
+ll pow_mod(ll base, ll exponent, ll modulus);  // base^exponent mod m in [0, m), for exponent >= 0 and m >= 1
+// the multiplicative order of the base mod m, if they are coprime: the least k >= 1 with base^k = 1 (mod m)
+ll order_of(ll base, ll m, Limits &limits);
+
 vector<ll> primes_up_to(ll n, Limits &limits);
 vector<ll> primes_between(ll low, ll high, Limits &limits);  // in [low, high]
 ll count_primes(ll n, Limits &limits);                       // pi(n)
