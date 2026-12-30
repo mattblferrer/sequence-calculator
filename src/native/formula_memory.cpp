@@ -135,3 +135,36 @@ Num StirlingRow::at(ll n, ll k, Limits &limits) {
     }
     return values[k];
 }
+
+// ---- terms of other sequences ----
+
+OtherTerms::Terms &OtherTerms::terms_of(int id) {
+    Terms &found = terms[id];
+    if (!found.sequence) found.sequence = find(id);
+    if (!found.sequence) throw EvalError(Failure::Internal, "it needs a sequence that isn't native");
+    return found;
+}
+
+const NativeSequence &OtherTerms::sequence(int id) { return *terms_of(id).sequence; }
+
+Num OtherTerms::at(int id, ll index, Limits &limits) {
+    Terms &terms = terms_of(id);
+    const NativeSequence &sequence = *terms.sequence;
+    const ll place = index - sequence.offset;
+    if (place < 0) throw EvalError(Failure::Internal, "it needs a term below the offset of another sequence");
+    terms.asked++;
+    if (place < (ll)terms.listed.size()) return terms.listed[place];
+    if (auto found = terms.others.find(index); found != terms.others.end()) return found->second;
+    // A list of all terms is worth it once it was asked for many of them.
+    if (sequence.list && terms.asked > 8 && place / 32 <= terms.asked && index <= min(*sequence.largest, sequence.list_up_to)) {
+        try {
+            terms.listed = sequence.list(min(*sequence.largest, index + place / 2 + 10), limits);
+            return terms.listed.at(place);
+        }
+        catch (const EvalError &error) {
+            if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
+        }
+    }
+    if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
+    return terms.others[index] = compute_native(sequence, index, limits);
+}

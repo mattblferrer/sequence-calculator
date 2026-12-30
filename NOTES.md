@@ -954,6 +954,21 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
   | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
 
+### Formulas across all batches
+
+- **1,845 of the 12,201 to do in FF** are in `formulas.txt` (98,477 bytes), from running `scripts/formulas.py` across
+  all 126 batches (closed-form formulas only, skipping compiled-in `FF-1` and `FF-2` sequences).
+- **Reader additions (`scripts/oeis_closed_forms.py`):** added native sequence names commonly used in divisor and factor
+  entries: `PrimeNu` (A001221), `PrimeOmega` (A001222), `CatalanNumber` (A000108), `sopf` (A008472), `sopfr` (A001414),
+  `CarmichaelLambda` (A002322), `usigma` (A034448), `pod` (A007955), `issquarefree` (A008966), and `isprime` (A010051).
+- **Work accounting (`src/native/divisors.cpp`, `src/native/primes.cpp`):** `factorize()` and the Miller-Rabin helpers
+  (`is_it_prime`, `prime_after`, `index_if_prime`) previously did not tick `Limits` for trial division or `is_prime()`,
+  causing `find_largest` in `fit_formula` to overestimate `largest` on sums over `phi(k)` or `isprime(k)` (such as
+  `A049690` and `A063960`) and stall worker threads. Ticking `Limits` for trial division, `is_prime()`, and Pollard's
+  rho steps brought those sums to realistic bounds and kept all worker threads balanced.
+- **Left out:** 5,895 suggested formulas didn't match the terms, 4,297 entries had no readable formula for `a(n)`, 141
+  took too much work, 22 matched only the first terms, and 1 had too few terms to compare with.
+
 ## Digit functions
 
 - **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of
@@ -1229,39 +1244,6 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   class numbers in A002142, cycles of quadratic forms for A002052, zigzag numbers for A000747, the sieve against the count
   without a list for A000879, and Fermat's test for A002200 and A004051. A000979 and A004022 are only
   compared with the exponents that are known, as far as the published terms go.
-
-## Partitions
-
-- **PT-1: 87 of the 99 are native,** 75 of them new. All 458,642 published terms of the 75 match, in 64 b-files, and
-  `check_native` takes 13 seconds for them (on four cores). Where they are:
-  - **The engine, `partitions.cpp`, 33:** a rule such as `parts=1,5,10,25,50` or `parts=k^2;count<=3` says which parts
-    there are, how many kinds of each, how often each can be used, how many parts, whether order matters, and whether
-    the parts have no common factor. A finite list of parts without a count is a fraction of two polynomials, so a term
-    of the coins is a linear recurrence, which goes to n = 10^21 in under 2 seconds (A001300 to 10^100). Everything else is a power series modulo
-    many primes, as in `generating_functions.cpp`: exp of a sum without a count, a table by the number of parts with one,
-    1/(1 - Y) for compositions, and Moebius inversion for `gcd=1`. The same rules can be rows of `web/data/tables` with
-    the kind `partition`, but none are yet.
-  - **Generating functions, 15:** theta(x)^k for 5 to 24 squares, half the partitions that aren't self-conjugate
-    (A000701), the stacks of Auluck (A001522, A001523), two
-    exponential ones (A000296, A000629), a reversion (A001005), and the bipartite partitions A000291, A000412, A000465
-    and A000491, from a sum over the partitions of the black objects.
-  - **Partitions into non-integral powers, 12:** sums of x^(1/2) or x^(2/3) up to n. With two parts and square roots,
-    A000339 and A000263 are exact formulas with Euclid's algorithm and go to n = 10^6. With three or four parts, the
-    last x is counted at once and the others are gone through. With any number of parts (A000135, A000234, A000298),
-    each x is k^q s with s free of q-th powers, the whole parts are partitions, and the choices for the smallest s are a
-    sorted list that is searched for each choice of the larger ones. Doubles decide unless a sum is within 10^-9 of n;
-    then `Real` does, which always can, because roots of different s are linearly independent (Besicovitch).
-  - **Sums of 4, 6 and 8 squares** (A000118, A000141, A000143) from the formulas of Jacobi with divisors, and A000925 from
-    the primes of n, for any 64-bit n, in `modular_forms.cpp`.
-  - **The rest, 11:** A000065, A000070, A001255, A001560 and two Boustrophedon transforms from the partition numbers in
-    `partition_counts.cpp`, and A000680, the Bessel polynomials at 1 and 2, A001144 and A000630 in
-    `partition_sequences.cpp`.
-- **The largest n** is where a term takes 1 to 7 seconds here: for example 40 for A000298, 1,000 for A000158, 150,000 for
-  p(n) and those from it, and none for the coins.
-- **Direct calculations** are in `tests/test_partitions.cpp`, in 16 parts: tables of ways one part after the other,
-  exactly to 600 and modulo 10^9 + 7 to 12,000, beyond the b-files of 10,001 terms. Partitions, compositions, towers and
-  sums of roots one by one for small n, Lagrange inversion, Jacobi's formulas against convolutions at n = 100,000, the
-  pairs of square roots with integer square roots at n = 8,000, and rules that aren't rows, against an enumeration.
 - **Left out:**
 
   | Sequence | Why |
@@ -1316,6 +1298,92 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   are sums or in words. About 670 names are products or inverses of other triangles. Those need references to
   other triangles, which the format doesn't have yet.
 
+## Transforms of other sequences
+
+- **TF-1: 96 of the 100 are native.** All 103,237 published terms match, almost all in 79 b-files. 77 are rows of the
+  table (`kind = "transform"`, 6 KB), which `scripts/transforms.py` makes in a minute, and 19 are in C++. The batch is a mix,
+  because it has the oldest entries: few names say "partial sums of", and most formulas are from
+  `scripts/transforms_by_hand.py`.
+- **Two kinds of rows,** explained in `src/native/transforms.cpp`:
+  - **A formula with terms of others,** such as `A000111(n+1)-2*A000111(n)`. This is the language of FM, which can now have
+    sequences from the tables too, and not only those in C++. Also new are `numerator(x)` and `denominator(x)`.
+  - **A transform of whole sequences,** such as `sums(prepend(skip(A001037,2),1))`. There are 18: sums, products,
+    differences, sections, convolutions and their inverse, the binomial and boustrophedon transforms, the sequences that one
+    of these shifts, positions, records, complements and inverse permutations. A new one needs a function and a line in the
+    list `TRANSFORMS`.
+- **Rows can need other rows,** also in other files. The engine first asks for all tables that a sequence needs, directly or
+  not, and refuses a circle. A sequence is only as proven as those that it is calculated from. `transforms.py` works in
+  rounds: a row that needs another one of TF gets its turn after that one.
+- **Speed:** `skip`, `every`, `prepend` and `differences` calculate a single term from a few terms of the other sequence, so
+  their n can be as large as there. The others need the list from the start: sums go up to 5 million terms, triangles to
+  n = 2000, and convolutions to 3000 or 7000. A search such as `positions` doesn't know how many terms it needs, so it
+  doubles their number, and at the end of the other sequence it finds the last one that it can still use.
+- **The seating problems (A000033, A000159, A000181, A000185, A000222, A000270, A000386, A000450)** count the permutations
+  with 2 to 5 of the i at i or i + 1. The entries only point to columns of A058087 and A058057, so their polynomials are
+  written out.
+- **In C++:** `transform_functions.cpp` has 12, and the others are where their algorithm was already: A000250 with A000666
+  (CT) in `structure_counts.cpp`, which are graphs with loops, A000705 and A001092 in `factor_searches.cpp`, A002177 to
+  A002179 in `factor_sequences.cpp`, and A002286 in `power_series.cpp`.
+  - **A001177, the first Fibonacci number that n divides,** goes to n = 4 * 10^18 at once: the place for p^e divides
+    (p - (p/5)) p^(e-1), so it takes primes away from that for as long as p^e still divides F(k).
+  - **A002179(n) is for n - 1 points,** although its name and its two relatives say n: it starts with C(1,2) = 0, C(2,2) = 1
+    and C(3,2) = 3. So the offset of the entry is one too large. All terms are right otherwise.
+- **Direct calculations** are in `tests/test_transforms.cpp` for the transforms and for C++, and in
+  `tests/test_transforms_by_hand.py` for every formula by hand, by counting or with another recurrence or series. Most go to
+  60 terms or further than the b-file. These don't: A000618 (to 4 variables), A001461 (to n = 16), A000116 and A000117 (to
+  n = 31), and A000036 and A000323 (to a radius of 500), which need many cases to be counted.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A000232 where the rows of Gilbreath's triangle stop being small | the b-file needs primes up to about 5 * 10^13 |
+  | A002091, A002092 records for odd numbers as 2p + q | the last terms need a search up to 10^13 |
+  | A002046 larger numbers of amicable pairs | the b-file has 415,523 of them, up to 18 digits |
+
+  A000092 (FM), the radii for A000413, is also left out: its b-file goes to 79,858,350, and this algorithm to about
+  1.5 million in the time.
+- **What to expect from the whole family:** `transforms.py` on a random 500 of the 29,794 sequences, with the terms of their
+  entries only, gave 61 rows in a minute. So a pass over all of TF would give about 3,600 rows (3,000 to 4,500) with 200 KB
+  in one to three hours, minus what the b-files refuse. Of the others, 144 (29 %) say how they are made, but from a sequence
+  that isn't native yet, so another pass after more of PS, NS and FF helps. For 273 (55 %), the script reads nothing: rows,
+  columns and diagonals of triangles are the largest group without a transform yet.
+
+## Partitions
+
+- **PT-1: 87 of the 99 are native,** 75 of them new. All 458,642 published terms of the 75 match, in 64 b-files, and
+  `check_native` takes 13 seconds for them (on four cores). Where they are:
+  - **The engine, `partitions.cpp`, 33:** a rule such as `parts=1,5,10,25,50` or `parts=k^2;count<=3` says which parts
+    there are, how many kinds of each, how often each can be used, how many parts, whether order matters, and whether
+    the parts have no common factor. A finite list of parts without a count is a fraction of two polynomials, so a term
+    of the coins is a linear recurrence, which goes to n = 10^21 in under 2 seconds (A001300 to 10^100). Everything else is a power series modulo
+    many primes, as in `generating_functions.cpp`: exp of a sum without a count, a table by the number of parts with one,
+    1/(1 - Y) for compositions, and Moebius inversion for `gcd=1`. The same rules can be rows of `web/data/tables` with
+    the kind `partition`, but none are yet.
+  - **Generating functions, 15:** theta(x)^k for 5 to 24 squares, half the partitions that aren't self-conjugate
+    (A000701), the stacks of Auluck (A001522, A001523), two
+    exponential ones (A000296, A000629), a reversion (A001005), and the bipartite partitions A000291, A000412, A000465
+    and A000491, from a sum over the partitions of the black objects.
+  - **Partitions into non-integral powers, 12:** sums of x^(1/2) or x^(2/3) up to n. With two parts and square roots,
+    A000339 and A000263 are exact formulas with Euclid's algorithm and go to n = 10^6. With three or four parts, the
+    last x is counted at once and the others are gone through. With any number of parts (A000135, A000234, A000298),
+    each x is k^q s with s free of q-th powers, the whole parts are partitions, and the choices for the smallest s are a
+    sorted list that is searched for each choice of the larger ones. Doubles decide unless a sum is within 10^-9 of n;
+    then `Real` does, which always can, because roots of different s are linearly independent (Besicovitch).
+  - **Sums of 4, 6 and 8 squares** (A000118, A000141, A000143) from the formulas of Jacobi with divisors, and A000925 from
+    the primes of n, for any 64-bit n, in `modular_forms.cpp`.
+  - **The rest, 11:** A000065, A000070, A001255, A001560 and two Boustrophedon transforms from the partition numbers in
+    `partition_counts.cpp`, and A000680, the Bessel polynomials at 1 and 2, A001144 and A000630 in
+    `partition_sequences.cpp`.
+- **The largest n** is where a term takes 1 to 7 seconds here: for example 40 for A000298, 1,000 for A000158, 150,000 for
+  p(n) and those from it, and none for the coins.
+- **Direct calculations** are in `tests/test_partitions.cpp`, in 16 parts: tables of ways one part after the other,
+  exactly to 600 and modulo 10^9 + 7 to 12,000, beyond the b-files of 10,001 terms. Partitions, compositions, towers and
+  sums of roots one by one for small n, Lagrange inversion, Jacobi's formulas against convolutions at n = 100,000, the
+  pairs of square roots with integer square roots at n = 8,000, and rules that aren't rows, against an enumeration.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
   | A000293, A000334, A000390 | solid partitions and those in more dimensions: there is no formula, only counting |
   | A000333 | sums of square roots with any number of parts, which may repeat: the search goes through each choice of the larger s, and the b-file goes to a(50) = 1.6 x 10^13 |
   | A000341, A000348 | pairs with a prime sum: permanents of 0-1 matrices of size n |

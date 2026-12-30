@@ -184,12 +184,19 @@ static Num wallis_numerator(const Num &n, Limits &limits) {
     return big_mul(big_pow(2, max(exponent[2], 0LL), limits), product_of(factors, limits), limits);
 }
 
-// A002176, the least common multiple of the denominators of the Cotesian numbers C(n, k): https://oeis.org/A002176
+// The Cotesian numbers of one n, for A002176 and its relatives below.
+//
+// A002176 is the least common multiple of the denominators of the Cotesian numbers C(n, k): https://oeis.org/A002176
 // C(n, k) is the weight of f(k) in the Newton-Cotes rule for the integral of f from 0 to n, divided by n (A100640): the
 // integral of the Lagrange polynomial L_k(t) = product of (t - j) / (k - j) for j != k, from 0 to n, divided by n. With
 // P(t) = (t - 0) (t - 1) ... (t - n), the product is P(t) / (t - k), and the denominator of L_k is (-1)^(n - k) k! (n - k)!.
-static Num cotes_denominators(const Num &n, Limits &limits) {
-    const ll m = n.small();
+struct CotesianNumbers {
+    BigInt multiple;     // A002176
+    BigInt top, bottom;  // C(n, k) = top / bottom, for the k that was asked for
+};
+
+static CotesianNumbers cotesian_numbers(ll m, ll wanted, Limits &limits) {  // for n = m
+    CotesianNumbers numbers;
     vector<BigInt> p{1};  // the coefficients of P(t), lowest first
     for (ll j = 0; j <= m; j++) {
         p.insert(p.begin(), BigInt(0));
@@ -212,9 +219,23 @@ static Num cotes_denominators(const Num &n, Limits &limits) {
         bottom = big_mul(bottom, product_range(1, k, limits), limits);
         bottom = big_mul(bottom, product_range(1, m - k, limits), limits);
         const BigInt denominator = bottom / big_gcd(top, bottom, limits);
+        if (k == min(wanted, m - wanted)) numbers.top = (m - k) % 2 ? -top : top, numbers.bottom = bottom;
         result = result / big_gcd(result, denominator, limits) * denominator;
     }
-    return result;
+    numbers.multiple = result;
+    return numbers;
+}
+
+static Num cotes_denominators(const Num &n, Limits &limits) { return cotesian_numbers(n.small(), 0, limits).multiple; }
+
+// A002177 and A002178, the numerators A002176(m) C(m, k) for k = 0 and 1, with m = n: https://oeis.org/A002177
+// A002179 is for k = 2. It starts with C(1, 2) = 0 at n = 2, so there, m is n - 1: https://oeis.org/A002179
+template <ll k, ll shift>
+static Num cotesian_numerator(const Num &n, Limits &limits) {
+    const ll m = n.small() - shift;
+    if (k > m) return 0;
+    const CotesianNumbers numbers = cotesian_numbers(m, k, limits);
+    return big_mul(numbers.multiple, numbers.top, limits) / numbers.bottom;
 }
 
 // ---- quadratic residues ----
@@ -496,6 +517,12 @@ vector<NativeSequence> factor_sequences() {
         {1901, 0, 1500000, wallis_numerator,
          "Counts how often each prime goes into the numerators and the denominators, and multiplies what is left."},
         {2176, 1, 600, cotes_denominators,
+         "Integrates the Lagrange polynomials of the Newton-Cotes rule exactly, with big integers."},
+        {2177, 1, 600, cotesian_numerator<0, 0>,
+         "Integrates the Lagrange polynomials of the Newton-Cotes rule exactly, with big integers."},
+        {2178, 1, 600, cotesian_numerator<1, 0>,
+         "Integrates the Lagrange polynomials of the Newton-Cotes rule exactly, with big integers."},
+        {2179, 2, 600, cotesian_numerator<2, 1>,
          "Integrates the Lagrange polynomials of the Newton-Cotes rule exactly, with big integers."},
         {2307, 1, 1000000, residue_run, "Marks the squares mod p, then finds the longest run."},
         {2308, 1, 1000000, nonresidue_run, "Marks the squares mod p, then finds the longest run."},

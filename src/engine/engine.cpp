@@ -22,12 +22,42 @@ const char *name_of(Failure failure) {
 
 // ---- data files ----
 
+static string file_name(int id) { return a_number(id).substr(1, 3); }  // A045000 is in terms/045.txt
+
+struct Engine::Walk {
+    map<int, bool> visited;  // true after the ones it needs are done too
+    vector<const NativeSequence *> sequences;
+    set<string> missing_tables;
+};
+
+void Engine::walk(int id, Walk &found) const {
+    if (auto before = found.visited.find(id); before != found.visited.end()) {
+        if (!before->second) throw runtime_error(a_number(id) + " is calculated from itself");
+        return;
+    }
+    found.visited[id] = false;
+    const string table = "tables/" + file_name(id) + ".csv";
+    if (!find_native(id) && !files.count(table)) found.missing_tables.insert(table);
+    if (const NativeSequence *native = sequence(id)) {
+        found.sequences.push_back(native);
+        for (int source : native->sources) walk(source, found);
+    }
+    found.visited[id] = true;
+}
+
 vector<string> Engine::missing_files(int id) const {
-    string thousand = a_number(id).substr(1, 3);  // A045000 is in terms/045.txt
-    string table = "tables/" + thousand + ".csv", published_terms = "terms/" + thousand + ".txt";
-    if (!find_native(id) && !files.count(table)) return {table};
+    Walk found;
+    walk(id, found);
+    if (!found.missing_tables.empty()) return {found.missing_tables.begin(), found.missing_tables.end()};
+    const string published_terms = "terms/" + file_name(id) + ".txt";
     if (sequence(id) && !files.count(published_terms)) return {published_terms};
     return {};
+}
+
+vector<const NativeSequence *> Engine::calculated_from(int id) const {
+    Walk found;
+    walk(id, found);
+    return found.sequences;
 }
 
 void Engine::add_file(const string &path, const string &text) {
@@ -38,7 +68,7 @@ void Engine::add_file(const string &path, const string &text) {
             if (getline(lines, line) && line != TABLE_COLUMNS)
                 throw runtime_error("the first line isn't " + TABLE_COLUMNS);
             while (getline(lines, line)) {
-                NativeSequence sequence = read_table_row(line);
+                NativeSequence sequence = read_table_row(line, [this](int id) { return this->sequence(id); });
                 from_tables[sequence.id] = std::move(sequence);
             }
         }
@@ -120,7 +150,21 @@ Range parse_range(const string &text) {
 
 Calculation::Calculation(const Engine &engine, int id, Limits limits)
     : engine(engine), id(id), native(engine.sequence(id)), limits(std::move(limits)) {
-    if (native) several = compute_several(*native);
+    if (!native) return;
+    several = compute_several(*native);
+    for (const NativeSequence *sequence : engine.calculated_from(id)) {
+        proven = proven && sequence->proven;
+        from_oeis = from_oeis || sequence->from_oeis;
+    }
+}
+
+string Calculation::explain_unproven() const {
+    const Published *known = engine.published(id);
+    const ll matched = known ? max(0LL, (ll)known->terms.size() - native->given) : 0;
+    const string start = native->proven ? "It is calculated from another sequence, for which the OEIS only gives a recurrence as a conjecture."
+                                        : "The OEIS gives this recurrence as a conjecture.";
+    return "Beyond the terms in the OEIS. " + start + " It gives " + std::to_string(matched) +
+           " published terms correctly, but it may still be wrong here.";
 }
 
 string Calculation::explain(const Answer &answer, const Num &n) const {
@@ -130,13 +174,8 @@ string Calculation::explain(const Answer &answer, const Num &n) const {
     if (answer.trust == Trust::Published && n - Num(native->offset) < Num(native->given))
         return "The OEIS lists this term. It is one of the first ones, which the calculation starts from.";
     if (answer.trust == Trust::Published) return "The OEIS lists this term, and the computed value matches it.";
-    if (answer.trust == Trust::Unproven) {
-        const Published *known = engine.published(id);
-        ll matched = known ? max(0LL, (ll)known->terms.size() - native->given) : 0;
-        return "Beyond the terms in the OEIS. The OEIS gives this recurrence as a conjecture. It gives " +
-               std::to_string(matched) + " published terms correctly, but it may still be wrong here.";
-    }
-    if (native->from_oeis)
+    if (answer.trust == Trust::Unproven) return explain_unproven();
+    if (from_oeis)
         return "Beyond the terms in the OEIS. Computed by our algorithm, with a formula that the OEIS lists as a fact.";
     return "Beyond the terms in the OEIS. Computed by an algorithm written and tested in this project.";
 }
@@ -173,7 +212,7 @@ Outcome Calculation::judge(const Num &n) {
 
     double start = limits.elapsed_ms();
     Answer answer;
-    answer.trust = native->proven ? Trust::Native : Trust::Unproven;
+    answer.trust = proven ? Trust::Native : Trust::Unproven;
     answer.value = compute(n);
     answer.ms = limits.elapsed_ms() - start;
     // The first terms in a table are from the OEIS, sometimes from the longer list that the engine doesn't have.

@@ -254,8 +254,10 @@ static Num hanging_binary_trees(const Num &n, Limits &limits) {
 // 1) come last, so one calculation gives all terms up to the largest n.
 class GraphCounter {
 public:
-    GraphCounter(ll largest, bool directed, Limits &limits)
-        : largest(largest), arrows(directed ? 2 : 1), limits(limits), all(product_range(1, largest, limits)) {}
+    enum Kind { Undirected, Directed, WithLoops };  // the last is undirected, with an edge from a node to itself or not
+    GraphCounter(ll largest, Kind kind, Limits &limits)
+        : largest(largest), arrows(kind == Directed ? 2 : 1), loops(kind == WithLoops), limits(limits),
+          all(product_range(1, largest, limits)) {}
 
     Series count() {
         States states;
@@ -266,7 +268,7 @@ public:
         for (auto &[key, weights] : states) {
             const ll moved = key[0], cycles = key[1];
             for (ll n = moved; n <= largest; n++) {
-                const ll fixed = n - moved, more = arrows * (fixed * cycles + fixed * (fixed - 1) / 2);
+                const ll fixed = n - moved, more = arrows * (fixed * cycles + fixed * (fixed - 1) / 2) + loops * fixed;
                 const BigInt orders = product_range(1, fixed, limits);
                 for (auto &[exponent, weight] : weights) totals[n][exponent + more] += weight * (all / orders);
                 limits.tick(20 * (ll)weights.size());
@@ -299,7 +301,7 @@ private:
 
     States add_cycles(const States &states, ll r) {
         States next;
-        const ll inside = arrows == 2 ? r - 1 : r / 2;  // the cycles of pairs within one cycle
+        const ll inside = (arrows == 2 ? r - 1 : r / 2) + loops;  // the cycles of pairs, and of loops, within one cycle
         for (auto &[key, weights] : states) {
             const ll used = key[0];
             vector<ll> gcds(largest + 2);  // a key has gcds[1] even if there are no nodes
@@ -320,21 +322,34 @@ private:
         return next;
     }
 
-    ll largest, arrows;
+    ll largest, arrows, loops;  // arrows between two nodes, and loops at each
     Limits &limits;
     BigInt all;  // largest!
 };
 
 // A000088: https://oeis.org/A000088
-static vector<Num> graphs(ll n, Limits &limits) { return to_nums(GraphCounter(n, false, limits).count()); }
+static vector<Num> graphs(ll n, Limits &limits) { return to_nums(GraphCounter(n, GraphCounter::Undirected, limits).count()); }
 
 // A000273: https://oeis.org/A000273
-static vector<Num> directed_graphs(ll n, Limits &limits) { return to_nums(GraphCounter(n, true, limits).count()); }
+static vector<Num> directed_graphs(ll n, Limits &limits) { return to_nums(GraphCounter(n, GraphCounter::Directed, limits).count()); }
+
+// A000666, symmetric relations, which are graphs where nodes can have loops: https://oeis.org/A000666
+static vector<Num> graphs_with_loops(ll n, Limits &limits) {
+    return to_nums(GraphCounter(n, GraphCounter::WithLoops, limits).count());
+}
+
+// A000250, half of these: https://oeis.org/A000250
+static vector<Num> half_graphs_with_loops(ll n, Limits &limits) {
+    vector<Num> counts = graphs_with_loops(n, limits);
+    counts.erase(counts.begin());  // its offset is 1
+    for (Num &count : counts) count = count / 2;
+    return counts;
+}
 
 // A001349, connected graphs: https://oeis.org/A001349
 // All graphs are multisets of connected ones, so this turns the formula of Multisets around.
 static vector<Num> connected_graphs(ll n, Limits &limits) {
-    Series all = GraphCounter(n, false, limits).count(), sums(n + 1);
+    Series all = GraphCounter(n, GraphCounter::Undirected, limits).count(), sums(n + 1);
     vector<Num> result{1};
     for (ll i = 1; i <= n; i++) {
         BigInt sum = all[i] * i;
@@ -518,6 +533,10 @@ vector<NativeSequence> structure_counts() {
         from_list(88, 0, 90, graphs,
                  "Polya's method: the average number of graphs that a permutation of the nodes keeps, for every set of "
                  "cycle lengths."),
+        from_list(250, 1, 90, half_graphs_with_loops,
+                  "Counts the relations that each permutation of the nodes keeps, for all cycle lengths together."),
+        from_list(666, 0, 90, graphs_with_loops,
+                  "Counts the relations that each permutation of the nodes keeps, for all cycle lengths together."),
         from_list(273, 0, 85, directed_graphs,
                  "Polya's method: the average number of graphs that a permutation of the nodes keeps, for every set of "
                  "cycle lengths."),
