@@ -278,37 +278,89 @@ struct Triangle {
     }
 };
 
+}  // namespace
+
 // ---- a power series ----
 
-struct SeriesOfLines {
-    int factorials;
-    bool by_columns;  // are the coefficients those of x^n, for one k?
-    string text;
-
-    // the line of an entry, which is N, and its place there, the exponent of x
-    pair<ll, ll> line_and_exponent(const Layout::Entry &entry) const {
-        return by_columns ? make_pair(entry.k, entry.n) : make_pair(entry.n, entry.k);
-    }
-    // the coefficients for these exponents. Those of negative ones are 0
-    vector<Num> coefficients(ll line, ll first, ll last, Limits &limits) const {
-        vector<Num> values((size_t)(max(min(last, -1LL) - first + 1, 0LL)));
-        if (last < 0) return values;
-        for (Num &value : coefficients_of(text, factorials, line, max(first, 0LL), last, limits)) values.push_back(std::move(value));
-        return values;
-    }
-};
-
-optional<SeriesOfLines> read_series_of_lines(const string &formula) {
-    for (const bool by_columns : {true, false})
-        for (const int factorials : {0, 1}) {
-            const string index = by_columns ? "n" : "k";
-            const string opening = (factorials ? index + "!" : "") + "[x^" + index + "]";
-            if (formula.starts_with(opening)) return SeriesOfLines{factorials, by_columns, formula.substr(opening.size())};
-        }
-    return nullopt;
+optional<SeriesOfLines> SeriesOfLines::read(const string &formula) {
+    const size_t start = formula.find("[x^"), end = formula.find(']');
+    if (start == string::npos || end == string::npos || end < start) return nullopt;
+    const string inside = formula.substr(start + 3, end - start - 3), before = formula.substr(0, start);
+    const size_t comma = inside.find(",N=");
+    const string power = inside.substr(0, comma);
+    if (!before.empty() && before != power + "!") return nullopt;
+    if (comma == string::npos && power != "n" && power != "k") throw runtime_error("the series doesn't say what N is");
+    SeriesOfLines series;
+    series.factorials = !before.empty();
+    series.power = power;
+    series.other = comma != string::npos ? inside.substr(comma + 3) : power == "n" ? "k" : "n";
+    series.text = formula.substr(end + 1);
+    for (const string &index : {series.power, series.other})
+        if (EntryFormula(index).has_real_numbers()) throw runtime_error("an exponent of x isn't a whole number");
+    return series;
 }
 
-}  // namespace
+vector<Num> SeriesOfLines::coefficients(ll line, ll first, ll last, Limits &limits) const {
+    vector<Num> values((size_t)(max(min(last, -1LL) - first + 1, 0LL)));
+    if (last < 0) return values;
+    for (Num &value : coefficients_of(text, factorials, line, max(first, 0LL), last, limits)) values.push_back(std::move(value));
+    return values;
+}
+
+// The parts of if(condition,value,other), or nothing for anything else
+static vector<string> parts_of_if(const string &formula) {
+    if (!formula.starts_with("if(") || formula.back() != ')') return {};
+    vector<string> parts(1);
+    int depth = 0;
+    for (size_t i = 3; i + 1 < formula.size(); i++) {
+        const char c = formula[i];
+        depth += (c == '(' || c == '[') - (c == ')' || c == ']');
+        if (depth < 0) return {};  // the bracket ends before
+        if (c == ',' && depth == 0) parts.emplace_back();
+        else parts.back() += c;
+    }
+    return parts.size() == 3 ? parts : vector<string>{};
+}
+
+optional<SeriesInPieces> SeriesInPieces::read(const string &formula) {
+    if (formula.find("[x^") == string::npos) return nullopt;
+    SeriesInPieces result;
+    string left = formula;
+    const auto add = [&](const string &condition, const string &text) {
+        optional<SeriesOfLines> series = SeriesOfLines::read(text);
+        if (!series && text.find("[x^") != string::npos) throw runtime_error("a power series inside of a formula");
+        result.pieces.push_back({condition, series, series ? "" : text});
+    };
+    for (vector<string> parts; !(parts = parts_of_if(left)).empty(); left = parts[2]) add(parts[0], parts[1]);
+    add("", left);
+    return result;
+}
+
+SeriesInPieces::Places::Places(const SeriesInPieces &series) {
+    for (const Piece &piece : series.pieces) {
+        Formulas formulas;
+        if (!piece.condition.empty()) formulas.condition.emplace(piece.condition);
+        if (piece.series) {
+            formulas.power.emplace(piece.series->power);
+            formulas.other.emplace(piece.series->other);
+        }
+        else formulas.value.emplace(piece.formula);
+        pieces.push_back(std::move(formulas));
+    }
+}
+
+SeriesInPieces::Places::Place SeriesInPieces::Places::find(const Layout::Entry &entry, Limits &limits) const {
+    const auto small = [&](const EntryFormula &formula) {
+        const Num value = formula.at(entry.n, entry.k, limits);
+        if (!value.is_small()) throw EvalError(Failure::TooLarge, "an exponent got far too large");
+        return value.small();
+    };
+    size_t which = 0;
+    while (pieces[which].condition && pieces[which].condition->at(entry.n, entry.k, limits).is_zero()) which++;
+    const Formulas &piece = pieces[which];
+    if (piece.value) return {which, 0, 0, piece.value->at(entry.n, entry.k, limits)};
+    return {which, small(*piece.other), small(*piece.power), 0};
+}
 
 // ---- comparing with known entries ----
 
@@ -335,36 +387,53 @@ Num FromKnownEntries::at(ll index, Limits &limits) {
 
 static ll place_in(const Num &n, ll offset) { return (n - Num(offset)).small(); }
 
-static NativeSequence from_series(const Layout &layout, const SeriesOfLines &series, ll offset, const vector<Num> &first) {
-    read_series(series.text);  // throws if it can't be read
+static string description(const SeriesInPieces &series) {
+    string text;
+    for (const SeriesInPieces::Piece &piece : series.pieces) {
+        if (piece.series) {
+            const SeriesOfLines &lines = *piece.series;
+            text += "the coefficient of x^" + lines.power + (lines.factorials ? " times " + lines.power + "!" : "") + " in " + lines.text +
+                    ", where N is " + lines.other;
+        }
+        else text += piece.formula;
+        text += piece.condition.empty() ? "" : " if " + piece.condition + ", and otherwise ";
+    }
+    return text + ". Calculates the power series modulo many primes, then puts the whole number back together.";
+}
+
+static NativeSequence from_series(const Layout &layout, const SeriesInPieces &series, ll offset, const vector<Num> &first) {
+    for (const SeriesInPieces::Piece &piece : series.pieces)
+        if (piece.series) read_series(piece.series->text);  // throws if it can't be read
+    SeriesInPieces::Places{series};
     NativeSequence sequence;
-    const string index = series.by_columns ? "n" : "k", other = series.by_columns ? "k" : "n";
-    sequence.method = "the coefficient of x^" + index + (series.factorials ? " times " + index + "!" : "") + " in " + series.text +
-                      ", where N is " + other +
-                      ". Calculates the power series modulo many primes, then puts the whole number back together.";
+    sequence.method = description(series);
     sequence.compute = [=](const Num &n, Limits &limits) {
         const ll index = place_in(n, offset);
         if (index < (ll)first.size()) return first[(size_t)index];
         Layout places = layout;
-        const auto [line, exponent] = series.line_and_exponent(places.entry(places.locate(index, limits), limits));
-        return series.coefficients(line, exponent, exponent, limits)[0];
+        const auto found = SeriesInPieces::Places(series).find(places.entry(places.locate(index, limits), limits), limits);
+        const optional<SeriesOfLines> &lines = series.pieces[found.piece].series;
+        return lines ? lines->coefficients(found.line, found.exponent, found.exponent, limits)[0] : found.value;
     };
     sequence.list = [=](ll n, Limits &limits) {  // all of one line at once
         Layout places = layout;
-        map<ll, vector<pair<ll, size_t>>> lines;  // for each line the exponents, and where they go
+        const SeriesInPieces::Places of_entry(series);
+        map<pair<size_t, ll>, vector<pair<ll, size_t>>> lines;  // for each piece and line the exponents, and where they go
         vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min((ll)first.size(), n - offset + 1));
         found.resize((size_t)(n - offset + 1));
         for (ll row = 0, index = 0; index <= n - offset; row++) {
             const ll size = places.row(row, limits).size;
             for (ll position = 0; position < size && index <= n - offset; position++, index++) {
                 if (index < (ll)first.size()) continue;
-                const auto [line, exponent] = series.line_and_exponent(places.entry({row, position}, limits));
-                lines[line].push_back({exponent, (size_t)index});
+                const auto place = of_entry.find(places.entry({row, position}, limits), limits);
+                if (series.pieces[place.piece].series) lines[{place.piece, place.line}].push_back({place.exponent, (size_t)index});
+                else found[(size_t)index] = place.value;
             }
         }
         for (const auto &[line, wanted] : lines) {
             const auto [least, most] = minmax_element(wanted.begin(), wanted.end());
-            const vector<Num> values = series.coefficients(line, least->first, most->first, limits);
+            const vector<Num> values =
+                series.pieces[line.first].series->coefficients(line.second, least->first, most->first, limits);
             for (const auto &[exponent, index] : wanted) found[index] = values[(size_t)(exponent - least->first)];
         }
         return found;
@@ -417,7 +486,7 @@ static NativeSequence from_entries(const Layout &layout, const string &text, ll 
 
 NativeSequence triangle_sequence(const string &layout_text, const string &formula, ll offset, const vector<Num> &first) {
     const Layout layout(layout_text);
-    const optional<SeriesOfLines> series = read_series_of_lines(formula);
+    const optional<SeriesInPieces> series = SeriesInPieces::read(formula);
     NativeSequence sequence =
         series ? from_series(layout, *series, offset, first) : from_entries(layout, formula, offset, first);
     sequence.method = string("Finds ") + (layout.by_antidiagonals() ? "the antidiagonal" : "the row n and the column k") +
