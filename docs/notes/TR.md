@@ -55,7 +55,7 @@
   | About 140 | Too much work, numbers that are too large, recurrences that need a later entry, or only right for the first terms |
   | A194595, A197653, A197654, A197655 | Their formulas fit all terms, but the entries say that they aren't proved in general |
 
-- **The pass for generating functions in one variable (P9.8.3): 953 of the other 19,186.** `scripts/triangles.py` tries them
+- **The pass for generating functions in one variable (P9.8.3): 917 of the other 19,032.** `scripts/triangles.py` tries them
   after the formulas, for the entries that no formula fits. `scripts/oeis_triangle_series.py` reads them from names,
   formulas, comments and programs: of rows, columns and polynomials, `[x^k]` of something, and Riordan arrays (also
   exponential, inverse, double, and almost-Riordan ones).
@@ -72,6 +72,6 @@
 
   | How many | Why |
   |---|---|
-  | About 17,300 | No generating function in one variable that can be read. See P9.8.4 to P9.8.8 |
-  | About 880 | The ones that can be read don't give the terms. Most are for something else, such as the row sums, or satisfy a functional equation |
-  | About 35 | Too much work, numbers that are too large, a function that the calculator doesn't have, or only right for the first terms |
+  | About 13,600 | No formula for T(n,k) and no generating function in one variable that can be read. See P9.8.4 to P9.8.8 |
+  | About 4,400 | What can be read doesn't give the terms, neither the formulas nor the generating functions. Many are for something else, such as the row sums, or satisfy a functional equation |
+  | About 180 | Too much work, often because of a long b-file, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
