@@ -85,6 +85,14 @@ void factor_block(ll low, ll high, Visit visit, Limits &limits) {
 
 Num to_num(i128 value);
 
+// big_primes.cpp, for numbers of any size
+enum class Primality { Composite, Probable, Prime };
+// Composite and Prime are certain. Probable is only for numbers above 3.3 * 10^24: they passed the Baillie-PSW test, which
+// no composite number is known to pass.
+Primality primality(const Num &n, Limits &limits);
+// Is n > 2 prime, where "primes" are all primes that divide n - 1? Certain for every n.
+bool is_prime_with_factors(const Num &n, const vector<ll> &primes, Limits &limits);
+
 // In constants.cpp: 10^places times the constant, off by less than 100
 BigInt pi_digits(ll places, Limits &limits);
 BigInt log_2_digits(ll places, Limits &limits);

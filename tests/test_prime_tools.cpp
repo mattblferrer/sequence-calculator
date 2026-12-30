@@ -1,5 +1,9 @@
-// Tests for what several files in src/native/ use for primes: is_prime, and the products without divisions.
+// Tests for what several files in src/native/ use for primes: is_prime, the products without divisions, the sieve, and the
+// tests for large primes.
 
+#include <set>
+
+#include "native/prime_sieve.hpp"
 #include "native/tools.hpp"
 #include "native_checks.hpp"
 
@@ -37,10 +41,80 @@ void test_odd_modulus() {
     }
 }
 
+void test_sieve() {
+    vector<ll> all;
+    for (ll n = 0; n <= 100000; n++)
+        if (prime(n)) all.push_back(n);
+    for (ll start : {0LL, 2LL, 3LL, 5LL, 6LL, 7LL, 8LL, 29LL, 30LL, 31LL, 1000LL, 30719LL, 30720LL, 99000LL}) {
+        vector<ll> found;
+        PrimeSieve(start, no_limits).visit([&](ll p) {
+            if (p <= 100000) found.push_back(p);
+            return p <= 100000;
+        });
+        CHECK(found == vector<ll>(lower_bound(all.begin(), all.end(), start), all.end()));
+    }
+    // against the count that lists no primes
+    vector<ll> places{0, 1, 2, 3, 4, 5, 6, 7, 8, 29, 30, 31, 31, 900, 30720, 30721, 1000000, 2000003, 50000000};
+    const vector<ll> counts = PrimeSieve(0, no_limits).counts(places);
+    for (size_t i = 0; i < places.size(); i++) CHECK_EQUAL(counts[i], count_primes(places[i], no_limits));
+    // far from 0
+    vector<ll> found;
+    PrimeSieve(1000000000000, no_limits).visit([&](ll p) { return found.push_back(p), found.size() < 100; });
+    for (ll n = 1000000000000, i = 0; i < 100; n++)
+        if (prime(n)) CHECK_EQUAL(found[(size_t)i++], n);
+}
+
+void test_large_primes() {
+    // 2^k + above is the first prime after 2^k, and 2^k - below the last one before it: OEIS A013597 and A013603
+    const vector<int> above{13, 131, 9, 3, 33, 29, 25, 11, 15, 29}, below{59, 49, 5, 19, 23, 19, 35, 231, 93, 69};
+    for (int i = 0; i < 10; i++) {
+        const BigInt power = big_pow(2, 64 + i, no_limits);
+        for (int gap = 1; gap <= above[(size_t)i]; gap++)
+            CHECK(primality(power + BigInt(gap), no_limits) == (gap == above[(size_t)i] ? Primality::Prime : Primality::Composite));
+        for (int gap = 1; gap <= below[(size_t)i]; gap++)
+            CHECK(primality(power - BigInt(gap), no_limits) == (gap == below[(size_t)i] ? Primality::Prime : Primality::Composite));
+    }
+    // the smallest composite number that passes the strong tests to the first 13 primes, and the limit of what is certain
+    CHECK(primality(Num("3317044064679887385961981"), no_limits) == Primality::Composite);
+    // Mersenne numbers, up to 2^700
+    const set<ll> exponents{2, 3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127, 521, 607};
+    for (ll p = 2; p < 700; p = next_prime(p)) {
+        const Primality found = primality(big_pow(2, p, no_limits) - BigInt(1), no_limits);
+        CHECK(found == (!exponents.count(p) ? Primality::Composite : p > 80 ? Primality::Probable : Primality::Prime));
+    }
+    // products of two primes without small factors, squares, and Carmichael numbers (6k+1)(12k+1)(18k+1)
+    const BigInt first = big_pow(2, 89, no_limits) - BigInt(1), second = big_pow(2, 107, no_limits) - BigInt(1);
+    CHECK(primality(first * second, no_limits) == Primality::Composite);
+    CHECK(primality(first * first, no_limits) == Primality::Composite);
+    int carmichael = 0;
+    for (ll k = 100000000; carmichael < 20; k++)
+        if (is_prime(6 * k + 1) && is_prime(12 * k + 1) && is_prime(18 * k + 1)) {
+            carmichael++;
+            CHECK(primality(BigInt(6 * k + 1) * BigInt(12 * k + 1) * BigInt(18 * k + 1), no_limits) == Primality::Composite);
+        }
+}
+
+void test_primes_with_factors() {
+    for (ll n = 3; n < 3000; n++) {
+        vector<ll> primes = prime_factors_of(n - 1);
+        primes.erase(unique(primes.begin(), primes.end()), primes.end());
+        CHECK_EQUAL(is_prime_with_factors(n, primes, no_limits), prime(n));
+    }
+    // 2^16 + 1 is the last known Fermat prime, and k 2^n + 1 is prime for 3 2^189 + 1 and 5 2^127 + 1 (OEIS A002253, A002254)
+    for (int k = 5; k <= 9; k++) CHECK(!is_prime_with_factors(big_pow(2, 1 << k, no_limits) + BigInt(1), {2}, no_limits));
+    for (auto [k, n] : vector<pair<ll, ll>>{{3, 189}, {5, 127}}) {
+        CHECK(is_prime_with_factors(BigInt(k) * big_pow(2, n, no_limits) + BigInt(1), {2, k}, no_limits));
+        CHECK(!is_prime_with_factors(BigInt(k) * big_pow(2, n + 1, no_limits) + BigInt(1), {2, k}, no_limits));
+    }
+}
+
 }  // namespace
 
 int main() {
     test_small_primes();
     test_odd_modulus();
+    test_sieve();
+    test_large_primes();
+    test_primes_with_factors();
     return test_result();
 }
