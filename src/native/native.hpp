@@ -119,6 +119,11 @@ NativeSequence read_automaton(const TableRow &row);
 // digit_table.cpp
 NativeSequence read_digit_function(const TableRow &row);
 
+// triangle_formulas.cpp
+NativeSequence read_triangle(const TableRow &row);
+// first: the entries that the formula doesn't give, such as the top one. See triangle_formulas.hpp for the two texts.
+NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {});
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
@@ -160,6 +165,8 @@ vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
 vector<NativeSequence> triangles();
+vector<NativeSequence> triangle_table();      // triangle_table.cpp, the family TR
+vector<NativeSequence> triangle_functions();  // triangle_functions.cpp, the sequences of TR written by hand
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();
 vector<NativeSequence> square_roots();       // the periods of sqrt(1), sqrt(2), ..., in the family CF

@@ -1002,6 +1002,11 @@ vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &l
     return result;
 }
 
+vector<Num> coefficients_of(const string &text, int factorials, ll term, ll first, ll last, Limits &limits) {
+    const GeneratingFunction row{.id = 0, .offset = 0, .largest = last, .text = text, .factorials = factorials};
+    return terms(row, read_series(text, term), first, last, limits);
+}
+
 NativeSequence from_generating_function(const GeneratingFunction &row) {
     const string index = (row.step == 1 ? "" : std::to_string(row.step)) + "n" +
                          (row.shift > 0 ? "+" : "") + (row.shift ? std::to_string(row.shift) : "");
