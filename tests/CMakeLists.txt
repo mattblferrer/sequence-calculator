@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 14)
-add_test_in_parts(formulas 12)
+add_test_in_parts(formulas 13)
 add_test_in_parts(constant_digits 27)
 add_test_in_parts(continued_fractions 10)
 add_test_in_parts(square_roots 8)
@@ -39,7 +39,7 @@ add_test_in_parts(automata 25)
 add_test_in_parts(transforms 18)
 add_test_in_parts(prime_table 10)
 add_test_in_parts(prime_sequences 17)
-add_test_in_parts(triangles 17)
+add_test_in_parts(triangles 18)
 add_test_in_parts(partitions 16)
 
 add_executable(test_series test_series.cpp)  # also in parts
@@ -91,6 +91,9 @@ add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 
 add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_closed_forms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+
+add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangles.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)

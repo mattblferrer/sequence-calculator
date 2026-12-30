@@ -1277,7 +1277,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   repeated phi (A005239), Wythoff's queens (A004481), M-sequences (A007723) and permutations with p(i) - i in 0 to k - 1
   modulo n (A008305).
 - **In tables too:** `web/data/tables` can have the same texts, with `kind = "triangle"`:
-  `A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)`. None are there yet. That is for P9.8.2. A recurrence or
+  `A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)`. `scripts/triangles.py` makes them, see below. A recurrence or
   a power series needs a largest n there.
 - **The largest n** takes up to 4.4 seconds (A001100), and most take under 2. Recurrences are the slowest, because they need all the
   rows before. A005239 ends at n = 10,000 and A008305 at row 24, because these are searches.
@@ -1293,10 +1293,27 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A001265, A001269, A001270, A001271 | Prime factors of 2^n - 1, 2^n + 1, 10^n - 1 and 10^n + 1. The b-files need full factorizations of numbers whose factors have up to 135 digits |
   | A001009 | Normalized Latin rectangles. The b-file goes to row 12, which is a research calculation |
 
-- **For the rest of TR** (26,666 more): about 11,500 of the 26,763 entries have a line `T(n,k) = ...` or a generating
-  function of rows or columns. That is the most a script that reads formulas into rows could try, and many of the lines
-  are sums or in words. About 670 names are products or inverses of other triangles. Those need references to
-  other triangles, which the format doesn't have yet.
+- **The pass for formulas (P9.8.2): 7,634 of the other 26,666.** `scripts/oeis_triangles.py` reads closed forms, sums and
+  recurrences for T(n,k) from the names, formulas, and the Mathematica, PARI and Maple lines. `fit_triangle` tries each with
+  the layouts that the entry suggests, and keeps the one that gives every known term, also of the b-file. About 1,500 of them
+  are recurrences.
+  - **Borders** such as `T(n,0) = 1` are only kept if the formula is wrong without them.
+  - **Other triangles** in a formula, such as `A028246(n,k)`, are replaced by the formula found for them, so the script goes
+    through the entries that are left over again. The same goes for helper functions in programs.
+  - **Fractions:** entries with the keyword `frac` often give a formula for the fraction only, so `numerator(...)` and
+    `denominator(...)` of it are tried too.
+  - **The largest n** may take a quarter of the work that SR allows, and a tenth of FM, because the search for it takes most of the half hour that
+    the whole family needs.
+  - **Exactly whole real numbers,** such as `floor(sqrt(2)*sqrt(2))`, can't be rounded with any number of digits. The
+    calculator now gives up once 9,000 digits after the point are all 0 or all 9. Before, it went on until its limit.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 14,600 | No formula that can be read: only words, generating functions, polynomials, or helper recurrences. See P9.8.3 to P9.8.8 |
+  | About 4,300 | The formulas that can be read don't give the terms. Most are for something else, such as the polynomials or the row sums, or for another triangle |
+  | About 140 | Too much work, numbers that are too large, recurrences that need a later entry, or only right for the first terms |
+  | A194595, A197653, A197654, A197655 | Their formulas fit all terms, but the entries say that they aren't proved in general |
 
 ## Transforms of other sequences
 

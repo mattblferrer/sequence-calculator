@@ -84,3 +84,19 @@ private:
     optional<Steady> steady;
     vector<Row> rows;
 };
+
+// For tools/fit_triangle.cpp: what a formula gives for each entry if the known ones before it are used for T(...). So one
+// wrong entry doesn't make those after it wrong too. "known" has to outlive it.
+class FromKnownEntries {
+public:
+    FromKnownEntries(const Layout &layout, const EntryFormula &formula, const vector<Num> &known);
+    bool has_entries() const { return recurrence; }
+    Layout::Entry entry(ll index, Limits &limits);  // its n and k
+    Num at(ll index, Limits &limits);               // from 0. Throws an EvalError if the formula gives nothing
+
+private:
+    Layout layout;
+    EntryFormula formula;
+    const vector<Num> &known;
+    bool recurrence;
+};
