@@ -8,6 +8,7 @@
 //     binomial(n,k)                            to try with all of the layouts
 //     rows 0 0 2*n|n*k                         only with this one
 //     |T(n-1,k)+T(n-1,k-1)|k=0?1|k=n?1         with other values under conditions, which the entry states too
+//     [x^n]x^N/(1-x)^(N+1)                     a power series. Its conditions can also have power series after the ?
 // Of these conditions, it only takes those that are needed, and that hold for all known terms. Up to MOST_GIVEN entries at
 // the start may be different, because recurrences often begin later. They are part of the answer.
 //
@@ -15,15 +16,18 @@
 //     A007318<tab>fits<tab>rows 0 0 n<tab>0<tab>binomial(n,k)     the layout with the largest index, how many terms come
 //                                                                 first, and the formula
 //     A000001<tab>none<tab>the reason
-// A formula without earlier entries comes before a recurrence, unless that gets further. Among equal ones, it takes the
-// one with the least work.
+// A formula without earlier entries comes before a power series, and that before a recurrence, unless the later one gets
+// further. Among equal ones, it takes the one with the least work.
 
 #include <algorithm>
 #include <atomic>
 #include <iostream>
+#include <map>
+#include <set>
 #include <sstream>
 #include <thread>
 
+#include "native/generating_functions.hpp"
 #include "native/triangle_formulas.hpp"
 #include "num/a_number.hpp"
 
@@ -32,7 +36,7 @@ static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_
 static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
-static constexpr ll FAR = 1000000;      // a formula that gets here is good enough not to try a recurrence
+static constexpr ll FAR = 1000000;      // a formula that gets here is good enough not to try another kind
 
 struct Border {
     EntryFormula condition, value;
@@ -53,10 +57,12 @@ struct Sequence {
     string answer;
 };
 
+enum class Kind { Formula, Series, Recurrence };
+
 struct Candidate {
     string layout, formula;
     ll before;
-    bool recurrence;
+    Kind kind;
     double work;  // for the terms that were compared
 };
 
@@ -167,7 +173,250 @@ static optional<Candidate> compare(const Sequence &sequence, const string &layou
         all = "if(" + borders[j].text + "," + all + ")";
         recurrence |= values[j].has_entries();
     }
-    return Candidate{layout_text, all, before, recurrence, (double)limits.work()};
+    return Candidate{layout_text, all, before, recurrence ? Kind::Recurrence : Kind::Formula, (double)limits.work()};
+}
+
+// The coefficients of a power series, to compare the start of a sequence with many layouts. They are only calculated modulo
+// a prime, which is quicker, and also tells at once that a fraction isn't the term. gives_all looks at the numbers.
+class SeriesValues {
+public:
+    explicit SeriesValues(const string &formula)
+        : series(*SeriesOfLines::read(formula)), power(series.power), other(series.other), exact(is_exact_part(series.text)) {
+        read_series(series.text);  // throws if it can't be read
+    }
+
+    bool is(const Num &term, const Layout::Entry &entry, Limits &limits) {
+        const Num where = power.at(entry.n, entry.k, limits), which = other.at(entry.n, entry.k, limits);
+        if (!where.is_small() || !which.is_small() || where.small() > MOST_COEFFICIENTS) return false;
+        const ll exponent = where.small(), line = which.small();
+        if (exponent < 0) return term.is_zero();
+        Line &known = lines[line];
+        if (!known.fails && exponent >= known.size) calculate(known, line, max(exponent + 1, 2 * known.size), limits);
+        if (known.fails) return false;
+        return exact ? known.numbers[(size_t)exponent] == term : known.remainders[(size_t)exponent] == remainder(term, known.prime);
+    }
+
+    // The exponents of the first and the last coefficient that isn't 0, for a polynomial. Nothing if it is 0 or too long
+    optional<pair<ll, ll>> ends_of(ll line, Limits &limits) {
+        Line &known = lines[line];
+        for (ll size = 64; size <= MOST_COEFFICIENTS; size *= 2) {
+            if (known.fails) return nullopt;
+            if (known.size < size) calculate(known, line, size, limits);
+            if (known.fails) return nullopt;
+            ll first = -1, last = -1;
+            for (ll i = 0; i < known.size; i++) {
+                if (exact ? known.numbers[(size_t)i].is_zero() : known.remainders[(size_t)i] == 0) continue;
+                last = i;
+                if (first < 0) first = i;
+            }
+            if (last >= 0 && last < known.size / 2) return pair(first, last);
+        }
+        return nullopt;
+    }
+    const SeriesOfLines &what() const { return series; }
+
+private:
+    static constexpr ll MOST_COEFFICIENTS = 2000, SPARE_COEFFICIENTS = 32;
+
+    struct Line {
+        bool fails = false;
+        ll size = 0, prime = 0;
+        vector<Num> numbers;
+        vector<ll> remainders;
+    };
+
+    static ll remainder(const Num &number, ll prime) {
+        const ll left = (number % Num(prime)).small();
+        return left < 0 ? left + prime : left;
+    }
+
+    void calculate(Line &known, ll line, ll size, Limits &limits) const {
+        size = max(size, 16LL);
+        known.fails = true;  // until it is done
+        try {
+            if (exact) {
+                known.numbers = series.coefficients(line, 0, size - 1, limits);
+                known.fails = false;
+                known.size = size;
+                return;
+            }
+            ll below = 1 << 30;
+            known.remainders = with_next_prime(size + SPARE_COEFFICIENTS, below, limits, [&](const Field &f) {
+                const Series found = read_series(series.text, line)(f, size + SPARE_COEFFICIENTS);
+                vector<ll> values;
+                for (ll i = 0; i < size; i++)
+                    values.push_back(f.remainder(series.factorials ? f.mul(found.at((size_t)i), f.factorial(i)) : found.at((size_t)i)));
+                return values;
+            });
+            known.prime = below;
+            known.fails = false;
+            known.size = size;
+        }
+        catch (const EvalError &error) {
+            if (error.kind == Failure::Time) {
+                known = {};  // the next layout may try again
+                throw;
+            }
+        }
+        catch (const exception &) {  // it has no value modulo any prime
+        }
+    }
+
+    SeriesOfLines series;
+    EntryFormula power, other;
+    bool exact;
+    map<ll, Line> lines;
+};
+
+// Another value of a power series under a condition: a formula, or another series
+struct SeriesBorder {
+    EntryFormula condition;
+    optional<EntryFormula> value;
+    optional<SeriesValues> series;
+    string text;
+
+    bool applies(const Layout::Entry &entry, Limits &limits) const {
+        const optional<Num> holds = value_or_nothing([&] { return condition.at(entry.n, entry.k, limits); });
+        return holds && !holds->is_zero();
+    }
+    bool is(const Num &term, const Layout::Entry &entry, Limits &limits) {
+        if (series) return series->is(term, entry, limits);
+        return value_or_nothing([&] { return value->at(entry.n, entry.k, limits); }) == term;
+    }
+};
+
+static vector<SeriesBorder> read_series_borders(const vector<string> &texts) {
+    vector<SeriesBorder> borders;
+    for (const string &text : texts) {
+        const size_t middle = text.find('?');
+        if (middle == string::npos) throw runtime_error("a condition without a value");
+        const string condition = text.substr(0, middle), value = text.substr(middle + 1);
+        if (value.find("T(") != string::npos) continue;
+        try {
+            SeriesBorder border{EntryFormula(condition), nullopt, nullopt, condition + "," + value};
+            if (SeriesOfLines::read(value)) border.series.emplace(value);
+            else border.value.emplace(value);
+            borders.push_back(std::move(border));
+        }
+        catch (const exception &) {  // one that can't be read isn't used
+        }
+    }
+    return borders;
+}
+
+// The same as compare() for a power series. It takes at most one of the conditions, because there are few of them.
+static optional<Candidate> compare_series(const Sequence &sequence, const string &layout_text, const string &text, SeriesValues &values,
+                                          vector<SeriesBorder> &borders, Limits &limits) {
+    Layout layout(layout_text);
+    const ll count = (ll)min(COMPARED, sequence.terms.size());
+    vector<Layout::Entry> entries;
+    vector<char> right;
+    for (ll i = 0; i < count; i++) {
+        entries.push_back(layout.entry(layout.locate(i, limits), limits));
+        right.push_back(values.is(sequence.terms[(size_t)i], entries.back(), limits));
+        if (borders.empty() && i >= MOST_GIVEN && !right.back()) return nullopt;
+        // no line of a triangle or array has more than half of the terms after the first few
+        if (i >= 3 * MOST_GIVEN && std::count(right.begin(), right.end(), 0) > MOST_GIVEN + i / 2) return nullopt;
+    }
+    for (size_t which = 0; which <= borders.size(); which++) {
+        SeriesBorder *border = which ? &borders[which - 1] : nullptr;
+        ll before = 0, by_series = 0;
+        for (ll i = 0; i < count && before <= MOST_GIVEN; i++) {
+            const bool other = border && border->applies(entries[(size_t)i], limits);
+            by_series += !other;
+            if (other ? !border->is(sequence.terms[(size_t)i], entries[(size_t)i], limits) : !right[(size_t)i]) before = i + 1;
+        }
+        if (before > MOST_GIVEN || count - before < SPARE || by_series < SPARE) continue;
+        const string all = border ? "if(" + border->text + "," + text + ")" : text;
+        return Candidate{layout_text, all, before, Kind::Series, (double)limits.work()};
+    }
+    return nullopt;
+}
+
+// A formula such as floor((n^2+2*n)/4) that gives these numbers for n = first, first + 1, ... Nothing if there is no short one
+static optional<string> quadratic(const vector<ll> &values, ll first) {
+    constexpr ll MOST = 12;
+    for (const ll divisor : {1, 2, 3, 4})
+        for (ll square = 0; square <= 6; square++)
+            for (ll size = 0; size <= 2 * MOST; size++) {
+                const ll factor = size % 2 ? -(size + 1) / 2 : size / 2;  // 0, -1, 1, -2, 2, ...
+                for (ll rest = 0; rest <= 2 * MOST; rest++) {
+                    const ll number = rest % 2 ? -(rest + 1) / 2 : rest / 2;
+                    const auto at = [&](ll n) {
+                        const ll top = square * n * n + factor * n + number;
+                        return top >= 0 ? top / divisor : -((divisor - 1 - top) / divisor);
+                    };
+                    bool right = true;
+                    for (size_t i = 0; i < values.size() && right; i++) right = at(first + (ll)i) == values[i];
+                    if (!right) continue;
+                    string text;  // without what is 0
+                    if (square) text += (square > 1 ? std::to_string(square) + "*" : "") + "n^2";
+                    if (factor) text += (factor > 0 && !text.empty() ? "+" : "") + (factor == 1 ? "" : factor == -1 ? "-" : std::to_string(factor) + "*") + "n";
+                    if (number || text.empty()) text += (number >= 0 && !text.empty() ? "+" : "") + std::to_string(number);
+                    return divisor == 1 ? text : "floor((" + text + ")/" + std::to_string(divisor) + ")";
+                }
+            }
+    return nullopt;
+}
+
+// The same where the first number can be another one, as in 0, 0, 1, 2, 3
+static optional<string> ends_as_formula(const vector<ll> &values, ll first) {
+    if (const auto found = quadratic(values, first)) return found;
+    const auto later = quadratic({values.begin() + 1, values.end()}, first + 1);
+    if (!later) return nullopt;
+    return "if(n=" + std::to_string(first) + "," + std::to_string(values[0]) + "," + *later + ")";
+}
+
+// If the rows are the coefficients of polynomials, these say how long the rows are, which the entry often doesn't. The layouts
+// have the rows that give the terms, from the constant one or from the first one that isn't 0
+static vector<Suggestion> with_own_layouts(const Sequence &sequence, const string &text, SeriesValues &values, Limits &limits) {
+    static constexpr size_t FEWEST_ROWS = 3, MORE_ROWS = 4;
+    vector<Suggestion> found;
+    const vector<Num> &terms = sequence.terms;
+    if (values.what().power != "k" || values.what().other != "n") return found;
+    for (const ll first_row : {0, 1, 2, 3})
+        for (const bool without_start : {false, true})
+            for (const bool backwards : {false, true}) {
+                vector<ll> starts, ends;
+                size_t index = 0;
+                bool right = true;
+                for (ll n = first_row; right && index < min(COMPARED * 4, terms.size()); n++) {
+                    auto range = values.ends_of(n, limits);
+                    // the first row is often an exception, such as a 1
+                    if (n == first_row && (!range || !values.is(terms[0], {n, backwards ? range->second : without_start ? range->first : 0}, limits)))
+                        range = pair(0LL, 0LL);
+                    if (!range) {
+                        right = false;
+                        break;
+                    }
+                    const ll start = without_start ? range->first : 0, end = range->second, size = end - start + 1;
+                    if (index + (size_t)size > terms.size()) break;
+                    for (ll i = 0; i < size && right; i++)
+                        right = n == first_row || values.is(terms[index + (size_t)i], {n, backwards ? end - i : start + i}, limits);
+                    index += (size_t)size;
+                    starts.push_back(start);
+                    ends.push_back(end);
+                }
+                if (!right || starts.size() < FEWEST_ROWS) continue;
+                for (size_t i = 0; i < MORE_ROWS && right; i++) {  // so that a formula for their lengths isn't just luck
+                    const auto range = values.ends_of(first_row + (ll)starts.size(), limits);
+                    if (!range) right = false;
+                    else {
+                        starts.push_back(without_start ? range->first : 0);
+                        ends.push_back(range->second);
+                    }
+                }
+                if (!right) continue;
+                const auto start = ends_as_formula(starts, first_row), end = ends_as_formula(ends, first_row);
+                if (!start || !end) continue;
+                const string row = "rows " + std::to_string(first_row) + " ";
+                if (!backwards) found.push_back({row + *start + " " + *end, text, {}});
+                else {
+                    const string place = "(" + *end + "-k)", factorial = values.what().factorials ? place + "!" : "";
+                    found.push_back({row + "0 " + *end + "-(" + *start + ")", factorial + "[x^" + place + ",N=n]" + values.what().text, {}});
+                }
+            }
+    return found;
 }
 
 // Does it give all known terms, this time from its own ones?
@@ -190,8 +439,8 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
     try {
         double most = 0;
         vector<ll> places;
-        if (more_places || formula.list) places.push_back(n);
-        if (!formula.list) {  // a recurrence has to calculate all of them anyway
+        if (more_places || formula.slow_alone) places.push_back(n);
+        if (!formula.slow_alone) {  // a recurrence has to calculate all of them anyway
             limited(WORK_AT_LARGEST, [&](Limits &limits) {
                 Layout layout(layout_text);
                 const ll index = n - formula.offset, start = index - layout.locate(index, limits).position;
@@ -221,7 +470,7 @@ static ll find_largest(const NativeSequence &formula, const string &layout, ll k
     // the search only looks at the middle of a row, so that it is quick. Is it right for the other places too?
     const auto confirmed = [&] {
         for (; !practical.empty(); practical.pop_back())
-            if (formula.list || work_at(formula, layout, practical.back(), true)) return practical.back();
+            if (formula.slow_alone || work_at(formula, layout, practical.back(), true)) return practical.back();
         return known;
     };
     double before = 0, latest = 0;  // the work for the last two
@@ -239,7 +488,7 @@ static ll find_largest(const NativeSequence &formula, const string &layout, ll k
             practical.push_back(n);
         }
     }
-    return formula.list || work_at(formula, layout, practical.back(), true) ? 0 : confirmed();
+    return formula.slow_alone || work_at(formula, layout, practical.back(), true) ? 0 : confirmed();
 }
 
 static string answer_for(const Sequence &sequence, bool quick) {
@@ -248,19 +497,26 @@ static string answer_for(const Sequence &sequence, bool quick) {
     vector<Candidate> candidates;
     string reason = "doesn't give the terms";
     bool readable = false;
-    for (const Suggestion &suggestion : sequence.suggestions) {
+    vector<Suggestion> suggestions = sequence.suggestions;
+    for (size_t at = 0; at < suggestions.size(); at++) {
+        const Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
         optional<EntryFormula> formula;
+        optional<SeriesValues> series;
         try {
-            formula.emplace(suggestion.formula);
+            if (SeriesOfLines::read(suggestion.formula)) series.emplace(suggestion.formula);
+            else formula.emplace(suggestion.formula);
         }
         catch (const exception &) {
             continue;
         }
         readable = true;
-        const vector<Border> borders = read_borders(suggestion.borders);
+        const vector<Border> borders = series ? vector<Border>{} : read_borders(suggestion.borders);
+        vector<SeriesBorder> series_borders = series ? read_series_borders(suggestion.borders) : vector<SeriesBorder>{};
+        const size_t before = candidates.size();
         for (const string &layout : suggestion.layout.empty() ? sequence.layouts : vector<string>{suggestion.layout}) {
             try {
                 const auto found = limited(WORK_TO_COMPARE, [&](Limits &limits) {
+                    if (series) return compare_series(sequence, layout, suggestion.formula, *series, series_borders, limits);
                     return compare(sequence, layout, suggestion.formula, *formula, borders, limits);
                 });
                 if (!found) continue;
@@ -273,16 +529,25 @@ static string answer_for(const Sequence &sequence, bool quick) {
             catch (const exception &) {  // a layout that makes no sense here
             }
         }
+        if (!series || !suggestion.layout.empty() || candidates.size() > before) continue;
+        try {
+            const auto more = limited(WORK_TO_COMPARE, [&](Limits &limits) {
+                return with_own_layouts(sequence, suggestion.formula, *series, limits);
+            });
+            suggestions.insert(suggestions.end(), more.begin(), more.end());
+        }
+        catch (const exception &) {  // no polynomials, or too much work
+        }
     }
     if (!readable) return "none\tno formula that the calculator can read";
     stable_sort(candidates.begin(), candidates.end(), [](auto &a, auto &b) {
-        return pair(a.recurrence, a.work) < pair(b.recurrence, b.work);
+        return pair(a.kind, a.work) < pair(b.kind, b.work);
     });
     string best;
     ll furthest = -1;
-    bool had_recurrence = false, had_formula = false;
+    set<Kind> had;
     for (const Candidate &candidate : candidates) {
-        if (candidate.recurrence ? had_recurrence : had_formula) continue;
+        if (had.count(candidate.kind)) continue;
         try {
             if (!gives_all(candidate, sequence)) {
                 reason = "gives only the first terms";
@@ -292,7 +557,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
             const NativeSequence formula = triangle_sequence(candidate.layout, candidate.formula, sequence.offset, first);
             const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
             const ll largest = quick ? last : find_largest(formula, candidate.layout, last);
-            (candidate.recurrence ? had_recurrence : had_formula) = true;
+            had.insert(candidate.kind);
             const ll reach = largest ? largest : HUGE_ROWS;
             if (reach <= furthest) continue;
             furthest = reach;
