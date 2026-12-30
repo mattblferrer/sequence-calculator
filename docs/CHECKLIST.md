@@ -148,7 +148,14 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.8** `TF`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [x] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows — **Standard**
+  - [ ] **P9.8.3** Whole-family pass for generating functions in one variable: rows, columns, `[x^n]` and Riordan arrays — **Standard**
+  - [ ] **P9.8.4** Engine and whole-family pass for generating functions in two variables, and rows of polynomials given by a recurrence — **Deep**
+  - [ ] **P9.8.5** Whole-family pass for triangles made from others: matrix products, powers and inverses, mirror images, and differences and sums of rows or columns — **Standard**
+  - [ ] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica — **Deep**
+  - [ ] **P9.8.7** Hand-coded: what is left of `TR-2` to `TR-6` — **Standard**
+  - [ ] **P9.8.8** Hand-coded: the largest groups of entries that share one algorithm in the rest of `TR`, up to about 500 sequences (**Gate**: more groups as new subtasks, or the cutoff) — **Standard**
+  - [ ] **P9.8.9** Cutoff for `TR`, as in D30: move what is left to `UN` or mark it `hard` — **Light**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) — **Standard**

@@ -310,6 +310,27 @@ optional<SeriesOfLines> read_series_of_lines(const string &formula) {
 
 }  // namespace
 
+// ---- comparing with known entries ----
+
+FromKnownEntries::FromKnownEntries(const Layout &layout, const EntryFormula &formula, const vector<Num> &known)
+    : layout(layout), formula(formula), known(known), recurrence(::has_entries(formula.tree())) {}
+
+Layout::Entry FromKnownEntries::entry(ll index, Limits &limits) { return layout.entry(layout.locate(index, limits), limits); }
+
+Num FromKnownEntries::at(ll index, Limits &limits) {
+    const Layout::Place place = layout.locate(index, limits);
+    const auto [n, k] = layout.entry(place, limits);
+    if (!recurrence) return formula.at(n, k, limits);
+    const EntryFormula::Earlier get = [&](ll row, ll column) -> Num {
+        const auto found = layout.find(row, column, place.row, limits);
+        if (!found) return 0;
+        const ll other = found->row > place.row ? index : layout.row(found->row, limits).start + found->position;
+        if (other == index || other >= (ll)known.size()) throw EvalError(Failure::Internal, "the formula needs an entry that isn't known yet");
+        return known[(size_t)other];
+    };
+    return formula.at(n, k, limits, &get);
+}
+
 // ---- the sequences ----
 
 static ll place_in(const Num &n, ll offset) { return (n - Num(offset)).small(); }
