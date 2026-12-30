@@ -113,7 +113,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows — **Standard**
+  - [x] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows — **Standard**
   - [ ] **P9.8.3** Whole-family pass for generating functions in one variable: rows, columns, `[x^n]` and Riordan arrays — **Standard**
   - [ ] **P9.8.4** Engine and whole-family pass for generating functions in two variables, and rows of polynomials given by a recurrence — **Deep**
   - [ ] **P9.8.5** Whole-family pass for triangles made from others: matrix products, powers and inverses, mirror images, and differences and sums of rows or columns — **Standard**
