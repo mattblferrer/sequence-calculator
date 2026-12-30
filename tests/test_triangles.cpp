@@ -837,6 +837,8 @@ void test_kinds_of_formulas() {
     // the entry to the right first, or a row that is far back
     first_of("rows 1 1 n 100", "if(k=n,1,2*T(n,k+1))", {}, {1, 2, 1, 4, 2, 1, 8, 4, 2, 1});
     first_of("rows 0 0 1 100", "T(floor(n/2),k)+1", {5, 7}, {5, 7, 6, 8, 7, 9, 7, 9, 8, 10});
+    // together with a function that isn't about entries: column 0 adds 2, the denominator of 1/2, and column 1 adds 1
+    first_of("rows 0 0 1 100", "T(n-1,k)+denominator((k+1)/2)", {0, 0}, {0, 0, 2, 1, 4, 2, 6, 3});
     // the entries of large numbers, across the size of 64 bits
     const NativeSequence towers = triangle_sequence("rows 0 0 0 200", "3*T(n-1,k)", 0, {1});
     CHECK_EQUAL(compute_native(towers, 100, no_limits).to_string(), big_pow(3, 100, no_limits).to_string());

@@ -1,0 +1,564 @@
+// The family TF: sequences made from other sequences, for web/data/tables (kind "transform"). A row is one of two things.
+//
+// 1. A formula in n with terms of others, such as A000111(n+1)-2*A000111(n). See formulas.cpp for the language.
+//
+// 2. A transform of whole sequences, such as sums(A001462). What is in the brackets is
+//   A001462                         a sequence, from its offset on
+//   terms(1,n^2)                    the values of a formula for n = 1, 2, 3, ...
+//   another transform, or numbers   as the transform needs them
+// and these are the transforms, where b is what is in the brackets:
+//   sums(b), products(b)            of the first 1, 2, 3, ... terms
+//   differences(b,k)                of terms next to each other, k times
+//   every(b,k,s)                    each k-th term after skipping the first s: every(b,2,0) is a bisection
+//   skip(b,k)                       without the first k terms
+//   prepend(b,x,y,...)              with x, y, ... before the first term
+//   convolution(b,c)                b0 c0, b0 c1 + b1 c0, b0 c2 + b1 c1 + b2 c0, ...
+//   inverse_convolution(b)          the c for which convolution(b,c) is 1, 0, 0, 0, ... This needs b0 = 1 or -1
+//   binomial_transform(b)           the sum of binomial(n,k) bk over k
+//   inverse_binomial_transform(b)   the same with the sign (-1)^(n-k)
+//   boustrophedon(b)                Millar, Sloane and Young, "A new operation on sequences: the boustrophedon transform",
+//                                   J. Combin. Theory A 76 (1996), see A000667
+//   shifted_by_binomial(x,y,...)    the sequence that starts with x, y, ... and then goes on with its own transform. With two
+//   shifted_by_boustrophedon(...)   numbers, the transform shifts it left by two places
+//   positions(b,x)                  the n with b(n) = x
+//   records(b)                      the terms that are larger than all before them
+//   record_positions(b)             and their n
+//   missing_from(b,x)               the numbers x, x+1, x+2, ... that aren't in b, which may not decrease
+//   inverse(b)                      the n with b(n) = x, for x from the offset of b on, if b is a permutation of these
+// The first term of a row is always the first of the transform. Only the positions depend on the offset of b.
+//
+// The other sequences can be in a table too, so a row only looks for them when it calculates something.
+
+#include <algorithm>
+#include <climits>
+#include <regex>
+#include <sstream>
+#include <unordered_set>
+
+#include "native/formula_memory.hpp"
+#include "num/big_math.hpp"
+
+namespace {
+
+// ---- lists of terms ----
+
+constexpr size_t MOST_TERMS = 5000000;
+constexpr ll MOST_LIMBS = 50000000;  // of all terms in a list, 200 MB
+
+struct List {
+    vector<Num> terms;
+    Limits &limits;
+    ll limbs = 0;
+
+    explicit List(Limits &limits): limits(limits) {}
+    void add(Num value) {
+        limits.tick(20 + value.limbs());
+        limits.check_digits((double)value.limbs() * 9 - 9);
+        limbs += value.limbs();
+        if (limbs > MOST_LIMBS || terms.size() >= MOST_TERMS)
+            throw EvalError(Failure::TooLarge, "the terms before it need too much memory");
+        terms.push_back(std::move(value));
+    }
+};
+
+// What a transform gets: the terms of the sequences in its brackets, and the numbers
+struct Input {
+    vector<vector<Num>> terms;
+    vector<ll> numbers;
+    ll first;  // the n of the first term of the first sequence
+};
+
+// ---- the transforms ----
+
+vector<Num> sums(const Input &in, size_t, Limits &limits) {
+    List list(limits);
+    Num total = 0;
+    for (const Num &term : in.terms[0]) list.add(total = total + term);
+    return list.terms;
+}
+
+vector<Num> products(const Input &in, size_t, Limits &limits) {
+    List list(limits);
+    BigInt total = 1;
+    for (const Num &term : in.terms[0]) list.add(total = big_mul(total, term.to_big(), limits));
+    return list.terms;
+}
+
+vector<Num> differences(const Input &in, size_t, Limits &limits) {
+    vector<Num> terms = in.terms[0];
+    for (ll i = 0; i < in.numbers[0]; i++) {
+        for (size_t j = 0; j + 1 < terms.size(); j++) {
+            limits.tick(10 + terms[j].limbs());
+            terms[j] = terms[j + 1] - terms[j];
+        }
+        terms.pop_back();
+    }
+    return terms;
+}
+
+vector<Num> every(const Input &in, size_t, Limits &) {
+    vector<Num> terms;
+    for (size_t i = (size_t)in.numbers[1]; i < in.terms[0].size(); i += (size_t)in.numbers[0]) terms.push_back(in.terms[0][i]);
+    return terms;
+}
+
+vector<Num> skip(const Input &in, size_t, Limits &) { return {in.terms[0].begin() + in.numbers[0], in.terms[0].end()}; }
+
+vector<Num> prepend(const Input &in, size_t count, Limits &) {
+    vector<Num> terms(in.numbers.begin(), in.numbers.end());
+    terms.insert(terms.end(), in.terms[0].begin(), in.terms[0].end());
+    terms.resize(min(terms.size(), count));
+    return terms;
+}
+
+vector<BigInt> to_big(const vector<Num> &terms) {
+    vector<BigInt> big;
+    for (const Num &term : terms) big.push_back(term.to_big());
+    return big;
+}
+
+vector<Num> convolution(const Input &in, size_t count, Limits &limits) {
+    const vector<BigInt> a = to_big(in.terms[0]), b = to_big(in.terms[1]);
+    List list(limits);
+    for (size_t n = 0; n < count; n++) {
+        SumOfProducts sum;
+        for (size_t k = 0; k <= n; k++) sum.add(a[k], b[n - k], limits);
+        list.add(sum.value());
+    }
+    return list.terms;
+}
+
+// c0 = 1 / b0, and b0 cn = -(b1 c(n-1) + b2 c(n-2) + ... + bn c0)
+vector<Num> inverse_convolution(const Input &in, size_t count, Limits &limits) {
+    const vector<BigInt> b = to_big(in.terms[0]);
+    if (in.terms[0][0].abs() != Num(1)) throw EvalError(Failure::Internal, "the inverse of a convolution needs 1 or -1 as the first term");
+    const bool negative = b[0].sign < 0;
+    List list(limits);
+    list.add(in.terms[0][0]);
+    vector<BigInt> c{b[0]};
+    for (size_t n = 1; n < count; n++) {
+        SumOfProducts sum;
+        for (size_t k = 1; k <= n; k++) sum.add(b[k], c[n - k], limits);
+        c.push_back(negative ? sum.value() : -sum.value());
+        list.add(c.back());
+    }
+    return list.terms;
+}
+
+// These three all come from a triangle. Row n starts with bn, and its last number is the n-th term of the transform. Each
+// other number is the one on its left, plus or minus one from the row above:
+//   binomial       t(n,k) = t(n,k-1) + t(n-1,k-1)
+//   inverse        t(n,k) = t(n,k-1) - t(n-1,k-1)
+//   boustrophedon  t(n,k) = t(n,k-1) + t(n-1,n-k)
+class Triangle {
+public:
+    enum Kind { Binomial, InverseBinomial, Boustrophedon };
+    Triangle(Kind kind, Limits &limits): kind(kind), limits(limits) {}
+
+    const Num &next(const Num &start) {  // the last number of the next row
+        vector<Num> next{start};
+        const size_t n = row.size();
+        for (size_t k = 1; k <= n; k++) {
+            const Num &above = row[kind == Boustrophedon ? n - k : k - 1];
+            next.push_back(kind == InverseBinomial ? next.back() - above : next.back() + above);
+            limits.tick(10 + next.back().limbs());
+        }
+        row = std::move(next);
+        return row.back();
+    }
+
+private:
+    Kind kind;
+    Limits &limits;
+    vector<Num> row;
+};
+
+template <Triangle::Kind kind>
+vector<Num> by_triangle(const Input &in, size_t, Limits &limits) {
+    Triangle triangle(kind, limits);
+    List list(limits);
+    for (const Num &term : in.terms[0]) list.add(triangle.next(term));
+    return list.terms;
+}
+
+// The transform of the first n + 1 terms is the term n + shift, so each row of the triangle gives the start of a later one.
+template <Triangle::Kind kind>
+vector<Num> shifted_by(const Input &in, size_t count, Limits &limits) {
+    Triangle triangle(kind, limits);
+    List list(limits);
+    for (ll number : in.numbers) list.add(number);
+    for (size_t n = 0; list.terms.size() < count; n++) list.add(triangle.next(Num(list.terms[n])));
+    list.terms.resize(count);
+    return list.terms;
+}
+
+vector<Num> positions(const Input &in, size_t, Limits &) {
+    vector<Num> found;
+    for (size_t i = 0; i < in.terms[0].size(); i++)
+        if (in.terms[0][i] == Num(in.numbers[0])) found.push_back(in.first + (ll)i);
+    return found;
+}
+
+vector<size_t> places_of_records(const vector<Num> &terms) {
+    vector<size_t> found;
+    for (size_t i = 0; i < terms.size(); i++)
+        if (found.empty() || terms[i] > terms[found.back()]) found.push_back(i);
+    return found;
+}
+
+vector<Num> records(const Input &in, size_t, Limits &) {
+    vector<Num> found;
+    for (size_t place : places_of_records(in.terms[0])) found.push_back(in.terms[0][place]);
+    return found;
+}
+
+vector<Num> record_positions(const Input &in, size_t, Limits &) {
+    vector<Num> found;
+    for (size_t place : places_of_records(in.terms[0])) found.push_back(in.first + (ll)place);
+    return found;
+}
+
+vector<Num> missing_from(const Input &in, size_t count, Limits &limits) {
+    vector<Num> found;
+    Num next = in.numbers[0], before = in.terms[0].empty() ? Num(0) : in.terms[0][0];
+    for (const Num &term : in.terms[0]) {
+        if (term < before) throw EvalError(Failure::Internal, "the complement needs a sequence that doesn't decrease");
+        for (; next < term && found.size() < count; next = next + 1) found.push_back(next), limits.tick(20);
+        if (next == term) next = next + 1;
+        before = term;
+    }
+    return found;
+}
+
+vector<Num> inverse(const Input &in, size_t, Limits &) {
+    const vector<Num> &terms = in.terms[0];
+    vector<Num> found(terms.size(), LLONG_MIN);
+    for (size_t i = 0; i < terms.size(); i++) {
+        const Num place = terms[i] - in.first;
+        if (place < Num(0)) throw EvalError(Failure::Internal, "the sequence isn't a permutation of the numbers from its offset on");
+        if (place >= Num((ll)terms.size())) continue;
+        Num &at = found[(size_t)place.small()];
+        if (at != Num(LLONG_MIN)) throw EvalError(Failure::Internal, "the sequence isn't a permutation, because it has a number twice");
+        at = in.first + (ll)i;
+    }
+    size_t known = 0;  // as many as are certain without the terms after these
+    while (known < found.size() && found[known] != Num(LLONG_MIN)) known++;
+    found.resize(known);
+    return found;
+}
+
+struct Transform {
+    string name;
+    int sequences, numbers;  // in the brackets. -1 numbers are one or more
+    // How many terms of the sequences are enough for "count" terms. If there is no such number, it is empty, and the
+    // transform gets more and more until it has found enough.
+    ll (*needs)(ll count, const vector<ll> &numbers);
+    vector<Num> (*apply)(const Input &in, size_t count, Limits &limits);
+    string description;  // # and $ stand for the sequences, and @ for the numbers
+    bool direct = false;  // can one term come from a few terms of the sequence, see term_at?
+};
+
+ll as_many(ll count, const vector<ll> &) { return count; }
+ll some_more(ll count, const vector<ll> &numbers) { return count + numbers[0]; }
+
+const vector<Transform> TRANSFORMS{
+    {"sums", 1, 0, as_many, sums, "the partial sums of #"},
+    {"products", 1, 0, as_many, products, "the partial products of #"},
+    {"differences", 1, 1, some_more, differences, "the differences of #, taken this many times: @", true},
+    {"every", 1, 2, [](ll count, const vector<ll> &numbers) { return (count - 1) * numbers[0] + numbers[1] + 1; },
+     every, "every k-th term of # after the first s, for k, s = @", true},
+    {"skip", 1, 1, some_more, skip, "# without the first terms, this many: @", true},
+    {"prepend", 1, -1, [](ll count, const vector<ll> &numbers) { return max(count - (ll)numbers.size(), 0LL); },
+     prepend, "@ and then #", true},
+    {"convolution", 2, 0, as_many, convolution, "the convolution of # and $"},
+    {"inverse_convolution", 1, 0, as_many, inverse_convolution, "the inverse of # for convolutions"},
+    {"binomial_transform", 1, 0, as_many, by_triangle<Triangle::Binomial>, "the binomial transform of #, with a triangle of sums"},
+    {"inverse_binomial_transform", 1, 0, as_many, by_triangle<Triangle::InverseBinomial>,
+     "the inverse binomial transform of #, with a triangle of differences"},
+    {"boustrophedon", 1, 0, as_many, by_triangle<Triangle::Boustrophedon>,
+     "the boustrophedon transform of #, with Seidel's triangle, where every other row goes backward"},
+    {"shifted_by_binomial", 0, -1, as_many, shifted_by<Triangle::Binomial>,
+     "the sequence that the binomial transform shifts left, from its first terms @"},
+    {"shifted_by_boustrophedon", 0, -1, as_many, shifted_by<Triangle::Boustrophedon>,
+     "the sequence that the boustrophedon transform shifts left, from its first terms @"},
+    {"positions", 1, 1, nullptr, positions, "the positions of @ in #"},
+    {"records", 1, 0, nullptr, records, "the records in #"},
+    {"record_positions", 1, 0, nullptr, record_positions, "the positions of the records in #"},
+    {"missing_from", 1, 1, nullptr, missing_from, "the numbers from @ on that aren't in #"},
+    {"inverse", 1, 0, nullptr, inverse, "the inverse of the permutation #"},
+};
+
+// ---- reading them ----
+
+struct Source {
+    int id = 0;                       // a sequence, or
+    optional<NativeSequence> values = {};  // a formula, or
+    const Transform *transform = nullptr;
+    vector<Source> sources = {};
+    vector<ll> numbers = {};
+    string text = {};
+};
+
+// The parts between the commas, but not those inside of brackets
+vector<string> split_arguments(const string &text) {
+    vector<string> parts(1);
+    int depth = 0;
+    for (char c : text) {
+        depth += (c == '(') - (c == ')');
+        if (c == ',' && depth == 0) parts.emplace_back();
+        else parts.back() += c;
+        if (depth < 0) throw runtime_error("a bracket is missing in " + text);
+    }
+    if (depth != 0) throw runtime_error("a bracket is missing in " + text);
+    return parts;
+}
+
+bool is_sequence(const string &text) {
+    return text.size() == 7 && text[0] == 'A' && text.find_first_not_of("0123456789", 1) == string::npos;
+}
+
+// The word before the first bracket, if that is closed by the last character of the text
+string name_before_brackets(const string &text) {
+    const size_t open = text.find('(');
+    if (open == string::npos || text.back() != ')') return "";
+    int depth = 0;
+    for (size_t i = open; i < text.size(); i++) {
+        depth += (text[i] == '(') - (text[i] == ')');
+        if (depth == 0 && i + 1 < text.size()) return "";
+    }
+    return text.substr(0, open);
+}
+
+const Transform *find_transform(const string &name) {
+    for (const Transform &transform : TRANSFORMS)
+        if (transform.name == name) return &transform;
+    return nullptr;
+}
+
+ll read_small(const string &text) {
+    const vector<Num> numbers = read_numbers(text);
+    if (numbers.size() != 1 || !numbers[0].is_small()) throw runtime_error("a number is too large");
+    return numbers[0].small();
+}
+
+bool is_number(const string &text) {
+    const size_t digits = text.rfind('-', 0) == 0 ? 1 : 0;
+    return text.size() > digits && text.find_first_not_of("0123456789", digits) == string::npos;
+}
+
+void check_numbers(const Transform &transform, const vector<ll> &numbers) {
+    if (transform.name == "positions" || transform.name == "missing_from" || transform.numbers < 0) return;  // any number
+    constexpr ll MOST = 1000000000;
+    const bool fine = all_of(numbers.begin(), numbers.end(), [](ll x) { return x >= 0 && x <= MOST; });
+    if (!fine || (transform.name == "every" && numbers[0] == 0) || (transform.name == "differences" && numbers[0] > 60))
+        throw runtime_error("a number of " + transform.name + " is out of range");
+}
+
+Source read_source(const string &text, const FindSequence &find) {
+    if (is_sequence(text)) return {.id = stoi(text.substr(1)), .text = text};
+    const string name = name_before_brackets(text);
+    if (name.empty()) throw runtime_error("cannot read the transform " + text);
+    const string inside = text.substr(name.size() + 1, text.size() - name.size() - 2);
+    if (name == "terms") {
+        const size_t comma = inside.find(',');
+        if (comma == string::npos || !is_number(inside.substr(0, comma))) throw runtime_error("terms() needs the first n and a formula");
+        NativeSequence values = formula_sequence(inside.substr(comma + 1), read_small(inside.substr(0, comma)), {}, find);
+        if (values.list) throw runtime_error("terms() can't have a recurrence");
+        return {.values = std::move(values), .text = text};
+    }
+    Source source{.transform = find_transform(name), .text = text};
+    if (!source.transform) throw runtime_error("there is no transform " + name);
+    for (const string &part : split_arguments(inside)) {
+        if (is_number(part)) source.numbers.push_back(read_small(part));
+        else source.sources.push_back(read_source(part, find));
+    }
+    const Transform &transform = *source.transform;
+    const bool enough = transform.numbers < 0 ? !source.numbers.empty() : (int)source.numbers.size() == transform.numbers;
+    if (!enough || (int)source.sources.size() != transform.sequences) throw runtime_error("wrong number of arguments in " + text);
+    check_numbers(transform, source.numbers);
+    return source;
+}
+
+string describe(const Source &source) {
+    if (source.values) {
+        const size_t comma = source.text.find(',');
+        const string first = source.text.substr(6, comma - 6), formula = source.text.substr(comma + 1);
+        return "the numbers " + formula.substr(0, formula.size() - 1) + " from n = " + first + " on";
+    }
+    if (!source.transform) return source.text;
+    string numbers, result;
+    for (ll x : source.numbers) numbers += (numbers.empty() ? "" : ", ") + std::to_string(x);
+    for (char c : source.transform->description) {
+        if (c == '#') result += describe(source.sources[0]);
+        else if (c == '$') result += describe(source.sources[1]);
+        else if (c == '@') result += numbers;
+        else result += c;
+    }
+    return result;
+}
+
+// ---- calculating ----
+
+ll first_index(const Source &source, OtherTerms &others) {
+    if (source.values) return source.values->offset;
+    if (source.id) return others.sequence(source.id).offset;
+    if (source.sources.empty()) return 0;
+    const ll inside = first_index(source.sources[0], others);
+    if (source.transform->name == "skip") return inside + source.numbers[0];
+    if (source.transform->name == "prepend") return inside - (ll)source.numbers.size();
+    return inside;
+}
+
+vector<Num> first_terms(const Source &source, size_t count, OtherTerms &others, Limits &limits);
+
+vector<Num> terms_of_sequence(const NativeSequence &sequence, size_t count, Limits &limits) {
+    const ll last = sequence.offset + (ll)count - 1;
+    if (sequence.largest && last > *sequence.largest)
+        throw EvalError(Failure::TooLarge, "it needs a term of another sequence whose algorithm only goes up to n = " +
+                                               std::to_string(*sequence.largest));
+    if (sequence.list) {
+        vector<Num> terms = sequence.list(last, limits);
+        terms.resize(count);
+        return terms;
+    }
+    const ComputeOne compute = compute_several(sequence);
+    List list(limits);
+    for (ll n = sequence.offset; n <= last; n++) {
+        limits.tick(1000);  // even a quick one, such as to factor a small number, takes about a microsecond
+        list.add(compute(n, limits));
+    }
+    return list.terms;
+}
+
+Input input_for(const Source &source, size_t needed, OtherTerms &others, Limits &limits) {
+    Input in{{}, source.numbers, first_index(source, others)};
+    for (const Source &inside : source.sources) in.terms.push_back(first_terms(inside, needed, others, limits));
+    return in;
+}
+
+// Takes more and more terms of the sequence until the transform has found enough in them. If the sequence doesn't have as
+// many, it looks for the most that it has.
+vector<Num> search(const Source &source, size_t count, OtherTerms &others, Limits &limits) {
+    size_t too_few = 0, too_many = MOST_TERMS + 1, needed = 2 * count + 60;
+    optional<EvalError> reason;
+    while (needed > too_few) {
+        try {
+            const Input in = input_for(source, needed, others, limits);
+            limits.tick(20 * (ll)needed);
+            vector<Num> found = source.transform->apply(in, count, limits);
+            if (found.size() >= count) {
+                found.resize(count);
+                return found;
+            }
+            too_few = needed;
+        }
+        catch (const EvalError &error) {
+            if (error.kind != Failure::TooLarge) throw;
+            too_many = needed;
+            reason = error;
+        }
+        needed = min(2 * needed, too_few + (too_many - too_few) / 2);
+    }
+    if (reason) throw *reason;
+    throw EvalError(Failure::TooLarge, "it needs too many terms of another sequence");
+}
+
+vector<Num> first_terms(const Source &source, size_t count, OtherTerms &others, Limits &limits) {
+    if (count == 0) return {};
+    if (source.values) return terms_of_sequence(*source.values, count, limits);
+    if (source.id) return terms_of_sequence(others.sequence(source.id), count, limits);
+    if (!source.transform->needs) return search(source, count, others, limits);
+    const ll needed = source.transform->needs((ll)count, source.numbers);
+    if (needed > (ll)MOST_TERMS) throw EvalError(Failure::TooLarge, "it needs too many terms of another sequence");
+    const Input in = input_for(source, (size_t)needed, others, limits);
+    return source.transform->apply(in, count, limits);
+}
+
+bool is_direct(const Source &source) {
+    return !source.transform || (source.transform->direct && is_direct(source.sources[0]));
+}
+
+// One term of a direct transform, without all those before it. place 0 is the first.
+Num term_at(const Source &source, ll place, OtherTerms &others, Limits &limits) {
+    if (source.values) return compute_native(*source.values, source.values->offset + place, limits);
+    if (source.id) return others.at(source.id, others.sequence(source.id).offset + place, limits);
+    const Source &inside = source.sources[0];
+    const vector<ll> &numbers = source.numbers;
+    const string &name = source.transform->name;
+    if (name == "every") return term_at(inside, place * numbers[0] + numbers[1], others, limits);
+    if (name == "skip") return term_at(inside, place + numbers[0], others, limits);
+    if (name == "prepend") return place < (ll)numbers.size() ? Num(numbers[place]) : term_at(inside, place - (ll)numbers.size(), others, limits);
+    Num sum = 0, binomial = 1;  // the k-th differences: the sum of (-1)^(k-j) binomial(k,j) b(place + j)
+    const ll k = numbers[0];
+    for (ll j = 0; j <= k; j++) {
+        const Num part = binomial * term_at(inside, place + j, others, limits);
+        sum = (k - j) % 2 ? sum - part : sum + part;
+        binomial = binomial * (k - j) / (j + 1);
+        limits.tick(10 + part.limbs());
+    }
+    return sum;
+}
+
+constexpr ll LARGEST_PLACE = 1000000000000000;  // so that places times the k of every() fit
+
+}  // namespace
+
+bool is_transform(const string &text) {
+    const string name = name_before_brackets(text);
+    return is_sequence(text) || name == "terms" || find_transform(name);
+}
+
+NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find) {
+    vector<int> ids;
+    static const regex SEQUENCE("A([0-9]{6})");
+    for (sregex_iterator it(text.begin(), text.end(), SEQUENCE), end; it != end; ++it) ids.push_back(stoi((*it)[1]));
+    sort(ids.begin(), ids.end());
+    ids.erase(unique(ids.begin(), ids.end()), ids.end());
+
+    if (!is_transform(text)) {
+        NativeSequence sequence = formula_sequence(text, offset, first, find);
+        sequence.sources = ids;
+        return sequence;
+    }
+    if (!first.empty()) throw runtime_error("first terms are only for formulas: use prepend(skip(...),...)");
+    const auto source = make_shared<const Source>(read_source(text, find));
+    NativeSequence sequence;
+    sequence.offset = offset;
+    sequence.sources = ids;
+    sequence.method = "Calculates " + describe(*source) + ".";
+    if (is_direct(*source)) {
+        auto compute = [source, offset](const Num &n, OtherTerms &others, Limits &limits) {
+            if (n - offset > Num(LARGEST_PLACE)) throw EvalError(Failure::TooLarge, "n is too large for this transform");
+            Num value = term_at(*source, (n - offset).small(), others, limits);
+            limits.check_digits((double)value.digits());
+            return value;
+        };
+        sequence.compute = [compute, find](const Num &n, Limits &limits) {
+            OtherTerms others(find);
+            return compute(n, others, limits);
+        };
+        sequence.remembering = [compute, find]() -> ComputeOne {
+            return [compute, others = make_shared<OtherTerms>(find)](const Num &n, Limits &limits) { return compute(n, *others, limits); };
+        };
+        return sequence;
+    }
+    sequence.list = [source, offset, find](ll n, Limits &limits) {
+        OtherTerms others(find);
+        return first_terms(*source, (size_t)(n - offset + 1), others, limits);
+    };
+    sequence.compute = [list = sequence.list](const Num &n, Limits &limits) { return list(n.small(), limits).back(); };
+    sequence.slow_alone = true;
+    return sequence;
+}
+
+// A row such as A001463,1,transform,,1000000,,sums(A001462)
+// The columns are as for a formula: the largest n, the terms before a formula holds, and the text.
+NativeSequence read_transform(const TableRow &row, const FindSequence &find) {
+    if (!row.status.empty()) throw runtime_error("a transform has no status");
+    if (!row.coefficients.empty() && !is_number(row.coefficients)) throw runtime_error("the largest n isn't a number");
+    NativeSequence sequence = transform_sequence(row.formula, row.offset, read_numbers(row.first_terms), find);
+    if (!row.coefficients.empty()) sequence.largest = read_small(row.coefficients);
+    else if (sequence.list) throw runtime_error("a transform of whole sequences needs a largest n");
+    if (sequence.largest && *sequence.largest < row.offset) throw runtime_error("the largest n is too small");
+    return sequence;
+}

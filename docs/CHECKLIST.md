@@ -109,7 +109,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (ECPP or APR-CL), and run `primes.py PS` again, so that A004051 and the searches with the status `unproven` become Native. Until then, they stay Unproven — **Deep**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
-  - [ ] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
