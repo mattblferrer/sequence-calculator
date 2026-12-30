@@ -155,6 +155,7 @@ vector<NativeSequence> digit_powers();
 vector<NativeSequence> digit_bases();
 vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
+vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> greedy_sequences();

@@ -25,7 +25,7 @@ static vector<NativeSequence> single_sequences() {
 
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
-    for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts,
+    for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table,
                        factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, greedy_sequences, power_series, structure_counts, triangles,
                        constant_digits, formula_table, formula_functions, digit_functions, digit_sequences, digit_searches, digit_patterns, digit_powers, digit_bases, digit_maps, other_recurrences, products_and_permutations,
                        square_roots, rational_fractions, elementary_automata, automaton_cycles, plane_automata})
