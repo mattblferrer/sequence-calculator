@@ -237,7 +237,10 @@ static Series multiply_few(const Field &f, const Series &a, const Series &b, con
     for (size_t shift : terms) {
         if (shift >= result.size()) break;
         const Residue factor = b[shift];
-        for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], f.mul(a[i - shift], factor));
+        if (factor == f.one())
+            for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], a[i - shift]);
+        else
+            for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], f.mul(a[i - shift], factor));
         f.limits.tick((ll)(result.size() - shift));
     }
     return result;
@@ -291,6 +294,19 @@ Series divide(const Field &f, const Series &a, const Series &b) {
     const auto terms = few_terms(b);
     if (!terms) return multiply(f, a, invert(f, b));
     Series result(min(a.size(), b.size()));  // long division
+    if (b[0] == f.one() && terms->size() <= 2) {  // by 1 + c x^k, or by 1
+        copy(a.begin(), a.begin() + (ptrdiff_t)result.size(), result.begin());
+        f.limits.tick((ll)result.size());
+        if (terms->size() == 1) return result;
+        const size_t k = (*terms)[1];
+        const Residue minus = f.negative(b[k]);
+        if (minus == f.one())
+            for (size_t i = k; i < result.size(); i++) result[i] = f.add(result[i], result[i - k]);
+        else
+            for (size_t i = k; i < result.size(); i++) result[i] = f.add(result[i], f.mul(result[i - k], minus));
+        f.limits.tick(max(0LL, (ll)result.size() - (ll)k));
+        return result;
+    }
     const Residue factor = f.invert(b[0]);
     for (size_t i = 0; i < result.size(); i++) {
         Residue rest = a[i];

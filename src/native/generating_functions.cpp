@@ -141,12 +141,13 @@ struct Evaluator {
     bool without_zeros = false;  // count factors that are 0 as 1, to see where a sum ends
     ll stride = 1;               // the series are in y = x^stride. All powers of x are multiples of it then
 
-    // The last finite sum or product, for each place in the text. The next one often only needs one more term.
+    // The last sum or product, for each place in the text, or 1 over it. The next one often only needs one more term, or
+    // one less. The last index isn't used if it has no end.
     struct Partial {
-        ll last;
+        ll first, last;
         Dual result;
     };
-    mutable map<const Node *, Partial> partial = {};
+    mutable map<pair<const Node *, bool>, Partial> partial = {};  // true: 1 over it
 
     // What is known about numbers without x. It doesn't depend on the size or the stride.
     struct Numbers {
@@ -351,6 +352,7 @@ struct Evaluator {
     Series minus(const Series &a) const { return scale(f, a, f.from(-1)); }
 
     Dual sum_of(const Dual &a, const Dual &b) const { return {add(f, a.value, b.value), plus(a.slope, b.slope)}; }
+    Dual difference_of(const Dual &a, const Dual &b) const { return sum_of(a, {minus(b.value), minus(b.slope)}); }
     Dual product_of(const Dual &a, const Dual &b) const {
         return {multiply(f, a.value, b.value), plus(times(a.slope, b.value), times(a.value, b.slope))};
     }
@@ -468,6 +470,78 @@ struct Evaluator {
         return !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
     }
 
+    // Do the terms or factors stay the same when the bounds change? Then a sum or product can move along with them.
+    static bool can_move(const Node &node) {
+        return !uses_others(node.parts.back(), {node.number.small()});
+    }
+
+    // a sum of a few powers of x, such as 1 - x^(3k)
+    static bool is_short(const Node &node) {
+        if (!node.has_x || node.kind == 'x') return true;
+        if (node.kind == '^') return !node.parts[1].has_x && is_power(node.parts[0]);
+        if (node.kind == '*') return is_power(node.parts[0]) && is_power(node.parts[1]);
+        return string("+-~").find(node.kind) != string::npos && all_of(node.parts.begin(), node.parts.end(), is_short);
+    }
+    static bool is_power(const Node &node) { return node.kind != '+' && node.kind != '-' && is_short(node); }
+
+    // Is it made of factors with few terms, such as x^n (1 - x^(3k))/(1 - x^k)^2, or of products that move along? Then it
+    // is faster to multiply by one after the other, or to divide by it, than to calculate it first. A factor such as
+    // 1 + x^(3k)/(1 - x^k) is only good to multiply by.
+    static constexpr ll FEW_TIMES = 6;
+    bool in_steps(const Node &node, bool divided) const {
+        if (is_short(node)) return true;
+        switch (node.kind) {
+            case '+':
+            case '-': return !divided && in_steps(node.parts[0], false) && in_steps(node.parts[1], false);
+            case '*': return in_steps(node.parts[0], divided) && in_steps(node.parts[1], divided);
+            case '/': return in_steps(node.parts[0], divided) && in_steps(node.parts[1], !divided);
+            case '^':
+                return !node.parts[1].has_x && few_times(node.parts[1]) &&
+                       in_steps(node.parts[0], divided != (*whole(node.parts[1]) < 0));
+            case 'p': return can_move(node) && in_steps(node.parts[2], divided);
+            default: return false;
+        }
+    }
+    bool few_times(const Node &power) const {
+        const auto times = whole(power);
+        return times && abs(*times) <= FEW_TIMES;
+    }
+
+    // y times this, or y divided by it
+    Dual applied(const Dual &y, const Node &node, bool divided) const {
+        const vector<Node> &parts = node.parts;
+        if (!is_short(node)) {
+            if (string("+-").find(node.kind) != string::npos && !divided && in_steps(node, false)) {
+                const Dual first = applied(y, parts[0], false), second = applied(y, parts[1], false);
+                return node.kind == '+' ? sum_of(first, second) : difference_of(first, second);
+            }
+            if (node.kind == '*' && (in_steps(parts[0], divided) || in_steps(parts[1], divided)))
+                return applied(applied(y, parts[0], divided), parts[1], divided);
+            if (node.kind == '/' && (in_steps(parts[0], divided) || in_steps(parts[1], !divided)))
+                return divided ? applied(applied(y, parts[1], false), parts[0], true)
+                               : applied(applied(y, parts[0], false), parts[1], true);
+            if (node.kind == '^' && in_steps(node, divided)) {
+                const ll times = *whole(parts[1]);
+                Dual result = y;
+                for (ll i = 0; i < abs(times); i++) result = applied(result, parts[0], divided != (times < 0));
+                return result;
+            }
+            if (node.kind == 'p' && divided && in_steps(node, true))
+                if (const auto below = finite(node, true, true)) return product_of(y, *below);
+            if (node.kind == '$' && divided) return product_of(y, infinite_part(node, true));
+        }
+        return divided ? quotient_of(y, run(node)) : product_of(y, factor(node));
+    }
+
+    // Can a series be divided by this without losing terms?
+    bool has_constant_term(const Node &node) const {
+        if (unknown) return false;
+        Evaluator start = without_partial();
+        start.size = 1;
+        const Series found = start.run(node).value;
+        return found.size() == 1 && found[0] != 0;
+    }
+
     // ---- sums and products of many terms ----
     //
     // Most terms of a sum over n only have powers of x^n in them, or of another power that goes up. In y = x^n they are
@@ -521,14 +595,14 @@ struct Evaluator {
         return step;
     }
 
-    // total += factor y(x^step). Without a total, it only says whether y isn't 0.
-    bool add_to(Dual *total, const Dual &y, Residue factor, ll step) const {
+    // total += factor x^power y(x^step). Without a total, it only says whether y isn't 0.
+    bool add_to(Dual *total, const Dual &y, Residue factor, ll step, ll power = 0) const {
         if (all_zero(y.value) && all_zero(y.slope)) return false;
         if (!total) return true;
         auto add_series = [&](Series &sum, const Series &more) {
-            sum.resize(min(sum.size(), more.size() * (size_t)step));
-            for (size_t i = 0; i * (size_t)step < sum.size(); i++)
-                sum[i * (size_t)step] = f.add(sum[i * (size_t)step], f.mul(more[i], factor));
+            sum.resize(min(sum.size(), (size_t)power + more.size() * (size_t)step));
+            for (size_t i = 0, at = (size_t)power; at < sum.size(); i++, at += (size_t)step)
+                sum[at] = f.add(sum[at], factor == f.one() ? more[i] : f.mul(more[i], factor));
             f.limits.tick((ll)more.size());
         };
         add_series(total->value, y.value);
@@ -568,6 +642,16 @@ struct Evaluator {
 
         f.limits.tick(TICKS_FOR_TERM);
         const ll found = common_step(node), step = found ? found : max(size, 1LL);
+        const ll power = step == 1 && !logarithm && stride == 1 && !unknown ? power_among(node) : 0;
+        if (power > 0) {
+            if (power >= size) return false;
+            Evaluator shorter = without_partial();
+            shorter.size = size - power;
+            shorter.partial.swap(partial);  // they are longer than needed from now on
+            const Dual y = shorter.without_power({shorter.constant(f.one())}, node);
+            shorter.partial.swap(partial);
+            return add_to(total, y, factor, 1, power);
+        }
         if (step == 1) {
             const Dual y = run(node);
             return add_to(total, logarithm ? log_of(y) : y, factor, 1);
@@ -625,20 +709,106 @@ struct Evaluator {
     }
 
     // a sum or product over k = first, ..., last, or another index
-    Dual finite(const Node &node, bool product) const {
+    Dual finite(const Node &node, bool product) const { return *finite(node, product, false); }
+
+    // The same, or 1 over it. That is nothing if one of the factors has no constant term.
+    optional<Dual> finite(const Node &node, bool product, bool below) const {
         const ll first = exponent(node.parts[0]).first, last = exponent(node.parts[1]).first;
-        const bool keep = can_go_on(node);
-        Partial now{first - 1, {constant(f.from(product ? 1 : 0))}};
-        if (auto found = partial.find(&node); keep && found != partial.end() && found->second.last <= last)
-            now = found->second;
+        const bool keep = can_move(node);
         Evaluator inside = *this;
+        Partial now{first, first - 1, {constant(f.from(product ? 1 : 0))}};
+        if (auto found = partial.find({&node, below}); keep && found != partial.end())
+            if (auto moved = with_first(found->second, first, last, node, product, below, inside)) now = *moved;
         while (now.last < last) {
             inside.indices[node.number.small()] = ++now.last;
-            const Dual next = inside.run(node.parts[2]);
-            now.result = product ? product_of(now.result, next) : sum_of(now.result, next);
+            const Node &next = node.parts[2];
+            if (below && !inside.has_constant_term(next)) return nullopt;
+            now.result = product ? inside.applied(now.result, next, below) : sum_of(now.result, inside.run(next));
         }
-        if (keep) partial.insert_or_assign(&node, now);
+        if (keep) partial.insert_or_assign({&node, below}, now);
         return now.result;
+    }
+
+    // The sum or product without its terms before this first one. Nothing if that isn't possible, or not less work than
+    // starting again.
+    optional<Partial> with_first(Partial now, ll first, ll last, const Node &node, bool product, bool below,
+                                 Evaluator &inside) const {
+        if (now.first > first || now.last > last || (now.first < first && first - now.first > last - now.last + FEW_TIMES))
+            return nullopt;
+        if (now.first < first && first > now.last) return nullopt;
+        if ((ll)now.result.value.size() < size) return nullopt;  // from a term with a higher power of x
+        now.result.value.resize((size_t)size);
+        for (; now.first < first; now.first++) {
+            inside.indices[node.number.small()] = now.first;
+            const Node &old = node.parts.back();
+            if (product && !inside.has_constant_term(old)) return nullopt;
+            now.result = product ? inside.applied(now.result, old, !below) : difference_of(now.result, inside.run(old));
+        }
+        return now;
+    }
+
+    // a sum or product without end, or 1 over the product, which moves along with its first index
+    Dual infinite_part(const Node &node, bool below) const {
+        const bool product = node.kind == '$', keep = can_move(node);
+        const ll first = exponent(node.parts[0]).first, last = numeric_limits<ll>::max();
+        Evaluator inside = *this;
+        if (auto found = partial.find({&node, below}); keep && found != partial.end())
+            if (first == found->second.first ||
+                (first - found->second.first <= FEW_TIMES && in_steps(node.parts[1], !below)))
+                if (auto moved = with_first(found->second, first, last, node, product, below, inside)) {
+                    partial.insert_or_assign({&node, below}, *moved);
+                    return moved->result;
+                }
+        Dual result = infinite(node, product);
+        if (below) result = {minus(result.value), minus(result.slope)};
+        if (product) result = exp_of(result);
+        if (keep) partial.insert_or_assign({&node, below}, Partial{first, last, result});
+        return result;
+    }
+
+    // ---- terms that start with a high power of x ----
+    //
+    // In a sum of x^n P(n), only the first size - n coefficients of P(n) count.
+
+    // Does it start with a number that isn't 0, as far as that is easy to see?
+    static bool starts_with_number(const Node &node) {
+        if (!node.has_x) return true;
+        switch (node.kind) {
+            case '+':
+            case '-': {
+                const Node &left = node.parts[0], &right = node.parts[1];
+                return (left.has_x != right.has_x && is_power(left) && is_power(right)) ||
+                       (left.has_x && right.has_x && starts_with_number(left) && is_power(right));
+            }
+            case '*':
+            case '/': return starts_with_number(node.parts[0]) && starts_with_number(node.parts[1]);
+            case '^': return !node.parts[1].has_x && starts_with_number(node.parts[0]);
+            case 'p': return starts_with_number(node.parts[2]);
+            case '$': return starts_with_number(node.parts[1]);
+            default: return false;
+        }
+    }
+
+    // The power of x among its factors, or 0 if it isn't there or can't be left out
+    ll power_among(const Node &node) const {
+        if (const auto found = monomial(node)) return found->degree;
+        if (node.kind == '*') return min(VERY_HIGH, power_among(node.parts[0]) + power_among(node.parts[1]));
+        return node.kind == '/' && starts_with_number(node.parts[1]) ? power_among(node.parts[0]) : 0;
+    }
+
+    // y times this without that power
+    Dual without_power(const Dual &y, const Node &node) const {
+        if (const auto found = monomial(node)) {
+            if (found->factor == f.one()) return y;
+            return {scale(f, y.value, found->factor), y.slope.empty() ? Series() : scale(f, y.slope, found->factor)};
+        }
+        if (node.kind == '*') {  // the one with few terms last, because the other one is faster alone
+            const bool turned = in_steps(node.parts[0], false);
+            return without_power(without_power(y, node.parts[turned]), node.parts[!turned]);
+        }
+        if (node.kind == '/' && starts_with_number(node.parts[1]))
+            return applied(without_power(y, node.parts[0]), node.parts[1], true);
+        return applied(y, node, false);
     }
 
     // The product of y over n = 2, 3, ... for a Dirichlet series, where x^j in y stands for n^(-j s). Multiplying by it adds
@@ -838,8 +1008,8 @@ struct Evaluator {
             return {result};
         }
         switch (node.kind) {
-            case '&': return infinite(node, false);
-            case '$': return exp_of(infinite(node, true));
+            case '&':
+            case '$': return infinite_part(node, false);
             case '|': return over_divisors(node, false);
             case ':': return over_divisors(node, true);
             case 'u': return finite(node, false);
@@ -865,16 +1035,16 @@ struct Evaluator {
             }
             default: break;
         }
+        if (node.kind == '*' && in_steps(node.parts[0], false)) return applied(factor(node.parts[1]), node.parts[0], false);
         const Dual y = node.kind == '*' || node.kind == '/' ? factor(node.parts[0]) : run(node.parts[0]);
         switch (node.kind) {
             case '~': return {minus(y.value), minus(y.slope)};
             case '+': return sum_of(y, run(node.parts[1]));
             case '-': {
-                const Dual second = run(node.parts[1]);
-                return sum_of(y, {minus(second.value), minus(second.slope)});
+                return difference_of(y, run(node.parts[1]));
             }
-            case '*': return product_of(y, factor(node.parts[1]));
-            case '/': return quotient_of(y, run(node.parts[1]));
+            case '*': return applied(y, node.parts[1], false);
+            case '/': return applied(y, node.parts[1], true);
             case '^': {
                 if (node.parts[1].has_x) return exp_of(product_of(run(node.parts[1]), log_of(y)));
                 const auto [top, bottom] = exponent(node.parts[1]);
