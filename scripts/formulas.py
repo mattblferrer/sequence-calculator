@@ -1,12 +1,13 @@
-"""Makes the lines of web/data/tables for the families FM and RC, from the formulas for a(n) in the OEIS entries. For RC,
-these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words.
+"""Makes the lines of web/data/tables for the families FM, RC and FF, from the formulas for a(n) in the OEIS entries. For RC
+and FF, these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words, and for FF, PARI programs.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
        python scripts/formulas.py --largest path/to/fit_formula [output folder]     only raises the largest n
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
-state as a fact, and for RC oeis_rules.py also rules in words, such as "smallest number that ...". The program
+state as a fact, and for RC and FF oeis_rules.py also rules in words, such as "smallest number that ...". For FF,
+oeis_pari.py reads the PARI programs too, which say what an entry means by its prime factors and divisors. The program
 fit_formula (made by the native build) keeps the one that gives every known term with the least work. Those are the terms
 in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without such a formula is left out,
 and the script says why. Lines of other sequences stay as they are.
@@ -33,13 +34,13 @@ from pathlib import Path
 
 import families
 import oeis_closed_forms
+import oeis_pari
 import oeis_rules
 from import_oeis import entries_at_head, read_entry
 from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
-FAMILIES = {"formulas": False, "recurrences": True, "factor-functions": False}  # can a formula have earlier terms?
 TOO_MUCH = "too much work"  # as fit_formula says it
 GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
@@ -58,12 +59,28 @@ def fit(tool, questions, reuse=False):
     return [line.split("\t")[1:] for line in run_or_reuse([str(Path(tool).resolve())], lines, reuse).splitlines()]
 
 
-def rows_for(tool, entries, recurrences=False):
+def closed_forms(text, id, native):
+    return oeis_closed_forms.suggestions(text)
+
+
+def rules(text, id, native):
+    return oeis_rules.suggestions(text)
+
+
+def all_kinds(text, id, native):
+    return list(dict.fromkeys(oeis_closed_forms.suggestions(text) + oeis_pari.suggestions(text, id, native) + oeis_rules.suggestions(text)))
+
+
+# What reads the formulas from an entry. native says if a formula can have the terms of a sequence, given its number
+FAMILIES = {"formulas": closed_forms, "recurrences": rules, "factor-functions": all_kinds}
+
+
+def rows_for(tool, entries, read=closed_forms, native=lambda id: False):
     """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
     lines, left_out, questions = [], {}, []
     for id, text in entries:
         offset, terms = known_terms(id, text)
-        found = oeis_rules.suggestions(text) if recurrences else oeis_closed_forms.suggestions(text)
+        found = read(text, id, native)
         if found:
             questions.append((id, offset, terms, found))
         else:
@@ -123,7 +140,7 @@ def main():
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
-    lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family])
+    lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family], compiled_in.__contains__)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
