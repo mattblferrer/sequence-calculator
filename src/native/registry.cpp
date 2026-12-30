@@ -47,7 +47,8 @@ const NativeSequence *find_native(int id) {
 
 NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const string &method) {
     auto last = [list](const Num &n, Limits &limits) { return list(n.small(), limits).back(); };
-    return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list};
+    return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list,
+            .slow_alone = true};
 }
 
 static void check_largest(const NativeSequence &sequence, const Num &n) {

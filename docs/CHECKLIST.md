@@ -151,7 +151,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) — **Standard**
+  - [x] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) — **Standard**
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) — **Standard**
   - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**

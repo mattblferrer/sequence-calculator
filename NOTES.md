@@ -1390,6 +1390,25 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A000569, A001130 | graphical partitions: degree sequences of graphs, counted one by one |
   | A000784, A000785, A000786 | symmetric plane partitions, which need counts of other plane partitions by their size. A000784 may be A005987 - A048141 |
   | A000980 | the b-file goes to n = 1,668, which needs the coefficients of the product of (1 + x^k) for k up to n, of degree 1.4 million, with numbers of up to 1,000 digits |
+- **The other batches, first pass (P9.9.2): 3,171 of 11,343 are in the table,** from what entries state: 2,034 from a
+  generating function (`power_series.py`), 904 from a formula (`formulas.py`), and 233 from a formula with other sequences
+  in the table (`transforms.py`). CHECKED
+  - **`at(n^2, f)`** is new in the language of generating functions: the coefficient of x^(n^2) in f, such as the
+    partitions of n^2 into squares. Positions go up to 10^7.
+  - **Products move along.** In `sum(n=1,x^n/product(k=1,n,1-x^k))`, every term used to start its product again. Now it is
+    multiplied by the next factor, and divided by the ones that the bounds leave behind, one pass each. For x^n P(n), only
+    the coefficients of P(n) that count are calculated. That made 150 more sequences fast enough for b-files of 10,000 terms.
+  - **Read now:** Iverson brackets, `Product_{n in A007916}`, sums over powers of primes, `where p(j) is the j-th prime`,
+    `f_k(x)` for a product, and gcd of several numbers. Lines that only conjecture a formula aren't used.
+- **Left out of that pass,** by what is in the way:
+
+  | How many | What |
+  |---|---|
+  | about 5,100 | no generating function or formula that can be read. Most are rules for the parts (P9.9.7) or conditions on the whole partition (P9.9.8) |
+  | about 190 of these | `[x^n y^k]`, the partitions into exactly k parts, which the engine can count (P9.9.7) |
+  | about 890 | only a formula with a sequence that isn't native, such as A000041(n) - A240218(n). They get easier with each pass: run the steps again |
+  | about 125 | too much work to reach the end of the b-file: several nested sums, or coefficients of x^(n^2) in products that depend on n |
+  | 40 | positions such as 5^n, where the engine would have to jump with a linear recurrence |
 
 ## b-files
 
