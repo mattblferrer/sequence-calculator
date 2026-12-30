@@ -22,6 +22,7 @@ from recurrences import csv_line, write_table  # noqa: E402
 from transforms_by_hand import BY_HAND  # noqa: E402
 
 COUNT = 60  # terms
+SECONDS = "300"  # for one sequence. In the sanitizer build on a busy computer, A001467 can take more than the usual 10
 
 
 # ---- help ----
@@ -453,7 +454,8 @@ def main():
         shutil.copytree(ROOT / "web" / "data" / "tables", tables)
 
         def terms(id, first, last):
-            result = subprocess.run([seqcalc, f"A{id:06}", f"{first}..{last}", "--data", folder], capture_output=True, text=True)
+            command = [seqcalc, f"A{id:06}", f"{first}..{last}", "--data", folder, "--time", SECONDS]
+            result = subprocess.run(command, capture_output=True, text=True)
             assert result.returncode == 0, (id, result.stderr)
             return [int(line.split()[1]) for line in result.stdout.splitlines()]
 
