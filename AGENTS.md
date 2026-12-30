@@ -125,7 +125,8 @@ it also checks that there is an ID. Commits from before this rule stay as they a
 - its branch isn't named like `mu-1`: only lowercase letters, digits and single hyphens. Tools put a `/` in the names that
   they generate. Renaming the branch on GitHub closes the pull request, so do it before the first push,
 - its text or a new commit says that an AI tool made it, or a commit has one as its author or committer. Some tools add
-  such a line by themselves, so look at the text again after opening the pull request,
+  such a line by themselves, so look at the text again after opening the pull request. In a Claude Code cloud session, it
+  comes back with every edit, so tell the developer, who can remove it on GitHub,
 - `docs/ai_use/` doesn't have its row yet.
 
 If a rule is broken and a script could have noticed, add it to `ready.py` instead of only wording it differently here.
