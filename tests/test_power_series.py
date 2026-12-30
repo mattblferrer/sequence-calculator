@@ -17,9 +17,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import power_series  # noqa: E402
 from lattices import theta_series  # noqa: E402
-from oeis_series import suggestions  # noqa: E402
+from oeis_series import functions_of_numbers, suggestions  # noqa: E402
 from power_series import as_series, fit, from_recurrence, put_in, rows_for  # noqa: E402
-from recurrences import COLUMNS, csv_line, write_table  # noqa: E402
+from recurrences import COLUMNS, csv_line, write_better, write_table  # noqa: E402
 
 # The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
 power_series.longer_list = lambda *_: None
@@ -287,13 +287,50 @@ def test_equations():
     assert "0 1 0 solve(A(A)=x+x^2,x)" in found("%N G.f. A(x) satisfies A(A(x)) = x + x^2.", terms=[1, 1, 0], offset=1)
 
 
+def test_partition_notation():
+    for name, expected in {
+        "Expansion of Sum_{p prime, i>=1} x^(p^i)/(1 - x^(p^i)) / Product_{k>=1} (1 - x^k).":
+            "0 1 0 sum(n=1,sum(k=1,x^(A000040(n)^k)/(1-x^(A000040(n)^k))))*1/product(n=1,1-x^n)",
+        "G.f.: Product_{n in A007916} (1 + x^n).": "0 1 0 product(n=1,1+x^A007916(n))",
+        "G.f.: 1 + Sum_{i,k>0} x^{i*k}/(1-x^i).": "0 1 0 1+sum(n=1,sum(k=1,x^(k*n)/(1-x^k)))",
+        "O.g.f.: x^8 * product {k >= 1} 1/(1 - x^k).": "0 1 0 x^8*product(n=1,1/(1-x^n))",
+        # names that the line explains
+        "G.f.: f_9(x)/f_1(x)^2 where f_k(x) = Product_{m>=1} (1 - x^(m*k)).":
+            "0 1 0 product(n=1,1-x^(9*n))/product(n=1,1-x^n)^2",
+        "We write (a;q)_M as Q(a,q,M). G.f.: Q(-q,q,oo)/Q(q,q,oo)^2.":
+            "0 1 0 product(n=0,1-(-x)*x^n)/product(n=0,1-x*x^n)^2",
+        "G.f.: 1/(1 - Sum_{k>=1} x^p(k)), where p(k) is the number of partitions of k (A000041).":
+            "0 1 0 1/(1-sum(n=1,x^A000041(n)))",
+        "G.f.: Product_{j>=1} (1+x^p(j)), where p(j) is the j-th prime.": "0 1 0 product(n=1,1+x^A000040(n))",
+        "G.f.: product(1 + x^F(j), j=4..infinity).": "0 1 0 product(n=4,1+x^F(n))",
+        # coefficients that aren't at step*n + shift
+        "a(n) = [x^(n^2)] 1/(1-x).": "0 1 0 at(N^2,1/(1-x))",
+        "a(n) = [x^(5^n)] Product_{j=1..n} 1/(1-x^j).": "0 1 0 at(5^N,product(k=1,N,1/(1-x^k)))",
+        "a(n) = (n^2)! * [x^(n^2)] exp(x).": "1 1 0 at(N^2,exp(x))",
+        "a(n) = [x^A000204(n)] 1/(1-x).": "0 1 0 at(A000204(N),1/(1-x))",
+    }.items():
+        assert first(name) == expected, (name, first(name), expected)
+
+
+def test_functions_of_numbers():
+    for line, expected in {
+        "a(n) = p(n), where p(n) = A000041(n) and q(k) is the k-th prime.": {"p": "A000041", "q": "A000040"},
+        "a(n) = c(n), where [ ] is the Iverson bracket and c is the prime characteristic (A010051).": {"c": "A010051"},
+        "a(n) = A000005(n), where n is even.": {},
+        "a(n) = p(n), where p(n) is A000041(n) or A000009(n).": {},  # two of them, so it isn't clear
+        "G.f.: G(x), where G(x) = g.f. for A000009.": {},
+        "a(n) = p(n), where p(n) is the n-th prime power.": {},
+    }.items():
+        assert functions_of_numbers(line) == expected, (line, functions_of_numbers(line))
+
+
 def test_refused():
     """What it can't read has to give nothing, and not a part of it."""
     for name in ("Primes.", "Decimal expansion of Pi.", "G.f.: 1/(1-x) + frobnicate(x).", "G.f.: exp(Pi*x).",
                  "G.f.: 1 + x + 2*x^2 + 5*x^3 + ...", "G.f.: __import__('os').system('ls')", "G.f.: x!!",
                  "G.f.: Sum_{e|n} x^e, for n = 3.",
                  "Dirichlet g.f.: zeta(s)/(1-2^(-s)).", "G.f.: Sum_{d|n} x^d.", "G.f.: (1-x", "G.f.: 1.5*x/(1-x).",
-                 "a(n) = [x^(n^2)] 1/(1-x).",
+                 "a(n) = [x^(n^2+k)] 1/(1-x).",
                  # this would put A into the equation for B, where it means something else
                  "G.f. A(x) satisfies A(x) = 1 + x*B(x), where B(x) = 1 + x*A(x)*B(x)^2."):
         assert found(f"%N {name}") == [], (name, found(f"%N {name}"))
@@ -376,6 +413,56 @@ def test_fit_other_kinds():
     assert rows == ["0 1 0", "0 1 0", "1 1 0", "doesn't give the terms", "0 2 1", "0 1 0", "0 1 0", "0 2 1",
                     "1 2 0"], rows
     assert results[0][1] == "1"
+
+
+def test_fit_at_positions():
+    """Coefficients of x^(n^2) and others that aren't at step*n + shift"""
+    def count(total, largest):  # partitions of the total into parts up to the largest
+        ways = [1] + [0] * total
+        for part in range(1, largest + 1):
+            for n in range(part, total + 1):
+                ways[n] += ways[n - part]
+        return ways[total]
+
+    parts = [count(n * n, n) for n in range(1, 12)]
+    question = ["0 1 0 at(N^2,product(k=1,N,1/(1-x^k)))"]
+    results = answers(
+        (999999, 1, parts, question),
+        (999998, 1, parts[:-1] + [parts[-1] + 1], question),
+        (999997, 0, [comb(2 ** n + 2, 2) for n in range(10)], ["0 1 0 at(2^N,1/(1-x)^3)"]),
+        (999996, 0, [(n * n + 1) * factorial(n * n) for n in range(8)], ["1 1 0 at(N^2,1/(1-x)^2)"]),
+        (999995, 0, [1] * 9, ["0 1 0 at(N-3,1/(1-x))"]),
+    )
+    assert [row[0] for row in results] == ["fits", "none", "fits", "fits", "none"], results
+    assert results[1][1] == "gives only the first terms", results[1]
+    assert results[0][3] == "at(N^2,product(k=1,N,1/(1-x^k)))" and int(results[0][2].split()[3]) >= 11, results[0]
+
+
+def test_rows_of_two_scripts():
+    """For PT, power_series.py and formulas.py both make rows. The one that gets further is kept, in any order."""
+    def line(id, kind, numbers, formula):
+        return id, csv_line([f"A{id:06}", 0, kind, "", numbers, "", formula])
+
+    series = [line(999001, "series", "0 1 0 5000", "a"), line(999002, "series", "0 1 0 500", "a"),
+              line(999003, "series", "0 1 0 500", "a")]
+    formulas = [line(999001, "formula", "1000", "b"), line(999002, "formula", "", "b"),
+                line(999004, "formula", "70", "b")]
+    other = line(999005, "partition", "", "parts=1,2"), line(998000, "series", "0 1 0 9", "another family")
+    ids = set(range(999001, 999006))
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        write_table(folder, list(other), stays=lambda row: True)
+        runs = [("series", series), ("formula", formulas)]
+        for order in (runs, runs, runs[::-1]):
+            for kind, lines in order:
+                write_better(folder, [*lines, line(999005, kind, "9", "c")], ids, kind)
+            rows = [row for path in sorted(folder.glob("*.csv")) for row in
+                    csv.DictReader(path.read_text(encoding="utf-8").splitlines())]
+            assert [(row["sequence"], row["formula"]) for row in rows] == [
+                ("A998000", "another family"), ("A999001", "a"), ("A999002", "b"), ("A999003", "a"),
+                ("A999004", "b"), ("A999005", "parts=1,2")], rows
+        write_better(folder, [], ids, "series")  # a sequence that has no row anymore
+        assert "A999003" not in (folder / "999.csv").read_text(encoding="utf-8")
 
 
 def test_sequences_in_formulas():
