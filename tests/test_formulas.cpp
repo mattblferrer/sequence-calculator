@@ -821,6 +821,24 @@ static void test_memory_after_errors() {
     }
 }
 
+// Digits can't show that a number is exactly whole, or exactly 0, so this has to end at some point
+static void test_exactly_whole() {
+    for (const string &formula : {"floor(sqrt(2)*sqrt(2))", "ceiling((sqrt(5)-sqrt(5))+n)", "floor(1/(sqrt(3)*sqrt(3)-3))"}) {
+        const NativeSequence sequence = formula_sequence(formula, 0);
+        bool failed = false;
+        try {
+            sequence.compute(1, no_limits);
+        }
+        catch (const EvalError &) {
+            failed = true;
+        }
+        CHECK(failed);
+    }
+    // close to a whole number, but not that close: phi^n is within 10^-4000 of one
+    CHECK_EQUAL(formula_sequence("floor(((1+sqrt(5))/2)^(20000*n))-L(20000*n)", 0).compute(1, no_limits).to_string(), "-1");
+    CHECK_EQUAL(formula_sequence("floor(((1+sqrt(5))/2)^(20000*n+1))-L(20000*n+1)", 0).compute(1, no_limits).to_string(), "0");
+}
+
 // ---- sums and products over the primes in a number ----
 
 struct PrimePower {
@@ -961,7 +979,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
-                                   test_memory,    test_memory_after_errors,  test_primes,       test_primes_of_products,
-                                   test_memory_of_searches};
+                                   test_memory,    test_memory_after_errors,  test_exactly_whole, test_primes,
+                                   test_primes_of_products, test_memory_of_searches};
     return run_part(tests, argc, argv);
 }

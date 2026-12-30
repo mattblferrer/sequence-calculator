@@ -1050,6 +1050,9 @@ struct Evaluation {
         return floor_divide(x.top * 2 + x.bottom, x.bottom * 2, limits);  // x + 1/2
     }
 
+    static constexpr int MOST_REAL_LIMBS = 1 << 17;  // more than a million digits
+    static constexpr int SURELY_WHOLE = 1000;        // limbs after the point that are all 0 or all 9
+
     // the same with real numbers, with more and more limbs until it is certain
     Num real_floor(const Node &node) {
         const Node &inside = node.parts[0];
@@ -1074,12 +1077,17 @@ struct Evaluation {
                 if (node.kind == 'R') x = reals.plus(x, reals.fraction(1, 2));
                 if (node.kind == 'U') x = reals.negative(x);
                 if (optional<BigInt> result = reals.floor(x)) return node.kind == 'U' ? -*result : *result;
+                // No digits are ever enough for a number that is exactly whole, such as sqrt(2)^2
+                if (limbs - (int)x.radius.a.size() > SURELY_WHOLE)
+                    throw EvalError(Failure::Internal, "a real number is too close to a whole one to round it");
                 // A radius of r limbs needs about r more, such as for exp(n) with many digits before the point.
                 next = std::max(next, limbs + (int)x.radius.a.size() + 1);
             }
             catch (const NeedsMorePrecision &) {
             }
             limits.check_time();
+            // or for one that is exactly 0 under a fraction
+            if (next > MOST_REAL_LIMBS) throw EvalError(Failure::TooLarge, "a real number needs too many digits");
             limbs = next;
         }
     }

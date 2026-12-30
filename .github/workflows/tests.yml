@@ -1,13 +1,35 @@
 name: tests
 on:
-  push:
   pull_request:
+  push:
+    branches: [main, "full-check-*"]  # prod only moves to a commit whose own tests are green, see scripts/prod.py
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: look for what to test
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.compare.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # a pull request is checked out as its merge with main, so HEAD^1 is main
+      - id: compare
+        name: Skip the tests if a pull request only changes Markdown files in the main folder or docs
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+              git diff --quiet HEAD^1 HEAD -- . ':(exclude,glob)*.md' ':(exclude,glob)docs/**/*.md'; then
+            code=false
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   native:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -20,6 +42,8 @@ jobs:
       - run: ctest --preset ${{ matrix.preset }}
 
   web:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
