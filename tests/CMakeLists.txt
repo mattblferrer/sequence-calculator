@@ -36,6 +36,8 @@ add_test_in_parts(digit_powers 18)
 add_test_in_parts(digit_bases 7)
 add_test_in_parts(digit_maps 9)
 add_test_in_parts(automata 25)
+add_test_in_parts(automaton_rows 20)
+add_test_in_parts(growing_automata 33)
 add_test_in_parts(transforms 18)
 add_test_in_parts(prime_table 10)
 add_test_in_parts(prime_sequences 17)
@@ -93,6 +95,8 @@ add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangles.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_series.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py

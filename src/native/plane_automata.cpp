@@ -92,6 +92,12 @@ Num on_in_quadrant(const Num &n, Limits &limits) {
     return (on_after(n, limits) - 1) / 4 + on_axis + 1;
 }
 
+// https://oeis.org/A151921, the first differences of A079317
+Num net_gain(const Num &n, Limits &limits) {
+    if (n.is_zero()) return 0;
+    return on_after(n - 1, limits) - (n == Num(1) ? Num(0) : on_after(n - 2, limits));
+}
+
 // ---- Seeds ----
 
 // The automaton "Seeds" (/2): a cell is ON if it was OFF and exactly two of its eight neighbors were ON. The populations
@@ -309,6 +315,10 @@ vector<NativeSequence> plane_automata() {
          "The ON cells of the whole grid, from sums of 3^(ones of k in binary), and those on the axes."},
         {79317, 0, ANY_64_BIT / 2, on_after,
          "Adds up the cells that stay ON and those of the last stage, as sums of 3^(ones of k in binary)."},
+        {151921, 0, ANY_64_BIT / 2, net_gain, "The difference of two sums of 3^(ones of k in binary), with the cells of the last stage."},
+        // https://oeis.org/A151922: A079316(2n)
+        {151922, 0, ANY_64_BIT / 4, [](const Num &n, Limits &limits) { return on_in_quadrant(n * 2, limits); },
+         "The ON cells of the whole grid, from sums of 3^(ones of k in binary), and those on the axes."},
         seeds_from(97981, {3, 3}),
         seeds_from(97995, {31}),
         seeds_from(97996, {15, 1}),
