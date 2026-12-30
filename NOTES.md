@@ -1196,6 +1196,40 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 - **370 sequences remain in CA-2 to CA-41:** mostly non-standard 2D/3D/hexagonal/triangular automata described only in
   comments, toothpick structures, and cyclic-universe periods (some with b-file periods near 10^12).
 
+## Primes with a property
+
+- **PS-1: 94 of the 100 are native.** 10 were already there. Of the 84 new ones, 64 are a line of text in the table
+  (`kind = "prime"`, 2.4 KB), and 20 have an algorithm of their own in `prime_sequences.cpp`. All published terms match.
+- **A search is a source, conditions, and sometimes a formula for the term,** such as
+  `primes; mod 40 7 19 23; prime (p-1)/2`. The top of `src/native/prime_table.cpp` has the whole language. Each condition
+  is a separate function with its own direct test, so a row can combine them freely:
+
+  | Source | In PS-1 | Such as |
+  |---|---|---|
+  | `primes` | 41 | A000353, A001122 with primitive root 2, A002144, A004676 written in base 2 |
+  | `made` | 13 | A004611, divisible only by primes that are 1 mod 3 |
+  | `form` | 5 | A002645, primes x^4 + y^4 |
+  | `values` | 4 | A002383, primes k^2 + k + 1 |
+  | `terms` | 1 | A002385, primes in the palindromes |
+
+- **`scripts/oeis_primes.py` reads the names,** and gives several searches where one leaves something open, such as whether x
+  and y can be 0. `primes.py` writes the first one that gives every published term. It never runs anything from a name:
+  formulas are read with Python's parser, and only + - * / ^ is calculated. 13 names in PS-1 have to be read by hand.
+- **How far they go:** n = 10^11 for a function of the n-th prime alone, 10^7 for conditions that only need p modulo m or a
+  Kronecker symbol, 300,000 for the other conditions, and 100,000 for forms, digits and terms of another sequence. The
+  slowest take about 7 seconds there, natively.
+- **Large primes.** Up to 3.3 * 10^24, Miller-Rabin with 13 bases is certain. Above that, a number is only certain to be
+  prime if the primes that divide n - 1 are known, as for A002200. Others only pass the Baillie-PSW test, which no composite
+  number is known to pass. So a search stops there with an error, unless its row has the status `unproven`. `primes.py`
+  gives it that status if the published terms need it. In PS-1, only A004051 (primes 2^a + 3^b) is Unproven. A000979 and
+  A004022 stop at the last term that others have proven to be prime. A general proof is left for P9.6.5.
+- **`is_prime` for 64 bits is faster,** with products modulo n that need no division (Montgomery). It takes about 0.14
+  microseconds for an average number.
+- **Second methods** in `tests/test_prime_sequences.cpp`, further than the published terms: Dirichlet's formula for the
+  class numbers in A002142, cycles of quadratic forms for A002052, zigzag numbers for A000747, the sieve against the count
+  without a list for A000879, and Fermat's test for A002200 and A004051. A000979 and A004022 are only
+  compared with the exponents that are known, as far as the published terms go.
+
 ## Partitions
 
 - **PT-1: 87 of the 99 are native,** 75 of them new. All 458,642 published terms of the 75 match, in 64 b-files, and
@@ -1232,6 +1266,56 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 
   | Sequence | Why |
   |---|---|
+  | A000101, A002386 record gaps between primes | the b-files go to primes near 10^20 |
+  | A000928 irregular primes | the b-file goes to p = 294,001. Each prime takes p log p steps or more, so all of them take minutes |
+  | A002230 primes with a record least primitive root | the b-file goes to 6.5 * 10^15 |
+  | A002235, A002256 exponents n of primes 3 * 2^n - 1 and 9 * 2^n + 1 | the entries go to numbers with millions of digits |
+
+- **Trials for P9.6.2,** without adding anything: PS-2 gives 19 of 98, PS-40 1 of 100, PS-90 8 of 100, and PS-140 14 of 100.
+  In the whole family, `oeis_primes.py` finds a search for 5,070 of the 16,370 names, but many of those are likely to fail:
+  they are wrong, too slow, or need a sequence that isn't native. Names that it can't read yet: k!3 and other multifactorials, "p such that f(prime(p)) is prime", emirps and other changes of digits, twin
+  primes, the next prime q, numbers k where a formula is prime, and "Primes of form" without "the".
+
+## Triangles and arrays
+
+- **TR-1: 92 of the 97 are native.** 9 were before, and 83 are new. All 601,889 published terms of the new ones match, and
+  74 of them have b-files. `check_native` takes 6 seconds for them.
+- **Most are two texts,** a layout and a formula, explained in `src/native/triangle_formulas.hpp`:
+  - **The layout** says which n and k the terms have: `rows 1 0 n-1`, with ends that can depend on n in any way, or the
+    antidiagonals of an array, `down 0 0` from the first row and `up 0 0` from the first column. If the sizes of the rows
+    grow in steady steps, as n, floor(n/2) or n + 4 - n%4 do, a term is found without the rows before it, so antidiagonal
+    10^9 is no problem. Otherwise the rows are added up.
+  - **The formula** is one in n and k from the same language as the family FM, a recurrence with other entries such as
+    `k*T(n-1,k)+T(n-1,k-1)`, or a coefficient of a power series such as `n![x^n](exp(x)-1)^N/N!`, where N is the other
+    index. T is 0 outside of the layout. A recurrence keeps only the rows that it can still reach, and fills a row from
+    the right if an entry needs its right neighbor.
+- **`triangle_table.cpp`, 74:** 69 with a layout, and 5 that are only printed as a triangle and have a formula in n alone,
+  such as A000267.
+- **`triangle_functions.cpp`, 9:** the Wythoff array, Farey and Stern-Brocot fractions, digits (A007376), numbers from
+  repeated phi (A005239), Wythoff's queens (A004481), M-sequences (A007723) and permutations with p(i) - i in 0 to k - 1
+  modulo n (A008305).
+- **In tables too:** `web/data/tables` can have the same texts, with `kind = "triangle"`:
+  `A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)`. None are there yet. That is for P9.8.2. A recurrence or
+  a power series needs a largest n there.
+- **The largest n** takes up to 4.4 seconds (A001100), and most take under 2. Recurrences are the slowest, because they need all the
+  rows before. A005239 ends at n = 10,000 and A008305 at row 24, because these are searches.
+- **The reading order is easy to get wrong.** Many entries only say "by antidiagonals". The first 7 terms of A008307
+  fit both ways, and the 8th decides it.
+- **Direct calculations** are in `tests/test_triangles.cpp`, in 17 parts. Permutations, set partitions, trees and orders are
+  counted one by one, exponential series by the block that has n, orthogonal polynomials by their expansion of (2x)^n, and
+  fractions by a sort. Layouts are compared with a plain list, also far out.
+- **Left out:**
+
+  | Sequences | Why |
+  |---|---|
+  | A001265, A001269, A001270, A001271 | Prime factors of 2^n - 1, 2^n + 1, 10^n - 1 and 10^n + 1. The b-files need full factorizations of numbers whose factors have up to 135 digits |
+  | A001009 | Normalized Latin rectangles. The b-file goes to row 12, which is a research calculation |
+
+- **For the rest of TR** (26,666 more): about 11,500 of the 26,763 entries have a line `T(n,k) = ...` or a generating
+  function of rows or columns. That is the most a script that reads formulas into rows could try, and many of the lines
+  are sums or in words. About 670 names are products or inverses of other triangles. Those need references to
+  other triangles, which the format doesn't have yet.
+
   | A000293, A000334, A000390 | solid partitions and those in more dimensions: there is no formula, only counting |
   | A000333 | sums of square roots with any number of parts, which may repeat: the search goes through each choice of the larger s, and the b-file goes to a(50) = 1.6 x 10^13 |
   | A000341, A000348 | pairs with a prime sum: permanents of 0-1 matrices of size n |

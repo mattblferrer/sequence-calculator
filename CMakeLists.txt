@@ -41,6 +41,10 @@ add_library(engine STATIC
   src/native/registry.cpp
   src/native/primes.cpp
   src/native/divisors.cpp
+  src/native/prime_sieve.cpp
+  src/native/big_primes.cpp
+  src/native/prime_table.cpp
+  src/native/prime_sequences.cpp
   src/native/multiplicative.cpp
   src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
@@ -83,6 +87,9 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
+  src/native/triangle_formulas.cpp
+  src/native/triangle_table.cpp
+  src/native/triangle_functions.cpp
   src/native/constants.cpp
   src/native/zeta_functions.cpp
   src/native/expansion.cpp

@@ -103,15 +103,16 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
   - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` to `DF-158`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
-  - [ ] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
   - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (ECPP or APR-CL), and run `primes.py PS` again, so that A004051 and the searches with the status `unproven` become Native. Until then, they stay Unproven — **Deep**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [ ] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
-  - [ ] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
