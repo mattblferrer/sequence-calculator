@@ -184,13 +184,21 @@ static vector<Num> sums_of_primes(ll n, Limits &limits) {
 }
 
 // A151800, the least prime above n: https://oeis.org/A151800
-static Num prime_after(const Num &n, Limits &) { return next_prime(n.small()); }
+static Num prime_after(const Num &n, Limits &limits) {
+    const ll p = next_prime(n.small());
+    limits.tick(500 * max(1LL, p - n.small()));
+    return p;
+}
 
 // A010051, 1 for a prime and 0 for other numbers: https://oeis.org/A010051
-static Num is_it_prime(const Num &n, Limits &) { return is_prime(n.small()); }
+static Num is_it_prime(const Num &n, Limits &limits) {
+    limits.tick(500);
+    return is_prime(n.small());
+}
 
 // A049084, k for the k-th prime and 0 for other numbers: https://oeis.org/A049084
 static Num index_if_prime(const Num &n, Limits &limits) {
+    limits.tick(500);
     return is_prime(n.small()) ? count_primes(n.small(), limits) : 0;
 }
 
