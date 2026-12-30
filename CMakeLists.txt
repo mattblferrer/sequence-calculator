@@ -82,6 +82,8 @@ add_library(engine STATIC
   src/native/automaton_cycles.cpp
   src/native/plane_automata.cpp
   src/native/automaton_table.cpp
+  src/native/automaton_steps.cpp
+  src/native/automaton_rows.cpp
   src/native/transforms.cpp
   src/native/transform_functions.cpp
   src/native/modular_series.cpp
