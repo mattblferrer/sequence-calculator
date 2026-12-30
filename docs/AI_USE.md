@@ -64,7 +64,7 @@ This is which tool, model, and effort level made what, and what it cost. When a 
 | #57 | Claude Duet | Claude Opus 5.6 | High | not recorded |
 | #58 | Antigravity | Gemini Neon | Medium | not recorded |
 | #59 | Antigravity | Gemini Neon | High | not recorded |
-| #60 | Antigravity | Gemini Neon | not recorded | not recorded |
+| #60 | Antigravity | Gemini Neon | High | not recorded |
 | #61 | Antigravity | Gemini Neon | Medium | not recorded |
 | #62 | Antigravity | Gemini Neon | Medium | not recorded |
 | #63 | Antigravity | Gemini Neon | Medium | not recorded |
