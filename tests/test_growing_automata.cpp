@@ -5,6 +5,7 @@
 // usage: test_growing_automata [part] [parts]    runs every test, or only part 0, 1, ... of them
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <set>
 
