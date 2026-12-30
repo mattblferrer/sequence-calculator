@@ -36,6 +36,7 @@ add_test_in_parts(digit_powers 18)
 add_test_in_parts(digit_bases 7)
 add_test_in_parts(digit_maps 9)
 add_test_in_parts(automata 25)
+add_test_in_parts(prime_table 10)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -98,6 +99,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
+add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)

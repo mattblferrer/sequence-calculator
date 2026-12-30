@@ -972,6 +972,22 @@ bool is_recurrence(const string &formula) {
     return any_of(formulas.begin(), formulas.end(), [](const Node &node) { return is_recurrence(node); });
 }
 
+function<FormulaValue(Limits &)> formula_in_n_and_k(const string &text) {
+    if (is_recurrence(text)) throw runtime_error("a formula in n and k can't have earlier terms");
+    const auto node = make_shared<const Node>(read_expression(text, FORMULA_FUNCTIONS));
+    return [node](Limits &limits) -> FormulaValue {
+        const auto memory = make_shared<Memory>();
+        const auto evaluation = make_shared<Evaluation>(Evaluation{{}, limits, *memory});
+        return [node, memory, evaluation](const Num &n, const Num &k) -> optional<Num> {
+            evaluation->indices = {n, k};
+            bool all_small = true;
+            const Fraction value = evaluation->one_of_many(*node, all_small);
+            if (value.bottom != Num(1)) return nullopt;
+            return value.top;
+        };
+    };
+}
+
 // The s of s*n + c, for numbers s and c. Nothing if it isn't of that form.
 static optional<double> slope_in_n(const Node &node) {
     if (node.kind == '0') return 0;
