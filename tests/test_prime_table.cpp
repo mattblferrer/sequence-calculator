@@ -154,6 +154,13 @@ void test_forms() {
             if (const ll value = x * x * x + 2 * y * y * y; value <= 200000 && prime(value)) cubes.insert(value);
     check("form nonneg 1 1 0 0 2", {cubes.begin(), cubes.end()});
 
+    set<ll> large_coefficient;
+    for (ll x = 0; x * x <= 200000; x++)
+        for (ll y = 0; x * x + 18480 * y * y <= 200000; y++)
+            if (const ll value = x * x + 18480 * y * y; prime(value)) large_coefficient.insert(value);
+    CHECK(large_coefficient.size() > 10);
+    check("form all 1 1 0 18480", {large_coefficient.begin(), large_coefficient.end()});
+
     // x^8 + y^8 passes 2^63 soon. All x and y up to 300, which is right up to 300^8, or 6.6 * 10^19
     set<BigInt> large;
     const BigInt most = big_pow(300, 8, no_limits);

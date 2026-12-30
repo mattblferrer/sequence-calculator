@@ -397,6 +397,10 @@ public:
             of_x = min({of_x, beside, above / most});
             of_y = min({of_y, above, beside / most});
         }
+        if (degree == 2) {  // the steps are too large for x^2 + 18480 y^2, but a x^2 + b xy + c y^2 has its exact minimum
+            const double rest = 4.0 * (double)c[0] * (double)c[2] - (double)c[1] * (double)c[1];  // below 4 * 10^12, so exact
+            if (c[0] > 0 && rest > 0) of_x = max(of_x, rest / (4.0 * (double)c[2])), of_y = max(of_y, rest / (4.0 * (double)c[0]));
+        }
         return {max(of_x, 0.0), max(of_y, 0.0)};
     }
 

@@ -138,13 +138,18 @@ def discriminant(d):
 def squares(name):
     """Primes p such that 7 is not a square mod p. / Inert rational primes in Q(sqrt(3))."""
     if match := re.search(rf"\b({NUMBER}) is (not )?a square mod p", name):
-        yield f"primes; nopower 2 {match[1]}" if match[2] else f"primes; power 2 {match[1]}"
+        # some entries leave out 2, or mean the Legendre symbol, which is 0 if p divides the number
+        by_symbol = f"symbol {match[1]} {-1 if match[2] else 1}"
+        for condition in (f"{'nopower' if match[2] else 'power'} 2 {match[1]}", by_symbol):
+            yield f"primes; {condition}"
+            yield f"primes; mod 2 1; {condition}"
     if match := re.fullmatch(rf"(?:Inert )?rational primes (in|that decompose in) (?:the (?:quadratic )?field )?Q\(sqrt ?\(?({NUMBER})\)?\)(?:,.*)?", name, re.I):
         yield f"primes; symbol {discriminant(int(match[2]))} {-1 if match[1] == 'in' else 1}"
     if match := re.fullmatch(r"Primes that are (not )?squares mod (\d+)", name):
         m, wanted = int(match[2]), not match[1]
         found = {x * x % m for x in range(m)}
-        yield f"primes; mod {m} " + " ".join(str(r) for r in range(m) if (r in found) == wanted)
+        for least in (0, 1):  # with 0 mod m or not
+            yield f"primes; mod {m} " + " ".join(str(r) for r in range(least, m) if (r in found) == wanted)
     if match := re.fullmatch(rf"Primes p that have Kronecker symbol \(p\|(\d+)\) = ({NUMBER})", name):
         m, wanted = int(match[1]), int(match[2])
         period = 4 * m if m % 2 == 0 else m

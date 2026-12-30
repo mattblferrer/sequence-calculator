@@ -40,7 +40,24 @@
   | A002230 primes with a record least primitive root | the b-file goes to 6.5 * 10^15 |
   | A002235, A002256 exponents n of primes 3 * 2^n - 1 and 9 * 2^n + 1 | the entries go to numbers with millions of digits |
 
-- **Trials for P9.6.2,** without adding anything: PS-2 gives 19 of 98, PS-40 1 of 100, PS-90 8 of 100, and PS-140 14 of 100.
-  In the whole family, `oeis_primes.py` finds a search for 5,070 of the 16,370 names, but many of those are likely to fail:
-  they are wrong, too slow, or need a sequence that isn't native. Names that it can't read yet: k!3 and other multifactorials, "p such that f(prime(p)) is prime", emirps and other changes of digits, twin
-  primes, the next prime q, numbers k where a formula is prime, and "Primes of form" without "the".
+- **The pass over the family (P9.6.2): 4,617 of the 16,336 without C++ code,** 64 of them from PS-1. `oeis_primes.py` finds a
+  search for 5,131 names. The sources are `primes` 2,799, `values` 818, `form` 585, `digits` 353, `terms` 49 and `made` 13.
+  - **`tools/fit_search.cpp` picks the search,** instead of `seqcalc` with a limit of 5 seconds. It counts work, not time, so
+    the result is the same on every computer. The whole family takes about half an hour on 4 cores.
+  - **The largest n** is lower than usual for 1,054 searches, written as `last 20000`. It is where the work reaches 5 * 10^9,
+    about 5 to 7 seconds. The work is measured up to 10^8, and estimated from its growth after that. If the numbers grow fast,
+    such as 2^k + 17^k, this is often the last known term.
+  - **412 are Unproven,** because their published terms go above 3.3 * 10^24. Most are values such as 6 * 10^k - 1. See P9.6.5.
+  - **`terms` can use sequences in the tables,** and not only those in C++. The page then loads their tables too.
+  - **Squares mod p:** entries differ in whether they count p = 2 and the p that divide the number, so there are several
+    searches for these names, and the published terms decide.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | 11,205 | No search for the name. See P9.6.6 to P9.6.10 |
+  | 232 | Primes in a sequence that isn't native yet. Run `primes.py` again when more are |
+  | 184 | Too much work: the b-files go to primes of 10^9 to 10^17, such as those that stay prime through 5 iterations of 3x + 4, or with the digit sum 8 |
+  | 81 | The search gives other terms. The names have a condition that isn't read, such as "where k is nonprime", or k can be negative (A005471, A080020) |
+  | 13 | 12 forms that aren't positive everywhere, such as x^2 + 12xy - y^2, and A214360 with a modulus above 10^8 |
+  | 4 | Indices of primes in A000219 and others, where the b-file needs more terms than the other sequence gives |

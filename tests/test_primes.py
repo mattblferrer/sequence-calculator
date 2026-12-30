@@ -127,7 +127,7 @@ def test_why_not():
     assert primes.why_not(["wrong at n = 1", "needs A002522"]) == "needs a sequence that isn't native"
     assert primes.why_not(["wrong at n = 3", "too much work"]) == "too much work"
     assert primes.why_not(["wrong at n = 3"]) == "wrong terms"
-    assert primes.why_not(["bad row: the form isn't positive"]) == "bad row: the form isn't positive"
+    assert primes.why_not(["bad row: the form isn't positive"]) == "the form isn't positive"
 
 
 if __name__ == "__main__":

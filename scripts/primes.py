@@ -98,7 +98,8 @@ def why_not(reasons):
             return "needs a sequence that isn't native"
     if TOO_MUCH in reasons:
         return TOO_MUCH
-    return "wrong terms" if reasons[0].startswith("wrong at") else reasons[0]
+    # what is wrong with a row comes after the row itself
+    return "wrong terms" if reasons[0].startswith("wrong at") else reasons[0].rsplit(": ", 1)[-1]
 
 
 def check(check_native, folder, ids):
