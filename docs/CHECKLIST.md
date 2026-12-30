@@ -10,7 +10,12 @@ This file has the phases. P7 is phase 7, P7.4 is its fourth step, and P9.11.1 is
 
 ## Effort levels and pull request sizing
 
-From P9.5 onward, every open subtask is scoped to **one pull request** and has **one effort level** (D34). A larger step can span several pull requests by listing its subtasks underneath. After batch 1 of a family, prefer **whole-family table/pattern passes** (one PR per major pattern class or engine extension, as in `SR`, `CD`, `FM`, `RC`, and `CA`), then **multi-batch PRs** (3–5 batches, ~300–500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a D30-style cutoff once diminishing-return one-offs remain. Pick the matching tier from this table (update models here when newer ones replace them):
+From P9.5 onward, every open subtask is scoped to **one pull request** and has **one effort level** (D34). A larger step can span several pull requests by listing its subtasks underneath. After batch 1 of a family, prefer **whole-family table/pattern passes** (one PR per major pattern class or engine extension, as in `SR`, `CD`, `FM`, `RC`, and `CA`), then **multi-batch PRs** (3–5 batches, ~300–500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a D30-style cutoff once diminishing-return one-offs remain. The subtasks of P9 give the size of a group in brackets, such as (3,500).
+
+- **These sizes are estimates.** They count the names of the sequences that weren't native on 2026-12-30, and leave out what was merged since the last full check. One pass makes only some of a group native.
+- **"Then the cutoff"** ends a family: write the largest groups that are left and share an algorithm, up to about 500 sequences. Move the rest to `UN` or mark it `hard`, as in D30. If a larger group with one algorithm is left, give it a subtask of its own at the end of the step instead.
+
+Pick the matching tier from this table (update models here when newer ones replace them):
 
 | Level | Effort | When to use | OpenAI | Anthropic | Google |
 |---|---|---|---|---|---|
@@ -99,61 +104,133 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [x] **P9.4** Formulas (FM), then other recurrences (RC): those whose entry has a formula or a rule that the scripts can read. P9.17 has the rest
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
   - [x] **P9.5.1** `FF-1` and `FF-2` (#37, #40)
-  - [ ] **P9.5.2** Remaining `FF` batches (`FF-3` to `FF-126`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
+  - [x] **P9.5.2** `FF`: formulas from the entries over the whole family (#69)
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
-  - [ ] **P9.5.4** Remaining `DF` batches (`DF-7` to `DF-158`): whole-family table/pattern passes first, then multi-batch hand-coded passes (3–5 batches per PR) until a D30-style cutoff — **Standard**
+  - [x] **P9.5.4** `DF`: first table pass over the whole family (#63)
+  - [ ] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) — **Standard**
+  - [ ] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) — **Standard**
+  - [ ] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) — **Standard**
+  - [ ] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
+  - [ ] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) — **Standard**
+  - [ ] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) — **Standard**
+  - [ ] **P9.5.12** `DF`: lexicographically earliest sequences and permutations about digits, and p-adic digits (900) — **Standard**
+  - [ ] **P9.5.13** `DF`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.5.14** `FF`: a table for sums, counts and products over the divisors of n, also with a condition (3,500) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.6.2** Remaining `PS` batches (`PS-2` to `PS-164`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) — **Standard**
   - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.6.4** Remaining `NS` batches (`NS-2` to `NS-353`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k (4,600) — **Standard**
   - [ ] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (ECPP or APR-CL), and run `primes.py PS` again, so that A004051 and the searches with the status `unproven` become Native. Until then, they stay Unproven — **Deep**
+  - [ ] **P9.6.6** `PS`: forms that `primes.py` can't read yet, such as those with multifactorials (3,500 names have a form, with those of P9.6.2) — **Standard**
+  - [ ] **P9.6.7** `PS`: primes with a condition on their digits, such as emirps and truncated primes (3,200) — **Standard**
+  - [ ] **P9.6.8** `PS`: twin primes, gaps and neighbors, and primes p where another formula in p is prime too (2,800) — **Standard**
+  - [ ] **P9.6.9** `PS`: orders and primitive roots, and how a polynomial or a number field splits modulo p (800) — **Deep**
+  - [ ] **P9.6.10** `PS`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.6.11** `NS`: numbers k where one or more formulas in k are prime (5,500) — **Standard**
+  - [ ] **P9.6.12** `NS`: conditions on the digits of k in a base, and palindromes (6,300) — **Standard**
+  - [ ] **P9.6.13** `NS`: conditions on the digits of k^2, of other functions of k, or of a string in them (2,200) — **Standard**
+  - [ ] **P9.6.14** `NS`: conditions with terms of another sequence (5,200) — **Standard**
+  - [ ] **P9.6.15** `NS`: sums of squares, cubes and other powers, and quadratic forms (2,700) — **Standard**
+  - [ ] **P9.6.16** `NS`: divisibility, such as k that divide 2^k + 1, and conditions with squares (2,100) — **Standard**
+  - [ ] **P9.6.17** `NS`: Heinz numbers and prime indices of partitions (700) — **Standard**
+  - [ ] **P9.6.18** `NS`: class numbers, periods of continued fractions and elliptic curves (650) — **Deep**
+  - [ ] **P9.6.19** `NS`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.7.2** Remaining `TF` batches (`TF-2` to `TF-298`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (about 3,600 rows expected) — **Standard**
+  - [ ] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (5,300) — **Standard**
+  - [ ] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) — **Standard**
+  - [ ] **P9.7.5** `TF`: Hermite, Euler, Bernoulli and Laguerre polynomials at a fraction, as numerators and denominators (2,800) — **Standard**
+  - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2) — **Standard**
+  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (29 percent in a trial) — **Light**
+  - [ ] **P9.7.8** `TF`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.8.2** Remaining `TR` batches (`TR-2` to `TR-269`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.2** Remaining `PT` batches (`PT-2` to `PT-115`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) — **Standard**
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.4** Remaining `WL` batches (`WL-2` to `WL-129`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) — **Standard**
   - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.9.6** Remaining `GT` batches (`GT-2` to `GT-369`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.9.6** `GT`: n X k arrays with a condition on neighboring elements (15,000) — **Standard**
+  - [ ] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) — **Standard**
+  - [ ] **P9.9.8** `PT`: partitions with a condition on the whole partition, such as its mean, median or multiplicities (3,400) — **Standard**
+  - [ ] **P9.9.9** `PT`: set partitions and multiset partitions (1,000) — **Standard**
+  - [ ] **P9.9.10** `PT`: ways to write n as a sum of squares, primes or other numbers, and totals over all partitions (1,400) — **Standard**
+  - [ ] **P9.9.11** `PT`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.9.12** `WL`: coordination sequences of the k-uniform tilings Gal.u.t.v, with where their definitions come from (6,000) — **Deep**
+  - [ ] **P9.9.13** `WL`: coordination sequences of zeolites and of lattices such as A_n and D_n (1,100) — **Standard**
+  - [ ] **P9.9.14** `WL`: Dyck, Motzkin, Schröder and other lattice paths (1,300) — **Standard**
+  - [ ] **P9.9.15** `WL`: self-avoiding walks, polygons and Hamiltonian paths (230) — **Deep**
+  - [ ] **P9.9.16** `WL`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.9.17** `GT`: n X k arrays with a condition on their 2 X 2 or 3 X 3 subblocks or diagonals (9,800) — **Standard**
+  - [ ] **P9.9.18** `GT`: n X k arrays with a condition on their rows and columns, or that avoid a pattern (4,600) — **Standard**
+  - [ ] **P9.9.19** `GT`: triangular n X n X n arrays, and arrays of length n (2,400) — **Standard**
+  - [ ] **P9.9.20** `GT`: tilings, and ways to place pieces on a board (600) — **Deep**
+  - [ ] **P9.9.21** `GT`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
   - [ ] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.10.2** Remaining `PW` batches (`PW-2` to `PW-54`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.10.2** `PW`: words and strings with a condition on their letters or substrings (2,000) — **Standard**
   - [ ] **P9.10.3** `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.10.4** Remaining `CT` batches (`CT-2` to `CT-193`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.10.4** `CT`: what the scripts for power series and formulas can read (9,400 entries state a generating function or a formula) — **Standard**
+  - [ ] **P9.10.5** `PW`: permutations that avoid or contain a pattern (530) — **Deep**
+  - [ ] **P9.10.6** `PW`: permutations with restricted positions or a given statistic (1,600) — **Standard**
+  - [ ] **P9.10.7** `PW`: subsets with a condition (1,000) — **Standard**
+  - [ ] **P9.10.8** `PW`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.10.9** `CT`: reduced words of Coxeter groups and inverse cyclotomic polynomials, from rational generating functions (2,500) — **Standard**
+  - [ ] **P9.10.10** `CT`: necklaces, bracelets and words up to symmetry (1,300) — **Standard**
+  - [ ] **P9.10.11** `CT`: trees and forests (1,900) — **Standard**
+  - [ ] **P9.10.12** `CT`: graphs, posets and matchings (2,800) — **Deep**
+  - [ ] **P9.10.13** `CT`: tuples such as (w,x,y,z) with a condition, solutions of equations, and functions on [n] (1,900) — **Standard**
+  - [ ] **P9.10.14** `CT`: permutations of [n] with a condition (1,400) — **Standard**
+  - [ ] **P9.10.15** `CT`: groups, rings and other algebraic structures (1,100) — **Deep**
+  - [ ] **P9.10.16** `CT`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
   - [ ] **P9.11.1** `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.2** Remaining `VS` batches (`VS-2` to `VS-173`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.11.2** `VS`: the least or largest prime with a property (2,800) — **Standard**
   - [ ] **P9.11.3** `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.4** Remaining `IT` batches (`IT-2` to `IT-28`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.11.4** `IT`: trajectories, and numbers of steps until something happens (2,500) — **Standard**
   - [ ] **P9.11.5** `GR-1`: greedy/self-describing engine and batch 1 (**Gate**) — **Deep**
-  - [ ] **P9.11.6** Remaining `GR` batches (`GR-2` to `GR-25`): whole-family table passes, then multi-batch hand-coded passes until cutoff — **Standard**
+  - [ ] **P9.11.6** `GR`: lexicographically earliest sequences (1,100) — **Standard**
   - [x] **P9.11.7** `CA-1`: first batch of cellular automata (#48)
-  - [ ] **P9.11.8** `CA` table-driven 1D/2D rules (PR #56 open) — **Deep**
-  - [ ] **P9.11.9** Remaining hand-coded `CA` batches (multi-batch passes until cutoff) — **Standard**
+  - [x] **P9.11.8** `CA`: table-driven 1D and 2D rules (#56)
+  - [ ] **P9.11.9** `CA`: the 370 that are left, by hand where several share a rule, then the cutoff — **Standard**
+  - [ ] **P9.11.10** `VS`: the least or largest number with a condition about primes (4,000) — **Standard**
+  - [ ] **P9.11.11** `VS`: conditions with terms of another sequence (2,500) — **Standard**
+  - [ ] **P9.11.12** `VS`: conditions on digits (2,100) — **Standard**
+  - [ ] **P9.11.13** `VS`: conditions on divisors, multiples, squares and powers (2,500) — **Standard**
+  - [ ] **P9.11.14** `VS`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.11.15** `IT`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [ ] **P9.11.16** `GR`: fixed points of morphisms, and complementary equations (570) — **Standard**
+  - [ ] **P9.11.17** `GR`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.12** Unsorted (UN): move each one to a family
   - [ ] **P9.12.1** Add classification rules to `scripts/families.py` for recurring `UN` patterns — **Standard**
-  - [ ] **P9.12.2** Move remaining `UN` batches to their families with `families.py move` (multi-batch passes per PR) — **Light**
+  - [ ] **P9.12.2** Move what the rules of P9.12.1 leave in `UN-1` to `UN-50` with `families.py move` — **Light**
+  - [ ] **P9.12.3** The same for `UN-51` to `UN-100` — **Light**
+  - [ ] **P9.12.4** The same for `UN-101` to `UN-142` — **Light**
 - [x] **P9.13** Constants (CD) that are slow sums or products with logarithms or roots, such as the sum of log(p)/p^2 over the primes, and zeta at fractions: 238, with their continued fractions
 - [x] **P9.14** Constants (CD) from L-functions and from primes in classes, such as those that are 1 mod 4: 160, with their continued fractions
 - [x] **P9.15** Constants (CD) with derivatives of zeta, such as the Stieltjes and Glaisher-Kinkelin constants: 162, with their continued fractions
 - [ ] **P9.16** The about 5,400 power series that P9.1 left out. See [NOTES.md](../NOTES.md), under "All batches"
   - [ ] **P9.16.1** Theta series of arbitrary quadratic forms (vector counting) — **Deep**
-  - [ ] **P9.16.2** McKay-Thompson series and mock theta functions — **Deep**
+  - [ ] **P9.16.2** McKay-Thompson series — **Deep**
   - [ ] **P9.16.3** Systems of coupled generating-function equations with multiple unknown series — **Deep**
   - [ ] **P9.16.4** Constant terms of products and negative-power (`1/x`) shifts — **Deep**
   - [ ] **P9.16.5** Extend `oeis_series.py` for unread/misread generating functions — **Standard**
   - [ ] **P9.16.6** Re-run `power_series.py SR` once missing referenced sequences become native — **Light**
+  - [ ] **P9.16.7** Mock theta functions — **Deep**
 - [ ] **P9.17** The about 9,500 formulas and 2,030 recurrences that P9.4 left out. See [NOTES.md](../NOTES.md), under "FM-2 to FM-187" and "Other recurrences"
-  - [ ] **P9.17.1** Big-integer primality and factoring above 2^63 for `FM` and `RC` — **Deep**
-  - [ ] **P9.17.2** Formula language extensions: constants by A-number (Beatty sequences), piecewise conditions, real powers with real exponents, and Gamma of other fractions — **Deep**
-  - [ ] **P9.17.3** Extend `oeis_closed_forms.py` and `oeis_rules.py` for unread formulas and word rules (least/smallest, conditions, digits) — **Standard**
+  - [ ] **P9.17.1** Primality above 2^63 in formulas and rules, for `FM` and `RC` — **Deep**
+  - [ ] **P9.17.2** Constants by A-number in formulas, such as for Beatty sequences — **Deep**
+  - [ ] **P9.17.3** Extend `oeis_closed_forms.py` for the formulas of `FM` that it can't read or misreads — **Standard**
   - [ ] **P9.17.4** Re-run `formulas.py FM` and `formulas.py RC` once missing referenced sequences become native — **Light**
+  - [ ] **P9.17.5** Factoring above 2^63 for `FM` and `RC`, such as for a(n) = sigma(a(n-1)) — **Deep**
+  - [ ] **P9.17.6** Piecewise conditions in formulas — **Standard**
+  - [ ] **P9.17.7** Real powers with real exponents, and Gamma of other fractions — **Deep**
+  - [ ] **P9.17.8** Extend `oeis_rules.py` for the word rules of `RC` that it can't read, about least numbers, conditions and digits — **Standard**
 
 **Gate** after the first batch of each family, and after each family.
 
