@@ -55,9 +55,9 @@ static ll pollard_rho(ll n, Limits &limits) {
         for (ll r = 1; g == 1; r *= 2) {
             x = y;
             for (ll i = 0; i < r; i++) y = step(y);
-            limits.tick(r);
+            limits.tick(20 * r);
             for (ll k = 0; k < r && g == 1; k += 128) {  // a gcd for every 128 steps, because it is slow
-                limits.tick(128);
+                limits.tick(20 * 128);
                 saved = y;
                 for (ll i = 0; i < min(128LL, r - k); i++) {
                     y = step(y);
@@ -70,6 +70,7 @@ static ll pollard_rho(ll n, Limits &limits) {
             do {
                 saved = step(saved);
                 g = gcd(llabs(x - saved), n);
+                limits.tick(40);
             } while (g == 1);
         }
         if (g != n) return g;
@@ -78,14 +79,17 @@ static ll pollard_rho(ll n, Limits &limits) {
 
 vector<Factor> factorize(ll n, Limits &limits) {
     vector<ll> primes;
-    for (ll p = 2; p < 100 && p * p <= n; p++) {
+    ll p = 2;
+    for (; p < 100 && p * p <= n; p++) {
         for (; n % p == 0; n /= p) primes.push_back(p);
     }
+    limits.tick(2 * p);
     vector<ll> parts;
     if (n > 1) parts.push_back(n);
     while (!parts.empty()) {
         ll part = parts.back();
         parts.pop_back();
+        limits.tick(500);
         if (is_prime(part)) {
             primes.push_back(part);
             continue;

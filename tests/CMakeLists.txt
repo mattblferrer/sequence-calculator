@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 14)
-add_test_in_parts(formulas 12)
+add_test_in_parts(formulas 13)
 add_test_in_parts(constant_digits 27)
 add_test_in_parts(continued_fractions 10)
 add_test_in_parts(square_roots 8)
@@ -36,9 +36,11 @@ add_test_in_parts(digit_powers 18)
 add_test_in_parts(digit_bases 7)
 add_test_in_parts(digit_maps 9)
 add_test_in_parts(automata 25)
+add_test_in_parts(transforms 18)
 add_test_in_parts(prime_table 10)
 add_test_in_parts(prime_sequences 17)
-add_test_in_parts(triangles 17)
+add_test_in_parts(triangles 18)
+add_test_in_parts(partitions 16)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -90,6 +92,9 @@ add_test(NAME power_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_closed_forms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
+add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangles.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
@@ -102,6 +107,11 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py)
+
+add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py
+         $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+add_test(NAME transforms_by_hand COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms_by_hand.py
+         $<TARGET_FILE:seqcalc>)
 
 add_test(NAME check_native COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_check_native.py
          $<TARGET_FILE:check_native>)

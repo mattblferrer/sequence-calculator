@@ -132,9 +132,9 @@ web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
 scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, power_series.py, oeis_series.py,
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
-                constants.py, oeis_constants.py, continued_fractions.py, families.py, finish.py, full_check.py, ready.py, prod.py
+                constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, families.py, finish.py, full_check.py, ready.py, prod.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
-tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp
+tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp, fit_triangle.cpp
 docs/           this plan, decisions, checklist
 docs/families/  what each family is, and its checklist
 docs/ledger/    ledger.csv: the family, batch, status and speed of every sequence
@@ -188,6 +188,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
 | Digits of constants | 86 more, from CD-1, such as A002210 Khinchin's constant, A003957 the solution of cos(x) = x, and pi, e and square roots in bases 2 to 9 | New: `Real`, a number with a bound for its error, and expressions such as `22/7-pi` |
 | Cellular automata | 92 from CA-1 and 3,564 more across CA-2 to CA-41 (3,563 in the table from `automata.py` plus A253908), covering 1D elementary rules, 2D 5-neighbor outer totalistic rules, and 2D OddRule parity automata | New: bit-parallel 1D rows and 2D quadrant simulation, O(log n) parity cosets for OddRule, and polynomials modulo 2, 3 and 4 |
+| Transforms of others | 96 from TF-1: 77 in the table from `transforms.py`, such as `sums(A001462)` and `A000111(n+1)-2*A000111(n)`, and 19 in C++ | New: a language for transforms of whole sequences, and rows that can need other rows |
 | Primes with a property | 84 more, from PS-1: 64 searches in the table that `primes.py` makes, such as the primes p where 2p + 1 is also prime, and 20 with an algorithm of their own, such as A002052, where Q(√p) has class number 1 | New: a sieve that goes on for as long as needed, a language for searches, and tests for primes of any size |
 | Triangles and arrays | 83 more, from TR-1, such as A003603 the Wythoff array, A007305 Stern-Brocot fractions and A008307 permutations by order | New: a layout that says which n and k the terms have, and formulas, recurrences and power series for T(n, k) |
 | Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |

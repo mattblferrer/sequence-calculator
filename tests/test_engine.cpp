@@ -5,8 +5,7 @@
 
 static double fake_time = 0;
 
-static Engine sample() {
-    Engine engine;
+static void add_files(Engine &engine) {
     engine.add_file("terms/000.txt",
                     "A000045 0 0,1,1,2,4 Fibonacci numbers, with a wrong term at the end.\n"
                     "A000040 1 2,3,5\n"
@@ -14,14 +13,19 @@ static Engine sample() {
     engine.add_file("tables/000.csv", TABLE_COLUMNS + "\nA000079,0,recurrence,proven,2,1,\n"
                                           "A000126,1,recurrence,unproven,3 -2 -1 1,1 2 4 8,\n"
                                           "A004830,1,recurrence,proven,2 -1,0 1 2 4 5,\n");
+}
+
+static const Engine &sample() {
+    static Engine engine;
+    static const bool filled = (add_files(engine), true);
+    CHECK(filled);
     return engine;
 }
 
 static string ask(int id, const Num &n) {
-    Engine engine = sample();
     fake_time = 0;
     // a clock that moves 1 ms each time someone looks at it
-    Outcome outcome = Calculation(engine, id, Limits([] { return fake_time++; }, 100, 1000)).term(n);
+    Outcome outcome = Calculation(sample(), id, Limits([] { return fake_time++; }, 100, 1000)).term(n);
     if (auto *problem = get_if<Problem>(&outcome))
         return string(name_of(problem->kind)) + (problem->raising_helps ? ", raise the limit" : "");
     Answer &answer = get<Answer>(outcome);
@@ -94,8 +98,7 @@ static void test_files() {
 }
 
 static string explanation(int id, const Num &n) {
-    Engine engine = sample();
-    return get<Answer>(Calculation(engine, id, Limits()).term(n)).explanation;
+    return get<Answer>(Calculation(sample(), id, Limits()).term(n)).explanation;
 }
 
 static void test_explanations() {
@@ -109,9 +112,56 @@ static void test_explanations() {
     CHECK(explanation(126, 9).find("gives 2 published terms correctly") != string::npos);
 }
 
+// Sequences that are calculated from others, which can be in another table.
+static void test_sources() {
+    Engine engine;
+    engine.add_file("tables/901.csv", TABLE_COLUMNS + "\nA901000,0,transform,,20,,sums(A902000)\n"
+                                                      "A901001,1,transform,,20,,\"convolution(A000040,A903000)\"\n"
+                                                      "A901002,0,transform,,20,,sums(A000079)\n"
+                                                      "A901003,0,transform,,,,A901001(n+1)+A000126(n+1)\n");
+    // first all tables, one after the other as it learns about them, and then the terms
+    CHECK(engine.missing_files(901000) == vector<string>{"tables/902.csv"});
+    CHECK((engine.missing_files(901003) == vector<string>{"tables/000.csv", "tables/903.csv"}));
+    engine.add_file("tables/902.csv", TABLE_COLUMNS + "\nA902000,0,transform,,20,,\"every(A903000,2,0)\"\n");
+    CHECK(engine.missing_files(901000) == vector<string>{"tables/903.csv"});
+    engine.add_file("tables/903.csv", TABLE_COLUMNS + "\nA903000,0,recurrence,unproven,2,1,\n");
+    CHECK(engine.missing_files(901000) == vector<string>{"terms/901.txt"});
+    engine.add_file("terms/901.txt", "A901000 0 1,5,21\n");
+    CHECK(engine.missing_files(901000).empty());
+    add_files(engine);
+    CHECK_EQUAL(engine.calculated_from(901003).size(), 5);  // with A000126, and with A901001, A000040 and A903000
+    CHECK_EQUAL(engine.calculated_from(40).size(), 1);
+
+    const auto answer = [&](int id, const Num &n) { return get<Answer>(Calculation(engine, id, Limits()).term(n)); };
+    CHECK_EQUAL(answer(901000, 3).value.to_string(), "85");  // 1 + 4 + 16 + 64
+    // it is only as proven as the sequences that it comes from
+    CHECK(answer(901000, 3).trust == Trust::Unproven && answer(901001, 5).trust == Trust::Unproven);
+    CHECK(answer(901000, 2).trust == Trust::Published && !answer(901000, 2).disagrees);
+    CHECK(answer(901000, 3).explanation.find("calculated from another sequence, for which") != string::npos);
+    CHECK(answer(901002, 5).trust == Trust::Native && answer(901002, 5).explanation.find("lists as a fact") != string::npos);
+    // A901001(2) = 2 2^1 + 3 2^0, and A000126(2) = 2
+    CHECK_EQUAL(answer(901003, 1).value.to_string(), "9");
+
+    // a circle, and one sequence that doesn't exist
+    engine.add_file("tables/904.csv", TABLE_COLUMNS + "\nA904000,0,transform,,20,,sums(A904001)\n"
+                                                      "A904001,0,transform,,,,A904002(n)+1\n"
+                                                      "A904002,0,transform,,,,A904000(n+1)-1\n"
+                                                      "A904003,0,transform,,20,,sums(A904999)\n");
+    bool refused = false;
+    try {
+        engine.missing_files(904000);
+    }
+    catch (const runtime_error &error) {
+        refused = string(error.what()).find("calculated from itself") != string::npos;
+    }
+    CHECK(refused);
+    const Outcome outcome = Calculation(engine, 904003, Limits()).term(3);
+    CHECK(get<Problem>(outcome).kind == Failure::Internal);
+}
+
 // A range of a sequence that computes all its terms at once gives the same as one term at a time.
 static void test_ranges() {
-    Engine engine = sample();
+    const Engine &engine = sample();
     for (int id : {40, 41, 81, 959, 796, 521, 1248}) {
         const ll first = find_native(id)->offset;
         Calculation range(engine, id, Limits());
@@ -164,6 +214,7 @@ int main() {
     test_failures();
     test_files();
     test_explanations();
+    test_sources();
     test_ranges();
     test_input();
     return test_result();

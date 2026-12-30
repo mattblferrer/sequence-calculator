@@ -160,6 +160,87 @@ static vector<Num> huffman_codes(ll n, Limits &limits) {
     return to_nums(a);
 }
 
+// A000065, p(n) - 1: https://oeis.org/A000065
+static vector<Num> partitions_but_one(ll n, Limits &limits) {
+    vector<Num> p = all_partitions(n, limits);
+    for (Num &x : p) x = x - 1;
+    return p;
+}
+
+// A000070, p(0) + p(1) + ... + p(n): https://oeis.org/A000070
+static vector<Num> partition_sums(ll n, Limits &limits) {
+    vector<Num> p = all_partitions(n, limits);
+    for (size_t i = 1; i < p.size(); i++) p[i] = p[i] + p[i - 1];
+    return p;
+}
+
+// A001255, p(n)^2: https://oeis.org/A001255
+static vector<Num> partitions_squared(ll n, Limits &limits) {
+    limits.check_digits(2.2 * sqrt((double)n) - 20);
+    vector<Num> p = all_partitions(n, limits);
+    for (Num &x : p) x = x * x;
+    return p;
+}
+
+// The Boustrophedon transform of a(0), a(1), ...: row m of a triangle starts with a(m), and each next number in it adds
+// the one before to the number of row m - 1 from the other end. The last number of row m is b(m). (Millar, Sloane and
+// Young, "A new operation on sequences: the Boustrophedon transform", J. Combin. Theory A 76, 1996.)
+static vector<Num> boustrophedon(const vector<Num> &a, Limits &limits) {
+    vector<BigInt> row, result;
+    for (const Num &start : a) {
+        vector<BigInt> next{start.to_big()};
+        for (size_t i = row.size(); i-- > 0;) next.push_back(next.back() + row[i]);
+        limits.tick((ll)next.size() * (1 + (ll)next.back().a.size()));
+        limits.check_digits((double)next.back().size());
+        result.push_back(next.back());
+        row = std::move(next);
+    }
+    return to_nums(result);
+}
+
+// A000751, of the partition numbers: https://oeis.org/A000751
+static vector<Num> boustrophedon_of_partitions(ll n, Limits &limits) {
+    return boustrophedon(all_partitions(n, limits), limits);
+}
+
+// A000733, of 1, p(0), p(1), p(2), ...: https://oeis.org/A000733
+static vector<Num> boustrophedon_of_one_and_partitions(ll n, Limits &limits) {
+    vector<Num> a{1};
+    if (n > 0) {
+        vector<Num> p = all_partitions(n - 1, limits);
+        a.insert(a.end(), p.begin(), p.end());
+    }
+    return boustrophedon(a, limits);
+}
+
+// p(0), ..., p(n) modulo 2, by Euler's recurrence, one bit each
+static vector<char> partition_parities(ll n, Limits &limits) {
+    vector<char> odd{1};
+    for (ll m = 1; m <= n; m++) {
+        char bit = 0;
+        for (ll k = 1; k * (3 * k - 1) / 2 <= m; k++) {
+            bit ^= odd[m - k * (3 * k - 1) / 2];
+            if (k * (3 * k + 1) / 2 <= m) bit ^= odd[m - k * (3 * k + 1) / 2];
+        }
+        odd.push_back(bit);
+        limits.tick(1 + isqrt(m));
+    }
+    return odd;
+}
+
+// A001560, the numbers m with p(m) even: https://oeis.org/A001560
+// About half of all numbers are such, so the n-th one is below 2.2 n + 100 (it is 1898 for n = 1000).
+static vector<Num> even_partition_numbers(ll n, Limits &limits) {
+    vector<Num> found;
+    for (ll bound = 2 * n + 100;; bound *= 2) {
+        const vector<char> odd = partition_parities(bound, limits);
+        found.clear();
+        for (ll m = 1; m <= bound && (ll)found.size() < n; m++)
+            if (!odd[m]) found.push_back(m);
+        if ((ll)found.size() == n) return found;
+    }
+}
+
 vector<NativeSequence> partition_counts() {
     return {
         from_list(41, 0, 150000, all_partitions, "Euler's recurrence with pentagonal numbers."),
@@ -173,6 +254,15 @@ vector<NativeSequence> partition_counts() {
         from_list(793, 0, 100000, landau,
                  "Finds the largest product of powers of different primes with a sum of at most n, one prime after the "
                  "other."),
+        from_list(65, 0, 150000, partitions_but_one, "Euler's recurrence with pentagonal numbers, then minus 1."),
+        from_list(70, 0, 150000, partition_sums, "Euler's recurrence with pentagonal numbers, then the sums of p(0) to p(n)."),
+        from_list(1255, 0, 150000, partitions_squared, "Euler's recurrence with pentagonal numbers, then the squares."),
+        from_list(751, 0, 1500, boustrophedon_of_partitions,
+                  "The Boustrophedon transform of the partition numbers, from Euler's recurrence: a triangle, row by row."),
+        from_list(733, 0, 1500, boustrophedon_of_one_and_partitions,
+                  "The Boustrophedon transform of 1, p(0), p(1), ..., from Euler's recurrence: a triangle, row by row."),
+        from_list(1560, 1, 100000, even_partition_numbers,
+                  "Euler's recurrence for the partition numbers modulo 2, then the numbers where the result is 0."),
         from_list(2572, 1, 8000, huffman_codes,
                  "Divides two power series, from the generating function of Elsholtz, Heuberger and Prodinger."),
     };

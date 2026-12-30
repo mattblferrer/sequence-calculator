@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 
+#include "native/triangle_formulas.hpp"
 #include "native_checks.hpp"
 
 namespace {
@@ -837,6 +838,11 @@ void test_kinds_of_formulas() {
     // the entry to the right first, or a row that is far back
     first_of("rows 1 1 n 100", "if(k=n,1,2*T(n,k+1))", {}, {1, 2, 1, 4, 2, 1, 8, 4, 2, 1});
     first_of("rows 0 0 1 100", "T(floor(n/2),k)+1", {5, 7}, {5, 7, 6, 8, 7, 9, 7, 9, 8, 10});
+    // fractions in lowest terms
+    first_of("rows 1 1 n", "numerator((k-2)/n)", {}, {-1, -1, 0, -1, 0, 1, -1, 0, 1, 1});
+    first_of("rows 1 1 n", "denominator((k-2)/n)", {}, {1, 2, 1, 3, 1, 3, 4, 1, 4, 2});
+    // together with a function that isn't about entries: column 0 adds 2, the denominator of 1/2, and column 1 adds 1
+    first_of("rows 0 0 1 100", "T(n-1,k)+denominator((k+1)/2)", {0, 0}, {0, 0, 2, 1, 4, 2, 6, 3});
     // the entries of large numbers, across the size of 64 bits
     const NativeSequence towers = triangle_sequence("rows 0 0 0 200", "3*T(n-1,k)", 0, {1});
     CHECK_EQUAL(compute_native(towers, 100, no_limits).to_string(), big_pow(3, 100, no_limits).to_string());
@@ -875,6 +881,32 @@ void test_kinds_of_formulas() {
     CHECK(!row("A002262,0,triangle,,rows 0 0 n,,k").list);
 }
 
+// Each entry from the known ones before it, so a wrong one only counts for those that need it
+void test_known_entries() {
+    const vector<Num> known{1, 1, 1, 1, 5, 1, 1, 6, 6, 1};  // Pascal's triangle with a 5 for the 2
+    FromKnownEntries entries(Layout("rows 0 0 n"), EntryFormula("T(n-1,k)+T(n-1,k-1)"), known);
+    CHECK(entries.has_entries());
+    vector<string> found;
+    for (ll i = 0; i < (ll)known.size(); i++) found.push_back(entries.at(i, no_limits).to_string());
+    CHECK((found == vector<string>{"0", "1", "1", "1", "2", "1", "1", "6", "6", "1"}));
+    CHECK_EQUAL(entries.entry(8, no_limits).n, 3);
+    CHECK_EQUAL(entries.entry(8, no_limits).k, 2);
+    const auto fails = [&](const string &formula) {
+        FromKnownEntries wrong(Layout("rows 0 0 n"), EntryFormula(formula), known);
+        try {
+            wrong.at(4, no_limits);
+        }
+        catch (const EvalError &) {
+            return true;
+        }
+        return false;
+    };
+    CHECK(fails("T(n,k)"));      // itself
+    CHECK(fails("T(n+1,k)"));    // a later row
+    CHECK(!fails("T(n,k+1)"));   // the entry to the right
+    CHECK(!fails("binomial(n,k)"));
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -882,6 +914,6 @@ int main(int argc, char **argv) {
         test_simple_arrays,  test_simple_rows, test_binomial_tables, test_polynomials,       test_derivatives,
         test_bell_transforms, test_permutations, test_permutations_with_gaps, test_orders_and_places, test_zigzag_numbers,
         test_blocks_and_parts, test_trees,      test_fractions,       test_wythoff_and_queens, test_searches_and_counts,
-        test_layouts,        test_kinds_of_formulas};
+        test_layouts,        test_kinds_of_formulas, test_known_entries};
     return run_part(tests, argc, argv);
 }

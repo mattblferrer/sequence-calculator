@@ -219,6 +219,14 @@ void test_errors() {
         }
         CHECK(threw);
     }
+    bool threw_eval = false;
+    try {
+        compute_native(make_row("filter sq only_mask 10 82", 1), 100, no_limits);
+    }
+    catch (const EvalError &e) {
+        threw_eval = (e.kind == Failure::TooLarge);
+    }
+    CHECK(threw_eval);
 }
 
 }  // namespace

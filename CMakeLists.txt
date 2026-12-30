@@ -57,6 +57,8 @@ add_library(engine STATIC
   src/native/formula_functions.cpp
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
+  src/native/partitions.cpp
+  src/native/partition_sequences.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
   src/native/digit_patterns.cpp
@@ -80,6 +82,8 @@ add_library(engine STATIC
   src/native/automaton_cycles.cpp
   src/native/plane_automata.cpp
   src/native/automaton_table.cpp
+  src/native/transforms.cpp
+  src/native/transform_functions.cpp
   src/native/modular_series.cpp
   src/native/generating_functions.cpp
   src/native/power_series.cpp
@@ -124,6 +128,8 @@ else()
   target_link_libraries(fit_series engine Threads::Threads)
   add_executable(fit_formula tools/fit_formula.cpp)
   target_link_libraries(fit_formula engine Threads::Threads)
+  add_executable(fit_triangle tools/fit_triangle.cpp)
+  target_link_libraries(fit_triangle engine Threads::Threads)
 endif()
 
 enable_testing()

@@ -58,8 +58,25 @@ def test_collect(folder):
         (rows / f"{number}.md").write_text(row + "\n", encoding="utf-8")
     ai_use.collect(folder)
     lines = TABLE.splitlines()
-    assert table.read_text(encoding="utf-8").splitlines() == lines[:5] + list(new.values()) + lines[6:]
+    kept = [float(line.split("|")[5]) for line in lines[:5] if ai_use.number_of(line) and "not recorded" not in line]
+    total = f"| **Total** | | | | **{sum(kept) + 25.5:.2f}** |"
+    assert table.read_text(encoding="utf-8").splitlines() == lines[:5] + list(new.values()) + [total] + lines[6:]
     assert not list(rows.glob("*"))
+
+    # the total isn't there twice after the next one, and a pull request without a cost doesn't change it
+    last = "| #12 | Antigravity | Gemini Neon | High | not recorded |"
+    (rows / "12.md").write_text(last + "\n", encoding="utf-8")
+    ai_use.collect(folder)
+    assert table.read_text(encoding="utf-8").splitlines() == lines[:5] + [*new.values(), last, total] + lines[6:]
+
+    for wrong in ("| #13 | Antigravity | Gemini Neon | not recorded |", "| #13 | Claude Code | Claude Opus 5.6 | High | $3 |"):
+        (rows / "13.md").write_text(wrong + "\n", encoding="utf-8")
+        try:
+            ai_use.collect(folder)
+        except SystemExit as error:
+            assert "13.md" in str(error)
+        else:
+            raise AssertionError("a line that isn't a row")
 
 
 if __name__ == "__main__":
