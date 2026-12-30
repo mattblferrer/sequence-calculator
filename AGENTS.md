@@ -249,7 +249,8 @@ words, such as "smallest number not yet used that ...". The whole family takes a
 interrupted, the same command goes on where it stopped, as for power series.
 
 And those of FF, which also come from the PARI programs in the entries. `scripts/oeis_pari.py` translates these into
-formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of n, and never runs them:
+formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of n, and never runs them. The whole family takes a
+bit over an hour, and goes on where it stopped too:
 
 ```powershell
 python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF

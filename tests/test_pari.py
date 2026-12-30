@@ -43,6 +43,9 @@ def test_tables_of_factors():
     check("a(n) = my(f=factor(n)~); sum(i=1, length(f), f[2,i]^2)", "sumprimes(n,e^2)")
     check("a(n) = vecmax(factor(n)[, 2]);", "maxprimes(n,e)")
     check("a(n) = factor(n)[1, 1]", "minprimes(n,p)")
+    # a gcd is the sum of phi(k) for the k that divide everything, and 1 has no exponents, so its gcd is 0
+    check("a(n) = gcd(factor(n)[, 2])",
+          "sumdiv(k,max(1,maxprimes(n,e)),if(and(n>1,sumprimes(n,e%k<>0)=0),A000010(k),0))")
     check("a(n) = my(f = factor(n)[, 1]); #select(x -> x % 4 == 1, f);", "sumprimes(n,if(p%4=1,1,0))")
     check("a(n) = norml2(factor(n)[, 1])", "sumprimes(n,p^2)")
     check("A999999(n) = { my(f = factor(n)); for (i=1, #f~, f[i, 1] = primepi(f[i, 1])); factorback(f); };",
