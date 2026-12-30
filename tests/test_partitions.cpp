@@ -256,6 +256,32 @@ void test_theta_powers() {
     }
 }
 
+// A000118, A000141, A000143 from Jacobi's formulas, against the table to 30,000, and as convolutions at 100,000
+void test_four_six_eight_squares() {
+    const vector<vector<ll>> r = squares_powers<ll>(8, 30000);
+    for (auto [id, k] : vector<pair<int, int>>{{118, 4}, {141, 6}, {143, 8}}) check_terms(id, to_nums(r[k]));
+    for (ll n : {99999LL, 100000LL}) {
+        Num eight = 0, six = 0;
+        for (ll m = 0; m <= n; m++) eight = eight + term(118, m) * term(118, n - m);
+        for (ll a = -isqrt(n); a <= isqrt(n); a++)
+            for (ll b = -isqrt(n - a * a); b <= isqrt(n - a * a); b++) six = six + term(118, n - a * a - b * b);
+        CHECK_EQUAL(term(143, n).to_string(), eight.to_string());
+        CHECK_EQUAL(term(141, n).to_string(), six.to_string());
+    }
+}
+
+// A000925, ordered (a, b) with a, b >= 0 and a^2 + b^2 = n: one by one, also for some large n
+void test_two_squares() {
+    auto count = [](ll n) {
+        ll found = 0;
+        for (ll a = 0; a * a <= n; a++) found += isqrt(n - a * a) * isqrt(n - a * a) == n - a * a;
+        return found;
+    };
+    check_function(925, 20000, count);
+    for (ll n : {1000000000000LL, 95367431640625LL /* 5^20 */, 446265625LL * 13 * 13 /* 5^6 13^4 */, 999999999989LL})
+        CHECK_EQUAL(term(925, n).to_string(), std::to_string(count(n)));
+}
+
 // ---- bipartite partitions ----
 
 // A000291, A000412, A000465, A000491: the partitions of the pair (n, k) into pairs (i, j) other than (0, 0), with a
@@ -709,6 +735,8 @@ int main(int argc, char **argv) {
                                    test_relatively_prime_compositions,
                                    test_coins,
                                    test_theta_powers,
+                                   test_four_six_eight_squares,
+                                   test_two_squares,
                                    test_bipartite,
                                    test_not_self_conjugate,
                                    test_stacks,
