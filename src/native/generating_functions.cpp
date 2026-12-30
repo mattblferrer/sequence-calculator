@@ -17,7 +17,7 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
     {"arctan(", '2'},   {"arcsinh(", '3'}, {"arctanh(", '4'}, {"lambertw(", 'w'},  {"derivative(", 'd'},
     {"integral(", 'i'}, {"eta(", 'h'},    {"theta(", 'H', ","}, {"euler(", 'E'},   {"reverse(", 'r'},
     {"solve(", '=', "=,", true}, {"compose(", 'o', ","}, {"numerator(", 'U'}, {"denominator(", 'D'},
-    {"mod(", 'M', ","},
+    {"mod(", 'M', ","}, {"at(", '>', ","},
     {"scaled(", 'W', ","}, {"zero(", 'Z', ",", true}};
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
@@ -928,7 +928,11 @@ static bool has_term_index(const Node &node) {
     return (node.kind == 'v' && node.number == Num(TERM_INDEX)) ||
            any_of(node.parts.begin(), node.parts.end(), has_term_index);
 }
-bool uses_term_index(const string &text) { return has_term_index(read_text(text)); }
+bool is_at_position(const string &text) { return read_text(text).kind == '>'; }
+bool uses_term_index(const string &text) {
+    const Node node = read_text(text);
+    return has_term_index(node.kind == '>' ? node.parts[1] : node);  // one series is enough for at(N^2,1/(1-x))
+}
 
 static bool is_exact_part(char kind) { return kind == 'U' || kind == 'D' || kind == 'M'; }
 bool is_exact_part(const string &text) { return is_exact_part(read_text(text).kind); }
@@ -944,6 +948,7 @@ static BigInt modulus_of(const Node &node) {
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
     if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
+    if (node.kind == '>') node = Node(node.parts[1]);          // and this one
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
     indices[TERM_INDEX] = term;
@@ -956,27 +961,57 @@ SeriesMaker read_series(const string &text, ll term) {
 
 // ---- the sequences ----
 
+// The m of at(m,...) for a(n)
+static ll position(const Node &node, ll n, OtherSequences &sequences, Limits &limits) {
+    static constexpr ll MOST = 10000000;  // a series this long takes 40 MB
+    Indices indices = {};
+    indices[TERM_INDEX] = n;
+    const function<Node(Node)> with_values = [&](Node part) {
+        for (Node &inside : part.parts) inside = with_values(inside);
+        if (part.kind != 'a') return part;
+        const Fraction at = calculate(part.parts[0], indices, limits);
+        if (at.bottom != Num(1) || !at.top.is_small())
+            throw EvalError(Failure::Internal, "an index isn't a whole number");
+        return Node{'0', sequences.term((int)part.number.small(), at.top.small(), limits), {}};
+    };
+    const Fraction m = calculate(with_values(node), indices, limits);
+    if (m.bottom != Num(1) || m.top < Num(0)) throw EvalError(Failure::Internal, "at needs a whole number from 0 on");
+    if (m.top > Num(MOST)) throw EvalError(Failure::TooLarge, "the power of x is too large");
+    return m.top.small();
+}
+
+// which coefficients a(first), ..., a(last) are
+static vector<ll> positions(const GeneratingFunction &row, const Node &whole, ll first, ll last, Limits &limits) {
+    vector<ll> result;
+    OtherSequences sequences;
+    for (ll n = first; n <= last; n++)
+        result.push_back(whole.kind == '>' ? position(whole.parts[0], n, sequences, limits) : row.step * n + row.shift);
+    return result;
+}
+
 static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker, ll first, ll last, Limits &limits) {
+    if (last < first) return {};
     static constexpr ll SPARE = 8;  // dividing by a power of x costs some coefficients
     static constexpr ll SPARE_TO_SOLVE = 24;  // and solving an equation, up to three inside each other, needs more
-    const ll size = row.step * last + row.shift + 1 + SPARE;
+    const Node whole = row.maker ? Node{' ', 0, {}} : read_text(row.text);
+    const vector<ll> wanted_powers = positions(row, whole, first, last, limits);
+    const ll size = *max_element(wanted_powers.begin(), wanted_powers.end()) + 1 + SPARE;
     vector<BigInt> denominators;
     if (row.denominator)
-        for (ll n = first; n <= last; n++) denominators.push_back(row.denominator(row.step * n + row.shift, limits));
+        for (ll m : wanted_powers) denominators.push_back(row.denominator(m, limits));
 
     auto remainders = [&](const Field &f) {
         const Series c = maker(f, size);
         Series wanted;
-        for (ll n = first; n <= last; n++) {
-            const ll m = row.step * n + row.shift;
+        for (size_t i = 0; i < wanted_powers.size(); i++) {
+            const ll m = wanted_powers[i];
             Residue value = c.at(m);
-            for (int i = 0; i < row.factorials; i++) value = f.mul(value, f.factorial(m));
-            if (row.denominator) value = f.mul(value, f.from(denominators[n - first]));
+            for (int j = 0; j < row.factorials; j++) value = f.mul(value, f.factorial(m));
+            if (row.denominator) value = f.mul(value, f.from(denominators[i]));
             wanted.push_back(value);
         }
         return wanted;
     };
-    const Node whole = row.maker ? Node{' ', 0, {}} : read_text(row.text);
     const char part = whole.kind;
     if (part == 'U' || part == 'D') {  // numerators or denominators
         vector<Num> wanted;
@@ -1020,6 +1055,8 @@ NativeSequence from_generating_function(const GeneratingFunction &row) {
     sequence.method = string(row.denominator ? "The numerator of the" : "The") + " coefficient of x^" +
                       (index == "n" ? index : "(" + index + ")") + factor + " in " + row.text +
                       (one_series ? "" : ", where N is n") +
+                      (row.maker || !is_at_position(row.text) ? "" :
+                       ", where at(m,y) is the coefficient of x^m in y, for N = n") +
                       (row.text.find("dirichlet(") == string::npos ? "" :
                        ", where dirichlet(n=2,...) is the product over n = 2, 3, 4, ... with x for n^(-s)") +
                       ". Calculates the power series modulo many primes, then puts the whole number back together.";
