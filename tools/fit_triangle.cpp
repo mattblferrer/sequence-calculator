@@ -184,18 +184,20 @@ static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
     });
 }
 
-// Is this index practical, and so is the rest of its row? Gives the work, or nothing.
-static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n) {
+// The work for the middle of the row before this index, or for more places: this index, and three in that row. Nothing if
+// it is too much.
+static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n, bool more_places) {
     try {
         double most = 0;
-        vector<ll> places{n};
+        vector<ll> places;
+        if (more_places || formula.list) places.push_back(n);
         if (!formula.list) {  // a recurrence has to calculate all of them anyway
             limited(WORK_AT_LARGEST, [&](Limits &limits) {
                 Layout layout(layout_text);
                 const ll index = n - formula.offset, start = index - layout.locate(index, limits).position;
                 // the row before it, or what is there of it
                 const ll earlier = start == 0 ? 0 : start - 1 - layout.locate(start - 1, limits).position, size = start - earlier;
-                for (const ll part : {1, 2, 3}) places.push_back(formula.offset + earlier + size * part / 4);
+                for (const ll part : more_places ? vector<ll>{1, 2, 3} : vector<ll>{2}) places.push_back(formula.offset + earlier + size * part / 4);
             });
         }
         for (const ll place : places) {
@@ -215,23 +217,29 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
 // A number such as 100, 150, 200, 300, 500, 700, 1000: the largest index that doesn't take too much work, but at least the
 // last known one. 0 if even 10^18 is quick.
 static ll find_largest(const NativeSequence &formula, const string &layout, ll known) {
-    ll largest = known;
+    vector<ll> practical;
+    // the search only looks at the middle of a row, so that it is quick. Is it right for the other places too?
+    const auto confirmed = [&] {
+        for (; !practical.empty(); practical.pop_back())
+            if (formula.list || work_at(formula, layout, practical.back(), true)) return practical.back();
+        return known;
+    };
     double before = 0, latest = 0;  // the work for the last two
     for (ll power = 1; power <= 100000000000000000; power *= 10) {
         for (const ll tenths : {10, 15, 20, 30, 50, 70}) {
             const ll n = tenths * power;
-            if (n >= HUGE_ROWS) return 0;
+            if (n >= HUGE_ROWS) break;
             if (n <= known) continue;
             // if the work grows as it did, the next one would be too much
-            if (before > 0 && latest * latest / before > 2 * WORK_AT_LARGEST) return largest;
-            const optional<double> work = work_at(formula, layout, n);
-            if (!work) return largest;
+            if (before > 0 && latest * latest / before > 2 * WORK_AT_LARGEST) return confirmed();
+            const optional<double> work = work_at(formula, layout, n, false);
+            if (!work) return confirmed();
             before = latest;
             latest = *work;
-            largest = n;
+            practical.push_back(n);
         }
     }
-    return 0;
+    return formula.list || work_at(formula, layout, practical.back(), true) ? 0 : confirmed();
 }
 
 static string answer_for(const Sequence &sequence, bool quick) {
