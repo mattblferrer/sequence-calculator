@@ -293,6 +293,7 @@ void test_eight_neighbors() {
         check_all_terms(id, counts);
         check_all_terms(sums, sums_of(counts));
     }
+    check_all_terms(254731, populations({{0, 0}, {0, 1}, {1, 0}, {1, 1}}, 130, EIGHT, {}, [](int, int a, int) { return a > 0 && a % 2 == 0; }));
     Cells seven_in_a_row;
     for (int i = 0; i < 7; i++) seven_in_a_row.push_back({0, i});
     check_all_terms(253075, populations(seven_in_a_row, last, EIGHT, {}, coded(175850)));
@@ -522,6 +523,7 @@ void test_oscillators() {
             on = next;
         }
     };
+    check(178699, 12, [&](ll n) { return period(2 * (int)n, [](int own, int a) { return own ? a >= 4 && a <= 7 : a >= 3 && a <= 5; }); });
     check(178880, 17, [&](ll n) { return period((int)n, [](int own, int a) { return own ? a >= 2 && a <= 5 : a >= 4; }); });
 }
 

@@ -506,16 +506,15 @@ void test_even_becomes_zero() {
     check_all_terms(323110, sums);
 }
 
-// A138277: Rule 150 on a tree where every node has 4 neighbors, node by node
-void test_tree() {
-    const int last = 13;
+// A138276 and A138277: Rule 150 on a tree where every node has 3 or 4 neighbors, node by node
+void check_tree(int id, size_t degree, int last) {
     vector<int> parent{-1};
     vector<vector<int>> neighbors(1);
     size_t start = 0;
     for (int depth = 0; depth < last; depth++) {
         const size_t end = parent.size();
         for (size_t node = start; node < end; node++)
-            while (neighbors[node].size() < 4) {
+            while (neighbors[node].size() < degree) {
                 neighbors[node].push_back((int)parent.size());
                 neighbors.push_back({(int)node});
                 parent.push_back((int)node);
@@ -532,7 +531,12 @@ void test_tree() {
             for (int other : neighbors[node]) next[node] ^= on[other];
         on = next;
     }
-    check_all_terms(138277, counts);
+    check_all_terms(id, counts);
+}
+
+void test_tree() {
+    check_tree(138276, 3, 17);
+    check_tree(138277, 4, 13);
 }
 
 // ---- rings ----

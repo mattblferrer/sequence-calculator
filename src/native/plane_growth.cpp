@@ -683,8 +683,16 @@ vector<NativeSequence> plane_growth() {
         // https://oeis.org/A246333 and A253079: with Rules 493 and 489, the cells outside are ON in every other stage
         run(246334, {SIDES, {}, by_code<493>}, {"1"}, {0, 0, 2}, LAST, "Counts the ON cells at stage 2n."),
         run(246335, {SIDES, {}, by_code<493>}, {"1"}, {0, 1, 2}, LAST + 1, "Counts the OFF cells at stage 2n + 1."),
-        // https://oeis.org/A178880, squares of ON cells in an automaton like Life. A178699 isn't here: its term for n = 5 is wrong
-        // in the OEIS, and so is the last one of A254731.
+        // https://oeis.org/A254731, an even number of neighbors, but not 0. Its term for n = 99 is wrong in the OEIS, see D35
+        run(254731, {ALL_EIGHT, {}, [](int, int a, int) { return a > 0 && a % 2 == 0; }}, {"11", "11"}, {0, 0}, LAST, counts),
+        // https://oeis.org/A178699 and A178880, squares of ON cells in two automata like Life. The term of A178699 for n = 5 is
+        // wrong in the OEIS, see D35
+        {178699, 1, 18,
+         [](const Num &n, Limits &limits) {
+             return period_of_square({ALL_EIGHT, {}, [](int own, int a, int) { return own ? a >= 4 && a <= 7 : a >= 3 && a <= 5; }},
+                                     2 * n.small(), limits);
+         },
+         "Runs the automaton until the same pattern comes back."},
         {178880, 1, 24,
          [](const Num &n, Limits &limits) {
              return period_of_square({ALL_EIGHT, {}, [](int own, int a, int) { return own ? a >= 2 && a <= 5 : a >= 4; }}, n.small(),

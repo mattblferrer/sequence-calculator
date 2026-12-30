@@ -1208,7 +1208,8 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 - **Direct calculations** for the table simulator are in `tests/test_automaton_table.cpp` (naive cell-by-cell 1D rows,
   full-grid 2D simulation without symmetry or bit packing across the 64-bit word boundary at stage 72, and sparse
   cell-by-cell `OddRule` simulation), and parser tests are in `tests/test_automata.py`.
-- **By hand, 312 of the 377 that were left (P9.11.9),** so CA has 3,968 of its 4,033. All 2.4 million published terms match.
+- **By hand, 315 of the 377 that were left (P9.11.9),** so CA has 3,971 of its 4,033. All 2.4 million published terms match,
+  except three that are wrong in the OEIS.
   Six files, by what they share:
   - **`polynomial_automata.cpp`:** odd rules, where a stage is a power of a polynomial modulo 2. The count at stage n follows
     from the binary digits of n and a few helper polynomials, for any neighborhood in up to 4 dimensions and on hexagons
@@ -1229,7 +1230,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
 - **Direct calculations** are in `tests/test_growing_automata.cpp` (33 parts) and `tests/test_automaton_rows.cpp` (20 parts),
   with sets of cells and rows without any packing. They go further than the entries. Some b-files are longer than a slow
   simulation can go, such as the columns of Rule 30 with 100,000 rows. The direct tests of these stop at row 3,000.
-- **Three entries have a wrong term, so these aren't native.** The developer has to decide about them, as in D33:
+- **Three entries have a wrong term, so the definitions are used (D35):**
 
   | Sequence | In the OEIS | Should be | Checked with |
   |---|---|---|---|

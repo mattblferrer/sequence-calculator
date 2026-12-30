@@ -724,7 +724,8 @@ vector<NativeSequence> automaton_rows() {
         {300997, 1, 20000, steps_of_mass, "Moves the masses step by step."},
         from_list(323179, 0, 250000, accumulating_rule_30, "Adds up the three cells above where Rule 30 turns a cell ON."),
         from_list(323110, 0, 150, even_becomes_zero, "Adds up the neighbors of each cell on the grid, stage by stage."),
-        // A138276, with 3 neighbors, isn't here: its term for n = 12 is wrong in the OEIS
+        // The term of A138276 for n = 12 is wrong in the OEIS, see D35
+        from_list(138276, 0, 3000, on_tree<3>, "Runs the automaton for one node at each distance from the first one, and counts them all."),
         from_list(138277, 0, 3000, on_tree<4>, "Runs the automaton for one node at each distance from the first one, and counts them all."),
     };
 }
