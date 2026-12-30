@@ -69,6 +69,7 @@ This is which tool, model, and effort level made what, and what it cost. When a 
 | #62 | Antigravity | Gemini Neon | Medium | not recorded |
 | #63 | Antigravity | Gemini Neon | Medium | not recorded |
 | #64 | Claude Code | Claude Opus 5.6 | High | 9.05 |
+| #65 | Claude Code | Claude Opus 5.6 | High | 12.56 |
 | #67 | Claude Code | Claude Opus 5.6 | High | 6.82 |
 | #68 | Claude Code | Claude Opus 5.6 | High | 3.53 |
-| **Total** | | | | **508.39** |
+| **Total** | | | | **520.95** |
