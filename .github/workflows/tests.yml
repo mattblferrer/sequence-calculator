@@ -66,3 +66,22 @@ jobs:
         if: ${{ !cancelled() }}  # also if another browser failed
       - run: python tests/e2e/test_page.py webkit
         if: ${{ !cancelled() }}
+
+  # The ruleset of main requires this one. The others are skipped for docs, and then "native" doesn't have the names of its
+  # two parts, so requiring those would block such a pull request for good.
+  passed:
+    name: tests passed
+    needs: [changes, native, web]
+    if: always()  # or it would be skipped if one failed, which GitHub counts as passed
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look whether all tests passed, or were skipped because only docs changed
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.native.result }} ${{ needs.web.result }}
+        run: |
+          echo "code changed: $CODE, results: $RESULTS"
+          case "$CODE $RESULTS" in
+            "true success success success" | "false success skipped skipped") ;;
+            *) exit 1 ;;
+          esac
