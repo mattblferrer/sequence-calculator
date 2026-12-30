@@ -252,7 +252,7 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 ## 8. Working agreement
 
 - [CHECKLIST.md](CHECKLIST.md) has the phases. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
-- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
+- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). A finished subtask lists the pull requests that did its work instead of an effort level (D36). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
 - If something here is ambiguous, use the default in [DECISIONS.md](DECISIONS.md), and say so in the phase summary.
 - Commit on a branch without asking, in small commits that can be reverted alone, but never on `main`. No AI attribution in commits or PRs.
 - American English in code, comments and copy.
