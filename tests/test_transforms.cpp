@@ -1,5 +1,5 @@
-// Tests of the family TF: the transforms of transforms.cpp, compared with direct calculations.
-// usage: test_transforms [part] [parts]
+// Tests of the family TF: the transforms of transforms.cpp and the sequences of transform_functions.cpp, compared with direct
+// calculations. usage: test_transforms [part] [parts]
 
 #include <algorithm>
 #include <cmath>
@@ -239,8 +239,176 @@ static void test_reading() {
     CHECK(formula.given == 1 && !formula.largest && formula.compute(1, no_limits) == Num(7) && formula.compute(2, no_limits) == Num(2));
 }
 
+// ---- the sequences written by hand ----
+
+// A000413: the points in the balls, one by one
+static void test_record_balls() {
+    const int bound = 12000, side = 110;
+    vector<int> spheres(bound);
+    for (int x = -side; x <= side; x++)
+        for (int y = -side; y <= side; y++)
+            for (int z = -side; z <= side; z++)
+                if (x * x + y * y + z * z < bound) spheres[x * x + y * y + z * z]++;
+    vector<Num> expected;
+    double record = -1;
+    ll points = 0;
+    for (int m = 0; m < bound; m++) {
+        points += spheres[m];
+        const double error = fabs((double)points - 4 * acos(-1.0) / 3 * pow(m, 1.5));
+        if (error > record) record = error, expected.push_back(points);
+    }
+    check_list(413, expected);
+}
+
+// A000250 and A000666: Burnside's lemma, for each partition of n as the lengths of the cycles
+static Num relations(int n) {
+    BigInt all = product_range(1, n, no_limits), total = 0;
+    vector<int> cycles;
+    const function<void(int, int)> choose = [&](int rest, int longest) {
+        if (rest == 0) {
+            BigInt orders = 1;  // of the permutations that commute with one of these
+            ll orbits = 0;
+            map<int, int> times;
+            for (size_t i = 0; i < cycles.size(); i++) {
+                orders *= cycles[i];
+                orders *= ++times[cycles[i]];
+                orbits += cycles[i] / 2 + 1;
+                for (size_t j = 0; j < i; j++) orbits += gcd(cycles[i], cycles[j]);
+            }
+            total += big_pow(2, orbits, no_limits) * (all / orders);
+            return;
+        }
+        for (int length = min(rest, longest); length > 0; length--) {
+            cycles.push_back(length);
+            choose(rest - length, length);
+            cycles.pop_back();
+        }
+    };
+    choose(n, n);
+    return total / all;
+}
+
+static void test_relations() {
+    vector<Num> expected, half;
+    for (int n = 0; n <= 24; n++) expected.push_back(relations(n));
+    for (int n = 1; n <= 24; n++) half.push_back(expected[n] / 2);
+    check_list(666, expected);
+    check_list(250, half);
+    CHECK_EQUAL(term(250, 41).to_string(), (relations(41) / 2).to_string());  // after the b-file
+}
+
+// A000705: all critical values of the primes up to a bound, sorted
+static void test_superior_highly_composite() {
+    vector<pair<double, ll>> values;
+    for (ll p = 2; p < 120000; p++) {
+        if (!prime(p)) continue;
+        for (int k = 1; k <= 200; k++) values.push_back({-log1p(1.0 / k) / log((double)p), p});
+    }
+    sort(values.begin(), values.end());
+    vector<Num> expected;
+    for (int i = 0; i < 10500; i++) expected.push_back(values[i].second);
+    check_list(705, expected);
+}
+
+// A001092
+static void test_twin_prime_powers() {
+    const ll bound = 600000;
+    vector<char> is_power(bound + 3);
+    is_power[1] = 1;
+    for (ll p = 2; p <= bound + 2; p++)
+        if (prime(p))
+            for (ll q = p; q <= bound + 2; q *= p) is_power[q] = 1;
+    check_all_up_to(1092, bound, [&](ll n) { return is_power[n] && (is_power[n + 2] || (n > 2 && is_power[n - 2])); });
+}
+
+// A001177: goes through the Fibonacci numbers mod n
+static void test_entry_points() {
+    const auto direct = [](ll n) -> Num {
+        ll k = 1;
+        for (ll f = 1 % n, next = 1 % n; f != 0; k++) tie(f, next) = pair(next, (f + next) % n);
+        return k;
+    };
+    for (ll n = 1; n <= 10200; n++) CHECK_EQUAL(term(1177, n).to_string(), direct(n).to_string());
+    for (ll n : {4782969LL, 9765625LL, 8388608LL, 10000019LL, 9999991LL, 13841287201LL % 50000000, 24157817LL, 11111111LL})
+        CHECK_EQUAL(term(1177, n).to_string(), direct(n).to_string());
+}
+
+// A001410: the recurrence of the triangle, one number at a time
+static void test_sums_of_triangle() {
+    map<pair<int, int>, Num> known;
+    const function<Num(int, int)> t = [&](int m, int j) -> Num {
+        if (j > m) return 0;
+        if (m == 0) return 1;
+        if (auto found = known.find({m, j}); found != known.end()) return found->second;
+        Num sum = 0;
+        if (j == 0) sum = t(m - 1, 0) + t(m - 1, 1);
+        else for (int i = 0; i <= j + 1; i++) sum = sum + t(m - j, i);
+        return known[{m, j}] = sum;
+    };
+    vector<Num> expected;
+    for (int m = 0; m <= 60; m++) {
+        Num sum = 0;
+        for (int j = 0; j <= m; j++) sum = sum + t(m, j);
+        expected.push_back(sum);
+    }
+    check_list(1410, expected);
+}
+
+// A001479 and A001480: tries all x and y
+static void test_cuban_primes() {
+    vector<Num> x_values, y_values;
+    for (ll p = 2; p < 40000; p++) {
+        if (!prime(p)) continue;
+        for (ll y = 0; 3 * y * y <= p; y++) {
+            const ll x = llround(sqrt((double)(p - 3 * y * y)));
+            if (x * x + 3 * y * y == p) x_values.push_back(x), y_values.push_back(y);
+        }
+    }
+    check_terms(1479, vector<Num>(x_values.begin(), x_values.begin() + 100));
+    check_terms(1480, vector<Num>(y_values.begin(), y_values.begin() + 100));
+    check_list(1479, x_values);
+    check_list(1480, y_values);
+}
+
+// A002038: tries all numbers, as the PARI program of M. F. Hasler in the entry
+static void test_primorial_divisors() {
+    vector<Num> expected;
+    ll product = 1, bound = 1;
+    for (ll n = 1; n <= 300000; n++) {
+        if (n > product) {
+            for (ll p = bound + 1; p <= 3 * bound; p++)
+                if (prime(p)) product *= p;
+            bound *= 3;
+        }
+        if (product % n == 0) expected.push_back(n);
+    }
+    check_list(2038, expected);
+}
+
+// A002286: multiplies all factors of the eta functions out
+static void test_eta_product() {
+    const int size = 240;
+    vector<Num> series(size);
+    series[0] = 1;
+    const auto factor = [&](int m, int times) {  // times (1 - x^m)^times
+        for (int i = 0; i < abs(times); i++) {
+            if (times > 0) for (int j = size - 1; j >= m; j--) series[j] = series[j] - series[j - m];
+            else for (int j = m; j < size; j++) series[j] = series[j] + series[j - m];
+        }
+    };
+    for (int m = 1; m < size; m++) {
+        factor(m, -4);
+        if (2 * m < size) factor(2 * m, 22);
+        if (4 * m < size) factor(4 * m, -4);
+    }
+    vector<Num> expected;
+    for (int n = 1; 2 * n - 2 < size; n++) expected.push_back(series[2 * n - 2]);
+    check_terms(2286, expected);
+}
+
 int main(int argc, char **argv) {
     return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_shifted, test_searches, test_inverse,
-                     test_largest, test_reading},
+                     test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
+                     test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
                     argc, argv);
 }

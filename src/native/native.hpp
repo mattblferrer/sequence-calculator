@@ -171,6 +171,7 @@ vector<NativeSequence> automaton_cycles();
 vector<NativeSequence> plane_automata();
 vector<NativeSequence> power_series();
 vector<NativeSequence> structure_counts();
+vector<NativeSequence> transform_functions();  // the sequences of TF written by hand
 vector<NativeSequence> triangles();
 vector<NativeSequence> simple_formulas();
 vector<NativeSequence> constant_digits();

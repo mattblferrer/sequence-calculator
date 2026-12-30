@@ -36,7 +36,7 @@ add_test_in_parts(digit_powers 18)
 add_test_in_parts(digit_bases 7)
 add_test_in_parts(digit_maps 9)
 add_test_in_parts(automata 25)
-add_test_in_parts(transforms 9)
+add_test_in_parts(transforms 18)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
