@@ -1315,6 +1315,27 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | About 140 | Too much work, numbers that are too large, recurrences that need a later entry, or only right for the first terms |
   | A194595, A197653, A197654, A197655 | Their formulas fit all terms, but the entries say that they aren't proved in general |
 
+- **The pass for generating functions in one variable (P9.8.3): 953 of the other 19,186.** `scripts/triangles.py` tries them
+  after the formulas, for the entries that no formula fits. `scripts/oeis_triangle_series.py` reads them from names,
+  formulas, comments and programs: of rows, columns and polynomials, `[x^k]` of something, and Riordan arrays (also
+  exponential, inverse, double, and almost-Riordan ones).
+  - **What a line is about** is often only said in words, so the script writes it for rows, columns and other exponents, and
+    `fit_triangle` finds out which it is. It calculates the coefficients modulo a prime for that, once for all layouts. The
+    formula it keeps is then compared with every known term.
+  - **The length of the rows** of polynomials often isn't in the entry. `fit_triangle` finds a formula for it from the
+    degrees, such as `floor((n^2+n-5)/2)`, which has to hold for four more rows than are known.
+  - **New in the language:** another exponent and line, `[x^(n*k),N=n]`, and another value under a condition, which can be a
+    series too: `if(k=0,[x^n,N=0]1/(1-3*x),...)`. Most arrays that need one have another first column. The usual ones, such
+    as 1, 0, 0, ..., are tried even if the entry doesn't state them, because they are compared with the terms anyway.
+  - **Special polynomials,** such as those of Chebyshev, Hermite and Laguerre, are written as sums.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 17,300 | No generating function in one variable that can be read. See P9.8.4 to P9.8.8 |
+  | About 880 | The ones that can be read don't give the terms. Most are for something else, such as the row sums, or satisfy a functional equation |
+  | About 35 | Too much work, numbers that are too large, a function that the calculator doesn't have, or only right for the first terms |
+
 ## Transforms of other sequences
 
 - **TF-1: 96 of the 100 are native.** All 103,237 published terms match, almost all in 79 b-files. 77 are rows of the
