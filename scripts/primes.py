@@ -61,15 +61,15 @@ def row(id, offset, search, status=""):
     return csv_line([f"A{id:06}", offset, "prime", status, "", "", search])
 
 
-def chosen(text):
-    """The sequences of PS-1, PS or A000353,A001122."""
+def chosen(text, family="prime-search", code="PS"):
+    """The sequences of PS-1, PS or A000353,A001122, or the same for another family"""
     ledger = families.read_ledger()
     if text.startswith("A"):
         return {int(name[1:]) for name in text.split(",")}
     if "-" not in text:
-        return {id for id, row in ledger.items() if row.family == "prime-search" and text == "PS"}
-    family, batch = families.parse_batch(text)
-    return {id for id, row in ledger.items() if row.family == family == "prime-search" and row.batch == batch}
+        return {id for id, row in ledger.items() if row.family == family and text == code}
+    name, batch = families.parse_batch(text)
+    return {id for id, row in ledger.items() if row.family == name == family and row.batch == batch}
 
 
 def why_not_first_terms(seqcalc, folder, id, offset, terms):
@@ -101,11 +101,16 @@ def check(check_native, folder, ids):
     return passed, failed
 
 
-def find_searches(seqcalc, check_native, entries):
-    """({id: (offset, search, status)}, {id: why there is none}) for {id: (name, offset, first terms)}"""
+def prime_candidates(id, name):
+    return [(search, "") for search in ([BY_HAND[id]] if id in BY_HAND else oeis_primes.searches(name))]
+
+
+def find_searches(seqcalc, check_native, entries, candidates_of=prime_candidates, make_row=row):
+    """({id: (offset, search, status)}, {id: why there is none}) for {id: (name, offset, first terms)}. candidates_of(id,
+    name) gives the (search, status) pairs to try, and make_row(id, offset, search, status) the line of the table."""
     found, left_out, candidates = {}, {}, {}
     for id, (name, _, _) in entries.items():
-        candidates[id] = [(search, "") for search in ([BY_HAND[id]] if id in BY_HAND else oeis_primes.searches(name))]
+        candidates[id] = candidates_of(id, name)
         if not candidates[id]:
             left_out[id] = "no search for its name"
     while trial := {id: searches.pop(0) for id, searches in candidates.items() if searches and id not in found}:
@@ -114,14 +119,15 @@ def find_searches(seqcalc, check_native, entries):
             def try_first(id):
                 _, offset, terms = entries[id]
                 own = Path(folder) / f"A{id:06}"
-                write_table(own / "tables", [(id, row(id, offset, *trial[id]))], stays=lambda row: False)
+                write_table(own / "tables", [(id, make_row(id, offset, *trial[id]))], stays=lambda line: False)
                 return why_not_first_terms(seqcalc, own, id, offset, terms)
 
             with ThreadPoolExecutor() as pool:
                 failed = dict(zip(trial, pool.map(try_first, trial)))
             fits = sorted(id for id, why in failed.items() if not why)
             together = Path(folder) / "all"
-            write_table(together / "tables", [(id, row(id, entries[id][1], *trial[id])) for id in fits], stays=lambda row: False)
+            write_table(together / "tables", [(id, make_row(id, entries[id][1], *trial[id])) for id in fits],
+                        stays=lambda line: False)
             passed, wrong = check(check_native, together, fits)
         failed.update(wrong)
         for id, (search, status) in trial.items():
