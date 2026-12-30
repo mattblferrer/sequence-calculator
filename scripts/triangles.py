@@ -1,0 +1,117 @@
+"""Makes the lines of web/data/tables for the family TR, from the formulas for T(n,k) in the OEIS entries.
+
+usage: python scripts/triangles.py path/to/oeisdata path/to/fit_triangle [output folder]
+       python scripts/triangles.py path/to/oeisdata path/to/fit_triangle TR-2 [output folder]
+       python scripts/triangles.py path/to/oeisdata path/to/fit_triangle A000001,A000002 [output folder]
+
+It reads the entries from the current commit of a local clone. oeis_triangles.py translates the formulas, recurrences and
+definitions in programs, and the ways in which the terms may be read. The program fit_triangle (made by the native
+build) keeps the one that gives every known term with the least work. Those are the terms in the entry and in the b-file,
+so run fetch_bfiles.py for TR first. A sequence without such a formula is left out, and the script says why. Lines of
+other sequences stay as they are.
+
+If a formula has entries of another triangle in it, such as A028246(n,k), it takes the formula that was found for that
+one. So it goes through the entries that are left over again, until nothing new is found.
+
+Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
+  008.csv  sequence,offset,kind,status,coefficients,first_terms,formula
+           A008277,1,triangle,,rows 1 1 n 2001000,1,"k*T(n-1,k)+T(n-1,k-1)"
+           the layout and the largest n, the terms before the formula holds, and the formula. Both languages are
+           explained in src/native/triangle_formulas.hpp
+"""
+
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import families
+import oeis_triangles
+from formulas import known_terms
+from import_oeis import entries_at_head
+from power_series import run_or_reuse
+from recurrences import OUTPUT, csv_line, write_table
+
+GROUP = 400      # sequences for one run of fit_triangle, which shows how far it is
+MOST_ROUNDS = 4  # through the entries that refer to others
+
+
+def fit(tool, questions, quick=False):
+    """[(layout, how many terms come first, formula), or why there is none] for [(A-number, offset, terms, layouts, formulas)]"""
+    command, answers = [str(Path(tool).resolve())] + ["--quick"] * quick, []
+    for start in range(0, len(questions), GROUP):
+        lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), ";".join(layouts), *found]) + "\n"
+                 for id, offset, terms, layouts, found in questions[start:start + GROUP]]
+        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP).splitlines():
+            _, fits, *answer = line.split("\t")
+            answers.append(tuple(answer) if fits == "fits" else answer[0])
+        if len(questions) > GROUP:
+            print(f"{len(answers):,} of {len(questions):,} sequences tried", flush=True)
+    return answers
+
+
+def rows_for(tool, entries, quick=False):
+    """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
+    lines, left_out, known, tried = [], {}, dict(oeis_triangles.BUILT_IN), {}
+    waiting = list(entries)
+    for _ in range(MOST_ROUNDS):
+        questions = []
+        for id, text in waiting:
+            layouts, found = oeis_triangles.suggestions(text, known)
+            new = [formula for formula in found if formula not in tried.setdefault(id, set())]
+            if not new:
+                left_out.setdefault(id, "no formula for T(n,k) that can be read")
+                continue
+            tried[id].update(new)
+            questions.append((id, *known_terms(id, text), layouts, new))
+        direct = {}
+        for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):
+            if isinstance(answer, str):
+                left_out[id] = answer
+                continue
+            left_out.pop(id, None)
+            layout, before, formula = answer
+            lines.append((id, csv_line([f"A{id:06}", offset, "triangle", "", layout, " ".join(map(str, terms[:int(before)])), formula])))
+            if before == "0" and "T(" not in formula:
+                direct[id] = formula
+        done = {id for id, _ in lines}
+        known |= oeis_triangles.known_triangles(direct)
+        names = {f"A{id:06}" for id in direct}
+        # only those that mention one of the new ones can have a new formula now
+        waiting = [(id, text) for id, text in waiting if id not in done and names & set(re.findall(r"A\d{6}", text))]
+        if not waiting:
+            break
+    return sorted(lines), left_out
+
+
+def main():
+    arguments = sys.argv[1:]
+    if len(arguments) not in (2, 3, 4):
+        sys.exit(__doc__)
+    oeisdata, tool, *rest = arguments
+    chosen = rest.pop(0) if rest and re.fullmatch(r"TR(-\d+)?|A\d{6}(,A\d{6})*", rest[0]) else "TR"
+    if len(rest) > 1:
+        sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
+    ledger = families.read_ledger()
+    if chosen[0] == "A":
+        ids = {int(id[1:]) for id in chosen.split(",")}
+    else:
+        family, batch = families.parse_batch(chosen) if "-" in chosen else (families.parse_family(chosen), None)
+        ids = {id for id, row in ledger.items() if row.family == family and batch in (None, row.batch)}
+    folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
+    entries = sorted((id, text) for id, text in entries_at_head(Path(oeisdata), folders) if id in ids)
+
+    lines, left_out = rows_for(tool, entries)
+    output = Path(rest[0]) if rest else OUTPUT
+    output.mkdir(parents=True, exist_ok=True)
+    write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+    print(f"{len(lines):,} of {len(ids):,} sequences, {sum(len(line) for _, line in lines):,} bytes")
+    if chosen != "TR":
+        print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in lines))
+    for why, count in Counter(left_out.values()).most_common():
+        print(f"{why}: {count:,} " + " ".join(f"A{id:06}" for id in sorted(left_out)[:2000] if left_out[id] == why)[:200])
+
+
+if __name__ == "__main__":
+    main()

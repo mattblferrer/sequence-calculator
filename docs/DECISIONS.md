@@ -2,7 +2,7 @@
 
 D1 to D4, D11 and D13 to D27 were chosen by the developer. The ones marked *Default* can still change. If one changes, edit it here and add a line under "Changes".
 
-The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md).
+The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while building are in [NOTES.md](../NOTES.md) and [notes](notes).
 
 | # | Question | Answer |
 |---|----------|--------|
@@ -19,7 +19,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D11 | Which label for a recurrence listed in the OEIS? | **What the OEIS says**, chosen by the developer. **Native** if it lists the recurrence as a fact. **Unproven** if it calls the recurrence or generating function a conjecture or empirical, mentions no proof, and has no other formula (D20). |
 | D12 | When to launch? | *Default:* after the native phases, but the launch phase doesn't depend on them, so it can move up at any time. |
 | D13 | What is a family? | **A way to compute a term**, chosen by the developer. One family is one code file, one table of parameters and one set of tests. Each sequence is in exactly one, picked by the first rule that applies. Subjects such as primes are topics: labels to search by. |
-| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, physical constants such as the electron mass, and those that NOTES.md lists as too hard (since P9.2) are left out. |
+| D14 | Which sequences are on the checklist? | **All practical ones**, about 365,000, chosen by the developer. Dead entries, complete sequences, those marked `hard` or `more`, physical constants such as the electron mass, and those that NOTES.md or the files in `notes/` list as too hard (since P9.2) are left out. |
 | D15 | What is the unit of work? | **A batch of 100 sequences** of one family, in A-number order, chosen by the developer. A batch that is full or started never changes. |
 | D16 | Where is the checklist kept? | **In one data file**, [ledger/ledger.csv](ledger/ledger.csv), chosen by the developer. The pages are generated from it, and a sequence only counts as native after it passed the checks of `check_native`. |
 | D17 | Where are the times kept? | **In the ledger**, chosen by the developer: for each native sequence, the largest n of 7, 97, 997, ... that takes at most 100 ms, and the time. If a sequence ends before n = 7, its largest n. |
@@ -40,6 +40,9 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D32 | Which license for the code? | **GNU General Public License, version 3**, chosen by the developer. Before, the code had none. It is version 3 only, not "or any later version", because the developer can still allow later versions, but couldn't take that back. The data and the fonts keep their own licenses. See PLAN.md, section 7. |
 | D33 | What if a term in the entry of A006447 is wrong? | **Use the definition**, chosen by the developer, as in D24. The entry has a(25) = 62, but the pattern in a strip of 25 columns repeats after 124 stages, and after 62 only in the 15 columns on the left. Two programs agree, and the other 51 terms match. `tools/wrong_terms.csv` lists the term with both values. `check_native` reports it, and fails if either value changes or another term is wrong. For n = 25, the calculator shows the published value and says that it computed something else. Another wrong term needs its own decision. |
 | D34 | How are checklist tasks sized and matched to AI models? | **One pull request and one effort level per subtask**, chosen by the developer. Every open subtask in [CHECKLIST.md](CHECKLIST.md) has its own ID (such as `P9.11.1`), is scoped to a single pull request, and is tagged **Light**, **Standard**, or **Deep**, mapped in one table to recommended OpenAI, Anthropic, and Google models. After batch 1 of a family, pull requests use **whole-family table/pattern passes** first (one PR per major pattern class or engine extension, as in `SR`, `CD`, `FM`, `RC`, and `CA`), then **multi-batch PRs** (3–5 batches, ~300–500 sequences, or one shared algorithm across batches) for hand-coded work, with a D30-style cutoff to move diminishing-return one-offs to `UN` or `hard`. |
+| D35 | What if a term in the entries of A138276, A178699 and A254731 is wrong? | **Use the definitions**, chosen by the developer, as in D33. The entries have a(12) = 7110 instead of 7710, a(5) = 8 instead of 16, and a(99) = 9144 instead of 9148. For the first two, a second program gives the same terms as the calculator. For the third, the program in the entry cuts off its grid at the last stage, and with that cut it is 9144. All other terms match. `tools/wrong_terms.csv` lists the three. |
+| D36 | How are finished checklist tasks marked? | **With the pull requests that did the work**, chosen by the developer. An open subtask keeps its effort level (D34). A finished one drops it and lists its pull requests, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull requests of its work the same way. See [CHECKLIST.md](CHECKLIST.md), and PLAN.md, section 8. |
+| D37 | What does an AI session do if its instructions conflict? | **It asks**, chosen by the developer. It says what each one wants and waits, instead of choosing itself, unless `AGENTS.md` already settles it. That settles the names of branches: a session that starts on a branch with a generated name renames it before starting work, even if its own instructions say to push to no other one. Before, sessions decided that differently, and the costs in [AI_USE.md](AI_USE.md) are counted by the name of the branch. |
 
 ## Changes
 
@@ -66,3 +69,6 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-28, D33:** added.
 - **2026-12-29, D19 and D34:** D34 added; D19 extended with subtask IDs such as P9.11.1.
 - **2026-12-29, D34:** updated family PR sizing after batch 1 from one batch per PR to table-first whole-family passes, multi-batch hand-coded PRs (3–5 batches), and a D30-style cutoff.
+- **2026-12-30, D35:** added.
+- **2026-12-30, D36:** added. Finished subtasks and steps in [CHECKLIST.md](CHECKLIST.md) list their pull requests instead of an effort level; the pull requests were filled in from the history of `main`.
+- **2026-12-30, D37:** added.
