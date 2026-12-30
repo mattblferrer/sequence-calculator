@@ -784,8 +784,14 @@ def layouts(text, from_tables=()):
     return list(dict.fromkeys(found))[:MOST_LAYOUTS]
 
 
+# Some entries say this once, about all of their formulas and programs
+NOT_PROVED = re.compile(r"\bformulas (?:are|have) not (?:yet )?(?:been )?prove[dn]", re.IGNORECASE)
+
+
 def suggestions(text, known=BUILT_IN):
     """(layouts, formulas) for an entry in the OEIS format. known: see known_triangles"""
+    if NOT_PROVED.search(text):
+        return [], []
     facts, _, _ = split_lines(text)
     names = {line[11:] for line in text.splitlines() if line.startswith("%N")}
     found, from_tables, stated = [], [], []

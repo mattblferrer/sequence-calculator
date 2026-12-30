@@ -56,6 +56,9 @@ def test_text():
     assert "2^n*k" in formulas("%N Triangle read by rows: 2^n*k, 0 <= k <= n.")
     # conjectures aren't facts
     assert not formulas("%N A triangle.", "%F Conjecture: T(n,k) = n*k.")
+    assert not formulas("%N A triangle.", "%F Conjectures: (Start)", "%F T(n,k) = n*k. (End)")
+    assert not formulas("%N A triangle.", "%C The formulas have not yet been proved in general.", "%F T(n,k) = n*k.",
+                        "%o (PARI) T(n,k) = n*k")
     # other triangles, with their own n and k
     assert formulas("%N Triangle T(n,k) = A007318(n,k)*A008279(k,n).") == ["(binomial(n,k))*(k!/(k-n)!)"]
     assert not formulas("%N Triangle T(n,k) = A123456(n,k).")
