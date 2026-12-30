@@ -18,6 +18,7 @@ private:
     const vector<FunctionName> &functions;
     const bool series;
     size_t at = 0;
+    bool in_primes = false;  // is it inside sumprimes or the like, where p, e and r are numbers?
 
     [[noreturn]] void fail() { throw runtime_error("cannot read the formula " + text); }
     bool accept(const string &word) {
@@ -106,6 +107,10 @@ private:
         if (series && accept("x")) return {'x', 0, {}, true};
         if (!series && accept("sumdiv(")) return over_divisors('|');
         if (!series && accept("proddiv(")) return over_divisors(':');
+        if (!series && accept("sumprimes(")) return over_primes('4');
+        if (!series && accept("prodprimes(")) return over_primes('5');
+        if (!series && accept("maxprimes(")) return over_primes('6');
+        if (!series && accept("minprimes(")) return over_primes('7');
         if (!series && accept("sumdigits(")) return over_digits(';');
         if (!series && accept("proddigits(")) return over_digits('.');
         if (!series && accept("least(")) return search('W');
@@ -133,14 +138,21 @@ private:
     }
     ll index() {
         const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
-        if (which == string::npos || (!series && string("nkjmi").find(text[at]) == string::npos)) fail();
+        if (which == string::npos || (!series && string("nkjmi").find(text[at]) == string::npos && !(in_primes && (ll)which >= PRIME_INDEX)) ||
+            (series && (ll)which >= PRIME_INDEX))
+            fail();
         at++;
         return (ll)which;
+    }
+    ll own_index() {  // for a sum or a search. n, p, e and r aren't free
+        const ll which = index();
+        if (which == 0 || which >= PRIME_INDEX) fail();
+        return which;
     }
     // after "sum(" or "product(": n=1,y or n=1,5,y or d|n,y. These are the three kinds
     Node large_operator(const string &kinds) {
         const ll which = index();
-        if (which == TERM_INDEX || (!series && which == 0)) fail();
+        if (which >= TERM_INDEX || (!series && which == 0)) fail();
         const bool divisors = series && accept("|");
         if (!divisors) expect("=");
         vector<Node> parts{sum()};
@@ -161,8 +173,7 @@ private:
     }
     // after "sumdiv(" or "proddiv(": k,n,y is the same as k|n,y in a series. The | of a row is between its formulas.
     Node over_divisors(char kind) {
-        const ll which = index();
-        if (which == 0) fail();
+        const ll which = own_index();
         expect(",");
         vector<Node> parts{sum()};
         expect(",");
@@ -170,10 +181,20 @@ private:
         expect(")");
         return {kind, which, std::move(parts)};
     }
+    // after "sumprimes(" and the like: n,y is y for each prime p that divides n, which has p^e in it and is the r-th one
+    Node over_primes(char kind) {
+        vector<Node> parts{sum()};
+        expect(",");
+        const bool before = in_primes;
+        in_primes = true;
+        parts.push_back(value());
+        in_primes = before;
+        expect(")");
+        return {kind, 0, std::move(parts)};
+    }
     // after "sumdigits(" or "proddigits(": k,n,10,y is y for each digit k of n in base 10
     Node over_digits(char kind) {
-        const ll which = index();
-        if (which == 0) fail();
+        const ll which = own_index();
         vector<Node> parts;
         for (int i = 0; i < 3; i++) {
             expect(",");
@@ -185,8 +206,7 @@ private:
     // after "least(" or "greatest(": k=n,c is the first k from n on, up or down, for which c is true. After "nth(":
     // k=n,m,c is the m-th one
     Node search(char kind) {
-        const ll which = index();
-        if (which == 0) fail();
+        const ll which = own_index();
         expect("=");
         vector<Node> parts{sum()};
         expect(",");
@@ -204,8 +224,7 @@ private:
         expect(",");
         vector<Node> relation;
         do {
-            const ll which = index();
-            if (which == 0) fail();
+            const ll which = own_index();
             indices.push_back({'v', which, relation});
             if (accept("<=")) relation = {{'~', 0, {}}};
             else if (accept("<")) relation = {{'<', 0, {}}};
