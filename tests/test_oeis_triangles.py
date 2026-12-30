@@ -13,10 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import formulas as formula_table  # noqa: E402
 import triangles  # noqa: E402
 from oeis_triangles import (Unreadable, layouts, maple_clauses, mathematica_clauses, pari_clauses, read_value,  # noqa: E402
                             suggestions, with_maple_conditions, wrapped)
 from recurrences import write_table  # noqa: E402
+
+# The entries here are made up, so they have no b-files. Without this, the tests would need reference/.
+formula_table.longer_list = lambda *_: None
 
 
 def entry(*lines, terms="1", offset="0,1", keywords="nonn,tabl"):
