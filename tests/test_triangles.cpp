@@ -841,6 +841,8 @@ void test_kinds_of_formulas() {
     // fractions in lowest terms
     first_of("rows 1 1 n", "numerator((k-2)/n)", {}, {-1, -1, 0, -1, 0, 1, -1, 0, 1, 1});
     first_of("rows 1 1 n", "denominator((k-2)/n)", {}, {1, 2, 1, 3, 1, 3, 4, 1, 4, 2});
+    // together with a function that isn't about entries: column 0 adds 2, the denominator of 1/2, and column 1 adds 1
+    first_of("rows 0 0 1 100", "T(n-1,k)+denominator((k+1)/2)", {0, 0}, {0, 0, 2, 1, 4, 2, 6, 3});
     // the entries of large numbers, across the size of 64 bits
     const NativeSequence towers = triangle_sequence("rows 0 0 0 200", "3*T(n-1,k)", 0, {1});
     CHECK_EQUAL(compute_native(towers, 100, no_limits).to_string(), big_pow(3, 100, no_limits).to_string());

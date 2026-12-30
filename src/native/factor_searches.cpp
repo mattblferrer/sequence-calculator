@@ -524,12 +524,11 @@ static vector<Num> superabundant(ll n, Limits &limits) {
 // decrease in p and in k. So the numbers are the products of the primes of the first critical values, from the largest
 // down (Ramanujan; Alaoglu and Erdős). If two critical values were equal, two primes would come at once: the entries
 // assume that this doesn't happen, and this stops if two values are too close to tell apart with long doubles.
-static vector<Num> by_critical_values(ll n, long double (*critical)(ll p, ll k), Limits &limits) {
+static vector<ll> primes_by_critical_values(ll n, long double (*critical)(ll p, ll k), Limits &limits) {
     using Item = tuple<long double, ll, ll>;  // c(p, k), p and k
     priority_queue<Item> next;
     next.push({critical(2, 1), 2, 1});
     vector<ll> primes;
-    vector<Num> found;
     while ((ll)primes.size() < n) {
         auto [c, p, k] = next.top();
         next.pop();
@@ -543,8 +542,13 @@ static vector<Num> by_critical_values(ll n, long double (*critical)(ll p, ll k),
         primes.push_back(p);
         limits.tick(50);
     }
+    return primes;
+}
+
+static vector<Num> by_critical_values(ll n, long double (*critical)(ll p, ll k), Limits &limits) {
+    vector<Num> found;
     BigInt product = 1;
-    for (ll p : primes) {
+    for (ll p : primes_by_critical_values(n, critical, limits)) {
         product *= p;
         limits.tick(1 + (ll)product.a.size());
         limits.check_digits((double)product.size());
@@ -558,6 +562,12 @@ static vector<Num> by_critical_values(ll n, long double (*critical)(ll p, ll k),
 static long double divisor_critical(ll p, ll k) { return log1pl(1.0L / (long double)k) / logl((long double)p); }
 static vector<Num> superior_highly_composite(ll n, Limits &limits) { return by_critical_values(n, divisor_critical, limits); }
 
+// A000705, the prime that each one has more than the last: https://oeis.org/A000705
+static vector<Num> superior_highly_composite_primes(ll n, Limits &limits) {
+    const vector<ll> primes = primes_by_critical_values(n, divisor_critical, limits);
+    return {primes.begin(), primes.end()};
+}
+
 // A004490, colossally abundant numbers, with f = sigma: c(p, k) = log(1 + 1/(p + p^2 + ... + p^k)) / log p
 // https://oeis.org/A004490
 static long double sigma_critical(ll p, ll k) {
@@ -567,6 +577,20 @@ static long double sigma_critical(ll p, ll k) {
 static vector<Num> colossally_abundant(ll n, Limits &limits) { return by_critical_values(n, sigma_critical, limits); }
 
 // ---- FF-2: sets of numbers ----
+
+// A001092, powers of primes with another one at a distance of 2. Here 1 is one too, because of 1 and 3:
+// https://oeis.org/A001092
+static Blocks twin_prime_powers(Limits &limits) {
+    return [&limits](ll low, ll high) {
+        const ll start = max(low - 2, 1LL), end = high + 2;
+        vector<int> primes(end - start);
+        factor_block(start, end, [&](ll i, ll, int) { primes[i]++; }, limits);
+        const auto is_power = [&](ll n) { return n >= start && n < end && primes[n - start] <= 1; };
+        vector<char> marks(high - low);
+        for (ll n = low; n < high; n++) marks[n - low] = is_power(n) && (is_power(n - 2) || is_power(n + 2));
+        return marks;
+    };
+}
 
 // A007304, sphenic numbers, the products of three distinct primes: https://oeis.org/A007304
 static Blocks sphenic(Limits &limits) {
@@ -854,9 +878,12 @@ vector<NativeSequence> factor_searches() {
                   "Builds products of prime powers one prime at a time, and drops those that a smaller one beats."),
         listed(2201, 1, 30000, superior_highly_composite,
                   "Multiplies the primes of the largest critical values log(1 + 1/k) / log p, in order."),
+        listed(705, 1, 1000000, superior_highly_composite_primes,
+                  "Lists the primes of the largest critical values log(1 + 1/k) / log p, in order."),
         listed(4490, 1, 30000, colossally_abundant,
                   "Multiplies the primes of the largest critical values log(1 + 1/(p + ... + p^k)) / log p, in order."),
         // FF-2
+        by_sweep(1092, 1000000, 1, twin_prime_powers, "Counts the primes of each number block by block, with a sieve."),
         by_sweep(7304, 20000000, 1, sphenic, "Factors the numbers block by block with a sieve, and counts the primes."),
         by_sweep(8367, 10000000, 1, rough_composite,
                  "Factors the numbers block by block with a sieve, and keeps the composite ones with no prime below 17."),

@@ -43,14 +43,21 @@ struct Published {
 
 class Engine {
 public:
+    Engine() = default;
+    Engine(const Engine &) = delete;  // the sequences in the tables find each other through it
+    Engine &operator=(const Engine &) = delete;
     vector<string> missing_files(int id) const;
     void add_file(const string &path, const string &text);  // throws std::runtime_error if the text isn't valid
     const Published *published(int id) const;               // nullptr if unknown
     const NativeSequence *sequence(int id) const;           // nullptr if there is no algorithm, or its file is missing
+    // The sequence and all those that it is calculated from, directly or not. Throws if there is a circle.
+    vector<const NativeSequence *> calculated_from(int id) const;
     vector<int> available() const;                          // every sequence it can compute with the files so far
 
 private:
     void add_terms(const string &text);
+    struct Walk;
+    void walk(int id, Walk &found) const;
 
     set<string> files;  // paths added so far
     map<int, NativeSequence> from_tables;
@@ -76,10 +83,12 @@ private:
     Num compute(const Num &n);
     Outcome judge(const Num &n);
     string explain(const Answer &answer, const Num &n) const;
+    string explain_unproven() const;
 
     const Engine &engine;
     int id;
     const NativeSequence *native;  // nullptr if there is no algorithm for it
+    bool proven = true, from_oeis = false;  // also of the sequences that it is calculated from
     Limits limits;
     ComputeOne several;  // computes one term after the other
     bool asked = false;  // was there a term before this one?

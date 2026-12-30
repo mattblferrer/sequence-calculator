@@ -3,6 +3,9 @@
 // What the calculation of a formula remembers. In a sum over k, or in several terms in a row, the next binomial
 // coefficient, factorial or power is often a few small factors away from the last one. Only for formulas.cpp.
 
+#include <map>
+#include <unordered_map>
+
 #include "native/native.hpp"
 
 class LastFactorial {
@@ -45,4 +48,25 @@ private:
     bool first_kind;
     ll row = -1;            // which n it is for
     vector<BigInt> values;  // for k = 0, 1, ..., but not always up to n
+};
+
+// The terms of other sequences, such as in sum(k=1,n,A000040(k)). Once many were asked for, it calculates a list of them.
+class OtherTerms {
+public:
+    explicit OtherTerms(FindSequence find = find_native): find(std::move(find)) {}
+    Num at(int id, ll index, Limits &limits);
+    const NativeSequence &sequence(int id);  // throws if it isn't native
+
+private:
+    static constexpr size_t MOST_REMEMBERED = 200000;  // terms of one sequence, besides the list
+    struct Terms {
+        const NativeSequence *sequence = nullptr;
+        ll asked = 0;
+        vector<Num> listed;  // from the offset on
+        map<ll, Num> others;
+    };
+    Terms &terms_of(int id);
+
+    FindSequence find;
+    unordered_map<int, Terms> terms;
 };
