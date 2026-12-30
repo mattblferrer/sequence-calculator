@@ -215,6 +215,19 @@ def test_larger():
         assert after[id][:3] + after[id][4:] == [str(cell) for cell in row[:3] + row[4:]], (id, after[id])
 
 
+def test_factor_names():
+    for text, expected in (
+        ("%F a(n) = sopf(prime(n) - 3).", "A008472(A000040(n)-3)"),
+        ("%F a(n) = sopfr(n) + usigma(n) + pod(n).", "A001414(n)+A034448(n)+A007955(n)"),
+        ("%F a(n) = PrimeNu(n) + PrimeOmega(n) + CarmichaelLambda(n).",
+         "A001221(n)+A001222(n)+A002322(n)"),
+        ("%F a(n) = issquarefree(n) + isprime(n).", "A008966(n)+A010051(n)"),
+        ("%F a(n) = CatalanNumber(n).", "A000108(n)"),
+    ):
+        found = suggestions(entry("%N test", "%O 1,1", "%S 1,2,3", text))
+        assert expected in found, (text, expected, found)
+
+
 def main():
     for name, test in list(globals().items()):
         if name.startswith("test_"):

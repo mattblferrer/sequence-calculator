@@ -88,8 +88,11 @@ SIGNED_STIRLING = {"Stirling1", "stirling1", "s"}  # with the signs (-1)^(n-k)
 SEQUENCES = {"prime": "A000040", "Prime": "A000040", "sigma": "A000203", "phi": "A000010", "EulerPhi": "A000010",
              "totient": "A000010", "mu": "A008683", "moebius": "A008683", "Moebius": "A008683", "MoebiusMu": "A008683",
              "tau": "A000005", "d": "A000005", "numdiv": "A000005", "DivisorSigma0": "A000005", "omega": "A001221",
-             "bigomega": "A001222", "Catalan": "A000108", "Bell": "A000110", "pi": "A000720", "PrimePi": "A000720",
-             "lpf": "A020639", "gpf": "A006530", "rad": "A007947", "core": "A007913"}
+             "PrimeNu": "A001221", "bigomega": "A001222", "PrimeOmega": "A001222", "Catalan": "A000108",
+             "CatalanNumber": "A000108", "Bell": "A000110", "pi": "A000720", "PrimePi": "A000720",
+             "lpf": "A020639", "gpf": "A006530", "rad": "A007947", "core": "A007913",
+             "sopf": "A008472", "sopfr": "A001414", "CarmichaelLambda": "A002322", "usigma": "A034448",
+             "pod": "A007955", "issquarefree": "A008966", "isprime": "A010051"}
 CONSTANTS = {"Pi": "pi", "pi": "pi", "e": "exp(1)", "E": "exp(1)"}
 LETTERS = "kj"  # the indices of sums in the language
 

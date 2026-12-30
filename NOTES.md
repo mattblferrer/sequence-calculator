@@ -954,6 +954,21 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A007691 multiply-perfect numbers | the b-file goes to 10^300 |
   | A015705 odd n with phi(n) sigma(n) a square | the b-file goes to 5.5 x 10^8: a sweep takes 24 seconds |
 
+### Formulas across all batches
+
+- **1,845 of the 12,201 to do in FF** are in `formulas.txt` (98,477 bytes), from running `scripts/formulas.py` across
+  all 126 batches (closed-form formulas only, skipping compiled-in `FF-1` and `FF-2` sequences).
+- **Reader additions (`scripts/oeis_closed_forms.py`):** added native sequence names commonly used in divisor and factor
+  entries: `PrimeNu` (A001221), `PrimeOmega` (A001222), `CatalanNumber` (A000108), `sopf` (A008472), `sopfr` (A001414),
+  `CarmichaelLambda` (A002322), `usigma` (A034448), `pod` (A007955), `issquarefree` (A008966), and `isprime` (A010051).
+- **Work accounting (`src/native/divisors.cpp`, `src/native/primes.cpp`):** `factorize()` and the Miller-Rabin helpers
+  (`is_it_prime`, `prime_after`, `index_if_prime`) previously did not tick `Limits` for trial division or `is_prime()`,
+  causing `find_largest` in `fit_formula` to overestimate `largest` on sums over `phi(k)` or `isprime(k)` (such as
+  `A049690` and `A063960`) and stall worker threads. Ticking `Limits` for trial division, `is_prime()`, and Pollard's
+  rho steps brought those sums to realistic bounds and kept all worker threads balanced.
+- **Left out:** 5,895 suggested formulas didn't match the terms, 4,297 entries had no readable formula for `a(n)`, 141
+  took too much work, 22 matched only the first terms, and 1 had too few terms to compare with.
+
 ## Digit functions
 
 - **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of

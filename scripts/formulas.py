@@ -39,7 +39,7 @@ from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
-FAMILIES = {"formulas": False, "recurrences": True}  # can a formula have earlier terms?
+FAMILIES = {"formulas": False, "recurrences": True, "factor-functions": False}  # can a formula have earlier terms?
 TOO_MUCH = "too much work"  # as fit_formula says it
 GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
 
@@ -112,9 +112,14 @@ def main():
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
     if family not in FAMILIES:
-        sys.exit("only FM and RC are formulas for a(n)")
+        sys.exit("only FM, RC and FF are supported by formulas.py")
+    ledger = families.read_ledger()
+    in_tables = {int(row["sequence"][1:]) for path in sorted(OUTPUT.glob("*.csv"))
+                 for row in csv.DictReader(path.open(encoding="utf-8"))}
+    # Keep compiled-in sequences (native in the ledger and not in web/data/tables/) out of the tables
+    compiled_in = {id for id, row in ledger.items() if row.status == "native" and id not in in_tables}
     wanted = lambda row: row.family == family and batch in (None, row.batch)
-    ids = {id for id, row in families.read_ledger().items() if wanted(row)}
+    ids = {id for id, row in ledger.items() if wanted(row) and id not in compiled_in}
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 

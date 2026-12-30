@@ -240,7 +240,7 @@ Source read_source(istringstream &in) {
 }
 
 Num apply_digit_op(const Num &x, const string &op, ll base, ll p1, ll p2, Limits &limits) {
-    if (x < Num(0)) throw runtime_error("negative input to digit op");
+    if (x < Num(0)) throw EvalError(Failure::NotAvailable, "negative input to digit op");
     if (op == "droot") {
         if (x.is_zero()) return 0;
         return (x - 1) % (base - 1) + 1;
@@ -500,7 +500,7 @@ Num nth_palindrome(ll idx, ll base, ll first_digit, Limits &limits) {
             }
             idx -= power;
             if (len % 2 == 0) {
-                if (power > LLONG_MAX / base) throw runtime_error("palindrome index overflow");
+                if (power > LLONG_MAX / base) throw EvalError(Failure::TooLarge, "palindrome index overflow");
                 power *= base;
             }
         }
@@ -516,7 +516,7 @@ Num nth_palindrome(ll idx, ll base, ll first_digit, Limits &limits) {
         }
         idx -= count;
         if (len % 2 == 0) {
-            if (power > LLONG_MAX / base) throw runtime_error("palindrome index overflow");
+            if (power > LLONG_MAX / base) throw EvalError(Failure::TooLarge, "palindrome index overflow");
             power *= base;
         }
     }
@@ -746,14 +746,14 @@ NativeSequence filter_sequence(ll offset, istringstream &in) {
         constexpr ll MAX_SCAN = 1000000;
         if (src_kind == "n") {
             for (ll v = 0; (ll)all.size() < need; v++) {
-                if (v > MAX_SCAN) throw runtime_error("filter range exceeded");
+                if (v > MAX_SCAN) throw EvalError(Failure::TooLarge, "filter range exceeded");
                 limits.tick(1);
                 if (match(v)) all.push_back(v);
             }
         }
         else if (src_kind == "pos") {
             for (ll v = 1; (ll)all.size() < need; v++) {
-                if (v > MAX_SCAN) throw runtime_error("filter range exceeded");
+                if (v > MAX_SCAN) throw EvalError(Failure::TooLarge, "filter range exceeded");
                 limits.tick(1);
                 if (match(v)) all.push_back(v);
             }
@@ -761,7 +761,7 @@ NativeSequence filter_sequence(ll offset, istringstream &in) {
         else if (src_kind == "lin") {
             const ll max_k = min(MAX_SCAN, (LLONG_MAX - max(0LL, b)) / a);
             for (ll k = 0; (ll)all.size() < need; k++) {
-                if (k > max_k) throw runtime_error("filter range exceeded");
+                if (k > max_k) throw EvalError(Failure::TooLarge, "filter range exceeded");
                 limits.tick(1);
                 const ll v = a * k + b;
                 if (v >= 0 && match(v)) all.push_back(v);
@@ -769,7 +769,7 @@ NativeSequence filter_sequence(ll offset, istringstream &in) {
         }
         else if (src_kind == "tri") {
             for (ll k = 1; (ll)all.size() < need; k++) {
-                if (k > MAX_SCAN) throw runtime_error("filter range exceeded");
+                if (k > MAX_SCAN) throw EvalError(Failure::TooLarge, "filter range exceeded");
                 limits.tick(1);
                 const ll v = k * (k + 1) / 2;
                 if (match(v)) all.push_back(v);
@@ -777,7 +777,7 @@ NativeSequence filter_sequence(ll offset, istringstream &in) {
         }
         else if (src_kind == "sq") {
             for (ll k = 0; (ll)all.size() < need; k++) {
-                if (k > MAX_SCAN) throw runtime_error("filter range exceeded");
+                if (k > MAX_SCAN) throw EvalError(Failure::TooLarge, "filter range exceeded");
                 limits.tick(1);
                 const ll v = k * k;
                 if (match(v)) all.push_back(v);

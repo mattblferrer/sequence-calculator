@@ -221,7 +221,7 @@ def also_prime(name):
         for _ in range(int(match[1])):
             at = step.replace("x", f"({at})")
             if (short := polynomial(at, "p")) and len(short) == 2:
-                at = f"{short[1]}*p{short[0]:+}" if short[0] else f"{short[1]}*p"
+                at = f"{short[1]}*p{'+' if short[0] > 0 else ''}{short[0]}" if short[0] else f"{short[1]}*p"
             search += f"; prime {at}"
         yield search
 
