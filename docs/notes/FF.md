@@ -102,7 +102,7 @@
 
 ## PARI programs, and sums over the prime factors (P9.5.5)
 
-- **5,162 of the 12,201 to do in FF** now have a formula, instead of 1,845. 1,453 of them are about the prime factors of n
+- **5,159 of the 12,201 to do in FF** now have a formula, instead of 1,845. 1,453 of them are about the prime factors of n
   and their exponents, which P9.5.5 is for. The others are mostly about divisors, gcds and phi, so P9.5.6, P9.5.7 and P9.5.14
   have less left to do: look at the sequences that are still open first.
 - **Four functions in the formula language:** `sumprimes(x,y)`, `prodprimes(x,y)`, `maxprimes(x,y)` and `minprimes(x,y)`
@@ -133,4 +133,5 @@
   | 2,887 | Nothing that can be read: only words or Mathematica, or programs with `while`, helpers that call themselves, `Mod`, `znorder`, `polcyclo`, `istotient` or `invphi` |
   | 402 | Too much work, such as the factors of 2^n - 1 and of Fibonacci numbers, or searches that go far |
   | 35 | Only right for the first terms |
+  | 3 | A063667, A120610 and A398751 fit, but `check_native` takes about a minute or more for a part of their b-files, which is its limit |
   | 2 | A082734 needs too many given terms, and A094505 has too few to compare with |

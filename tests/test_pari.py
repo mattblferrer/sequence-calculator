@@ -121,6 +121,8 @@ def test_script():
                (999993, entry("a(n) = my(f=factor(n)); sum(i=1, #f~, f[i,1] + f[i,2])", ",".join(map(str, values[:40]))))]
     lines, left_out = rows_for(sys.argv[1], entries, all_kinds)
     assert [id for id, _ in lines] == [999991, 999992] and list(left_out) == [999993], (lines, left_out)
+    slow = min(formulas.TOO_SLOW_TO_CHECK)
+    assert rows_for(sys.argv[1], [(slow, entries[0][1])], all_kinds) == ([], {slow: "takes too long to check"})
     with tempfile.TemporaryDirectory() as name:
         write_table(Path(name) / "tables", lines, stays=lambda row: True)
         for id, n, expected in (("A999991", 200, values[199]), ("A999992", 20, cubefull[19])):

@@ -43,6 +43,9 @@ from recurrences import OUTPUT, csv_line, longer_list, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
 TOO_MUCH = "too much work"  # as fit_formula says it
+# The formulas for these give every known term, but check_native takes about a minute or more for a part of them, which is
+# its time limit. They are left out after the fit, so that the kept answers of fit_formula stay the same.
+TOO_SLOW_TO_CHECK = {63667, 120610, 398751}
 GROUP = 400  # sequences for one run of fit_formula, which shows how far it is
 AT_ONCE = 2  # runs at the same time, because each has to wait for the slowest of its sequences
 
@@ -100,7 +103,9 @@ def rows_for(tool, entries, read=closed_forms, native=lambda id: False):
 def add_rows(group, answers, lines, left_out):
     """Adds the lines for the sequences with a formula, and says why the others have none"""
     for (id, offset, terms, _), answer in zip(group, answers, strict=True):
-        if answer[0] == "fits":
+        if answer[0] == "fits" and id in TOO_SLOW_TO_CHECK:
+            left_out[id] = "takes too long to check"
+        elif answer[0] == "fits":
             _, _, before, largest, formula = answer
             first = " ".join(map(str, terms[:int(before)]))
             lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
