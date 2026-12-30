@@ -1293,7 +1293,7 @@ So what is still open in CD and CF is for P9.13 to P9.15, or is in one of the li
   | A001265, A001269, A001270, A001271 | Prime factors of 2^n - 1, 2^n + 1, 10^n - 1 and 10^n + 1. The b-files need full factorizations of numbers whose factors have up to 135 digits |
   | A001009 | Normalized Latin rectangles. The b-file goes to row 12, which is a research calculation |
 
-- **The pass for formulas (P9.8.2): 7,633 of the other 26,666.** `scripts/oeis_triangles.py` reads closed forms, sums and
+- **The pass for formulas (P9.8.2): 7,634 of the other 26,666.** `scripts/oeis_triangles.py` reads closed forms, sums and
   recurrences for T(n,k) from the names, formulas, and the Mathematica, PARI and Maple lines. `fit_triangle` tries each with
   the layouts that the entry suggests, and keeps the one that gives every known term, also of the b-file. About 1,500 of them
   are recurrences.
