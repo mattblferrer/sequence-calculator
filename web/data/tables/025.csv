@@ -23,6 +23,7 @@ A025171,0,recurrence,proven,-2 -16,1 -2,
 A025172,0,recurrence,proven,2 -9,1 1,
 A025173,0,recurrence,proven,4 -22 36 -81,0 1 -5 -42,
 A025174,0,formula,,1000000,,"binomial(3*n-1,n-1)"
+A025177,0,triangle,,rows 0 0 2*n 200000,1 1 0,"T(n-1,k-2)+T(n-1,k-1)+T(n-1,k)"
 A025190,0,recurrence,proven,34 -395 1682 -1320,1 34 761 14126,
 A025192,0,recurrence,proven,3,1 2,
 A025201,1,formula,,,0,floor(n*log(n)-n+log(2*pi*n)/2)
@@ -82,9 +83,15 @@ A025445,0,recurrence,proven,16 -89 206 -168,1 16 167 1454,
 A025467,0,recurrence,proven,17 -98 232 -192,1 17 191 1813,
 A025470,0,recurrence,proven,18 -107 258 -216,1 18 217 2238,
 A025523,1,formula,,10000,,"1+sum(k=2,n,a(floor(n/k)))"
+A025527,1,formula,,200000,,A000142(n)/A003418(n)
+A025537,0,formula,,3000,,"A003418(n)*sum(k=1,n+1,1/A002944(k))"
+A025538,0,formula,,3000,,"A003418(n)*sum(k=1,n+1,(-1)^(k+1)/A002944(k))"
 A025551,0,recurrence,proven,12 -27,1 6,
+A025558,1,formula,,2000000,,n/(n+1)*A003418(n+1)
+A025564,0,triangle,,rows 0 0 2*n 200000,1 1 2,"T(n-1,k-2)+T(n-1,k-1)+T(n-1,k)"
 A025577,1,series,,0 1 0 2000,,x/(1-x)*sqrt((1+x)/(1-3*x))
 A025579,1,recurrence,proven,3,1 2 4,
+A025581,0,triangle,,rows 0 0 n,,n-k
 A025592,0,recurrence,proven,22 -166 468 -113 -1066 184 192,1 7 73 687 6433 59671 550873,
 A025593,0,recurrence,proven,21 -144 302 355 -1179 -882 376 192,1 0 7 42 325 2564 21203 181070,
 A025594,0,recurrence,proven,21 -144 302 355 -1179 -882 376 192,0 1 6 43 324 2565 21202 181071,

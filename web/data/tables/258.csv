@@ -37,6 +37,8 @@ A258148,-1,constant,,,,(2-3*sqrt(3)/pi)/6
 A258160,0,recurrence,proven,1 1,16 8,
 A258161,0,formula,,15,,2^F(2*n)
 A258169,0,formula,,12,1 2,a(n-1)^4/a(n-2)
+A258170,0,triangle,,rows 0 0 n 1500000,,"if(and(n=0,k=0),0,sum(j=0,k,(-1)^(k-j)*binomial(k,j)*(sumdiv(m,n,A000010(m)*j^(n/m))))/k!)"
+A258171,0,formula,,2000,0,"sumdiv(k,n,A000010(k)*A000110(n/k))"
 A258196,0,series,,0 1 0 500000,,"theta(-x^2,-(-x^2)^2)*theta(-x^3,-x^3)"
 A258210,0,series,,0 1 0 100000,,"theta(-x,-(-x)^2)*theta(-x^2,-(-x^2)^2)*theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2)"
 A258228,0,series,,0 1 0 100000,,"theta(x,-x^2)*theta(-x^2,-(-x^2)^2)*theta(x^3,x^3)/theta(x^3,-(x^3)^2)"
@@ -82,10 +84,13 @@ A258403,1,constant,,,,5/2*sqrt((5-sqrt(5))/2)
 A258407,0,constant,,,,2*pi/cosh(sqrt(7)*pi/2)
 A258408,0,constant,,,,4*pi*sqrt(3/11)*sinh(sqrt(11)*pi/6)/(2*cosh(sqrt(11)*pi/3)-1)
 A258414,0,constant,,,,pi^2/(6*sqrt(3))
+A258415,1,triangle,,up 1 1 7000000000000,,(2+2^(n-1)*(6*k-3+2*(-1)^n))/3
 A258428,0,constant,,,,arctan(1/e)
+A258434,1,formula,,,,n^2-A000010(n)
 A258439,0,recurrence,proven,0 5 0 -6,1 1 3 2,
 A258440,1,recurrence,proven,2 0 -1 -1 0 2 -1,3 11 25 49 84 132 196,
 A258441,1,recurrence,proven,39203 -39203 1,24486 959892121 37629690894906,
+A258448,0,automaton,,2d 813 on,,
 A258451,0,formula,,15000000,3,"1+a(n-1)/gcd(a(n-1),n)"
 A258453,1,series,,0 1 0 1000000,,"sum(n=1,x^((n^2+n)/2)/(1+x^n))"
 A258500,1,constant,,,,"solve(sqrt(x)^3-(3/2)^x,7.4)"
@@ -93,6 +98,8 @@ A258501,1,constant,,,,"solve(sqrt(x)^5-(5/2)^x,2.9)"
 A258502,1,constant,,,,"solve(sqrt(x)^7-(7/2)^x,2.1)"
 A258503,2,constant,,,,"root(64/27,81)^256"
 A258504,0,constant,,,,"root(27/64,64)^27"
+A258566,1,triangle,,rows 1 1 n 150000,1 3 2,"if(and(n=1,k=1),1,if(k=n,A000040(n-1)*T(n-1,n-1),A000040(n)*T(n-1,k)))"
+A258567,1,formula,,1000000000,,A020639(A001694(n))
 A258582,0,recurrence,proven,4 -6 4 -1,0 5 30 91,
 A258587,0,series,,0 1 0 500000,,"theta(-x,-x)*theta(x^2,x^10)"
 A258588,1,recurrence,proven,1 1 -1,1 11 16 22,
@@ -127,12 +134,15 @@ A258751,2,constant,,,,19*pi^5/240
 A258752,3,constant,,,,45/2*pi*zeta(5)+5/4*pi^3*zeta3
 A258753,3,constant,,,,-(-275/1344*pi^7-45/2*pi*zeta3^2)
 A258754,4,constant,,,,2835/4*pi*zeta(7)+315/8*pi^3*zeta(5)+133/32*pi^5*zeta3
+A258758,0,triangle,,rows 0 0 n 500000000000,1,"binomial(n+k-1,k)*binomial(2*n-1,n-k)"
 A258759,1,constant,,,,7*pi^3/108
 A258760,1,constant,,,,"6*sum(1/16*factorial(2*k)/(4^k*factorial(k))*(1/4)^k/((k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*factorial(k)),0)"
 A258761,2,constant,,,,"-(-24*sum(1/32*factorial(2*k)/(4^k*factorial(k))*(1/4)^k/((k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*(k+1/2)*factorial(k)),0))"
 A258764,0,series,,0 1 0 100000,,"theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)*theta(-x^3,(-x^3)^3)^2"
 A258770,0,series,,0 1 0 200000,,"theta(-x^2,-(-x^2)^2)^4*theta(-x^3,(-x^3)^3)"
 A258771,0,series,,0 1 0 200000,,"theta(-x,(-x)^3)*theta(x,x)^4"
+A258773,0,triangle,,rows 0 0 n 15000000000,,"(-1)^(n-k)*binomial(n,k)*k^n"
+A258774,1,formula,,,,1+A000203(n)+A000203(n)^2
 A258779,0,series,,0 1 0 200000,,"(theta(-x,-(-x)^2)*theta(x,x))^2"
 A258806,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 2 129 2188 16385 78126 279937 823544,
 A258807,1,recurrence,proven,6 -15 20 -15 6 -1,0 31 242 1023 3124 7775,
@@ -182,6 +192,8 @@ A258967,1,formula,,69,1 2 3,ceiling(sqrt(a(n-1)*a(n-2)*a(n-3)))
 A258969,0,series,,1 1 0 500,,1+reverse(integral(1/((2+x)*(1+x+x^2))))
 A258970,0,series,,1 1 0 500,,1+reverse(integral(1/(1+(1+x)^4)))
 A258971,0,series,,1 1 0 200,,1+reverse(integral(1/(1+(1+x)^5)))
+A258974,1,formula,,,,1+A000203(n)^2
+A258978,1,formula,,,,1+A000203(n)+A000203(n)^2+A000203(n)^3+A000203(n)^4
 A258983,0,constant,,,,3*1/6*pi^2*zeta3-11/2*zeta(5)
 A258984,0,constant,,,,zeta3^2-4/3*1/945*pi^6
 A258985,0,constant,,,,5*1/6*pi^2*zeta(5)+2*zeta3*1/90*pi^4-11*zeta(7)
@@ -191,5 +203,6 @@ A258988,0,constant,,,,17*zeta(7)-10*1/6*pi^2*zeta(5)
 A258989,0,constant,,,,25/12*1/945*pi^6-zeta3^2
 A258990,0,constant,,,,10*1/6*pi^2*zeta(5)+zeta3*1/90*pi^4-18*zeta(7)
 A258991,0,constant,,,,1/9450*pi^8/12
+A258993,1,triangle,,rows 1 0 n-1 2000000000000,,"binomial(n+k,n-k)"
 A258994,0,series,,1 1 0 200,,1+reverse(integral(1/(1+(1+x)^6)))
 A258998,0,multiplicative,,,0,-1 if p=2 and e%2=0; 1 if p>2 and e%2=0; 0

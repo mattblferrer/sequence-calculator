@@ -11,6 +11,7 @@ A251183,0,formula,,700,,"sum(k=0,n,binomial(n,k)*(-1)^(n-k)*(2^k+1)^k)"
 A251184,0,formula,,700,,"sum(k=0,n,binomial(n,k)*(2^k+3)^k)"
 A251185,1,series,,1 1 0 19,,"solve(A=x+x*A(-log(2-exp(x))),x)"
 A251260,0,recurrence,proven,0 2 1 0 -2 -2 0 1 2 0 -1,1 2 3 6 8 13 16 24 28 40 45,
+A251364,1,formula,,30000000000,,(A000040(n+1)+A000040(n+2))/2-A001414((A000040(n+1)+A000040(n+2))/2)
 A251366,1,recurrence,proven,8 7,79 695,
 A251367,1,recurrence,proven,24 49 -34,695 17969 464393,
 A251418,0,recurrence,proven,2 -1 0 0 0 0 1 -2 1,-2 -2 -1 0 1 2 3 5 6,
@@ -40,13 +41,17 @@ A251602,1,recurrence,proven,35 -35 1,1 19 637,
 A251610,1,recurrence,proven,2 -3 4 -3 2 -1,1 4 3 0 5 12,
 A251624,1,recurrence,proven,2703 -2703 1,278 752958 2034494038,
 A251625,1,recurrence,proven,2703 -2703 1,483 1304163 3523847043,
+A251630,1,triangle,,rows 0 1 n,,"n*(binomial(n+1,2)+(k-n))"
+A251636,0,triangle,,rows 1 1 n 200000,1 -1,"T(n-1,k-1)+2*T(n-1,k)"
 A251653,0,recurrence,proven,1 1 1 1 1,0 0 1 0 0,
 A251654,0,recurrence,proven,1 1 1 1,0 1 1 0,
 A251655,0,recurrence,proven,1 1 1 1,0 1 1 1,
 A251656,0,recurrence,proven,1 1 1 1,1 0 1 0,
 A251657,0,formula,,1500,,(2^n+3)^n
+A251658,1,formula,,5000,,"sum(k=1,n,binomial(n,k)*A000203(k)^(n-k))"
 A251659,0,series,,0 1 0 520,,"solve(A=A(x^2-x^3)/(1-x),1)"
 A251661,0,formula,,700,,"sum(k=0,n,binomial(n,k)*(2^k+3^k)^(n-k))"
+A251662,1,formula,,1000000,,"sumdiv(k,n,A008683(n/k)*binomial(3*(k-1),k-1)/(2*k-1))"
 A251663,0,series,,1 1 0 200,,"exp(3*x*solve(A=1+x*A^3,1)^2)/solve(A=1+x*A^3,1)"
 A251664,0,series,,1 1 0 200,,"exp(4*x*solve(A=1+x*A^4,1)^3)/solve(A=1+x*A^4,1)"
 A251665,0,series,,1 1 0 200,,"exp(5*x*solve(A=1+x*A^5,1)^4)/solve(A=1+x*A^5,1)"

@@ -1,6 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A230008,0,series,,1 1 0 1000,,(2*(sqrt(5)-2)*exp(sqrt(5)*x)+sqrt(5)-1)/((3*sqrt(5)-7)*exp(sqrt(5)*x)+2)
 A230018,1,recurrence,proven,4 -6 4 -1,7 41 129 298,
+A230049,0,triangle,,rows 0 0 n 30000,1,"binomial(k^3+n-k-1,n-k)"
 A230050,0,series,,0 1 0 100,,"sum(n=0,x^n/(1-x)^(n^3))"
 A230056,0,series,,1 1 0 2000,,(2+4*x-5*x^2)/(2*(1-x)^2)
 A230057,0,series,,0 1 0 100000,,"(3*theta(x^3,x^3)^4-theta(x,x)^4)/2"
@@ -63,11 +64,17 @@ A230366,1,formula,,100000000,,"sum(k=1,floor(n/2),k^2%n)"
 A230368,1,recurrence,proven,0 0 0 4 0 0 0 1 0 0 0 -4,1 1 1 5 1 1 1 15 1 1 1 65,
 A230388,0,formula,,500000,,"binomial(11*n,n)/(10*n+1)"
 A230390,0,formula,,700000,,"5*binomial(8*n+10,n)/(4*n+5)"
+A230435,0,triangle,,rows 0 0 n 50000000,,"sum(j=0,k,3^j*2^(n-j))"
 A230437,1,constant,,,,"root(2/(3-sqrt(2)),4)"
 A230442,0,series,,0 1 0 200000,,"theta(-x,-x)*theta(-x^2,-(-x^2)^2)^2"
+A230445,0,triangle,,rows 0 0 n 2000000000000,,3^k*2^(n-k)-1
 A230446,-1,series,,0 1 1 10000,,"theta(x,x)/theta(x,-x^2)*theta(-x^2,-x^2)/theta(-x^2,-(-x^2)^2)*theta(x^7,x^7)/theta(x^7,-(x^7)^2)*theta(-x^14,-x^14)/theta(-x^14,-(-x^14)^2)"
+A230447,0,triangle,,rows 0 0 n 300000,,"sum(j=0,floor(k/2),(sum(m=0,(n-k+j),(-1)^(m+(n-k+j))*binomial(m+(n-j)-(n-k+j)+1,m))))"
+A230449,0,triangle,,rows 0 0 n 300000,,"sum(j=0,floor(k/2),(sum(m=0,(k-2*j),(-1)^(m+(k-2*j))*binomial(m+(k-j+n-k)-(k-2*j)+1,m))))"
 A230462,1,recurrence,proven,1 0 0 0 0 1 -1,1 11 13 17 19 29 31,
+A230476,1,formula,,200000,,"sum(k=1,n,A000005(8*k+1)-A000005(2*k+1))"
 A230480,2,constant,,,,pi^2+6*pi+1
+A230501,1,formula,,500000,,"floor(sum(k=1,n,A000005(k))/n)"
 A230534,0,series,,0 1 0 10000,,"theta(x,x)/theta(x^2,(x^2)^3)^2*(theta(x,x)-theta(x^2,x^2))/(2*x)"
 A230535,1,series,,0 1 0 20000,,"x*(theta(-x,-x^7)/theta(-x^3,-x^5))^2"
 A230536,-1,series,,0 1 1 20000,,"theta(-x^5,-x^7)/theta(-x,-x^11)"
@@ -87,6 +94,8 @@ A230629,0,formula,,,0,(1+a(floor(n/2)))%3
 A230630,1,formula,,,0,(1+a(floor(n/2)))%3
 A230664,1,formula,,2000000,,floor(3^n/n^2)
 A230682,0,series,,0 1 0 230,,"sum(n=0,x^n*product(k=1,n,(k^2+x)/(1+k^2*x)))"
+A230696,0,triangle,,rows 0 0 n 150000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),1,2*T(n-1,k-1)+(2*n-3)^2*T(n-2,k)))"
+A230698,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),1,if(or(k>n,k<0),0,T(n-1,k-1)+n*T(n-2,k))))"
 A230723,1,recurrence,proven,3 0 -7 3 6 0 -6 -3 7 0 -3 1,0 1 6 25 87 238 575 1228 2425 4446 7734 12806,
 A230740,0,series,,0 1 0 260,,"sum(n=0,x^n*product(k=1,n,(k*(k+1)/2+x)/(1+k*(k+1)/2*x)))"
 A230741,0,series,,0 1 0 400,,"sum(n=0,x^n*(n+x)^n/(1+n*x)^n)"

@@ -16,11 +16,25 @@ A280091,1,fraction,,Pierce 0,,((e^2-1)/(e^2+1))
 A280092,0,fraction,,Pierce 0,,tan(1)
 A280093,0,fraction,,Pierce 0,,1/((e^2-1)/(e^2+1))
 A280094,0,fraction,,Pierce 0,,1/tan(1)
+A280099,0,automaton,,2d 334 x_in_bin,,
 A280100,0,formula,,50000,,4^(2*n)*(n!)^3*(n+1)!
 A280111,1,recurrence,proven,39 -39 1,1 58 2221,
 A280112,1,recurrence,proven,39 -39 1,1 19 703,
 A280113,1,recurrence,proven,1443 -1443 1,1 1711 2467531,
+A280137,0,automaton,,2d 237 x_in_bin,,
+A280138,0,automaton,,2d 237 x_out_bin,,
+A280139,0,automaton,,2d 237 x_in_dec,,
+A280140,0,automaton,,2d 237 x_out_dec,,
+A280141,0,automaton,,2d 241 x_in_bin,,
+A280142,0,automaton,,2d 241 x_out_bin,,
+A280143,0,automaton,,2d 241 x_in_dec,,
+A280144,0,automaton,,2d 241 x_out_dec,,
+A280145,0,automaton,,2d 243 x_in_bin,,
+A280146,0,automaton,,2d 243 x_out_bin,,
+A280147,0,automaton,,2d 243 x_in_dec,,
+A280148,0,automaton,,2d 243 x_out_dec,,
 A280154,0,recurrence,proven,1 1,10 5,
+A280165,0,automaton,,2d 334 x_out_bin,,
 A280166,0,recurrence,proven,0 2 0 -1,1 -1 4 -3 8,
 A280167,0,recurrence,proven,0 2 0 -1,1 -1 3 -3 6,
 A280173,0,recurrence,proven,2 1 -2,1 7 10,
@@ -44,6 +58,8 @@ A280243,0,series,,0 1 0 20000,,"sum(n=2,floor(1/A001221(n))*x^n)^3"
 A280261,0,recurrence,proven,0 1 0 -1,0 1 -1 0,
 A280263,0,series,,0 1 0 20000,,"product(n=1,(1+x^(n^3))/(1-x^(n^3)))"
 A280264,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)/(1+x^(n^3)))"
+A280265,0,triangle,,rows 0 0 4,,"(if(k=0,2+1,if(k=1,n+2,if(k=2,n*2,if(k=3,n^2,if(and(k=4,2=2),n^n,0))))))"
+A280267,0,triangle,,rows 0 0 3 700000,,"(if(k=0,n+1,if(k=1,n+n,if(k=2,n*n,if(k=3,n^n,if(and(k=4,n=2),n^n,0))))))"
 A280276,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)/(1-x^(n^2)))"
 A280277,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)/(1-x^(n^3)))"
 A280278,0,series,,0 1 0 10000,,"product(n=1,(1+x^(n^3))/(1-x^n))"
@@ -54,14 +70,40 @@ A280304,0,recurrence,proven,4 -6 4 -1,0 24 84 198,
 A280305,1,formula,,70000,,(n^(2*n)-(n-1)^(2*n))/(2*n-1)
 A280308,0,recurrence,proven,1 1 1,3 4 5,
 A280328,0,series,,0 1 0 20000,,"theta(-x,-(-x)^2)^3*theta(-x^2,-(-x^2)^2)*(theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2))^3"
+A280329,0,automaton,,2d 246 x_in_bin,,
+A280330,0,automaton,,2d 246 x_out_bin,,
+A280331,0,automaton,,2d 246 x_in_dec,,
+A280332,0,automaton,,2d 246 x_out_dec,,
+A280334,0,automaton,,2d 249 x_in_bin,,
+A280335,0,automaton,,2d 249 x_out_bin,,
+A280336,0,automaton,,2d 249 x_in_dec,,
+A280337,0,automaton,,2d 249 x_out_dec,,
 A280339,0,series,,0 1 0 20000,,"theta(-x^4,-x^4)^2*(theta(-x^4,-x^4)/theta(-x^4,-(-x^4)^2))^2*theta(x,-x^2)^2"
 A280340,0,formula,,1000,1 1,a(n-1)+10^n*a(n-2)
+A280342,0,digit,,map seq 3418 0 sum 10 1,,
 A280344,0,recurrence,proven,3 -3 1,0 12 30 56,
 A280345,0,recurrence,proven,2 1 -2,3 7 12,
+A280365,0,automaton,,2d 278 x_in_bin,,
 A280366,0,series,,0 1 0 20000,,"product(n=1,(1+x^(n*(n+1)/2))/(1-x^(n*(n+1)/2)))"
+A280367,0,automaton,,2d 259 x_in_bin,,
+A280368,0,automaton,,2d 259 x_out_bin,,
+A280369,0,automaton,,2d 259 x_in_dec,,
+A280370,0,automaton,,2d 259 x_out_dec,,
+A280371,0,automaton,,2d 260 x_in_bin,,
+A280372,0,automaton,,2d 260 x_out_bin,,
+A280373,0,automaton,,2d 260 x_in_dec,,
+A280374,0,automaton,,2d 260 x_out_dec,,
 A280375,1,series,,0 1 0 1000000,,"sum(n=1,n^3*x^(n^2)/(1-x^n))"
 A280384,0,series,,0 1 0 20000,,"theta(x,-x^2)^3*theta(-x^2,-(-x^2)^2)*(theta(x^3,x^3)/theta(x^3,-(x^3)^2))^3"
 A280385,1,formula,,1000000,,"sum(k=1,n,A000040(k)^2*floor(n/A000040(k)))"
+A280410,0,automaton,,2d 261 x_in_bin,,
+A280411,0,automaton,,2d 261 x_out_bin,,
+A280412,0,automaton,,2d 261 x_in_dec,,
+A280413,0,automaton,,2d 262 x_in_bin,,
+A280414,0,automaton,,2d 262 x_out_bin,,
+A280415,0,automaton,,2d 262 x_in_dec,,
+A280416,0,automaton,,2d 262 x_out_dec,,
+A280420,0,formula,,20,,A007955(A000142(n))
 A280421,0,series,,0 1 0 10000,,"product(n=1,(1+x^(n*(n+1)/2))/(1-x^n))"
 A280422,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)/(1-x^(n*(n+1)/2)))"
 A280423,0,series,,0 1 0 10000,,"product(n=1,(1+x^(n*(n+1)))/(1-x^n))"
@@ -71,12 +113,36 @@ A280429,1,recurrence,proven,1 0 5 -5 0 -8 8 0 4 -4,1 2 3 5 7 9 17 21 25 51,
 A280451,0,series,,0 1 0 10000,,"product(n=1,product(k=1,1+x^(k*n^2)))"
 A280452,0,series,,0 1 0 20000,,"product(n=1,product(k=1,1+x^(k^2*n^2)))"
 A280453,0,series,,0 1 0 10000,,"product(n=1,product(k=1,1/(1-x^(k^2*n^2))))"
+A280459,0,automaton,,2d 267 x_in_bin,,
+A280460,0,automaton,,2d 267 x_out_bin,,
+A280461,0,automaton,,2d 267 x_in_dec,,
+A280462,0,automaton,,2d 267 x_out_dec,,
+A280463,0,automaton,,2d 270 x_in_bin,,
+A280464,0,automaton,,2d 270 x_out_bin,,
+A280465,0,automaton,,2d 270 x_in_dec,,
+A280467,0,automaton,,2d 270 x_out_dec,,
+A280470,0,triangle,,rows 0 0 n 10000000,,"sum(j=0,k,binomial(k,j)*A000108(n-j))"
 A280523,1,recurrence,proven,5 -8 5 -1,1 3 10 30,
+A280524,0,automaton,,2d 278 x_out_bin,,
+A280525,0,automaton,,2d 278 x_in_dec,,
+A280526,0,automaton,,2d 278 x_out_dec,,
+A280527,0,automaton,,2d 283 x_in_bin,,
+A280528,0,automaton,,2d 283 x_out_bin,,
+A280529,0,automaton,,2d 283 x_in_dec,,
+A280530,0,automaton,,2d 283 x_out_dec,,
 A280533,1,constant,,,,14*sin(pi/14)
 A280540,0,series,,0 1 0 10000,,"product(n=1,1/(1-x^n)^(n*A000005(n)))"
 A280541,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)^(n*A000005(n)))"
 A280556,0,formula,,200000,,(n-1)*(n+2)!+2
 A280560,0,recurrence,proven,-1,1 -2,
+A280561,0,automaton,,2d 286 x_in_bin,,
+A280562,0,automaton,,2d 286 x_out_bin,,
+A280563,0,automaton,,2d 286 x_in_dec,,
+A280564,0,automaton,,2d 286 x_out_dec,,
+A280565,0,automaton,,2d 291 x_in_bin,,
+A280566,0,automaton,,2d 291 x_out_bin,,
+A280567,0,automaton,,2d 291 x_in_dec,,
+A280568,0,automaton,,2d 291 x_out_dec,,
 A280569,0,recurrence,proven,0 0 0 0 -1,1 -1 1 -1 1 -2,
 A280570,1,series,,1 1 0 100,,"solve(A=x+4*compose(integral(A),(A+3*x)/4),0)"
 A280571,1,series,,1 1 0 20,,"solve(A=(-x)/3+4/3*reverse(x-integral(3*A)),0)"
@@ -84,7 +150,19 @@ A280572,1,series,,1 1 0 100,,"solve(A=x+5*compose(integral(A),(A+4*x)/5),0)"
 A280573,1,series,,1 1 0 100,,"solve(A=x+5*compose(integral(A),(2*A+3*x)/5),0)"
 A280574,1,series,,1 1 0 20,,"solve(A=x+5*compose(integral(A),(3*A+2*x)/5),0)"
 A280575,1,series,,1 1 0 20,,"solve(A=x+5*compose(integral(A),(4*A+x)/5),0)"
+A280580,0,triangle,,rows 0 0 n 500000000000,,"binomial(2*n,2*k)*A000108(n-k)"
+A280581,1,formula,,,,A007955(A000203(n))
+A280582,1,formula,,200,,A007955(A007955(n))
+A280583,1,formula,,,,A007955(A000005(n))
 A280585,1,constant,,,,8*sin(pi/8)
+A280606,0,automaton,,2d 294 x_in_bin,,
+A280607,0,automaton,,2d 294 x_out_bin,,
+A280608,0,automaton,,2d 294 x_in_dec,,
+A280610,0,automaton,,2d 294 x_out_dec,,
+A280612,0,automaton,,2d 297 x_in_bin,,
+A280613,0,automaton,,2d 297 x_out_bin,,
+A280614,0,automaton,,2d 297 x_in_dec,,
+A280615,0,automaton,,2d 297 x_out_dec,,
 A280618,0,series,,0 1 0 500000,,"sum(n=1,x^(n^3))^2"
 A280620,1,series,,1 1 0 500,,reverse(integral(1/((1+x^2)^(1/2)*(1+x^3)^(2/3))))
 A280625,1,series,,1 2 -1 200,,reverse(integral(1/((1+x^2)^(1/2)*(1+x^4)^(3/4))))
@@ -96,6 +174,7 @@ A280662,0,series,,0 1 0 10000,,"product(n=1,product(k=1,1/(1-x^(k*n^4))))"
 A280663,0,series,,0 1 0 10000,,"product(n=1,product(k=1,1+x^(k*n^3)))"
 A280664,0,series,,0 1 0 10000,,"product(n=1,product(k=1,1+x^(k*n^4)))"
 A280666,0,series,,0 1 0 50000,,eta(x)^6/eta(x^6)
+A280690,1,formula,,3000000,,A000045(n)/A000045(A032742(n))
 A280718,0,series,,0 1 0 200000,,"sum(n=0,x^(n*(3*n-1)/2))^5"
 A280719,0,series,,0 1 0 100000,,"sum(n=0,x^(n*(2*n-1)))^6"
 A280722,0,constant,,,,"-solve(x*exp(x)-(-log(pi)/pi),-0.868016)/log(pi)"
@@ -110,6 +189,14 @@ A280794,0,series,,1 2 0 250,,(cosh(integral(2*exp(x^2)))+1)/2
 A280797,0,formula,,100000,,(n^n-1)*(n^n+1)/(n+1)
 A280819,1,constant,,,,12*sin(pi/12)
 A280822,0,series,,0 1 0 100000,,"theta(-x,-x)*theta(-x,-(-x)^2)^2*theta(-x^6,-(-x^6)^2)^3"
+A280833,0,automaton,,2d 299 x_in_bin,,
+A280834,0,automaton,,2d 299 x_out_bin,,
+A280835,0,automaton,,2d 299 x_in_dec,,
+A280836,0,automaton,,2d 299 x_out_dec,,
+A280837,0,automaton,,2d 302 x_in_bin,,
+A280838,0,automaton,,2d 302 x_out_bin,,
+A280839,0,automaton,,2d 302 x_in_dec,,
+A280840,0,automaton,,2d 302 x_out_dec,,
 A280845,0,formula,,50000,,16^n*n*(n!)^4
 A280860,0,series,,0 1 0 10000,,"product(n=1,(1-x^(3*n))*(1-x^(12*n))/((1-x^(6*n-5))*(1-x^(6*n-1))*(1-x^(4*n))))"
 A280869,0,series,,0 1 0 50000,,"(1-504*sum(n=1,n^5*x^n/(1-x^n)))^2"
@@ -124,3 +211,11 @@ A280939,1,series,,1 1 0 500,,2*sinh(x/2)/sqrt(2-exp(x))
 A280947,0,series,,0 1 0 10000,,"product(n=1,(1-x^(18*n))*(1-x^(18*n-9))*(1+x^n)/(1-x^n))"
 A280948,0,series,,0 1 0 10000,,"product(n=1,(1-x^(6*n))*(1+x^(12*n-3))*(1+x^(12*n-9))/((1-x^(4*n-2))*(1-x^(2*n))))"
 A280949,0,series,,0 1 0 10000,,"product(n=1,(1-x^(12*n))*(1-x^(4*n-2))/(1-x^n))"
+A280973,0,automaton,,2d 305 x_in_bin,,
+A280974,0,automaton,,2d 305 x_out_bin,,
+A280975,0,automaton,,2d 305 x_in_dec,,
+A280976,0,automaton,,2d 305 x_out_dec,,
+A280977,0,automaton,,2d 307 x_in_bin,,
+A280978,0,automaton,,2d 307 x_out_bin,,
+A280979,0,automaton,,2d 307 x_in_dec,,
+A280980,0,automaton,,2d 307 x_out_dec,,

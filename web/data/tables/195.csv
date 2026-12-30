@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A195005,0,series,,1 1 0 217,,"sum(n=0,2^n*(exp(n*x)-1)^n)"
+A195009,0,triangle,,rows 0 0 n 15000000000,,k^n*A056040(n)
 A195010,1,series,,0 1 0 200,,1/N*1/(1-N^2*x)^(1/N)
 A195013,1,recurrence,proven,0 2 0 -1,2 3 4 6,
 A195014,0,recurrence,proven,1 2 -2 -1 1,0 2 5 9 15,
@@ -26,6 +27,7 @@ A195036,0,recurrence,proven,1 2 -2 -1 1,0 15 23 53 69,
 A195037,0,recurrence,proven,3 -3 1,0 17 51,
 A195038,0,recurrence,proven,3 -3 1,0 41 123,
 A195039,0,recurrence,proven,3 -3 1,0 23 69,
+A195040,0,triangle,,up 0 0,,k*n^2/4+(k-4)*((-1)^n-1)/8
 A195041,0,recurrence,proven,2 0 -2 1,0 1 7 15,
 A195042,0,recurrence,proven,2 0 -2 1,0 1 9 19,
 A195043,0,recurrence,proven,2 0 -2 1,0 1 11 23,
@@ -68,6 +70,8 @@ A195146,0,recurrence,proven,2 0 -2 1,0 1 16 33,
 A195147,0,recurrence,proven,2 0 -2 1,0 1 18 37,
 A195148,0,recurrence,proven,2 0 -2 1,0 1 20 41,
 A195149,0,recurrence,proven,2 0 -2 1,0 1 22 45,
+A195151,0,triangle,,up 0 0,,n*((k-2)*(-1)^n+k+2)/4
+A195152,0,triangle,,up 0 0,,(k+2)*n*(n+1)/8+(k-2)*((2*n+1)*(-1)^n-1)/16
 A195154,1,series,,0 1 0 22,,"solve(A(A)=(1+x-x^2)*A,x)"
 A195156,0,recurrence,proven,17 -16,0 5,
 A195158,0,recurrence,proven,2 0 -2 1,0 1 24 49,
@@ -260,8 +264,10 @@ A195512,0,series,,1 1 0 200,,"solve(A=exp(x)-exp(x*A)+exp(x*A^2),1)"
 A195513,0,series,,1 1 0 200,,"solve(A=exp(x*A)-exp(x*A^2)+exp(x*A^3),1)"
 A195514,0,series,,1 1 0 280,,"solve(A=exp(x/A)-exp(x)+exp(x*A),1)"
 A195572,1,recurrence,unproven,0 0 101 0 0 101 0 0 -1,0 9 11 20 819 1221 2020 83629 124431,
+A195585,1,formula,,2000000000,,A000203(2*n^2)-A000203(n^2)
 A195586,0,series,,0 1 0 20000,,"solve(A=(1+x+x^2)*(1+x^2+x^4)*A(x^2)^2,1)"
 A195587,1,multiplicative,,,,coeff(((1-3*x) if p=3; 1)*((1+2*x)/(1-4*x) if p=2; 1)/(1-x))
+A195588,0,formula,,150000,,"sum(k=0,2*n,(-1)^k*A008683(2*n-k+1)*A008683(k+1))"
 A195590,1,recurrence,proven,5 -8 4,8 32 100,
 A195591,1,recurrence,proven,6 -13 12 -4,16 90 344 1082,
 A195592,1,recurrence,proven,7 -19 25 -16 4,32 256 1220 4460 13932,
@@ -330,6 +336,7 @@ A195728,1,constant,,,,arctan(sqrt(6))
 A195729,1,constant,,,,arctan(3)
 A195730,1,constant,,,,arctan(sqrt(10))
 A195731,1,constant,,,,arccos(1/4)
+A195735,1,formula,,3000000000,,2*A000203(n^2)-A000203(n)^2
 A195744,0,recurrence,proven,3 -2,31 61,
 A195760,0,series,,0 1 0 200000,,"solve(A=A(x^5)*(1-x^5)/(1-x)^5,1)"
 A195761,0,series,,0 1 0 20000,,"solve(A=A(x^5)*solve(A=A(x^5)*(1-x^5)/(1-x)^5,1+5*x),1+5*x)"
@@ -372,6 +379,8 @@ A195878,1,recurrence,proven,0 16 0 -1,1 13 29 209,
 A195904,1,recurrence,proven,2 0 0 0 0 1 -2,1 2 4 8 16 32 65,
 A195906,1,recurrence,proven,0 0 0 0 1,22 11 6 54 27,
 A195910,0,formula,,,,ceiling(tan(n))
+A195915,1,triangle,,rows 0 1 n 1000000,,"if(k=1,n,xor(T(n-1,k-1),T(n-1,k)))"
+A195916,1,triangle,,rows 0 1 n 1000000,,"if(k=n,n,xor(T(n-1,k-1),T(n-1,k)))"
 A195917,1,recurrence,proven,1 254 -254 -1 1,0 24 120 6240 30624,
 A195938,1,recurrence,proven,0 0 0 2 0 0 0 -1,0 1 0 0 0 3 0 0,
 A195947,0,series,,1 1 0 17,,"solve(A=sum(n=0,A^(n^2)*exp(A^n-1)*x^n/n!),1)"

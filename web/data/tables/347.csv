@@ -22,8 +22,10 @@ A347029,0,formula,,20000,1,ceiling(exp(n*pi/2))
 A347030,1,formula,,8191,,"1+sum(k=2,n,(-1)^k*a(floor(n/k)))"
 A347031,1,formula,,10000,,"1-sum(k=2,n,(-1)^k*a(floor(n/k)))"
 A347033,2,constant,,,,(5*e^4-1)/8
+A347034,1,triangle,,rows 1 1 n 10000000000,,n^k-n!/(n-k)!
 A347051,0,formula,,20000,1 2,n*(n+1)*a(n-1)+a(n-2)
 A347055,0,constant,,,,pi*(sqrt(3)-sqrt(2))
+A347056,0,triangle,,rows 0 0 n 5000000000000,,"(n+1)*(n+2)*(k+3)*binomial(n,k)/6"
 A347057,0,constant,,,,pi^3*(3*sqrt(2)+4)/256
 A347058,0,constant,,,,(1+tanh(pi))/2
 A347059,0,constant,,,,255/256*zeta(9)
@@ -34,24 +36,30 @@ A347080,0,series,,0 1 0 100,,"solve(A=x+x*A(A(-x)),x)"
 A347081,0,constant,,,,(91+45*sqrt(5))*pi^4/18750
 A347090,1,multiplicative,,,,-(p+1) if e=1; p-1 if e=2; p+1 if e=3; -p if e=4; 0 if e>=5
 A347092,1,multiplicative,,,,1+p^2 if e%2=0; -2*p if e%2=1
+A347100,1,formula,,,,A003972(n)-A000010(n)
 A347101,1,multiplicative,,,,(A001223(primepi(p)))^e
 A347103,1,series,,0 1 0 1000000,,"sum(n=1,n*x^A000040(n)/(1+x^A000040(n)))"
 A347107,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 0 8 251 2555 15055 63655 214918 616326,
+A347108,1,formula,,300000,,"sum(k=1,n,A000203(k)*A000203(2*k))"
 A347123,1,multiplicative,,,,(A000040(1+floor(A001223(primepi(p))/2)))^e
 A347124,1,multiplicative,,,,p^(e-1)*((nextprime(p))^e*(p*(nextprime(p))-1)-p+1)/((nextprime(p))-1)
 A347125,1,multiplicative,,,,(nextprime(p))^(e-1)*(p^e*((nextprime(p))*p-1)-(nextprime(p))+1)/(p-1)
 A347127,1,multiplicative,,,,((p+1)*e+p)
 A347128,1,multiplicative,,,,((p-1)*e+p)
+A347131,1,formula,,,,"sumdiv(k,n,A000010(n/k)*A003415(k))"
 A347136,1,multiplicative,,,,(nextprime(p)^(e+1)-p^(e+1))/(nextprime(p)-p)
 A347137,1,multiplicative,,,,"sum(k,0,e,A000010(p^k)*A003961((p^e)/(p^k)))"
+A347148,1,triangle,,down 0 0 10000,,"if(k=0,1,if(n=0,1,sum(j=1,min(n,k),T(n-j,k)+T(n,k-j))))"
 A347149,1,multiplicative,,,,3 if e=1; 0 if e>=2
 A347150,0,constant,,,,127/128*1/9450*pi^8
 A347151,0,constant,,,,"2/sqrt(pi)*2*sum((-1)^k*4^k/(factorial(k)*(2*k+1)),0)"
 A347152,2,constant,,,,7*pi/2
 A347166,1,constant,,,,(gamma+log(2))*pi/2
+A347171,0,triangle,,rows 0 0 n 200000,1 1 1,"T(n-1,k)-T(n-1,k-1)+2*T(n-2,k-1)"
 A347176,1,multiplicative,,,,3-2^(floor(e/2)+1) if p=2; (p^(floor(e/2)+1)-1)/(p-1) if p>2
 A347177,1,constant,,,,cosh(arcsinh(3*sqrt(3)/2)/3)
 A347178,0,constant,,,,(cbrt(29+3*sqrt(93))-cbrt(2))/(2*cbrt(3*(9+sqrt(93))))
+A347187,0,triangle,,rows 0 0 n 10000,,"if(and(n=0,k=0),1,sum(j=1,floor(sqrt(n)),(-1)^(j+1)*(T(n-j^2,k-binomial(j,2))+T(n-j^2,k-binomial(j+1,2)))))"
 A347195,0,constant,,,,"sum(log(prime(k))/((prime(k)-2)*(prime(k)-1)),2)"
 A347197,1,constant,,,,arccosh(phi)
 A347199,0,constant,,,,sin(1)*sinh(1)
@@ -61,11 +69,17 @@ A347205,0,formula,,20000000,1,a(n/2)+a(n/2-2^A007814(n/2))|a((n-1)/2)
 A347210,0,series,,1 1 0 2000,,(1-2*x-2*log(1-x)-exp(2*x)*(1-x)^2)/4-1
 A347213,1,constant,,,,1/6*pi^2+zeta3
 A347214,1,constant,,,,1/6*pi^2+zeta3+1/90*pi^4
+A347221,0,triangle,,down 0 0 50000,,"sum(j=0,n,sum(m=0,n-j,sum(i=0,n-j-m,(j*m*i<=k))))"
+A347227,1,triangle,,down 1 0 10000000000,,"sumdiv(j,n,A008683(j)*A008683(n/j)*j^k)"
 A347236,1,multiplicative,,,,(nextprime(p)^(e+1)-(-p)^(e+1))/(nextprime(p)+p)
 A347237,1,multiplicative,,,,(-p)^e+(nextprime(p)-1)*(nextprime(p)^e-(-p)^e)/(nextprime(p)+p)
 A347238,1,multiplicative,,,,p-nextprime(p) if e=1; -p*nextprime(p) if e=2; 0 if e>2
+A347251,1,formula,,150000,,"sumdiv(k,n,A008683(k)*A008683(n/k)*k^n)"
 A347274,1,formula,,150000,1,(n^n-n)*(n/(n-1))^2
+A347277,1,triangle,,down 1 1 30000000000,,(k^n-k^(n-A000010(n)))/n
+A347286,1,formula,,,,n-A001227(n)
 A347291,1,multiplicative,,,,2 if e=1; p^(e-1) if e>=2
+A347293,1,triangle,,rows 1 1 n 2000000000000,,"sum(j=1,n,gcd(1+(j-1)*(k-1),n))"
 A347304,0,formula,,200000,,n!/(floor(n/2)!*floor(n/3)!*floor(n/6)!)
 A347319,0,recurrence,proven,5 -10 10 -5 1,1 3 15 91 333,
 A347328,0,constant,,,,1/945*pi^6/zeta3
@@ -76,6 +90,7 @@ A347339,0,series,,1 1 0 500,,exp((exp(x)-1)*exp(exp(x)-1))
 A347340,0,series,,1 1 0 500,,exp(exp(exp(x)-1)-exp(x))
 A347341,0,constant,,,,(pi^2-3)/12
 A347342,1,formula,,100000000000,,A000040(n)%floor(A000040(n)/n)
+A347351,0,triangle,,rows 1 1 n 20000000000000,,"if(k=1,n,sumdiv(j,n,if(j>=k,A000010(n/j)*F(j-k-1),0)))"
 A347365,0,recurrence,proven,0 2 0 -1,0 3 2 9,
 A347379,1,multiplicative,,,,A034386(p)^e-A034386(p)^(e-1)
 A347385,1,multiplicative,,,,1 if p=2; (p+1)*p^(e-1) if p>2
@@ -88,6 +103,7 @@ A347426,0,series,,1 1 0 1000,,numerator(x/(1+2*x-exp(x)))
 A347427,0,series,,1 1 0 1000,,denominator(x/(1+2*x-exp(x)))
 A347430,0,fraction,,terms 0,,sqrt(pi)^3/Gamma(3/4)^2
 A347432,0,series,,1 1 0 1000,,exp(exp(x)*(exp(x)-1-x))
+A347433,2,triangle,,rows 2 2 floor((n+2)/2),,4+(n+2)*(k-2)
 A347434,0,series,,1 1 0 1000,,exp(exp(x)*(exp(x)-1-x-x^2/2))
 A347435,0,series,,1 1 0 1000,,exp(exp(x)*(exp(x)-1-x-x^2/2-x^3/6))
 A347477,3,recurrence,proven,4 -5 2,0 1 11 39 99,
@@ -101,6 +117,7 @@ A347512,1,recurrence,proven,3 -2,6 7 11,
 A347513,3,recurrence,proven,3 -3 1,1 4 5 11 14 20 27,
 A347524,0,series,,1 1 0 1000,,"exp(sum(n=1,A014197(n)*x^n))"
 A347525,1,recurrence,proven,2 -1,2 5 24 22 28,
+A347533,1,triangle,,up 1 0,,1/2*((k*n+1)*(k*n+n+1)+(-1)^k*(n-1))
 A347535,1,recurrence,proven,3 -3 1,2 6 9 16 25,
 A347536,1,recurrence,proven,3 -3 1,3 15 27 48 75,
 A347538,3,recurrence,proven,0 0 3 0 0 -3 0 0 1,3 6 5 3 14 8 3 25 11,
@@ -109,11 +126,15 @@ A347553,3,recurrence,proven,3 -3 1,1 4 5 9 14,
 A347558,1,recurrence,proven,0 2 0 -1,2 6 3 12 2 17 2 20 2 24,
 A347559,3,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,9 24 10 4 14 80 18 4 22 168 26 4 30,
 A347571,0,series,,1 1 0 2000,,(-1-2*x-2*log(1-x)+exp((-2)*x)/(1-x)^2)/4+1
+A347580,1,triangle,,rows 1 1 n 2000,,"if(k=1,1,sum(j=1,n-1,(if(j=1,n,(if(j=1,n,sum(m=1,floor((n-1)/(j-1)),2*(n-(j-1)*m))))/2))*T(j,k-1)))"
+A347584,0,triangle,,rows 0 0 n 150000,,"if(k=0,L(n),if(k=n,L(n),T(n-1,k-1)+T(n-1,k)))"
 A347586,0,recurrence,proven,1 1 0 0 -2 0 0 1 1 -1,1 1 1 2 2 3 4 5 6 8 10,
 A347587,0,recurrence,proven,1 1 0 0 -1 -1 -1 1 1 1 0 0 -1 -1 1,1 1 1 2 2 3 4 5 6 8 10 12 15 18 22,
 A347588,0,recurrence,proven,1 1 0 0 -1 0 -2 0 1 1 1 1 0 -2 0 -1 0 0 1 1 -1,1 1 1 2 2 3 4 5 6 8 10 12 15 18 22 27 32 38 46 54 64 76,
 A347589,0,fraction,,terms 0,,"sum(1/2^(3^k),0)"
 A347611,0,formula,,500,1 1,"product(k=1,n,(n^k-1)/(n-1))"
+A347615,0,triangle,,down 0 0 70,,A000041(n^k)
+A347621,0,triangle,,down 0 0 100,,A000009(n^k)
 A347629,1,recurrence,proven,0 0 3 0 0 -3 0 0 1,2 1 1 4 2 1 7 3 1,
 A347633,1,recurrence,proven,0 0 3 0 0 -3 0 0 1,1 2 1 4 3 1 8 4 1,
 A347634,1,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,2 8 6 4 10 48 14 4 18 120 22 4,
@@ -122,6 +143,7 @@ A347638,1,recurrence,proven,2 0 -1 0 -1 0 2 -1,3 7 10 15 16 18 29 31,
 A347650,1,recurrence,proven,0 0 0 3 0 0 0 -3 0 0 0 1,1 2 3 2 3 8 5 2 5 18 7 2,
 A347665,0,series,,1 1 0 1000,,exp(exp(x)*(1+x+x^2/2)-1)
 A347666,0,series,,1 1 0 1000,,exp(exp(x)*(1+x+x^2/2+x^3/6)-1)
+A347667,0,triangle,,rows 0 0 n 10000000,,"sum(j=0,k,binomial(n,j)*j!)"
 A347673,1,recurrence,proven,5 -10 10 -5 1,1 14 69 203 463 903 1585,
 A347677,1,recurrence,proven,3 -3 1,1 8 26 55 96,
 A347725,1,recurrence,proven,2 1 1,1 4 10,
@@ -137,11 +159,16 @@ A347807,4,series,,0 1 0 2000,,"(theta(x,x)-1)^4/(8*(3-theta(x,x)))"
 A347808,5,series,,0 1 0 2000,,"(theta(x,x)-1)^5/(16*(3-theta(x,x)))"
 A347809,6,series,,0 1 0 2000,,"(theta(x,x)-1)^6/(32*(3-theta(x,x)))"
 A347817,0,series,,1 1 0 500,,"exp(sin(x)*sum(n=1,A000593(n)*x^n/n))"
+A347823,0,triangle,,rows 0 0 n 5000000000000,,"(n+k+1)*binomial(n,k)"
 A347825,0,recurrence,proven,9 -19 -33 143 -63 -175 147,1 2 6 17 61 220 883 3597,
+A347834,1,triangle,,up 1 0 2000000000000,,(4^k*(6*(floor(n/3)+n)-2)-1)/3
 A347836,1,recurrence,proven,1 0 1 -1,5 13 29 37,
 A347837,1,recurrence,proven,1 0 1 -1,21 53 117 149,
 A347838,1,recurrence,proven,1 0 1 -1,2 5 11 14,
+A347839,1,triangle,,down 0 1 2000000000000,,4^n*(3*(k+floor(k/3))-1)
 A347861,0,recurrence,proven,-1 3 3 -1 -1,2 3 5 6 5 24 5,
+A347870,1,formula,,,,A003415(A000203(n))%2
+A347871,1,formula,,,,(n+A003415(A000203(n)))%2
 A347893,0,series,,1 1 0 500,,"exp(cos(x)*sum(n=1,A000593(n)*x^n/n))"
 A347894,0,series,,1 1 0 500,,"exp(tan(x)*sum(n=1,A000593(n)*x^n/n))"
 A347895,0,series,,1 1 0 500,,"exp(sin(x)*sum(n=1,A000005(n)*x^n/n))"
@@ -156,12 +183,17 @@ A347910,1,constant,,,,"sqrt(pi)/2*2/sqrt(pi)*sum(1^k/(factorial(k)*(2*k+1)),0)"
 A347915,0,series,,1 1 0 1000,,"exp(exp(x)*sum(n=1,A000593(n)*x^n/n))"
 A347916,0,series,,1 1 0 1000,,"exp(exp(-x)*sum(n=1,A000593(n)*x^n/n))"
 A347922,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 51 492 2500 8925 25431,
+A347940,0,triangle,,down 0 0 500000,,"sum(j=2,n+2,(-1)^(n-j)*stirling2(n+1,j-1)*j!*j^k/2)"
 A347941,2,recurrence,proven,1 0 0 0 0 0 0 0 1 -1,2 2 2 2 2 2 2 2 3 3 3 4,
 A347948,0,series,,1 1 0 1000,,"1/(1-sum(n=1,x^A000040(n)/A000040(n)!))"
 A347949,0,series,,1 1 0 1000,,"1/(1-sum(n=1,x^A000040(n)/A000040(n)))"
 A347952,1,constant,,,,"e*(gamma-(gamma+log(1)+sum((-1)^k*1^k/(k*factorial(k)),1)))"
 A347953,0,series,,0 1 0 500,,"solve(A=1+x*(1-A+A^2)^3/A,1)"
+A347955,1,formula,,,,"sumdiv(k,n,A003415(n/k)*A003602(k))"
+A347957,1,formula,,,,"sumdiv(k,n,A001221(n/k)*A003602(k))"
+A347965,1,formula,,,,"sumdiv(k,n,A003415(k)*A003961(n/k))"
 A347978,0,series,,1 1 0 500,,1/(1+x)^(1/(1-x))
+A347991,1,formula,,1000000,,"sumdiv(k,n,2^(A000203(k)-1))"
 A347992,1,formula,,,,"sumdiv(k,n,(-1)^(A000005(k)-1))"
 A347993,1,formula,,1000,,"n!*sum(k=1,n,(-1)^(k+1)*n^(n-k)/(n-k)!)"
 A347994,1,formula,,1000,,"n!*sum(k=1,n-1,(-1)^(k+1)*n^(n-k-2)/(n-k-1)!)"

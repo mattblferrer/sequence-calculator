@@ -50,9 +50,12 @@ A197153,1,constant,,,,"sqrt(1+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/2/sqrt(
 A197154,1,constant,,,,"4+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)"
 A197155,1,constant,,,,"sqrt(1+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)^2)*(1+1/sqrt(5/4)/(1/2/sqrt(5/4)*solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)+1/sqrt(5/4)))"
 A197189,0,recurrence,proven,3 5,1 2,
+A197190,0,formula,,3000,2,L(A000010(n^2))
 A197192,0,formula,,1000000,,"binomial(n+9,9)*7^n"
 A197193,0,recurrence,proven,77 -2695 56595 -792330 7764834 -54353838 271769190 -951192165 2219448385 -3107227739 1977326743,1 77 3234 98098 2403401 50471421 942133192 16016264264 252256162158 3727785507446 52188997104244,
 A197194,0,formula,,1000000,,"binomial(n+9,9)*9^n"
+A197208,2,triangle,,rows 2 1 n-1 500000000000,,"(binomial((n-1),(k-1)))*(binomial(n,(k+1)))*(binomial((n+1),k))"
+A197219,0,formula,,15000000,2,A000032(A000010(n))
 A197220,1,fraction,,numerators 0,,e+1/e
 A197221,1,fraction,,denominators 0,,e+1/e
 A197222,1,fraction,,numerators 0,,e-1/e
@@ -140,6 +143,8 @@ A197415,0,constant,,,,"solve(sin(pi*x/6)-sin(3*x)^2,0.058)"
 A197416,1,constant,,,,"solve(sin(pi*x/6)-sin(x/2)^2,3.0)"
 A197417,1,constant,,,,"solve(sin(pi*x/6)-sin(x/3)^2,3.8)"
 A197418,1,constant,,,,"solve(sin(pi*x/6)-sin(2*x/3)^2,1.4)"
+A197419,0,triangle,,rows 0 0 n 700000,,"if(k=n,numerator(1),numerator(2*binomial(n,k)*sum(j=1,n-k,stirling2(n-k,j)*(-1)^(2+j-2)*stirling1(2+j,2)/((j+1)*(j+2)))))"
+A197420,0,triangle,,rows 0 0 n 700000,,"denominator(if(n=k,1,2*binomial(n,k)*sum(j=1,n-k,stirling2(n-k,j)*(-1)^(2+j-2)*stirling1(2+j,2)/((j+1)*(2+j)))))"
 A197424,0,recurrence,proven,5 15 -15 -5 1,4 36 225 1600 10816,
 A197476,1,constant,,,,"solve(cos(x)-cos(2*x)^2,1.1)"
 A197477,0,constant,,,,"solve(cos(x)-cos(3*x)^2,0.84)"
