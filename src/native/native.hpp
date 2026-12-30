@@ -30,7 +30,11 @@ struct NativeSequence {
     bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
     // makes a function like "compute" that remembers what the next terms can use, for several of them; or empty
     function<ComputeOne()> remembering = {};
+    vector<int> sources = {};  // the sequences that it is calculated from, if they can be in a table: see transforms.cpp
 };
+
+// Finds a sequence by its number, or gives a nullptr. The engine has one that also knows the tables that are loaded.
+using FindSequence = function<const NativeSequence *(int id)>;
 
 // for a sequence where a term needs all the ones before it anyway
 NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const string &method);
@@ -91,7 +95,8 @@ struct TableRow {
     ll offset;
     string status, coefficients, first_terms, formula;
 };
-NativeSequence read_table_row(const string &line);
+// find: for a row about other sequences. They don't have to be there yet, but it has to work for as long as the sequence.
+NativeSequence read_table_row(const string &line, const FindSequence &find = find_native);
 vector<Num> read_numbers(const string &text);  // "1 2 3"
 
 // linear_recurrences.cpp. first: the terms from the offset on, of which the last coefficients.size() start the recurrence
@@ -104,11 +109,13 @@ NativeSequence read_generating_function(const TableRow &row);
 // formulas.cpp
 NativeSequence read_formula(const TableRow &row);
 // first: the terms before the formula starts. See formulas.cpp for what a formula can have.
-NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first = {});
+// find: for the terms of other sequences in it, such as A000040(n).
+NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first = {},
+                                const FindSequence &find = find_native);
 bool is_recurrence(const string &formula);  // does it have earlier terms, such as a(n-1)?
 // What a recurrence gives for each of the first terms, if all terms before it are the known ones. Nothing where it fails.
 vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
-                                       Limits &limits);
+                                       Limits &limits, const FindSequence &find = find_native);
 
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
@@ -118,6 +125,11 @@ NativeSequence read_automaton(const TableRow &row);
 
 // digit_table.cpp
 NativeSequence read_digit_function(const TableRow &row);
+
+// transforms.cpp, the family TF: sequences made from others. See there for the language.
+bool is_transform(const string &text);  // of whole sequences, not a formula in n
+NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find);
+NativeSequence read_transform(const TableRow &row, const FindSequence &find);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);

@@ -212,7 +212,7 @@ static void test_formulas() {
         {"sqrt(n)", "4", "a real number needs floor, round or ceiling"},
         {"floor(sqrt(-n))", "4", "the formula takes the square root of a negative number"},
         {"floor(log(n))", "0", "the formula takes the logarithm of a number that isn't positive"},
-        {"A000001(n)", "1", "the formula needs a sequence that isn't native"},
+        {"A000001(n)", "1", "it needs a sequence that isn't native"},
         {"digitsum(n,1)", "5", "digitsum needs n >= 0, b >= 2"},
         {"abs(3-n)", "10", "7"}, {"abs(n/4-3)", "6", "the formula doesn't give a whole number here"},
         {"sumdiv(k,n,k)", "12", "28"}, {"sumdiv(k,n,A008683(k)*2^(n/k))/n", "6", "9"},  // irreducible polynomials over GF(2)
@@ -310,6 +310,10 @@ static void test_rules() {
         {"xor(n,2^70)", "-1", "too large"},
         {"concat(n,concat(0,n))", "12", "1212"},
         {"rebase(n,2,10)", "10", "1010"},
+        {"numerator(n/6)*1000+denominator(n/6)", "-9", "-2998"},  // -3/2
+        {"numerator(n/6)*1000+denominator(n/6)", "0", "1"},
+        {"denominator(sum(k=1,n,1/k^2))", "10", "1270080"},
+        {"numerator(A027641(n)/(A027642(n)*n))", "12", "-691"},  // -691/32760
         // sums and products that don't fit in 64 bits, but their terms do
         {"sum(k=1,10,n)-10*n", "9223372036854775807", "0"},
         {"product(k=1,5,n-k)-(n-1)*(n-2)*(n-3)*(n-4)*(n-5)", "4611686018427387904", "0"},
@@ -335,7 +339,7 @@ static void test_rules() {
                         "sign(k)*k", "-(n*k)", "if(k%2=0,n/2,k)", "max(k,n%10)-min(k,3)", "gcd(k,n)", "gcd(n*k,12)",
                         "floor(sqrt(n+20+k))", "floor(sqrt(k^2))", "xor(k+20,n)", "bitor(k+20,n)-bitand(n,20+k)", "digitsum(n+20+k,3)",
                         "isprime(n+k)", "and(k<3,n>=k)", "or(k=3,n<>k)", "not(k)", "(12*k)/6", "A000005(20+k+1)", "2^(k+20)",
-                        "round(k/2)", "floor(k/2+n/4)"})
+                        "round(k/2)", "floor(k/2+n/4)", "numerator(k/6)-denominator(n/4)"})
         for (string n : {"0", "8", "1000", "3037000500", "4611686018427387904", "9223372036854775784", "9223372036854775807"})
             CHECK_EQUAL(formula("sum(k=0-20,20," + text + ")", n), formula(exactly(text), n));
     for (string bad : {"if(n,1)", "and(n)", "least(k,n)", "least(n=1,n)", "nth(k=1,k)", "ways(n,n,1)", "ways(n,i<,1)", "n<", "n<=n<=n"})

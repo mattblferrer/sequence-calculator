@@ -11,6 +11,7 @@
 //   maxof(k=1,n,y), minof(k=1,n,y)      the largest and the smallest y, if there is any
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
+//   numerator(x), denominator(x)        of a fraction in lowest terms
 //   A000040(n)                          a term of a sequence that is native itself
 //   gcd(x,y), max(x,y), min(x,y), xor(x,y), bitor(x,y), bitand(x,y)
 //   concat(x,y)                         the decimal digits of x, and then those of y
@@ -62,7 +63,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"if(", 'I', ",,"},      {"and(", 'K', ","},      {"or(", 'O', ","},      {"not(", 'N'},          {"isprime(", 'i'},
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
-        {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
+        {"numerator(", '1'},     {"denominator(", '2'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -191,7 +192,6 @@ constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 // the kinds that Evaluation::small() calculates from the values of all their parts
 const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD";
 
-constexpr size_t MOST_REMEMBERED = 200000;  // terms of one other sequence, besides a list of them
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
 // the only kinds of numbers in a series, where the others are functions of x
@@ -297,18 +297,15 @@ struct Running {
 
 // What the next value can use, for each node of the formula. Everything in it also holds after an error.
 struct Memory {
+    explicit Memory(const FindSequence &find = find_native): others(find) {}
+
+    OtherTerms others;
     unordered_map<const Node *, LastFactorial> factorials;
     unordered_map<const Node *, LastBinomial> binomials;
     unordered_map<const Node *, pair<LastPower, LastPower>> powers;  // of the top and the bottom
     unordered_map<const Node *, Running<Fraction>> totals;
     unordered_map<const Node *, map<int, Running<Ball>>> real_totals;  // for each number of limbs
     StirlingRow cycles{true}, groups{false};
-    struct Terms {
-        ll asked = 0;
-        vector<Num> listed;   // from the offset on
-        map<ll, Num> others;
-    };
-    unordered_map<int, Terms> terms;  // of other sequences
 };
 
 struct Evaluation {
@@ -359,7 +356,7 @@ struct Evaluation {
             case 'f':
             case 'R':
             case 'U': return {floor_of(node)};
-            case 'a': return {term((int)node.number.small(), small_whole(exact(parts[0])))};
+            case 'a': return {memory.others.at((int)node.number.small(), small_whole(exact(parts[0])), limits)};
             case 'T': return {earlier_term(small_whole(exact(parts[0])))};
             default: break;
         }
@@ -371,6 +368,8 @@ struct Evaluation {
             case '!': return {memory.factorials[&node].at(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
+            case '1': return {in_lowest_terms(x[0], limits).top};
+            case '2': return {in_lowest_terms(x[0], limits).bottom};
             case 'g': return {x[0].top.sign(), 1};
             case '+': return add(x[0], x[1], limits);
             case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
@@ -512,7 +511,7 @@ struct Evaluation {
             case 'T':
                 if (find_earlier || !earlier || x[0] < offset || x[0] - offset >= (ll)earlier->size()) return nullopt;
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
-            case 'a': return as_small(term((int)node.number.small(), x[0]));
+            case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case 'D':
                 if (x[0] < 0 || x[1] < 2) return nullopt;
                 for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
@@ -705,30 +704,6 @@ struct Evaluation {
             indices[(size_t)index.number.small()] = i;
             count_ways(node, which + 1, has_newest || i == known.indexed, known);
         }
-    }
-
-    Num term(int id, ll index) {
-        const NativeSequence *sequence = find_native(id);
-        if (!sequence) throw EvalError(Failure::Internal, "the formula needs a sequence that isn't native");
-        const ll place = index - sequence->offset;
-        if (place < 0) throw EvalError(Failure::Internal, "the formula needs a term below the offset");
-        Memory::Terms &terms = memory.terms[id];
-        terms.asked++;
-        if (place < (ll)terms.listed.size()) return terms.listed[place];
-        if (auto found = terms.others.find(index); found != terms.others.end()) return found->second;
-        // A list of all terms is worth it once it was asked for many of them.
-        if (sequence->list && terms.asked > 8 && place / 32 <= terms.asked &&
-            index <= min(*sequence->largest, sequence->list_up_to)) {
-            try {
-                terms.listed = sequence->list(min(*sequence->largest, index + place / 2 + 10), limits);
-                return terms.listed.at(place);
-            }
-            catch (const EvalError &error) {
-                if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
-            }
-        }
-        if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
-        return terms.others[index] = compute_native(*sequence, index, limits);
     }
 
     Num earlier_term(ll index) const {
@@ -1007,6 +982,7 @@ struct Recurrence {
     ll offset;
     vector<Num> first;
     optional<ll> back;  // see terms_back
+    FindSequence find;
 
     Evaluation start(const vector<Num> &earlier, Memory &memory, Limits &limits) const {
         Evaluation evaluation{{}, limits, memory};
@@ -1029,7 +1005,7 @@ struct Recurrence {
     vector<Num> terms(ll n, bool all, Limits &limits) const {
         const size_t count = (size_t)(n - offset + 1);
         vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min(count, first.size()));
-        Memory memory;
+        Memory memory(find);
         Evaluation evaluation = start(found, memory, limits);
         ll limbs = 0;
         while (found.size() < count) {
@@ -1050,7 +1026,7 @@ struct Recurrence {
     Num by_jumps(ll n, map<ll, Num> &known, Limits &limits) const {
         if (n - offset < (ll)first.size()) return first[(size_t)(n - offset)];
         if (const auto found = known.find(n); found != known.end()) return found->second;
-        Memory memory;  // not that of the other terms: they are calculated in the middle of this one
+        Memory memory(find);  // not that of the other terms: they are calculated in the middle of this one
         Evaluation evaluation{{n}, limits, memory};
         evaluation.offset = offset;
         evaluation.find_earlier = [&](ll index) { return by_jumps(index, known, limits); };
@@ -1062,24 +1038,24 @@ struct Recurrence {
 
 }  // namespace
 
-static Recurrence make_recurrence(vector<Node> formulas, ll offset, const vector<Num> &first) {
+static Recurrence make_recurrence(vector<Node> formulas, ll offset, const vector<Num> &first, const FindSequence &find) {
     optional<ll> back = 0;
     for (const Node &node : formulas) {
         const optional<ll> needed = terms_back(node);
         back = back && needed ? optional(max(*back, *needed)) : nullopt;
     }
-    return {std::move(formulas), offset, first, back};
+    return {std::move(formulas), offset, first, back, find};
 }
 
 constexpr size_t MOST_GIVEN = 24;
 constexpr ll STEPS_FOR_GIVEN = 20000;
 
 vector<optional<Num>> terms_from_known(const string &formula, ll offset, const vector<Num> &known, size_t count,
-                                       Limits &limits) {
-    const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {});
+                                       Limits &limits, const FindSequence &find) {
+    const Recurrence recurrence = make_recurrence(read_formulas(formula), offset, {}, find);
     vector<optional<Num>> values;
     vector<Num> earlier;
-    Memory memory;
+    Memory memory(find);
     Evaluation evaluation = recurrence.start(earlier, memory, limits);
     for (size_t i = 0; i < count; i++) {
         // one of the first terms may be given because there is no such number, and then the search has no end
@@ -1098,7 +1074,7 @@ vector<optional<Num>> terms_from_known(const string &formula, ll offset, const v
 
 // ---- the table ----
 
-NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first) {
+NativeSequence formula_sequence(const string &formula, ll offset, const vector<Num> &first, const FindSequence &find) {
     const vector<Node> formulas = read_formulas(formula);
     const bool recurrence = is_recurrence(formula), jumps = all_of(formulas.begin(), formulas.end(), only_jumps);
 
@@ -1119,7 +1095,7 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     for (const Node &node : formulas) real |= has_real(node);
     if (real) sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
     if (recurrence) {
-        const auto rule = make_shared<const Recurrence>(make_recurrence(formulas, offset, first));
+        const auto rule = make_shared<const Recurrence>(make_recurrence(formulas, offset, first, find));
         if (jumps) {
             sequence.largest = ANY_64_BIT;
             sequence.compute = [rule](const Num &n, Limits &limits) {
@@ -1144,12 +1120,12 @@ NativeSequence formula_sequence(const string &formula, ll offset, const vector<N
     };
     // The memory refers to the nodes of the formula, so both need the same copy of them.
     const auto shared = make_shared<const decltype(compute)>(std::move(compute));
-    sequence.compute = [shared](const Num &n, Limits &limits) {
-        Memory memory;
+    sequence.compute = [shared, find](const Num &n, Limits &limits) {
+        Memory memory(find);
         return (*shared)(n, memory, limits);
     };
-    sequence.remembering = [shared]() -> ComputeOne {
-        return [shared, memory = make_shared<Memory>()](const Num &n, Limits &limits) { return (*shared)(n, *memory, limits); };
+    sequence.remembering = [shared, find]() -> ComputeOne {
+        return [shared, memory = make_shared<Memory>(find)](const Num &n, Limits &limits) { return (*shared)(n, *memory, limits); };
     };
     return sequence;
 }

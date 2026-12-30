@@ -76,6 +76,7 @@ add_library(engine STATIC
   src/native/automaton_cycles.cpp
   src/native/plane_automata.cpp
   src/native/automaton_table.cpp
+  src/native/transforms.cpp
   src/native/modular_series.cpp
   src/native/generating_functions.cpp
   src/native/power_series.cpp
