@@ -1,4 +1,4 @@
-// How long the cycles of additive cellular automata are, on a ring of n cells. A state is a polynomial modulo x^n - 1,
+// How long the cycles of cellular automata are, on a ring of n cells. For additive ones, a state is a polynomial modulo x^n - 1,
 // with coefficients modulo m, and a step multiplies it by T = 1/x + c + x. See O. Martin, A. M. Odlyzko and S. Wolfram,
 // Algebraic properties of cellular automata, Comm. Math. Physics 93 (1984), which has the tables that these are from.
 
@@ -211,6 +211,120 @@ Num steps_to_reverse(const Num &n, Limits &limits) {
     return as_num(cell_period(Ring{2 * n.small() + 1, 2, limits}, 2, 0));
 }
 
+// A334512, the same as "cell_period" for Rule 105, the complement of Rule 150: https://oeis.org/A334512
+// A step is s -> T s + J, where J has all cells ON, and T J = J, as each cell adds up three. So k steps make T^k s + k J.
+// That is s again if T^k s = s for even k, or T^k s = s + J for odd k. The latter needs T^(2k) s = s.
+Num period_of_rule_105(const Num &size, Limits &limits) {
+    const Ring ring{size.small(), 2, limits};
+    const u128 period = product_of_factors(cell_period(ring, 2, 1));
+    if (period % 2) return to_num((i128)period * 2);
+    if (period % 4 == 0) return to_num((i128)period);
+    const Ring::Element rule = ring.rule(1), on_cycle = power_of(ring, rule, 4 * ring.n, ring.constant(1));
+    const Ring::Element half = power_of(ring, rule, period / 2, on_cycle), change = ring.add(half, on_cycle);
+    const bool all_on = count(change.begin(), change.end(), 1) == ring.n;
+    return to_num((i128)(all_on ? period / 2 : period));
+}
+
+// ---- other rules, step by step ----
+
+// Rule numbers as in elementary_automata.cpp, on a ring of n cells. Each word has 64 of them.
+class RingOfCells {
+public:
+    RingOfCells(int rule, ll n, Limits &limits): rule(rule), n(n), limits(&limits), cells((n + 63) / 64) { cells[0] = 1; }
+    bool operator==(const RingOfCells &other) const { return cells == other.cells; }
+
+    void next() {
+        const size_t words = cells.size();
+        const int top = (int)((n - 1) % 64);  // where the last cell is in the last word
+        const uint64_t first = cells[0], last = cells[words - 1] >> top & 1;
+        uint64_t before = last;  // the cell on the right of this word, in its lowest bit
+        for (size_t i = 0; i < words; i++) {
+            const uint64_t middle = cells[i], right = middle << 1 | before;
+            const uint64_t left = i + 1 < words ? middle >> 1 | cells[i + 1] << 63 : middle >> 1 | (first & 1) << top;
+            uint64_t result = 0;
+            for (int k = 0; k < 8; k++)
+                if (rule >> k & 1) result |= (k & 4 ? left : ~left) & (k & 2 ? middle : ~middle) & (k & 1 ? right : ~right);
+            before = middle >> 63;
+            cells[i] = i + 1 < words || top == 63 ? result : result & ((uint64_t(2) << top) - 1);
+        }
+        limits->tick((ll)words * 4);
+    }
+
+private:
+    int rule;
+    ll n;
+    Limits *limits;  // a pointer, so that rings can be assigned
+    vector<uint64_t> cells;
+};
+
+// The same in one number, for up to 127 cells, because some periods there are longer than 2^29. The rule is a sum modulo 2 of
+// products of the three cells, such as left + middle + middle right.
+class SmallRing {
+public:
+    SmallRing(int rule, ll n): n((int)n), all(((u128)1 << n) - 1) {
+        for (int product = 0; product < 8; product++) {
+            int used = 0;  // the coefficient is the sum of the rule for all parts of the product
+            for (int part = 0; part < 8; part++)
+                if ((part & product) == part) used ^= rule >> part & 1;
+            masks[product] = used ? all : 0;
+        }
+    }
+    bool operator==(const SmallRing &other) const { return cells == other.cells; }
+    void next() {
+        const u128 middle = cells, right = (middle << 1 | middle >> (n - 1)) & all, left = middle >> 1 | (middle & 1) << (n - 1);
+        const u128 both = middle & right;
+        cells = masks[0] ^ (masks[1] & right) ^ (masks[2] & middle) ^ (masks[3] & both) ^
+                (left & (masks[4] ^ (masks[5] & right) ^ (masks[6] & middle) ^ (masks[7] & both)));
+    }
+
+private:
+    int n;
+    u128 all, cells = 1, masks[8];
+};
+
+Num period_on_small_ring(int rule, ll n, Limits &limits) {
+    SmallRing ring(rule, n), compared = ring;
+    for (ll period = 1, until = 1;; period++) {
+        ring.next();
+        if (ring == compared) return period;
+        if (period % 1024 == 0) limits.tick(4096);
+        if (period == until) compared = ring, period = 0, until *= 2;
+    }
+}
+
+// Compares every state with one that is moved on after 1, 2, 4, 8, ... more steps (Brent).
+Num period_from_one_cell(int rule, ll n, Limits &limits) {
+    if (n < 128) return period_on_small_ring(rule, n, limits);
+    RingOfCells ring(rule, n, limits), compared = ring;
+    for (ll period = 1, until = 1;; period++) {
+        ring.next();
+        if (ring == compared) return period;
+        if (period == until) compared = ring, period = 0, until *= 2;
+    }
+}
+
+// How many steps are there before the cycle? A second ring that is ahead by one period is the same from there on.
+Num steps_before_cycle(int rule, ll n, Limits &limits) {
+    const ll period = period_from_one_cell(rule, n, limits).small();
+    RingOfCells ring(rule, n, limits), ahead = ring;
+    for (ll i = 0; i < period; i++) ahead.next();
+    for (ll steps = 0;; steps++, ring.next(), ahead.next())
+        if (ring == ahead) return steps;
+}
+
+// Rule 26 on a ring: https://oeis.org/A334504. With an even n, the ON cells of a step are all in even or all in odd places, as
+// a cell only turns ON next to one of them. Without two in a row, Rule 26 is the same as Rule 90. The others are short.
+Num period_of_rule_26(const Num &size, Limits &limits) {
+    if (size.is_odd()) return period_from_one_cell(26, size.small(), limits);
+    return as_num(cell_period(Ring{size.small(), 2, limits}, 2, 0));
+}
+
+NativeSequence simulated_period(int id, int rule, ll largest) {
+    return {.id = id, .offset = 1, .largest = largest,
+            .compute = [=](const Num &n, Limits &limits) { return period_from_one_cell(rule, n.small(), limits); },
+            .method = "Runs Rule " + std::to_string(rule) + " on a ring of cells, 64 at a time, until the same state comes back."};
+}
+
 }  // namespace
 
 vector<NativeSequence> automaton_cycles() {
@@ -229,6 +343,26 @@ vector<NativeSequence> automaton_cycles() {
         {83843, 3, 130, cycles_of_rule_90,
          "For every divisor d of the longest period, counts the states that come back after d steps with a greatest common "
          "divisor of polynomials modulo 2."},
+        {334512, 1, 82, period_of_rule_105,
+         "Rule 105 is the complement of Rule 150. The period of that divides a known number, and this finds the smallest divisor by "
+         "taking away primes."},
+        // https://oeis.org/A180001, and the same for other rules
+        simulated_period(180001, 110, 1000),
+        simulated_period(174444, 22, 200),
+        simulated_period(334501, 190, 1000),
+        {334504, 1, 130, period_of_rule_26,
+         "For an even n, the period of Rule 90, from polynomials modulo 2. Else runs Rule 26 on a ring of cells, 64 at a time, until "
+         "the same state comes back."},
+        simulated_period(334506, 161, 130),
+        simulated_period(334507, 122, 1000),
+        simulated_period(334509, 41, 100),
+        simulated_period(334510, 73, 100),
+        simulated_period(334511, 9, 100),
+        simulated_period(334513, 25, 100),
+        simulated_period(334514, 107, 100),
+        // https://oeis.org/A367054
+        {367054, 1, 130, [](const Num &n, Limits &limits) { return steps_before_cycle(161, n.small(), limits); },
+         "Runs Rule 161 on a ring of cells, 64 at a time, until the same state comes back."},
         {86839, 1, 64, steps_to_reverse, "The period of Rule 90 on a ring of 2n + 1 cells, from polynomials modulo 2."},
     };
 }

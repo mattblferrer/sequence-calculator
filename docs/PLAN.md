@@ -187,7 +187,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Digits and iteration | A000120 binary ones, A006577 Collatz steps | New |
 | `core` sequences | 116 more, from 19 families, such as A000055 trees, A000088 graphs, A000521 the j-function, A000594 Ramanujan's tau, A000796 digits of pi and A005117 squarefree numbers | New |
 | Digits of constants | 86 more, from CD-1, such as A002210 Khinchin's constant, A003957 the solution of cos(x) = x, and pi, e and square roots in bases 2 to 9 | New: `Real`, a number with a bound for its error, and expressions such as `22/7-pi` |
-| Cellular automata | 92 from CA-1 and 3,564 more across CA-2 to CA-41 (3,563 in the table from `automata.py` plus A253908), covering 1D elementary rules, 2D 5-neighbor outer totalistic rules, and 2D OddRule parity automata | New: bit-parallel 1D rows and 2D quadrant simulation, O(log n) parity cosets for OddRule, and polynomials modulo 2, 3 and 4 |
+| Cellular automata | 92 from CA-1 and 3,564 more across CA-2 to CA-41 (3,563 in the table from `automata.py` plus A253908), covering 1D elementary rules, 2D 5-neighbor outer totalistic rules, and 2D OddRule parity automata. Another 315 in C++, such as A139250 toothpicks, A151723 hexagons and A327984 in the middle column of Rule 30 | New: bit-parallel 1D rows and 2D quadrant simulation, O(log n) parity cosets for OddRule, and polynomials modulo 2, 3 and 4 |
 | Transforms of others | 96 from TF-1: 77 in the table from `transforms.py`, such as `sums(A001462)` and `A000111(n+1)-2*A000111(n)`, and 19 in C++ | New: a language for transforms of whole sequences, and rows that can need other rows |
 | Primes with a property | 84 more, from PS-1: 64 searches in the table that `primes.py` makes, such as the primes p where 2p + 1 is also prime, and 20 with an algorithm of their own, such as A002052, where Q(√p) has class number 1 | New: a sieve that goes on for as long as needed, a language for searches, and tests for primes of any size |
 | Triangles and arrays | 83 more, from TR-1, such as A003603 the Wythoff array, A007305 Stern-Brocot fractions and A008307 permutations by order | New: a layout that says which n and k the terms have, and formulas, recurrences and power series for T(n, k) |
@@ -202,7 +202,7 @@ Check each template's stated limits, and whether its result is exact or modulo s
 - One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
 - A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
 - Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
-- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 14 with a wrong b-file, it is: see D24, D25, D28, D29 and D31. For a wrong term in the entry of A006447, see D33.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 14 with a wrong b-file, it is: see D24, D25, D28, D29 and D31. For a wrong term in the entry of A006447, see D33, and for three more, D35.
 
 ### Each algorithm
 
