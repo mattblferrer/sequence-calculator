@@ -54,17 +54,19 @@ vector<Num> to_nums(const vector<i128> &values, size_t from = 0) {
 // ---- partitions with a table of ways, one part after the other ----
 
 // The partitions of 0 to last, with kinds[k] kinds of the part k, each kind used at most once (distinct) or any number
-// of times: for each kind, a(m) += a(m - k) going up (any number) or down (at most once).
+// of times: for each kind, a(m) += a(m - k) going up (any number) or down (at most once). The kinds are in one list,
+// because GCC 15.2 with -O3 got a loop over the kinds inside the loop over k wrong, with three kinds or more.
 template <class T> vector<T> knapsack(const vector<int> &kinds, bool distinct, ll last) {
+    vector<ll> parts;  // each kind of each part
+    for (ll k = 1; k <= last; k++) parts.insert(parts.end(), kinds[k], k);
     vector<T> ways(last + 1);
     ways[0] = T(1);
-    for (ll k = 1; k <= last; k++)
-        for (int kind = 0; kind < kinds[k]; kind++) {
-            if (distinct)
-                for (ll m = last; m >= k; m--) ways[m] += ways[m - k];
-            else
-                for (ll m = k; m <= last; m++) ways[m] += ways[m - k];
-        }
+    for (ll k : parts) {
+        if (distinct)
+            for (ll m = last; m >= k; m--) ways[m] += ways[m - k];
+        else
+            for (ll m = k; m <= last; m++) ways[m] += ways[m - k];
+    }
     return ways;
 }
 
