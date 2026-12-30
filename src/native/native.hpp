@@ -161,6 +161,7 @@ vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
+vector<NativeSequence> prime_sequences();
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();
