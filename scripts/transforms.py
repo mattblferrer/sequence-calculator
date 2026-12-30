@@ -1,0 +1,119 @@
+"""Makes the lines of web/data/tables for the family TF: sequences that are made from others, such as partial sums.
+
+usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [output folder]
+       python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF [output folder]     all batches
+
+It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
+sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
+one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
+fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
+
+The other sequences have to be native, either in C++ or in the tables. Those of this family can also need each other, so
+it goes on until a round finds no more. The answers of fit_formula for many sequences are kept in reference/fitted, so if
+the run is interrupted, the same command goes on where it stopped.
+
+With another output folder, it is a trial: the tables are copied there first if it is empty.
+
+Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
+  001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
+           A001463,1,transform,,1000000,,sums(A001462)
+           A000708,1,transform,,3000,,A000111(n+1)-2*A000111(n)
+           the largest n, the terms before a formula holds, and the transform or formula
+"""
+
+import re
+import shutil
+import sys
+from collections import Counter
+from pathlib import Path
+
+import families
+import oeis_transforms
+from formulas import GROUP, TOO_MUCH, known_terms
+from import_oeis import entries_at_head
+from power_series import run_or_reuse
+from recurrences import OUTPUT, csv_line, write_table
+from transforms_by_hand import BY_HAND
+
+NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
+
+
+def suggestions(id, text):
+    return [BY_HAND[id]] if id in BY_HAND else oeis_transforms.suggestions(text)
+
+
+def fit(tool, output, questions):
+    """{A-number: the columns of the answer of fit_formula after it}"""
+    command, answers = [str(Path(tool).resolve()), "--transforms", str(output.parent)], {}
+    for start in range(0, len(questions), GROUP):
+        lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
+                        for id, offset, terms, found in questions[start:start + GROUP])
+        for line in run_or_reuse(command, lines, len(questions) > GROUP).splitlines():
+            id, *answer = line.split("\t")
+            answers[int(id[1:])] = answer
+        if len(questions) > GROUP:
+            print(f"{len(answers):,} of {len(questions):,} sequences fitted", flush=True)
+    return answers
+
+
+def why_not(answer):
+    """The reason that says the most: a sequence that isn't native can be soon, and the others are about wrong readings"""
+    needed = [reason for reason in answer if NEEDS.match(reason)]
+    if needed:
+        return "needs a sequence that isn't native"
+    if len(answer) == 1:
+        return "nothing about other sequences that can be read"
+    return TOO_MUCH if TOO_MUCH in answer else answer[1]
+
+
+def line_for(id, offset, terms, answer):
+    _, _, before, largest, formula = answer
+    first = " ".join(map(str, terms[:int(before)]))
+    return id, csv_line([f"A{id:06}", offset, "transform", "", largest, first, formula])
+
+
+def rows_for(tool, output, entries):
+    """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
+    left_out, lines = {}, []
+    questions = [(id, *known_terms(id, text), suggestions(id, text)) for id, text in entries]
+    ids = {id for id, _ in entries}
+    write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in ids)
+    while questions:
+        answers = fit(tool, output, questions)
+        new = [line_for(id, offset, terms, answers[id]) for id, offset, terms, _ in questions if answers[id][0] == "fits"]
+        lines += new
+        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+        found = {id for id, _ in new}
+        left_out.update({id: why_not(answer) for id, answer in answers.items() if id not in found})
+        # another try for those that needed one of these
+        questions = [question for question in questions if question[0] not in found
+                     and any(match and int(match[1]) in found for match in map(NEEDS.match, answers[question[0]]))]
+    return lines, {id: why for id, why in left_out.items() if id not in {id for id, _ in lines}}
+
+
+def main():
+    if len(sys.argv) not in (4, 5):
+        sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
+    family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
+    if family != families.parse_family("TF"):
+        sys.exit("only TF is about transforms of other sequences")
+    ids = {id for id, row in families.read_ledger().items() if row.family == family and batch in (None, row.batch)}
+    folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
+    entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
+
+    output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
+    if output.name != "tables":
+        sys.exit("the output folder has to be named tables, as in web/data/tables")
+    output.mkdir(parents=True, exist_ok=True)
+    if not any(output.iterdir()):
+        shutil.copytree(OUTPUT, output, dirs_exist_ok=True)
+    lines, left_out = rows_for(sys.argv[2], output, entries)
+    print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes")
+    print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in sorted(lines)))
+    for why, count in Counter(left_out.values()).most_common():
+        print(f"{why}: {count} " + " ".join(f"A{id:06}" for id in sorted(left_out) if left_out[id] == why))
+
+
+if __name__ == "__main__":
+    main()
