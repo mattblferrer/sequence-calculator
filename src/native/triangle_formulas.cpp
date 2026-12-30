@@ -1,0 +1,419 @@
+// Triangles and arrays from a layout and a formula. See triangle_formulas.hpp.
+
+#include "native/triangle_formulas.hpp"
+
+#include <map>
+#include <numeric>
+#include <sstream>
+
+#include "native/generating_functions.hpp"
+#include "native/tools.hpp"
+
+// ---- the layout ----
+
+namespace {
+
+// How a whole number that depends on n goes on: value(n + period) = value(n) + growth
+struct Steps {
+    ll period, growth;
+};
+
+constexpr ll LONGEST_PERIOD = 1000;
+
+// only for sums, differences, multiples and quotients of n and numbers, with floor, ceiling and remainders. Nothing for others
+optional<Steps> steps_of(const Node &node) {
+    if (node.kind == '0') return node.number.is_small() ? optional(Steps{1, 0}) : nullopt;
+    if (node.kind == 'v') return node.number.is_zero() ? optional(Steps{1, 1}) : nullopt;
+    if (string("+-*%~fU").find(node.kind) == string::npos) return nullopt;
+    // the divisor of a quotient or remainder
+    const bool quotient = (node.kind == 'f' || node.kind == 'U') && node.parts[0].kind == '/';
+    const vector<Node> &parts = quotient ? node.parts[0].parts : node.parts;
+    const optional<Steps> x = steps_of(parts.front()), y = parts.size() > 1 ? steps_of(parts.back()) : Steps{1, 0};
+    if (!x || !y) return nullopt;
+    if (quotient || node.kind == '%') {
+        const Node &divisor = parts.back();
+        if (divisor.kind != '0' || divisor.number < Num(1) || divisor.number > Num(LONGEST_PERIOD)) return nullopt;
+        const ll d = divisor.number.small(), shared = gcd(x->growth, d), period = x->period * (d / shared);
+        if (period > LONGEST_PERIOD) return nullopt;
+        return Steps{period, quotient ? x->growth / shared : 0};
+    }
+    if (node.kind == 'f' || node.kind == 'U') return x;
+    if (node.kind == '~') return Steps{x->period, -x->growth};
+    if (node.kind == '*') {
+        const bool number_first = parts.front().kind == '0';
+        const Node &factor = number_first ? parts.front() : parts.back();
+        if (factor.kind != '0' || factor.number > Num(LONGEST_PERIOD)) return nullopt;
+        const Steps &other = number_first ? *y : *x;
+        return Steps{other.period, other.growth * factor.number.small()};
+    }
+    const ll period = lcm(x->period, y->period);
+    if (period > LONGEST_PERIOD) return nullopt;
+    const ll left = x->growth * (period / x->period), right = y->growth * (period / y->period);
+    return Steps{period, node.kind == '+' ? left + right : left - right};
+}
+
+ll read_small(const string &text) {
+    size_t used = 0;
+    const ll number = text.empty() ? 0 : stoll(text, &used);
+    if (text.empty() || used != text.size()) throw runtime_error("a number of the layout is wrong");
+    return number;
+}
+
+}  // namespace
+
+Layout::Layout(const string &text) {
+    vector<string> words;
+    istringstream items(text);
+    for (string item; items >> item;) words.push_back(item);
+    if (words.empty()) throw runtime_error("the layout is missing");
+    kind = words[0] == "rows" ? 'r' : words[0] == "up" ? 'u' : words[0] == "down" ? 'd' : ' ';
+    const size_t needed = kind == 'r' ? 4 : 3;
+    if (kind == ' ' || words.size() < needed || words.size() > needed + 1) throw runtime_error("bad layout " + text);
+    first_n = read_small(words[1]);
+    if (words.size() > needed) largest = read_small(words[needed]);
+    if (kind != 'r') {
+        first_k = read_small(words[2]);
+        return;
+    }
+    from.emplace(words[2]);
+    to.emplace(words[3]);
+    Limits limits;
+    find_steady(limits);
+}
+
+void Layout::find_steady(Limits &limits) {
+    const optional<Steps> left = steps_of(from->tree()), right = steps_of(to->tree());
+    if (!left || !right) return;
+    const ll period = lcm(left->period, right->period);
+    if (period > LONGEST_PERIOD) return;
+    const ll growth = right->growth * (period / right->period) - left->growth * (period / left->period);
+    if (growth < 0) throw runtime_error("the rows of the layout get shorter");
+    vector<ll> sizes;
+    for (ll i = 0; i < period; i++) sizes.push_back(size_of(i, limits));
+    if (growth == 0 && accumulate(sizes.begin(), sizes.end(), 0LL) == 0) throw runtime_error("the rows of the layout are empty");
+    steady = {period, growth, sizes};
+}
+
+ll Layout::first_column(ll which, Limits &limits) const {
+    const Num column = from->at(first_n + which, 0, limits);
+    if (!column.is_small()) throw EvalError(Failure::TooLarge, "a column got far too large");
+    return column.small();
+}
+
+ll Layout::size_of(ll which, Limits &limits) const {
+    if (kind != 'r') return which + 1;
+    const Num size = to->at(first_n + which, 0, limits) - first_column(which, limits) + 1;
+    if (size.sign() < 0) throw EvalError(Failure::Internal, "a row has less than no entries");
+    // A row that is too long for 64 bits has more entries than any index that anybody asks for.
+    return size > Num(4 * HUGE_ROWS) ? 4 * HUGE_ROWS : size.small();
+}
+
+const Layout::Row &Layout::row(ll which, Limits &limits) {
+    while ((ll)rows.size() <= which) {
+        const ll next = (ll)rows.size();
+        const ll start = rows.empty() ? 0 : min(4 * HUGE_ROWS, rows.back().start + rows.back().size);
+        rows.push_back({start, size_of(next, limits), kind == 'r' ? first_column(next, limits) : 0});
+        limits.tick(20);
+    }
+    return rows[(size_t)which];
+}
+
+Layout::Place Layout::locate(ll index, Limits &limits) {
+    if (kind != 'r') {
+        const ll which = (isqrt(8 * index + 1) - 1) / 2;
+        return {which, index - which * (which + 1) / 2};
+    }
+    if (!steady) {
+        ll low = 0;
+        if (!rows.empty() && rows.back().start > index) {  // it is in one of the rows that are known already
+            const auto after = upper_bound(rows.begin(), rows.end(), index,
+                                           [](ll value, const Row &row) { return value < row.start; });
+            low = after - rows.begin() - 1;
+        }
+        else low = max((ll)rows.size() - 1, 0LL);
+        while (row(low, limits).start + row(low, limits).size <= index) low++;
+        return {low, index - row(low, limits).start};
+    }
+    // the first t periods together have t * block + growth * period * t (t - 1) / 2 entries
+    const i128 block = accumulate(steady->sizes.begin(), steady->sizes.end(), 0LL), step = (i128)steady->growth * steady->period;
+    const auto before = [&](ll t) { return t * block + step * ((i128)t * (t - 1) / 2); };
+    ll low = 0, high = 1;
+    while (before(high) <= index) high *= 2;
+    while (high - low > 1) {
+        const ll middle = low + (high - low) / 2;
+        (before(middle) <= index ? low : high) = middle;
+    }
+    ll left = (ll)(index - before(low));
+    for (ll i = 0;; i++) {
+        const ll size = steady->sizes[(size_t)i] + steady->growth * low;
+        if (left < size) return {low * steady->period + i, left};
+        left -= size;
+    }
+}
+
+Layout::Entry Layout::entry(const Place &place, Limits &limits) {
+    if (kind == 'u') return {first_n + place.row - place.position, first_k + place.position};
+    if (kind == 'd') return {first_n + place.position, first_k + place.row - place.position};
+    const bool known = place.row < (ll)rows.size();
+    return {first_n + place.row, (known ? rows[(size_t)place.row].first_column : first_column(place.row, limits)) + place.position};
+}
+
+optional<Layout::Place> Layout::find(ll n, ll k, ll last_row, Limits &limits) {
+    if (n < first_n) return nullopt;
+    if (kind != 'r') {
+        if (k < first_k) return nullopt;
+        const ll which = (n - first_n) + (k - first_k);
+        return Place{which, which > last_row ? 0 : kind == 'u' ? k - first_k : n - first_n};
+    }
+    const ll which = n - first_n;
+    if (which > last_row) return Place{which, 0};
+    const Row &found = row(which, limits);
+    if (k < found.first_column || k - found.first_column >= found.size) return nullopt;
+    return Place{which, k - found.first_column};
+}
+
+// ---- a formula with other entries ----
+
+namespace {
+
+// for an entry in the same row that needs another one first
+struct NotKnownYet {};
+
+bool has_entries(const Node &node) {
+    return node.kind == '2' || any_of(node.parts.begin(), node.parts.end(), has_entries);
+}
+
+// the c of n+c, n-c or n, or the same for k. Nothing for anything else
+optional<ll> shift_from(const Node &node, ll index) {
+    const auto is_index = [&](const Node &part) { return part.kind == 'v' && part.number == Num(index); };
+    if (is_index(node)) return 0;
+    if ((node.kind != '+' && node.kind != '-') || !is_index(node.parts[0]) || node.parts[1].kind != '0' ||
+        !node.parts[1].number.is_small())
+        return nullopt;
+    return node.kind == '+' ? node.parts[1].number.small() : -node.parts[1].number.small();
+}
+
+// How many rows back the formula needs, if that is a fixed number. Otherwise nothing.
+optional<ll> rows_back(const Node &node, bool by_antidiagonals) {
+    ll most = 0;
+    if (node.kind == '2') {
+        const optional<ll> down = shift_from(node.parts[0], 0);
+        const optional<ll> right = by_antidiagonals ? shift_from(node.parts[1], 1) : 0;
+        if (!down || !right) return nullopt;
+        most = -(*down + *right);
+    }
+    for (const Node &part : node.parts) {
+        const optional<ll> needed = rows_back(part, by_antidiagonals);
+        if (!needed) return nullopt;
+        most = max(most, *needed);
+    }
+    return most;
+}
+
+// Everything to calculate the terms of one sequence. Each calculation makes a copy of it, because it remembers a lot.
+struct Triangle {
+    static constexpr ll MOST_LIMBS = 50000000;  // of all entries that are kept, 200 MB
+
+    Layout layout;
+    EntryFormula formula;
+    vector<Num> first;
+    optional<ll> back;  // see rows_back
+
+    vector<Num> found = {};  // all entries, by index
+    vector<char> known = {};  // which ones of the current row
+    ll current = 0;
+
+    Num earlier(ll n, ll k, Limits &limits) {
+        const auto place = layout.find(n, k, current, limits);
+        if (!place) return 0;
+        if (place->row > current || (place->row == current && !known[(size_t)place->position])) throw NotKnownYet();
+        return found[(size_t)(layout.row(place->row, limits).start + place->position)];
+    }
+
+    void fill_row(const Layout::Row &row, bool forward, const EntryFormula::Earlier &get, Limits &limits) {
+        fill(known.begin(), known.end(), 0);
+        for (ll i = 0; i < row.size; i++) {
+            const ll position = forward ? i : row.size - 1 - i, index = row.start + position;
+            if (index < (ll)first.size()) found[(size_t)index] = first[(size_t)index];
+            else {
+                const auto [n, k] = layout.entry({current, position}, limits);
+                found[(size_t)index] = formula.at(n, k, limits, &get);
+            }
+            known[(size_t)position] = 1;
+        }
+    }
+
+    // The entries of all rows up to the one with this index. Without "all", only those of the last row are certain to be there.
+    void calculate(ll index, bool all, Limits &limits) {
+        const EntryFormula::Earlier get = [&](ll n, ll k) { return earlier(n, k, limits); };
+        ll limbs = 0;
+        for (current = 0;; current++) {
+            const Layout::Row row = layout.row(current, limits);
+            if (row.start > index) break;
+            if (row.size > 100000000) throw EvalError(Failure::TooLarge, "a row has too many entries");
+            found.resize((size_t)(row.start + row.size));
+            known.resize((size_t)row.size);
+            try {
+                fill_row(row, true, get, limits);
+            }
+            catch (const NotKnownYet &) {  // each entry can need the one to the right of it
+                try {
+                    fill_row(row, false, get, limits);
+                }
+                catch (const NotKnownYet &) {
+                    throw EvalError(Failure::Internal, "the formula needs an entry that isn't known yet");
+                }
+            }
+            for (ll i = row.start; i < row.start + row.size; i++) limbs += found[(size_t)i].limbs();
+            if (!all && back && current >= *back) {
+                const Layout::Row old = layout.row(current - *back, limits);
+                if (*back > 0)
+                    for (ll i = old.start; i < old.start + old.size; i++) {
+                        limbs -= found[(size_t)i].limbs();
+                        found[(size_t)i] = 0;
+                    }
+            }
+            if (limbs > MOST_LIMBS) throw EvalError(Failure::TooLarge, "the entries before it need too much memory");
+        }
+    }
+};
+
+// ---- a power series ----
+
+struct SeriesOfLines {
+    int factorials;
+    bool by_columns;  // are the coefficients those of x^n, for one k?
+    string text;
+
+    // the line of an entry, which is N, and its place there, the exponent of x
+    pair<ll, ll> line_and_exponent(const Layout::Entry &entry) const {
+        return by_columns ? make_pair(entry.k, entry.n) : make_pair(entry.n, entry.k);
+    }
+    // the coefficients for these exponents. Those of negative ones are 0
+    vector<Num> coefficients(ll line, ll first, ll last, Limits &limits) const {
+        vector<Num> values((size_t)(max(min(last, -1LL) - first + 1, 0LL)));
+        if (last < 0) return values;
+        for (Num &value : coefficients_of(text, factorials, line, max(first, 0LL), last, limits)) values.push_back(std::move(value));
+        return values;
+    }
+};
+
+optional<SeriesOfLines> read_series_of_lines(const string &formula) {
+    for (const bool by_columns : {true, false})
+        for (const int factorials : {0, 1}) {
+            const string index = by_columns ? "n" : "k";
+            const string opening = (factorials ? index + "!" : "") + "[x^" + index + "]";
+            if (formula.starts_with(opening)) return SeriesOfLines{factorials, by_columns, formula.substr(opening.size())};
+        }
+    return nullopt;
+}
+
+}  // namespace
+
+// ---- the sequences ----
+
+static ll place_in(const Num &n, ll offset) { return (n - Num(offset)).small(); }
+
+static NativeSequence from_series(const Layout &layout, const SeriesOfLines &series, ll offset, const vector<Num> &first) {
+    read_series(series.text);  // throws if it can't be read
+    NativeSequence sequence;
+    const string index = series.by_columns ? "n" : "k", other = series.by_columns ? "k" : "n";
+    sequence.method = "the coefficient of x^" + index + (series.factorials ? " times " + index + "!" : "") + " in " + series.text +
+                      ", where N is " + other +
+                      ". Calculates the power series modulo many primes, then puts the whole number back together.";
+    sequence.compute = [=](const Num &n, Limits &limits) {
+        const ll index = place_in(n, offset);
+        if (index < (ll)first.size()) return first[(size_t)index];
+        Layout places = layout;
+        const auto [line, exponent] = series.line_and_exponent(places.entry(places.locate(index, limits), limits));
+        return series.coefficients(line, exponent, exponent, limits)[0];
+    };
+    sequence.list = [=](ll n, Limits &limits) {  // all of one line at once
+        Layout places = layout;
+        map<ll, vector<pair<ll, size_t>>> lines;  // for each line the exponents, and where they go
+        vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min((ll)first.size(), n - offset + 1));
+        found.resize((size_t)(n - offset + 1));
+        for (ll row = 0, index = 0; index <= n - offset; row++) {
+            const ll size = places.row(row, limits).size;
+            for (ll position = 0; position < size && index <= n - offset; position++, index++) {
+                if (index < (ll)first.size()) continue;
+                const auto [line, exponent] = series.line_and_exponent(places.entry({row, position}, limits));
+                lines[line].push_back({exponent, (size_t)index});
+            }
+        }
+        for (const auto &[line, wanted] : lines) {
+            const auto [least, most] = minmax_element(wanted.begin(), wanted.end());
+            const vector<Num> values = series.coefficients(line, least->first, most->first, limits);
+            for (const auto &[exponent, index] : wanted) found[index] = values[(size_t)(exponent - least->first)];
+        }
+        return found;
+    };
+    return sequence;
+}
+
+static NativeSequence from_entries(const Layout &layout, const string &text, ll offset, const vector<Num> &first) {
+    const EntryFormula formula(text);
+    NativeSequence sequence;
+    sequence.method = text;
+    if (has_entries(formula.tree())) {
+        const auto triangle =
+            make_shared<const Triangle>(Triangle{layout, formula, first, rows_back(formula.tree(), layout.by_antidiagonals())});
+        sequence.method += layout.by_antidiagonals() ? ", one antidiagonal after the other." : ", one row after the other.";
+        sequence.compute = [=](const Num &n, Limits &limits) {
+            Triangle work = *triangle;
+            work.calculate(place_in(n, offset), false, limits);
+            return work.found[(size_t)place_in(n, offset)];
+        };
+        sequence.list = [=](ll n, Limits &limits) {
+            Triangle work = *triangle;
+            work.calculate(n - offset, true, limits);
+            work.found.resize((size_t)(n - offset + 1));
+            return std::move(work.found);
+        };
+        sequence.slow_alone = true;
+        return sequence;
+    }
+    sequence.method += ", with exact fractions.";
+    if (formula.has_real_numbers())
+        sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
+    const auto one = [offset, first](const Num &n, Layout &places, const EntryFormula &entries, Limits &limits) {
+        const ll index = place_in(n, offset);
+        if (index < (ll)first.size()) return first[(size_t)index];
+        const auto [row, column] = places.entry(places.locate(index, limits), limits);
+        return entries.at(row, column, limits);
+    };
+    sequence.compute = [=](const Num &n, Limits &limits) {
+        Layout places = layout;
+        return one(n, places, EntryFormula(formula), limits);
+    };
+    sequence.remembering = [=]() -> ComputeOne {
+        return [one, places = make_shared<Layout>(layout), entries = EntryFormula(formula)](const Num &n, Limits &limits) {
+            return one(n, *places, entries, limits);
+        };
+    };
+    return sequence;
+}
+
+NativeSequence triangle_sequence(const string &layout_text, const string &formula, ll offset, const vector<Num> &first) {
+    const Layout layout(layout_text);
+    const optional<SeriesOfLines> series = read_series_of_lines(formula);
+    NativeSequence sequence =
+        series ? from_series(layout, *series, offset, first) : from_entries(layout, formula, offset, first);
+    sequence.method = string("Finds ") + (layout.by_antidiagonals() ? "the antidiagonal" : "the row n and the column k") +
+                      " of the term. Then T(n,k) = " + sequence.method;
+    sequence.offset = offset;
+    sequence.largest = layout.largest ? *layout.largest : HUGE_ROWS;
+    sequence.from_oeis = true;
+    return sequence;
+}
+
+// A row such as A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)
+// The columns have the layout, the first entries, which the formula doesn't have to give, and the formula. A recurrence and a
+// power series need a largest index.
+NativeSequence read_triangle(const TableRow &row) {
+    if (!row.status.empty()) throw runtime_error("a triangle has no status");
+    const NativeSequence sequence = triangle_sequence(row.coefficients, row.formula, row.offset, read_numbers(row.first_terms));
+    if (*sequence.largest < row.offset) throw runtime_error("the largest n of a triangle is too small");
+    if (sequence.list && *sequence.largest == HUGE_ROWS) throw runtime_error("this triangle needs a largest n");
+    return sequence;
+}

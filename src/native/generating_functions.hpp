@@ -58,3 +58,5 @@ struct GeneratingFunction {
 };
 NativeSequence from_generating_function(const GeneratingFunction &row);
 vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &limits);  // a(first), ..., a(last)
+// The coefficients of x^first to x^last in the series with N = term, times m! for x^m if factorials is 1
+vector<Num> coefficients_of(const string &text, int factorials, ll term, ll first, ll last, Limits &limits);
