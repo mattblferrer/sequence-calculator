@@ -64,5 +64,47 @@
 - **Direct calculations** for the table simulator are in `tests/test_automaton_table.cpp` (naive cell-by-cell 1D rows,
   full-grid 2D simulation without symmetry or bit packing across the 64-bit word boundary at stage 72, and sparse
   cell-by-cell `OddRule` simulation), and parser tests are in `tests/test_automata.py`.
-- **370 sequences remain in CA-2 to CA-41:** mostly non-standard 2D/3D/hexagonal/triangular automata described only in
-  comments, toothpick structures, and cyclic-universe periods (some with b-file periods near 10^12).
+- **By hand, 315 of the 377 that were left (P9.11.9),** so CA has 3,971 of its 4,033. All 2.4 million published terms match,
+  except three that are wrong in the OEIS.
+  Six files, by what they share:
+  - **`polynomial_automata.cpp`:** odd rules, where a stage is a power of a polynomial modulo 2. The count at stage n follows
+    from the binary digits of n and a few helper polynomials, for any neighborhood in up to 4 dimensions and on hexagons
+    and triangles. So n goes to 10^18.
+  - **`automaton_sums.cpp`:** sums of c^(ones of k in binary), and toothpicks from recurrences by the highest digit. Many
+    entries of one author are a multiple or a quarter of another.
+  - **`plane_growth.cpp`:** stage by stage. One class runs any rule for up to eight neighbors, 64 cells at a time, and
+    another keeps only the latest cells, for patterns where cells stay ON.
+  - **`toothpick_automata.cpp`:** pieces on other grids that go on at free ends: E-, Y- and right-angled toothpicks.
+  - **`automaton_steps.cpp`:** one step of a rule on the digits of n, and which numbers have a predecessor.
+  - **`automaton_rows.cpp`:** the columns, runs, diagonals and differences of Rule 30, reversible rules, and diffusion.
+  - Also cycles from a single cell on a ring, in `automaton_cycles.cpp`.
+- **Definitions that weren't clear, and which reading fits all terms:** in A151895, "considered" means any earlier attempt.
+  In A151895, A170896 and A267190, a cell counts all ON cells next to it, not only the new ones. A182632 starts from a
+  node, so it is 2 A161644(n) + 1 from n = 1 on.
+- **A shorter way for two cycles:** with an even n, Rule 26 is the same as Rule 90 on a ring, because the ON cells of a step
+  are all in even or all in odd places. Rule 122 isn't, so its period of 2^30 - 2 at n = 117 takes more than 10 seconds.
+- **Direct calculations** are in `tests/test_growing_automata.cpp` (33 parts) and `tests/test_automaton_rows.cpp` (20 parts),
+  with sets of cells and rows without any packing. They go further than the entries. Some b-files are longer than a slow
+  simulation can go, such as the columns of Rule 30 with 100,000 rows. The direct tests of these stop at row 3,000.
+- **Three entries have a wrong term, so the definitions are used (D35):**
+
+  | Sequence | In the OEIS | Should be | Checked with |
+  |---|---|---|---|
+  | A138276 | a(12) = 7110 | 7710 | a tree with every node by itself. Probably a typing mistake |
+  | A178699 | a(5) = 8 | 16 | another program. The 10 X 10 square repeats after 16 steps, not after 8 |
+  | A254731 | a(99) = 9144 | 9148 | the program in the entry cuts off its grid at the last stage. With that cut, it is 9144 |
+
+- **19 others stay in CA,** because the method is there, but the terms are too many:
+
+  | Sequence | Why |
+  |---|---|
+  | A085588 | the b-file goes to n = 1000, which needs the prime factors of numbers such as 2^499 - 1 |
+  | A334496, A334505, A334508, A334515 | periods on a ring up to 2.8 * 10^11 |
+  | A204714, A334499, A334500, A357950, A402575 | the longest period for all states, all rules, or a grid of n^2 cells |
+  | A160657, A268754, A298819, A323382 | oscillators with periods up to 1.8 * 10^16 |
+  | A317530, A319606 | need 0.5 to 1.8 million rows of Rule 30 |
+  | A147552, A401828, A401829 | b-files to stage 1,023 in three dimensions, and to stage 10,000 in the plane |
+
+- **The last 43 move to UN,** with `docs/to_finish/ca-by-hand.txt`. Either the entry has no definition or one that can be read
+  in several ways (A018189, A019539 to A019543, A332087, A346223), or it is a single pattern with rules of its own,
+  such as the toothpicks shaped like letters and pentagons, the Q- and L-toothpicks, and Paterson's worms.

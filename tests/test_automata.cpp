@@ -9,61 +9,9 @@
 #include <map>
 #include <set>
 
-#include "native_checks.hpp"
+#include "rows_cell_by_cell.hpp"
 
 namespace {
-
-using Row = vector<char>;  // from left to right
-
-// For a sequence where a term alone takes about as long as the list of all: the list, and a few terms alone
-void check_all_terms(int id, const vector<Num> &expected) {
-    const NativeSequence &sequence = *find_native(id);
-    const ll last = sequence.offset + (ll)expected.size() - 1;
-    vector<Num> listed;
-    if (sequence.list) listed = sequence.list(last, no_limits);
-    else
-        for (ll n = sequence.offset; n <= last; n++) listed.push_back(term(id, n));
-    CHECK_EQUAL(listed.size(), expected.size());
-    ll wrong = 0;
-    for (size_t i = 0; i < min(listed.size(), expected.size()); i++) wrong += listed[i] != expected[i];
-    if (wrong) cerr << a_number(id) << ": " << wrong << " wrong\n";
-    CHECK_EQUAL(wrong, 0);
-    for (size_t i = 0; i < expected.size(); i += expected.size() / 7 + 1)
-        CHECK_EQUAL(term(id, sequence.offset + (ll)i).to_string(), expected[i].to_string());
-}
-
-// ---- elementary automata, cell by cell ----
-
-// rows 0 to last of a rule, from one ON cell. Row n has the 2n + 1 cells around the middle.
-vector<Row> rows_of(int rule, int last) {
-    vector<Row> rows{{1}};
-    char outside = 0;
-    for (int n = 1; n <= last; n++) {
-        const Row &above = rows.back();
-        auto cell = [&](int i) { return i < 0 || i >= (int)above.size() ? outside : above[i]; };
-        Row row(2 * n + 1);
-        for (int i = 0; i < (int)row.size(); i++)  // place i is below place i - 1 of the shorter row above
-            row[i] = rule >> (4 * cell(i - 2) + 2 * cell(i - 1) + cell(i)) & 1;
-        outside = rule >> (7 * outside) & 1;
-        rows.push_back(row);
-    }
-    return rows;
-}
-
-Row left_half(const Row &row) { return {row.begin(), row.begin() + (ll)row.size() / 2 + 1}; }
-Row right_half(const Row &row) { return {row.begin() + (ll)row.size() / 2, row.end()}; }
-ll count_on(const Row &row) { return count(row.begin(), row.end(), 1); }
-ll count_off(const Row &row) { return count(row.begin(), row.end(), 0); }
-
-Num in_binary(const Row &row) {
-    BigInt value = 0;
-    for (size_t i = 0; i < row.size(); i += 30) {
-        ll chunk = 0, scale = 1;
-        for (size_t j = i; j < min(i + 30, row.size()); j++) chunk = 2 * chunk + row[j], scale *= 2;
-        value = value * scale + BigInt(chunk);
-    }
-    return Num(value);
-}
 
 void check_cells(int id, const vector<Row> &rows) {
     vector<Num> cells;
