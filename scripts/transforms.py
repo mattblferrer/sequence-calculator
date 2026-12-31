@@ -26,6 +26,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 """
 
 import csv
+import hashlib
 import re
 import shutil
 import sys
@@ -54,10 +55,11 @@ def suggestions(id, text, native=None):
 def fit(tool, output, questions):
     """{A-number: the columns of the answer of fit_formula after it}"""
     command, answers = [str(Path(tool).resolve()), "--transforms", str(output.parent)], {}
+    state = hashlib.sha256(b"".join(path.read_bytes() for path in sorted(output.glob("*.csv")))).digest()
     for start in range(0, len(questions), GROUP):
         lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
                         for id, offset, terms, found in questions[start:start + GROUP])
-        for line in run_or_reuse(command, lines, len(questions) > GROUP).splitlines():
+        for line in run_or_reuse(command, lines, len(questions) > GROUP, state).splitlines():
             id, *answer = line.split("\t")
             answers[int(id[1:])] = answer
         if len(questions) > GROUP:

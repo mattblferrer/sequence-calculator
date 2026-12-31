@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import formulas  # noqa: E402
 import oeis_pari_lists  # noqa: E402
+import power_series  # noqa: E402
 import transforms  # noqa: E402
 from oeis_transforms import suggestions  # noqa: E402
 
@@ -154,6 +155,31 @@ def test_chosen():
         raise AssertionError("a list of several families has to stop it")
 
 
+def test_kept_answers():
+    """The answers that are kept only count as long as the tables are the same"""
+    before, group = power_series.FITTED, transforms.GROUP
+    with tempfile.TemporaryDirectory() as name:
+        power_series.FITTED, transforms.GROUP = Path(name) / "fitted", 1
+        output = Path(name) / "tables"
+        output.mkdir()
+        questions = [(1, 1, [1], ["A000002(n)"]), (2, 1, [1], ["A000001(n)"])]
+        original = subprocess.run
+        runs = []
+
+        def fake_run(command, input, **_):
+            runs.append(command)
+            return SimpleNamespace(stdout=input.split("\t")[0] + "\tnone\n")
+        subprocess.run = fake_run
+        try:
+            for text, expected in (("one", 2), ("one", 2), ("another", 4), ("one", 4)):
+                (output / "000.csv").write_text(text)
+                assert transforms.fit(sys.executable, output, questions) == {1: ["none"], 2: ["none"]}
+                assert len(runs) == expected, (text, len(runs))
+        finally:
+            subprocess.run = original
+            power_series.FITTED, transforms.GROUP = before, group
+
+
 def test_reading():
     for name, expected in READ.items():
         found = suggestions(entry(name))
@@ -216,6 +242,7 @@ def test_rows(tool, seqcalc):
 
 if __name__ == "__main__":
     test_chosen()
+    test_kept_answers()
     test_reading()
     test_programs()
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
