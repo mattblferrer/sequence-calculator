@@ -89,9 +89,9 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | About 4,400 | What can be read doesn't give the terms, neither the formulas nor the generating functions. Many are for something else, such as the row sums, or satisfy a functional equation |
   | About 180 | Too much work, often because of a long b-file, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
 
-- **The pass for generating functions in two variables, and polynomials given by a recurrence (P9.8.4): 1,232 of the other
+- **The pass for generating functions in two variables, and polynomials given by a recurrence (P9.8.4): 1,249 of the other
   18,115.** `scripts/triangles.py` tries them last. `scripts/oeis_triangle_pairs.py` reads them from formulas, comments and
-  programs. 1,158 are series such as `[x^n*y^k]1/(1-x-x*y)`, 169 of these with an equation, and 74 are recurrences for
+  programs. 1,179 are series such as `[x^n*y^k]1/(1-x-x*y)`, 169 of these with an equation, and 70 are recurrences for
   T(n,k).
   - **How it calculates them:** `src/native/two_variables.cpp` puts numbers in place of y, modulo a prime, so that a series in x
     alone is left, and everything that works for one variable works here too, also roots, equations and `(1+x)^y`. The
@@ -106,7 +106,7 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
     which it is. It calculates the rows of a series only once for all of them.
   - **The length of the rows** can now also grow like a square root, such as `floor((sqrt(8*n+1)-1)/2)` for partitions into
     different parts, start with several equal ones, or have a period. These need 32 rows, so that they aren't just luck. This
-    also found 4 more triangles for P9.8.3.
+    helps P9.8.3 too. With the formulas that other families' scripts learned to read since, the full check adds 938 for it.
   - **One term takes as long as all up to it,** because the values for many y give every row. A201922, connected graphs, is the
     slowest: 9 seconds for its last known term.
 - **Left out by this pass:**
@@ -115,5 +115,5 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   |---|---|
   | About 12,400 | Nothing that can be read: no formula, generating function or recurrence. See P9.8.5 to P9.8.8 |
   | About 4,200 | What can be read doesn't give the terms. Many are for something else, or need a sequence that isn't native yet, such as A003319 for A059438 |
-  | About 230 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
+  | About 210 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
   | A few more | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |
