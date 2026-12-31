@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import oeis_primes  # noqa: E402
-import primes  # noqa: E402
+import search_tables  # noqa: E402
 from oeis_primes import searches  # noqa: E402
 from recurrences import write_table  # noqa: E402
 
@@ -89,7 +89,7 @@ def fitted(terms, *candidates, offset=1, tables=None):
         if tables:
             write_table(Path(folder) / "tables", tables, stays=lambda row: False)
         line = "\t".join(["A000353", str(offset), " ".join(map(str, terms)), *candidates])
-        result = subprocess.run([FIT_SEARCH, folder], input=line + "\n", check=True, capture_output=True, text=True)
+        result = subprocess.run([FIT_SEARCH, folder, "prime"], input=line + "\n", check=True, capture_output=True, text=True)
     id, *answer = result.stdout.rstrip("\n").split("\t")
     assert id == "A000353"
     return answer
@@ -124,10 +124,10 @@ def test_searches_in_tables():
 
 
 def test_why_not():
-    assert primes.why_not(["wrong at n = 1", "needs A002522"]) == "needs a sequence that isn't native"
-    assert primes.why_not(["wrong at n = 3", "too much work"]) == "too much work"
-    assert primes.why_not(["wrong at n = 3"]) == "wrong terms"
-    assert primes.why_not(["bad row: the form isn't positive"]) == "the form isn't positive"
+    assert search_tables.why_not(["wrong at n = 1", "needs A002522"]) == "needs a sequence that isn't native"
+    assert search_tables.why_not(["wrong at n = 3", "too much work"]) == "too much work"
+    assert search_tables.why_not(["wrong at n = 3"]) == "wrong terms"
+    assert search_tables.why_not(["bad row: the form isn't positive"]) == "the form isn't positive"
 
 
 if __name__ == "__main__":

@@ -38,17 +38,6 @@ void check_primes(const string &text, ll bound, const function<bool(ll p)> &fits
     check(text, expected);
 }
 
-void check_error(const function<void()> &action, const string &part_of_message) {
-    try {
-        action();
-        CHECK(false);
-    }
-    catch (const exception &error) {
-        if (string(error.what()).find(part_of_message) == string::npos) cerr << "    got " << error.what() << "\n";
-        CHECK(string(error.what()).find(part_of_message) != string::npos);
-    }
-}
-
 // ---- sources ----
 
 void test_sources() {

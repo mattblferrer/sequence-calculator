@@ -26,8 +26,8 @@ from pathlib import Path
 import oeis_values
 from digits import compiled_native
 from import_oeis import entries_at_head, read_entry
-from primes import check, chosen
 from recurrences import OUTPUT, csv_line, write_table
+from search_tables import Kind, check, chosen
 
 FIRST_TERMS = 12
 SECONDS = 5  # for the first terms
@@ -141,7 +141,7 @@ def main():
         sys.exit(__doc__)
     oeisdata, seqcalc, check_native = sys.argv[1], *(str(Path(name).resolve()) for name in sys.argv[2:4])
     output = Path(sys.argv[5]) if len(sys.argv) == 6 else OUTPUT
-    ids = chosen(sys.argv[4], "value-search", "VS") - compiled_native(seqcalc)
+    ids = chosen(sys.argv[4], Kind("value", "value-search", "VS", BY_HAND, oeis_values.searches)) - compiled_native(seqcalc)
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = {}
     for id, text in sorted(entries_at_head(Path(oeisdata), folders)):

@@ -109,22 +109,52 @@ const vector<FormulaRow> ROWS{
     {503, 0, ANY_64_BIT, "floor(tan(n))"},
 };
 
-// exponential generating functions, computed by generating_functions.cpp
+// NS-1: numbers with a property, or other sequences in that family, that have a formula
+const vector<FormulaRow> NUMBER_ROWS{
+    {37, 1, ANY_64_BIT, "n+floor(1/2+sqrt(n))"},
+    {179, 0, 20000, "((n^2-2*n)*a(n-1)+n*a(n-2)-4*(-1)^n)/(n-2)", {1, -1, 0}},  // "Formula", for n >= 3
+    // "Formula", Rathbun, with A000011(n) = (A000013(n) + 2^floor(n/2)) / 2 and A000013(n) = sum(phi(2d) 2^(n/d)) / (2n)
+    {206, 0, 1500000,
+     "if(n%2=0,(sumdiv(k,2*n,A000010(2*k)*2^(2*n/k))/(8*n)+2^(n-1)+sumdiv(k,n,A000010(2*k)*2^(n/k))/(4*n)+2^(n/2-1)"
+     "+2^(n-2)-2^(n/2-1))/2,(sumdiv(k,2*n,A000010(2*k)*2^(2*n/k))/(8*n)+2^(n-1))/2)", {1}},
+    {240, 1, 30000, "n*A000166(n-1)"},
+    {387, 0, 30000, "binomial(n,2)*A000166(n-2)", {0, 0}},
+    {449, 3, 30000, "binomial(n,3)*A000166(n-3)"},
+    {475, 4, 30000, "binomial(n,4)*A000166(n-4)"},
+    {462, 1, 200000,  // the largest triangular number up to n gives the first digit
+     "10^(floor((sqrt(8*n+1)-1)/2)-1)+if(n=floor((sqrt(8*n+1)-1)/2)*floor((sqrt(8*n+1)+1)/2)/2,0,"
+     "a(n-floor((sqrt(8*n+1)-1)/2)*floor((sqrt(8*n+1)+1)/2)/2))"},
+    {1043, 1, 30000000000, "A000040(n)+A000040(n+1)"},
+    {1348, 1, 200000, "2^A000040(n)-1"},
+    {1737, 0, ANY_64_BIT, "rebase(n^2,2,10)"},
+    {1739, 0, ANY_64_BIT, "rebase(n^2,4,10)"},
+    {1740, 0, ANY_64_BIT, "rebase(n^2,5,10)"},
+    {1741, 0, ANY_64_BIT, "rebase(n^2,6,10)"},
+    {1958, 0, ANY_64_BIT, "floor((n+1/3)*(5+sqrt(13))/2)"},  // "Formula", Mathar
+    {1959, 0, ANY_64_BIT, "floor((n+2/3)*(sqrt(13)-1)/2)"},  // "Formula", Mathar
+};
+
+// generating functions, computed by generating_functions.cpp. The 1 is for an exponential one
 const vector<GeneratingFunction> SERIES{
     {558, 2, 3000, "(exp(exp(x)-1)-1)^2/2", 1},  // "Formula", Jovovic
     {559, 3, 3000, "(exp(exp(x)-1)-1)^3/6", 1},
+    // "Formula", an ordinary one: https://oeis.org/A002216
+    {2216, 0, 5000,
+     "(12+24*x-48*x^2-24*x^3+(1-x)^(3/2)*(1-5*x)^(3/2)-3*(3+5*x)*(1-x^2)^(1/2)*(1-5*x^2)^(1/2)"
+     "-4*(1-x^3)^(1/2)*(1-5*x^3)^(1/2))/(24*x^2)"},
 };
 
 }  // namespace
 
 vector<NativeSequence> formula_table() {
     vector<NativeSequence> all;
-    for (const FormulaRow &row : ROWS) {
-        NativeSequence sequence = formula_sequence(row.formula, row.offset, row.first);
-        sequence.id = row.id;
-        sequence.largest = row.largest;
-        all.push_back(std::move(sequence));
-    }
+    for (const vector<FormulaRow> &rows : {ROWS, NUMBER_ROWS})
+        for (const FormulaRow &row : rows) {
+            NativeSequence sequence = formula_sequence(row.formula, row.offset, row.first);
+            sequence.id = row.id;
+            sequence.largest = row.largest;
+            all.push_back(std::move(sequence));
+        }
     for (const GeneratingFunction &row : SERIES) all.push_back(from_generating_function(row));
     return all;
 }

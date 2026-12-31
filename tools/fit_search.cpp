@@ -1,16 +1,18 @@
 // fit_search: finds out which of the searches suggested for a sequence gives all of its known terms, whether it needs the
-// status "unproven", and up to which n it is practical. For scripts/primes.py.
+// status "unproven", and up to which n it is practical. For scripts/primes.py and number_searches.py.
 //
-// usage: fit_search DIR < suggestions
+// usage: fit_search DIR KIND < suggestions
+//
+// KIND is prime or number, for the language of src/native/prime_table.cpp or number_table.cpp.
 //
 // Other sequences that a search needs, such as "terms A002113", can be in DIR/tables. Each line is about one sequence, with
-// tabs in between: its A-number, the offset, the terms with spaces in between, and one or more searches in the language of
-// src/native/prime_table.cpp. The first one that gives all terms is taken.
+// tabs in between: its A-number, the offset, the terms with spaces in between, and one or more searches. The first
+// one that gives all terms is taken.
 //
 // The answer has the same order:
 //     A000353<tab>fits<tab><tab><tab>primes; mod 40 7 19 23; prime (p-1)/2      the status, the largest n, and the search
 //     A000001<tab>none<tab>the reason for each search, with tabs in between
-// The largest n is empty if the one that prime_table.cpp gives to such a search is practical.
+// The largest n is empty if the one that such a search has without "last" is practical.
 
 #include <algorithm>
 #include <atomic>
@@ -138,8 +140,8 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
     return good;
 }
 
-static string try_search(const Engine &engine, const Sequence &sequence, const string &text, const string &status) {
-    const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + ",prime," + status + ",,,\"" + text + "\"";
+static string try_search(const Engine &engine, const string &kind, const Sequence &sequence, const string &text, const string &status) {
+    const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + "," + kind + "," + status + ",,,\"" + text + "\"";
     const NativeSequence search = read_table_row(row, [&](int id) { return engine.sequence(id); });
     for (int source : search.sources) {
         if (!engine.sequence(source)) throw runtime_error("needs " + a_number(source));
@@ -156,12 +158,12 @@ static string try_search(const Engine &engine, const Sequence &sequence, const s
     return "fits\t" + status + "\t" + (practical < most ? to_string(search.offset + practical - 1) : "") + "\t" + text;
 }
 
-static string answer_for(const Engine &engine, const Sequence &sequence) {
+static string answer_for(const Engine &engine, const string &kind, const Sequence &sequence) {
     string reasons;
     for (const string &text : sequence.searches)
         for (const string status : {"", "unproven"}) {
             try {
-                return try_search(engine, sequence, text, status);
+                return try_search(engine, kind, sequence, text, status);
             }
             catch (const EvalError &error) {
                 // the same search, but nothing proves that its terms are prime
@@ -177,8 +179,9 @@ static string answer_for(const Engine &engine, const Sequence &sequence) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        cerr << "usage: fit_search DIR < suggestions\n";
+    const string kind = argc == 3 ? argv[2] : "";
+    if (kind != "prime" && kind != "number") {
+        cerr << "usage: fit_search DIR prime|number < suggestions\n";
         return 2;
     }
     ios::sync_with_stdio(false);
@@ -190,7 +193,7 @@ int main(int argc, char **argv) {
     vector<thread> workers;
     for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++)
         workers.emplace_back([&] {
-            for (size_t at; (at = next++) < sequences.size();) sequences[at].answer = answer_for(engine, sequences[at]);
+            for (size_t at; (at = next++) < sequences.size();) sequences[at].answer = answer_for(engine, kind, sequences[at]);
         });
     for (thread &worker : workers) worker.join();
     for (const Sequence &sequence : sequences) cout << a_number(sequence.id) << "\t" << sequence.answer << "\n";

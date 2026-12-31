@@ -10,6 +10,7 @@
 //     A248860,0,automaton,,2d 483 on,,
 //     A001463,1,transform,,1000000,,sums(A001462)
 //     A000353,1,prime,,,,primes; mod 40 7 19 23; prime (p-1)/2
+//     A001494,1,number,,,,numbers 1; if A000010(k)=A000010(k+2)
 //     A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)
 //     A001300,0,partition,,1000000,,"parts=1,5,10,25,50"
 //     A002373,3,value,,,,least prime k >= 3; prime 2*n-k
@@ -65,6 +66,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "digit") sequence = read_digit_function(row);
         else if (kind == "transform") sequence = read_transform(row, find);
         else if (kind == "prime") sequence = read_prime_search(row, find);
+        else if (kind == "number") sequence = read_number_search(row);
         else if (kind == "triangle") sequence = read_triangle(row);
         else if (kind == "partition") sequence = read_partition(row);
         else if (kind == "value") sequence = read_value_search(row);
@@ -72,7 +74,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
         // not if it is our own algorithm, or a formula that we derived, because the OEIS has none
-        if (kind == "automaton" || kind == "digit" || kind == "prime" || kind == "partition" || kind == "value")
+        if (kind == "automaton" || kind == "digit" || kind == "prime" || kind == "number" || kind == "partition" || kind == "value")
             sequence.from_oeis = false;
         else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // read_transform sets it itself
         return sequence;
