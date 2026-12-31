@@ -198,7 +198,8 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/digit_table.cpp`; `multiplicative` (2,856 sequences) has no linear-sieve `list` path and `factorize` in
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
-  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22).
+  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
+  functions".
 
 ## Power series modulo primes
 
@@ -281,6 +282,32 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 
 - **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
   earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
+
+## Factoring and multiplicative functions
+
+P11.21 changed `factorize` in `divisors.cpp`, and lists all terms of multiplicative functions at once (`prime_powers.cpp`).
+
+- **Factoring:** trial division only by the primes up to 251, with a product instead of a division for each. Pollard's rho
+  uses `OddModulus`, and a common divisor without divisions. It has no random numbers anymore, so `limits.work()` doesn't
+  depend on what ran before. Below 4,759,123,141, `is_prime` needs three bases instead of seven.
+- **Lists:** a linear sieve finds the least prime power in each number, and then each term is a product of two earlier
+  ones. So each a(p^e) is only calculated once. A list goes up to n = 100,000 for a range on the page, or 1,000,000 for
+  d(n), sigma(n), phi(n) and the like, because after that a few terms alone are quicker.
+- **No list for about 200 of them,** where a(p) takes long, such as the points on a curve, tau, or p^(p e). For someone who
+  asks for a few terms, a list would calculate thousands of slow values. They remember their values at prime powers
+  instead, from one term of a range to the next. `is_slow` in `multiplicative_formulas.cpp` decides that.
+- **Measured** on 2026-12-31, on 4 cores with AVX2, as the time of all cores together. All terms are the same. The times
+  for factoring vary by up to a third between runs.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | `factorize`, random numbers of 14 bits | 0.44 us | 0.1 us |
+  | the same, 32 bits | 2.3 us | 1 to 1.3 us |
+  | the same, 63 bits | 28 to 33 us | 14 to 20 us |
+  | `check_native` on all 2,994 sequences of MU with a b-file | 260 s | 163 s |
+  | 139 formulas with terms of such functions | 17.6 s | 15.7 s |
+
+- **What is still slow:** the functions without a list. Their values at large primes take as long as before.
 
 ## Larger n
 
