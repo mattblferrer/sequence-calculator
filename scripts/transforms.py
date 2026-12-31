@@ -91,10 +91,11 @@ def line_for(id, offset, terms, answer):
 
 def rows_for(tool, output, entries):
     """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
-    lines, answers = [], {}
+    lines = []
     questions = {id: (id, *known_terms(id, text), suggestions(id, text)) for id, text in entries}
+    answers = {id: ["none"] for id in questions}  # most entries say nothing that can be read, and need no fit
     write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in questions)
-    found, next_ones = set(), list(questions.values())
+    found, next_ones = set(), [question for question in questions.values() if question[-1]]
     while next_ones:
         answers.update(fit(tool, output, next_ones))
         new = {id for id, *_ in next_ones if answers[id][0] == "fits"}
