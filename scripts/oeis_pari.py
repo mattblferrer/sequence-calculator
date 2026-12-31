@@ -1537,7 +1537,7 @@ class Program:
     @staticmethod
     def listed(translator, column, rank):
         """The element of a list with this rank"""
-        if not isinstance(column, Column) or column.source[0] != "range":
+        if not isinstance(column, Column) or column.source[0] != "range" or not isinstance(column.body, tuple):
             raise Unreadable("another kind of list")
         first, own = column.source[1], f"i{column.index}"
         if column.condition is None:

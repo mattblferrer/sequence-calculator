@@ -68,6 +68,7 @@ def test_lists_that_grow():
 def test_left_out():
     """What it can't read has to give nothing, rather than something else"""
     for program in ("Block[{s = {1}}, s]",
+                    "Table[{n, n^2}, {n, 9}]",  # a list of lists
                     "a[n_] := f[n] + 1",
                     "Import[\"b999999.txt\", \"Table\"]",
                     "Table[GCD[n, , {n, 9}]",
