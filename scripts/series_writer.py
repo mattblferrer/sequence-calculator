@@ -220,6 +220,8 @@ class Writer:
             if self.has_variable(after) and inside != ("number", 1):
                 exponent, text = self.product("*", (kind, index, first, last, inside), after)
                 return self.flat((exponent, text))
+        if last == "primes":
+            raise Unreadable("a sum over the primes in a number")
         inside, after = common_factor((kind, index, first, last, term))
         if after != ("number", 1):
             return self.flat(self.product("*", inside, after))

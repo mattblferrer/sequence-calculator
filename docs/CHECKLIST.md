@@ -109,7 +109,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
   - [x] **P9.5.4** `DF`: first table pass over the whole family (#63, #70)
   - [x] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) (#81)
-  - [ ] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) — **Standard**
+  - [x] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) (#86)
   - [ ] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) — **Standard**
   - [ ] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff — **Standard**
   - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
@@ -197,7 +197,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.10.15** `CT`: groups, rings and other algebraic structures (1,100) — **Deep**
   - [ ] **P9.10.16** `CT`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.11** Least and largest (VS), iterations (IT), greedy (GR), cellular automata (CA)
-  - [ ] **P9.11.1** `VS-1`: value-search engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.11.1** `VS-1`: value-search engine and batch 1 (**Gate**) (#83)
   - [ ] **P9.11.2** `VS`: the least or largest prime with a property (2,800) — **Standard**
   - [ ] **P9.11.3** `IT-1`: iteration/trajectory engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.11.4** `IT`: trajectories, and numbers of steps until something happens (2,500) — **Standard**
