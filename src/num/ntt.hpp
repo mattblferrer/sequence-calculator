@@ -109,27 +109,34 @@ struct NTT {
         reverse(f.begin() + 1, f.end());  // turns the transform with the root w into the one with 1 / w
     }
 
+    // the limbs mod P, with zeros up to length n, transformed
+    static vector<unsigned> transformed(const int *limbs, size_t len, size_t n) {
+        vector<unsigned> f(n);
+        for (size_t i = 0; i < len; i++) f[i] = Mod::from((unsigned)limbs[i]);
+        transform(f);
+        return f;
+    }
+
+    // Multiplies two transforms of the same length n, and transforms that back into f, below P. Those are the sums of
+    // x[i] * y[j] over i + j = k for each k, but the ones from k = n on are added to those from 0 on.
+    static void multiply_back(vector<unsigned> &f, const vector<unsigned> &g) {
+        // 1 / n, without the factor 2^32, so that the results don't have it either
+        const unsigned inverse_n = Mod::reduce_once(Mod::multiply(Mod::inverse(Mod::from((unsigned)f.size())), 1));
+        for (size_t i = 0; i < f.size(); i++) f[i] = Mod::multiply(Mod::multiply(f[i], g[i]), inverse_n);
+        transform_back(f);
+        for (unsigned &value : f) value = Mod::reduce_once(value);
+    }
+
     // the sums of x[i] * y[j] over i + j = k, mod P (below P), for each k; nx, ny > 0, with numbers >= 0
     static vector<unsigned> convolve(const int *x, size_t nx, const int *y, size_t ny) {
         const size_t size = nx + ny - 1;
         size_t n = 1;
         while (n < size) n *= 2;
-        auto transformed = [&](const int *limbs, size_t len) {
-            vector<unsigned> f(n);
-            for (size_t i = 0; i < len; i++) f[i] = Mod::from((unsigned)limbs[i]);
-            transform(f);
-            return f;
-        };
-        vector<unsigned> f = transformed(x, nx);
+        vector<unsigned> f = transformed(x, nx, n);
         const bool square = x == y || (nx == ny && equal(x, x + nx, y));  // needs only one transform, not two
-        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, ny);
-        const vector<unsigned> &g = square ? f : other;
-        // 1 / n, without the factor 2^32, so that the results don't have it either
-        const unsigned inverse_n = Mod::reduce_once(Mod::multiply(Mod::inverse(Mod::from((unsigned)n)), 1));
-        for (size_t i = 0; i < n; i++) f[i] = Mod::multiply(Mod::multiply(f[i], g[i]), inverse_n);
-        transform_back(f);
+        const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, ny, n);
+        multiply_back(f, square ? f : other);
         f.resize(size);
-        for (unsigned &value : f) value = Mod::reduce_once(value);
         return f;
     }
     static vector<unsigned> convolve(const vector<int> &x, const vector<int> &y) {

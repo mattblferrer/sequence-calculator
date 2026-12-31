@@ -210,15 +210,70 @@ static BigInt random_number(mt19937 &random, int limbs) {
     return x;
 }
 
+// Limbs that are often 0 or BASE - 1, where carries are long and estimates are close to the next number
+template <typename Integer>
+static Integer extreme_number(mt19937 &random, int limbs) {
+    Integer x = 1;
+    x.a.resize(limbs);
+    const int kind = random() % 4;
+    for (int &limb : x.a) {
+        limb = (int)(random() % Integer::BASE);
+        if (kind < 2 && random() % 8) limb = kind == 0 ? 0 : Integer::BASE - 1;
+    }
+    if (x.a.back() == 0) x.a.back() = 1;
+    return x;
+}
+
+// Multiplies first, so that the quotient and the rest are known: also rests of 0, 1 and one less than the divisor, where
+// the first estimate of the quotient can be wrong
+template <typename Integer>
+static void test_division_lengths() {
+    mt19937 random(2);
+    for (const int longest : {8, 60, 60, 60, 300, 1500}) {
+        for (int round = 0; round < 60000 / (longest + 200); round++) {
+            const Integer divisor = extreme_number<Integer>(random, 1 + (int)(random() % longest)),
+                          quotient = extreme_number<Integer>(random, 1 + (int)(random() % longest));
+            Integer rest;
+            const int kind = random() % 4;
+            if (kind == 1 && divisor > Integer(1)) rest = 1;
+            if (kind == 2) rest = divisor - Integer(1);
+            if (kind == 3 && divisor.a.size() > 1) rest = extreme_number<Integer>(random, (int)divisor.a.size() - 1);
+            const Integer x = quotient * divisor + rest;
+            CHECK(x / divisor == quotient && x % divisor == rest && -x / divisor == -quotient && -x % divisor == -rest);
+            Integer q, r;  // also where the shorter methods would be used
+            Integer::divmod_newton(x, divisor, q, &r);
+            CHECK(q == quotient && r == rest);
+            Integer same_x = x, same_divisor = divisor;
+            Integer::divmod(same_x, same_divisor, same_divisor, same_x);
+            CHECK(same_divisor == quotient && same_x == rest);
+        }
+    }
+}
+
+// How far the inverse and the products can be off, which the division relies on
+static void test_inverse() {
+    mt19937 random(3);
+    for (int round = 0; round < 600; round++) {
+        BigInt d = extreme_number<BigInt>(random, 1 + (int)(random() % (round % 20 == 0 ? 1000 : 150)));
+        const int length = (int)d.a.size();
+        d *= (ll)(BigInt::BASE / (d.a.back() + 1));
+        const BigInt error = BigInt(1).shift(2 * length) - BigInt::inverse(d) * d;
+        CHECK(error.abs_val() <= d * 2);
+    }
+}
+
 static void test_long_division() {
     Limits no_limits;
     mt19937 random(1);
     // on both sides of the length from which on it uses Newton's method
     for (auto [top, bottom] : vector<pair<int, int>>{{100, 70}, {200, 65}, {1200, 500}, {1200, 501}, {749, 600}, {750, 600},
-                                                     {1500, 700}, {2100, 1001}, {2600, 1100}}) {
+                                                     {1500, 700}, {2100, 1001}, {2600, 1100}, {64, 32}, {66, 33}, {67, 33}, {400, 9}, {400, 390},
+                                                     {5000, 4990}, {9000, 100}, {20000, 9000}}) {
         const BigInt a = random_number(random, top), b = random_number(random, bottom), q = a / b, r = a % b;
         CHECK(q * b + r == a && r.sign >= 0 && r < b);
     }
+    test_division_lengths<BigInt>();
+    test_division_lengths<HexBigInt>();
     // "quotient" leaves out digits of b that can't matter
     for (auto [top, bottom, limbs] : vector<array<int, 3>>{{1, 5, 40}, {1, 38, 40}, {1, 45, 40}, {30, 60, 40}, {2, 300, 300}, {50, 3, 10},
                                                            {3, 90, 2}, {40, 40, 40}, {200, 230, 40}}) {
@@ -354,6 +409,7 @@ int main() {
     test_comparing();
     test_real_numbers();
     test_long_division();
+    test_inverse();
     test_euclid_quotients();
     test_big_gcd_and_half();
     return test_result();
