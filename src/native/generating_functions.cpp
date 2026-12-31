@@ -120,10 +120,12 @@ public:
         while ((ll)terms.size() < count) terms.push_back(compute_native(*native, (ll)terms.size(), limits));
         return terms;
     }
-    Num term(int id, ll at, Limits &limits) {
+    // probable: how many are needed at most, unless the index grows faster than the exponent of x. Some sequences are slow,
+    // so it doesn't calculate far more
+    Num term(int id, ll at, ll probable, Limits &limits) {
         if (at < 0) throw EvalError(Failure::Internal, "the formula has a negative index");
         const ll count = known.count(id) ? (ll)known[id].size() : 0;
-        return first(id, at < count ? count : max(at + 1, 2 * count), limits)[at];
+        return first(id, at < count ? count : max(at + 1, min(2 * count, probable)), limits)[at];
     }
 
 private:
@@ -151,6 +153,9 @@ struct Evaluator {
         Dual result;
     };
     mutable map<pair<const Node *, bool>, Partial> partial = {};  // true: 1 over it
+
+    static constexpr int ZEROS = 16;  // an infinite sum ends after so many terms in a row that are 0
+    ll probable_terms() const { return size + ZEROS + 1; }  // of a sequence in it
 
     // What is known about numbers without x. It doesn't depend on the size or the stride.
     struct Numbers {
@@ -195,7 +200,7 @@ struct Evaluator {
             case 'b':
                 if (const auto upper = whole(parts[0]), k = whole(parts[1]); upper && k) return binomial(*upper, *k);
                 break;
-            case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, f.limits));
+            case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, probable_terms(), f.limits));
             case 'u':
             case 'p':
             case '|':
@@ -287,7 +292,7 @@ struct Evaluator {
         const Fraction at = calculate(node.parts[0], indices, f.limits);
         if (at.bottom != Num(1) || !at.top.is_small())
             throw EvalError(Failure::Internal, "an index isn't a whole number");
-        return {'0', sequences.term((int)node.number.small(), at.top.small(), f.limits), {}};
+        return {'0', sequences.term((int)node.number.small(), at.top.small(), probable_terms(), f.limits), {}};
     }
 
     // The same for simple formulas such as n (n + 1) / 2, if everything in them is whole and fits. This is much faster.
@@ -467,11 +472,12 @@ struct Evaluator {
         return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
     }
 
-    // Does it depend on another index than the allowed ones? Those of sums and products in it don't count.
+    // Does it depend on another index than the allowed ones? Those of sums and products in it don't count, and neither does
+    // the second variable, which stays the same.
     using IndexSet = unsigned;  // bit i stands for index i
     static IndexSet index_of(const Node &node) { return 1u << node.number.small(); }
     static bool uses_others(const Node &node, IndexSet allowed) {
-        if (node.kind == 'v') return !(allowed & index_of(node));
+        if (node.kind == 'v') return node.number != Num(OTHER_VARIABLE) && !(allowed & index_of(node));
         if (is_one_of(node.kind, "&$up|:X")) {
             for (size_t i = 0; i + 1 < node.parts.size(); i++)
                 if (uses_others(node.parts[i], allowed)) return true;
@@ -569,7 +575,6 @@ struct Evaluator {
         ll degree;
     };
     static constexpr ll VERY_HIGH = 1000000000000000;  // instead of any degree above it
-    static constexpr int ZEROS = 16;  // so many terms in a row that are 0 are the end of a sum
 
     // factor x^degree, such as (-2 x^n)^3, if that is easy to see and the factor isn't 0
     optional<Monomial> monomial(const Node &node) const {
@@ -1536,6 +1541,10 @@ static bool has_term_index(const Node &node) {
     return (node.kind == 'v' && node.number == Num(TERM_INDEX)) ||
            any_of(node.parts.begin(), node.parts.end(), has_term_index);
 }
+static bool has_other_variable(const Node &node) {
+    return (node.kind == 'v' && node.number == Num(OTHER_VARIABLE)) ||
+           any_of(node.parts.begin(), node.parts.end(), has_other_variable);
+}
 bool is_at_position(const string &text) { return read_text(text).kind == '>'; }
 bool uses_term_index(const string &text) {
     const Node node = read_text(text);
@@ -1555,6 +1564,7 @@ static BigInt modulus_of(const Node &node) {
 
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
+    if (has_other_variable(node)) throw runtime_error("cannot read the formula " + text);  // that is for read_series_in_two
     if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
     if (node.kind == '>') node = Node(node.parts[1]);          // and this one
     auto sequences = make_shared<OtherSequences>();
@@ -1563,6 +1573,17 @@ SeriesMaker read_series(const string &text, ll term) {
     return [=](const Field &f, ll size) {
         Evaluator evaluator{f, size, *sequences};
         evaluator.indices = indices;
+        return evaluator.run(node).value;
+    };
+}
+
+SeriesInTwoMaker read_series_in_two(const string &text) {
+    const Node node = read_text(text);
+    if (is_exact_part(node.kind) || node.kind == '>') throw runtime_error("this can't be a power series in x and y: " + text);
+    auto sequences = make_shared<OtherSequences>();
+    return [=](const Field &f, ll size, Residue y) {
+        Evaluator evaluator{f, size, *sequences};
+        evaluator.indices[OTHER_VARIABLE] = (ll)f.remainder(y);
         return evaluator.run(node).value;
     };
 }
@@ -1583,7 +1604,7 @@ static ll position(const Node &node, ll n, OtherSequences &sequences, Limits &li
         const Fraction at = calculate(part.parts[0], indices, limits);
         if (at.bottom != Num(1) || !at.top.is_small())
             throw EvalError(Failure::Internal, "an index isn't a whole number");
-        return Node{'0', sequences.term((int)part.number.small(), at.top.small(), limits), {}};
+        return Node{'0', sequences.term((int)part.number.small(), at.top.small(), LLONG_MAX, limits), {}};
     };
     const Fraction m = calculate(with_values(node), indices, limits);
     if (m.bottom != Num(1) || m.top < Num(0)) throw EvalError(Failure::Internal, "at needs a whole number from 0 on");

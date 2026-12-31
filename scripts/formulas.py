@@ -53,11 +53,11 @@ GROUP = 400  # sequences for one run of fit_formula, which shows how far it is
 AT_ONCE = 2  # runs at the same time, because each has to wait for the slowest of its sequences
 
 
-def known_terms(id, text):
+def known_terms(id, text, most=MOST_TERMS):
     """(offset, terms), from the b-file if it has more"""
     entry = read_entry(text)
     terms = [int(term) for term in entry["terms"].split(",")]
-    return entry["offset"], longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
+    return entry["offset"], longer_list(id, entry["offset"], terms, most) or terms
 
 
 def fit(tool, questions, reuse=False):
