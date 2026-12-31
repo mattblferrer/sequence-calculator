@@ -1,4 +1,5 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A295012,1,formula,,700000000000000000,,A000203(12*n-1)/12
 A295026,-1,formula,,,,floor(pi*(n+sqrt(2))^2)
 A295045,1,recurrence,unproven,2 1 1 -1,3 8 19 48,
 A295053,0,formula,,3000,1 2,"a(n-1)+a(n-2)+sum(k=0,n-1,complement(k+1))"
@@ -49,11 +50,13 @@ A295167,0,series,,0 1 0 500,,"product(n=1,1/(1+n^n*x^n)^(1/n))"
 A295168,1,recurrence,proven,9 -24 20,1 11 85,
 A295179,0,series,,0 1 0 4000,,"product(n=1,1/(1-x^n)^(3*n*(n-1)/2+1))"
 A295180,0,series,,0 1 0 10000,,"product(n=1,(1+x^n)^(3*n*(n-1)/2+1))"
+A295181,0,triangle,,down 0 0 150000,1,"n!*sum(j=0,n,(-k)^(n-j)*binomial(j+k-1,j)/(n-j)!)"
 A295182,0,series,,1 1 0 396,,x*derivative(reverse(x/(exp((-1)*x)/(1-x))))/reverse(x/(exp((-1)*x)/(1-x)))
 A295183,0,series,,1 1 0 200,,exp(N*x)/(1-x)^N
 A295188,1,constant,,,,phi^3*exp(1-1/phi)
 A295200,1,recurrence,proven,2 -1 2 1 -2,1 3 8 14 25,
 A295219,0,constant,,,,"product(k*sin(1/k),1)"
+A295222,1,triangle,,rows 1 0 n+2-3 7000000000,,"(sumdiv(j,gcd((n-(n+2-k)+3)-1,(n+2-k)),A000010(j)*(((n+2-k)/j)*binomial(((n+2-k)-1)*(((n-(n+2-k)+3)-1)/j)+((n+2-k)/j),(((n-(n+2-k)+3)-1)/j))/(((n+2-k)-1)*(((n-(n+2-k)+3)-1)/j)+((n+2-k)/j))))/(n+2-k))"
 A295234,0,series,,0 1 0 500,,"product(n=1,(1-n*x^n)^(n^(n-1)))"
 A295237,0,series,,1 1 0 500,,x/sin(x)*(1-sqrt(1-4*sin(x)))/2/x
 A295238,0,series,,1 1 0 500,,2/(1+sqrt(1-4*x*exp(x)))
@@ -74,6 +77,13 @@ A295286,1,recurrence,proven,1 0 0 3 -3 0 0 -3 3 0 0 1 -1,0 1 2 3 4 14 18 22 26 5
 A295288,0,recurrence,proven,6 -12 8,1 5 19,
 A295294,1,multiplicative,,,,1 if e=1; (p^(e+1)-1)/(p-1) if e>1
 A295295,1,multiplicative,,,,1 if e=1; (p+1) if e>1
+A295301,1,formula,,,,n-A000010(A000203(n))
+A295302,1,formula,,,,A000203(A000010(n))-n
+A295303,1,formula,,,,sign(n-A000010(A000203(n)))
+A295304,1,formula,,,,sign(A000203(A000010(n))-n)
+A295305,1,formula,,,,A000005(A000203(n))-A000005(n)
+A295306,1,formula,,,,sign(A000005(A000203(n))-A000005(n))
+A295313,1,formula,,,,A009195(A000203(n))
 A295316,1,multiplicative,,,,(e)%2
 A295319,1,recurrence,proven,0 1000,45 495 49500,
 A295330,1,constant,,,,sqrt(13)/2
@@ -163,6 +173,9 @@ A295481,0,formula,,70000,,"binomial(24*n,12*n)*binomial(12*n,3*n)*binomial(3*n,n
 A295482,0,formula,,100000,,"binomial(24*n,6*n)*binomial(6*n,3*n)*binomial(4*n,2*n)/(binomial(12*n,3*n)*binomial(8*n,2*n))"
 A295498,0,series,,0 1 0 1000,,"solve(A=1+x*A^2-x^2/A^3,1)"
 A295504,0,series,,0 1 0 1000,,"solve(x^2=A^2-A^3+x*A^4,1)"
+A295505,1,formula,,1500000,,"sumdiv(k,n,A008683(n/k)*4^(k-1))"
+A295506,1,formula,,1000000,,"sumdiv(k,n,A008683(n/k)*5^(k-1))"
+A295521,1,formula,,1500000,,"1/n*sumdiv(k,n,A008683(n/k)*(4^k-3^k-2^k+1))"
 A295533,0,series,,0 1 0 1000,,"solve(A=1+x*A^3-x^2/A^7,1)"
 A295534,0,series,,0 1 0 500,,"solve(A=1+x*A^4-x^2/A^13,1)"
 A295535,0,series,,0 1 0 500,,"solve(A=1+x*A^5-x^2/A^19,1)"
@@ -174,6 +187,7 @@ A295542,0,series,,0 1 0 500,,1+reverse(x+11*x^2+19*x^3+15*x^4+6*x^5+x^6)
 A295543,0,series,,0 1 0 500,,1+reverse(x+7*x^2+9*x^3+5*x^4+x^5)
 A295544,0,series,,0 1 0 500,,"solve(x=1-A-A^2+A^4,1)"
 A295552,0,series,,1 1 0 200,,exp(x*exp(N*x))
+A295555,0,triangle,,rows 0 0 n 100000,,"if(k=0,1,if(k=n,1,if(and(n=2,k=1),1,T(n-3,k-3)+T(n-3,k-2)+T(n-3,k-1)+T(n-3,k))))"
 A295556,0,formula,,,0 0,"if(not((n-0)%4=0),a(floor(n/2))+a(ceiling(n/2))+floor(n/2),a(n/2-1)+a(n/2+1)+n/2)"
 A295577,1,formula,,2000,1,"sumdiv(k,n-1,(n-1)!/(k!*((n-1)/k)!)*a(k))"
 A295578,1,formula,,2000,1,"sumdiv(k,n-1,(n-1)!/(k!*((n-1)/k)!)*(n-1)/k*a(k))"
@@ -194,6 +208,7 @@ A295623,0,series,,1 1 0 360,,x*derivative(reverse(x/exp(x*exp(x))))/reverse(x/ex
 A295643,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 0 0 0 1 1 1 1 4,
 A295657,1,multiplicative,,,,p^(floor((e-1)/2))
 A295658,1,multiplicative,,,,"p^(max(0,floor(e/2)-1))"
+A295664,1,formula,,,,A007814(A000005(n))
 A295665,1,multiplicative,,,,primepi(p)^(e*A010051(primepi(p)))
 A295671,0,recurrence,proven,1 0 1 1,1 1 1 -1,
 A295672,0,recurrence,proven,1 0 1 1,1 1 1 -2,

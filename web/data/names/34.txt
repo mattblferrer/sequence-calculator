@@ -1,5 +1,6 @@
 A340004 Decimal expansion of Product_{primes p == 1 (mod 5)} p^2/(p^2-1).
 A340012 Decimal expansion of Sum_{n>=3} 2/(n*(n^2 + 1)).
+A340030 Triangle read by rows: T(n,k) is the number of hypergraphs on n labeled vertices with k edges and all vertices having even degree, 0 <= k < 2^n.
 A340065 Decimal expansion of the Product_{p>=2} 1+p^2/((p-1)^2*(p+1)^2) where p are successive prime numbers A000040.
 A340066 Decimal expansion of the Product_{p>=3} 1+p^2/((p-1)^2*(p+1)^2) where p are successive prime numbers A000040.
 A340103 a(n) = [x^n] Product_{k>=1} (1 + n^(k-1)*x^k).
@@ -23,10 +24,14 @@ A340217 Consider binary words that begin with 1 such that the subword 00, whenev
 A340224 a(n+1) = a(n-a(n)*(a(n)-1)/2) + 1, starting with a(1) = 0.
 A340228 a(n) is the sum of the lengths of all the segments used to draw a rectangle of height 2^(n-1) and width n divided into 2^(n-1) rectangles of unit height, in turn, divided into rectangles of unit height and lengths corresponding to the parts of the compositions of n.
 A340257 a(n) = 2^n * (1+n*(n+1)/2).
+A340260 T(n, k) = Sum_{j=1..k} [n mod j <> 1], where [] is the Iverson bracket. Table read by rows.
+A340261 T(n, k) is the number of integers that are less than or equal to k that do not divide n. Triangle read by rows, for 0 <= k <= n.
+A340264 T(n, k) = Sum_{j=0..k} binomial(n, k - j)*Stirling2(n - k + j, j). Triangle read by rows, 0 <= k <= n.
 A340266 The number of degrees of freedom in a quadrilateral cell for a serendipity finite element space of order n.
 A340298 a(n) = a(floor(n/2)) + a(ceiling(n/2)) + n*floor(log_2(n)) for n >= 2, a(n) = n for n <= 1.
 A340301 a(n) = n * floor(log_2(n)).
 A340309 Number of ordered pairs of vertices which have two different shortest paths between them in the n-Hanoi graph (3 pegs, n discs).
+A340312 Triangle read by rows: T(n,k) is the number of subsets of {0..2^n-1} with k elements such that the bitwise-xor of all the subset members gives zero, 0 <= k <= 2^n.
 A340323 Multiplicative with a(p^e) = (p + 1) * (p - 1)^(e - 1).
 A340326 a(n) = a(n-2) + (-1)^n*a(n-1) + n*(1-(-1)^n) with a(0) = a(1) = 1.
 A340329 G.f. A(x) satisfies: A(x) = Sum_{n>=0} x^n / (1 - x^(n+1)*A(x)).
@@ -52,6 +57,7 @@ A340395 a(n) = A340131(A001006(n)).
 A340403 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(4,n) (with n at least 4) missing three edges, where the removed edges are incident to different vertices in the 4-point set and none of the removed edges are incident to the same vertex in the other set.
 A340404 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where the removed edges are incident to different vertices in the 5-point set and none of the removed edges are incident to the same vertex in the other set.
 A340405 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where the removed edges are incident to different vertices in the 6-point set and none of the removed edges are incident to the same vertex in the other set.
+A340429 Array T(n, k) is the number x such that frac(x*phi) + frac(n*phi)*frac(k*phi) = 1 where phi is the golden ratio A001622 and frac(y) is the fractional part of y, read by antidiagonals.
 A340433 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(4,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 4-point set but all three removed edges are incident to the same vertex in the other set.
 A340434 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 5-point set but all three removed edges are incident to the same vertex in the other set.
 A340435 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 6-point set but all three removed edges are incident to the same vertex in the other set.
@@ -70,18 +76,22 @@ A340453 G.f.: Product_{n>=0} (1 - x^(5*n+5))^2 / ( (1 - x^(5*n+1))*(1 - x^(5*n+4
 A340454 G.f.: Product_{n>=0} (1 - x^(5*n+5))^2 / ( (1 - x^(5*n+2))*(1 - x^(5*n+3)) ).
 A340455 G.f.: Sum_{n>=0} x^(2*n)/(1 - x^(5*n+2)) - x*Sum_{n>=0} x^(3*n)/(1 - x^(5*n+3)).
 A340456 G.f.: Sum_{n>=0} x^n/(1 - x^(5*n+1)) - x^3*Sum_{n>=0} x^(4*n)/(1 - x^(5*n+4)).
+A340461 a(n) = 2*sigma(phi(n)) - n.
 A340474 a(n) = n! [x^n] LW(T(x)), where T(x) = -W(-x) Euler's tree function, W(x) is the Lambert W function, and LW(x) = W(-W(x))/(-W(x)) (A340473).
 A340484 Decimal expansion of Sum_{k>=2} (log k)^2/(k^2-1).
 A340485 Decimal expansion of Sum_{k>=2} log(k)/(k^2-1)^2.
+A340526 Triangle read by rows: T(n,k) = A006218(n-k+1)*A000041(k-1), 1 <= k <= n.
 A340533 Decimal expansion of log_2(4/Pi).
 A340536 Digital root of 2*n^2.
 A340543 Decimal expansion of log(Pi/2)/log(2).
 A340551 Decimal expansion of 1 / Product_{primes p == 5, 7, 11 (mod 12)} 1/(1 - 1/p^2).
 A340552 Decimal expansion of Product_{primes p == 5, 7, 11 (mod 12)} 1/(1 - 1/p^2).
+A340556 E2(n, k), the second-order Eulerian numbers with E2(0, k) = δ_{0, k}. Triangle read by rows, E2(n, k) for 0 <= k <= n.
 A340571 Number of partitions of n into 4 parts with at least one even part.
 A340576 Decimal expansion of Product_{primes p == 5 (mod 6)} 1/(1-1/p^2).
 A340577 Decimal expansion of Product_{primes p == 1 (mod 6)} 1/(1+1/p^2).
 A340578 Decimal expansion of Product_{primes p == 5 (mod 6)} 1/(1+1/p^2).
+A340579 Triangle read by rows: T(n,k) = A000203(n-k+1)*A000070(k-1), 1 <= k <= n.
 A340589 Number of partitions of n into 4 parts with at least one odd part.
 A340615 a(n) = k/2 if k is even, otherwise (3k+1)/2, where k = n + floor((n+1)/5).
 A340616 Decimal expansion of sqrt(3)-sqrt(2).
@@ -93,8 +103,10 @@ A340631 a(n) is the minimum number of pebbles such that any assignment of those 
 A340646 a(n) = (prime(n)^n) mod prime(n+1).
 A340648 a(n) is the maximum number of nonzero entries in an n X n sign-restricted matrix.
 A340649 a(n) = (n*prime(n+1)) mod prime(n).
+A340660 A000079 is the first row. For the second row, subtract A001045. For the third row, subtract A001045 from the second one, etc. The resulting array is read by ascending antidiagonals.
 A340665 Decimal expansion of Product_{primes p == 3 (mod 5)} p^2/(p^2-1).
 A340670 Number of complex base i-1 points which can be represented within n bits and negated within those n bits.
+A340683 a(n) = A007949((A003961(A003961(n))+1)/2), where A003961 shifts the prime factorization of n one step towards larger primes, and A007949(x) gives the exponent of largest power of 3 dividing x.
 A340709 Let k = n/2 + floor(n/4) if n is even, otherwise (3n+1)/2; then a(n) = A093545(k).
 A340710 Decimal expansion of Product_{primes p == 2 (mod 5)} (p^2+1)/(p^2-1).
 A340711 Decimal expansion of Product_{primes p == 3 (mod 5)} (p^2+1)/(p^2-1).
@@ -112,6 +124,7 @@ A340778 Decimal expansion of (2 - e*log(2))/4.
 A340781 a(n) = (n - 1)*prime(n + 1) mod prime(n).
 A340789 a(n) = (n!)^2 * Sum_{k=1..n} (-1)^(k+1) / (k!)^2.
 A340794 Decimal expansion of Product_{primes p == 2 (mod 5)} p^2/(p^2-1).
+A340804 Triangle read by rows: T(n, k) = 1 + k*(n - 1) + (2*k - n - 1)*(k mod 2) with 0 < k <= n.
 A340808 Decimal expansion of Product_{primes p == 1 (mod 5)} 1/(1-p^(-4)).
 A340809 Decimal expansion of Product_{primes p == 4 (mod 5)} 1/(1-p^(-4)).
 A340820 Decimal expansion of (1 + Product_{p prime} (1 - 2/(p*(p+1))))/2.
@@ -143,6 +156,7 @@ A340899 Number of sets in the geometry determined by the Hausdorff metric at eac
 A340909 E.g.f.: Sum_{n>=0} x^n * exp( x*exp(n*x) ) / n!.
 A340911 G.f. A(x) satisfies: A(x) = Sum_{n>=0} x^n/(1 - x*A(x)^n).
 A340913 E.g.f.: Sum_{n>=0} x^n * exp( 2*x*exp(n*x) ) / n!.
+A340914 Square array, read by rows. For n,d >= 0, a(n,d) is the number of congruences of the d-twisted partition monoid of degree n.
 A340918 Decimal expansion of largest angular separation (in radians) between 10 points on a unit sphere.
 A340926 Decimal expansion of Product_{primes p == 2 (mod 5)} 1/(1 - 1/p^4).
 A340927 Decimal expansion of Product_{primes p == 3 (mod 5)} 1/(1 - 1/p^4).
@@ -150,22 +164,32 @@ A340935 G.f. A(x) satisfies: A(x) = Sum_{n>=0} x^n/(1 - x*A(x)^(2*n)).
 A340938 E.g.f. A(x) satisfies: Sum_{n>=0} x^n * exp(x*A(x)^n) / n! = exp(x*A(x) + x/A(x)).
 A340941 G.f. A(x) satisfies: A(x) = (A(x) - x)*(1 - x*A(x)) * Sum_{n>=0} x^n/(1 - x*A(x)^n).
 A340943 G.f. A(x) satisfies: Sum_{n>=0} x^n*A(x)^(4*n)/(1 - x*A(x)^n) = Sum_{n>=0} x^n*A(x)^n/(1 - x*A(x)^(4*n+3)).
+A340968 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=0..n} k^j*binomial(n,j)*Catalan(j).
+A340970 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=0..n} k^j * binomial(n,j) * binomial(2*j,j).
 A340971 a(n) = Sum_{k=0..n} n^k * binomial(n,k) * binomial(2*k,k).
 A340972 a(n) = Sum_{k=0..n} (-n)^k * binomial(n,k) * binomial(2*k,k).
 A340973 Generating function Sum_{n >= 0} a(n)*x^n = 1/sqrt((1-x)*(1-13*x)).
+A340991 Triangle T(n,k) whose k-th column is the k-fold self-convolution of the primes; triangle T(n,k), n>=0, 0<=k<=n, read by rows.
+A340995 Triangle T(n,k) whose k-th column is the k-fold self-convolution of the Euler totient function phi; triangle T(n,k), n>=0, 0<=k<=n, read by rows.
+A341014 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=0..n} k^j * j! * binomial(n,j)^2.
 A341029 Twice the area of the convex hull around dragon curve expansion level n.
 A341030 Decimal expansion of the perimeter of the convex hull around the dragon curve fractal.
+A341033 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where column k is the expansion of e.g.f. exp(x/(1-k*x)).
 A341042 Multiplicative projection of odd part of n.
 A341043 a(n) = 16*n^3 - 36*n^2 + 30*n - 9.
 A341056 a(n) = n! * [x^n] exp(x/(1 - n*x)) / (1 - x).
 A341090 Fully multiplicative: for any prime p, if the reversal of p in base 10, say q, is prime, then a(p) = q, otherwise a(p) = p.
 A341092 Rows of Pascal's triangle which contain a 3-term arithmetic progression of a certain form: a(n) = (2*n^2 + 22*n + 37 + (2*n + 3)*(-1)^n)/8.
+A341101 T(n, k) = Sum_{j=0..k} binomial(n, k - j)*Stirling1(n - k + j, j)*(-1)^(n-k). Triangle read by rows, T(n, k) for 0 <= k <= n.
+A341102 T(n, k) = [n, k] - {n, k}, where [n, k] are the (unsigned) Stirling cycle numbers and {n, k} the Stirling set numbers. Table T(n, k) read by rows, for n >= 3 and 1 <= k <= n-2.
+A341103 T(n, k) = Sum_{j=0..k}(binomial(n + k - j, 2*k) - binomial(n + j - 1, 2*k)) for n > 0 and T(0, 0) = 1. Triangle read by rows, T(n, k) for 0 <= k <= n.
 A341104 a(n) = [x^n] (x - 1)^4/((1 - 2*x)*(x^2 - 3*x + 1)).
 A341113 Numerators of continued fraction convergents to 2^(1/12).
 A341114 Denominators of continued fraction convergents to 2^(1/12).
 A341185 a(n) = Sum_{k=0..n} k^n * k! * binomial(n,k)^2.
 A341196 a(n) = Sum_{k=0..n} k^4 * (n-k)! * binomial(n,k)^2.
 A341197 a(n) = Sum_{k=0..n} k^n * (n-k)! * binomial(n,k)^2.
+A341200 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=0..n} j^k * (n-j)! * binomial(n,j)^2.
 A341208 a(n) = F(n+4) * F(n+1) - 4 * (-1)^n where F(n) = A000045(n) are the Fibonacci numbers.
 A341209 a(n) = (n^3 + 6*n^2 + 17*n + 6)/6.
 A341221 Expansion of (-1 + Product_{k>=1} 1 / (1 - x^k))^3.
@@ -193,7 +217,9 @@ A341254 a(n) = floor(r*floor(r*n)), where r = (2 + sqrt(5))/2.
 A341255 Let f(n) = floor(r*floor(r*n)) = A341254(n), where r = (2 + sqrt(5))/2. Let a(1) = 1. Then a(n) = f(a(n-1)) for n >= 2.
 A341263 Coefficient of x^(2*n) in (-1 + Product_{k>=1} (1 - x^k))^n.
 A341275 a(n) = 2^(n*(n-1)/2)*Product_{j=0..n-1} (4*j+2)!/(n+2*j+1)!.
+A341276 a(n) = 1 + 3*n*(n+1) - Sum_{k=1..n} d(k), where d(k) is the number of divisors of k.
 A341277 Number of length-n binary mesosome-avoiding strings.
+A341287 Triangle read by rows: T(n,k) = Sum_{i=0..n-1} binomial(n-1, i)*T(n-1-i,k-1) - Sum_{i=1..n-1} binomial(n-1,i)*T(n-1-i,k) for 1 <= k <= n+1 with T(0,1) = 1 (and T(n,k) = 0 otherwise).
 A341300 a(n) = n! + (n-1)! + (n-2)! + (n-3)! + n - 3.
 A341301 a(n) = ceiling(n^2 - 7*n/3 + 19/3).
 A341302 a(n) = n! + (n-1)! + n-2.
@@ -201,11 +227,17 @@ A341303 a(n) = n!-6*Catalan(n)+5*2^n+4*binomial(n,2)-2*Fibonacci(n)-14*n+20.
 A341307 Expansion of (x^9+x^8+2*x^7+x^6+2*x^5+2*x^4+x^3+x^2+1)/(1-x^6)^2.
 A341311 G.f. = (1+x^2+2*x^3+3*x^4+4*x^5+3*x^6+4*x^7+3*x^8+2*x^9+x^10)/(1-x^6)^2.
 A341312 a(n) = a(n-1) + a(n-3) unless a(n-1) and a(n-3) are both even in which case a(n) = (a(n-1) + a(n-3))/2, with a(0) = a(1) = a(2) = 1.
+A341314 Array read by antidiagonals: T(n,k) = (n+k)/gcd(n,k), n>=0, k>=0.
+A341315 Triangle read by rows: T(n,k) = (n+k)/gcd(n,k), n>=0, 0<=k<=n.
 A341328 Decimal expansion of the smaller solution (i.e., the solution other than x = 5) to 5^x = x^5.
 A341330 a(n) = Sum_{k=1..n} (-k)^(k+1).
 A341332 Decimal expansion of Pi/(2*phi).
 A341341 G.f. A(x) satisfies: 1 = Sum_{n>=0} (-1)^n * x^(n*(n+1)/2) * ((1+x)^n + A(x))^(n+1).
 A341343 Dirichlet g.f.: Sum_{n>=1} a(n)/n^s = (zeta(s))^3 / (zeta(3*s))^2.
+A341345 a(n) = A048673(n) mod 3.
+A341346 a(n) = A048673(2n-1) mod 3.
+A341347 a(n) = (1+A003961(A003961(n)))/2 mod 3, where A003961 shifts the prime factorization of n one step towards larger primes.
+A341359 Square array T(m,n) read by antidiagonals, satisfying shifted Catalan recurrences: T(m,0) = 1 and T(m,n) = Sum_{k=0..n-1} T(m,k) * T(m,(n-1-k+m) mod n) for all n > 0.
 A341364 Expansion of (1 / theta_4(x) - 1)^3 / 8.
 A341365 Expansion of (1 / theta_4(x) - 1)^4 / 16.
 A341366 Expansion of (1 / theta_4(x) - 1)^5 / 32.
@@ -232,10 +264,20 @@ A341410 a(n) = (Sum_{k=1..4} k^n) mod n.
 A341411 a(n) = (Sum_{k=1..5} k^n) mod n.
 A341414 a(n) = (Fibonacci(n)*Lucas(n)) mod 10.
 A341441 Total number of triangles visible in a regular (2n+1)-gon with all diagonals drawn.
+A341444 Dirichlet inverse of A083399, where A083399(n) = 1 + omega(n).
 A341463 a(n) = (-1)^(n+1) * (3^n+1)/2.
+A341470 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=0..n} binomial(k*n,n-j) * binomial(k*n+j,j).
 A341491 a(n) = binomial(6*n, n) * hypergeom([-5*n, -n], [-6*n], -1).
 A341505 E.g.f.: Product_{i>=1, j>=1} 1 / (1 - x^(i*j) / (i*j)!).
 A341506 E.g.f.: Product_{i>=1, j>=1} (1 + x^(i*j) / (i*j)!).
+A341510 Symmetric square array A(n,k) = A005940(1+A156552(n)+A156552(k)), read by antidiagonals starting with A(1,1).
+A341511 Triangular array T(n,k) = A005940(1+A156552(n)+A156552(k)), read by rows, with n >= 1, 1 <= k <= n.
+A341512 a(n) = A341529(n) - A341528(n) = (sigma(n)*A003961(n)) - (n*sigma(A003961(n))).
+A341520 Square array A(n,k) = A156552(A005940(1+n)*A005940(1+k)), read by antidiagonals.
+A341521 Triangular array T(n,k) = A156552(A005940(1+n)*A005940(1+k)), read by rows, with n >= 0, 0 <= k <= n.
+A341523 Number of prime factors (with multiplicity) shared by n and sigma(n): a(n) = bigomega(gcd(n, sigma(n))).
+A341524 Number of prime factors in A017666(n), counted with multiplicity: a(n) = bigomega(n) - bigomega(gcd(n, sigma(n))).
+A341525 Numerator of A003973(n) / A003961(n).
 A341528 a(n) = n * sigma(A003961(n)), where A003961 shifts the prime factorization of n one step towards larger primes, and sigma is the sum of the divisors of n.
 A341529 a(n) = sigma(n) * A003961(n), where A003961 shifts the prime factorization of n one step towards larger primes, and sigma is the sum of the divisors of n.
 A341543 a(n) = sqrt( Product_{j=1..n} Product_{k=1..2} (4*sin((2*j-1)*Pi/(2*n))^2 + 4*sin((2*k-1)*Pi/2)^2) ).
@@ -257,18 +299,29 @@ A341587 E.g.f.: log(1 + log(1 - x))^2 / 2.
 A341588 E.g.f.: -log(1 + log(1 - x))^3 / 6.
 A341590 a(n) = (Sum_{j=1..3} StirlingS1(3,j)*(2^j-1)^n)/3!.
 A341597 a(n) = A144066(n+3,3).
+A341616 Table read by ascending antidiagonals: T(n,j) = Fibonacci(n)*Lucas(n+j), product of the n-th term in the Fibonacci sequence (with F(1)=1 and F(2)=1) and the (n+j)-th term in the Lucas sequence (with L(1)=1 and L(2)=3 and j=0,1,2,...).
 A341635 a(n) = Sum_{d|n} phi(d) * mu(d) * mu(n/d).
 A341636 a(n) = Sum_{d|n} phi(d) * tau(d) * tau(n/d).
 A341637 a(n) = Sum_{d|n} phi(d) * sigma(d) * sigma(n/d).
 A341638 a(n) = Sum_{d|n} phi(d) * sigma(d) * tau(n/d).
 A341639 a(1) = 1; a(n+1) = Sum_{d|n} phi(d) * a(d) * a(n/d).
 A341641 Decimal expansion of the probability of two consecutive continued fraction coefficients being both even, when the continued fraction coefficients satisfy the Gauss-Kuzmin distribution.
+A341655 a(n) is the number of divisors of prime(n)^2 - 1.
+A341656 a(n) is the number of divisors of prime(n)^4 - 1.
+A341657 a(n) is the number of divisors of prime(n)^6 - 1.
+A341663 a(n) is the number of divisors of prime(n)^3 - 1.
+A341664 a(n) is the number of divisors of prime(n)^5 - 1.
+A341668 a(n) is the number of divisors of prime(n)^7 - 1.
+A341695 Regular triangle read by rows, T(n,k) = T(n,k-1)+2*T(n-1,k)-T(n-1,k-1) for 1<=k<=n-2 with T(n,n)=T(n,n-1)=T(n,n-2) for n>=3 and T(1,1)=T(2,1)=T(2,2)=1.
 A341697 a(1) = a(2) = 1; a(n+1) = Sum_{d|n, d < n} a(n/d) * a(d).
 A341698 a(1) = a(2) = 1; a(n+1) = -Sum_{d|n, d < n} a(n/d) * a(d).
 A341703 a(n) = 6*binomial(n,4) + 2*binomial(n,2) + 1.
 A341704 a(n) = 20*binomial(n,6) + 2*binomial(n,3) + 1.
 A341705 a(n) = 70*binomial(n,8) + 2*binomial(n,4) + 1.
 A341714 Coefficients in the expansion of Product_{m>=1} (1 - q^(13*m))/(1 - q^m).
+A341723 Triangle read by rows: coefficients of expansion of certain weighted sums P_1(n,k) of Fibonacci numbers as a sum of powers.
+A341724 Triangle read by rows: coefficients of expansion of certain sums P_2(n,k) of Fibonacci numbers as a sum of powers.
+A341725 Triangle read by rows: coefficients in expansion of Asveld's polynomials p_j(x).
 A341735 a(n) = A007678(2*n+1).
 A341740 a(n) is the maximum value of the magic constant in a normal magic triangle of order n.
 A341744 a(0)=1, a(1)=2; for n > 1, a(n) = a(n - a(n-2)) + n.
@@ -285,8 +338,10 @@ A341834 Dirichlet g.f.: 1 / zeta(s)^8.
 A341835 Dirichlet g.f.: 1 / zeta(s)^9.
 A341836 Dirichlet g.f.: 1 / zeta(s)^10.
 A341842 Coefficients of the series whose 12th power equals E_2*E_4, where E_2 and E_4 are the Eisenstein series shown in A006352 and A004009.
+A341856 Array read by antidiagonals: T(n,k) is the number of rooted strong triangulations of a disk with n interior nodes and 3+k nodes on the boundary.
 A341859 Decimal expansion of 4 - (8/5)*sqrt(5).
 A341862 a(n) is the even term in the linear recurrence signature for numerators and denominators of continued fraction convergents to sqrt(n), or 0 if n is a square.
+A341867 Square array read by downward antidiagonals: T(m,n) = Sum_{i=0..m, j=0..n} binomial(m,i)*binomial(n,j)*binomial(i+j,i).
 A341871 Coefficients of the series whose 48th power equals E_2(x)^2/E_4(x), where E_2(x) and E_4(x) are the Eisenstein series A006352 and A004009.
 A341872 Coefficients of the series whose 72nd power equals E_2(x)^3/E_6(x), where E_2(x) and E_6(x) are the Eisenstein series A006352 and A013973.
 A341873 Coefficients of the series whose 24th power equals E_2(x)^5/E_10(x), where E_2(x) and E_10(x) are the Eisenstein series A006352 and A013974.
@@ -316,6 +371,8 @@ A341965 G.f. B(x) satisfies: B(x) = (1 - x^2*B(x)^2)*(1 + 2*x*B(x)) / (1 - 2*x*B
 A341966 G.f. C(x) satisfies: C(x) = (1 - x^2*C(x)^2)*(1 - 2*x*C(x))/(1 - 3*x*C(x))^3.
 A341967 G.f. D(x) satisfies: D(x) = (1 - x*D(x))*(1 - 2*x*D(x))*(1 - 3*x*D(x)) / (1 - 4*x*D(x))^3.
 A341968 G.f. E(x) satisfies: E(x) = (1 + x*E(x))*(1 + 2*x*E(x))*(1 + 3*x*E(x))*(1 + 4*x*E(x)).
+A341998 Arithmetic derivative of n divided by its largest squarefree divisor: a(n) = A003557(A003415(n)).
+A342001 Arithmetic derivative without its inherited divisor; the arithmetic derivative of n divided by A003557(n), which is a common divisor of both n and A003415(n).
 A342007 Multiplicative with a(p^e) = p^floor(e/p).
 A342073 Number of n-colorings of the vertices of the 5-dimensional cross polytope such that no two adjacent vertices have the same color.
 A342074 Number of n-colorings of the vertices of the 6-dimensional cross polytope such that no two adjacent vertices have the same color.
@@ -323,7 +380,14 @@ A342075 Number of n-colorings of the vertices of the 7-dimensional cross polytop
 A342099 Product of first n tangent numbers.
 A342107 a(n) = Sum_{k=0..n} (4*k)!/k!^4.
 A342112 Drop the final digit of n^5.
+A342120 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where column k is the expansion of g.f. 1/(1 - k*x - k*x^2).
+A342129 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where column k is the expansion of g.f. 1/(1 - k*x + k*x^2).
 A342131 a(n) = n/2 + floor(n/4) if n is even, otherwise (3*n+1)/2.
+A342133 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where column k is the expansion of g.f. 1/(1 - 2*k*x + k*x^2).
+A342134 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where column k is the expansion of g.f. 1/(1 - 2*k*x - k*x^2).
+A342138 Array T(n,k) = (n+k)*(3*n+3*k-5)/2 + (3*k+1), read by ascending antidiagonals.
+A342148 Infinite square matrix A(m,n) = F(m) mod n, m,n >= 1, where F = Fibonacci = A000045, read by falling antidiagonals.
+A342149 Infinite square matrix A(m,n) = F(m+1) mod (n+1), m,n >= 1, where F = Fibonacci = A000045, read by falling antidiagonals.
 A342159 Number of words of length n, over the alphabet {a,b,c}, which have an odd number of a's and the number of b's plus the number of c's is less than or equal to 3.
 A342161 Expansion of the exponential generating function (tanh(x) - sech(x) + 1) * exp(x).
 A342166 Product of first n Fubini numbers.
@@ -331,10 +395,12 @@ A342167 a(n) = U(n, (n+2)/2) where U(n, x) is a Chebyshev polynomial of the 2nd 
 A342168 a(n) = U(n, (n+3)/2) where U(n, x) is a Chebyshev polynomial of the 2nd kind.
 A342170 Product of first n little Schröder numbers.
 A342181 Product of first n Robbins numbers.
+A342186 Triangle read by rows, matrix inverse of A139382.
 A342196 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n,k)^2 * a(k-1).
 A342197 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n,k)^3 * a(k-1).
 A342198 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n,k)^4 * a(k-1).
 A342199 a(0) = 1; a(n) = Sum_{k=1..n} binomial(n,k)^5 * a(k-1).
+A342202 T(n,k) = V(n,k)/k!, where V(n,k) = k^(n*k) - Sum_{t=1..k-1} binomial(k,t)*k^(n*(k-t))*V(n,t) for n, k >= 1; square array T read by upwards antidiagonals.
 A342204 Decimal expansion of the fixed point of the cosine function when measured in quadrants (1 quadrant = 90 degrees = Pi/2 radians).
 A342205 a(n) = T(n,n+1) where T(n,x) is a Chebyshev polynomial of the first kind.
 A342206 a(n) = T(n,n+2) where T(n,x) is a Chebyshev polynomial of the first kind.
@@ -347,10 +413,15 @@ A342253 a(n) = (n-6)*sqrt((n-5)^2) + 2*n + 31.
 A342294 a(n) = Sum_{k = 0..n} binomial(n,k)^11.
 A342295 a(n) = Sum_{k = 0..n} binomial(n,k)^12.
 A342300 Least nonnegative number greater than the previous number which is simultaneously an n-gonal and (n+1)-gonal number.
+A342307 Table read by ascending antidiagonals: T(n, k) is the maximum number of quasi k-gons that are not k-gons in a finite projective plane of order n, with k >= 3.
+A342311 T(n, k) = (n - k + 2)*binomial(2*n, n + k - 2). Triangle read by rows, T(n, k) for 0 <= k <= n.
+A342312 T(n, k) = ((2*n + 1)/2)*Sum_{j, k, n} (-1)^(k + j)*(n + j)*binomial(2*n, n - j)* Stirling2(n - k + j, 1 - k + j) with T(0, 0) = 1. Triangle read by row, T(n, k) for 0 <= k <= n.
+A342313 T(n, k) = (n + k - 1)*(n + k)*binomial(2*n + 1, n - k + 1) with T(0, 0) = T(1, 0) = 1. Triangle read by rows, T(n, k) for 0 <= k <= n.
 A342316 Decimal expansion of Pi/2 - log(2).
 A342327 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 5-point set but exactly two removed edges are incident to the same vertex in the other set.
 A342328 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 6-point set but exactly two removed edges are incident to the same vertex in the other set.
 A342352 Expansion of e.g.f. (exp(x)-1)*(exp(x) - x^2/2 - x - 1).
+A342354 M(n,k) = 2*n^2 + 2*k + 1 for 0 <= k <= n and M(n,k) = 2*k^2 + 4*k - 2*n + 1 for 0 <= n <= k; square array M(n,k) read by ascending antidiagonals (n, k >= 0).
 A342355 Decimal expansion of 163/log(163).
 A342359 Decimal expansion of arctan(sqrt(Omega)), where Omega=LambertW(1) is the Omega constant.
 A342360 Decimal expansion of 1/(Omega+1)^2, where Omega=LambertW(1) is the Omega constant.
@@ -359,49 +430,106 @@ A342362 Expansion of the o.g.f. (1 + 8*x + 10*x^2 + 8*x^3 + x^4)/((1 - x)^4*(1 +
 A342369 If n is congruent to 2 (mod 3), then a(n) = (2*n - 1)/3; otherwise, a(n) = 2*n.
 A342379 Expansion of e.g.f. (exp(x)-1)*(exp(x) - x^3/6 - x^2/2 - x - 1).
 A342380 Expansion of e.g.f. (exp(x)-1)*(exp(x) - x^4/24 - x^3/6 - x^2/2 - x - 1).
+A342381 Triangle read by rows: T(n,k) is the number of symmetries of the n-dimensional hypercube that fix exactly 2*k facets; n,k >= 0.
+A342385 Triangle T(n,k) read by rows (n >= 0, 0 <= k <= n): first column is A001477 and column k > 0 is k*A028310.
 A342397 Expansion of the o.g.f. (2*x^2 + 3*x + 2)*x/((x + 1)^2*(x - 1)^4).
 A342403 a(1) = 1; a(n) = -Sum_{d|n, d < n} d * a(d).
 A342404 a(n) = binomial(n,2)*(2^(n-2) - n + 1).
 A342405 a(n) = (27^n - 3*9^n - 3*12^n)/6 + 6^n.
+A342411 a(n) = Sum_{k=1..n} (n/gcd(k,n))^(n/gcd(k,n) - 2).
+A342412 a(n) = Sum_{k=1..n} (n/gcd(k,n))^(n-2).
+A342420 a(n) = Sum_{k=1..n} (n/gcd(k,n))^(n/gcd(k,n)).
+A342421 a(n) = Sum_{k=1..n} (n/gcd(k,n))^(gcd(k,n) - 1).
+A342422 a(n) = Sum_{k=1..n} (n/gcd(k,n))^gcd(k,n).
+A342423 a(n) = Sum_{k=1..n} gcd(k,n)^gcd(k,n).
+A342424 a(n) = Sum_{k=1..n} gcd(k,n)^(n/gcd(k,n)).
+A342432 a(n) = Sum_{k=1..n} gcd(k,n)^(n-2).
+A342433 a(n) = Sum_{k=1..n} gcd(k,n)^(n-1).
+A342435 a(n) = Sum_{k=1..n} gcd(k,n)^(gcd(k,n) - 2).
+A342436 a(n) = Sum_{k=1..n} gcd(k,n)^(gcd(k,n) - 1).
+A342437 a(n) = Sum_{k=1..n} gcd(k,n)^(n/gcd(k,n) - 1).
 A342470 a(n) = Sum_{d|n} phi(d)^4.
+A342471 a(n) = Sum_{d|n} phi(d)^n.
+A342473 a(n) = Sum_{d|n} phi(d)^d.
+A342477 The squarefree part of the powerful numbers: a(n) = A007913(A001694(n)).
 A342482 a(n) = n*(2^(n-1) - n - 1).
 A342483 a(n) = binomial(n,2)*(2^(n-2) - n).
+A342485 a(n) = Sum_{d|n} phi(d)^(d+1).
+A342487 a(n) = Sum_{d|n} phi(d)^(n+1).
+A342488 a(n) = Sum_{d|n} phi(d)^(n/d+1).
+A342489 a(n) = Sum_{d|n} phi(d)^(d-1).
+A342490 a(n) = Sum_{d|n} phi(d)^(n-1).
 A342534 a(n) = Sum_{k=1..n} phi(gcd(k, n))^2.
 A342535 a(n) = Sum_{k=1..n} phi(gcd(k, n))^3.
+A342539 a(n) = Sum_{k=1..n} phi(gcd(k, n))^n.
+A342540 a(n) = Sum_{k=1..n} phi(gcd(k, n))^(n-1).
+A342541 a(n) = Sum_{k=1..n} phi(gcd(k, n))^(n/gcd(k, n)).
+A342542 a(n) = Sum_{k=1..n} phi(gcd(k, n))^(n/gcd(k, n) - 1).
+A342543 a(n) = Sum_{k=1..n} phi(gcd(k, n))^gcd(k, n).
+A342544 a(n) = Sum_{k=1..n} phi(gcd(k, n))^(gcd(k, n) - 1).
 A342558 a(n) is the maximum number of distinct currents > 0 in a network of n one-ohm resistors with a total resistance of 1 ohm.
 A342571 Decimal expansion of the surface area of a golden ellipsoid with semi-axes lengths 1, 1 and phi (A001622).
 A342574 Remainder of e when the Dirichlet series for e is converted to an infinite product (negated).
 A342580 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(5,n) (with n at least 4) missing three edges, where all three removed edges are incident to the same vertex in the 5-point set.
+A342607 a(n) = Sum_{d|n} phi(d)^(n-d).
+A342608 a(n) = Sum_{d|n} phi(d)^(n+d).
+A342612 a(n) = Sum_{d|n} phi(n/d)^(n-d).
+A342613 a(n) = Sum_{d|n} phi(n/d)^(n+d).
+A342617 a(n) = Sum_{d|n} phi(d)^(n-d+1).
+A342618 a(n) = Sum_{d|n} phi(d)^(n+d+1).
+A342619 a(n) = Sum_{d|n} phi(n/d)^(n-d+1).
+A342620 a(n) = Sum_{d|n} phi(n/d)^(n+d+1).
 A342628 a(n) = Sum_{d|n} d^(n-d).
 A342629 a(n) = Sum_{d|n} (n/d)^(n-d).
+A342654 a(n) = A005940(1+A324104(n)); Euler totient phi conjugated by A156552.
 A342661 a(n) = n * sigma(A064989(n)), where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and sigma gives the sum of the divisors of its argument.
 A342662 a(n) = sigma(n) * A064989(n), where A064989 is multiplicative with a(2^e) = 1 and a(p^e) = prevprime(p)^e for odd primes p, and sigma is the sum of the divisors of n.
 A342675 a(n) = Sum_{d|n} d^(n-d+1).
 A342677 a(n) = Sum_{d|n} (n/d)^(n-d+1).
 A342683 Decimal expansion of 1/zeta(8).
+A342693 a(n) = Sum_{d|n} mu(d) * floor(n/d^2).
+A342694 a(n) = Sum_{d|n} d * mu(d) * floor(n/d^2).
 A342696 a(n) = floor(n/12).
+A342708 Triangle read by rows with n >= 1, 0 <= k <= n-1: in general T(n,k) = T(n-1,k-1) - T(n-k,k), except T(1,0)=1, T(n,0)=0 for n>=2; T(n,k) = 0 for k>=n.
 A342709 12-gonal (dodecagonal) square numbers.
 A342710 Solutions x to the Pell-Fermat equation x^2 - 5*y^2 = 4.
+A342719 Array read by ascending antidiagonals: T(k, n) is the sum of the consecutive positive integers from 1 to (n - 1)*k placed along the perimeter of an n-th order perimeter-magic k-gon.
 A342728 a(n) is the least number k such that A066323(k) = n.
 A342737 Number of wedged n-spheres in the homotopy type of the neighborhood complex of Kneser graph KG_{3,n}.
+A342757 Array read by ascending antidiagonals: T(k, n) is the minimum value of the magic constant in a perimeter-magic k-gon of order n.
+A342758 Array read by ascending antidiagonals: T(k, n) is the maximum value of the magic constant in a perimeter-magic k-gon of order n.
 A342761 Fold a square sheet of paper alternately vertically to the left and horizontally downwards; after each fold, draw a line along each inward crease; after n folds, the resulting graph has a(n) edges.
+A342765 Array T(n, k), n, k > 0, read by antidiagonals; T(n, k) = max(A006530(n), A006530(k)) * T(n/A006530(n), k/A006530(k)) with T(1, 1) = 1.
 A342796 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where all three removed edges are incident to the same vertex in the 6-point set.
+A342797 Irregular triangle read by rows: T(n, k) is the k-th antidiagonal sum of the n X n matrices defined in A069480 and A078475.
 A342813 Decimal expansion of the limit of AGM(1, 2, ..., n)/n.
+A342819 Table read by ascending antidiagonals: T(k, n) is the number of distinct values of the magic constant in a perimeter-magic k-gon of order n.
 A342828 a(n) = Sum_{d|n} (-1)^(n/d+1) * d^(n-d).
 A342850 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(3,n) (with n at least 4) missing three edges, where all three removed edges are incident to different vertices in the 3-point set and none of the removed edges are incident to the same vertex in the other set.
+A342859 Table read by antidiagonals: T(n,k) = max(n,k) if n < 2 or k < 2; T(n,k) = T(n-1,k-1) + T(n-1,k-2) + T(n-2,k-1) otherwise.
 A342866 The number of elements in the continued fraction for phi(n)/n, where phi is the Euler totient function (A000010).
 A342875 Decimal expansion of 3*log(phi)/Pi^2, where phi is the golden ratio.
+A342889 Triangle read by rows: T(n,k) = generalized binomial coefficients (n,k)_10 (n >= 0, 0 <= k <= n).
+A342890 Triangle read by rows: T(n,k) = generalized binomial coefficients (n,k)_11 (n >= 0, 0 <= k <= n).
+A342891 Triangle read by rows: T(n,k) = generalized binomial coefficients (n,k)_12 (n >= 0, 0 <= k <= n).
 A342902 a(n) is the smallest number that is the sum of n positive cubes in two ways.
 A342903 a(n) is the smallest number that is the sum of n positive squares in two ways.
+A342905 Array read by antidiagonals: T(n,k) = product of all distinct primes dividing n*k (n>=1, k>=1).
 A342906 a(n) = 2^(2*n-2) - Catalan(n).
 A342912 a(n) = [x^n] (1 - 2*x - sqrt((1 - 3*x)/(1 + x)))/(2*x^3).
 A342914 Number of grid points covered by a truncated triangle drawn on the hexagonal lattice with the short sides having length n and the long sides length 2*n.
+A342921 a(n) = A003415(A019565(n)).
+A342925 a(n) = A003415(sigma(n)), where A003415 is the arithmetic derivative, and sigma is the sum of divisors of n.
+A342926 a(n) = A003415(sigma(n)) - n, where A003415 is the arithmetic derivative, and sigma is the sum of divisors of n.
 A342933 a(n) = n! * Sum_{k=1..n} k^2/floor(n/k).
 A342934 Decimal expansion of gamma^(1/gamma), where gamma is the Euler-Mascheroni constant.
 A342938 a(n) is the Skolem number of the cycle graph C_n.
 A342939 a(n) is the Skolem number of the triangular grid graph T_n.
+A342940 Triangle read by rows: T(n, k) is the Skolem number of the parallelogram graph P_{n, k}, with 1 < k <= n.
 A342967 a(n) = 1 + Sum_{j=1..n} Product_{k=0..j-1} binomial(2*n-1,n+k) / binomial(2*n-1,k).
+A342972 Triangle T(n,k) read by rows: T(n,k) = Product_{j=0..n-1} binomial(n+j,k)/binomial(k+j,k).
 A342977 Decimal expansion of (Pi - 2) / 4.
+A342982 Triangle read by rows: T(n,k) is the number of tree-rooted planar maps with n edges and k+1 faces, n >= 0, k = 0..n.
 A342994 a(n) = (1000^n - 1)*(220/333).
 A343007 Relative position of the average value between two consecutive partial sums of the Leibniz formula for Pi.
 A343008 a(n) = F(n+5) * F(n+2) - 12 * (-1)^n where F(n) = A000045(n) are the Fibonacci numbers.
@@ -409,6 +537,9 @@ A343009 a(n) = (n^(2n)-1)/(n^2-1) for n > 1, a(1) = 1.
 A343010 Integers k for which there exist three consecutive Fibonacci numbers a, b, and c such that a*b*c = k*(a+b+c).
 A343028 a(n) = floor(11*n / 3).
 A343034 Positive numbers m such that m^2 with last digit z deleted is still a perfect square k^2, and z divides m-k.
+A343051 A triangle T(n,k) read by rows which can be used to calculate the area of a regular polygon with sides having length 1, provided that the polygon has an odd number of sides.
+A343052 Table read by ascending antidiagonals: T(k, n) is the minimum vertex sum in a perimeter-magic k-gon of order n.
+A343053 Table read by ascending antidiagonals: T(k, n) is the maximum vertex sum in a perimeter-magic k-gon of order n.
 A343054 Decimal expansion of the imaginary part of i^(1/12), or sin(Pi/24).
 A343055 Decimal expansion of the imaginary part of i^(1/16), or sin(Pi/32).
 A343056 Decimal expansion of the real part of i^(1/16), or cos(Pi/32).
@@ -430,7 +561,9 @@ A343085 a(n) is the smallest number that is the sum of n positive cubes in four 
 A343086 a(n) is the smallest number that is the sum of n positive 4th powers in four ways.
 A343098 Number of palindromes < 10^n whose squares are also palindromes.
 A343124 Total number of partitions of k*n into 3 parts for k = 1..n.
+A343125 Triangle T(k, n) = (n+3)*(k-n) - 4, k >= 2, 1 <= n <= k-1, read by rows.
 A343143 Decimal expansion of the angle in radians at the apex of the Calabi triangle.
+A343155 Irregular triangle T read by rows: T(n, k) is the sum of the consecutive integers placed along the k-th turn of the spiral of the n X n matrix defined in A126224.
 A343175 a(0)=2; for n > 0, a(n) = 2^(2*n-1) + 2^n + 1.
 A343176 a(0)=3; for n > 0, a(n) = 2^(2*n) + 3*2^(n-1) + 1.
 A343177 a(0)=4; if n > 0 is even then a(n) = 2^(n/2+1)+3, otherwise a(n) = 3*(2^((n-1)/2)+1).
@@ -439,8 +572,10 @@ A343199 Decimal expansion of 6+2*sqrt(3).
 A343200 Expansion of Product_{k>=1} (1 + x^k)^binomial(k+3,3).
 A343202 Decimal expansion of Sum_{k>=0} 1/(k! * Fibonacci(2^k)).
 A343204 Numerators of coefficients in expansion of Product_{k>=1} (1 + x^k)^(1/2).
+A343224 a(n) = sigma(n) - A003415(n), where A003415 is the arithmetic derivative, and sigma is the sum of divisors of n.
 A343235 Decimal expansion of sqrt(3)/Pi - 1/2.
 A343236 Decimal expansion of (A010476 - 3*A228496)/(4*Pi) - 1/8.
+A343237 Triangle T obtained from the array A(n, k) = (k+1)^(n+1) - k^(n+1), n, k >= 0, by reading antidiagonals upwards.
 A343259 a(n) = 2 * T(n,n/2) where T(n,x) is a Chebyshev polynomial of the first kind.
 A343260 a(n) = 2 * T(n,(n+1)/2) where T(n,x) is a Chebyshev polynomial of the first kind.
 A343261 a(n) = 2 * T(n,(n+2)/2) where T(n,x) is a Chebyshev polynomial of the first kind.
@@ -498,6 +633,7 @@ A343376 a(0) = 0, a(1) = 1. For n >= 2, a(n) = a(n-1)/(n-1) if n-1 divides a(n-1
 A343390 a(n) = 1 + Product_{d|n, d < n} a(d).
 A343392 Decimal expansion of 2*Pi*sqrt(2).
 A343393 Decimal expansion of 99^2/1103, an approximation to 2*Pi*sqrt(2) from Ramanujan.
+A343425 a(n) = Sum_{k=1..n} mu(k) * n^(n - k).
 A343430 Part of n composed of prime factors of the form 3k-1.
 A343431 Part of n composed of prime factors of the form 6k-1.
 A343439 G.f.: 1 + 2^0*x/(1 + 2^1*x/(1 + 2^2*x/(1 + 2^3*x/(1 + 2^4*x/(1 + ...))))).
@@ -506,6 +642,9 @@ A343443 If n = Product (p_j^k_j) then a(n) = Product (k_j + 2), with a(1) = 1.
 A343445 Coefficients of the series S(p, q) for which (-sqrt(p))*S converges to the largest real root of x^3 - p*x + q for 0 < p and 0 < q < 2*(p/3)^(3/2).
 A343461 a(n) is the maximum number of regular n-gons that can be arranged around a vertex without overlapping.
 A343462 Number of n-digit positive integers that undulate.
+A343465 a(n) = -(1/n) * Sum_{d|n} phi(n/d) * (-3)^d.
+A343466 a(n) = -(1/n) * Sum_{d|n} phi(n/d) * (-4)^d.
+A343467 a(n) = -(1/n) * Sum_{d|n} phi(n/d) * (-5)^d.
 A343469 Decimal expansion of Sum_{n>=1} (-1)^(n-1)/(n*arctan(n)).
 A343470 Decimal expansion of Sum_{n>=1} ((-1)^(n-1))*arctan(n)/n.
 A343480 Decimal expansion of 9 * Product_{p prime >= 5} (1-3/p)/(1-1/p)^3.
@@ -513,13 +652,23 @@ A343482 Expansion of the e.g.f. sqrt(-1 + 2 / (1 - x) / exp(x)).
 A343485 Area of the convex hull around terdragon expansion level n, measured in unit triangles.
 A343486 Decimal expansion of (29/96)*sqrt(3).
 A343487 Decimal expansion of the perimeter of the convex hull around the terdragon fractal.
+A343489 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = Sum_{j=1..n} k^(gcd(j, n) - 1).
+A343490 a(n) = Sum_{k=1..n} 4^(gcd(k, n) - 1).
+A343492 a(n) = Sum_{k=1..n} 5^(gcd(k, n) - 1).
 A343493 a(n) = 1 - Sum_{d|n, d < n} a(d - 1).
 A343497 a(n) = Sum_{k=1..n} gcd(k, n)^3.
 A343498 a(n) = Sum_{k=1..n} gcd(k, n)^4.
 A343499 a(n) = Sum_{k=1..n} gcd(k, n)^5.
 A343508 a(n) = Sum_{k=1..n} gcd(k, n)^6.
 A343509 a(n) = Sum_{k=1..n} gcd(k, n)^7.
+A343510 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals, where T(n,k) = Sum_{j=1..n} gcd(j, n)^k.
 A343511 a(n) = 1 + Sum_{d|n, d < n} a(d)^2.
+A343516 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals, where T(n,k) = Sum_{1 <= x_1 <= x_2 <= ... <= x_k <= n} gcd(x_1, x_2, ... , x_k, n).
+A343517 a(n) = Sum_{1 <= x_1 <= x_2 <= ... <= x_n <= n} gcd(x_1, x_2, ... , x_n, n).
+A343518 a(n) = Sum_{1 <= x_1 <= x_2 <= x_3 <= x_4 <= n} gcd(x_1, x_2, x_3 , x_4, n).
+A343519 a(n) = Sum_{1 <= x_1 <= x_2 <= x_3 <= x_4 <= x_5 <= n} gcd(x_1, x_2, x_3 , x_4, x_5, n).
+A343520 a(n) = Sum_{1 <= x_1 <= x_2 <= x_3 <= x_4 <= x_5 <= x_6 <= n} gcd(x_1, x_2, x_3 , x_4, x_5, x_6, n).
+A343521 a(n) = Sum_{1 <= x_1 <= x_2 <= x_3 <= x_4 <= x_5 <= x_6 <= x_7 <= n} gcd(x_1, x_2, x_3 , x_4, x_5, x_6, x_7, n).
 A343523 a(0) = 1; a(n) = 2 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A343525 If n = Product (p_j^k_j) then a(n) = Product (2*p_j^k_j + 1), with a(1) = 1.
 A343526 Number of divisors of n^7.
@@ -531,8 +680,10 @@ A343546 a(n) = n * Sum_{d|n} binomial(d+4,5)/d.
 A343547 a(n) = n * Sum_{d|n} binomial(d+n-2,n-1)/d.
 A343548 a(n) = Sum_{d|n} binomial(d+n-1,n).
 A343549 a(n) = n * Sum_{d|n} binomial(d+n-1,n)/d.
+A343553 a(n) = Sum_{1 <= x_1 <= x_2 <= ... <= x_n = n} gcd(x_1, x_2, ... , x_n).
 A343560 a(n) = (n-1)*(4*n+1).
 A343561 2nd row of A341867: a(n) = (n^2+15*n+32)*2^(n-3).
+A343565 a(n) = |{(x_1, x_2, ... , x_n) : 1 <= x_1 <= x_2 <= ... <= x_n <= n, gcd(x_1, x_2, ... , x_n, n) = 1}|.
 A343567 a(n) = Sum_{d|n} (n/d)^(n/d) * binomial(d+n-2,n-1).
 A343568 a(n) = Sum_{d|n} (n/d)^(n/d) * binomial(d+n-1,n).
 A343569 If n = Product (p_j^k_j) then a(n) = Product (2*(p_j^k_j + 1)), with a(1) = 1.
@@ -563,6 +714,8 @@ A343626 Decimal expansion of the Prime Zeta modulo function P_{3,1}(6) = Sum 1/p
 A343627 Decimal expansion of the Prime Zeta modulo function P_{3,1}(7) = Sum 1/p^7 over primes p == 1 (mod 3).
 A343628 Decimal expansion of the Prime Zeta modulo function P_{3,1}(8) = Sum 1/p^8 over primes p == 1 (mod 3).
 A343629 Decimal expansion of the Prime Zeta modulo function P_{3,1}(9) = Sum 1/p^9 over primes p == 1 (mod 3).
+A343656 Array read by antidiagonals where A(n,k) is the number of divisors of n^k.
+A343658 Array read by antidiagonals where A(n,k) is the number of ways to choose a multiset of k divisors of n.
 A343672 a(0) = 1; a(n) = 2 * n * a(n-1) + Sum_{k=0..n-1} binomial(n,k) * a(k).
 A343673 a(0) = 1; a(n) = 3 * n * a(n-1) + Sum_{k=0..n-1} binomial(n,k) * a(k).
 A343674 a(0) = 1; a(n) = 4 * n * a(n-1) + Sum_{k=0..n-1} binomial(n,k) * a(k).
@@ -574,52 +727,74 @@ A343689 a(1)=0, a(2)=1, a(n) = (4*n-2)*a(n-1) + a(n-2), n > 2.
 A343707 a(n) = 1 + 2 * Sum_{k=0..n-1} binomial(n,k) * (n-k-1)! * a(k).
 A343709 a(n) = 1 + 3 * Sum_{k=0..n-1} binomial(n,k) * (n-k-1)! * a(k).
 A343710 a(n) = 1 + 4 * Sum_{k=0..n-1} binomial(n,k) * (n-k-1)! * a(k).
+A343720 Triangle read by rows: T(n,k) = k^2 mod n for k = 0..n-1, n >= 1.
 A343745 Decimal expansion of 12*sqrt(25+10*sqrt(5))/(15+7*sqrt(5)).
+A343751 A(n,k) is the sum of all compositions [c_1, c_2, ..., c_k] of n into k nonnegative parts encoded as Product_{i=1..k} prime(i)^(c_i); square array A(n,k), n>=0, k>=0, read by antidiagonals.
 A343752 a(1) = 1; for n > 1, a(n) = n if a(n-1) is divisible by n, otherwise a(n) = a(n-1)+n.
 A343761 a(1) = 1; a(n) = -Sum_{k=1..n, gcd(n,k) > 1} a(n/gcd(n,k)).
 A343762 a(1) = 1; a(n) = -Sum_{k=1..n} a(k/gcd(n,k)).
 A343784 Decimal expansion of Sum_{k>=1} A065043(k)/2^k.
 A343785 a(n) is completely multiplicative with a(p^e) = (-1)^e if p == 2 (mod 3) and a(p^e) = 1 otherwise.
 A343800 Number of sets in the geometry determined by the Hausdorff metric at each location between two sets defined by a complete bipartite graph K(6,n) (with n at least 4) missing three edges, where exactly two removed edges are incident to the same vertex in the 6-point set and exactly two removed edges are incident to the same vertex in the other set.
+A343803 a(n) = Sum_{k=1..n} k * (number of divisors of n <= k).
 A343808 Partial sums of A062074.
 A343832 a(n) = Sum_{k=0..n} k! * binomial(n,k) * binomial(2*n+1,k).
 A343842 Series expansion of 1/sqrt(8*x^2 + 1), even powers only.
+A343847 T(n, k) = (n - k)! * [x^(n-k)] exp(k*x/(1 - x))/(1 - x). Triangle read by rows, T(n, k) for 0 <= k <= n.
 A343848 a(n) = Sum_{k = 0..n} (n - k)! LaguerreL(n - k, -k).
 A343849 a(n) = Sum_{k = 0..n} n! * LaguerreL(n, -k).
 A343850 Integer part of the area of an irregular hexagon, formed by the regular overlap of two regular pentagons each of side length n.
 A343851 Decimal expansion of the solution to the Heilbronn triangle problem for seven points in a unit square.
+A343861 Coefficient triangle of generalized Laguerre polynomials n!*L(n,n,x) (rising powers of x).
+A343863 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals, where T(n,k) = (n!)^k * Sum_{j=1..n} (1/j!)^k.
 A343864 Decimal expansion of 12*sqrt(3)/(3+sqrt(5)).
+A343876 a(n) = n * Sum_{d|n} d^mu(d).
+A343877 Number of pairs (d1, d2) of divisors of n such that d1<d2, d1|n, d2|n, and d1 + d2 <= n.
 A343884 Expansion of e.g.f. exp( x/(1-x)^2 ) / (1-x)^2.
 A343885 a(n) = a(n-1) - a(n-2) + a(n-3) + a(n-4), with a(1) = a(2) = a(3) = a(4) = 1.
+A343890 Coefficient triangle of generalized Laguerre polynomials n!*L(n,n+1,x) (rising powers of x).
 A343896 a(n) = Sum_{k=0..n} (-1)^(n-k) * k! * binomial(n,k) * binomial(2*n+1,k).
 A343898 a(n) = Sum_{k=0..n} (k!)^3 * binomial(n,k).
 A343899 a(n) = Sum_{k=0..n} (k!)^k * binomial(n,k).
 A343900 a(n) = Sum_{k=0..n} (k!)^(k+1) * binomial(n,k).
 A343906 Decimal expansion of 6*sqrt(6).
+A343910 a(n) = mu(phi(n)), where mu is the Möbius function and phi is the Euler totient function.
+A343911 a(n) = Omega(phi(n)), where Omega is the number of prime factors of n with multiplicity and phi is the Euler totient function.
+A343912 a(n) = n - phi(n - phi(n)), where phi is the Euler totient function.
 A343916 a(n) is the minimal total number of faces of a polyhedron with at least one i-gonal face for every i in 3..n.
 A343918 Decimal expansion of Sum_{k>=2} k*log(k)/(k^2-1)^2 .
 A343919 Decimal expansion of Sum_{k>=1} log(k+1/2)/k^2 .
 A343920 Decimal expansion of Sum_{k=4,6,8,...even} log(k)/(k^2-4) .
 A343928 a(n) = Sum_{k=0..n} (k!)^n * binomial(n,k).
 A343929 a(n) = Sum_{k=0..n} (k!)^(n+1) * binomial(n,k).
+A343936 Number of ways to choose a multiset of n-1 divisors of n.
 A343941 Number of strict integer partitions of 2*n with reverse-alternating sum 4.
 A343948 Decimal expansion of -(1 + (5/9)^(1/3)*((9+4*sqrt(6))^(1/3) - (4*sqrt(6)-9)^(1/3)))/4 (negated).
 A343949 Shortest distance from curve start to end along the segments of dragon curve expansion level n, and which is the diameter of the curve as a graph.
+A343960 Triangle read by rows: T(n,m) = Sum_{k=1..m} (k/n)*binomial(n,m-k)*binomial(n,m), n >= m >= 1.
 A343964 Decimal expansion of 18 + 2*sqrt(3).
 A343965 Decimal expansion of 4 + 10*sqrt(2)/3.
 A343966 Decimal expansion of (4/3)*(4*sqrt(2)-5).
 A343975 a(0) = 1; a(n) = 3 * Sum_{k=1..n} binomial(n,k) * a(k-1).
+A343978 Number of ordered 6-tuples (a,b,c,d,e,f) with gcd(a,b,c,d,e,f)=1 (1<= {a,b,c,d,e,f} <= n).
 A343994 Number of nodes in graph BC(n,2) when the internal nodes are counted with multiplicity.
 A344004 Number of ordered subsequences of {1,...,n} containing at least three elements and such that the first differences contain only odd numbers.
+A344031 Irregular triangle read by rows: T(n,k) = [x^k]p_n(x), where (p_n(x)/x^(3n)) * exp(-1/x^2) is the n-th derivative of exp(-1/x^2), n >= 1, 0 <= k <= 2*n-2.
+A344033 a(n) = n * Sum_{d|n} d^mu(n/d).
 A344037 Expansion of e.g.f.: exp(-2*x) / (2 - exp(x)).
 A344041 Decimal expansion of Sum_{k>=1} F(k)/(k*2^k), where F(k) is the k-th Fibonacci number (A000045).
 A344042 a(n) = n * Sum_{d|n} sigma(d)^2 / d.
 A344043 a(n) = n * Sum_{d|n} sigma(d)^3 / d.
 A344044 a(n) = Sum_{d|n} sigma(d)^3.
+A344047 a(n) = Sum_{d|n} sigma(d)^d.
+A344048 T(n, k) = n! * [x^n] exp(k * x/(1 - x))/(1 - x). Triangle read by rows, T(n, k) for 0 <= k <= n.
 A344049 a(n) = KummerU(-2*n, 1, -n).
 A344053 a(n) = Sum_{k=0..n} (-1)^(n-k)*binomial(n, k)*Stirling2(n, k)*k!.
 A344055 a(n) = 2^n * n! * [x^n](exp(2*x) * BesselI(1, x)).
 A344057 a(n) = (2*n)! / CatalanNumber(n - 1) for n >= 1 and a(0) = 1.
+A344059 Irregular triangle read by rows: T(n,k) = A344031(n,k)/2, n >= 1, 0 <= k <= 2*n-2.
+A344060 a(n) = Sum_{d|n} sigma(d)^n.
+A344061 a(n) = Sum_{d|n} sigma(d)^(n/d).
 A344062 Expansion of Product_{k>=1} (1 + 3^(k-1)*x^k).
 A344063 Expansion of Product_{k>=1} (1 + 4^(k-1)*x^k).
 A344064 Expansion of Product_{k>=1} (1 + 5^(k-1)*x^k).
@@ -632,6 +807,8 @@ A344075 Decimal expansion of arccos(-sqrt((5+2*sqrt(5))/15)).
 A344076 Decimal expansion of sqrt(61/2 + 18*sqrt(3) + 30*sqrt(1+sqrt(3)))/3.
 A344077 Decimal expansion of 3 + 11*sqrt(3)/2.
 A344078 Decimal expansion of 5*sqrt(2)/3 + 3*sqrt(3)/2.
+A344080 a(n) = Sum_{d|n} tau(d)^n, where tau(n) is the number of divisors of n.
+A344081 a(n) = Sum_{d|n} tau(d)^d, where tau(n) is the number of divisors of n.
 A344082 a(n) = n * Sum_{d|n} tau(d)^3 / d, where tau(n) is the number of divisors of n.
 A344094 a(n) = [x^n] Product_{k>=1} (1 + n^(k+1)*x^k).
 A344095 a(n) = [x^n] Product_{k>=1} 1 / (1 - n^(k+1)*x^k).
@@ -643,9 +820,14 @@ A344101 Expansion of Product_{k>=1} (1 + x^k)^binomial(k+5,6).
 A344106 a(n) = n! * LaguerreL(n, -n+1).
 A344108 Expansion of Product_{k>=1} 1 / (1 - x^k)^binomial(2*k,k).
 A344109 a(n) = (5*2^n + 7*(-1)^n)/3.
+A344110 Triangle read by rows: T(n,k) = 2^(n*k), n >= 0, 0 <= k <= n.
 A344111 Decimal expansion of 4 + sqrt(3).
+A344112 Triangle read by rows: T(n,k) is the number of relations from an n-element set to a k-element set that are not functions.
 A344113 a(n) = 2^(n^2) - n^n.
 A344114 a(n) = 2^(n^2) - n!.
+A344115 Triangle read by rows: T(n,k) is the number of relations from an n-element set to a k-element set that are not one-to-one functions.
+A344116 Triangle read by rows: T(n,k) is the number of relations from an n-element set to a k-element set that are not onto functions.
+A344118 Triangle of numbers T(n,k) = floor((A089072(n,k)-A019538(n,k))/A019538(n,k)) read by rows, n>=1, 1<=k<=n.
 A344121 a(n) is the multiplicative inverse of 24 (mod 7^n).
 A344123 Decimal expansion of Sum_{i >= 1} 1/A001481(i)^2.
 A344126 Coordination sequence for the hypertriangular lattice.
@@ -658,17 +840,22 @@ A344134 a(n) = Sum_{i|n, j|n, k|n} lcm(i,j,k).
 A344135 a(n) = Sum_{i|n, j|n, k|n} i*j*k/lcm(i,j,k).
 A344138 a(n) = Sum_{x_1|n, x_2|n, x_3|n, x_4|n} gcd(x_1,x_2,x_3,x_4).
 A344139 a(n) = Sum_{x_1|n, x_2|n, x_3|n, x_4|n, x_5|n} gcd(x_1,x_2,x_3,x_4,x_5).
+A344140 a(n) = Sum_{x_1|n, x_2|n, ... , x_n|n} gcd(x_1,x_2, ... ,x_n).
 A344144 Decimal expansion of Sum_{n>=0} A000108(n)/n!.
 A344149 Decimal expansion of 30+5*sqrt(3)+3*sqrt(25+10*sqrt(5)).
 A344171 Decimal expansion of 12*sqrt(5).
 A344172 Decimal expansion of 4*sqrt(5 + 2*sqrt(5)).
+A344178 Difference between the arithmetic derivative of n and the cototient of n: a(n) = A003415(n) - A051953(n).
 A344191 a(n) = Catalan(n) * (n^2 + 2) / (n + 2).
+A344194 a(n) = Sum_{k=1..n} tau(gcd(k,n))^gcd(k,n), where tau(n) is the number of divisors of n.
+A344195 a(n) = Sum_{k=1..n} tau(gcd(k,n))^(n/gcd(k,n)), where tau(n) is the number of divisors of n.
 A344203 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^binomial(k+2,3).
 A344204 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^binomial(k+3,4).
 A344205 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^binomial(k+4,5).
 A344206 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^binomial(k+5,6).
 A344207 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^binomial(k+6,7).
 A344209 Decimal expansion of zeta(sqrt(2)).
+A344210 a(n) = Sum_{d|n} mu(n/d) * d^n / phi(n).
 A344212 Decimal expansion of 1 + 1/sqrt(5).
 A344215 a(n) = n*(3^(n-1) - 2^(n-1)).
 A344216 a(n) = n!*((n+1)/2 + 2*Sum_{k=2..n-1}(n-k)/(k+1)).
@@ -677,8 +864,11 @@ A344218 Expansion of e.g.f. log(1 + (1/(1-x)^5 - 1)/5).
 A344219 Number of cyclic subgroups of the group (C_n)^5, where C_n is the cyclic group of order n.
 A344221 a(n) = Sum_{k=1..n} tau(gcd(k,n)^3), where tau(n) is the number of divisors of n.
 A344222 a(n) = Sum_{k=1..n} tau(gcd(k,n)^4), where tau(n) is the number of divisors of n.
+A344223 a(n) = Sum_{k=1..n} tau(gcd(k,n)^n), where tau(n) is the number of divisors of n.
+A344226 a(n) = Sum_{d|n} n^omega(d) / d.
 A344228 a(n) = binomial(2*n,n)*(2*n+1)/2+n*binomial(2*n-2,n)+(n-1)*binomial(2*n-2,n+1).
 A344229 a(n) = n*a(n-1) + n^signum(n mod 4), a(0) = 1.
+A344235 Triangle T from the array A(k, n) giving the sums of k+1 consecutive squares starting with n^2, read as upwards antidiagonals, for k >= 0 and n >= 0.
 A344236 Number of n-step walks from a universal vertex to the other on the diamond graph.
 A344247 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^(3^(k-1)).
 A344248 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(-s))^(4^(k-1)).
@@ -720,11 +910,13 @@ A344368 Dirichlet g.f.: Product_{k>=2} 1 / (1 - k^(1-s)).
 A344369 Dirichlet g.f.: Product_{k>=2} 1 / (1 + k^(1-s)).
 A344370 Dirichlet g.f.: Product_{k>=2} (1 + k^(1-s)).
 A344372 a(n) = Sum_{k = 1..n} gcd(2*k, n).
+A344381 Triangle read by rows: T(n,k) = (n+2) * (Sum_{i=k..n} i!) / ((k+2) * k!) for 0 <= k <= n with T(i,j) = 0 if j < 0 or i < j.
 A344382 Decimal expansion of sqrt(29)/5.
 A344386 Decimal expansion of sqrt(53)/7.
 A344387 Decimal expansion of sqrt(17)/4.
 A344389 a(n) is the number of nonnegative numbers < 10^n with all digits distinct.
 A344390 Continued fraction for A073084, the constant LambertW(log(sqrt(2)))/log(sqrt(2)).
+A344392 T(n, k) = k!*Stirling2(n - k, k), for n >= 0 and 0 <= k <= floor(n/2). Triangle read by rows.
 A344394 a(n) = binomial(n, n/2 - 1/4 + (-1)^n/4)*hypergeom([-n/4 - 1/8 + (-1)^n/8, -n/4 + 3/8 + (-1)^n/8], [n/2 + 7/4 + (-1)^n/4], 4).
 A344395 a(n) = binomial(4*n - 1, 2*n - 1)*hypergeom([-n, -n + 1/2], [2*n + 1], 4).
 A344396 a(n) = binomial(2*n + 1, n)*hypergeom([-(n + 1)/2, -n/2], [n + 2], 4).
@@ -743,9 +935,21 @@ A344425 Decimal expansion of sqrt(85)/9.
 A344426 Decimal expansion of sqrt(26)/5.
 A344427 Decimal expansion of -zeta'(alpha), where alpha = A069995 is the fixed point of Riemann zeta function in (1, +oo).
 A344428 Decimal expansion of exp(-2/5).
+A344429 a(n) = Sum_{k=1..n} mu(k) * k^n.
+A344430 a(n) = Sum_{k=1..n} mu(k) * k^k.
+A344431 a(n) = Sum_{k=1..n} mu(k) * n^(k - 1).
+A344432 a(n) = Sum_{k=1..n} mu(k) * 2^(n - k).
+A344433 a(n) = Sum_{k=1..n} mu(k) * k^(n - k).
+A344458 a(n) = Sum_{d|n} d^omega(d).
 A344460 a(n) = Sum_{d|n} d * floor(sqrt(d)).
+A344465 a(n) = Sum_{d|n} d^(mu(d)^2).
 A344475 Decimal expansion of the value of the Dickman function at phi + 1 = phi^2 = (3 + sqrt(5))/2 (A104457).
 A344476 Decimal expansion of the value of the Buchstab function at phi + 2 = (5 + sqrt(5))/2 (A296184).
+A344478 Number of unitary prime divisors p of n such that n/p is squarefree.
+A344479 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals, where T(n,k) = Sum_{1 <= x_1, x_2, ..., x_k <= n} gcd(x_1, x_2, ..., x_k).
+A344483 a(n) = n^2 + sigma(n) - n*d(n).
+A344484 a(n) = Sum_{d|n} d^phi(n/d).
+A344485 a(n) = Sum_{d|n} (n-d) * phi(n/d).
 A344489 a(n) = 1 + Sum_{k=0..n-2} binomial(n-1,k) * a(k).
 A344490 a(n) = 1 + Sum_{k=0..n-3} binomial(n-2,k) * a(k).
 A344491 a(n) = 1 + Sum_{k=0..n-4} binomial(n-3,k) * a(k).
@@ -758,29 +962,55 @@ A344504 a(n) = [x^n] ((x - 1)/sqrt(4/(x + 1) - 3) + x + 1)/(2*x*(3*x - 1)).
 A344505 Decimal expansion of (exp(2*Pi) - 1) / (exp(2*Pi) + 1).
 A344506 a(n) = [x^n] 2 / (1 - 7*x + sqrt(1 - 2*x - 3*x^2)).
 A344507 a(n) = [x^n] 2/(3*x + sqrt((1 - 3*x)*(x + 1)) + 1).
+A344510 a(n) = Sum_{k=1..n} k * gcd(k,n).
 A344514 a(n) = Sum_{k=1..n} floor(n/k^2)^k.
 A344520 Decimal expansion of 2*(1+sqrt(10))/3.
+A344521 a(n) = Sum_{1 <= i <= j <= k <= n} gcd(i,j,k).
+A344522 a(n) = Sum_{1 <= i, j, k <= n} gcd(i,j,k).
+A344523 a(n) = Sum_{1 <= i, j, k, l <= n} gcd(i,j,k,l).
+A344524 a(n) = Sum_{1 <= i, j, k, l, m <= n} gcd(i,j,k,l,m).
+A344525 a(n) = Sum_{1 <= x_1, x_2, ..., x_n <= n} gcd(x_1, x_2, ..., x_n).
+A344526 a(n) = Sum_{k=1..n} k^3 * phi(k).
+A344527 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals, where T(n,k) is the number of ordered k-tuples (x_1, x_2, ..., x_k) with gcd(x_1, x_2, ..., x_k) = 1 (1 <= {x_1, x_2, ..., x_k} <= n).
 A344538 Lexicographically earliest sequence such that |a(n+1)-a(n)| is a cube > 1 and no number occurs twice; a(0) = 0.
 A344551 a(n) = Sum_{k=1..n} k^floor((n-k)/k).
 A344552 a(n) = Sum_{k=1..n} floor(k*(n-k)/n).
 A344554 Decimal expansion of 2*(1+sqrt(26))/5.
 A344556 a(n) = [x^n] 2 / (1 - (2*n - 1)*x + sqrt(1 - 2*x - 3*x^2)).
+A344563 T(n, k) = binomial(n - 1, k - 1) * binomial(n, k) * 2^k, T(0, 0) = 1. Triangle read by rows, T(n, k) for 0 <= k <= n.
 A344564 a(n) = [x^n] 3/(1 - 2*x)^5.
+A344565 Triangle read by rows, for 0 <= k <= n: T(n, k) = binomial(n, k) * binomial(binomial(n + 3, 2), 2).
 A344568 Decimal expansion of 2*(1+sqrt(82))/9.
 A344569 Decimal expansion of 2*(1+sqrt(290))/17.
+A344575 a(n) = Sum_{d|n} d^(mu(n/d)^2).
+A344587 Deficiency of prime-shifted n: a(n) = 2*A003961(n) - sigma(A003961(n)).
+A344596 a(n) = Sum_{k=1..n} mu(k) * (floor(n/k)^3 - floor((n-1)/k)^3).
+A344597 a(n) = Sum_{k=1..n} mu(k) * (floor(n/k)^4 - floor((n-1)/k)^4).
+A344598 a(n) = Sum_{k=1..n} phi(k) * (floor(n/k)^2 - floor((n-1)/k)^2).
+A344599 a(n) = Sum_{k=1..n} phi(k) * (floor(n/k)^3 - floor((n-1)/k)^3).
+A344600 a(n) = Sum_{k=1..n} phi(k) * (floor(n/k)^4 - floor((n-1)/k)^4).
+A344622 a(n) = n*(n+1)/2 - sigma(n) + d(n).
 A344623 Pseudo-involution companion for the Fibonacci generating function.
 A344624 a(n) = Sum_{k=1..n} k^c(k), where c(n) is the characteristic function of squares.
+A344639 Array read by ascending antidiagonals: A(n, k) is the number of (n, k)-poly-Cauchy permutations.
+A344646 Array read by antidiagonals T(n,k) = ((n+k+1)^2 - (n+k+1) mod 2)/4 + min(n,k) for n and k >= 0.
 A344679 Number of 2-matchings of the n-th centered square grid graph.
 A344683 Dirichlet convolution of the Euler totient function with itself, applied twice.
 A344684 Sum of two consecutive products of Fibonacci and Pell numbers: F(n)*P(n) + F(n+1)*P(n+1).
+A344685 Triangle T(n, k) obtained from the array N1(a, b) = a^2 + a*b - b^2, for a >= 0 and b >= 0, read by upwards antidiagonals.
+A344686 Triangle T(n, k) obtained from the array N2(a, b) = a^2 - a*b - b^2, for a >= 0 and b >= 0, read by upwards antidiagonals.
 A344688 Decimal expansion of 3236 * Pi^9 / (55801305 * sqrt(3)).
+A344705 a(n) = n + A001615(n) - sigma(n), where A001615 is the Dedekind psi-function, and sigma(n) gives the sum of divisors of n; difference between psi and the sum of proper divisors.
 A344716 Decimal expansion of (gamma + log(4/Pi))/2, where gamma is Euler's constant.
 A344717 a(n) = (3n - 9/2 - 1/n + 6/(n+1))*binomial(2n-2,n-1).
 A344724 a(n) = Sum_{k=1..n} (-1)^(k+1) * floor(n/k)^n.
+A344725 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals downwards, where T(n,k) = Sum_{j=1..n} floor(n/j)^k.
+A344726 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals downwards, where T(n,k) = Sum_{j=1..n} (-1)^(j+1) * floor(n/j)^k.
 A344727 Decimal expansion of 56 * Pi^7 / (98415 * sqrt(3)).
 A344728 a(n) = (9*n/4 - 51/8 - 5/(16*n-24) + 1/n + 6/(n+1))*binomial(2*n-2,n-1).
 A344735 a(0) = 1; a(n) = 4 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A344747 a(n) = (1/6)*(3^n + (-2)^n - 1).
+A344753 a(n) = sigma(n) + psi(n) - 2n = Sum_{d|n, d<n} d+(mu(n/d)^2 * d), where mu is Möbius mu-function.
 A344777 a(n) = Sum_{d|n} (-1)^(n/d-1) * binomial(d+n/d-1, d).
 A344778 Decimal expansion of 4 * Pi^5 / (729 * sqrt(3)).
 A344786 Decimal expansion of (1/e) * Product_{p prime} (1 - 1/p)^(1/p).
@@ -793,14 +1023,21 @@ A344817 a(n) = Sum_{k=1..n} floor(n/k) * (-2)^(k-1).
 A344818 a(n) = Sum_{k=1..n} floor(n/k) * (-3)^(k-1).
 A344819 a(n) = Sum_{k=1..n} floor(n/k) * (-4)^(k-1).
 A344820 a(n) = Sum_{k=1..n} floor(n/k) * (-n)^(k-1).
+A344821 Square array A(n,k), n >= 1, k >= 0, read by antidiagonals downwards, where A(n,k) = Sum_{j=1..n} floor(n/j) * k^(j-1).
+A344824 Square array A(n,k), n >= 1, k >= 0, read by antidiagonals downwards, where A(n,k) = Sum_{j=1..n} floor(n/j) * (-k)^(j-1).
 A344840 a(0) = 1; a(n) = 5 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A344858 a(n) = floor(exp(cos(n))).
+A344863 a(n) = mu(sigma(n)).
+A344864 a(n) = mu(d(n)).
 A344866 Number of polygons formed when every pair of vertices of a regular (2n-1)-gon are joined by an infinite line.
 A344867 a(n) = n * Sum_{d|n} floor(sqrt(d)) / d.
 A344875 Multiplicative with a(2^e) = 2^(1+e) - 1, and a(p^e) = p^e - 1 for odd primes p.
 A344905 Decimal expansion of the solution to x^x = sqrt(2).
 A344906 Decimal expansion of Sum_{k>=0} arctan(1/2^k).
 A344907 Number of polygon edges formed when every pair of vertices of a regular (2n-1)-gon is joined by an infinite line.
+A344913 Table read by rows, T(n, k) (for 0 <= k <= n) = (-2)^(n - k)*k!*Stirling2(n, k).
+A344914 T(n, k) = 2^(3*k)*(n - 3*k)!, for n >= 0 and 0 <= k <= floor(n/3). Triangle read by rows.
+A344915 T(n, k) = (3^(-k)*n!*2^(n - 3*k))/(k!*(n - 3*k)!), for n >= 0 and 0 <= k <= floor(n/3). Triangle read by rows.
 A344919 a(n) = n^n - n*(n + 1) / 2.
 A344920 The Worpitzky transform of the squares.
 A344930 Decimal expansion of the real solution to x^x = 15.
@@ -810,11 +1047,17 @@ A344965 Decimal expansion of the sum of the reciprocals of the cubes of the zero
 A344966 Decimal expansion of the sum of the reciprocals of the fourth powers of the zeros of the digamma function.
 A344967 Decimal expansion of Sum_{k>=0} 1/(x_k^2 - 1), where x_k is the k-th zero of the digamma function.
 A344968 Decimal expansion of Sum_{k>=0} 1/(x_k^2 - x_k), where x_k is the k-th zero of the digamma function.
+A344992 a(n) = Sum_{1 <= i <= j <= k <= m <= n} gcd(i,j,k,m).
+A345001 a(n) = sigma(n) + n' - 2n, where n' is the arithmetic derivative of n (A003415) and sigma is the sum of divisors (A000203).
+A345013 Triangle read by rows, related to clusters of type D.
+A345018 For each n, append to the sequence n^2 consecutive integers, starting from n.
 A345019 Numbers whose last digit is refactorable.
 A345028 a(n) = Sum_{k=1..n} 2^(floor(n/k) - 1).
 A345029 a(n) = Sum_{k=1..n} 3^(floor(n/k) - 1).
 A345030 a(n) = Sum_{k=1..n} n^(floor(n/k) - 1).
 A345031 a(n) = 6*a(n-1) - 7*a(n-2) - 2*a(n-3) for n >= 3, with a(0) = a(1) = 0, a(2) = 1.
+A345032 Square array T(n,k), n >= 1, k >= 0, read by antidiagonals downwards, where T(n,k) = Sum_{j=1..n} k^(floor(n/j) - 1).
+A345033 Square array T(n,k), n >= 1, k >= 0, read by antidiagonals downwards, where T(n,k) = Sum_{j=1..n} (-k)^(floor(n/j) - 1).
 A345034 a(n) = Sum_{k=1..n} (-2)^(floor(n/k) - 1).
 A345035 a(n) = Sum_{k=1..n} (-3)^(floor(n/k) - 1).
 A345036 a(n) = Sum_{k=1..n} (-n)^(floor(n/k) - 1).
@@ -827,6 +1070,8 @@ A345077 a(0) = 1; a(n) = 6 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A345078 a(0) = 1; a(n) = 7 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A345081 a(0) = 1; a(n) = 8 * Sum_{k=1..n} binomial(n,k) * a(k-1).
 A345082 Number of elements of order n in R/Z X Z/2Z.
+A345091 a(n) = Sum_{k=1..n} k^floor(1/gcd(n,k)).
+A345092 a(n) = Sum_{d|n} n^(phi(n/d) - 1).
 A345094 a(n) = Sum_{k=1..n} floor(n/k)^(floor(n/k) - 1).
 A345095 a(n) is the sum of the two preceding terms if n is even or n < 8, and the sum of the two rightmost digits of a(n-1) if n is odd, with a(0) = 0, a(1) = 1.
 A345097 a(n) is the sum of the two preceding terms if n is odd or n < 8, and of the two rightmost digits of a(n-1) if n is even, with a(0) = 0, a(1) = 1.
@@ -839,6 +1084,10 @@ A345105 a(n) = 1 + 3 * Sum_{k=0..n-1} binomial(n-1,k) * a(k) * a(n-k-1).
 A345106 a(n) = Sum_{k=1..n} k^(n - floor(n/k)).
 A345107 a(n) = Sum_{k=1..n} (-k)^(n - floor(n/k)).
 A345118 a(n) is the sum of the lengths of all the segments used to draw a square of side n representing a basketweave pattern where all the multiple strands are of unit width, the horizontal ones appearing as 1 X 3 rectangles, while the vertical ones as unit area squares.
+A345123 Number T(n,k) of ordered subsequences of {1,...,n} containing at least k elements and such that the first differences contain only odd numbers; triangle T(n,k), n>=0, 0<=k<=n, read by rows.
+A345127 Total sum of the distinct prime factors of s*t, for all positive integer pairs (s,t) such that s + t = n.
+A345128 Number of squarefree products s*t from all positive integer pairs (s,t), such that s + t = n, s <= t.
+A345129 Sum of the squarefree products s*t from all positive integer pairs (s,t), such that s + t = n, s <= t.
 A345136 a(1) = 1; a(n) = Sum_{d|n, d < n} binomial(n,d) * a(d).
 A345139 a(1) = 1; a(n) = a(n-1) + Sum_{d|n, d < n} a(d).
 A345140 a(1) = 1; a(n+1) = n + Sum_{d|n} a(d).
@@ -851,7 +1100,10 @@ A345204 Decimal expansion of 5/4 + Pi^2/8 + zeta(3).
 A345207 Number of (unlabeled) 7-paths with n vertices.
 A345208 Decimal expansion of log(2*Pi) - gamma - 1, where gamma is Euler's constant (A001620).
 A345210 Decimal expansion of Integral_{x=0..1} log(G(x+1)) dx, where G(x) is the Barnes G-function.
+A345221 Number of divisors of n with an even sum of divisors.
 A345225 a(n) = order of 2-primary subgroup of the group K_n(Z).
+A345229 Square array T(n,k), n >= 1, k >= 1, read by antidiagonals, where T(n,k) = Sum_{1 <= x_1 <= x_2 <= ... <= x_k <= n} gcd(x_1, x_2, ..., x_k).
+A345230 a(n) = Sum_{1 <= x_1 <= x_2 <= ... <= x_n <= n} gcd(x_1, x_2, ..., x_n).
 A345231 Decimal expansion of 1/sqrt(Pi) * Product_{p primes} sqrt(p*(p-1)) * log(p/(p-1)).
 A345232 G.f. A(x) satisfies: A(x) = x + x^2 / exp(A(x) + A(x^2)/2 + A(x^3)/3 + A(x^4)/4 + ...).
 A345240 a(1) = 1; thereafter a(n) = A161406(a(n-1)).
@@ -864,12 +1116,18 @@ A345261 a(n) = Sum_{d|n} d * rad(d).
 A345263 a(n) = Sum_{d|n} d^rad(d).
 A345264 a(n) = Sum_{d|n} rad(d) * mu(n/d)^2.
 A345265 a(n) = Sum_{d|n} n^rad(d).
+A345268 a(n) = Sum_{d|n} d^(phi(n/d) - 1).
+A345269 a(n) = Sum_{d|n} (n/d)^(phi(n/d) - 1).
 A345270 a(n) = Sum_{d|n} d^tau(n/d).
 A345271 a(n) = Sum_{d|n} n^tau(d).
 A345273 a(n) = Sum_{d|n} (n-d)^tau(d).
 A345274 a(n) = Sum_{d|n} (n-d)^tau(n/d).
+A345275 a(n) = Sum_{d|n} (n-d)^sigma(n/d).
+A345276 a(n) = Sum_{d|n} (n-d)^abs(mu(n/d)).
 A345288 Decimal expansion of Product_{p primes} sqrt(1 + 1/(4*p*(p-1))).
 A345308 Decimal expansion of Sum_{p primes} log(p) / (p-1)^2.
+A345320 Sum of the divisors of n whose square does not divide n.
+A345321 Sum of the divisors of n whose cube does not divide n.
 A345339 a(n) = 18*n + 20.
 A345360 a(n) = n^n*n - n.
 A345364 Decimal expansion of Sum_{p primes} p * (log(p))^2 / (p-1)^3.
@@ -883,11 +1141,13 @@ A345414 a(n) = n^a(n-1) mod 100; a(0) = 0.
 A345445 a(n) = n^n - (n+1)!/2.
 A345448 Number of tilings of a 2 X n rectangle with dominoes and long L-shaped 4-minoes.
 A345449 Decimal expansion of Gascheau's value, which is defined as the smaller solution of 27*x*(1 - x) = 1.
+A345451 Sum of the unitary divisors of n whose square does not divide n.
 A345454 E.g.f.: log(1 - log(1 - x) * exp(x)).
 A345455 a(n) = Sum_{k=0..n} binomial(5*n+1,5*k).
 A345456 a(n) = Sum_{k=0..n} binomial(5*n+2,5*k).
 A345457 a(n) = Sum_{k=0..n} binomial(5*n+3,5*k).
 A345458 a(n) = Sum_{k=0..n} binomial(5*n+4,5*k).
+A345462 Triangle T(n,k) (n >= 1, 0 <= k <= n-1) read by rows: number of distinct permutations after k steps of the "first transposition" algorithm.
 A345465 a(n) = Sum_{d|n} (d!)^d.
 A345466 a(n) = Product_{k=1..n} binomial(n, floor(n/k)).
 A345475 Nonsquares k whose continued fraction for the square root of k has a periodic part that is a nondecreasing sequence.
@@ -920,6 +1180,8 @@ A345737 Decimal expansion of the initial angle in radians above the horizon that
 A345738 Decimal expansion of (2*G+1)/Pi, where G is Catalan's constant (A006752).
 A345739 Decimal expansion of the initial acute angle in radians above the horizon of a projectile's velocity such that length of its trajectory is equal to the length of the vertical trajectory with the same initial speed.
 A345741 a(n) = n + (n - 1) * d(n).
+A345743 a(n) = Sum_{k=1..n} n^abs(mu(k)).
+A345745 a(n) = Sum_{k=1..n} n^(1 - mu(k)^2).
 A345746 Decimal expansion of Pi^(-1/9).
 A345747 a(n) = n! * Sum_{k=0..floor(n/2)} k^(n - 2*k)/k!.
 A345749 E.g.f.: Product_{k>=1} 1/(1 - (exp(x) - 1)^k)^(1/k).
@@ -940,6 +1202,10 @@ A345883 G.f. A(x) satisfies: A(x) = x / exp(3 * Sum_{k>=1} A(x^k) / k).
 A345884 G.f. A(x) satisfies: A(x) = x * exp(2 * Sum_{k>=1} (-1)^k * A(x^k) / k).
 A345885 G.f. A(x) satisfies: A(x) = x * exp(3 * Sum_{k>=1} (-1)^k * A(x^k) / k).
 A345886 a(1) = 1, a(n) = a(n-1)/3 if a(n-1) is divisible by 3, otherwise a(n) = n - a(n-1).
+A345891 a(n) = n + (n - 1) * phi(n).
+A345892 a(n) = n + (n - 1) * (n - phi(n)).
+A345893 a(n) = Sum_{d|n} n^phi(d).
+A345895 a(n) = Sum_{d|n} n^sigma(d).
 A345897 a(n) = 2*n^4/3 - 4*n^3/3 + 11*n^2/6 - 13*n/6 + 1.
 A345902 a(0) = 1; for n >= 1, a(n) = A004185(a(n-1)*n).
 A345929 Decimal expansion of Product_{k>=1} (1 + 1/k + 1/k^2)^2/(1 + 2/k + 3/k^2).
@@ -976,6 +1242,7 @@ A346076 a(n) = 1 + Sum_{k=1..n-4} a(k) * a(n-k-4).
 A346077 a(n) = 1 + Sum_{k=1..n-5} a(k) * a(n-k-5).
 A346078 G.f. A(x) satisfies: A(x) = 1 + x - x^2 * A(x/(1 - x)) / (1 - x).
 A346079 G.f. A(x) satisfies: A(x) = x - x^2 * A(x/(1 - x)) / (1 - x).
+A346083 Triangle, read by rows, defined by recurrence: T(n,k) = T(n-1,k-1) + (-1)^k * (2 * k + 1) * T(n-1,k) for 0 < k < n with initial values T(n,0) = T(n,n) = 1 for n >= 0 and T(i,j) = 0 if j < 0 or j > i.
 A346114 a(n+1) = 1 + Sum_{k=1..n} a(gcd(n,k)).
 A346118 a(1) = 1; a(n+1) = 1 + Sum_{d|n} mu(n/d) * a(d).
 A346119 Expansion of the e.g.f. sqrt(2*x*exp(x) - 2*exp(x) + 3).
@@ -1032,6 +1299,7 @@ A346427 E.g.f.: -log(1 - log(1 + x) * exp(x)).
 A346430 E.g.f.: 1 / (1 - x - Sum_{k>=2} prime(k-1) * x^k / k!).
 A346432 a(0) = 1; a(n) = n! * Sum_{k=0..n-1} (n-k+1) * a(k) / k!.
 A346433 E.g.f.: 1 / (2 - exp(2*(exp(x) - 1))).
+A346434 Triangle read by rows of numbers with n 1's and n 0's in their representation in base of Fibonacci numbers (A210619), written as those 1's and 0's.
 A346435 Decimal expansion of the constant Sum_{k>=0} (-1)^k/(9*k)!.
 A346436 Decimal expansion of the constant Sum_{k>=0} (-1)^k/(8*k)!.
 A346437 Decimal expansion of the constant Sum_{k>=0} (-1)^k/(7*k)!.
@@ -1060,10 +1328,17 @@ A346546 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^(exp(-x)/k).
 A346547 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^exp(x).
 A346548 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^exp(-x).
 A346550 Expansion of Sum_{k>=0} k! * x^k * (1 + x)^(k+1).
+A346558 a(n) = Sum_{d|n} phi(n/d) * (2^d - 1).
 A346570 Decimal expansion of 2 - 33367 * Pi^7 / 100776960.
 A346571 Decimal expansion of 2 - 305 * Pi^5 / 93312.
 A346572 Decimal expansion of 2 - 7 * Pi^3 / 216.
 A346573 Decimal expansion of 2 - Pi/3.
+A346577 a(n) = (1/(3*n)) * Sum_{d|n} mu(n/d) * binomial(3*d,d).
+A346578 a(n) = (1/(4*n)) * Sum_{d|n} mu(n/d) * binomial(4*d,d).
+A346579 a(n) = (1/(5*n)) * Sum_{d|n} mu(n/d) * binomial(5*d,d).
+A346580 a(n) = (1/(6*n)) * Sum_{d|n} mu(n/d) * binomial(6*d,d).
+A346581 a(n) = (1/(7*n)) * Sum_{d|n} mu(n/d) * binomial(7*d,d).
+A346582 a(n) = (1/(8*n)) * Sum_{d|n} mu(n/d) * binomial(8*d,d).
 A346583 Decimal expansion of 301 * Pi^7 / (524880 * sqrt(3)).
 A346584 Decimal expansion of 11 * Pi^5 / (1944 * sqrt(3)).
 A346585 Decimal expansion of Pi^3 / (18 * sqrt(3)).
@@ -1071,6 +1346,7 @@ A346589 Decimal expansion of the real principal square root of the Euler-Mascher
 A346602 Decimal expansion of 3*zeta(3)/Pi^2.
 A346612 Moebius transform of A019554.
 A346613 Inverse Moebius transform of A019554.
+A346619 Triangle read by rows: T(n,k) = 1 iff 4 divides binomial(n,k) but 8 does not (0 <= k <= n).
 A346625 a(0) = 8; for n > 0, a(n) = a(n-1)^2 - 2.
 A346626 G.f. A(x) satisfies: A(x) = (1 + x * A(x)^3) / (1 - x).
 A346627 G.f. A(x) satisfies: A(x) = 1 / (1 + x) + x * A(x)^3.
@@ -1104,6 +1380,7 @@ A346688 Replace 4^k with (-1)^k in base-4 expansion of n.
 A346689 Replace 5^k with (-1)^k in base-5 expansion of n.
 A346690 Replace 6^k with (-1)^k in base-6 expansion of n.
 A346691 Replace 7^k with (-1)^k in base-7 expansion of n.
+A346692 a(n) = phi(n) - phi(n-phi(n)), a(1) = 1.
 A346713 Decimal expansion of sqrt(log 2).
 A346727 Decimal expansion of 361 * Pi^6 / (245760 * sqrt(2)).
 A346728 Decimal expansion of 11 * Pi^4 / (768 * sqrt(2)).
@@ -1126,7 +1403,10 @@ A346752 Expansion of e.g.f. log( 1 + x^4 * exp(x) / 4! ).
 A346753 Expansion of e.g.f. -log( 1 - x^2 * exp(x) / 2 ).
 A346754 Expansion of e.g.f. -log( 1 - x^3 * exp(x) / 3! ).
 A346755 Expansion of e.g.f. -log( 1 - x^4 * exp(x) / 4! ).
+A346758 a(n) = Sum_{d|n} mu(n/d) * floor(d^2/4).
 A346759 a(n) = Sum_{d|n} floor(d^2/4).
+A346760 a(n) = Sum_{d|n} mu(n/d) * binomial(d,3).
+A346761 a(n) = Sum_{d|n} mu(n/d) * binomial(d,4).
 A346762 G.f. A(x) satisfies: A(x) = 1 / (1 - 2*x) + x * (1 - 2*x) * A(x)^3.
 A346763 G.f. A(x) satisfies: A(x) = 1 / (1 - 3*x) + x * (1 - 3*x) * A(x)^3.
 A346770 Expansion of g.f. Product_{k>=1} (1 - x^k)^phi(k), where phi() is the Euler totient function (A000010).
@@ -1136,6 +1416,7 @@ A346791 E.g.f.: 1 / (1 + x + Sum_{k>=2} prime(k-1) * x^k / k!).
 A346792 G.f.: 1 / (1 + x + Sum_{k>=2} prime(k-1) * x^k).
 A346796 Number of equivalence classes of triangles in an n-dimensional hypercube, equivalent up to translation of difference vectors corresponding to edges.
 A346803 Numbers that are the sum of nine squares in ten or more ways.
+A346811 Square array read by antidiagonals upwards in which T(n, k) is the number of essentially different relations from the first proportional segment theorem for n lines, k parallel and n-k intersecting in a common point.
 A346832 Decimal expansion of 2*Pi*Integral_{-oo<=x<=oo} log(1/2 + i*x)^2 / (exp(-Pi*x) + exp(Pi*x))^2.
 A346839 Decimal expansion of Sum_{n>=0} A346838(n) / n!.
 A346841 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^sin(x).
@@ -1147,6 +1428,8 @@ A346846 E.g.f.: log(1 + x) / (1 - x)^4.
 A346847 E.g.f.: log(1 + x) / (1 - x)^5.
 A346849 Decimal expansion of 2 - 307 * Pi^7 / (655360 * sqrt(2)).
 A346850 Decimal expansion of 2 - 19 * Pi^5 / (4096 * sqrt(2)).
+A346877 Sum of the divisors, except for the largest, of the n-th odd number.
+A346878 Sum of the divisors, except for the largest, of the n-th positive even number.
 A346888 Expansion of e.g.f. 1 / (1 - x^2 * exp(x) / 2).
 A346889 Expansion of e.g.f. 1 / (1 - x^3 * exp(x) / 3!).
 A346890 Expansion of e.g.f. 1 / (1 - x^4 * exp(x) / 4!).
@@ -1154,6 +1437,8 @@ A346893 Expansion of e.g.f. 1 / (1 - x^5 * exp(x) / 5!).
 A346894 Expansion of e.g.f. 1 / (1 - (exp(x) - 1)^3 / 3!).
 A346895 Expansion of e.g.f. 1 / (1 - (exp(x) - 1)^4 / 4!).
 A346896 Expansion of e.g.f.: (1-12*x)^(-11/12).
+A346905 Triangle read by rows: T(n,k) is the number of ways of choosing a k-dimensional cube from the vertices of an n-dimensional hypercube; 0 <= k <= n.
+A346906 Triangle read by rows: T(n,k) is the number of ways of choosing a k-dimensional cube from the vertices of an n-dimensional hypercube, where one of the vertices is the origin; 0 <= k <= n.
 A346907 Decimal expansion of 2 - 3 * Pi^3 / (2^6 * sqrt(2)).
 A346908 Decimal expansion of 2 - Pi / (2*sqrt(2)).
 A346912 a(0) = 1; a(n) = a(n-1) + a(floor(n/2)) + 1.
@@ -1162,12 +1447,18 @@ A346921 Expansion of e.g.f. 1 / (1 - log(1 - x)^2 / 2).
 A346922 Expansion of e.g.f. 1 / (1 + log(1 - x)^3 / 3!).
 A346923 Expansion of e.g.f. 1 / (1 - log(1 - x)^4 / 4!).
 A346924 Expansion of e.g.f. 1 / (1 + log(1 - x)^5 / 5!).
+A346925 a(n) = Sum_{d|n} mu(n/d) * binomial(3*d,d) / (2*d+1).
 A346927 Decimal expansion of the Dirichlet eta function at 10.
 A346929 Decimal expansion of 48983 * Pi^10 / 4591650240.
 A346930 Decimal expansion of 5207 * Pi^8 / 49601160.
 A346931 Decimal expansion of 403 * Pi^6 / 393660.
 A346932 Decimal expansion of 7 * Pi^4 / 729.
 A346933 Decimal expansion of 2 * Pi^2 / 27.
+A346935 a(n) = Sum_{d|n} mu(n/d) * binomial(4*d,d) / (3*d+1).
+A346936 a(n) = Sum_{d|n} mu(n/d) * binomial(5*d,d) / (4*d+1).
+A346937 a(n) = Sum_{d|n} mu(n/d) * binomial(6*d,d) / (5*d+1).
+A346938 a(n) = Sum_{d|n} mu(n/d) * binomial(7*d,d) / (6*d+1).
+A346939 a(n) = Sum_{d|n} mu(n/d) * binomial(8*d,d) / (7*d+1).
 A346941 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^cos(x).
 A346943 a(n) = a(n-1) + n*(n+1)*a(n-2) with a(0)=1, a(1)=1.
 A346944 Expansion of e.g.f. log( 1 + log(1 + x)^2 / 2 ).
@@ -1217,8 +1508,10 @@ A347029 a(n) = ceiling(e^(n*(Pi/2))).
 A347030 a(n) = 1 + Sum_{k=2..n} (-1)^k * a(floor(n/k)).
 A347031 a(n) = 1 - Sum_{k=2..n} (-1)^k * a(floor(n/k)).
 A347033 Decimal expansion of (5*exp(4)-1)/8.
+A347034 Triangle read by columns: T(n,k) is the number of functions from an n-element set to a k-element set that are not one-to-one, k>=n>=1.
 A347051 a(0) = 1, a(1) = 2; a(n) = n * (n+1) * a(n-1) + a(n-2).
 A347055 Decimal expansion of Pi * (sqrt(3) - sqrt(2)).
+A347056 Triangle read by rows: T(n,k) = (n+1)*(n+2)*(k+3)*binomial(n,k)/6, 0 <= k <= n.
 A347057 Decimal expansion of Pi^3 * (3*sqrt(2) + 4) / 256.
 A347058 Decimal expansion of (1 + tanh(Pi)) / 2.
 A347059 Decimal expansion of the Dirichlet eta function at 9.
@@ -1229,24 +1522,30 @@ A347080 G.f. A(x) satisfies: A(x) = x + x * A(A(-x)).
 A347081 Decimal expansion of (91 + 45*sqrt(5)) * Pi^4 / 18750.
 A347090 Dirichlet inverse of A332844.
 A347092 Dirichlet inverse of A322577, which is the convolution of Dedekind psi with Euler phi.
+A347100 a(n) = phi(A003961(n)) - phi(n), where A003961 is the prime shift towards larger primes, and phi is Euler totient function.
 A347101 Fully multiplicative with a(prime(k)) = A001223(k), where A001223 gives the distance from the k-th prime to the (k+1)-th prime.
 A347103 G.f.: Sum_{k>=1} k * x^prime(k) / (1 + x^prime(k)).
 A347107 a(n) = Sum_{1 <= i < j <= n} j^3*i^3.
+A347108 a(n) = Sum_{k=1..n} sigma(k)*sigma(2*k), where sigma(n) = A000203(n) is the sum of the divisors of n.
 A347123 Fully multiplicative with a(prime(k)) = prime(1+floor(A001223(k)/2)).
 A347124 Möbius transform of A341528, n * sigma(A003961(n)).
 A347125 Möbius transform of A341529, sigma(n) * A003961(n).
 A347127 a(n) = A327251(n) / A003557(n).
 A347128 a(n) = A018804(n) / A003557(n), where A018804 is Pillai's arithmetical function.
+A347131 a(n) = Sum_{d|n} phi(n/d) * A003415(d), where A003415 is the arithmetic derivative and phi is Euler totient function.
 A347136 a(n) = Sum_{d|n} d * A003961(n/d), where A003961 shifts the prime factorization of its argument one step towards larger primes.
 A347137 a(n) = Sum_{d|n} phi(d) * A003961(n/d), where A003961 shifts the prime factorization of its argument one step towards larger primes, and phi is Euler totient function.
+A347148 Square array read by antidiagonals: T(n,0) = T(0,k) = 1 and for n > 0, k > 0, T(n,k) = Sum_{i=1..min(n,k)} (T(n-i,k) + T(n,k-i)).
 A347149 Dirichlet g.f.: Product_{primes p} (1 + 3/p^s).
 A347150 Decimal expansion of the Dirichlet eta function at 8.
 A347151 Decimal expansion of erf(2).
 A347152 Decimal expansion of 7 * Pi / 2.
 A347166 Decimal expansion of (gamma + log(2)) * Pi / 2.
+A347171 Triangle read by rows where T(n,k) is the sum of Golay-Rudin-Shapiro terms GRS(j) (A020985) for j in the range 0 <= j < 2^n and having binary weight wt(j) = A000120(j) = k.
 A347176 G.f.: Sum_{k>=1} (-1)^(k+1) * k * x^(k^2) / (1 - x^(k^2)).
 A347177 Decimal expansion of real part of (i + (i + (i + (i + ...)^(1/3))^(1/3))^(1/3))^(1/3), where i is the imaginary unit.
 A347178 Decimal expansion of imaginary part of (i + (i + (i + (i + ...)^(1/3))^(1/3))^(1/3))^(1/3), where i is the imaginary unit.
+A347187 Triangle read by rows T(n,k), (n,k>=0), with row/diagonal sums to overpartitions/partitions isomorphic to binomial coefficient sums to 2^n/F(n) (Fibonacci numbers) on Pascal's triangle.
 A347195 Decimal expansion of Sum_{primes p > 2} log(p) / ((p-2)*(p-1)).
 A347197 Decimal expansion of arccosh(phi) where phi is the golden ratio (1 + sqrt(5))/2.
 A347199 Decimal expansion of sin(1) * sinh(1).
@@ -1256,11 +1555,17 @@ A347205 a(2n+1) = a(n) for n >= 0, a(2n) = a(n) + a(n - 2^A007814(n)) for n > 0 
 A347210 Expansion of the e.g.f. (1 - 2*x - 2*log(1 - x) - exp(2*x)*(1 - x)^2) / 4 - 1.
 A347213 Decimal expansion of zeta(2) + zeta(3).
 A347214 Decimal expansion of Sum_{k=2..4} zeta(k).
+A347221 Square array T(s,t), s >= 0, t >= 0, read by downward antidiagonals: T(s,t) is the number of nonnegative ordered triples (a,b,c) satisfying a+b+c <= s and a*b*c <= t.
+A347227 Square array T(n,k), n >= 1, k >= 0, read by antidiagonals downwards, where T(n,k) = Sum_{d|n} mu(d)*mu(n/d)*d^k.
 A347236 a(n) = Sum_{d|n} A061019(d) * A003961(n/d), where A061019 negates the primes in the prime factorization, while A003961 shifts the factorization one step towards larger primes.
 A347237 Möbius transform of A347236.
 A347238 Dirichlet inverse of A347236.
+A347251 a(n) = Sum_{d|n} mu(d)*mu(n/d)*d^n.
 A347274 a(n) = Sum_{j=1..n} j*n^(n+1-j).
+A347277 Table T(n,k) read by downward antidiagonals: A quotient belonging to a generalization of Euler's theorem.
+A347286 a(n) is n minus the number of odd divisors of n.
 A347291 Multiplicative function defined by a(p) = 2 and a(p^k) = p^(k-1) for k >= 2.
+A347293 Triangle read by rows: T(n, k) = Sum_{i=1..n} gcd(1 + (i-1) * (k-1),n) for 1 <= k <= n.
 A347304 a(n) = n!/(floor(n/2)!*floor(n/3)!*floor(n/6)!).
 A347319 a(n) = (2*n+1)*(n^3-2*n^2+n+1).
 A347328 Decimal expansion of zeta(6) / zeta(3).
@@ -1271,6 +1576,7 @@ A347339 E.g.f.: exp( (exp(x) - 1) * exp(exp(x) - 1) ).
 A347340 E.g.f.: exp( exp(exp(x) - 1) - exp(x) ).
 A347341 Decimal expansion of (Pi^2-3)/12.
 A347342 a(n) = prime(n) mod floor(prime(n) / n).
+A347351 Triangle read by rows: T(n,k) is the number of links of length k in a set of all necklaces A000358 of length n, 1 <= k <= n.
 A347365 a(n) = n * (2-(-1)^n), or zero together with first differences of even triangular numbers halved (A074378).
 A347379 Möbius transform of A108951, the primorial inflation of n.
 A347385 Dedekind psi function applied to the odd part of n: a(n) = A001615(A000265(n)).
@@ -1283,6 +1589,7 @@ A347426 Numerators of coefficients in expansion of e.g.f. x / (1 + 2*x - exp(x))
 A347427 Denominators of coefficients in expansion of e.g.f. x / (1 + 2*x - exp(x)).
 A347430 Simple continued fraction expansion of Pi^(3/2)/Gamma(3/4)^2.
 A347432 E.g.f.: exp( exp(x) * (exp(x) - 1 - x) ).
+A347433 Irregular triangle read by rows: T(n,k) is the difference between the total arch lengths of a semi-meander multiplied by its number of exterior arches and total arch lengths of the semi-meanders with n + 1 top arches generated by the exterior arch splitting algorithm on the given semi-meander.
 A347434 E.g.f.: exp( exp(x) * (exp(x) - 1 - x - x^2 / 2) ).
 A347435 E.g.f.: exp( exp(x) * (exp(x) - 1 - x - x^2 / 2 - x^3 / 6) ).
 A347477 Number of total dominating sets in the complement graph of the n-cycle.
@@ -1296,6 +1603,7 @@ A347512 Number of minimal dominating sets in the n-book graph.
 A347513 Number of minimal dominating sets in the n-cycle complement graph.
 A347524 E.g.f.: exp(Sum_{k>=1} A014197(k)*x^k).
 A347525 Number of minimum dominating sets in the n-Andrásfai graph.
+A347533 Array A(n,k) where A(n,0) = n and A(n,k) = (k*n + 1)^2 - A(n,k-1), n > 0, read by ascending antidiagonals.
 A347535 Number of minimum dominating sets in the complete bipartite graph K_{n,n}.
 A347536 Number of minimum dominating sets in the complete tripartite graph K_{n,n,n}.
 A347538 Number of minimum dominating sets in the cycle graph C_n.
@@ -1304,11 +1612,15 @@ A347553 Number of minimum dominating sets in the n-cycle complement graph.
 A347558 Number of minimum dominating sets in the n-ladder graph.
 A347559 Number of minimum dominating sets in the n-Moebius ladder.
 A347571 Expansion of the e.g.f. (-1 - 2*x - 2*log(1 - x) + exp(-2*x) / (1 - x)^2) / 4 + 1.
+A347580 Triangle read by rows: T(n,k) is the number of chains of length k in the poset of all arithmetic progressions contained in {1,...,n} of length in the range [1..n-1], ordered by inclusion.
+A347584 Triangle formed by Pascal's rule, except that the n-th row begins and ends with the n-th Lucas number.
 A347586 Number of partitions of n into at most 4 distinct parts.
 A347587 Number of partitions of n into at most 5 distinct parts.
 A347588 Number of partitions of n into at most 6 distinct parts.
 A347589 Continued fraction for Sum_{k>=0} 1/2^(3^k).
 A347611 a(n) is the n-th n-factorial number: a(n) = n!_n.
+A347615 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals downwards, where T(n,k) is the number of partitions of n^k.
+A347621 Square array T(n,k), n >= 0, k >= 0, read by antidiagonals downwards, where T(n,k) is the number of partitions of n^k into distinct parts.
 A347629 Number of minimum dominating sets in the n-pan graph (for n > 2).
 A347633 Number of minimum dominating sets in the path graph P_n.
 A347634 Number of minimum dominating sets in the n-prism graph (for n > 3 except n = 6).
@@ -1317,6 +1629,7 @@ A347638 Number of minimal dominating sets in the n-dipyramidal graph (for n > 3)
 A347650 Number of minimum total dominating sets in the n-pan graph (for n > 2).
 A347665 E.g.f.: exp( exp(x) * (1 + x + x^2 / 2) - 1 ).
 A347666 E.g.f.: exp( exp(x) * (1 + x + x^2 / 2 + x^3 / 6) - 1 ).
+A347667 Triangle read by rows: T(n,k) = Sum_{j=0..k} binomial(n,j) * j! (0 <= k <= n).
 A347673 Number of Baxter matrices of size 3 X n.
 A347677 Number of Baxter matrices of size 3 X n that contain n+2 1's.
 A347725 Number of irredundant sets in the (2n-1)-triangular snake graph (for n > 1).
@@ -1332,11 +1645,16 @@ A347807 Expansion of (theta_3(x) - 1)^4 / (8 * (3 - theta_3(x))).
 A347808 Expansion of (theta_3(x) - 1)^5 / (16 * (3 - theta_3(x))).
 A347809 Expansion of (theta_3(x) - 1)^6 / (32 * (3 - theta_3(x))).
 A347817 E.g.f.: Product_{k>=1} (1 + x^k)^sin(x).
+A347823 Triangle read by rows: T(n,k) = (n+k+1)*binomial(n,k), 0 <= k <= n.
 A347825 Number of ways to cut a 2 X n rectangle into rectangles with integer sides up to symmetries of the rectangle.
+A347834 An array A of the positive odd numbers, read by antidiagonals upwards, giving the present triangle T.
 A347836 a(n) = 8*(n + floor(n/3)) - 3; second column of A347834.
 A347837 a(n) = 32*(n + floor(n/3)) - 11; third column of A347834.
 A347838 Positive numbers that are congruent to 2, 5, or 11 modulo 12.
+A347839 An array of the positive integers congruent to 2 modulo 3 (A016789), read by antidiagonals upwards, giving the present triangle.
 A347861 a(n) = A000032(n)*A000032(n+1) mod A000032(n+2).
+A347870 a(n) = A003415(sigma(n)) mod 2, where A003415 is the arithmetic derivative, and sigma is the sum of divisors of n.
+A347871 a(n) = (n+A003415(sigma(n))) mod 2, where A003415 gives the arithmetic derivative of its argument.
 A347893 E.g.f.: Product_{k>=1} (1 + x^k)^cos(x).
 A347894 E.g.f.: Product_{k>=1} (1 + x^k)^tan(x).
 A347895 E.g.f.: Product_{k>=1} 1 / (1 - x^k)^(sin(x)/k).
@@ -1351,17 +1669,24 @@ A347910 Decimal expansion of Integral_{x=0..1} exp(x^2) dx.
 A347915 Expansion of e.g.f. Product_{k>=1} (1 + x^k)^exp(x).
 A347916 E.g.f.: Product_{k>=1} (1 + x^k)^exp(-x).
 A347922 Number of minimal total dominating sets in the n X n rook complement graph.
+A347940 Array T(n, k) = Sum_{j=2..n+2} (-1)^(n-j)*Stirling2(n+1, j-1)*j!*j^k/2, for n and k >= 0, read by antidiagonals.
 A347941 For sets of n random points in the real plane, a(n) is an upper bound for the minimum number of nearest neighbors.
 A347948 E.g.f.: 1 / (1 - Sum_{k>=1} x^prime(k) / prime(k)!).
 A347949 E.g.f.: 1 / (1 - Sum_{k>=1} x^prime(k) / prime(k)).
 A347952 Decimal expansion of exp(1) * (gamma - Ei(-1)).
 A347953 G.f.: A(x) = 1/C(-x*T(x)^3), where C(x) = 1 + x*C(x)^2 is the g.f. of A000108 and T(x) = 1 + x*T(x)^3 is the g.f. of A001764.
+A347955 Dirichlet convolution of A003415 (arithmetic derivative) with A003602 (a Kimberling paraphrase).
+A347957 Dirichlet convolution of A001221 (omega) with A003602 (a Kimberling paraphrase).
+A347965 Dirichlet convolution of A003415 (arithmetic derivative) with A003961 (prime shift towards larger primes).
 A347978 Expansion of e.g.f. 1/(1 + x)^(1/(1 - x)).
+A347991 a(n) = Sum_{d|n} 2^(sigma(d) - 1).
 A347992 a(n) = Sum_{d|n} (-1)^(tau(d) - 1).
 A347993 a(n) = n! * Sum_{k=1..n} (-1)^(k+1) * n^(n-k) / (n-k)!.
 A347994 a(n) = n! * Sum_{k=1..n-1} (-1)^(k+1) * n^(n-k-2) / (n-k-1)!.
 A348011 a(n) = phi(n^2) * Sum_{d|n} 2^omega(d) / d.
+A348014 Triangle, read by rows, with row n forming the coefficients in Product_{k=0..n} (1 + k^k*x).
 A348019 Decimal expansion of Sum_{k>=1} prime(k)/10^(2^k).
+A348029 a(n) = A003959(n) - sigma(n), where A003959 is multiplicative with a(p^e) = (p+1)^e and sigma is the sum of divisors.
 A348061 a(n) = Sum_{k=1..n, gcd(n,k) = 1} n / gcd(n,k-1).
 A348063 Coefficient of x^2 in expansion of n!* Sum_{k=0..n} binomial(x,k).
 A348064 Coefficient of x^3 in expansion of n!* Sum_{k=0..n} binomial(x,k).
@@ -1372,11 +1697,16 @@ A348134 Number of ways two L-tiles (with rotation) can be placed on an n X n squ
 A348144 a(n) = Sum_{d|n} n^(n^2/d).
 A348145 a(n) = Sum_{d|n} (n-d) * d!.
 A348146 a(n) = Sum_{d|n} (d!)^(n-d).
+A348155 a(n) = tau(n)^2 + omega(n)*(sigma(n) - tau(n)).
+A348157 Table read by antidiagonals: T(n,k) = number of factorizations of (n,k) into one or two pairs (i,j) with i > 0, j > 0 (and if i=1 then j=1).
+A348175 Irregular table T(n, k) read by rows: T(n, k) = T(n-1, k/2) when k is even and 3*T(n-1, (k-1)/2) + 2^(n-1) when k is odd. T(0, 0) = 0 and 0 <= k <= 2^n-1.
 A348186 Decimal expansion of Product_{k>=1} (1 + 1/Pi^k).
 A348188 G.f. A(x) satisfies: A(x) = 1 / (1 + x - 2 * x * A(3*x)).
 A348189 Pseudo-involutory Riordan companion of 1 + 2*x*M(x), where M(x) is the g.f. of A001006.
 A348192 a(0) = 0; for n >= 1, a(n) = 1 + a(n - GCD(n, digital sum(n))).
 A348204 Fibonacci-like sequence of composite numbers with a(0) = 759135467284, a(1) = 74074527465.
+A348210 Varma's Kosta numbers of semi-standard tableaux: array A(n>=2, k>=0) read by rising antidiagonals.
+A348223 a(n) = Sum_{d|n} (-1)^(sigma(d) - 1).
 A348224 Lower matching number of the n-triangular honeycomb acute knight graph.
 A348225 a(n) = Sum_{d|n} binomial(n,d)^d.
 A348227 Coordination sequence for Wilkinson's 123-circle packing with respect to a circle of radius 1.
@@ -1387,6 +1717,7 @@ A348238 Partial sums of A348236.
 A348239 Partial sums of A348237.
 A348257 Number of ways we can write [n] as the union of 2 sets of sizes i, j which intersect in exactly 2 elements (2 < i,j < n; i = j allowed).
 A348261 Decimal expansion of the nontrivial number x for which x^Pi = Pi^x.
+A348281 Sum of the arithmetic derivatives of the squarefree divisors of n: a(n) = Sum_{d|n} d' * mu(d)^2.
 A348289 a(n) = Sum_{k=0..floor(n/8)} binomial(n-4*k,4*k).
 A348290 a(n) = Sum_{k=0..floor(n/10)} binomial(n-5*k,5*k).
 A348293 Decimal expansion of x-coordinate of the intersection of y = sin(x) and y = arctan(x) in the first quadrant.
@@ -1404,26 +1735,32 @@ A348322 a(n) = Sum_{k=0..n} (-1)^k * binomial(n^2 - k,n*k).
 A348332 a(n) = (2^n-1) * 2^(2^n-n).
 A348333 Decimal expansion of Sum_{n=-oo..oo} 1/(n^2)!.
 A348349 a(n) = Sum_{d|n} d^(tau(d) - 1).
+A348350 a(n) = Sum_{d|n} d^(sigma(d) - 1).
 A348359 Decimal expansion of the nontrivial number x for which x^phi = phi^x, where phi is the golden ratio (1+sqrt(5))/2.
 A348362 Decimal expansion of gamma^gamma, where gamma is the Euler-Mascheroni constant.
 A348371 Decimal expansion of Sum_{k>=0} binomial(2*k,k)^2/(16^k*(k+1)^3).
 A348372 Decimal expansion of Sum_{k>=2} H(k)*H(k+1)/(k^3-k), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number.
 A348373 Decimal expansion of Sum_{k>=1} H(k)^2/2^k, where H(k) = A001008(k)/A002805(k) is the k-th harmonic number.
 A348374 Decimal expansion of e + sin(1).
+A348388 Irregular triangle read by rows: T(n, k) = floor((n-k)/k), for k = 1, 2, ..., floor(n/2) and n >= 2.
 A348400 a(1) = 1; a(n+1) = a(n) + n if the digit sum of a(n) is already in the sequence, otherwise a(n+1) = digitsum(a(n)).
 A348405 a(0) = 1, a(n) + a(n+1) = round(2^n/9), n >= 0.
 A348407 a(n) = ((n+1)*3*2^(n+1) + 29*2^n + (-1)^n)/9.
 A348410 Number of nonnegative integer solutions to n = Sum_{i=1..n} (a_i + b_i), with b_i even.
 A348431 a(n) = (n')^(n'), where ' is the arithmetic derivative of n.
 A348468 Expansion of e.g.f. sqrt(exp(x)*(2-exp(x))).
+A348482 Triangle read by rows: T(n,k) = (Sum_{i=k..n} i!)/(k!) for 0 <= k <= n.
 A348512 a(n) = A003959(sigma(n)), where A003959 is multiplicative with a(p^e) = (p+1)^e and sigma is the sum of divisors function.
 A348530 a(1) = 1; a(n) = Sum_{k=1..ceiling(n/2)} a(k) * a(n-k).
 A348536 Number of partitions of n into 3 parts that divide n.
 A348537 Number of partitions of n into 3 parts whose largest part divides n.
+A348539 Triangle T(n, m) = binomial(n+2, m)*binomial(n+2, n-m), read by rows.
 A348543 Number of partitions of n into 3 parts with at least 1 odd part.
+A348553 Number of digits in 11^n.
 A348563 Decimal expansion of Sum_{k>=1} H(k) * binomial(2*k,k)/((2*k+1)*4^k), where H(k) = A001008(k)/A002805(k) is the k-th harmonic number.
 A348569 a(n) = (prime(n) + prime(n+2))^2 + prime(n+1)^2.
 A348573 Decimal expansion of exp(-1) * (Ei(1) - gamma).
+A348576 Triangle read by rows: T(n,k) is the number of ordered partitions of [n] into k nonempty subsets, in which the first subset has size at least 2, n >= 1 and 1 <= k <= n.
 A348580 Expansion of e.g.f. exp(x) / (1 - sin(x)).
 A348587 Expansion of e.g.f. exp(x) / (2 - cos(x)).
 A348589 a(n) = (10^n+2)^2 / 6.
@@ -1446,6 +1783,8 @@ A348670 Decimal expansion of 10 - Pi^2.
 A348680 Decimal expansion of the average length of a chord in a unit square defined by a point on the perimeter and a direction, both uniformly and independently chosen at random.
 A348681 Decimal expansion of the average length of a chord in a unit square defined by the intersection of the perimeter with a straight line passing through 2 points uniformly and independently chosen at random in the interior of the square.
 A348683 Decimal expansion of the average length of a chord in a unit cube defined by the intersection of the surface with a straight line passing through 2 points uniformly and independently chosen at random in the interior of the cube.
+A348688 a(n) = sigma(n) + sigma(n+1) + sigma(n+2) - sigma(n+3), where sigma is the sum of divisors.
+A348689 a(n) = sigma(n) + sigma(n+1) - sigma(n+2), where sigma is the sum of divisors.
 A348720 Decimal expansion of 4*cos(2*Pi/13)*cos(3*Pi/13).
 A348721 Decimal expansion of 4*cos(4*Pi/13)*cos(6*Pi/13).
 A348722 Decimal expansion of 4*cos(8*Pi/13)*cos(12*Pi/13).
@@ -1488,8 +1827,11 @@ A348907 If n is prime, a(n) = n, else a(n) = a(n-pi(n)), n >= 2; where pi is the
 A348908 Decimal expansion of the positive real root of x^4 - 3*x - 6.
 A348909 Decimal expansion of the real root of x^3 + x^2 - 2*x - 4.
 A348912 G.f. A(x) satisfies A(x) = (1 + 2 * x * A(x)^3) / (1 - x).
+A348915 a(n) = Sum_{d|n} d^(d mod 2).
 A348919 Sum of the middle parts of the partitions of k into 3 parts for all 0 <= k <= n.
 A348930 a(n) = A038502(sigma(n)), where A038502 is fully multiplicative with a(3) = 1, and a(p) = p for any other prime p.
+A348937 a(n) = A003961(n) - A003415(n), where A003961 shifts the prime factorization of n one step towards larger primes, and A003415 gives the arithmetic derivative of n.
+A348945 a(n) = A348944(n) - sigma(n), where A348944 is the arithmetic mean of A003959 and A034448, and sigma is the sum of divisors function.
 A348956 a(0) = 1; a(n) = Sum_{d|n, d < n} (-1)^(n/d + 1) * a(d - 1).
 A348957 G.f. A(x) satisfies A(x) = (1 + x * A(-x)) / (1 - x * A(x)).
 A348963 a(n) is multiplicative with a(p^e) = Sum_{d|e} p^(e-d).
@@ -1517,6 +1859,7 @@ A349035 G.f. A(x) satisfies: A(x) = 1 / (1 - x - x^2 * A(-2*x)).
 A349036 G.f. A(x) satisfies: A(x) = 1 / (1 - x - x^2 * A(-3*x)).
 A349037 G.f. A(x) satisfies: A(x) = 1 / (1 - x - x^2 * A(-4*x)).
 A349038 G.f. A(x) satisfies: A(x) = 1 / (1 + x - 2 * x * A(-2*x)).
+A349039 Square array T(n, k) read by antidiagonals, n, k >= 0; T(n, k) = n^2 - n*k + k^2.
 A349045 G.f. A(x) satisfies: A(x) = 1 / (1 + x - 2 * x * A(-3*x)).
 A349046 G.f. A(x) satisfies: A(x) = 1 / (1 + x - 2 * x * A(-4*x)).
 A349047 G.f. A(x) satisfies: A(x) = 1 / (1 - x + x^3 * A(x)).
@@ -1527,6 +1870,7 @@ A349068 a(n) = H(n, 2*n), where H(n,x) is n-th Hermite polynomial.
 A349087 a(n) = n! * Sum_{k=0..floor(n/4)} (-1)^k / (4*k)!.
 A349088 a(n) = n! * Sum_{k=0..floor((n-1)/3)} 1 / (3*k+1)!.
 A349089 a(n) = n! * Sum_{k=0..floor((n-1)/4)} 1 / (4*k+1)!.
+A349094 a(n) = 2^(n-1) - tau(n) where tau(n) is the number of divisors of n.
 A349103 Expansion of e.g.f. exp( (sin(x) + x*cos(x))/2 ).
 A349104 Expansion of e.g.f. 1/(1 - (sin(x) + x*cos(x))/2 ).
 A349105 Expansion of e.g.f. 1/(1 - (sinh(x) + x*cosh(x))/2 ).
@@ -1539,9 +1883,14 @@ A349129 a(n) = Sum_{d|n} A003958(d) * A003959(n/d), where A003958 is fully multi
 A349130 a(n) = Sum_{d|n} d * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1).
 A349131 a(n) = Sum_{d|n} phi(d) * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1), and phi is Euler totient function.
 A349132 a(n) = Sum_{d|n} psi(d) * A003958(n/d), where A003958 is fully multiplicative with a(p) = (p-1), and psi is Dedekind psi function, A001615.
+A349133 Dirichlet convolution of A003415 with A003958, where A003415 is the arithmetic derivative and A003958 is fully multiplicative with a(p) = (p-1).
+A349136 Möbius transform of Kimberling's paraphrase, A003602.
+A349137 a(n) = phi(A003602(n)), where A003602 is Kimberling's paraphrase of the binary number system, and phi is Euler totient function.
+A349147 Triangle T(n,m) read by rows: the sum of runs of all sequences arranging n objects of one type and m objects of another type.
 A349170 a(n) = Sum_{d|n} d * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1).
 A349171 a(n) = Sum_{d|n} phi(d) * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1), and phi is Euler totient function.
 A349172 a(n) = Sum_{d|n} psi(d) * A003959(n/d), where A003959 is fully multiplicative with a(p) = (p+1), and psi is Dedekind psi function, A001615.
+A349173 Dirichlet convolution of A003415 with A003959, where A003415 is the arithmetic derivative and A003959 is fully multiplicative with a(p) = (p+1).
 A349185 G.f. A(x) satisfies: A(x) = (1 - x) / (1 - 2 * x - x^2 - x^2 * A(x)).
 A349186 G.f. A(x) satisfies: A(x) = (1 - x) / (1 - 2 * x - x^2 - x^3 * A(x)).
 A349187 Number of tilings of a 5 X n rectangle using n pentominoes of shapes X, Y, Z.
@@ -1549,13 +1898,18 @@ A349201 a(n) = [x^n] ((x^2*(1 + 3*x + x^2 - 2*x^3 + 3*x^4 + x^5 - x^6))/((-1 + x
 A349212 a(n) = Sum_{d|n} n^(d mod 2).
 A349213 a(n) = Sum_{d|n} n^((d+1) mod 2).
 A349220 Decimal expansion of Sum_{k>=1} (-1)^k * log(k) / k^3.
+A349221 Triangle read by rows: T(n, k) = 1 if k divides binomial(n-1, k-1), T(n, k) = 0 otherwise (n >= 1, 1 <= k <= n).
+A349226 Triangle read by rows. Row n gives the coefficients of Product_{k=0..n} (x - k^k) expanded in decreasing powers of x, with row 0 = {1}.
 A349252 Decimal expansion of Sum_{k>=1} (-1)^k * log(k) / k^4.
 A349253 G.f. A(x) satisfies A(x) = 1 / ((1 - x) * (1 - 2 * x * A(x)^2)).
 A349254 G.f. A(x) satisfies A(x) = 1 / ((1 - x) * (1 - 3 * x * A(x)^2)).
 A349255 G.f. A(x) satisfies A(x) = 1 / ((1 + x) * (1 - 2 * x * A(x)^2)).
 A349256 G.f. A(x) satisfies A(x) = 1 / ((1 + x) * (1 - 3 * x * A(x)^2)).
+A349269 Triangle read by rows, T(n, k) = (n - k)! * k! / floor(k / 2)! ^ 2.
 A349272 a(n) = Product_{k = 1..2*n+1} Fibonacci(2*k) / Sum_{k = 1..2*n+1} Fibonacci(2*k).
+A349273 Number of odd divisors of prime(n) - 1.
 A349274 Decimal expansion of the arc length of the logarithmic spiral related to a golden triangle with a unit base length.
+A349280 Irregular triangle read by rows: T(n,k) is the number of arrangements of n labeled children with exactly k rounds; n >= 2, 1 <= k <= floor(n/2).
 A349286 G.f. A(x) satisfies: A(x) = 1 / (1 - x * A(3*x)^2).
 A349287 G.f. A(x) satisfies: A(x) = 1 / (1 - x * A(4*x)^2).
 A349289 G.f. A(x) satisfies A(x) = 1 / ((1 - x) * (1 - x * A(x)^3)).
@@ -1573,6 +1927,7 @@ A349311 G.f. A(x) satisfies: A(x) = (1 + x * A(x)^5) / (1 - x).
 A349312 G.f. A(x) satisfies: A(x) = (1 + x * A(x)^6) / (1 - x).
 A349313 G.f. A(x) satisfies: A(x) = (1 + x * A(x)^7) / (1 - x).
 A349314 G.f. A(x) satisfies: A(x) = (1 + x * A(x)^8) / (1 - x).
+A349317 Triangle T(n,k): T(n,k) = 1 if gcd(n, k) > 1, else 0.
 A349318 G.f. A(x) satisfies: A(x) = 1 + x * A(x)^3 / (1 - 2 * x).
 A349331 G.f. A(x) satisfies A(x) = 1 + x * A(x)^4 / (1 - x).
 A349332 G.f. A(x) satisfies A(x) = 1 + x * A(x)^5 / (1 - x).
@@ -1590,6 +1945,11 @@ A349362 G.f. A(x) satisfies: A(x) = 1 + x * A(x)^6 / (1 + x).
 A349363 G.f. A(x) satisfies: A(x) = 1 + x * A(x)^7 / (1 + x).
 A349364 G.f. A(x) satisfies: A(x) = 1 + x * A(x)^8 / (1 + x).
 A349365 G.f. A(x) satisfies A(x) = 1 / (1 - x - x * A(x^2)).
+A349370 Dirichlet convolution of Kimberling's paraphrase, A003602, with itself.
+A349372 Dirichlet convolution of Kimberling's paraphrase, A003602, with tau (number of divisors, A000005).
+A349373 Dirichlet convolution of Kimberling's paraphrase, A003602, with Dirichlet inverse of Euler phi (A023900).
+A349374 Dirichlet convolution of Kimberling's paraphrase, A003602, with squarefree part of n (A007913).
+A349375 Dirichlet convolution of Kimberling's paraphrase, A003602, with Liouville's lambda.
 A349379 Möbius transform of A057521 (powerful part of n).
 A349381 Dirichlet convolution of A003961 with A349125 (Dirichlet inverse of A064989), where A003961 and A064989 are fully multiplicative sequences that shift the prime factorization of n one step towards larger and smaller primes respectively.
 A349382 Dirichlet convolution of A064989 with A346234 (Dirichlet inverse of A003961), where A003961 and A064989 are fully multiplicative sequences that shift the prime factorization of n one step towards larger and smaller primes respectively.
@@ -1605,6 +1965,7 @@ A349427 a(n) = ((n+1)^2 - 2) * binomial(2*n-2,n-1) / 2.
 A349429 Expansion of e.g.f. cos(5*x)*cos(9*x)/cos(15*x) (even powers only).
 A349441 Dirichlet convolution of A057521 (powerful part of n) with A055615 (Dirichlet inverse of n).
 A349442 Dirichlet convolution of A000027 (the identity function) with A349350 (Dirichlet inverse of the powerful part of n).
+A349454 Number T(n,k) of endofunctions on [n] with exactly k fixed points, all of which are isolated; triangle T(n,k), n>=0, 0<=k<=n, read by rows.
 A349466 Expansion of 1/((1-12*x)*(1-16*x)*(1-18*x)*(1-24*x)).
 A349468 a(n) = (4*n)! / (n! * (2*n)!).
 A349469 Dirichlet g.f.: Sum_{n>0} a(n)/n^s = zeta(s-1)*zeta(s-3)/(zeta(s-2))^2.
@@ -1638,6 +1999,7 @@ A349558 E.g.f. satisfies: log(A(x)) = (1 - exp(-x*A(x))) * A(x).
 A349559 E.g.f. satisfies A(x) = 1/(1 - x*A(x))^x.
 A349560 E.g.f. satisfies log(A(x)) = (exp(x*A(x)) - 1) * x.
 A349561 E.g.f. satisfies: A(x)^A(x) = 1/(1 - x).
+A349573 a(n) = A048673(n) - n, where A048673(n) = (A003961(n)+1) / 2, and A003961(n) shifts the prime factorization of n one step towards larger primes.
 A349576 Recurrence a(1) = 1, a(2) = 5; a(n) = (a(n-1) + a(n-2))/GCD(a(n-1),a(n-2)) + 1.
 A349577 Decimal expansion of the volume of the solid formed by the intersection of 4 right circular unit-diameter cylinders whose axes pass through the diagonals of a cube.
 A349578 Decimal expansion of the volume of the solid formed by the intersection of 6 right circular unit-diameter cylinders whose axes are parallel to the face diagonals of a cube and intersect at a single point.
@@ -1679,6 +2041,7 @@ A349656 E.g.f. satisfies: A(x)^2 * log(A(x)) = 1 - exp(-x).
 A349657 E.g.f. satisfies: A(x)^3 * log(A(x)) = 1 - exp(-x).
 A349662 a(n) is the number of squares strictly between n^2 and n^3.
 A349672 Decimal expansion of the unique solution to zeta(x) = 3 in (1, +oo).
+A349679 a(n) = n*(n+1)/2 - (n-2)*phi(n)/2 for n >= 2, with a(1)=1.
 A349680 a(n) = Sum_{k=1..n} (n-k)^c(n/k), where c(n) = 1 - ceiling(n) + floor(n).
 A349682 a(n) = A000292(6*n + 1) where A000292 are the tetrahedral numbers.
 A349683 E.g.f. satisfies: log(A(x)) = exp(x*A(x)^3) - 1.
@@ -1689,6 +2052,7 @@ A349694 Dirichlet convolution of the squarefree kernel function (A007947) with i
 A349695 a(n) = (2n^2 - n + 2) * (2n)! / ((n + 1) * (n + 2) * n!^2).
 A349700 Difference between 4*A001590(n+2) and A075092(n).
 A349704 Maximum terminal Wiener index for a tree of n vertices.
+A349706 Square array T(n,k) = Sum_{j=0..k} binomial(k,j) * j^n for n and k >= 0, read by ascending antidiagonals.
 A349707 Numbers that are congruent to {0, 1, 4, 6, 8, 10, 11} (mod 12).
 A349710 Paschal full moon dates expressed as days after March 21 (Julian calendar).
 A349714 E.g.f. satisfies: A(x) = exp( x * (1 + A(x)^3)/2 ).
@@ -1699,12 +2063,16 @@ A349720 E.g.f. satisfies: A(x) = exp( x * (1 + 1/A(x)^2)/2 ).
 A349721 E.g.f. satisfies: A(x) = exp( x * (1 + 1/A(x)^3)/2 ).
 A349723 Atomic number corresponding to the element that is the first of the two middle elements in the n-th row of the periodic table of elements.
 A349736 Binomial coefficients C(m,k) such that C(m,k), C(m,k+1), C(m,k+2) with 0 <= k <= m-2 form an increasing arithmetic progression.
+A349740 Number of partitions of set [n] in a set of <= k noncrossing subsets. Number of Dyck n-paths with at most k peaks. Both with 0 <= k <= n, read by rows.
+A349754 a(n) = phi(A003961(n)) - 2*phi(n), where A003961 is fully multiplicative with a(p) = nextprime(p), and phi is Euler totient function.
 A349766 Numbers of the form 2*t^2 - 4 when t > 1 is a term in A001541.
 A349767 Numbers m such that 2^m - m is divisible by 5.
 A349768 a(n) = Sum_{k=0..n} binomial(n,k) * binomial(n+k,k) * binomial(2*k,k) / (k+1).
 A349769 a(n) = Sum_{k=0..n} binomial(n,k)^2 * binomial(k,floor(k/2)).
 A349770 a(n) = Sum_{d|n} usigma(d) * usigma(n/d).
+A349776 Triangle read by rows: T(n,k) is the number of partitions of set [n] into a set of at most k lists, with 0 <= k <= n. Also called broken permutations.
 A349781 a(n) = n! * (hypergeom([1 - n], [2], -1) - 1) for n >= 1 and a(0) = 0.
+A349782 Triangle read by rows, T(n, k) = Sum_{j=0..k} |Stirling1(n, j)|.
 A349783 a(n) = Sum_{j=0..n} |Stirling1(2*n, j)|.
 A349789 a(1) = 1; a(n) = -Sum_{d|n, d < n} gpf(n/d) * a(d).
 A349790 a(1) = 1; a(n) = -Sum_{d|n, d < n} lpf(n/d) * a(d).
@@ -1755,6 +2123,7 @@ A349895 Length of the longest self avoiding walk through a grid such that either
 A349901 a(n) = Sum_{k=0..n} k^(3*n).
 A349902 a(n) = Sum_{k=0..n} (-1)^(n-k) * k^(3*n).
 A349904 Inverse Euler transform of the tribonacci numbers A000073.
+A349905 Arithmetic derivative of A003961(n), where A003961 is fully multiplicative with a(p) = nextprime(p).
 A349911 Dirichlet inverse of A336466, which is fully multiplicative with a(p) = oddpart(p-1).
 A349919 Number of transitive relations on an n-set with exactly two ordered pairs.
 A349920 Dirichlet g.f.: Product_{k>=2} (1 - mu(k)^2 * k^(-s)).

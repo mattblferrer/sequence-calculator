@@ -459,6 +459,11 @@ A029584,0,series,,1 1 0 500,,cos(x)+tan(x)+1/cos(x)
 A029585,0,series,,1 1 0 500,,1/(1+sin(x)+sin(x)^2)
 A029589,0,series,,1 1 0 500,,(1+sin(x)+sin(x)^2)/(1-sin(x)+sin(x)^2)
 A029594,0,series,,0 1 0 200000,,"theta(x,x)*theta(x^2,x^2)*theta(x^3,x^3)"
+A029600,0,triangle,,rows 0 0 n 200000,1 2,"if(and(n=0,k=0),1,if(k=n,3,T(n-1,k-1)+T(n-1,k)))"
+A029618,0,triangle,,rows 0 0 n 200000,1 3,"if(and(n=0,k=0),1,if(k=n,2,T(n-1,k-1)+T(n-1,k)))"
+A029635,0,triangle,,rows 0 0 n 5000000000000,2,"binomial(n,k)*(n+k)/n"
+A029653,0,triangle,,rows 0 0 n 3000000000000,,"binomial(n-1,k)+binomial(n,k)"
+A029656,1,triangle,,rows 0 0 n 1000000000000,2,"binomial(n-1,k-1)+binomial(n-1,k)+binomial(n,k-1)+binomial(n,k)"
 A029680,0,series,,0 2 0 100000,,"theta(x,x)*theta(x^3,x^3)*theta(x^5,x^5)"
 A029697,1,recurrence,proven,40 -144,6 120,
 A029698,1,recurrence,proven,129 -3000 10000,10 340 20860,
@@ -476,6 +481,7 @@ A029750,1,recurrence,proven,0 0 0 2,1 2 3 4 5 6 7,
 A029757,0,formula,,1000000,,5^n%2^n
 A029767,0,formula,,150000,0,(n-1)!*(2^n-1)
 A029769,1,series,,0 1 0 50000,,"x*eta(x^2)^12/theta(x,x)^3"
+A029807,1,formula,,500000,,"1/(8*n)*sumdiv(k,n,A008683(n/k)*binomial(2*k,k)^3)"
 A029817,0,series,,0 1 0 100000,,"17+32*sum(n=1,n^7*x^n/(1-(-x)^n))"
 A029826,0,recurrence,proven,-1 0 1 1 1 1 1 0 -1 -1,1 -1 1 0 0 1 0 1 0 1,
 A029835,1,formula,,100000000000,,floor(log(A000040(n)))
@@ -501,4 +507,5 @@ A029929,0,recurrence,proven,5 -6 -6 15 -3 -8 4,0 2 6 12 24 40 72 126 240,
 A029935,1,multiplicative,,,,(e+1)*(p^e-p^(e-1))-(e-1)*(p^(e-1)-p^(e-2))
 A029938,3,formula,,100000000000,,(A000040(n)-5)*(A000040(n)-7)/24
 A029939,1,multiplicative,,,,(p^(2*e)*(p-1)+2)/(p+1)
+A029940,1,formula,,,,"proddiv(k,n,A000010(k))"
 A029941,0,recurrence,proven,4 -4 -4 11 -8 0 8 -10 0 8 0 -10 8 0 -8 11 -4 -4 4 -1,1 15 50 225 590 1485 3130 6435 11931 21450 36220 59670 94140 145350 217500 319770 458981 648945 900350 1233375,

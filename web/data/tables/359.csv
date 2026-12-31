@@ -18,6 +18,7 @@ A359102,1,multiplicative,,,,7^e if p=7; (p-1)*p^(e-1) if p!=7
 A359103,1,formula,,5000000,,"sumdiv(k,n,k*(n/k)^k)"
 A359104,0,constant,,,,(16*sqrt(3)-27)*pi/3
 A359106,1,constant,,,,pi^2/6-gamma
+A359107,0,triangle,,rows 0 0 n 300000,,"sum(j=0,k,stirling2(n,j))"
 A359112,1,formula,,200000,,"sumdiv(k,n,n/k*k^(n-k))"
 A359134,1,formula,,3000000,,"sumdiv(k,n,(2*k)^(n/k-1))"
 A359140,0,series,,0 1 0 10000,,(1+x+x^2-sqrt(1+2*x-x^2-6*x^3-3*x^4))/(2*x^2*(1+x))
@@ -26,17 +27,37 @@ A359155,1,multiplicative,,,,(-1)^(1+p) if e=1; 0 if e>1
 A359166,1,multiplicative,,,,A008836(p^e)*A008836(A000203(p^e))
 A359175,3,formula,,1500000,,"binomial(2*n-2,n)-2*(n-1)"
 A359176,1,formula,,1500000,,A000984(n-1)-n
+A359182,1,formula,,30000,,A000010(A025487(n))
 A359186,1,formula,,1500000,,"sumdiv(k,n,k*4^(k-1))"
+A359188,1,formula,,5000000,,"sumdiv(k,n,A008683(n/k)*k*(n/k)^(k-1))"
 A359189,1,formula,,2000000,,"sumdiv(k,n,k*3^(n/k-1))"
 A359190,1,formula,,1500000,,"sumdiv(k,n,k*4^(n/k-1))"
+A359200,1,triangle,,rows 1 0 n-1 1000000000000,,"(2^n-2^(n-k-1)-2^k)*binomial(n-1,k)"
 A359203,1,formula,,2000000,,"sumdiv(k,n,n/k*3^(n-k))"
 A359204,1,formula,,1500000,,"sumdiv(k,n,n/k*4^(n-k))"
 A359206,1,formula,,1500000,,"sumdiv(k,n,4^(n-k))"
+A359211,1,formula,,,,A000005(3*n-1)/2
+A359227,1,formula,,,,A001826(4*n-3)
+A359233,1,formula,,,,A001876(5*n-1)
+A359236,1,formula,,,,A001876(5*n-2)
+A359237,1,formula,,,,A001876(5*n-3)
+A359238,1,formula,,,,A001876(5*n-4)
+A359239,1,formula,,,,A001822(3*n-2)
+A359240,1,formula,,,,A001842(4*n-3)
+A359241,1,formula,,,,A001899(5*n-4)
+A359244,1,formula,,,,A001877(5*n-4)
+A359269,1,formula,,,,A001877(5*n-2)
+A359270,1,formula,,,,A001878(5*n-3)
 A359271,1,recurrence,proven,20 -100,5 95,
 A359282,1,constant,,,,"sum(1/(2*k-1)^k,1)"
 A359284,1,constant,,,,"sum(1/(3*k-2)^k,1)"
+A359287,1,formula,,,,A001877(5*n-1)
+A359288,1,formula,,,,A001878(5*n-1)
+A359289,1,formula,,,,A001826(4*n-2)
+A359290,1,formula,,,,A001842(4*n-2)
 A359302,1,multiplicative,,,,2 if e=1; 3-(e-2)*(p^2-1) if e>=2
 A359329,3,recurrence,proven,1 2 -2 -1 1,0 0 5 6 14,
+A359363,0,triangle,,rows 0 0 n 500000000000,,"if(and(n=0,k=0),1,binomial(n+1,k-1)*binomial(n+1,k)*binomial(n+1,k+1)/(binomial(n+1,1)*binomial(n+1,2)))"
 A359366,0,recurrence,proven,0 3 0 -3 0 1,0 1 3 4 10 9,
 A359368,1,formula,,,1 1 1,"if(n%2=0,a(n/2-1)+a(n/2+1),-a(n/2-1/2))"
 A359374,1,recurrence,proven,0 -1 0 0 0 1 0 1,1 1 0 0 1 1 1 0,
@@ -99,6 +120,7 @@ A359626,1,recurrence,proven,4 -7 7 -4 1,1 4 9 15 21,
 A359632,1,recurrence,proven,0 0 0 0 0 0 0 1,12 7 4 7 4 7 12 3,
 A359643,0,formula,,15000,,"sum(k=0,n,binomial(n,k)*binomial(4*k,k))"
 A359646,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(5*n+k,k))"
+A359648,0,triangle,,rows 0 0 n 5000000000,,(n!)^2/(k!*(n-k)!*(floor(n/2)!)^2*(floor(n/2)+1))
 A359658,0,formula,,500,,"sum(k=0,n,k^(k*(n-k)+1))"
 A359659,0,formula,,500,,"sum(k=0,n,k^(k*(n-k+1)))"
 A359660,0,formula,,5000,,"sum(k=0,n,k^(2*(n-k)+1))"
@@ -115,7 +137,9 @@ A359732,1,formula,,100000,,"sumdiv(k,n,k^(2*k-1))"
 A359733,1,formula,,3000000,,"1/2*sumdiv(k,n,(2*k)^(n/k))"
 A359738,0,recurrence,proven,0 -1,1 1 1 1 1,
 A359758,0,series,,0 1 0 1110,,1/sqrt(1-4*x/(1-x)^5)
+A359759,0,triangle,,rows 0 0 n 15000,,"(-1)^(n-k)*sum(j=k,n,binomial(n,j)*(if(j=k,1,sum(m=0,k-1,(-1)^m*(j-m-1)^(j-1)/(m!*(k-1-m)!))))*j^(n-j))"
 A359761,0,formula,,70000,,"binomial(4*n,2*n)*(2*n)!/(2^n*n!)"
+A359762,0,triangle,,down 0 0 150000,,"if(k=0,1,T(n,k-1)+n*(k-1)*T(n,k-2))"
 A359796,1,formula,,150000,,"sumdiv(k,n,(2*k)^(k-1))"
 A359809,1,constant,,,,"solve(tanh(x)-x/2,1.9)"
 A359811,1,formula,,3000000,,"sumdiv(k,n,2^(k-1)*k^(n/k-1))"
@@ -136,6 +160,7 @@ A359884,0,recurrence,proven,5 9 -14,1 3 24,
 A359885,0,recurrence,proven,60 -128,1 44,
 A359886,0,recurrence,proven,2 1 58 72 32 -128,1 1 3 49 231 789,
 A359936,0,series,,0 1 0 50000,,"product(n=0,1-x^(n^2+1))"
+A359938,1,formula,,10000000,,"sum(k=0,n,floor(n/(k^2+1))-floor((n-1)/(k^2+1)))"
 A359942,0,series,,0 1 0 50000,,"product(n=0,1-x^(n^3+1))"
 A359949,1,multiplicative,,,,3*p-1 if e=1; (3*e*(p-1)+3)*p^(e-1) if e>1
 A359953,1,formula,,5000000,0,"if(A006530(n)>A006530(n-1),a(n-1)+1,a(n-1)-1)"

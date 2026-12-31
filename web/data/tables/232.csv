@@ -1,6 +1,9 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A232006,0,triangle,,rows 0 0 n 30000000000,,"if(and(n=0,k=0),1,k*n^(n-k-1))"
 A232007,1,recurrence,proven,1 0 1 -1,0 -1 -1 5 4 4 5 6,
 A232015,0,recurrence,proven,1 6,1 -1,
+A232055,1,triangle,,rows 1 1 n 15000000000,,"binomial(n-1,k-1)*k^(k-1)*(n-k+1)^(n-k-1)"
+A232089,0,triangle,,up 0 0 7000000000000,,"max(1,2^(k-1))"
 A232162,0,recurrence,proven,1 1 3 1,0 0 2 3,
 A232163,0,recurrence,proven,1 1 3 1,0 1 2 5,
 A232164,0,recurrence,proven,1 1 3 1,0 1 1 2,
@@ -22,6 +25,7 @@ A232395,0,formula,,,,ceiling(sqrt(n^3+n^2+n+1))^2-(n^3+n^2+n+1)
 A232397,0,recurrence,proven,0 3 0 -3 0 1,0 4 5 0 20 3 45 8,
 A232423,0,formula,,,,ceiling(sqrt(n^4-n^3-n^2+n+1))^2-(n^4-n^3-n^2+n+1)
 A232424,0,formula,,,0,floor(8*sqrt(n)^3/(3*sqrt(pi)))
+A232440,5,triangle,,rows 5 0 floor(n/5) 7000000000000,,"(binomial(n-4*k,k)+or(k%2=0,n%2=1)*binomial((n-4*k-(n%2))/2,floor(k/2)))/2"
 A232449,0,recurrence,proven,111 -1110 1000,16661 1066601 100666001,
 A232460,0,formula,,20,,2^(2^n)-5
 A232485,1,recurrence,proven,1,3 6 12 14 18 26 38 62 74 102,
@@ -34,11 +38,13 @@ A232494,0,recurrence,proven,8 0 -96 144,1 6 32 160,
 A232495,2,recurrence,proven,4 -6 4 -1,6 47 148 336,
 A232497,0,recurrence,proven,0 5 7 2 -13 -13 -6 -6 0 -4 0 -2,1 0 2 6 14 32 102 238 652 1696 4480 11658,
 A232506,2,series,,0 1 0 200000,,x^2*(eta(x)*eta(x^23))^2
+A232535,0,triangle,,rows 0 0 n 1000000000000,,"(binomial(2*n,2*k)+binomial(2*n+1,2*k))/2"
 A232546,0,series,,0 1 0 5000,,(1-12*x)^(3/2)
 A232553,3,recurrence,proven,0 0 6,6 9 13 36 54 81,
 A232567,1,recurrence,proven,2 2 -6 0 6 -2 -2 1,0 1 6 17 43 84 159 262,
 A232568,2,recurrence,proven,3 1 -11 6 14 -14 -6 11 -1 -3 1,0 6 40 210 681 1919 4443 9481 18206 33164 56570,
 A232580,0,recurrence,proven,4 -4 -1 2,0 0 0 1,
+A232598,1,triangle,,rows 0 1 n 300000,,"(stirling2(n,k))*A000670(k)"
 A232599,0,recurrence,proven,-3 -2 2 3 1,0 -1 7 -20 44,
 A232600,0,recurrence,proven,-3 0 4,0 -2 6,
 A232601,0,recurrence,proven,-5 -6 4 8,0 -2 14 -58,

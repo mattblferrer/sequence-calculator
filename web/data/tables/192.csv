@@ -1,11 +1,16 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A192001,1,triangle,,up 1 0 7000000,,"sum(j=1,n,j^k)"
 A192006,0,multiplicative,,,2,"sum(k,0,e,kronecker(-14,p)^k)"
 A192007,0,series,,1 2 0 200,,sin(cos(x)-1)
+A192011,0,triangle,,rows 0 0 n 300000,-1 2,"if(and(n=0,k=0),-1,T(n-1,k)-T(n-2,k-2))"
 A192013,1,multiplicative,,,,"1 if p=2; 1 if p=3; e+1 if p%24 in {1,5,7,11}; (1+(-1)^e)/2 if p%24 in {13,17,19,23}"
 A192014,0,constant,,,,"sum(1/(3^k*2^(3^k)),1)"
+A192020,0,triangle,,rows 1 1 2*n-1 70000000,,"sum(j=1,n,2^(n-j)*binomial(2*j-2,k-1))"
 A192021,0,recurrence,proven,10 -32 32,0 1 10,
 A192023,1,recurrence,proven,4 -6 4 -1,1 10 31 68,
 A192025,1,recurrence,proven,4 -6 4 -1,4 29 84 178,
+A192030,1,triangle,,down 1 1,,n*k*(2*n*k-n-k+1)
+A192032,0,triangle,,down 0 0,,n^2+k^2+3*n*k+2*n+2*k+1
 A192033,0,recurrence,proven,2 1 -2,0 1 3 10,
 A192036,0,series,,1 1 0 16,,"solve(A=sum(n=0,x^n*A(n*x)^n/n!),1+x)"
 A192055,0,series,,1 1 0 13,,"solve(A=sum(n=0,A(2^n*x)^n*x^n/n!),1+x)"
@@ -66,6 +71,7 @@ A192387,1,recurrence,proven,2 12 -8 -16,0 2 4 32,
 A192388,1,recurrence,proven,2 12 -8 -16,0 1 2 16,
 A192389,0,recurrence,proven,4 -5 1 2 -1,0 1 3 9 22,
 A192395,0,recurrence,proven,2 -2 1 2,0 0 0 1,
+A192396,0,triangle,,up 0 0 30000000000,,floor(((k+1)^n-(1+(-1)^k)/2)/2)
 A192398,1,recurrence,proven,5 -10 10 -5 1,1 34 153 436 985,
 A192399,0,series,,0 1 0 22,,"solve(A=1+sum(n=1,x^n*A^(2*n-1)/(1-x*A^(2*n-1))),1)"
 A192400,0,series,,0 1 0 200,,"solve(A=1+sum(n=1,A*x^n/(1-A*x^(2*n))),1+x)"
@@ -122,6 +128,7 @@ A192571,0,formula,,500,,"sum(k=0,n,floor(sqrt(A000110(k))))"
 A192572,0,formula,,500,,"sum(k=0,n,(-1)^(n-k)*floor(sqrt(A000110(k))))"
 A192573,0,formula,,500,,"sum(k=0,n,floor(sqrt(A000110(k)))*floor(sqrt(A000110(n-k))))"
 A192574,0,formula,,500,,"sum(k=0,n,binomial(n,k)*floor(sqrt(A000110(k)))*floor(sqrt(A000110(n-k))))"
+A192575,0,triangle,,rows 0 1 n 500000,1 2,"T(n-1,k)-T(n-2,k-2)"
 A192576,0,formula,,500,,"sum(k=0,n,binomial(n,k)*floor(sqrt(A000110(k))))"
 A192616,1,recurrence,proven,1 4 -1 -4 1 1,1 0 1 1 2 6,
 A192617,1,recurrence,proven,1 4 -1 -4 1 1,0 1 0 3 2 10,
@@ -231,6 +238,7 @@ A192911,0,recurrence,proven,1 4 5 2 -1 1,1 0 0 3 5 16,
 A192912,0,recurrence,proven,1 4 5 2 -1 1,0 1 0 3 10 24,
 A192913,0,recurrence,proven,1 4 5 2 -1 1,0 0 2 3 10 32,
 A192914,0,recurrence,proven,2 2 -1,1 0 5,
+A192915,0,triangle,,rows 0 0 n 3000000000000,,"binomial(n+4,k+1)+binomial(n+4,k+3)"
 A192916,0,recurrence,proven,2 2 -1,1 0 6,
 A192917,0,recurrence,proven,2 2 -1,0 5 6,
 A192918,0,constant,,,,1/3*(-1-2/cbrt(17+3*sqrt(33))+cbrt(17+3*sqrt(33)))

@@ -1,9 +1,13 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A264026,0,series,,0 1 0 10000,,"(theta(x^3,-(x^3)^2)/theta(x,-x^2))^6"
+A264027,2,triangle,,rows 2 0 n-2 5000000,,"sum(j=k,n-2,(-1)^(j-k)*(n-j)!*binomial(j,k)*binomial(n-2,j))"
+A264028,3,triangle,,rows 3 0 n-3 5000000,,"sum(j=k,n-3,(-1)^(j-k)*(n-j)!*binomial(j,k)*binomial(n-3,j))"
 A264038,0,recurrence,unproven,2 2 -3 -2,0 2 3 10,
 A264079,0,recurrence,proven,2 0 -1 1 1 -2,1 4 10 21 41 79 150,
 A264080,0,recurrence,proven,2 2 -1,1 5 13,
+A264099,0,automaton,,2d 363 on,,
 A264100,0,formula,,7000000,,"n+sum(k=2,n,k*floor((n-1)/(k-1))*(2*n-(k-1)*floor((n+k-2)/(k-1)))/2)"
+A264116,1,triangle,,rows 1 1 floor((sqrt(8*n+1)-1)/2) 30000000,,"sum(j=1,k,(-1)^(j+1)*ceiling((n+1)/j-(j+1)/2))"
 A264123,1,recurrence,unproven,10,4 45 576 5733 53361,
 A264147,0,recurrence,proven,2 1 -2 -1,0 -1 1 1,
 A264153,0,formula,,50000,,((2*n)!)^2/2^n
@@ -23,6 +27,7 @@ A264412,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+6*x,1)"
 A264413,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+12*x,1)"
 A264414,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+20*x,1)"
 A264415,0,series,,0 1 0 1000,,"solve(A^2=A(x^2)+30*x,1)"
+A264442,0,automaton,,1d 169 triangle,,
 A264443,0,recurrence,proven,4 -6 4 -1,0 11 28 52,
 A264444,0,recurrence,proven,4 -6 4 -1,0 20 48 85,
 A264445,0,recurrence,proven,4 -6 4 -1,0 46 104 175,
@@ -37,9 +42,12 @@ A264593,0,series,,0 1 0 2000,,"sum(n=0,x^(n*(n+5))/product(k=1,n,1-x^k))"
 A264610,0,formula,,20,1,"-sum(k=1,n,a(n-k)^(2^k))"
 A264685,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)/(1-2*x^n))"
 A264686,0,series,,0 1 0 10000,,"product(n=1,(1+2*x^n)/(1-x^n))"
+A264724,1,formula,,,,n^2+A000010(n)
+A264731,1,triangle,,up 1 1 700,,A000040(2^(n-1)*(2*k-1))
 A264735,1,formula,,30,,A000040(2^(n-1)*(2*n-1))
 A264736,0,constant,,,,"product(1-1/(prime(k)^2-3*prime(k)+3),2)"
 A264740,1,multiplicative,,,,e+1 if p=2; A000203(p^e) if p>2
+A264745,1,triangle,,up 1 1 300,,F(2^(n-1)*(2*k-1)+1)
 A264748,1,formula,,3000,,"sum(k=1,n,k^n-n^k)"
 A264750,5,recurrence,proven,6 -15 20 -15 6 -1,5 29 99 259 574 1134,
 A264754,0,recurrence,proven,1 2 -2 -1 1,1 3 5 7 11,
@@ -47,7 +55,12 @@ A264756,1,recurrence,proven,0 0 2 0 0 -1,1 0 3 3 2 6 3 2,
 A264757,1,recurrence,proven,0 0 0 0 0 3 0 0 0 0 0 -3 0 0 0 0 0 1,4 0 5 6 2 6 6 3 11 6 2 12 6 3 23 6 2 18 6 3,
 A264758,1,recurrence,proven,0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 -6 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 -1,7 0 5 9 3 8 9 2 9 9 3 14 9 3 22 9 2 18 9 3 32 9 3 54 9 2 27 9 3 59 9 3 113 9 2 36 9 3,
 A264763,0,formula,,20000000,1 1,a(n-1)+a(n-2)%5
+A264766,0,triangle,,rows 0 0 2*n 30000000,,"sum(j=0,n-abs(k-n),(-1)^j*binomial(n+1,j+1)*binomial(2*n-2*j,k-j))"
+A264772,0,triangle,,rows 0 0 n 700000000000,,"binomial(3*n-2*k,n-k)"
+A264773,0,triangle,,rows 0 0 n 700000000000,,"binomial(4*n-3*k,n-k)"
+A264774,0,triangle,,rows 0 0 n 700000000000,,"binomial(5*n-4*k,n-k)"
 A264788,0,recurrence,proven,1 0 1 -1,2 2 4 4 6 10,
+A264797,0,automaton,,2d 342 on,,
 A264800,1,recurrence,proven,1 1,1 1 2 4 5 8,
 A264807,1,constant,,,,"solve(x^(x^x)-pi,1.6)"
 A264808,1,constant,,,,"solve(x^(x^x)-e,1.6)"
@@ -56,11 +69,17 @@ A264851,0,recurrence,proven,5 -10 10 -5 1,0 1 20 90 260,
 A264852,0,recurrence,proven,5 -10 10 -5 1,0 1 22 100 290,
 A264853,0,recurrence,proven,5 -10 10 -5 1,0 1 13 56 160,
 A264854,0,recurrence,proven,5 -10 10 -5 1,0 1 14 61 175,
+A264857,1,formula,,,1,"binomial(A001222(n)-1,A001221(n)-1)"
+A264869,2,triangle,,rows 0 0 n 200000,1 1 1 2,"if(n>=3,sum(j=0,k+1,T(n-1,j)),T(n,k-1)+T(n-1,k+1))"
+A264870,0,triangle,,rows 0 1 n 200000,1 0 1,"if(n>=4,sum(j=0,k+1,T(n-1,j)),T(n,k-1)+T(n-1,k+1))"
+A264871,0,triangle,,down 0 0 5000000,,(1+2^n)^k
+A264872,0,triangle,,down 0 0 5000000,,2^n*(1+2^n)^k
 A264888,0,recurrence,proven,5 -10 10 -5 1,0 1 16 71 205,
 A264891,0,recurrence,proven,5 -10 10 -5 1,0 1 112 783 2839,
 A264892,0,recurrence,proven,5 -10 10 -5 1,0 1 176 1281 4720,
 A264894,0,recurrence,proven,5 -10 10 -5 1,0 1 261 1956 7291,
 A264895,0,recurrence,proven,5 -10 10 -5 1,0 1 370 2835 10660,
+A264902,0,triangle,,"rows 0 0 max(0,n-1) 1000000",,"(if(k=0,n^n,sum(j=0,n-k,binomial(n,j)*k*(k+j)^(j-1)*(n-k-j)^(n-j))))-(if((k+1)=0,n^n,sum(j=0,n-(k+1),binomial(n,j)*(k+1)*((k+1)+j)^(j-1)*(n-(k+1)-j)^(n-j))))"
 A264905,0,series,,0 1 0 10000,,"product(n=1,1+x^n+x^(3*n))"
 A264923,0,series,,0 1 0 6000,,"1/product(n=0,(1-x^(n+3))^((n+1)*(n+2)/2!))"
 A264924,0,series,,0 1 0 5000,,"1/product(n=0,(1-x^(n+4))^((n+1)*(n+2)*(n+3)/3!))"

@@ -4,12 +4,12 @@
 
 Counts of graphs, trees, necklaces, polyominoes, groups and other structures.
 
-23 of 19,122 are native. [All families](README.md)
+24 of 19,122 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
 | [ ] CT-1 | A000003 to A000456 | 11/100 | A000014 A000029 A000031 A000048 A000055 A000081 A000088 A000169 A000272 A000273 A000312 |
-| [ ] CT-2 | A000459 to A000829 | 2/100 | A000602 A000612 |
+| [ ] CT-2 | A000459 to A000829 | 3/100 | A000602 A000612 A000666 |
 | [ ] CT-3 | A000830 to A001326 | 2/100 | A001034 A001037 |
 | [ ] CT-4 | A001327 to A002215 | 3/100 | A001349 A001699 A001764 |
 | [ ] CT-5 | A002218 to A003407 | 0/98 |  |

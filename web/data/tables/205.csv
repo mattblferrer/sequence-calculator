@@ -4,6 +4,8 @@ A205085,0,recurrence,proven,11 -10,11 151,
 A205086,0,recurrence,proven,11 -10,11 161,
 A205087,0,recurrence,proven,11 -10,11 171,
 A205088,0,recurrence,proven,11 -10,11 181,
+A205098,1,formula,,20000000,,A001065(A005101(n))
+A205099,1,formula,,50000000,,A001065(A005100(n))
 A205182,0,series,,1 1 1 500,,-log(cos(x)-sinh(x))
 A205183,0,series,,0 1 0 10000,,euler((2*x^1+1*x^2+1*x^3+2*x^4+1*x^5)/(1-x^5))
 A205184,1,recurrence,proven,0 1 0 0 0 -1 0 1,1 8 4 9 7 8 7 9,
@@ -16,6 +18,8 @@ A205298,1,constant,,,,exp(pi/e)
 A205299,1,constant,,,,exp(e/pi)
 A205325,0,constant,,,,"sum(2/(k+sqrt(k^2+4))-1/k,1)+gamma"
 A205326,0,constant,,,,"1/6*pi^2+sum(4/(k+sqrt(k^2+4))^2-1/k^2,1)"
+A205456,1,triangle,,down 1 1 10000000000000,,"binomial(max(n,k),min(n,k))"
+A205457,1,triangle,,down 0 0 2000000000000,,"binomial(max(2*n,2*k),min(2*n,2*k))"
 A205476,0,series,,0 1 0 500,,"exp(sum(n=1,x^n/n*product(d|n,1+n*x^d/d)))"
 A205477,1,series,,0 1 0 1000,,"x*derivative(sum(n=1,x^n/n*product(d|n,1+n*x^d/d)))"
 A205478,0,series,,0 1 0 1000,,"exp(sum(n=1,x^n/n*product(d|n,1+d*x^n)))"
@@ -44,10 +48,17 @@ A205505,1,formula,,2000,,F(n*(n+1))/F(n)
 A205527,1,constant,,,,pi^(e/pi)
 A205528,1,constant,,,,pi^(pi/e)
 A205543,1,series,,0 1 0 200,,x*derivative(A000110)/A000110
+A205545,1,triangle,,down 0 0 1000000000000,,"binomial(max(3*n,3*k),min(3*n,3*k))"
+A205548,1,triangle,,down 1 1 10000000000000,,"binomial(max(n+1,k+1),min(n+1,k+1))"
+A205549,1,triangle,,down 1 1 10000000000000,,"binomial(max(n+2,k+2),min(n+2,k+2))"
+A205550,1,triangle,,down 1 1 2000000000000,,"binomial(max((2*n-1),(2*k-1)),min((2*n-1),(2*k-1)))"
+A205552,1,triangle,,down 1 1 5000000000000,,"binomial(max(2*n-2,k-1),min(2*n-2,k-1))"
+A205553,1,triangle,,down 1 1 5000000000000,,"binomial(max(n-1,2*k-2),min(n-1,2*k-2))"
 A205569,0,series,,1 1 0 1000,,1/(1+x^2-2*x*cosh(x))
 A205570,0,series,,1 1 0 500,,1/sqrt(1+x^2-2*x*cosh(x))
 A205571,0,series,,1 1 0 1000,,1/(1-x*cosh(x))
 A205572,0,series,,1 1 0 500,,1/(cos(x)-sinh(x))
+A205575,0,triangle,,rows 0 0 n 70000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),0,T(n-1,k)+T(n-1,k-1)+T(n-2,k)+T(n-2,k-1)+T(n-2,k-2)))"
 A205576,0,series,,1 1 0 500,,1/(cos(x)-x*cosh(x))
 A205579,0,recurrence,proven,0 1 1,1 1 2 2 3 4 5 7 9 13 17 22 29,
 A205580,0,series,,1 1 0 500,,1/(cos(x)-sin(x)*cosh(x))
@@ -75,16 +86,20 @@ A205804,1,series,,1 1 0 2000,,"-log(sum(n=0,(-x)^(n^2)/(n^2)!))"
 A205808,0,series,,0 1 0 2000000,,"theta(x^7,x^11)"
 A205809,0,series,,0 1 0 2000000,,"sum(n=0,x^(9*n^2+4*n))+sum(n=1,x^(9*n^2-4*n))"
 A205811,0,series,,0 1 0 500,,"product(n=1,((1-x^n)/(1-(n+1)^n*x^n))^(1/n))"
+A205812,1,formula,,150000,,"sumdiv(k,n,(k+1)^n-1)"
 A205814,0,series,,0 1 0 500,,"product(n=1,((1-2^n*x^n)/(1-(n+2)^n*x^n))^(1/n))"
+A205815,1,formula,,150000,,"sumdiv(k,n,(k+2)^n-2^n)"
 A205824,1,formula,,50000,,(3*n)!/(3*n*n!*(n+1)!)
 A205825,0,formula,,200000,,n!/ceiling(n/2)!
 A205826,-1,series,,0 1 1 10000,,(eta(x)*eta(x^6)*eta(x^10)*eta(x^15)/(eta(x^2)*eta(x^3)*eta(x^5)*eta(x^30)))^3
 A205885,0,constant,,,,Gamma(2/3)/6
 A205886,1,series,,1 1 0 200,,reverse(x-arctanh(x)^2)
 A205955,1,formula,,20000000000,,A000040(n)*(A000040(n+2)-A000040(n+1))
+A205959,1,formula,,,,n^A001221(n)/A007947(n)
 A205960,1,recurrence,proven,1 0 0 0 0 0 0 0 10 -10,1 11 3 13 5 15 7 17 9 19 29 39 49 59 69 79 89 99,
 A205961,0,recurrence,proven,1 4 -8 0 32,1 1 5 1 13,
 A205962,-1,series,,0 1 1 10000,,(eta(x^2)*eta(x^3)*eta(x^10)*eta(x^15)/(eta(x)*eta(x^5)*eta(x^6)*eta(x^30)))^2
+A205965,1,formula,,3000000,,F(n)*A001227(n)
 A205977,-1,series,,0 1 1 10000,,eta(x^3)*eta(x^5)*eta(x^6)*eta(x^10)/(eta(x)*eta(x^2)*eta(x^15)*eta(x^30))
 A205987,0,series,,0 1 0 2000000,,"sum(n=0,x^(9*n^2+8*n))+sum(n=1,x^(9*n^2-8*n))"
 A205988,0,series,,0 1 0 2000000,,"theta(x,x^9)"

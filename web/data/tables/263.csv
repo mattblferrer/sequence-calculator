@@ -44,6 +44,9 @@ A263227,0,recurrence,proven,3 -3 1,0 -11 45,
 A263228,0,recurrence,proven,3 -3 1,0 6 76,
 A263229,0,recurrence,proven,3 -3 1,0 -20 128,
 A263231,0,recurrence,proven,3 -3 1,0 -7 11,
+A263243,0,automaton,,1d 155 triangle,,
+A263244,0,automaton,,1d 155 row_bin,,
+A263245,0,automaton,,1d 155 row_dec,,
 A263246,1,series,,1 2 -1 234,,sin(sqrt(2)*x)/sqrt(1+cos(sqrt(2)*x)^2)
 A263247,0,series,,1 2 0 234,,sqrt(2)*cos(sqrt(2)*x)/sqrt(1+cos(sqrt(2)*x)^2)
 A263248,0,series,,1 2 0 234,,sqrt(2)/sqrt(1+cos(sqrt(2)*x)^2)
@@ -82,6 +85,7 @@ A263416,0,formula,,500,,"product(k=0,n,(3*k+1)^(n-k))"
 A263417,0,formula,,500,,"product(k=0,n,(3*k+2)^(n-k))"
 A263418,0,recurrence,proven,3 -2 -1 1,1 6 21 51,
 A263426,0,recurrence,proven,2 -2 2 -1,2 1 0 3,
+A263428,0,automaton,,1d 3 triangle,,
 A263430,0,formula,,500,,"product(k=0,n,(4*k+1)^(n-k))"
 A263433,0,series,,0 1 0 200000,,"theta(x,x)*theta(x^2,x^4)^2"
 A263444,0,series,,0 1 0 50000,,"theta(x,x^3)^2*(theta(-x^6,-x^6)/theta(-x^6,-(-x^6)^2))^2*theta(-x^6,-(-x^6)^2)"
@@ -118,6 +122,8 @@ A263615,2,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,2 4 8 12 20 28 44 59 89,
 A263622,0,recurrence,proven,7 -17 17 -6,0 1 4 14,
 A263649,1,multiplicative,,,,"(-1)^e if p=2; -2*(-1)^e if p=3; e+1 if p%24 in {1,7}; (e+1)*(-1)^e if p%24 in {5,11}; (1+(-1)^e)/2 if p%24 in {13,17,19,23}"
 A263650,1,formula,,7000,1 2 3 5,"least(k=1,and(not(used(k)),and(gcd(k,a(n-1))=1,not(gcd(k,a(n-2))=1))))"
+A263653,2,formula,,,,A001222(n)^A001221(n)
+A263673,0,formula,,2000000,,A003418(n)/A001405(n)
 A263689,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 1 2 34 277 1301 4426,
 A263694,0,recurrence,proven,1 0 0 0 0 0 0 1 -1,1 2 3 4 8 7 6 5 9,
 A263709,0,recurrence,proven,1 0 1 -1 2 -1 1,1 1 2 6 24 120 144 108 108 144 240 384 616 960 1376 2048 3008 4488 6816,
@@ -126,6 +132,10 @@ A263766,0,formula,,50000,,"product(k=1,n,k^2-2)"
 A263767,0,series,,0 1 0 50000,,"theta(-x,-x)*theta(-x^8,(-x^8)^3)*theta(x^24,x^24)/theta(x^24,-(x^24)^2)"
 A263773,0,series,,0 1 0 50000,,"theta(x,-x^2)^6/theta(x^3,-(x^3)^2)^2"
 A263790,0,recurrence,proven,4 -2 2 -1,1 1 2 6,
+A263804,0,automaton,,1d 157 triangle,,
+A263805,0,automaton,,1d 157 row_bin,,
+A263806,0,automaton,,1d 157 row_dec,,
+A263807,0,automaton,,1d 157 sum_on,,
 A263809,1,constant,,,,Gamma(1/4)^2/(pi*Gamma(3/4)^2)
 A263824,0,recurrence,proven,2 -1 -1 2 -1,3 4 5 0 1,
 A263828,1,multiplicative,,,,3*2^e-2 if p=2; (p*(p^(e+1)-1)-(e+1)*(p-1))/(p-1)^2 if p>2
@@ -135,6 +145,7 @@ A263843,0,series,,0 1 0 500,,"solve(A=x*(1+A)^3/(1-A),0)"
 A263851,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,1 1 4 16 58 190 564 1526 3794 8747,
 A263878,0,recurrence,proven,-1 3 1 -3 1,0 -1 1 -5 7,
 A263895,0,series,,1 1 0 2000,,exp(-x)*x/(1-2*x)^2
+A263919,0,automaton,,1d 163 triangle,,
 A263923,0,series,,0 1 0 50000,,euler((2*x^1-1*x^2-1*x^4+2*x^5-1*x^6+2*x^7-1*x^8-1*x^10+2*x^11-3*x^12)/(1-x^12))
 A263941,1,recurrence,proven,1 1 -1,1 9 13 18,
 A263942,1,recurrence,proven,5 -5 1,6 28 110,
@@ -146,5 +157,6 @@ A263947,1,recurrence,proven,1 115598 -115598 -1 1,551 13471 67002512 1560515752 
 A263948,1,recurrence,proven,975 -975 1,244 267607 260678620,
 A263949,1,recurrence,proven,1 16 -16 -1 1,28 476 1106 8218 18256,
 A263968,0,formula,,1500,,"(-1)^(n+1)*sum(k=0,n,k!*L(k+2)*stirling2(n,k))"
+A263985,1,triangle,,rows 1 0 n-1 150000,,"sum(j=0,k+1,(-1)^(k-j+1)*binomial(n+1,k-j+1)*sum(m=0,floor(n/2),(-1)^m*binomial(binomial(j+1,2)+m-1,m)*binomial(j,n-2*m)))"
 A263986,0,formula,,1500000,,A000108(n)-A000045(n)
 A263993,0,series,,0 1 0 5000,,"theta(x^3,x^3)/(theta(-x,-x)*theta(-x^4,-(-x^4)^2)^2)"

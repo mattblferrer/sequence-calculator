@@ -2,6 +2,7 @@ sequence,offset,kind,status,coefficients,first_terms,formula
 A241001,0,series,,0 1 0 17,,"solve(A^3=x+A(x*A^3)^2,1+x)"
 A241009,1,constant,,,,gamma+(2*gamma+2*log(2)+3*log(pi)-4*log(Gamma(1/4)))-12/pi^2*pi^2/6*(gamma+log(2*pi)-12*log(glaisher))+log(2)/3-1
 A241011,1,constant,,,,2*(2*gamma+2*log(2)+3*log(pi)-4*log(Gamma(1/4)))-12/pi^2*pi^2/6*(gamma+log(2*pi)-12*log(glaisher))+log(2)/3-1
+A241016,1,triangle,,rows 1 1 n 5000000000000,,"sum(j=1,n,n*(k-1)+j)"
 A241029,0,recurrence,proven,36 -343 792 -484,4 36 610 11988,
 A241030,0,recurrence,proven,42 -457 1092 -676,4 42 850 19782,
 A241031,0,recurrence,proven,56 -1043 8240 -29204 43904 -21952,6 56 1050 25112 655746 17766056,
@@ -15,6 +16,8 @@ A241149,1,constant,,,,sqrt(2)+sqrt(3)+sqrt(5)
 A241154,1,formula,,2000000,1 1 1 1 1,"sum(k=0,5-1,a(n-k-0-a(n-k-1)))"
 A241155,1,formula,,2000000,1 1 1 1 1 1,"sum(k=0,6-1,a(n-k-0-a(n-k-1)))"
 A241170,3,recurrence,proven,5 -10 10 -5 1,6 25 67 145 275,
+A241171,1,triangle,,rows 1 1 n 1000000,,"1/2^(k-1)*sum(j=1,k,(-1)^(k-j)*binomial(2*k,k-j)*j^(2*n))"
+A241188,2,triangle,,rows 2 0 n 1500000000000,,"if(k=0,1,if(k=n,(binomial((2*n-2),(n-2))*((n-2)+(2*n-2))/(2*n-2)),(binomial((n+k-2),k)*(k+(n+k-2))/(n+k-2))))"
 A241193,1,formula,,2000,,"sum(k=1,n,(3*n-k-1)/(2*n-k)*(3*n-k-2)!/((n-1)!*(n-1)!*(n-k)!))"
 A241199,1,recurrence,proven,1 2 -2 -1 1,14 19 31 38 54,
 A241200,1,recurrence,proven,1 2 -2 -1 1,2 4 9 12 19,
@@ -27,6 +30,7 @@ A241219,1,recurrence,proven,5 -10 10 -5 1,0 21 171 666 1830,
 A241242,0,formula,,700,,(-1)^(n+1)*(A000182(n+1)-A000364(n+1))
 A241243,0,constant,,,,sin(pi/17)
 A241247,1,formula,,7000,,"sum(k=0,n,n^k*binomial(n,k)^3)"
+A241262,1,triangle,,up 1 2 7000000000,,"binomial(n*k,n+1)/n"
 A241271,0,recurrence,proven,9 -20 12,0 0 0 3,
 A241275,0,recurrence,proven,9 -20 12,0 0 5,
 A241290,0,recurrence,proven,5 -10 10 -5 1,0 9 0 9 7,
@@ -36,7 +40,9 @@ A241407,1,recurrence,proven,1 1 -1,27 46 100,
 A241420,1,constant,,,,"exp(catalan/pi)*glaisher^3*sqrt(Gamma(3/4)/Gamma(1/4))/root(2,12)"
 A241421,1,constant,,,,"glaisher^6/(root(2,6)*sqrt(pi))"
 A241452,0,recurrence,proven,5 -10 10 -5 1,0 0 0 6 26 75 174,
+A241477,1,triangle,,rows 1 1 n 5000000,,"if(n=0,1,if(k=0,0,if(and(n%2=0,k%2=1),0,if(k=1,(n-1)!/(floor((n-1)/2)!)^2,2*(n-k)!*(k-2)!/floor(k/2)/(floor((k-2)/2)!*floor((n-k)/2)!)^2))))"
 A241496,0,recurrence,proven,0 3 0 -3 0 1,1 4 4 12 9 24,
+A241500,1,triangle,,rows 1 1 n 500000,1,"stirling2(n-1,k)+stirling2(n-1,k-1)+binomial(k,2)*stirling2(n-2,k)"
 A241517,0,constant,,,,"exp(-solve(x*exp(x)-3*pi/2,1.293130))"
 A241520,1,recurrence,proven,1 1 -1,34 55 123,
 A241521,1,recurrence,proven,1 1 -1,22 75 119,
@@ -46,6 +52,8 @@ A241530,0,formula,,1500000,,"binomial(n,floor(n/2))*binomial(n+1,floor(n/2+1/2))
 A241532,0,constant,,,,2*exp(-2*gamma)
 A241574,0,recurrence,proven,8 -24 32 -16,1 3 9 27 78 222 618 1686,
 A241577,0,recurrence,proven,4 -6 4 -1,1 1 15 49,
+A241578,0,triangle,,up 0 1 700000,,"sum(j=1,k,n^(k-j)*stirling2(k,j))"
+A241579,0,triangle,,down 0 1 700000,,"sum(j=1,k,n^(k-j)*stirling2(k,j))"
 A241592,1,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,0 0 0 1 1 2 3 2 5 6,
 A241593,0,formula,,300,-1 0 1 12 -432 93312,(144*a(n-3)*a(n-1)+432*a(n-2)^2)/a(n-4)
 A241594,0,formula,,500,1 0 -1 1 8 57 -455,(-(8*a(n-4)*a(n-1)+57*a(n-3)*a(n-2)))/a(n-5)
@@ -59,6 +67,7 @@ A241684,0,recurrence,proven,4 5 -20 -4 16,0 0 4 8 32 120,
 A241685,0,formula,,,,floor((2^(n+2)+3-(-1)^n)^2/72)
 A241688,1,recurrence,unproven,2 0 -1 0 -2 2 0 1 0 -2 1,0 0 0 0 0 0 2 10 26 60 110,
 A241746,1,recurrence,proven,2 -1,23 103 163,
+A241747,0,triangle,,rows 0 0 n,,(4*n+3)*(4*k+3)
 A241748,0,recurrence,proven,3 -3 1,12 13 16,
 A241749,0,recurrence,proven,3 -3 1,13 14 17,
 A241750,0,recurrence,proven,3 -3 1,15 16 19,
@@ -70,6 +79,7 @@ A241848,0,recurrence,proven,3 -3 1,18 19 22,
 A241849,0,recurrence,proven,3 -3 1,19 20 23,
 A241850,0,recurrence,proven,3 -3 1,20 21 24,
 A241851,0,recurrence,proven,3 -3 1,21 22 25,
+A241855,1,triangle,,up 1 0 7000000000,,((A000040(n)^2)^k-1)/(A000040(n)^2-1)
 A241872,5,recurrence,proven,17 -121 467 -1054 1388 -984 288,4 53 429 2748 15342 78339 376159,
 A241873,6,recurrence,proven,32 -461 3952 -22443 88896 -251663 512656 -745096 752672 -500976 196992 -34560,1 48 822 9305 83590 647891 4537169 29532566 182034751 1076357002 6162251432 34394051095,
 A241888,0,recurrence,proven,17 -16,1 31,
@@ -79,8 +89,10 @@ A241891,0,recurrence,proven,4 5 -20 -4 16,1 2 4 8 20 72,
 A241892,0,recurrence,proven,4 5 -20 -4 16,0 0 1 2 13 50,
 A241893,0,recurrence,proven,4 5 -20 -4 16,0 0 0 8 28 120,
 A241894,0,recurrence,proven,4 5 -20 -4 16,1 2 5 18 61,
+A241926,1,triangle,,down 1 1 5000000000000,,"sumdiv(j,gcd(n,k),A000010(j)*binomial((n+k)/j,n/j))/(n+k)"
 A241929,1,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 10 60 264 930 2766 7205 16880,
 A241955,0,recurrence,proven,17 -16,7 127,
+A241957,1,triangle,,up 1 1 7000000000000,,2^n*(2*k-1)-1
 A241976,1,recurrence,proven,7 -7 1,0 9 60,
 A241979,0,recurrence,proven,1 0 0 0 0 -1 1,0 1 1 0 0 0 1,
 A241991,0,constant,,,,"exp(1/2+2*pi/3-1/(2*pi^2)*zeta3+1/(2*pi^2)*sum(exp(-2*pi)^k/k^3,1)+1/pi*sum(exp(-2*pi)^k/k^2,1))/(2*sinh(pi))"

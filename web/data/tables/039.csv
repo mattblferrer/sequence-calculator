@@ -6,16 +6,31 @@ A039303,0,recurrence,proven,6 14 -84 -49 294 36 -216,1 4 8 33 124 644 3288 18883
 A039304,0,recurrence,proven,7 1 -7,1 4 22,
 A039305,0,recurrence,proven,8 1 -8,1 3 12 87,
 A039306,0,recurrence,proven,10 -9,1 4,
+A039598,0,triangle,,rows 0 0 n 1000000000000,,"binomial(2*n,n-k)-binomial(2*n,n-k-2)"
+A039599,0,triangle,,rows 0 0 n 1500000000000,,"binomial(2*n,k+n)*(2*k+1)/(k+n+1)"
+A039621,1,triangle,,rows 1 1 n 2000000,,"1/(k-1)!*sum(j=0,k-1,(-1)^(n-k-j)*binomial(k-1,j)*(n-j-1)^(n-1))"
 A039623,1,recurrence,proven,5 -10 10 -5 1,1 7 27 76 175,
+A039649,1,formula,,,,A000010(n)+1
+A039653,0,formula,,,0,A000203(n)-1
 A039661,2,constant,,,,exp(pi)
+A039683,1,triangle,,rows 0 1 n 700000,,"((-1)^(n-k)*stirling1(n,k))*2^(n-k)"
 A039685,1,recurrence,proven,1 1 -1,38 462 538,
 A039690,1,recurrence,proven,0 0 0 0 10,1 2 5 10 20 25 50 100 125,
+A039692,1,triangle,,rows 1 1 n 200000,,"n!*sum(j=k,n,(-1)^(j-k)*stirling1(j,k)*binomial(j,n-j)*(-1)^(j+k)/j!)"
 A039696,1,formula,,,,A007947(n)+A005361(n)
 A039697,1,formula,,,,A001222(n)*A008472(n)
 A039704,1,formula,,100000000000,,A000040(n)%6
 A039716,1,formula,,15000,,A000040(n)!
 A039717,1,recurrence,proven,5 -5,1 4,
 A039720,2,recurrence,proven,0 3 0 -3 0 1,6 8 30 24 70 48,
+A039755,0,triangle,,rows 0 0 n 2000000,,"sum(j=0,k,(-1)^(k-j)*(2*j+1)^n*binomial(k,j))/(2^k*k!)"
+A039756,0,triangle,,rows 0 0 n 2000000,,"(sum(j=0,(n-k),(-1)^((n-k)-j)*(2*j+1)^n*binomial((n-k),j))/(2^(n-k)*(n-k)!))"
+A039757,0,triangle,,rows 0 0 n 100000,,"if(k=0,(-1)^n*product(j=0,floor(((2*n-1)-1)/2),(2*n-1)-2*j),T(n-1,k-1)-(2*n-1)*T(n-1,k))"
+A039760,0,triangle,,rows 0 0 n 500000,1,"sum(j=k,n,2^(j-k)*binomial(n,j)*stirling2(j,k))-2^(n-1-k)*n*stirling2(n-1,k)"
+A039761,0,triangle,,rows 0 0 n 500000,1,"sum(j=n-k,n,2^(j+k-n)*binomial(n,j)*stirling2(j,n-k))-2^(k-1)*n*stirling2(n-1,n-k)"
+A039797,0,triangle,,rows 0 0 n 1000000000,,(2*n-k)!*(2*n-k+2)!*(k+3)!/((n-k)!*(n-k+1)!*k!*(n+2)!*(n+3)!)
+A039798,0,triangle,,rows 0 0 n 700000000,,(n+k)!*(n+k+2)!*(n-k+3)!/(k!*(k+1)!*(n-k)!*(n+2)!*(n+3)!)
+A039810,1,triangle,,rows 1 1 n 20000,,"sum(j=k,n,stirling2(n,j)*stirling2(j,k))"
 A039823,1,recurrence,proven,3 -4 4 -3 1,1 2 4 6 8,
 A039825,1,recurrence,proven,3 -4 4 -3 1,2 3 5 7 9,
 A039834,-2,recurrence,proven,-1 1,1 1,
@@ -24,5 +39,7 @@ A039921,0,fraction,,terms 0,,2*cos(pi/7)
 A039922,0,fraction,,terms 0,,"solve(x^5-x-1,1.167304)"
 A039923,0,fraction,,terms 0,,cbrt(2)+sqrt(3)
 A039924,0,series,,0 1 0 5000,,"sum(n=0,x^(n^2)*(-1)^n/product(k=1,n,1-x^k))"
+A039948,0,triangle,,rows 0 0 n 10000000000,,n!/k!*F(n-k+1)
 A039959,0,recurrence,proven,2 1 -2 -1 -4 4 4 2 0 -10 0 2 4 4 -4 -1 -2 1 2 -1,1 1 4 7 21 37 85 151 292 490 848 1346 2157 3260 4925 7148 10327 14477 20177 27483,
 A039969,0,formula,,1500000,,A000108(n)%3
+A039991,0,triangle,,rows 1 1 n 300000,1 1,"2*T(n-1,k)-T(n-2,k-2)"
