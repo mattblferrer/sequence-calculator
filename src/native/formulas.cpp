@@ -49,6 +49,9 @@
 //
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
+// Sums, products and other ranges calculate many values at once (formula_blocks.cpp), put fractions together in halves
+// (fractions.cpp), or don't calculate each term at all (ratio_sums.cpp).
+//
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
 // cos, tan, sinh, cosh and pi.
 // They are computed with a bound on the error (reals.cpp), more precisely until the result is certain.
@@ -66,11 +69,16 @@
 
 #include "native/digit_tools.hpp"
 #include "native/expressions.hpp"
+#include "native/formula_blocks.hpp"
 #include "native/formula_memory.hpp"
+#include "native/fractions.hpp"
+#include "native/ratio_sums.hpp"
 #include "native/reals.hpp"
 #include "native/tools.hpp"
 #include "native/triangle_formulas.hpp"
 #include "num/big_math.hpp"
+
+using namespace exact_fractions;
 
 const vector<FunctionName> NUMBER_FUNCTIONS{{"floor(", 'f'}, {"F(", 'F'}, {"L(", 'L'}, {"binomial(", 'b', ","}};
 
@@ -100,63 +108,12 @@ static const vector<FunctionName> &entry_functions() {
     return all;
 }
 
-// ---- whole numbers and fractions ----
-
-static Num times(const Num &a, const Num &b, Limits &limits) {
-    if (a.is_small() && b.is_small()) return a * b;
-    if (a.is_small() || b.is_small()) {  // the same work and limit as big_mul, but without copying the long number
-        const Num &longer = a.is_small() ? b : a;
-        limits.check_digits((double)longer.digits());
-        limits.tick(1 + longer.limbs());
-        return a * b;
-    }
-    return big_mul(a.to_big(), b.to_big(), limits);
-}
-
-static void tick_divide(const Num &a, const Num &b, Limits &limits) {
-    if (!a.is_small() || !b.is_small()) tick_division(a.limbs(), b.limbs(), limits);
-}
-
-static Num add_whole(const Num &a, const Num &b, Limits &limits) {
-    // a pass over the limbs, which is quicker than a product of two limbs
-    if (!a.is_small() || !b.is_small()) limits.tick(a.limbs() + b.limbs());
-    return a + b;
-}
+// ---- whole numbers ----
 
 static Num floor_divide(const Num &a, const Num &b, Limits &limits) {  // b > 0
     tick_divide(a, b, limits);
     Num result = a / b;
     return (a % b).sign() < 0 ? result - 1 : result;
-}
-
-static Fraction make_fraction(Num top, Num bottom, Limits &limits) {
-    if (bottom.is_zero()) throw EvalError(Failure::Internal, "the formula divides by 0 here");
-    if (bottom.sign() < 0) top = -top, bottom = -bottom;
-    if (bottom == Num(1)) return {top, bottom};
-    if (top.is_small() && bottom.is_small()) return (top % bottom).is_zero() ? Fraction{top / bottom, 1} : Fraction{top, bottom};
-    // one division for both the quotient and the rest
-    const BigInt big_top = top.to_big(), big_bottom = bottom.to_big();
-    tick_division(big_top, big_bottom, limits);
-    BigInt quotient, rest;
-    BigInt::divmod(big_top, big_bottom, quotient, rest);
-    if (rest.is_zero()) return {Num(std::move(quotient)), 1};
-    return {top, bottom};
-}
-
-static Fraction add(const Fraction &a, const Fraction &b, Limits &limits) {
-    if (a.bottom == b.bottom) return make_fraction(add_whole(a.top, b.top, limits), a.bottom, limits);
-    return make_fraction(add_whole(times(a.top, b.bottom, limits), times(b.top, a.bottom, limits), limits),
-                         times(a.bottom, b.bottom, limits), limits);
-}
-
-static Fraction in_lowest_terms(const Fraction &x, Limits &limits) {
-    if (x.bottom == Num(1)) return x;
-    const Num common = x.top.is_small() && x.bottom.is_small() ? Num(gcd(x.top.small(), x.bottom.small()))
-                                                               : Num(big_gcd(x.top.to_big(), x.bottom.to_big(), limits));
-    if (common == Num(1)) return x;
-    tick_divide(x.top, common, limits);
-    tick_divide(x.bottom, common, limits);
-    return {x.top / common, x.bottom / common};
 }
 
 static Num whole(const Fraction &x) {
@@ -202,15 +159,6 @@ static Num associated2(ll n, ll k, Limits &limits) {
 
 namespace {
 
-// does it have a real number in it, outside a floor, round or ceiling?
-bool is_real(const Node &node) {
-    if (string("qrelsctSCP").find(node.kind) != string::npos) return true;
-    if (string("fRU<=NKOih#yjHWw").find(node.kind) != string::npos) return false;
-    for (const Node &part : node.parts)
-        if (is_real(part)) return true;
-    return false;
-}
-
 bool has_real(const Node &node) {  // anywhere
     if (string("qrelsctSCP").find(node.kind) != string::npos) return true;
     for (const Node &part : node.parts)
@@ -222,7 +170,14 @@ bool has_real(const Node &node) {  // anywhere
 constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 
 // the kinds that Evaluation::small() calculates from the values of all their parts
-const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\";
+bool is_with_small(char kind) {
+    static const array<bool, 256> all = [] {
+        array<bool, 256> found{};
+        for (unsigned char c : string("+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\,")) found[c] = true;
+        return found;
+    }();
+    return all[(unsigned char)kind];
+}
 
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
@@ -319,6 +274,7 @@ struct Running {
     Indices with;      // what they were
     Num first, last;
     Total total;
+    ll enough_terms = 40;  // from how many terms on sum_of_ratios() may be worth it
 
     // Can it go on? If not, it starts again from "empty".
     void go_on_or_start(const Node &node, const Indices &indices, const Num &from, const Num &to, const Total &empty) {
@@ -388,7 +344,12 @@ struct Evaluation {
         if (in_series && IN_SERIES.find(node.kind) == string::npos)
             throw EvalError(Failure::Internal, "the formula has something that isn't a number");
         const vector<Node> &parts = node.parts;
+        if (node.is_simple && !parts.empty() && !in_series) {
+            if (const optional<ll> value = small(node)) return {*value};
+        }
         switch (node.kind) {
+            case '0': return {node.number};
+            case 'v': return {indices[node.number.small()]};
             case 'u':
             case 'p': return sum_or_product(node);
             case '{':
@@ -430,26 +391,31 @@ struct Evaluation {
             case 'R':
             case 'U': return {floor_of(node)};
             case 'a': return {memory.others.at((int)node.number.small(), small_whole(exact(parts[0])), limits)};
+            case ',': return {memory.others.entry((int)node.number.small(), small_whole(exact(parts[0])), small_whole(exact(parts[1])), limits)};
             case 'T': return {earlier_term(small_whole(exact(parts[0])))};
             case '%':
                 if (const optional<ll> rest = power_mod(node)) return {*rest};
                 break;
             default: break;
         }
+        if (node.kind == '+' || node.kind == '-' || node.kind == '*') {
+            const Fraction a = exact(parts[0]);
+            Fraction b = exact(parts[1]);
+            if (node.kind == '-') b.top = -b.top;
+            const bool are_whole = a.bottom == Num(1) && b.bottom == Num(1);
+            if (node.kind != '*') return are_whole ? Fraction{add_whole(a.top, b.top, limits)} : add(a, b, limits);
+            if (are_whole) return {times(a.top, b.top, limits)};
+            return make_fraction(times(a.top, b.top, limits), times(a.bottom, b.bottom, limits), limits);
+        }
         array<Fraction, 3> x;  // none of the others has more
         for (size_t i = 0; i < parts.size(); i++) x[i] = exact(parts[i]);
         switch (node.kind) {
-            case '0': return {node.number};
-            case 'v': return {indices[node.number.small()]};
             case '!': return {memory.factorials[&node].at(whole(x[0]), limits)};
             case '~': return {-x[0].top, x[0].bottom};
             case 'B': return {x[0].top.abs(), x[0].bottom};
             case '1': return {in_lowest_terms(x[0], limits).top};
             case '3': return {in_lowest_terms(x[0], limits).bottom};
             case 'g': return {x[0].top.sign(), 1};
-            case '+': return add(x[0], x[1], limits);
-            case '-': return add(x[0], {-x[1].top, x[1].bottom}, limits);
-            case '*': return make_fraction(times(x[0].top, x[1].top, limits), times(x[0].bottom, x[1].bottom, limits), limits);
             case '/': return make_fraction(times(x[0].top, x[1].bottom, limits), times(x[0].bottom, x[1].top, limits), limits);
             case '^': {
                 Num exponent = whole(x[1]);
@@ -522,7 +488,7 @@ struct Evaluation {
                 return {digit_sum(value.to_big(), base.to_big(), limits)};
             }
             default:
-                if (is_real(node)) throw EvalError(Failure::Internal, "a real number needs floor, round or ceiling");
+                if (node.is_real) throw EvalError(Failure::Internal, "a real number needs floor, round or ceiling");
                 throw EvalError(Failure::Internal, "the formula has something that isn't a number");
         }
     }
@@ -571,12 +537,28 @@ struct Evaluation {
             case '7':
             case '8':
             case '9': return small_over_primes(node);
+            case 'u':
+            case 'p':
+            case '{':
+            case '}':
+            case ']':
+            case '[':
+            case '|':
+            case ':':
+            case '(':
+            case ')':
+            case '>':
+            case '?': {
+                if (node.is_real) return nullopt;
+                const Fraction value = exact(node);
+                return value.bottom == Num(1) ? as_small(value.top) : nullopt;
+            }
             case '%':
                 if (const optional<ll> rest = power_mod(node)) return rest;
                 break;
             default: break;
         }
-        if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
+        if (!is_with_small(node.kind)) return nullopt;
         array<ll, 3> x{};
         for (size_t i = 0; i < parts.size(); i++) {
             const optional<ll> value = small(parts[i]);
@@ -590,11 +572,7 @@ struct Evaluation {
             case '*': return __builtin_mul_overflow(x[0], x[1], &result) ? nullopt : optional(result);
             case '/': return x[1] && x[0] % x[1] == 0 ? optional(x[0] / x[1]) : nullopt;
             case '%': return x[1] > 0 ? optional(x[0] % x[1] + (x[0] % x[1] < 0 ? x[1] : 0)) : nullopt;
-            case '^':
-                if (x[1] < 0 || x[1] > 64) return nullopt;
-                for (ll i = 0; i < x[1]; i++)
-                    if (__builtin_mul_overflow(result, x[0], &result)) return nullopt;
-                return result;
+            case '^': return small_power(x[0], x[1], result) ? optional(result) : nullopt;
             case '<': return x[0] < x[1];
             case '=': return x[0] == x[1];
             case '~': return -x[0];
@@ -618,6 +596,7 @@ struct Evaluation {
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case '2': return as_small(earlier_entry(x[0], x[1]));
+            case ',': return as_small(memory.others.entry((int)node.number.small(), x[0], x[1], limits));
             case '@': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
             case '\\': return x[0] >= 0 && is_square(x[0]);
             case 'D':
@@ -871,10 +850,78 @@ struct Evaluation {
         return (*entry)(n, k);
     }
 
-    void include(Fraction &total, const Fraction &next, bool is_sum) {
-        if (is_sum) total = in_lowest_terms(add(total, next, limits), limits);
-        else total = in_lowest_terms(make_fraction(times(total.top, next.top, limits),
-                                                   times(total.bottom, next.bottom, limits), limits), limits);
+    void include(Fraction &total, const Fraction &next, bool is_sum) {  // the total stays in lowest terms
+        total = (is_sum ? add_lowest : multiply_lowest)(total, in_lowest_terms(next, limits), limits);
+    }
+
+    // ---- ranges ----
+
+    // Goes through the values of a node for an index from first to last. As long as they fit in 64 bits, it calculates
+    // many at once, and calls use_block(values, count) for them. For the others, it calls use_one(value).
+    template <class UseBlock, class UseOne>
+    void for_range(const Node &node, const Num &index, const Num &first, const Num &last, UseBlock use_block, UseOne use_one) {
+        constexpr ll SHORTEST = 4, FIRST_LENGTH = 16, MOST_ALONE = 1LL << 40;
+        const size_t which = (size_t)index.small();
+        Num &variable = indices[which];
+        const Num saved = variable;
+        const bool blocks = !in_series && last < Num(LLONG_MAX) && !(earlier && has_complement(node));
+        ll length = FIRST_LENGTH;  // of the next block
+        // Maybe only the first values are too large, as for floor(n/k)^6. So it tries a block again after some of them, and
+        // then after twice as many.
+        ll alone = 0, next_alone = FIRST_LENGTH;
+        bool all_small = !in_series;  // of those alone since the last block
+        for (variable = first; variable <= last;) {
+            if (blocks && alone == 0) {
+                const ll from = variable.small(), count = min(length, last.small() - from + 1);
+                ll values[FormulaBlock::LENGTH];
+                if (count >= SHORTEST && small_block(node, which, from, (size_t)count, values)) {
+                    use_block(values, (size_t)count);
+                    variable = from + count;
+                    length = min(4 * length, (ll)FormulaBlock::LENGTH);
+                    next_alone = FIRST_LENGTH;
+                    continue;
+                }
+                length = FIRST_LENGTH;
+                alone = next_alone;
+                next_alone = min(2 * next_alone, MOST_ALONE);
+                all_small = true;
+            }
+            use_one(one_of_many(node, all_small));
+            alone--;
+            variable = variable + 1;
+        }
+        variable = saved;
+    }
+
+    // Its values for an index from "from" on. If it returns false, one of them doesn't fit, or there is an error, which will
+    // come again when they are calculated one by one.
+    bool small_block(const Node &node, size_t which, ll from, size_t count, ll *result) {
+        ll index[FormulaBlock::LENGTH];
+        iota(index, index + count, from);
+        const Indices saved = indices;
+        const auto alone = [&](const Node &part, ll value) {
+            indices[which] = value;
+            return small(part);
+        };
+        FormulaBlock::Values values;
+        bool fits = false;
+        try {
+            fits = FormulaBlock(indices, which, memory.others, find_earlier ? nullptr : earlier, offset, alone, limits)
+                       .find(node, index, count, values);
+        }
+        catch (const EvalError &error) {
+            if (error.kind == Failure::Time) throw;
+        }
+        indices = saved;
+        if (!fits) return false;
+        values.spread(count);
+        copy(values.list, values.list + count, result);
+        return true;
+    }
+
+    // complement(m) reports an earlier error only once, so nothing can be tried first
+    static bool has_complement(const Node &node) {
+        return node.kind == 'H' || any_of(node.parts.begin(), node.parts.end(), has_complement);
     }
 
     // a sum or product from parts[0] to parts[1] of parts[2]
@@ -883,48 +930,79 @@ struct Evaluation {
         const Num first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
         Running<Fraction> &running = memory.totals[&node];
         running.go_on_or_start(node, indices, first, last, {is_sum ? 0 : 1});
-        Num &variable = indices[node.number.small()];
-        const Num saved = variable;
-        bool all_small = !in_series;
-        ll part = is_sum ? 0 : 1;  // the last values, as long as they fit. They aren't in the total yet
-        const auto keep = [&] {
-            include(running.total, {part}, is_sum);
-            running.last = variable - 1;
-            part = is_sum ? 0 : 1;
-        };
-        for (variable = running.last + 1; variable <= last; variable = variable + 1) {
-            const optional<ll> next = all_small ? small(node.parts[2]) : nullopt;
-            if (!next) {
-                if (all_small) keep();
-                all_small = false;
-                include(running.total, exact(node.parts[2]), is_sum);
-                running.last = variable;
-                continue;
-            }
-            ll with_next;
-            if (is_sum ? __builtin_add_overflow(part, *next, &with_next) : __builtin_mul_overflow(part, *next, &with_next)) {
-                keep();
-                with_next = *next;
-            }
-            part = with_next;
+        if (running.last == last || last < first) return running.total;
+        if (last - running.last <= Num(2)) {  // such as for the next term of a list
+            Num &variable = indices[(size_t)node.number.small()];
+            const Num saved = variable;
+            Fraction total = running.total;  // a copy, so that an error leaves the one that is kept as it is
+            bool all_small = !in_series;
+            for (variable = running.last + 1; variable <= last; variable = variable + 1)
+                include(total, one_of_many(node.parts[2], all_small), is_sum);
+            variable = saved;
+            running.total = total, running.last = last;
+            return total;
         }
-        if (all_small) keep();
-        variable = saved;
+        if (is_sum && last - running.last >= Num(running.enough_terms)) {
+            if (const optional<Fraction> next = sum_of_ratios(node, running.last + 1, last)) {
+                running.total = add_lowest(running.total, in_lowest_terms(*next, limits), limits);
+                running.last = last;
+                return running.total;
+            }
+            // Trying it takes about as long as a few of the terms, so not for each of the next sums too
+            running.enough_terms = (last - running.last).is_small() ? (last - running.last).small() / 4 * 5 : LLONG_MAX;
+        }
+        SumInHalves sum;
+        ProductInHalves product;
+        for_range(node.parts[2], node.number, running.last + 1, last,
+                  [&](const ll *values, size_t count) {
+                      if (is_sum) sum.add_whole(accumulate(values, values + count, (__int128)0));
+                      else for (size_t i = 0; i < count; i++) product.multiply({values[i]}, limits);
+                  },
+                  [&](const Fraction &value) { is_sum ? sum.add(value, limits) : product.multiply(value, limits); });
+        const Fraction next = is_sum ? sum.total(limits) : product.total(limits);
+        running.total = (is_sum ? add_lowest : multiply_lowest)(running.total, next, limits);
+        running.last = last;
         return running.total;
+    }
+
+    // the sum without calculating each term, if ratio_sums.hpp can do that
+    optional<Fraction> sum_of_ratios(const Node &node, const Num &first, const Num &last) {
+        if (in_series || earlier || !first.is_small() || !last.is_small()) return nullopt;
+        const size_t which = (size_t)node.number.small();
+        const Indices saved = indices;
+        const auto exact_at = [&](const Node &part, ll index) {
+            indices[which] = index;
+            return exact(part);
+        };
+        const auto block = [&](const Node &part, ll from, size_t count, ll *values) {
+            return small_block(part, which, from, count, values);
+        };
+        optional<Fraction> result;
+        try {
+            result = RatioSum::find(node.parts[2], (ll)which, first.small(), last.small(),
+                                    {exact_at, block, FormulaBlock::LENGTH}, limits);
+        }
+        catch (const EvalError &error) {  // it comes again when the terms are added one by one
+            if (error.kind == Failure::Time) throw;
+        }
+        indices = saved;
+        return result;
     }
 
     // the largest or smallest value of parts[2] for an index from parts[0] to parts[1]
     Fraction extreme(const Node &node) {
-        Num &variable = indices[(size_t)node.number.small()];
-        const Num saved = variable, first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
+        const Num first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
         if (first > last) throw EvalError(Failure::Internal, "the formula takes the largest or smallest of no numbers");
         optional<Fraction> best;
-        bool all_small = true;
-        for (variable = first; variable <= last; variable = variable + 1) {
-            const Fraction next = one_of_many(node.parts[2], all_small);
-            if (!best || (node.kind == ']' ? less(*best, next) : less(next, *best))) best = next;
-        }
-        variable = saved;
+        const bool largest = node.kind == ']';
+        const auto use = [&](const Fraction &next) {
+            if (!best || (largest ? less(*best, next) : less(next, *best))) best = next;
+        };
+        for_range(node.parts[2], node.number, first, last,
+                  [&](const ll *values, size_t count) {
+                      use({largest ? *max_element(values, values + count) : *min_element(values, values + count)});
+                  },
+                  use);
         return *best;
     }
 
@@ -945,14 +1023,13 @@ struct Evaluation {
         const Num first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
         Running<Fraction> &running = memory.totals[&node];
         running.go_on_or_start(node, indices, first, last, {is_gcd ? 0 : 1});
-        Num &variable = indices[(size_t)node.number.small()];
-        const Num saved = variable;
-        bool all_small = true;
-        for (variable = running.last + 1; variable <= last; variable = variable + 1) {
-            running.total = {common_with(running.total.top, whole(one_of_many(node.parts[2], all_small)), is_gcd)};
-            running.last = variable;
-        }
-        variable = saved;
+        if (last < first) return running.total;
+        Num total = running.total.top;
+        const auto use = [&](const Num &next) { total = common_with(total, next, is_gcd); };
+        for_range(node.parts[2], node.number, running.last + 1, last,
+                  [&](const ll *values, size_t count) { for_each(values, values + count, use); },
+                  [&](const Fraction &value) { use(whole(value)); });
+        running.total = {total}, running.last = last;
         return running.total;
     }
 
@@ -1235,7 +1312,7 @@ struct Evaluation {
     // floor, round or ceiling
     Num floor_of(const Node &node) {
         const Node &inside = node.parts[0];
-        if (!in_series && is_real(inside)) return real_floor(node);
+        if (!in_series && inside.is_real) return real_floor(node);
         const Fraction x = exact(inside);
         if (node.kind == 'f') return floor_divide(x.top, x.bottom, limits);
         if (node.kind == 'U') return -floor_divide(-x.top, x.bottom, limits);
@@ -1248,8 +1325,8 @@ struct Evaluation {
     // the same with real numbers, with more and more limbs until it is certain
     Num real_floor(const Node &node) {
         const Node &inside = node.parts[0];
-        const bool is_root = inside.kind == 'q' || inside.kind == 'r' && !is_real(inside.parts[1]);
-        if (node.kind == 'f' && is_root && !is_real(inside.parts[0])) {
+        const bool is_root = inside.kind == 'q' || (inside.kind == 'r' && !inside.parts[1].is_real);
+        if (node.kind == 'f' && is_root && !inside.parts[0].is_real) {
             // floor(x^(1/m)) = floor(floor(x)^(1/m))
             const Fraction x = exact(inside.parts[0]);
             const Num whole_part = floor_divide(x.top, x.bottom, limits);
@@ -1286,7 +1363,7 @@ struct Evaluation {
 
     Ball approximate(const Node &node, const Reals &reals) {
         limits.tick(REAL_NODE_WORK);
-        if (!is_real(node)) {
+        if (!node.is_real) {
             const Fraction x = exact(node);
             return reals.fraction(x.top.to_big(), x.bottom.to_big());
         }
@@ -1609,17 +1686,21 @@ NativeSequence read_formula(const TableRow &row) {
 // ---- the entries of a triangle ----
 
 struct EntryFormula::Remembered {
+    explicit Remembered(const FindSequence &find): memory(find) {}
     Memory memory;
 };
 
-EntryFormula::EntryFormula(const string &text)
-    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), remembered(make_shared<Remembered>()) {}
+EntryFormula::EntryFormula(const string &text, const FindSequence &find)
+    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), find(find),
+      remembered(make_shared<Remembered>(find)) {}
 
-EntryFormula::EntryFormula(const EntryFormula &other): formula(other.formula), remembered(make_shared<Remembered>()) {}
+EntryFormula::EntryFormula(const EntryFormula &other)
+    : formula(other.formula), find(other.find), remembered(make_shared<Remembered>(other.find)) {}
 
 EntryFormula &EntryFormula::operator=(const EntryFormula &other) {
     formula = other.formula;
-    remembered = make_shared<Remembered>();
+    find = other.find;
+    remembered = make_shared<Remembered>(find);
     return *this;
 }
 

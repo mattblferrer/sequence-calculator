@@ -4,6 +4,7 @@
 
 #include <map>
 #include <numeric>
+#include <set>
 #include <sstream>
 
 #include "native/generating_functions.hpp"
@@ -61,7 +62,7 @@ ll read_small(const string &text) {
 
 }  // namespace
 
-Layout::Layout(const string &text) {
+Layout::Layout(const string &text, const FindSequence &find) {
     vector<string> words;
     istringstream items(text);
     for (string item; items >> item;) words.push_back(item);
@@ -75,8 +76,8 @@ Layout::Layout(const string &text) {
         first_k = read_small(words[2]);
         return;
     }
-    from.emplace(words[2]);
-    to.emplace(words[3]);
+    from.emplace(words[2], find);
+    to.emplace(words[3], find);
     Limits limits;
     find_steady(limits);
 }
@@ -170,6 +171,29 @@ optional<Layout::Place> Layout::find(ll n, ll k, ll last_row, Limits &limits) {
     const Row &found = row(which, limits);
     if (k < found.first_column || k - found.first_column >= found.size) return nullopt;
     return Place{which, k - found.first_column};
+}
+
+// The start of a row without those before it, if the rows grow in steady steps
+optional<ll> Layout::index_of(ll n, ll k, Limits &limits) {
+    if (n < first_n || (kind != 'r' && k < first_k)) return nullopt;
+    if (kind != 'r') {
+        const i128 which = (i128)(n - first_n) + (k - first_k), index = which * (which + 1) / 2 + (kind == 'u' ? k - first_k : n - first_n);
+        if (index >= HUGE_ROWS) throw EvalError(Failure::TooLarge, "it needs an entry that is too far away");
+        return (ll)index;
+    }
+    const ll which = n - first_n;
+    if (!steady) {
+        const Row &found = row(which, limits);
+        if (k < found.first_column || k - found.first_column >= found.size) return nullopt;
+        return found.start + (k - found.first_column);
+    }
+    const ll first = first_column(which, limits), t = which / steady->period, i = which % steady->period;
+    if (k < first || k - first >= steady->sizes[(size_t)i] + steady->growth * t) return nullopt;
+    i128 index = (i128)(k - first) + (i128)steady->growth * i * t;
+    for (ll j = 0; j < steady->period; j++) index += (i128)steady->sizes[(size_t)j] * (t + (j < i));
+    index += (i128)steady->growth * steady->period * ((i128)t * (t - 1) / 2);
+    if (index >= HUGE_ROWS) throw EvalError(Failure::TooLarge, "it needs an entry that is too far away");
+    return (ll)index;
 }
 
 // ---- a formula with other entries ----
@@ -507,8 +531,8 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
     return sequence;
 }
 
-static NativeSequence from_entries(const Layout &layout, const string &text, ll offset, const vector<Num> &first) {
-    const EntryFormula formula(text);
+static NativeSequence from_entries(const Layout &layout, const string &text, ll offset, const vector<Num> &first, const FindSequence &find) {
+    const EntryFormula formula(text, find);
     NativeSequence sequence;
     sequence.method = text;
     if (has_entries(formula.tree())) {
@@ -550,25 +574,35 @@ static NativeSequence from_entries(const Layout &layout, const string &text, ll 
     return sequence;
 }
 
-NativeSequence triangle_sequence(const string &layout_text, const string &formula, ll offset, const vector<Num> &first) {
-    const Layout layout(layout_text);
+// The A-numbers in a text
+static vector<int> sequences_in(const string &text) {
+    set<int> ids;
+    for (size_t at = text.find('A'); at != string::npos; at = text.find('A', at + 1))
+        if (at + 1 < text.size() && isdigit((unsigned char)text[at + 1])) ids.insert(stoi(text.substr(at + 1, 6)));
+    return {ids.begin(), ids.end()};
+}
+
+NativeSequence triangle_sequence(const string &layout_text, const string &formula, ll offset, const vector<Num> &first, const FindSequence &find) {
+    const Layout layout(layout_text, find);
     const optional<SeriesInPieces> series = SeriesInPieces::read(formula);
     NativeSequence sequence =
-        series ? from_series(layout, *series, offset, first) : from_entries(layout, formula, offset, first);
+        series ? from_series(layout, *series, offset, first) : from_entries(layout, formula, offset, first, find);
     sequence.method = string("Finds ") + (layout.by_antidiagonals() ? "the antidiagonal" : "the row n and the column k") +
                       " of the term. Then T(n,k) = " + sequence.method;
     sequence.offset = offset;
     sequence.largest = layout.largest ? *layout.largest : HUGE_ROWS;
     sequence.from_oeis = true;
+    sequence.layout = layout_text;
+    sequence.sources = sequences_in(layout_text + " " + formula);
     return sequence;
 }
 
 // A row such as A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)
 // The columns have the layout, the first entries, which the formula doesn't have to give, and the formula. A recurrence and a
 // power series need a largest index.
-NativeSequence read_triangle(const TableRow &row) {
+NativeSequence read_triangle(const TableRow &row, const FindSequence &find) {
     if (!row.status.empty()) throw runtime_error("a triangle has no status");
-    const NativeSequence sequence = triangle_sequence(row.coefficients, row.formula, row.offset, read_numbers(row.first_terms));
+    const NativeSequence sequence = triangle_sequence(row.coefficients, row.formula, row.offset, read_numbers(row.first_terms), find);
     if (*sequence.largest < row.offset) throw runtime_error("the largest n of a triangle is too small");
     if (sequence.list && *sequence.largest == HUGE_ROWS) throw runtime_error("this triangle needs a largest n");
     return sequence;

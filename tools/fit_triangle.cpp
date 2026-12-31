@@ -19,18 +19,23 @@
 //     A000001<tab>none<tab>the reason
 // A formula without earlier entries comes before a power series, and that before a recurrence, unless the later one gets
 // further. Among equal ones, it takes the one with the least work.
+//
+// usage: fit_triangle --tables DIR < suggestions      the other sequences in the formulas can also be in DIR/tables
+//        fit_triangle --layouts DIR                   prints the A-number, the offset and the layout of all native sequences.
+//                                                   The layout is empty for one that isn't a triangle
 
 #include <algorithm>
 #include <atomic>
 #include <iostream>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
 #include <thread>
 
+#include "known_sequences.hpp"
 #include "native/generating_functions.hpp"
 #include "native/triangle_formulas.hpp"
-#include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
 static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7, WORK_FOR_PAIRS = 6e8;
@@ -38,6 +43,87 @@ static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula co
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
 static constexpr ll FAR = 1000000;      // a formula that gets here is good enough not to try another kind
+
+static unique_ptr<const Known> known_sequences;  // only with --tables
+
+// Calls the function with limits on the work and the digits.
+template <class Function>
+static auto limited(double most_work, Function function) {
+    const Limits *self = nullptr;
+    Limits limits([&self] { return self ? (double)self->work() : 0; }, most_work, 1000000);
+    self = &limits;
+    return function(limits);
+}
+
+// The first terms of the other sequences, to compare many layouts and formulas without calculating them each time
+class FirstTerms {
+public:
+    const NativeSequence *find(int id) {
+        Entry *entry;
+        {
+            const lock_guard guard(lock);
+            entry = &entries[id];
+        }
+        call_once(entry->once, [&] { entry->sequence = with_first_terms(id); });
+        return entry->sequence ? &*entry->sequence : nullptr;
+    }
+
+private:
+    struct Entry {
+        once_flag once;
+        optional<NativeSequence> sequence;
+    };
+
+    static optional<NativeSequence> with_first_terms(int id) {
+        const NativeSequence *original = known_sequences->find()(id);
+        if (!original) return nullopt;
+        if (!original->list && !original->slow_alone) {  // is it quick anyway?
+            try {
+                limited(QUICK_TERM, [&](Limits &limits) { return original->compute(Num(original->offset + 500), limits); });
+                return *original;
+            }
+            catch (const EvalError &) {
+            }
+        }
+        NativeSequence copy;
+        copy.id = id;
+        copy.offset = original->offset;
+        copy.layout = original->layout;
+        auto terms = make_shared<vector<Num>>();
+        for (const ll count : {2000, 500, 150, 60}) {
+            const ll last = min(original->offset + count - 1, original->largest.value_or(LLONG_MAX));
+            try {
+                limited(WORK_TO_COMPARE, [&](Limits &limits) {
+                    terms->clear();
+                    if (original->list) return void(*terms = original->list(last, limits));
+                    const ComputeOne several = compute_several(*original);
+                    for (ll n = original->offset; n <= last; n++) terms->push_back(several(Num(n), limits));
+                });
+                break;
+            }
+            catch (const EvalError &) {
+                terms->clear();
+            }
+        }
+        copy.compute = [terms, offset = copy.offset](const Num &n, Limits &) {
+            const Num place = n - Num(offset);
+            if (place >= Num((ll)terms->size())) throw EvalError(Failure::TooLarge, "it needs too many terms of another sequence");
+            return (*terms)[(size_t)place.small()];
+        };
+        return copy;
+    }
+
+    static constexpr double QUICK_TERM = 3000;
+    mutex lock;
+    map<int, Entry> entries;
+};
+
+// For the comparisons with the first terms
+static const FindSequence &find_other() {
+    static FirstTerms first;
+    static const FindSequence find = known_sequences ? FindSequence([](int id) { return first.find(id); }) : FindSequence(find_native);
+    return find;
+}
 
 struct Border {
     EntryFormula condition, value;
@@ -86,15 +172,6 @@ static Sequence read_line(const string &line) {
     return sequence;
 }
 
-// Calls the function with limits on the work and the digits.
-template <class Function>
-static auto limited(double most_work, Function function) {
-    const Limits *self = nullptr;
-    Limits limits([&self] { return self ? (double)self->work() : 0; }, most_work, 1000000);
-    self = &limits;
-    return function(limits);
-}
-
 static vector<Border> read_borders(const vector<string> &texts) {
     vector<Border> borders;
     for (const string &text : texts) {
@@ -102,7 +179,7 @@ static vector<Border> read_borders(const vector<string> &texts) {
         if (middle == string::npos) throw runtime_error("a condition without a value");
         const string condition = text.substr(0, middle), value = text.substr(middle + 1);
         try {
-            borders.push_back({EntryFormula(condition), EntryFormula(value), condition + "," + value});
+            borders.push_back({EntryFormula(condition, find_other()), EntryFormula(value, find_other()), condition + "," + value});
         }
         catch (const exception &) {  // one that can't be read isn't used
         }
@@ -126,7 +203,7 @@ static optional<Num> value_or_nothing(Function function) {
 static optional<Candidate> compare(const Sequence &sequence, const string &layout_text, const string &text, const EntryFormula &formula,
                                    const vector<Border> &borders, Limits &limits) {
     const vector<Num> &terms = sequence.terms;
-    const Layout layout(layout_text);
+    const Layout layout(layout_text, find_other());
     FromKnownEntries entries(layout, formula, terms);
     vector<FromKnownEntries> values;  // of the conditions
     for (const Border &border : borders) values.emplace_back(layout, border.value, terms);
@@ -582,11 +659,16 @@ static vector<Suggestion> with_own_layouts(const Sequence &sequence, const strin
     return found;
 }
 
+static NativeSequence sequence_of(const Candidate &candidate, ll offset, const vector<Num> &first) {
+    if (known_sequences) return known_sequences->triangle(candidate.layout, candidate.formula, offset, first);
+    return triangle_sequence(candidate.layout, candidate.formula, offset, first);
+}
+
 // Does it give all known terms, this time from its own ones?
 static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
     const vector<Num> &terms = sequence.terms;
     const vector<Num> first(terms.begin(), terms.begin() + candidate.before);
-    const NativeSequence formula = triangle_sequence(candidate.layout, candidate.formula, sequence.offset, first);
+    const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
     return limited(WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
         if (formula.list) return formula.list(sequence.offset + (ll)terms.size() - 1, limits) == terms;
         const ComputeOne several = compute_several(formula);
@@ -605,7 +687,7 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
         if (more_places || formula.slow_alone) places.push_back(n);
         if (!formula.slow_alone) {  // a recurrence has to calculate all of them anyway
             limited(WORK_AT_LARGEST, [&](Limits &limits) {
-                Layout layout(layout_text);
+                Layout layout(layout_text, find_other());
                 const ll index = n - formula.offset, start = index - layout.locate(index, limits).position;
                 // the row before it, or what is there of it
                 const ll earlier = start == 0 ? 0 : start - 1 - layout.locate(start - 1, limits).position, size = start - earlier;
@@ -668,7 +750,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
         unique_ptr<Coefficients> series;
         try {
             series = read_coefficients(suggestion.formula, shared);
-            if (!series) formula.emplace(suggestion.formula);
+            if (!series) formula.emplace(suggestion.formula, find_other());
         }
         catch (const exception &) {
             continue;
@@ -718,7 +800,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
                 continue;
             }
             const vector<Num> first(sequence.terms.begin(), sequence.terms.begin() + candidate.before);
-            const NativeSequence formula = triangle_sequence(candidate.layout, candidate.formula, sequence.offset, first);
+            const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
             const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
             const ll largest = quick ? last : find_largest(formula, candidate.layout, last);
             had.insert(candidate.kind);
@@ -740,12 +822,24 @@ static string answer_for(const Sequence &sequence, bool quick) {
 }
 
 int main(int argc, char **argv) {
-    const bool quick = argc == 2 && string(argv[1]) == "--quick";
-    if (argc > 1 && !quick) {
-        cerr << "usage: fit_triangle [--quick] < suggestions\n";
+    vector<string> options(argv + 1, argv + argc);
+    const bool quick = !options.empty() && options[0] == "--quick";
+    if (quick) options.erase(options.begin());
+    const bool tables = options.size() == 2 && options[0] == "--tables", layouts = options.size() == 2 && options[0] == "--layouts";
+    if (!options.empty() && !tables && !layouts) {
+        cerr << "usage: fit_triangle [--quick] [--tables DIR] < suggestions\n"
+                "       fit_triangle --layouts DIR\n";
         return 2;
     }
     ios::sync_with_stdio(false);
+    if (tables || layouts) known_sequences = make_unique<const Known>(options[1]);
+    if (layouts) {
+        for (int id : known_sequences->available()) {
+            const NativeSequence &sequence = *known_sequences->find()(id);
+            cout << a_number(id) << "\t" << sequence.offset << "\t" << sequence.layout << "\n";
+        }
+        return 0;
+    }
     vector<Sequence> sequences;
     for (string line; getline(cin, line);) sequences.push_back(read_line(line));
     atomic<size_t> next = 0;
