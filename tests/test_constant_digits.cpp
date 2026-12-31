@@ -758,6 +758,16 @@ static void test_zeta_identities() {
     for (ll places : {20, 100, 700}) check_zeta(places);
 }
 
+// The four methods for whole s against the Euler-Maclaurin formula, which zeta(s,1) uses
+static void test_whole_zeta() {
+    for (auto [places, most, step] : vector<tuple<ll, ll, ll>>{{10, 70, 1}, {90, 130, 1}, {300, 90, 3}, {1000, 40, 5}, {3000, 25, 11}})
+        for (ll s = 2; s <= most; s += step) check_same("zeta(" + to_string(s) + ")", "zeta(" + to_string(s) + ",1)", places);
+    for (ll s : {249, 250, 401, 998, 999}) check_same("zeta(" + to_string(s) + ")", "zeta(" + to_string(s) + ",1)", 700);
+    check_same("zeta(100000)", "1", 20000);
+    // the sum over all s: 1/2^2 + 1/3^2 + ... + 1/2^3 + ... is 1/(1 2) + 1/(2 3) + ... = 1
+    check_same("sum(zeta(k)-1,2)", "1", 400);
+}
+
 // This is where Bernoulli numbers with fewer places come in.
 static void test_zeta_with_many_places() { check_zeta(2600); }
 
@@ -995,7 +1005,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
-                                   test_zeta_with_many_places, test_prime_classes,
+                                   test_whole_zeta, test_zeta_with_many_places, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
                                    test_accelerated_series, test_accelerated_series_with_many_places,
                                    test_zeta_of_whole_numbers, test_equations_with_few_places,

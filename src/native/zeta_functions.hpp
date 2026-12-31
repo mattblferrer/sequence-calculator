@@ -1,6 +1,6 @@
 #pragma once
 
-// Riemann's and Hurwitz's zeta functions at real numbers, and their derivatives. Only for constants.cpp.
+// Riemann's and Hurwitz's zeta functions at real numbers, and their derivatives. Only for constants.
 
 #include <optional>
 
@@ -29,3 +29,5 @@ vector<Real> zeta_derivatives(const Argument &s, const vector<Shift> &shifts, in
 
 // D^m of L(s) = the sum of (d/k) / k^s over k >= 1, with the Kronecker symbol (d/k), for a discriminant d such as -4
 Real l_function(ll d, const Argument &s, int m, const Precision &precision);
+
+Real zeta_of_whole(ll s, const Precision &precision);  // zeta(s) for 2 <= s <= 1000000, much faster; in whole_zeta.cpp

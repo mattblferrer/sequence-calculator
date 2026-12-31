@@ -490,44 +490,7 @@ static Real gamma_function(ll top, ll bottom, const Precision &result_precision)
     return result.to(result_precision);
 }
 
-// zeta(s) for whole s >= 2, from 1 - 1/2^s + 1/3^s - ... = (1 - 2^(1 - s)) zeta(s). As in alternating_log_sum, N terms with
-// the weights of Cohen, Rodriguez Villegas and Zagier are off by about 5.8^-N.
-static Real zeta(ll s, const Precision &precision) {
-    if (s < 2 || s > 1000000) throw EvalError(Failure::Internal, "zeta needs a whole number from 2 to 1000000");
-    Limits &limits = *precision.limits;
-    // For a large s, a few terms are enough: those above N add up to less than N^(1 - s) / (s - 1).
-    if (const double last = pow(10, (double)precision.places() / (double)(s - 1)) + 1; last < 0.1 * (double)precision.places()) {
-        Real sum(1, precision);
-        for (ll n = 2; n <= (ll)last; n++)
-            sum = sum + Real(1, precision) / Real(big_pow(n, s, limits).shift(precision.limbs), 0, precision);
-        sum.error += 1;
-        return sum;
-    }
-    const ll terms = (ll)((double)(precision.places() + 5) / log10(3 + sqrt(8.0))) + 5;
-    BigInt d = 1, next = 3;
-    for (ll i = 0; i < terms; i++) {
-        BigInt after = next * 6 - d;
-        d = std::move(next);
-        next = std::move(after);
-        limits.tick(4 * (1 + (ll)d.a.size()));
-    }
-    BigInt b = -1, c = -d, sum;
-    for (ll k = 0; k < terms; k++) {
-        c = b - c;
-        BigInt term = c * 1000000;  // each division rounds, by less than 1
-        ll divisor = 1;
-        for (ll i = 0; i < s; i++) {
-            if (divisor > 4000000000LL / (k + 1)) term = term / divisor, divisor = 1;
-            divisor *= k + 1;
-        }
-        sum += term / divisor;
-        b = b * (2 * (k + terms)) * (k - terms) / ((2 * k + 1) * (k + 1));
-        limits.tick(20 * (1 + (ll)d.a.size()));
-    }
-    // d is over 10^(places + 5), so all rounding together, below 200 terms / 10^6 parts of 1 / d, doesn't matter
-    const Real alternating(sum.shift(precision.limbs) / (d * 1000000), 2, precision);
-    return alternating + alternating / Real((big_pow(2, s - 1, limits) - BigInt(1)).shift(precision.limbs), 0, precision);
-}
+static Real zeta(ll s, const Precision &precision) { return s == 3 ? from(zeta_3, precision) : zeta_of_whole(s, precision); }
 
 // ---- expressions ----
 
