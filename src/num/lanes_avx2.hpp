@@ -25,6 +25,29 @@ struct Lanes {
         return _mm256_blend_epi32(_mm256_srli_epi64(even, 32), odd, 0b10101010);
     }
 
+    // Sums of products, 64 bits each: those of the even numbers and of the odd ones
+    struct Sums { __m256i even, odd; };
+    static Sums zero() { return {_mm256_setzero_si256(), _mm256_setzero_si256()}; }
+    static void add_products(Sums &sums, Numbers x, unsigned factor) {
+        const Numbers y = all(factor);
+        sums.even = _mm256_add_epi64(sums.even, _mm256_mul_epu32(x, y));
+        sums.odd = _mm256_add_epi64(sums.odd, _mm256_mul_epu32(_mm256_srli_epi64(x, 32), y));
+    }
+    // adds the lower and the upper 32 bits of each sum to two others
+    static void add_halves(Sums &low, Sums &high, const Sums &sums) {
+        const __m256i mask = _mm256_set1_epi64x(0xffffffff);
+        low.even = _mm256_add_epi64(low.even, _mm256_and_si256(sums.even, mask));
+        low.odd = _mm256_add_epi64(low.odd, _mm256_and_si256(sums.odd, mask));
+        high.even = _mm256_add_epi64(high.even, _mm256_srli_epi64(sums.even, 32));
+        high.odd = _mm256_add_epi64(high.odd, _mm256_srli_epi64(sums.odd, 32));
+    }
+    static void store(unsigned long long *to, const Sums &sums) {  // in order
+        const __m256i left = _mm256_unpacklo_epi64(sums.even, sums.odd);
+        const __m256i right = _mm256_unpackhi_epi64(sums.even, sums.odd);
+        _mm256_storeu_si256((__m256i *)to, _mm256_permute2x128_si256(left, right, 0x20));
+        _mm256_storeu_si256((__m256i *)(to + 4), _mm256_permute2x128_si256(left, right, 0x31));
+    }
+
     // Of the 16 numbers in x and y, the first K go to x, the next K to y, the next K to x, and so on. For K = 2 and 1,
     // they aren't in order there, because most instructions work on each half of x and y alone. But the order is the
     // same in x and y, and sort_back undoes it.

@@ -64,11 +64,45 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - **On Windows**, `test_num` passes with GCC 16.2 from MSYS2, and Fibonacci(4,000,000) takes 25 ms, instead of 533
     with the old NTT. GCC bug 54412 can make AVX programs crash there, so `CMakeLists.txt` has an option against it. It
     is a precaution: it never crashed, and the cross compiler of Ubuntu avoids those instructions even without it.
-- **Newton's division** is now used from 500 limbs in the divisor and 150 in the quotient on, instead of 800 and 200,
-  because SIMD makes its products faster. Without AVX2, that is up to about 20% slower close to those lengths.
+- **Newton's division** was used from 500 limbs in the divisor and 150 in the quotient on, instead of 800 and 200,
+  because SIMD makes its products faster. P11.16 changed it again, see "Division".
 - **The switch to the NTT at 60 limbs** could be a bit earlier with AVX2: at 61 limbs, it is already 1.4 times faster.
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
+
+## Division
+
+P11.16 rewrote Newton's division in `big_integer.hpp`. It is used from 33 limbs in the divisor and the quotient on.
+
+- **Shorter transforms:** in x - q d, everything above the length of d cancels. So the product is only calculated mod
+  BASE^n - 1, with transforms of half the length. A transform that is used again is kept.
+- **Blocks:** the quotient is calculated in blocks, like in long division, so the inverse only has to be as long as one
+  block. `blocks_for` counts what each number of blocks costs. That matters most just above a power of 2. Measured
+  against all other numbers of blocks for 24 pairs of lengths, its choice was the best or up to 10% slower for 21 of
+  them, and 33% slower for the worst, 200 by 200 limbs.
+- **Only the quotient:** `/` leaves out the limbs of the divisor that can't matter. It calculates one more limb of the
+  quotient, and only needs the remainder if that one is within 10 of 0 or BASE. That is always so if there is no
+  remainder, so then `/` can take as long as `divmod`.
+- **Long divisor, short quotient:** the same way is faster there for short numbers too, for `/` from 10 limbs more than
+  the quotient on, and for the remainder from 20.
+- **How much faster,** with AVX2, by limbs of the divisor and the quotient. Without it, it is about the same:
+
+  | Limbs | `/` in us | times faster | `%` in us | times faster |
+  |---|---|---|---|---|
+  | 40, 40 | 3.3 | 1.5 | 4.3 | 1.2 |
+  | 100, 100 | 8.8 | 3.1 | 12.6 | 2.2 |
+  | 300, 300 | 48 | 4.9 | 64 | 3.7 |
+  | 1000, 1000 | 144 | 3.4 | 176 | 2.8 |
+  | 12000, 12000 | 2555 | 4.1 | 3171 | 3.3 |
+  | 1000, 40 | 3.5 | 32 | 17.6 | 6.5 |
+  | 500, 5000 | 445 | 14 | 538 | 12 |
+
+- **From 100 limbs on, `/` takes 2.3 to 2.7 times as long as a product** of numbers as long as the divisor. Before, that
+  was 6 to 25 times.
+- **What is left:** below 33 limbs, Knuth's algorithm takes about 6 times as long as a product, because it divides by
+  BASE after every step. And if the divisor is far longer than a quotient of more than 100 limbs, most of the time goes
+  into one product of very different lengths for the remainder. Cutting the longer factor into pieces would help all
+  products like that.
 
 ## What to speed up next
 
@@ -128,7 +162,7 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   quadratic `O(N * P^2)` Garner CRT reconstruction (`Primes::digit` and `from_digits`) and per-call `Field` table
   rebuilds in `src/native/modular_series.cpp` (P11.17), plus per-term `Series` allocations and `log_of` calls in
   `add_infinite` and quadratic `solve_in_steps` / `solve_by_testing` / `solve_term_by_term` in
-  `src/native/generating_functions.cpp` (P11.18).
+  `src/native/generating_functions.cpp` (P11.18). P11.17 changed the first two, see "Power series modulo primes".
 - **Linear recurrences (`recurrence`, 37,117 sequences) take 20.2% of `check_native` time**: order <= 5 (23,015
   sequences) takes an estimated 726 s, order 6 to 15 (11,278) 510 s, and order > 15 (2,824) 113 s. `read_linear_recurrence`
   in `src/native/linear_recurrences.cpp` had no `list` callback, so ranges and `check_native` recomputed `power_of_x(n/2)`
@@ -146,6 +180,7 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   9,000 digits (0.4159 ms) because `divmod` still uses the pre-P11 Knuth-D cutoff `m <= 500 || n - m + 1 <= 150`. At
   90,000 to 495,000 digits, `divide` takes 6.71 to 39.15 ms vs 1.07 to 4.36 ms for `multiply` (6.3 to 9.0x slower)
   because `inverse()` performs three full products per Newton step and `operator/` always computes the remainder (P11.16).
+  P11.16 changed this, see "Division".
 - **Formulas (`formula`, 15,135 sequences, plus 5,160 new FF formulas) take 14.3% of `check_native` time**, with median
   100 ms reach `n = 9,997` and P10 `n = 97`. Within `formula`, `sum`/`product` (3,620 sequences) take 37% of the time,
   `recurrence a(...)` (3,921) 32%, and other closed forms (4,696) 20%. Rational sums in `src/native/formulas.cpp` do a
@@ -162,6 +197,27 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
   ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22).
+
+## Power series modulo primes
+
+P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole
+numbers from the remainders.
+
+- **The tables stay** for later calculations, in all threads, up to 64 MB. Each calculation starts with the same primes, so
+  if there is no more room, those that were there first stay. The tables for other lengths go first. New tables are
+  faster to make too, because only the longest list of roots and one inverse are calculated, and the rest follows from them.
+- **The work is counted as if the tables were new,** because `limits.work()` must not depend on what ran before.
+- **The next digit of a number** (Garner's algorithm) is a sum over its earlier digits with weights that are the same for
+  all numbers. So SIMD adds up 16 numbers at a time, and only divides at the end. This is still quadratic, but it is now
+  a small part of the time, so a method with remainder trees wasn't worth it.
+- **The number from its digits:** 32 digits at a time are added up, each times the product of the primes before it, and
+  then two parts are put together at a time. All numbers share these products.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. Without the series themselves, 500 numbers of up to 1,500 digits take
+  4.4 instead of 19 ms, and 3,000 numbers of up to 18,000 digits 1.5 instead of 14.7 s. In a random sample of 142 power
+  series, at the last n of their b-files, the typical one takes 20% less time and all together 10% less. All terms are the
+  same.
+- **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
+  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet (P11.23).
 
 ## Larger n
 

@@ -9,6 +9,7 @@
 //     rows 0 0 2*n|n*k                         only with this one
 //     |T(n-1,k)+T(n-1,k-1)|k=0?1|k=n?1         with other values under conditions, which the entry states too
 //     [x^n]x^N/(1-x)^(N+1)                     a power series. Its conditions can also have power series after the ?
+//     [x^n*y^k]1/(1-x-x*y)                     one in two variables
 // Of these conditions, it only takes those that are needed, and that hold for all known terms. Up to MOST_GIVEN entries at
 // the start may be different, because recurrences often begin later. They are part of the answer.
 //
@@ -32,7 +33,7 @@
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
-static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7;
+static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7, WORK_FOR_PAIRS = 6e8;
 static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
@@ -178,14 +179,31 @@ static optional<Candidate> compare(const Sequence &sequence, const string &layou
 
 // The coefficients of a power series, to compare the start of a sequence with many layouts. They are only calculated modulo
 // a prime, which is quicker, and also tells at once that a fraction isn't the term. gives_all looks at the numbers.
-class SeriesValues {
+class Coefficients {
+public:
+    virtual ~Coefficients() = default;
+    virtual bool is(const Num &term, const Layout::Entry &entry, Limits &limits) = 0;
+    // Are the rows the coefficients of polynomials, those of x^k or y^k?
+    virtual bool has_polynomials() const = 0;
+    // The exponents of the first and the last coefficient that isn't 0 in the one for n. Nothing if it is 0 or too long
+    virtual optional<pair<ll, ll>> ends_of(ll n, Limits &limits) = 0;
+    virtual string with_exponent(const string &place) const = 0;  // the formula with something else instead of k
+
+protected:
+    static ll remainder(const Num &number, ll prime) {
+        const ll left = (number % Num(prime)).small();
+        return left < 0 ? left + prime : left;
+    }
+};
+
+class SeriesValues : public Coefficients {
 public:
     explicit SeriesValues(const string &formula)
         : series(*SeriesOfLines::read(formula)), power(series.power), other(series.other), exact(is_exact_part(series.text)) {
         read_series(series.text);  // throws if it can't be read
     }
 
-    bool is(const Num &term, const Layout::Entry &entry, Limits &limits) {
+    bool is(const Num &term, const Layout::Entry &entry, Limits &limits) override {
         const Num where = power.at(entry.n, entry.k, limits), which = other.at(entry.n, entry.k, limits);
         if (!where.is_small() || !which.is_small() || where.small() > MOST_COEFFICIENTS) return false;
         const ll exponent = where.small(), line = which.small();
@@ -196,8 +214,12 @@ public:
         return exact ? known.numbers[(size_t)exponent] == term : known.remainders[(size_t)exponent] == remainder(term, known.prime);
     }
 
-    // The exponents of the first and the last coefficient that isn't 0, for a polynomial. Nothing if it is 0 or too long
-    optional<pair<ll, ll>> ends_of(ll line, Limits &limits) {
+    bool has_polynomials() const override { return series.power == "k" && series.other == "n"; }
+    string with_exponent(const string &place) const override {
+        return (series.factorials ? place + "!" : "") + "[x^" + place + ",N=n]" + series.text;
+    }
+
+    optional<pair<ll, ll>> ends_of(ll line, Limits &limits) override {
         Line &known = lines[line];
         for (ll size = 64; size <= MOST_COEFFICIENTS; size *= 2) {
             if (known.fails) return nullopt;
@@ -213,7 +235,6 @@ public:
         }
         return nullopt;
     }
-    const SeriesOfLines &what() const { return series; }
 
 private:
     static constexpr ll MOST_COEFFICIENTS = 2000, SPARE_COEFFICIENTS = 32;
@@ -224,11 +245,6 @@ private:
         vector<Num> numbers;
         vector<ll> remainders;
     };
-
-    static ll remainder(const Num &number, ll prime) {
-        const ll left = (number % Num(prime)).small();
-        return left < 0 ? left + prime : left;
-    }
 
     void calculate(Line &known, ll line, ll size, Limits &limits) const {
         size = max(size, 16LL);
@@ -268,11 +284,97 @@ private:
     map<ll, Line> lines;
 };
 
+// The polynomials in y of a series in x and y. Several formulas can be about the same one
+class SharedRows {
+public:
+    explicit SharedRows(const string &text) : series(text) {}
+
+    // at least so many, or nothing if there are none. The work counts for all formulas together
+    const SeriesInTwo::Rows *first(ll count) {
+        while (!fails && (ll)known.remainders.size() < count) {
+            const ll before = (ll)known.remainders.size();
+            if (count > MOST_ROWS) return nullptr;
+            fails = true;  // until it is done
+            try {
+                // a few at first, because that is enough to find out if they are polynomials at all
+                const ll wanted = before ? max(count, before + before / 2) : FEW_ROWS;
+                known = limited(WORK_FOR_PAIRS, [&](Limits &limits) { return series.rows(wanted, limits); });
+                fails = false;
+            }
+            catch (const EvalError &) {  // the coefficients aren't polynomials in y, it isn't a power series, or it is too much work
+            }
+        }
+        return fails ? nullptr : &known;
+    }
+
+private:
+    static constexpr ll MOST_ROWS = 400, FEW_ROWS = 4;
+    SeriesInTwo series;
+    SeriesInTwo::Rows known{0, {}};
+    bool fails = false;
+};
+
+class PairValues : public Coefficients {
+public:
+    PairValues(const SeriesOfPairs &series, shared_ptr<SharedRows> rows) : series(series), places(series), rows(std::move(rows)) {}
+
+    bool is(const Num &term, const Layout::Entry &entry, Limits &limits) override {
+        const SeriesInTwo::Place place = places.find(entry, limits);
+        if (place.x < 0 || place.y < 0) return term.is_zero();
+        const SeriesInTwo::Rows *known = rows->first(place.x + 1);
+        if (!known) return false;
+        const vector<ll> &row = known->remainders[(size_t)place.x];
+        ll value = place.y < (ll)row.size() ? row[(size_t)place.y] : 0, other = remainder(term, known->prime);
+        for (const auto &[factorials, side] : {pair(&place.above, &value), pair(&place.below, &other)})
+            for (const ll n : *factorials) {
+                if (n < 0 || n > MOST_FACTORIAL) return false;
+                for (ll i = 2; i <= n; i++) *side = *side * i % known->prime;
+            }
+        return value == other;
+    }
+
+    bool has_polynomials() const override { return series.power.find('k') == string::npos && series.other == "k"; }
+    string with_exponent(const string &place) const override {
+        string text;
+        for (const auto &[factorials, sign] : {pair(&series.above, "*"), pair(&series.below, "/")})
+            for (const string &index : *factorials) text += (text.empty() ? "" : sign) + (index == "k" ? place : index) + "!";
+        return text + "[x^" + series.power + "*y^" + place + "]" + series.text;
+    }
+    optional<pair<ll, ll>> ends_of(ll n, Limits &limits) override {
+        const ll power = places.find({n, 0}, limits).x;
+        const SeriesInTwo::Rows *known = power < 0 ? nullptr : rows->first(power + 1);
+        if (!known) return nullopt;
+        const vector<ll> &row = known->remainders[(size_t)power];
+        const auto is_there = [](ll coefficient) { return coefficient != 0; };
+        const auto first = find_if(row.begin(), row.end(), is_there);
+        if (first == row.end()) return nullopt;
+        return pair((ll)(first - row.begin()), (ll)(row.rend() - find_if(row.rbegin(), row.rend(), is_there)) - 1);
+    }
+
+private:
+    static constexpr ll MOST_FACTORIAL = 10000;
+    SeriesOfPairs series;
+    PlacesOfPairs places;
+    shared_ptr<SharedRows> rows;
+};
+
+// Reads the power series of a formula, or returns nothing if there is none in it. "shared" has the rows for each text
+using RowsOfTexts = map<string, shared_ptr<SharedRows>>;
+static unique_ptr<Coefficients> read_coefficients(const string &formula, RowsOfTexts &shared) {
+    if (const optional<SeriesOfPairs> pairs = SeriesOfPairs::read(formula)) {
+        auto &rows = shared[pairs->text];
+        if (!rows) rows = make_shared<SharedRows>(pairs->text);
+        return make_unique<PairValues>(*pairs, rows);
+    }
+    if (SeriesOfLines::read(formula)) return make_unique<SeriesValues>(formula);
+    return nullptr;
+}
+
 // Another value of a power series under a condition: a formula, or another series
 struct SeriesBorder {
     EntryFormula condition;
     optional<EntryFormula> value;
-    optional<SeriesValues> series;
+    unique_ptr<Coefficients> series;
     string text;
 
     bool applies(const Layout::Entry &entry, Limits &limits) const {
@@ -285,7 +387,7 @@ struct SeriesBorder {
     }
 };
 
-static vector<SeriesBorder> read_series_borders(const vector<string> &texts) {
+static vector<SeriesBorder> read_series_borders(const vector<string> &texts, RowsOfTexts &shared) {
     vector<SeriesBorder> borders;
     for (const string &text : texts) {
         const size_t middle = text.find('?');
@@ -293,9 +395,8 @@ static vector<SeriesBorder> read_series_borders(const vector<string> &texts) {
         const string condition = text.substr(0, middle), value = text.substr(middle + 1);
         if (value.find("T(") != string::npos) continue;
         try {
-            SeriesBorder border{EntryFormula(condition), nullopt, nullopt, condition + "," + value};
-            if (SeriesOfLines::read(value)) border.series.emplace(value);
-            else border.value.emplace(value);
+            SeriesBorder border{EntryFormula(condition), nullopt, read_coefficients(value, shared), condition + "," + value};
+            if (!border.series) border.value.emplace(value);
             borders.push_back(std::move(border));
         }
         catch (const exception &) {  // one that can't be read isn't used
@@ -305,7 +406,7 @@ static vector<SeriesBorder> read_series_borders(const vector<string> &texts) {
 }
 
 // The same as compare() for a power series. It takes at most one of the conditions, because there are few of them.
-static optional<Candidate> compare_series(const Sequence &sequence, const string &layout_text, const string &text, SeriesValues &values,
+static optional<Candidate> compare_series(const Sequence &sequence, const string &layout_text, const string &text, Coefficients &values,
                                           vector<SeriesBorder> &borders, Limits &limits) {
     Layout layout(layout_text);
     const ll count = (ll)min(COMPARED, sequence.terms.size());
@@ -336,8 +437,8 @@ static optional<Candidate> compare_series(const Sequence &sequence, const string
 // A formula such as floor((n^2+2*n)/4) that gives these numbers for n = first, first + 1, ... Nothing if there is no short one
 static optional<string> quadratic(const vector<ll> &values, ll first) {
     constexpr ll MOST = 12;
-    for (const ll divisor : {1, 2, 3, 4})
-        for (ll square = 0; square <= 6; square++)
+    for (const ll divisor : {1, 2, 3, 4, 5, 6, 7, 8})
+        for (ll square = 0; square <= (divisor > 4 ? 0 : 6); square++)
             for (ll size = 0; size <= 2 * MOST; size++) {
                 const ll factor = size % 2 ? -(size + 1) / 2 : size / 2;  // 0, -1, 1, -2, 2, ...
                 for (ll rest = 0; rest <= 2 * MOST; rest++) {
@@ -353,27 +454,81 @@ static optional<string> quadratic(const vector<ll> &values, ll first) {
                     if (square) text += (square > 1 ? std::to_string(square) + "*" : "") + "n^2";
                     if (factor) text += (factor > 0 && !text.empty() ? "+" : "") + (factor == 1 ? "" : factor == -1 ? "-" : std::to_string(factor) + "*") + "n";
                     if (number || text.empty()) text += (number >= 0 && !text.empty() ? "+" : "") + std::to_string(number);
-                    return divisor == 1 ? text : "floor((" + text + ")/" + std::to_string(divisor) + ")";
+                    if (divisor > 1 && text != "n" && text != "n^2") text = "(" + text + ")";
+                    return divisor == 1 ? text : "floor(" + text + "/" + std::to_string(divisor) + ")";
                 }
             }
     return nullopt;
 }
 
-// The same where the first number can be another one, as in 0, 0, 1, 2, 3
+// The same for the largest k with (a k^2 + b k)/2 + c <= n, such as floor((sqrt(8*n+1)-1)/2) for the partitions of n with
+// k different parts
+static optional<string> root(const vector<ll> &values, ll first) {
+    constexpr ll FEWEST_STEPS = 4;  // so that it isn't just luck
+    if (values.back() - values.front() < FEWEST_STEPS) return nullopt;
+    for (ll a = 1; a <= 6; a++)
+        for (ll b = -a; b <= 6; b++)
+            for (ll c = -6; c <= 6; c++) {
+                if ((a + b) % 2) continue;
+                const auto up_to = [&](ll k) { return (a * k * k + b * k) / 2 + c; };
+                bool right = true;
+                for (size_t i = 0; i < values.size() && right; i++) {
+                    const ll n = first + (ll)i, k = values[i];
+                    right = b * b + 8 * a * (n - c) >= 0 && 2 * a * k + b >= 0 && up_to(k) <= n && up_to(k + 1) > n;
+                }
+                if (!right) continue;
+                const ll number = b * b - 8 * a * c;
+                const string below = "sqrt(" + std::to_string(8 * a) + "*n" + (number < 0 ? "" : "+") + std::to_string(number) + ")";
+                return "floor((" + below + (b > 0 ? "-" : "+") + std::to_string(abs(b)) + ")/" + std::to_string(2 * a) + ")";
+            }
+    return nullopt;
+}
+
+// The same for numbers that grow by a step whenever n grows by a period, such as 0, 0, 2, 2, 4, 4, ...
+static optional<string> steady(const vector<ll> &values, ll first) {
+    constexpr size_t LONGEST_PERIOD = 6;
+    for (size_t period = 2; period <= LONGEST_PERIOD && 4 * period <= values.size(); period++) {
+        const ll step = values[period] - values[0];
+        bool right = true;
+        for (size_t i = 0; i + period < values.size() && right; i++) right = values[i + period] - values[i] == step;
+        if (!right) continue;
+        const string p = std::to_string(period);
+        string rest;  // what comes to step*floor(n/period), for each n modulo the period
+        for (ll remainder = (ll)period - 1; remainder >= 0; remainder--) {
+            size_t i = 0;
+            while ((first + (ll)i) % (ll)period != remainder) i++;
+            const string value = std::to_string(values[i] - step * ((first + (ll)i) / (ll)period));
+            rest = rest.empty() ? value : "if(n%" + p + "=" + std::to_string(remainder) + "," + value + "," + rest + ")";
+        }
+        return std::to_string(step) + "*floor(n/" + p + ")+" + rest;
+    }
+    return nullopt;
+}
+
+// The same where the first numbers are others, as in 1, 0, 1, 2, 3, or in 0, 0, 0, 1, 2, 3 with several equal ones
 static optional<string> ends_as_formula(const vector<ll> &values, ll first) {
-    if (const auto found = quadratic(values, first)) return found;
-    const auto later = quadratic({values.begin() + 1, values.end()}, first + 1);
-    if (!later) return nullopt;
-    return "if(n=" + std::to_string(first) + "," + std::to_string(values[0]) + "," + *later + ")";
+    constexpr size_t MOST_EQUAL = 9, FEWEST = 30;  // so many for the unusual ones, so that they aren't just luck
+    if (const auto found = root(values, first)) return found;
+    for (size_t before = 0; before <= MOST_EQUAL && (before < 2 || values[before - 1] == values[0]); before++) {
+        if (before > 1 && values.size() < FEWEST) break;
+        const vector<ll> later{values.begin() + (ll)before, values.end()};
+        auto found = quadratic(later, first + (ll)before);
+        if (!found && values.size() >= FEWEST) found = steady(later, first + (ll)before);
+        if (!found) continue;
+        if (before == 0) return found;
+        const string condition = before == 1 ? "n=" + std::to_string(first) : "n<" + std::to_string(first + (ll)before);
+        return "if(" + condition + "," + std::to_string(values[0]) + "," + *found + ")";
+    }
+    return nullopt;
 }
 
 // If the rows are the coefficients of polynomials, these say how long the rows are, which the entry often doesn't. The layouts
 // have the rows that give the terms, from the constant one or from the first one that isn't 0
-static vector<Suggestion> with_own_layouts(const Sequence &sequence, const string &text, SeriesValues &values, Limits &limits) {
-    static constexpr size_t FEWEST_ROWS = 3, MORE_ROWS = 4;
+static vector<Suggestion> with_own_layouts(const Sequence &sequence, const string &text, Coefficients &values, Limits &limits) {
+    static constexpr size_t FEWEST_ROWS = 3, MORE_ROWS = 4, ROWS_FOR_ROOTS = 32;  // the last for steady() too
     vector<Suggestion> found;
     const vector<Num> &terms = sequence.terms;
-    if (values.what().power != "k" || values.what().other != "n") return found;
+    if (!values.has_polynomials()) return found;
     for (const ll first_row : {0, 1, 2, 3})
         for (const bool without_start : {false, true})
             for (const bool backwards : {false, true}) {
@@ -407,13 +562,21 @@ static vector<Suggestion> with_own_layouts(const Sequence &sequence, const strin
                     }
                 }
                 if (!right) continue;
-                const auto start = ends_as_formula(starts, first_row), end = ends_as_formula(ends, first_row);
+                auto start = ends_as_formula(starts, first_row), end = ends_as_formula(ends, first_row);
+                while ((!start || !end) && starts.size() < ROWS_FOR_ROOTS) {  // roots of n grow slowly
+                    const auto range = values.ends_of(first_row + (ll)starts.size(), limits);
+                    if (!range) break;
+                    starts.push_back(without_start ? range->first : 0);
+                    ends.push_back(range->second);
+                    if (starts.size() < ROWS_FOR_ROOTS) continue;
+                    start = ends_as_formula(starts, first_row);
+                    end = ends_as_formula(ends, first_row);
+                }
                 if (!start || !end) continue;
                 const string row = "rows " + std::to_string(first_row) + " ";
                 if (!backwards) found.push_back({row + *start + " " + *end, text, {}});
                 else {
-                    const string place = "(" + *end + "-k)", factorial = values.what().factorials ? place + "!" : "";
-                    found.push_back({row + "0 " + *end + "-(" + *start + ")", factorial + "[x^" + place + ",N=n]" + values.what().text, {}});
+                    found.push_back({row + "0 " + *end + "-(" + *start + ")", values.with_exponent("(" + *end + "-k)"), {}});
                 }
             }
     return found;
@@ -498,20 +661,21 @@ static string answer_for(const Sequence &sequence, bool quick) {
     string reason = "doesn't give the terms";
     bool readable = false;
     vector<Suggestion> suggestions = sequence.suggestions;
+    RowsOfTexts shared;
     for (size_t at = 0; at < suggestions.size(); at++) {
         const Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
         optional<EntryFormula> formula;
-        optional<SeriesValues> series;
+        unique_ptr<Coefficients> series;
         try {
-            if (SeriesOfLines::read(suggestion.formula)) series.emplace(suggestion.formula);
-            else formula.emplace(suggestion.formula);
+            series = read_coefficients(suggestion.formula, shared);
+            if (!series) formula.emplace(suggestion.formula);
         }
         catch (const exception &) {
             continue;
         }
         readable = true;
         const vector<Border> borders = series ? vector<Border>{} : read_borders(suggestion.borders);
-        vector<SeriesBorder> series_borders = series ? read_series_borders(suggestion.borders) : vector<SeriesBorder>{};
+        vector<SeriesBorder> series_borders = series ? read_series_borders(suggestion.borders, shared) : vector<SeriesBorder>{};
         const size_t before = candidates.size();
         for (const string &layout : suggestion.layout.empty() ? sequence.layouts : vector<string>{suggestion.layout}) {
             try {

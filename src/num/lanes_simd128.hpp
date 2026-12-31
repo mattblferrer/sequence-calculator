@@ -25,6 +25,27 @@ struct Lanes {
         return wasm_i32x4_shuffle(wasm_u64x2_extmul_low_u32x4(x, y), wasm_u64x2_extmul_high_u32x4(x, y), 1, 3, 5, 7);
     }
 
+    // Sums of products, 64 bits each: those of the first two numbers and of the last two
+    struct Sums { v128_t first, last; };
+    static Sums zero() { return {wasm_i64x2_splat(0), wasm_i64x2_splat(0)}; }
+    static void add_products(Sums &sums, Numbers x, unsigned factor) {
+        const Numbers y = all(factor);
+        sums.first = wasm_i64x2_add(sums.first, wasm_u64x2_extmul_low_u32x4(x, y));
+        sums.last = wasm_i64x2_add(sums.last, wasm_u64x2_extmul_high_u32x4(x, y));
+    }
+    // adds the lower and the upper 32 bits of each sum to two others
+    static void add_halves(Sums &low, Sums &high, const Sums &sums) {
+        const v128_t mask = wasm_i64x2_splat(0xffffffff);
+        low.first = wasm_i64x2_add(low.first, wasm_v128_and(sums.first, mask));
+        low.last = wasm_i64x2_add(low.last, wasm_v128_and(sums.last, mask));
+        high.first = wasm_i64x2_add(high.first, wasm_u64x2_shr(sums.first, 32));
+        high.last = wasm_i64x2_add(high.last, wasm_u64x2_shr(sums.last, 32));
+    }
+    static void store(unsigned long long *to, const Sums &sums) {  // in order
+        wasm_v128_store(to, sums.first);
+        wasm_v128_store(to + 2, sums.last);
+    }
+
     // Of the eight numbers in x and y, the first K go to x, the next K to y, the next K to x, and so on.
     template <size_t K>
     static void sort(Numbers &x, Numbers &y) {

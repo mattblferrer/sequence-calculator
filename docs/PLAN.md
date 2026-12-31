@@ -132,7 +132,7 @@ web/            index.html, style.css, app.js, worker.js
 web/data/       names and published terms of the native sequences, and the tables of recurrences and formulas
 scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, oeis_formulas.py, power_series.py, oeis_series.py,
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
-                constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, oeis_triangle_series.py, families.py, finish.py, full_check.py, ready.py, prod.py
+                constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, oeis_triangle_series.py, oeis_triangle_pairs.py, families.py, finish.py, full_check.py, ready.py, prod.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
 tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp, fit_triangle.cpp, fit_search.cpp
 docs/           this plan, decisions, checklist
@@ -193,6 +193,7 @@ This is the main part of the project. The developer's `cpp_templates/math` alrea
 | Numbers with a property | 75 more, from NS-1: 42 searches in the table that `number_searches.py` makes, such as the k with φ(k) = φ(k + 2), 17 formulas, and 16 with an algorithm of their own, such as A001032, where k consecutive squares can add up to a square | New: formulas for blocks of numbers with one sieve, sums of a few terms of a sequence, and cycles of indefinite quadratic forms |
 | Least and largest | 55 more, from VS-1: 34 in the table that `values.py` makes, such as A000015 the least prime power >= n and A003558 the suborder of 2 mod 2n + 1, and 21 with an algorithm of their own, such as A000927 the class numbers h- of Q(ζ_p) and A002387 the least k with H(k) > n | New: a language for searches over k, and `powmod`, `order` and `issquare` in formulas |
 | Triangles and arrays | 83 more, from TR-1, such as A003603 the Wythoff array, A007305 Stern-Brocot fractions and A008307 permutations by order | New: a layout that says which n and k the terms have, and formulas, recurrences and power series for T(n, k) |
+| Walks and lattices | 62 more, from WL-1: 10 with a rule for the steps of a walk, 36 with formulas, generating functions or recurrences, 7 in strips, such as A003685 Hamiltonian paths, 7 searches, such as A006819 trails on the cubic lattice, and 2 others | New: tables of the ways to each point in 1 to 3 dimensions, a transfer matrix for paths in strips, and searches that count the last steps at once |
 | Building blocks | 102 more that at least 100 other entries use, such as A010051 (is n prime), A032742 largest proper divisor, A007913 squarefree part, A048994 Stirling numbers and A001620 digits of Euler's constant | New |
 
 Check each template's stated limits, and whether its result is exact or modulo something, before using it.
