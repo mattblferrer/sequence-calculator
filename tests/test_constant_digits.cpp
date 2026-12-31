@@ -776,6 +776,36 @@ static void test_zeta_parts() {
     }
 }
 
+// The sums of powers over the primes: numbers that don't start at 1, large denominators, and characters
+static void test_power_sums() {
+    // the character of d as a sum over the classes modulo |d|, where every one is a sum of its own
+    auto by_classes = [](ll d, const string &s, int derivative = 0) {
+        string sum = "(0";
+        for (ll k = 1; k < abs(d); k++)
+            if (const int sign = kronecker(d, k); sign != 0)
+                sum += (sign == 1 ? "+zeta(" : "-zeta(") + s + "," + to_string(k) + "/" + to_string(abs(d)) +
+                       (derivative > 0 ? "," + to_string(derivative) : "") + ")";
+        return sum + ")";
+    };
+    for (ll places : {30, 250}) {
+        for (auto [x, y] : vector<pair<string, string>>{
+                 {"zeta(3/2,7/2)", "zeta(3/2,1/2)-sqrt(2)^3*(1+1/sqrt(3)^3+1/sqrt(5)^3)"},
+                 {"zeta(1/3,29/6)", "zeta(1/3,5/6)-root(6,3)*(1/root(5,3)+1/root(11,3)+1/root(17,3)+1/root(23,3))"},
+                 {"zeta(3,500)-zeta(3,501)", "1/500^3"},  // fewer terms than what is left out before them, for few places
+                 // the terms of the first two are added one by one, and those of the last one over the primes
+                 {"zeta(5/2,1/1006)+zeta(5/2,252/503)", "sqrt(2)^5*zeta(5/2,1/503)"},
+                 {"zeta(2,1/1006,1)+zeta(2,252/503,1)", "4*zeta(2,1/503,1)+log(2)*4*zeta(2,1/503)"},
+                 {"zeta(1/2,1/6,1)+zeta(1/2,1/2,1)+zeta(1/2,5/6,1)", "sqrt(3)*zeta(1/2,1/2,1)+log(3)*sqrt(3)*zeta(1/2,1/2)"},
+                 {"L(-163,0)", "1"}, {"L(-163,1)", "pi/sqrt(163)"}, {"L(-84,1)", "4*pi/sqrt(84)"}, {"L(12,1)", "log(2+sqrt(3))/sqrt(3)"},
+                 {"L(-20,1/2)", by_classes(-20, "1/2") + "/sqrt(20)"}, {"L(21,5/3)", by_classes(21, "5/3") + "/root(21,3)^5"},
+                 // powers with whole numbers in them, which can cancel exactly, unlike the logarithms
+                 {"L(-20,0,1)", by_classes(-20, "0", 1) + "-log(20)*L(-20,0)"},
+                 {"L(21,-1,1)", "21*(" + by_classes(21, "-1", 1) + ")-log(21)*L(21,-1)"},
+                 {"L(-24,-1/2)", by_classes(-24, "-1/2") + "*sqrt(24)"}})
+            check_same(x, y, places);
+    }
+}
+
 static void check_zeta(ll places) {
     for (auto [x, y] : vector<pair<const char *, const char *>>{
              {"zeta(-1/2)", "-zeta(3/2)/(4*pi)"},  // from the functional equation
@@ -1052,7 +1082,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_gamma, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
-                                   test_whole_zeta, test_zeta_with_many_places, test_zeta_parts, test_prime_classes,
+                                   test_whole_zeta, test_zeta_with_many_places, test_zeta_parts, test_power_sums, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
                                    test_accelerated_series, test_accelerated_series_with_many_places,
                                    test_zeta_of_whole_numbers, test_equations_with_few_places,
