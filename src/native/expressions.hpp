@@ -9,11 +9,12 @@
 
 // The names that whole numbers can have: n, and those of the sums and products in a formula. A formula in n only has k and
 // j for them, a series all, and N for the n of the term a(n) that is wanted. In sumprimes and the like, p is the prime, e its
-// exponent, and r its rank: 1 for the smallest one
-inline const string INDEX_NAMES = "nkmjidNper";
+// exponent, and r its rank: 1 for the smallest one. y is the other variable of a power series in x and y
+inline const string INDEX_NAMES = "nkmjidNpery";
 static constexpr ll TERM_INDEX = 6;   // the place of N
 static constexpr ll PRIME_INDEX = 7;  // the place of p, before e and r
-using Indices = array<Num, 10>;       // what each of them is
+static constexpr ll OTHER_VARIABLE = 10;  // the place of y
+using Indices = array<Num, 11>;       // what each of them is
 
 struct Node {
     // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, 'a' a term of a sequence, the kind of a

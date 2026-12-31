@@ -451,7 +451,7 @@ struct Evaluator {
 
     // Does it depend on another index than this one? Those of sums and products in it don't count.
     static bool uses_others(const Node &node, set<ll> allowed) {
-        if (node.kind == 'v') return !allowed.count(node.number.small());
+        if (node.kind == 'v') return node.number != Num(OTHER_VARIABLE) && !allowed.count(node.number.small());
         if (string("&$up|:X").find(node.kind) != string::npos) {
             for (size_t i = 0; i + 1 < node.parts.size(); i++)
                 if (uses_others(node.parts[i], allowed)) return true;
@@ -929,6 +929,10 @@ static bool has_term_index(const Node &node) {
     return (node.kind == 'v' && node.number == Num(TERM_INDEX)) ||
            any_of(node.parts.begin(), node.parts.end(), has_term_index);
 }
+static bool has_other_variable(const Node &node) {
+    return (node.kind == 'v' && node.number == Num(OTHER_VARIABLE)) ||
+           any_of(node.parts.begin(), node.parts.end(), has_other_variable);
+}
 bool uses_term_index(const string &text) { return has_term_index(read_text(text)); }
 
 static bool is_exact_part(char kind) { return kind == 'U' || kind == 'D' || kind == 'M'; }
@@ -944,6 +948,7 @@ static BigInt modulus_of(const Node &node) {
 
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
+    if (has_other_variable(node)) throw runtime_error("there is a y in " + text);
     if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
@@ -951,6 +956,17 @@ SeriesMaker read_series(const string &text, ll term) {
     return [=](const Field &f, ll size) {
         Evaluator evaluator{f, size, *sequences};
         evaluator.indices = indices;
+        return evaluator.run(node).value;
+    };
+}
+
+SeriesInTwoMaker read_series_in_two(const string &text) {
+    const Node node = read_text(text);
+    if (is_exact_part(node.kind)) throw runtime_error("this can't be a power series in x and y: " + text);
+    auto sequences = make_shared<OtherSequences>();
+    return [=](const Field &f, ll size, Residue y) {
+        Evaluator evaluator{f, size, *sequences};
+        evaluator.indices[OTHER_VARIABLE] = (ll)f.remainder(y);
         return evaluator.run(node).value;
     };
 }

@@ -45,6 +45,11 @@ bool is_exact_part(const string &text);    // is all of it in one of these three
 SeriesMaker read_series(const string &text, ll term = 0);
 bool uses_term_index(const string &text);  // is there an N in it?
 
+// The same with a second variable y in it, for one value of y modulo the prime. y can be anywhere that a number can be, also
+// in an exponent, as in (1+x)^y. See two_variables.hpp.
+using SeriesInTwoMaker = function<Series(const Field &f, ll size, Residue y)>;
+SeriesInTwoMaker read_series_in_two(const string &text);
+
 // a(n) = c(m) m!^factorials for m = step n + shift, where c(m) is the coefficient of x^m
 struct GeneratingFunction {
     int id;

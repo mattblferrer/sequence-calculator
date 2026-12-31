@@ -282,6 +282,52 @@ struct Triangle {
 
 // ---- a power series ----
 
+// An exponent, which has to be small
+static ll small_value(const EntryFormula &formula, const Layout::Entry &entry, Limits &limits) {
+    const Num value = formula.at(entry.n, entry.k, limits);
+    if (!value.is_small()) throw EvalError(Failure::TooLarge, "an exponent got far too large");
+    return value.small();
+}
+
+optional<SeriesOfPairs> SeriesOfPairs::read(const string &formula) {
+    const size_t start = formula.find("[x^"), end = formula.find(']'), middle = formula.find("*y^");
+    if (start == string::npos || end == string::npos || middle == string::npos || middle < start || middle > end) return nullopt;
+    SeriesOfPairs series;
+    series.power = formula.substr(start + 3, middle - start - 3);
+    series.other = formula.substr(middle + 3, end - middle - 3);
+    series.text = formula.substr(end + 1);
+    // the factorials before it: n, k or something in brackets, with a ! after each
+    bool divided = false;
+    for (size_t at = 0; at < start;) {
+        if (at > 0) {
+            if (formula[at] != '*' && formula[at] != '/') throw runtime_error("something else than factorials before a power series");
+            divided = formula[at++] == '/';
+        }
+        const size_t mark = formula.find('!', at);
+        if (mark == string::npos || mark > start || mark == at) throw runtime_error("something else than factorials before a power series");
+        (divided ? series.below : series.above).push_back(formula.substr(at, mark - at));
+        at = mark + 1;
+    }
+    vector<string> indices = series.above;
+    indices.insert(indices.end(), series.below.begin(), series.below.end());
+    indices.insert(indices.end(), {series.power, series.other});
+    for (const string &index : indices)
+        if (EntryFormula(index).has_real_numbers()) throw runtime_error("an exponent of x isn't a whole number");
+    return series;
+}
+
+PlacesOfPairs::PlacesOfPairs(const SeriesOfPairs &series)
+    : above(series.above.begin(), series.above.end()), below(series.below.begin(), series.below.end()),
+      power(series.power), other(series.other) {}
+
+SeriesInTwo::Place PlacesOfPairs::find(const Layout::Entry &entry, Limits &limits) const {
+    SeriesInTwo::Place place{small_value(power, entry, limits), small_value(other, entry, limits)};
+    if (place.x < 0 || place.y < 0) return place;  // it is 0, also if a factorial has no value
+    for (const EntryFormula &index : above) place.above.push_back(small_value(index, entry, limits));
+    for (const EntryFormula &index : below) place.below.push_back(small_value(index, entry, limits));
+    return place;
+}
+
 optional<SeriesOfLines> SeriesOfLines::read(const string &formula) {
     const size_t start = formula.find("[x^"), end = formula.find(']');
     if (start == string::npos || end == string::npos || end < start) return nullopt;
@@ -327,9 +373,10 @@ optional<SeriesInPieces> SeriesInPieces::read(const string &formula) {
     SeriesInPieces result;
     string left = formula;
     const auto add = [&](const string &condition, const string &text) {
-        optional<SeriesOfLines> series = SeriesOfLines::read(text);
-        if (!series && text.find("[x^") != string::npos) throw runtime_error("a power series inside of a formula");
-        result.pieces.push_back({condition, series, series ? "" : text});
+        const optional<SeriesOfPairs> pairs = SeriesOfPairs::read(text);
+        const optional<SeriesOfLines> series = pairs ? nullopt : SeriesOfLines::read(text);
+        if (!series && !pairs && text.find("[x^") != string::npos) throw runtime_error("a power series inside of a formula");
+        result.pieces.push_back({condition, series, pairs, series || pairs ? "" : text});
     };
     for (vector<string> parts; !(parts = parts_of_if(left)).empty(); left = parts[2]) add(parts[0], parts[1]);
     add("", left);
@@ -344,22 +391,19 @@ SeriesInPieces::Places::Places(const SeriesInPieces &series) {
             formulas.power.emplace(piece.series->power);
             formulas.other.emplace(piece.series->other);
         }
+        else if (piece.pairs) formulas.pairs.emplace(*piece.pairs);
         else formulas.value.emplace(piece.formula);
         pieces.push_back(std::move(formulas));
     }
 }
 
 SeriesInPieces::Places::Place SeriesInPieces::Places::find(const Layout::Entry &entry, Limits &limits) const {
-    const auto small = [&](const EntryFormula &formula) {
-        const Num value = formula.at(entry.n, entry.k, limits);
-        if (!value.is_small()) throw EvalError(Failure::TooLarge, "an exponent got far too large");
-        return value.small();
-    };
     size_t which = 0;
     while (pieces[which].condition && pieces[which].condition->at(entry.n, entry.k, limits).is_zero()) which++;
     const Formulas &piece = pieces[which];
-    if (piece.value) return {which, 0, 0, piece.value->at(entry.n, entry.k, limits)};
-    return {which, small(*piece.other), small(*piece.power), 0};
+    if (piece.value) return {.piece = which, .value = piece.value->at(entry.n, entry.k, limits)};
+    if (piece.pairs) return {.piece = which, .pair = piece.pairs->find(entry, limits)};
+    return {.piece = which, .line = small_value(*piece.other, entry, limits), .exponent = small_value(*piece.power, entry, limits)};
 }
 
 // ---- comparing with known entries ----
@@ -395,6 +439,13 @@ static string description(const SeriesInPieces &series) {
             text += "the coefficient of x^" + lines.power + (lines.factorials ? " times " + lines.power + "!" : "") + " in " + lines.text +
                     ", where N is " + lines.other;
         }
+        else if (piece.pairs) {
+            const SeriesOfPairs &pairs = *piece.pairs;
+            text += "the coefficient of x^" + pairs.power + " y^" + pairs.other;
+            for (const string &index : pairs.above) text += " times " + index + "!";
+            for (const string &index : pairs.below) text += " divided by " + index + "!";
+            text += " in " + pairs.text + ", from its values for many y";
+        }
         else text += piece.formula;
         text += piece.condition.empty() ? "" : " if " + piece.condition + ", and otherwise ";
     }
@@ -402,8 +453,10 @@ static string description(const SeriesInPieces &series) {
 }
 
 static NativeSequence from_series(const Layout &layout, const SeriesInPieces &series, ll offset, const vector<Num> &first) {
-    for (const SeriesInPieces::Piece &piece : series.pieces)
+    for (const SeriesInPieces::Piece &piece : series.pieces) {
         if (piece.series) read_series(piece.series->text);  // throws if it can't be read
+        if (piece.pairs) SeriesInTwo{piece.pairs->text};
+    }
     SeriesInPieces::Places{series};
     NativeSequence sequence;
     sequence.method = description(series);
@@ -412,6 +465,8 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
         if (index < (ll)first.size()) return first[(size_t)index];
         Layout places = layout;
         const auto found = SeriesInPieces::Places(series).find(places.entry(places.locate(index, limits), limits), limits);
+        if (const optional<SeriesOfPairs> &pairs = series.pieces[found.piece].pairs)
+            return SeriesInTwo(pairs->text).coefficients({found.pair}, limits)[0];
         const optional<SeriesOfLines> &lines = series.pieces[found.piece].series;
         return lines ? lines->coefficients(found.line, found.exponent, found.exponent, limits)[0] : found.value;
     };
@@ -419,6 +474,7 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
         Layout places = layout;
         const SeriesInPieces::Places of_entry(series);
         map<pair<size_t, ll>, vector<pair<ll, size_t>>> lines;  // for each piece and line the exponents, and where they go
+        map<size_t, pair<vector<SeriesInTwo::Place>, vector<size_t>>> pairs;  // for each piece, the same for series in x and y
         vector<Num> found(first.begin(), first.begin() + (ptrdiff_t)min((ll)first.size(), n - offset + 1));
         found.resize((size_t)(n - offset + 1));
         for (ll row = 0, index = 0; index <= n - offset; row++) {
@@ -427,6 +483,10 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
                 if (index < (ll)first.size()) continue;
                 const auto place = of_entry.find(places.entry({row, position}, limits), limits);
                 if (series.pieces[place.piece].series) lines[{place.piece, place.line}].push_back({place.exponent, (size_t)index});
+                else if (series.pieces[place.piece].pairs) {
+                    pairs[place.piece].first.push_back(place.pair);
+                    pairs[place.piece].second.push_back((size_t)index);
+                }
                 else found[(size_t)index] = place.value;
             }
         }
@@ -435,6 +495,10 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
             const vector<Num> values =
                 series.pieces[line.first].series->coefficients(line.second, least->first, most->first, limits);
             for (const auto &[exponent, index] : wanted) found[index] = values[(size_t)(exponent - least->first)];
+        }
+        for (const auto &[piece, wanted] : pairs) {
+            vector<Num> values = SeriesInTwo(series.pieces[piece].pairs->text).coefficients(wanted.first, limits);
+            for (size_t i = 0; i < values.size(); i++) found[wanted.second[i]] = std::move(values[i]);
         }
         return found;
     };

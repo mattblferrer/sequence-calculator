@@ -20,9 +20,13 @@
 //   [x^k](1+x+x^2)^N             the coefficient of x^k, where N stands for n. Also with k! before it
 //   [x^(2*k),N=n-1](1+x)^N       another exponent, and what N stands for. Both can be any formula in n and k with whole
 //                                values. With (2*k)! before it, that is multiplied too
+//   n![x^n*y^k]exp(y*(exp(x)-1))   the coefficient of x^n y^k in a power series in x and y, see two_variables.hpp. Before it can
+//                                be factorials to multiply and divide by, such as n!*k!/(n-k)!. The exponents can be any
+//                                formulas, as in [x^(n+k)*y^k]
 //   if(k=0,1,[x^n](1+x)^N)       another value under a condition, which can also be a power series or a formula in n and k
 
 #include "native/expressions.hpp"
+#include "native/two_variables.hpp"
 
 // A formula in n and k. It remembers what the next entries can use, so each thread needs its own. A copy shares the formula,
 // but not what the other one remembers.
@@ -100,12 +104,33 @@ struct SeriesOfLines {
     vector<Num> coefficients(ll line, ll first, ll last, Limits &limits) const;
 };
 
+// The coefficients of a power series in x and y, such as n![x^n*y^k]exp(y*(exp(x)-1)), as entries
+struct SeriesOfPairs {
+    static optional<SeriesOfPairs> read(const string &formula);  // nothing if it is another kind of formula
+
+    vector<string> above, below;  // their factorials are multiplied, or divided by. Formulas in n and k, as all of these
+    string power, other;          // the exponents of x and y
+    string text;                  // for SeriesInTwo
+};
+
+// Where the coefficients of a SeriesOfPairs are for each n and k. The formulas remember something, so each thread needs its own
+class PlacesOfPairs {
+public:
+    explicit PlacesOfPairs(const SeriesOfPairs &series);
+    SeriesInTwo::Place find(const Layout::Entry &entry, Limits &limits) const;
+
+private:
+    vector<EntryFormula> above, below;
+    EntryFormula power, other;
+};
+
 // The same with other values under conditions. The last piece has no condition.
 struct SeriesInPieces {
     struct Piece {
         string condition;
         optional<SeriesOfLines> series;
-        string formula;  // if it isn't a series
+        optional<SeriesOfPairs> pairs;
+        string formula;  // if it isn't one of these
     };
     static optional<SeriesInPieces> read(const string &formula);  // nothing if there is no power series in it
 
@@ -118,14 +143,16 @@ struct SeriesInPieces {
         explicit Places(const SeriesInPieces &series);
         struct Place {
             size_t piece;
-            ll line, exponent;  // for a series
-            Num value;          // for a formula
+            ll line = 0, exponent = 0;     // for a series
+            SeriesInTwo::Place pair = {};  // for one in x and y
+            Num value = {};                // for a formula
         };
         Place find(const Layout::Entry &entry, Limits &limits) const;
 
     private:
         struct Formulas {
             optional<EntryFormula> condition, power, other, value;
+            optional<PlacesOfPairs> pairs;
         };
         vector<Formulas> pieces;
     };
