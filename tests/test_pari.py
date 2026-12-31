@@ -43,9 +43,7 @@ def test_tables_of_factors():
     check("a(n) = my(f=factor(n)~); sum(i=1, length(f), f[2,i]^2)", "sumprimes(n,e^2)")
     check("a(n) = vecmax(factor(n)[, 2]);", "maxprimes(n,e)")
     check("a(n) = factor(n)[1, 1]", "minprimes(n,p)")
-    # a gcd is the sum of phi(k) for the k that divide everything, and 1 has no exponents, so its gcd is 0
-    check("a(n) = gcd(factor(n)[, 2])",
-          "sumdiv(k,max(1,maxprimes(n,e)),if(and(n>1,sumprimes(n,e%k<>0)=0),A000010(k),0))")
+    check("a(n) = gcd(factor(n)[, 2])", "gcdprimes(n,e)")
     check("a(n) = my(f = factor(n)[, 1]); #select(x -> x % 4 == 1, f);", "sumprimes(n,if(p%4=1,1,0))")
     check("a(n) = norml2(factor(n)[, 1])", "sumprimes(n,p^2)")
     check("A999999(n) = { my(f = factor(n)); for (i=1, #f~, f[i, 1] = primepi(f[i, 1])); factorback(f); };",
@@ -87,13 +85,38 @@ def test_square_roots():
     check("a(n) = sumdiv(n, d, sqrt(n/2) < d)", "sumdiv(k,n,n/2<k^2)")
 
 
+def test_orders_and_remainders():
+    check("a(n) = znorder(Mod(2, 2*n+1))", "order(2,2*n+1)")
+    check("a(n) = if(gcd(n,10)==1, znorder(Mod(10,n)), 0)", "if(gcd(n,10)=1,order(10,n),0)")
+    check("a(n) = lift(Mod(2,n)^n)", "2^n%n")
+    check("a(n) = lcm(znstar(n)[2])", "A002322(n)", native=[2322])
+
+
+def test_totients():
+    """invphi(n) is the list of all k with phi(k) = n"""
+    check("a(n) = #invphi(n)", "sumtotient(k,n,1)")
+    check("a(n) = vecmax(invphi(n))", "maxtotient(k,n,k)")
+    check("a(n) = istotient(n)", "sumtotient(k,n,1)>0")
+
+
+def test_gcds_and_lcms():
+    check("a(n) = lcm(vector(n, k, k^2+1))", "lcmof(k=1,n,k^2+1)")
+    check("a(n) = my(g=0); for(k=1, n, g = gcd(g, k^2-1)); g", "gcdof(k=1,n,k^2-1)")
+    check("a(n) = lcm(apply(x->x+1, divisors(n)))", "lcmdiv(k,n,k+1)")
+
+
+def test_searches():
+    check("a(n) = my(k=1); while(gcd(k,n) > 1, k++); k", "least(k=1,gcd(k,n)<=1)")
+    check("a(n) = my(k=0); until(eulerphi(k)%n==0, k++); k", "least(k=1,A000010(k)%n=0)", native=[10])
+
+
 def test_left_out():
     """What it can't read has to give nothing, rather than something else"""
     for program in ("a(n) = my(s = 0, t = 1); for(k = 1, n, s += t; t = 2*k); s",  # t is from the round before
                     "a(n) = my(k = 1); while(k < n, k *= 2); k",
                     "a(n) = my(s = 0); for(k = 1, n, if(k^2 > n, break); s += k); s",
                     "a(n) = my(s = 1); for(k = 1, n, s += k; s *= 2); s",
-                    "a(n) = znorder(Mod(2, 2*n+1))",
+                    "a(n) = my(s=0); while(n > 1, s += n; n = eulerphi(n)); s",
                     "a(n) = f(n) + 1",
                     "a(n) = system(\"ls\")",
                     "f(n) = f(n-1) + 1\na(n) = f(n)"):

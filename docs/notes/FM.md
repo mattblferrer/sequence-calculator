@@ -1,5 +1,24 @@
 # Formulas (FM)
 
+## Commands
+
+The table of formulas for a(n), such as `binomial(2*n,n)/(n+1)`, for one batch or with `FM` for all of them. All of them
+take 2.5 hours:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata FM-2
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula FM-2    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+After calculations got faster, this looks for a larger n for the formulas in the table, without a new fit. It takes
+about 45 minutes:
+
+```powershell
+python scripts/formulas.py --largest build\native\fit_formula
+```
+
+## Notes
+
 - **FM-1:** 93 of the 100 are native, 86 of them new. All of their terms match the OEIS, b-files included.
 - **One method and a table:** 73 of the 86 are a formula as text in `src/native/formula_table.cpp`, such as
   `2*(3*n)!/((2*n+1)!*(n+1)!)`. Two more are rows of generating functions. The other 11 have a few lines each in

@@ -205,3 +205,19 @@ Num carmichael_lambda(const Num &n, Limits &limits) {
     }
     return result;
 }
+
+ll pow_mod(ll base, ll exponent, ll modulus) {
+    i128 result = 1 % modulus, b = base % modulus;
+    if (b < 0) b += modulus;
+    for (; exponent > 0; exponent /= 2, b = b * b % modulus)
+        if (exponent % 2) result = result * b % modulus;
+    return (ll)result;
+}
+
+ll order_of(ll base, ll m, Limits &limits) {
+    if (m == 1) return 1;
+    ll order = carmichael_lambda(m, limits).small();  // a multiple of the order
+    for (auto [p, e] : factorize(order, limits))
+        while (order % p == 0 && pow_mod(base, order / p, m) == 1) order /= p;
+    return order;
+}

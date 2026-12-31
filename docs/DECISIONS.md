@@ -44,6 +44,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D36 | How are finished checklist tasks marked? | **With the pull requests that did the work**, chosen by the developer. An open subtask keeps its effort level (D34). A finished one drops it and lists its pull requests, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull requests of its work the same way. See [CHECKLIST.md](CHECKLIST.md), and PLAN.md, section 8. |
 | D37 | What does an AI session do if its instructions conflict? | **It asks**, chosen by the developer. It says what each one wants and waits, instead of choosing itself, unless `AGENTS.md` already settles it. That settles the names of branches: a session that starts on a branch with a generated name renames it before starting work, even if its own instructions say to push to no other one. Before, sessions decided that differently, and the costs in [AI_USE.md](AI_USE.md) are counted by the name of the branch. |
 | D38 | How are the rules in `AGENTS.md` enforced? | **By scripts where they can be**, chosen by the developer, because an AI tool can weigh them against its other instructions. `scripts/ready.py` keeps a pull request a draft if its branch has a generated name, if its text or commits say that an AI tool made it, or if its row in `docs/ai_use/` is missing. #75 is the last one that may have any branch name. |
+| D39 | What if the b-file of A003102 is wrong? | **Use the definition**, chosen by the developer, as in D24. a(n) is the largest number divisible by all numbers below its n-th root. For n = 41 and 48, the calculator has larger numbers than the b-file that are also divisible by all of those. Another program, which goes through every possible root, gives the same terms as the calculator for all 50 n. The other 48 terms of the b-file match, and so do all in the entry. |
 
 ## Changes
 
@@ -74,3 +75,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-30, D36:** added. Finished subtasks and steps in [CHECKLIST.md](CHECKLIST.md) list their pull requests instead of an effort level; the pull requests were filled in from the history of `main`.
 - **2026-12-30, D37:** added.
 - **2026-12-30, D38:** added.
+- **2026-12-31, D39:** added.

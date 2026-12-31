@@ -1,5 +1,17 @@
 # Continued fractions (CF)
 
+## Commands
+
+Continued fractions, such as that of pi, and their convergents use the same expressions as CD. One batch at a time, a
+list, or `CF` for the whole family:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata CF-1
+python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/
+```
+
+## Notes
+
 - **CF-1: 79 of 100 sequences,** such as A001203, the terms for pi, and A002485, the numerators of its convergents. All
   743,425 published terms match, up to 20,000 for each.
 - **The constant is an expression,** as for digits. `continued_fractions.py` reads it from the name. If the entry only names

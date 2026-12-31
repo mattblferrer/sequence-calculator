@@ -130,6 +130,9 @@ NativeSequence read_prime_search(const TableRow &row, const FindSequence &find =
 // number_table.cpp
 NativeSequence read_number_search(const TableRow &row);
 
+// value_table.cpp, the family VS: the least or the largest number with a condition
+NativeSequence read_value_search(const TableRow &row);
+
 // multiplicative_formulas.cpp
 NativeSequence read_multiplicative(const TableRow &row);
 
@@ -195,6 +198,7 @@ vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();
 vector<NativeSequence> square_sums();
+vector<NativeSequence> value_sequences();  // value_sequences.cpp, the family VS
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();

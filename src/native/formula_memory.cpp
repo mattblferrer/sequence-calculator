@@ -157,9 +157,10 @@ Num OtherTerms::at(int id, ll index, Limits &limits) {
     if (auto found = terms.others.find(index); found != terms.others.end()) return found->second;
     // A list of all terms is worth it once it was asked for many of them, or for a few if one alone takes as long.
     const bool worth_it = sequence.slow_alone ? terms.asked > 2 : terms.asked > 8 && place / 32 <= terms.asked;
-    if (sequence.list && worth_it && index <= min(*sequence.largest, sequence.list_up_to)) {
+    const ll cap = sequence.largest ? min(*sequence.largest, sequence.list_up_to) : sequence.list_up_to;
+    if (sequence.list && worth_it && index <= cap) {
         try {
-            terms.listed = sequence.list(min(*sequence.largest, index + place / 2 + 10), limits);
+            terms.listed = sequence.list(min(cap, index + place / 2 + 10), limits);
             return terms.listed.at(place);
         }
         catch (const EvalError &error) {

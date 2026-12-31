@@ -14,6 +14,7 @@
 //     A008277,1,triangle,,rows 1 1 n 2001000,1,k*T(n-1,k)+T(n-1,k-1)
 //     A001300,0,partition,,1000000,,"parts=1,5,10,25,50"
 //     A005566,0,walk,,1000,,"steps=1,0 -1,0 0,1 0,-1;region=x>=0 y>=0"
+//     A002373,3,value,,,,least prime k >= 3; prime 2*n-k
 //
 // Which columns are used depends on the kind. A multiplicative function has the status derived if its formula isn't in the
 // OEIS. A formula with commas is in quotation marks.
@@ -70,12 +71,13 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "triangle") sequence = read_triangle(row);
         else if (kind == "partition") sequence = read_partition(row);
         else if (kind == "walk") sequence = read_walk(row);
+        else if (kind == "value") sequence = read_value_search(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
         // not if it is our own algorithm, or a formula that we derived, because the OEIS has none
         if (kind == "automaton" || kind == "digit" || kind == "prime" || kind == "number" || kind == "partition" ||
-            kind == "walk")
+            kind == "value" || kind == "walk")
             sequence.from_oeis = false;
         else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // read_transform sets it itself
         return sequence;
