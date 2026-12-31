@@ -1260,6 +1260,55 @@ void test_pieces_on_a_board() {
     check_modulo(25602, walks(true, 7, 0));
 }
 
+// Paths from a corner of a grid, one by one. Each edge is used at most once, and each point unless "crossing" is true.
+ll walk_paths(int width, int layers, int end, bool crossing, bool all_points) {
+    ll found = 0;
+    set<pair<int, int>> edges;
+    vector<int> visits((size_t)(width * layers));
+    const int target = end < 0 ? 0 : (layers - 1) * width + end;  // or a cycle
+    const function<void(int, int)> go = [&](int at, int visited) {
+        if (at == target && (end >= 0 || visited > 1)) {
+            found += !all_points || visited == width * layers + (end < 0);
+            if (!crossing) return;
+        }
+        visits[at]++;
+        for (const int by : {1, -1, width, -width}) {
+            const int next = at + by;
+            if (next < 0 || next >= width * layers || (abs(by) == 1 && width > 1 && next / width != at / width)) continue;
+            if (width == 1 && abs(by) == 1 && by != width && by != -width) continue;
+            if (!crossing && visits[next] && !(end < 0 && next == 0 && visited > 2)) continue;
+            if (!edges.insert(minmax(at, next)).second) continue;
+            go(next, visited + 1);
+            edges.erase(minmax(at, next));
+        }
+        visits[at]--;
+    };
+    go(0, 1);
+    return end < 0 ? found / 2 : found;
+}
+
+void test_paths_in_a_grid() {
+    check_function(5390, 3, [](ll n) { return Num(walk_paths(6, 2 * (int)n, -1, false, true)); });
+    check_function(5391, 2, [](ll n) { return Num(walk_paths(8, 2 * (int)n, -1, false, true)); });
+    check_function(14584, 6, [](ll n) { return Num(n ? walk_paths(5, (int)n, 4, false, true) : 0); });
+    check_function(14585, 6, [](ll n) { return Num(n ? walk_paths(5, (int)n, 0, false, true) : 0); });
+    check_function(7787, 5, [](ll n) { return Num(walk_paths(5, (int)n, 4, false, false)); });
+    for (int k = 3; k <= 8; k++)
+        check_function(13992 + k - 3, k == 3 ? 5 : k == 4 ? 4 : 3,
+                       [k](ll n) { return Num(n ? walk_paths(k + 1, (int)n, k, true, false) : 1); });
+    // The same grids from the other side. That compares each width with all others.
+    for (const auto kind : {GridPaths::HAMILTONIAN, GridPaths::ANY, GridPaths::EDGE_DISJOINT}) {
+        vector<vector<BigInt>> all;
+        for (int width = 1; width <= 9; width++) all.push_back(count_grid_paths({width, 0, width - 1, kind}, 9, no_limits));
+        for (size_t a = 0; a < all.size(); a++)
+            for (size_t b = 0; b < a; b++) CHECK_EQUAL(all[a][b].to_string(), all[b][a].to_string());
+    }
+    vector<vector<BigInt>> cycles;
+    for (int width = 2; width <= 9; width++) cycles.push_back(count_grid_paths({width, -1, -1, GridPaths::HAMILTONIAN}, 9, no_limits));
+    for (size_t a = 0; a < cycles.size(); a++)
+        for (size_t b = 0; b < a; b++) CHECK_EQUAL(cycles[a][b + 1].to_string(), cycles[b][a + 1].to_string());
+}
+
 void test_other_formulas() {
     // directed animals: walks with the steps -1, 0 and 1 above 0 from 2 on
     constexpr ll LAST = 1500;
@@ -1328,6 +1377,7 @@ int main(int argc, char **argv) {
                                    test_matrices_up_to_permutations,
                                    test_matrices_with_4_rows,
                                    test_pieces_on_a_board,
+                                   test_paths_in_a_grid,
                                    test_other_formulas};
     return run_part(tests, argc, argv);
 }

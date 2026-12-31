@@ -47,7 +47,7 @@ add_test_in_parts(value_sequences 15)
 add_test_in_parts(triangles 20)
 add_test_in_parts(partitions 16)
 add_test_in_parts(walks 33)
-add_test_in_parts(grids 25)
+add_test_in_parts(grids 26)
 add_test_in_parts(grid_rules 9)
 
 add_executable(test_series test_series.cpp)  # also in parts

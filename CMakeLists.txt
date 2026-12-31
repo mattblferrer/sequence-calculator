@@ -75,6 +75,7 @@ add_library(engine STATIC
   src/native/matrix_symmetry.cpp
   src/native/grids.cpp
   src/native/grid_rules.cpp
+  src/native/grid_paths.cpp
   src/native/grid_sequences.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp

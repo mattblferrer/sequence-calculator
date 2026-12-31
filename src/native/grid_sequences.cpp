@@ -1,7 +1,7 @@
-// The sequences of GT-1: matrices, boards and grids, https://oeis.org/A... Most are rows of a table for a method from another
-// file: formulas and recurrences here, walks on a chessboard for walks.cpp, and paths in a grid for grid_paths.cpp. Those with
-// an algorithm of their own are in matrix_counts.cpp. tests/test_grids.cpp compares all of them with matrices, boards and
-// paths that are counted one by one, or with a second method.
+// The sequences of GT-1: matrices, boards and grids, https://oeis.org/A... Most are formulas and recurrences, and some are walks
+// on a chessboard for walks.cpp. Those with an algorithm of their own are in matrix_counts.cpp, matrix_symmetry.cpp and
+// grid_paths.cpp. tests/test_grids.cpp compares all of them with matrices, boards and paths that are counted one by one, or
+// with a second method.
 
 #include "native/generating_functions.hpp"
 #include "native/grids.hpp"
@@ -166,7 +166,7 @@ vector<NativeSequence> grid_table() {
         all.push_back(std::move(sequence));
     }
     for (const BoardRow &row : BOARDS) all.push_back(board_walk(row));
-    for (auto more : {matrix_counts, matrices_up_to_permutations})
+    for (auto more : {matrix_counts, matrices_up_to_permutations, grid_paths})
         for (NativeSequence &sequence : more()) all.push_back(std::move(sequence));
     return all;
 }
