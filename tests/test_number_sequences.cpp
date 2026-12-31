@@ -9,6 +9,7 @@
 #include <set>
 
 #include "native/tools.hpp"
+#include "num/big_math.hpp"
 #include "native_checks.hpp"
 
 namespace {
@@ -241,11 +242,88 @@ void test_permutations() {
     }
 }
 
+// A000206: circles of 2n zeros and ones with an even number of ones. Turning, reflecting, and swapping 0 and 1 give the same
+// one. Burnside: the average number of circles that each of these 8n symmetries leaves as they are.
+void test_even_circles() {
+    check_function(206, 60, [](ll n) {
+        if (n == 0) return Num(1);
+        const ll size = 2 * n;
+        BigInt sum = 0;
+        for (ll turn = 0; turn < size; turn++)
+            for (bool reflected : {false, true}) {
+                ll cycles = 0;
+                bool odd_length = false, odd_half = false, all_even = true;
+                vector<char> seen((size_t)size);
+                for (ll start = 0; start < size; start++) {
+                    if (seen[(size_t)start]) continue;
+                    ll length = 0;
+                    for (ll i = start; !seen[(size_t)i]; i = ((reflected ? -i : i) + turn + size) % size) seen[(size_t)i] = 1, length++;
+                    cycles++;
+                    if (length % 2) odd_length = true, all_even = false;
+                    else if (length / 2 % 2) odd_half = !odd_half;
+                }
+                // Each cycle is all 0 or all 1. If one of them has an odd length, half of these have an even number of ones.
+                sum = sum + big_pow(2, odd_length ? cycles - 1 : cycles, no_limits);
+                // With the swap, 0 and 1 alternate in each cycle, so that half of it is 1
+                if (all_even && !odd_half) sum = sum + big_pow(2, cycles, no_limits);
+            }
+        return Num(sum / BigInt(4 * size));
+    });
+}
+
+// A002216: trees of n hexagons, where each two neighbors share a side and no three share a corner. Counted with one hexagon
+// marked, plus with one shared side marked, minus with both marked, one next to the other. Each tree is counted once then,
+// because it has one hexagon more than shared sides.
+void test_trees_of_hexagons() {
+    constexpr size_t SIZE = 61;
+    using Series = vector<BigInt>;
+    const auto times = [](const Series &a, const Series &b) {
+        Series product(SIZE);
+        for (size_t i = 0; i < SIZE; i++)
+            for (size_t j = 0; i + j < SIZE; j++) product[i + j] = product[i + j] + a[i] * b[j];
+        return product;
+    };
+    const auto spread = [](const Series &a, size_t step) {  // a(x^step)
+        Series result(SIZE);
+        for (size_t i = 0; i * step < SIZE; i++) result[i * step] = a[i];
+        return result;
+    };
+    // The trees on one side of a side: the next hexagon has others on 1 of 3 sides, or on 2. The same for those that are their
+    // own mirror image.
+    Series all(SIZE), mirrored(SIZE);
+    for (size_t round = 1; round < SIZE; round++) {  // each round gives one more term
+        const Series square = times(all, all), pairs = spread(all, 2);
+        Series next_all(SIZE), next_mirrored(SIZE);
+        next_all[1] = next_mirrored[1] = 1;
+        for (size_t i = 1; i < SIZE; i++) {
+            next_all[i] = next_all[i] + BigInt(3) * all[i - 1] + square[i - 1];
+            next_mirrored[i] = next_mirrored[i] + mirrored[i - 1] + pairs[i - 1];
+        }
+        all = next_all, mirrored = next_mirrored;
+    }
+    const Series square = times(all, all), cube = times(square, all), pairs = spread(all, 2), triples = spread(all, 3);
+    const Series mirrored_square = times(mirrored, mirrored), mirrored_and_pair = times(mirrored, pairs);
+    check_function(2216, SIZE - 1, [&](ll n) {
+        if (n == 0) return Num(0);
+        const size_t i = (size_t)n, rest = i - 1;
+        // the 12 symmetries of the marked hexagon: none, 2 turns by 120 degrees, 1 by 180, and 3 reflections of each kind. The
+        // turns by 60 degrees only leave a single hexagon as it is.
+        BigInt hexagon = BigInt(6) * all[rest] + BigInt(9) * square[rest] + BigInt(2) * cube[rest] + BigInt(4) * triples[rest] +
+                         BigInt(3) * pairs[rest] + BigInt(3) * pairs[rest] +
+                         BigInt(3) * (BigInt(2) * mirrored[rest] + mirrored_square[rest] + BigInt(2) * pairs[rest] + BigInt(2) * mirrored_and_pair[rest]);
+        if (rest == 0) hexagon = hexagon + BigInt(12);
+        const BigInt side = (square[i] + mirrored_square[i] + BigInt(2) * pairs[i]) / BigInt(4);
+        const BigInt both = (square[i] + mirrored_square[i]) / BigInt(2);
+        return Num(hexagon / BigInt(12) + side - both);
+    });
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
     return run_part({test_fibonacci, test_digit_sums, test_reversed, test_good_pairs, test_kempner, test_class_numbers, test_proth,
                      test_tetrahedral, test_forms, test_form_with_minus, test_consecutive_squares, test_odd_squares,
-                     test_formulas_for_numbers, [] { test_piles(), test_permutations(); }},
+                     test_formulas_for_numbers, [] { test_piles(), test_permutations(); }, test_even_circles,
+                     test_trees_of_hexagons},
                     argc, argv);
 }
