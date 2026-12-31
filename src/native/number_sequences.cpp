@@ -105,7 +105,8 @@ vector<Num> reversed_nine_times(ll n, Limits &limits) {
 }
 
 // A000696, the k where every integer is s - 2k t for exactly one pair s, t of sums of different powers of 4, also 0:
-// https://oeis.org/A000696, and de Bruijn, Some direct decompositions of the set of integers, Math. Comp. 18 (1964).
+// https://oeis.org/A000696, after de Bruijn, Some direct decompositions of the set of integers, Math. Comp. 18 (1964). The
+// entry has s - k t instead, but then 0 has two pairs for k = 1, which is a term.
 // Then the numbers 0, 1, -2k and 1 - 2k have all four residues mod 4, so k is odd. The last digits of s and t in base 4 give
 // one of them, d, which leaves (x - d) / 4 in place of x. That has to end at 0. In the end, x is from -1/3 to 2k/3, so it is
 // enough to follow these numbers.
