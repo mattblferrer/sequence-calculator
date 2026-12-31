@@ -124,6 +124,7 @@ add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
+add_test(NAME walks_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_walks.py)
 
 add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
