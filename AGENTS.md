@@ -118,6 +118,19 @@ description.
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
 it also checks that there is an ID. Commits from before this rule stay as they are.
 
+### Rules that a script checks
+
+`scripts/ready.py` also keeps a pull request a draft, and its status says why, if (D38)
+
+- its branch isn't named like `mu-1`: only lowercase letters, digits and single hyphens. Tools put a `/` in the names that
+  they generate. Renaming the branch on GitHub closes the pull request, so do it before the first push,
+- its text or a new commit says that an AI tool made it, or a commit has one as its author or committer. Some tools add
+  such a line by themselves, so look at the text again after opening the pull request. In a Claude Code cloud session, it
+  comes back with every edit, so tell the developer, who can remove it on GitHub,
+- `docs/ai_use/` doesn't have its row yet.
+
+If a rule is broken and a script could have noticed, add it to `ready.py` instead of only wording it differently here.
+
 ### Files that only the full check writes
 
 `docs/ledger/`, `docs/families/` and `web/data/` are made by scripts, and all pull requests would conflict in them. So
