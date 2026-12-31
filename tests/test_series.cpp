@@ -643,6 +643,52 @@ static void test_column_sums() {
     }
 }
 
+// The same for the sum of a[i] b[count - 1 - i].
+static void test_reversed_products() {
+    unsigned rng = 1;
+    for (size_t count : {0, 1, 3, 4, 7, 8, 9, 15, 16, 17, 127, 128, 129, 1000, 1003}) {
+        for (bool largest : {false, true}) {
+            auto next = [&] { return largest ? (1u << 30) - 1 : (rng = rng * 1103515245u + 12345u) >> 2; };
+            vector<unsigned> a(count), b(count);
+            for (unsigned &x : a) x = next();
+            for (unsigned &x : b) x = next();
+            unsigned __int128 sum = 0;
+            for (size_t i = 0; i < count; i++) sum += (ull)a[i] * b[count - 1 - i];
+            const SplitSum fast = reversed_products(a.data(), b.data(), count);
+            const SplitSum slow = reversed_products_without_simd(a.data(), b.data(), count);
+            CHECK(sum == fast.low + ((unsigned __int128)fast.high << 32));
+            CHECK(sum == slow.low + ((unsigned __int128)slow.high << 32));
+        }
+    }
+}
+
+// Products, divisions, exp and log around the lengths where another method starts, with many terms and with few.
+static void test_short_series() {
+    Limits limits;
+    unsigned rng = 1;
+    for (ll size : {1, 2, 15, 89, 90, 91, 300, 301, 899, 900, 901, 1799, 1800, 1801, 2500}) {
+        const Field f(Field::prime_for(size), size, limits);
+        for (ll gap : {1, 6, 30, 200}) {  // between terms that aren't 0
+            Series a((size_t)size), b((size_t)size);
+            for (ll i = 0; i < size; i++) a[(size_t)i] = f.from(rng = rng * 1103515245u + 12345u);
+            for (ll i = 0; i < size; i += gap) b[(size_t)i] = f.from(rng = rng * 1103515245u + 12345u);
+            b[0] = f.one();
+            Series product((size_t)size);
+            for (size_t i = 0; i < b.size(); i++)
+                for (size_t j = 0; b[i] && i + j < product.size(); j++)
+                    product[i + j] = f.add(product[i + j], f.mul(b[i], a[j]));
+            CHECK(multiply(f, a, b) == product && multiply(f, b, a) == product);
+            CHECK(divide(f, product, b) == a);
+            const Series l = log(f, b);  // b l' = b'
+            CHECK(derivative(f, b) == multiply(f, b, derivative(f, l)));
+            CHECK(exp(f, l) == b);
+            Series few = b;  // exp of few terms
+            few[0] = 0;
+            CHECK(log(f, exp(f, few)) == few);
+        }
+    }
+}
+
 // Whole numbers and fractions of all lengths, in any order, from their remainders.
 static void test_numbers_from_remainders() {
     Limits limits;
@@ -696,6 +742,8 @@ static void test_method() {
     test_fields();
     test_simd_transform();
     test_column_sums();
+    test_reversed_products();
+    test_short_series();
     test_numbers_from_remainders();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
     auto exponential = [](const string &text, ll n) {
