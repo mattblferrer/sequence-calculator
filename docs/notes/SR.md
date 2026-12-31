@@ -39,8 +39,8 @@ their results in `reference/fitted/`. A `fit_series` that was built from other c
   sequences. `src/native/generating_functions.hpp` lists all of it.
 - **How `solve` works:** Newton's method, which doubles the number of coefficients each round. That needs the slope: how
   the equation changes with A. A(A(x)), derivatives and integrals have none here, so those equations are solved one
-  coefficient after the other. The result is put into the equation again at the end. An equation that doesn't determine
-  A is an error.
+  coefficient after the other, and so are short ones, where that is faster. An equation that doesn't determine A is an
+  error. See "Equations, one coefficient after the other" in `NOTES.md`.
 - **`scripts/power_series.py`** makes the rows for a batch. `oeis_series.py` translates the generating functions that an
   entry states as a fact, from its name and formulas. `tools/fit_series.cpp` keeps those that give every known term, and
   of those the one with the least work. It also finds out which coefficient a(n) is, and the largest n. That limit counts
