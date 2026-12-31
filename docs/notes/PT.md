@@ -41,9 +41,9 @@
   | A000784, A000785, A000786 | symmetric plane partitions, which need counts of other plane partitions by their size. A000784 may be A005987 - A048141 |
   | A000980 | the b-file goes to n = 1,668, which needs the coefficients of the product of (1 + x^k) for k up to n, of degree 1.4 million, with numbers of up to 1,000 digits |
 
-- **The other batches, first pass (P9.9.2): 3,177 of 11,343 are in the table,** from what entries state: 2,030 from a
-  generating function (`power_series.py`), 913 from a formula (`formulas.py`), and 234 from a formula with other sequences
-  in the table (`transforms.py`). All 10,557,354 published terms match, and 2,083 of the sequences have a b-file. The
+- **The other batches, first pass (P9.9.2): 3,188 of 11,343 are in the table,** from what entries state: 2,030 from a
+  generating function (`power_series.py`), 913 from a formula (`formulas.py`), and 245 from a formula with other sequences
+  in the table (`transforms.py`). All of the about 10.58 million published terms match, and 2,090 of the sequences have a b-file. The
   slowest list, of A342337, takes 33 s on its own, of the 60 s that `check_native` allows. Checking all of them takes about
   25 minutes on 4 cores.
   - **`at(n^2, f)`** is new in the language of generating functions: the coefficient of x^(n^2) in f, such as the
@@ -59,6 +59,6 @@
   |---|---|
   | about 5,100 | no generating function or formula that can be read. Most are rules for the parts (P9.9.7) or conditions on the whole partition (P9.9.8) |
   | about 190 of these | `[x^n y^k]`, the partitions into exactly k parts, which the engine can count (P9.9.7) |
-  | about 880 | only a formula with a sequence that isn't native, such as A000041(n) - A240218(n). They get easier with each pass: run the steps again |
+  | about 870 | only a formula with a sequence that isn't native, such as A000041(n) - A240218(n). They get easier with each pass: run the steps again |
   | about 200 | too much work to reach the end of the b-file: several nested sums, or coefficients of x^(n^2) in products that depend on n |
   | 39 | positions such as 5^n, where the engine would have to jump with a linear recurrence |
