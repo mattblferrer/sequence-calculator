@@ -19,10 +19,10 @@ void tick_division(const BigInt &a, const BigInt &b, Limits &limits) {
 }
 
 void tick_division(ll x, ll y, Limits &limits) {
-    // limb by limb if the divisor or the quotient is short, otherwise by Newton's method. That takes about 7 to 12
-    // times as long as a limb product for each unit of (3x - 2y) log2(x + y): a long quotient costs more.
+    // limb by limb if the divisor or the quotient is short, otherwise by Newton's method. That takes up to about 6 times
+    // as long as a limb product for each unit of (3x - 2y) log2(x + y): a long quotient costs more.
     if (x < y) return limits.tick();
-    limits.tick(1 + (min(y, x - y + 1) <= 64 ? y * (x - y + 1) : 12 * (3 * x - 2 * y) * (ll)std::log2((double)(x + y))));
+    limits.tick(1 + min(y * (x - y + 1), 6 * (3 * x - 2 * y) * (ll)std::log2((double)(x + y))));
 }
 
 BigInt big_pow(BigInt base, ll exponent, Limits &limits) {
