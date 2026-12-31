@@ -1,5 +1,16 @@
 # Linear recurrences (LR)
 
+## Commands
+
+The tables of linear recurrences come from the clone of `oeisdata`. Get the b-files of all these batches first, because
+they show where a recurrence starts to hold:
+
+```powershell
+python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/tables/
+```
+
+## Notes
+
 - **All of LR** matches the OEIS, b-files included: 37,170 sequences in 372 batches. 37,168 come from the tables, and
   Fibonacci and Lucas from their own algorithm. 36,592 recurrences are listed as facts, 310 are conjectures that the
   entry confirms, 105 use another formula, generating function or recurrence that is stated as a fact, and 161 are

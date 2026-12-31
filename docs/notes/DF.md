@@ -1,5 +1,17 @@
 # Digit functions (DF)
 
+## Commands
+
+The table of digit functions (`circular`, `map`, `iter`, `pal`, `pow_first`, `concat`, `filter`, `comp`, `frac_base`,
+`digitwise`) comes from the clone of `oeisdata`, for the whole family at once. It takes about 4 minutes:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata DF
+python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of
   them in b-files. `check_native` takes 15 seconds for them.
 - **All in `src/native/digit_sequences.cpp`,** so that `digits.cpp` stays as it is:

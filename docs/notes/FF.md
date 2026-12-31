@@ -1,5 +1,18 @@
 # Divisors and factors (FF)
 
+## Commands
+
+`formulas.py` makes the rows of FF as for FM, but also from the PARI programs in the entries. `scripts/oeis_pari.py`
+translates these into formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of n, and never runs them.
+The whole family takes a bit over an hour, and an interrupted run goes on where it stopped:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata FF
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
+```
+
+## Notes
+
 - **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
   them in b-files.
 - **Three files, so that `formulas.cpp` stays as it is:**

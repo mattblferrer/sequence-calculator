@@ -1,5 +1,20 @@
 # Power series (SR)
 
+## Commands
+
+Get the b-files of the batch with `fetch_bfiles.py` first:
+
+```powershell
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, A002288,A007332, or SR for all; writes web/data/tables/
+python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
+build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
+```
+
+The whole family takes about 3 hours. If that is interrupted, the same command goes on where it stopped: long runs keep
+their results in `reference/fitted/`. A `fit_series` that was built from other code starts over.
+
+## Notes
+
 - **SR-1:** 95 of the 100 are native, 91 of them new. All of their terms match the OEIS, b-files included.
 - **One method and a table:** a row has the generating function as text, such as `exp(x*exp(x))`, and 64 of the 91 are
   such rows. Three more need a few lines for their series, and one is a fraction. The other 23 have a formula for a(n).
