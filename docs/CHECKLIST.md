@@ -123,7 +123,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
   - [x] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) (#84)
   - [ ] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k (4,600) — **Standard**
-  - [x] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (APR-CL), and run `primes.py PS` again: A004051 and 304 of the 412 searches with the status `unproven` became Native. The other 108 need too much work for a proof, and stay Unproven
+  - [x] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (APR-CL), and run `primes.py PS` again: A004051 and 304 of the 412 searches with the status `unproven` became Native. The other 108 need too much work for a proof, and stay Unproven (#103)
   - [ ] **P9.6.6** `PS`: forms that `primes.py` can't read yet, such as those with multifactorials (3,500 names have a form, with those of P9.6.2) — **Standard**
   - [ ] **P9.6.7** `PS`: primes with a condition on their digits, such as emirps and truncated primes (3,200) — **Standard**
   - [ ] **P9.6.8** `PS`: twin primes, gaps and neighbors, and primes p where another formula in p is prime too (2,800) — **Standard**
