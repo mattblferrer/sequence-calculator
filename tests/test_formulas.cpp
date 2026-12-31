@@ -821,6 +821,16 @@ static void test_memory_after_errors() {
     }
 }
 
+// One partition number takes as long as all before it, so several terms together have to use one list of them.
+static void test_memory_of_lists() {
+    const NativeSequence sequence = formula_sequence("A000041(n)-A000041(n-1)", 1);
+    Limits one, several;
+    sequence.compute(3000, one);
+    const ComputeOne compute = sequence.remembering();
+    for (ll n = 2901; n <= 3000; n++) CHECK_EQUAL(compute(n, several).to_string(), sequence.compute(n, no_limits).to_string());
+    CHECK(several.work() < 4 * one.work());
+}
+
 // Digits can't show that a number is exactly whole, or exactly 0, so this has to end at some point
 static void test_exactly_whole() {
     for (const string &formula : {"floor(sqrt(2)*sqrt(2))", "ceiling((sqrt(5)-sqrt(5))+n)", "floor(1/(sqrt(3)*sqrt(3)-3))"}) {
@@ -979,7 +989,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
-                                   test_memory,    test_memory_after_errors,  test_exactly_whole, test_primes,
-                                   test_primes_of_products, test_memory_of_searches};
+                                   test_memory,    test_memory_after_errors,  test_memory_of_lists, test_exactly_whole,
+                                   test_primes,    test_primes_of_products,   test_memory_of_searches};
     return run_part(tests, argc, argv);
 }

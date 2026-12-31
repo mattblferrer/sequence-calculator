@@ -16,6 +16,7 @@ from math import factorial
 import formula_trees
 from formula_trees import END, Unreadable, constant, parts_of, polynomial, replaced, tree_of, with_parts, without_calls
 from oeis_formulas import split_lines
+from oeis_series import functions_of_numbers
 from series_writer import PRODUCT, POWER, bracketed
 
 MOST_SUGGESTIONS = 16  # for one sequence
@@ -88,6 +89,7 @@ SIGNED_STIRLING = {"Stirling1", "stirling1", "s"}  # with the signs (-1)^(n-k)
 SEQUENCES = {"prime": "A000040", "Prime": "A000040", "sigma": "A000203", "phi": "A000010", "EulerPhi": "A000010",
              "totient": "A000010", "mu": "A008683", "moebius": "A008683", "Moebius": "A008683", "MoebiusMu": "A008683",
              "tau": "A000005", "d": "A000005", "numdiv": "A000005", "DivisorSigma0": "A000005", "omega": "A001221",
+             "Omega": "A001222",
              "PrimeNu": "A001221", "bigomega": "A001222", "PrimeOmega": "A001222", "Catalan": "A000108",
              "CatalanNumber": "A000108", "Bell": "A000110", "pi": "A000720", "PrimePi": "A000720",
              "lpf": "A020639", "gpf": "A006530", "rad": "A007947", "core": "A007913",
@@ -246,6 +248,14 @@ class Writer:
                 raise Unreadable("a sum of divisors to a power that isn't a whole number")
             letter, _ = self.with_index("_", lambda: "")
             return f"sumdiv({letter},{self.text(of)},{letter}^{value})"
+        if name in ("gcd", "GCD", "Gcd") and len(arguments) > 1:
+            first, *others = texts()
+            for other in others:
+                first = f"gcd({first},{other})"
+            return first
+        if name in CONDITIONS and len(arguments) == 2:
+            left, right = (bracketed(text, PRODUCT) for text in texts())
+            return f"({left}{CONDITIONS[name]}{right})"
         if name in SEQUENCES and len(arguments) == 1:
             return f"{SEQUENCES[name]}({self.text(arguments[0])})"
         if name in GAMMA and len(arguments) == 1:
@@ -522,10 +532,37 @@ def powers_of_root(match):
     return f"a(n) = {ROUNDED.get(match[3].lower(), 'round')}((({match[2]})^(1/{root}))^n)"
 
 
+RELATION = re.compile(r"(<=|>=|<>|!=|==|=|<|>)")
+IVERSON = {"=": "isequal", "==": "isequal", "<": "isless", "<=": "isatmost"}
+CONDITIONS = {"isequal": "=", "isless": "<", "isatmost": "<="}
+
+
+def iverson_brackets(line):
+    """[A = B], which is 1 if that is true and 0 if not, as isequal(A,B). [A = B = C] is a product of two."""
+    def as_product(match):
+        parts = RELATION.split(match[1])
+        if len(parts) < 3 or len(parts) % 2 == 0:
+            return match[0]
+        conditions = []
+        for left, relation, right in zip(parts[::2], parts[1::2], parts[2::2]):
+            if relation in (">", ">="):
+                left, relation, right = right, relation.replace(">", "<"), left
+            if relation not in IVERSON:
+                return match[0]
+            conditions.append(f"{IVERSON[relation]}({left.strip()},{right.strip()})")
+        return f"({'*'.join(conditions)})"
+    return re.sub(r"\[([^\[\]]*)\]", as_product, line)
+
+
 def ways_to_read(line):
     """The line with some notation written out. Old entries often use [x] for floor(x), so that is a second way to read
     it, unless the line says so."""
     line = line.replace("**", "^")
+    if "Iverson" in line:
+        named = iverson_brackets(line)
+        for name, number in functions_of_numbers(line).items():  # [c(i) = 1], where c = A010051
+            named = re.sub(rf"\b{name}\((?=[^)])", f"{number}(", named)
+        return [named]
     line = ellipsis_sums(MODULO.sub(" mod ", GOLDEN.sub("(1+sqrt(5))/2", POWERS_OF_ROOT.sub(powers_of_root, line))))
     with_floor = FLOOR_BRACKETS.sub("", line).replace("[", "floor(").replace("]", ")")
     if FLOOR_BRACKETS.search(line):

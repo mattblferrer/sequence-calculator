@@ -30,6 +30,8 @@ BRACKETS = str.maketrans("[]", "()")
 # other ways to write the same
 REWRITE = [
     (re.compile(r"\*\*"), "^"),
+    (re.compile(r"\^\{([^{}]*)\}"), r"^(\1)"),  # x^{i+j}
+    (re.compile(r"\b(Sum|Product|Prod|sum|product) +(?=[_{]*\{)"), r"\1_"),  # product {k >= 1}
     (re.compile(r"\b\d?_?\d*F\d?_?\d*(?= *\( *[\[(\d])|\b\d+F\d+(?= *\()|"
                 r"\b[Hh]ypergeom(?:etric)?(?:\w*F\w*|PFQ)?(?= *\()"), "hypergeom"),
     (re.compile(r"\bBessel_?([IJ])_?\{?(\d+)\}? *\("), r"Bessel\1(\2,"),
@@ -238,6 +240,13 @@ class Reader:
             number = self.expression()
             self.expect(close)
             return kind, index, number, "divisors", self.term()
+        if index == "p" and relation == "prime" and re.match(r"\s*, *(?!p\b)[a-z] *(>=|>|=)", self.text[self.at:]):
+            return self.over_powers_of_primes(kind, close)
+        if index.isalpha() and relation == "in" and re.fullmatch(r"A\d{6}", self.peek()):  # the terms of a sequence
+            name = self.take()
+            self.expect(close)
+            term = without_calls(self.term(), index)
+            return kind, "k_", ("number", 1), None, replaced(term, ("name", index), ("call", name, [("name", "k_")]))
         if index == "p" and relation == "prime":  # the k-th prime for k = 1, 2, 3, ..., or from a number on
             first = 1
             if self.peek() in (">=", ">"):
@@ -268,8 +277,14 @@ class Reader:
                 raise Unreadable("bounds of a sum")
             self.expect(close)
             return kind, index, None, None, self.term()  # over all whole numbers
+        together = []  # Sum_{i,k>0}: the same bounds for both
+        while relation == "," and len(together) < 3:
+            together.append(index)
+            index, relation = self.take(), self.take()
+            if not index.isalpha():
+                raise Unreadable("bounds of a sum")
         first, last = self.bounds(relation)
-        others = []
+        others = [(name, first, last) for name in together]
         while self.accept(","):  # Sum_{i>=1, j>=1}
             other, relation = self.take(), self.take()
             if not other.isalpha() or relation == "|":
@@ -280,6 +295,15 @@ class Reader:
         for other in reversed(others):
             tree = kind, *other, tree
         return kind, index, first, last, tree
+
+    def over_powers_of_primes(self, kind, close):
+        """Sum_{p prime, k>=2} x^(p^k), after "p prime" """
+        self.expect(",")
+        other, relation = self.take(), self.take()
+        bounds = self.bounds(relation)
+        self.expect(close)
+        term = replaced(without_calls(self.term(), "p"), ("name", "p"), ("call", "prime", [("name", "k_")]))
+        return kind, "k_", ("number", 1), None, (kind, other, *bounds, term)
 
     def prime_classes(self):
         """[(a, q)] after "p prime," in "p prime, p == 1, 3 (mod 8)" """

@@ -2,6 +2,7 @@
 
 usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder]
        python scripts/power_series.py path/to/oeisdata path/to/fit_series SR [output folder]     all batches of SR
+       PT in place of SR does the partitions. formulas.py makes rows for those too, and the one with the larger n is kept
        With A002288,A007332 in place of the batch, it does only those
 
 It reads the entries from the current commit of a local clone. oeis_series.py translates the generating functions that
@@ -35,7 +36,7 @@ import families
 from fetch_bfiles import OUTPUT as BFILES
 from import_oeis import entries_at_head, read_entry
 from oeis_series import suggestions
-from recurrences import OUTPUT, csv_line, longer_list, write_table
+from recurrences import OUTPUT, csv_line, longer_list, write_better, write_table
 
 MOST_TERMS = 20000  # of a b-file. check_native compares all of them
 MOST_CHARACTERS = 1500  # of a formula with others put into it
@@ -248,10 +249,12 @@ def main():
         ids = {int(id[1:]) for id in sys.argv[3].split(",")}
     elif sys.argv[3] == "SR":
         ids = {id for id, row in families.read_ledger().items() if row.family == "series"}
+    elif sys.argv[3] == "PT":
+        ids = {id for id, row in families.read_ledger().items() if row.family == "partitions"}
     else:
         batch = families.parse_batch(sys.argv[3])
         if batch[0] != "series":
-            sys.exit("only batches of SR are power series")
+            sys.exit("only batches of SR are power series, and PT as a whole")
         ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
 
     def read_entries(wanted):
@@ -260,7 +263,13 @@ def main():
 
     lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
-    write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+    output.mkdir(parents=True, exist_ok=True)
+    if sys.argv[3] == "PT":
+        written = set(write_better(output, lines, ids, "series"))
+        print(f"{len(lines) - len(written)} more get further with another row")
+        lines = [(id, line) for id, line in lines if id in written]
+    else:
+        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in lines))
     for why, count in Counter(left_out.values()).most_common():

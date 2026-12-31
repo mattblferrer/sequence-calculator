@@ -911,6 +911,68 @@ static void test_running_numbers() {
     CHECK(work("sum(n=0,sum(k=1,n,n*k)*x^n)") > 5000000);  // 500,000 steps for each prime
 }
 
+// Products move along with their bounds, and only the coefficients that count are calculated. With 0*n in a factor and
+// compose() around the term, neither happens.
+static void test_moving_products() {
+    // The terms have to be whole numbers.
+    const vector<string> factors{"1-x^k", "1+x^k+x^(2*k)", "1+x^(3*k)/(1-x^k)", "(1-x^(2*k))/(1-x^k)^2", "k*x^k-x^k+x/(1-x)",
+                                 "x^k", "x+x^k", "1-x^(k-1)", "(1+x^k)^(-3)", "-1-x^k", "1+k*x", "exp(log(1+x^k))", "1-x^(k^2-4*k+5)"};
+    const vector<string> bounds{"1,n", "1,n-2", "n,2*n", "2*n,5*n+3", "n,n+3", "n+2,7", "(n-4)^2,(n-4)^2+6", "1,12-n"};
+    auto first_terms = [](const string &text) {
+        try {
+            string all;
+            const Limits *self = nullptr;  // fractions would never end
+            Limits limits([&self] { return self ? (double)self->work() : 0; }, 3e7, 1000000);
+            self = &limits;
+            const GeneratingFunction row{.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 0};
+            for (const Num &term : terms_of(row, 0, 24, limits)) all += term.to_string() + " ";
+            return all;
+        }
+        catch (const exception &) {
+            return string("error");  // which one it is depends on the order
+        }
+    };
+    int good = 0;
+    auto compare = [&](const string &before, const string &product, const string &after) {
+        string other = product;
+        other.insert(other.size() - 1, "+0*n");  // before the last parenthesis
+        const string direct = first_terms("sum(n=1,compose(" + before + other + after + ",x))");
+        const string moving = first_terms("sum(n=1," + before + product + after + ")");
+        CHECK_EQUAL(before + product + after + ": " + moving, before + product + after + ": " + direct);
+        good += direct != "error";
+    };
+    for (const string &factor : factors) {
+        for (const string &range : bounds) {
+            const string product = "product(k=" + range + "," + factor + ")";
+            compare("x^n*", product, "");
+            compare("x^(2*n-1)/(1-x^n)*", product, "");
+            compare("x^n/", product, "");
+            compare("(1+x)*x^n/((1+x^n)*", product, "^2)");
+            compare("x^n*(1-x^n)/(-x^(n-1)*", product, ")");  // no number at the start of what it is divided by
+        }
+    }
+    for (string factor : {"1-x^k", "(1-x^(2*k))/(1-x^k)^2", "1+x^(3*k)/(1-x^k)", "1+x^k/(1-x)", "exp(log(1+x^k))"})
+        for (string first : {"n", "n+1", "3*n", "9*n", "(n-4)^2+1", "1"}) {
+            compare("n*x^n*", "product(k=" + first + "," + factor + ")", "");
+            compare("x^(2*n)/", "product(k=" + first + "," + factor + ")", "");
+        }
+    for (string first : {"n", "n+1", "(n-4)^2+1"}) {
+        compare("x^n*", "sum(k=" + first + ",x^k/(1-x^k))", "");
+        compare("x^n/(1-x^n)*", "sum(k=" + first + ",3*n+2,k*x^k/(1-x^k))", "");
+        compare("-3*x^n*", "sum(k=" + first + ",3*n+2,1+x^k)", "/(1-x)");
+    }
+    CHECK(good > 400);  // most of them are power series
+    // the unknown A in what moves
+    for (string factor : {"1-x^k*A", "(1+x^k*A)/(1-x^k)"})
+        for (ll n : {0, 1, 2, 9})
+            CHECK_EQUAL(solved("solve(A=1+sum(n=1,x^n/product(k=n,2*n," + factor + ")),1)", n),
+                        solved("solve(A=1+sum(n=1,x^n/product(k=n,2*n," + factor + "+0*n)),1)", n));
+    Limits limits;  // with a new product for each n, this would take over 10^10
+    terms_of({.id = 1, .offset = 0, .largest = 9999, .text = "sum(n=0,n*x^n/product(k=1,n,1-x^k))", .factorials = 0}, 3000,
+             3000, limits);
+    CHECK(limits.work() < 500000000);
+}
+
 static void test_more_functions() {
     // each against the function that undoes it, or another form
     for (string zero : {"sin(arcsin(x))-x", "tan(arctan(x))-x", "sinh(arcsinh(x))-x", "tanh(arctanh(x))-x",
@@ -961,7 +1023,7 @@ static void test_more_functions() {
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
                                    test_large, test_equations, test_more_functions,
-                                   test_terms_in_higher_powers, test_running_numbers};
+                                   test_terms_in_higher_powers, test_running_numbers, test_moving_products};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();
