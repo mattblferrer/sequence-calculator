@@ -64,11 +64,45 @@ sample has 1,193 sequences at the n of the ledger: all outside of LR, CD and MU,
   - **On Windows**, `test_num` passes with GCC 16.2 from MSYS2, and Fibonacci(4,000,000) takes 25 ms, instead of 533
     with the old NTT. GCC bug 54412 can make AVX programs crash there, so `CMakeLists.txt` has an option against it. It
     is a precaution: it never crashed, and the cross compiler of Ubuntu avoids those instructions even without it.
-- **Newton's division** is now used from 500 limbs in the divisor and 150 in the quotient on, instead of 800 and 200,
-  because SIMD makes its products faster. Without AVX2, that is up to about 20% slower close to those lengths.
+- **Newton's division** was used from 500 limbs in the divisor and 150 in the quotient on, instead of 800 and 200,
+  because SIMD makes its products faster. P11.16 changed it again, see "Division".
 - **The switch to the NTT at 60 limbs** could be a bit earlier with AVX2: at 61 limbs, it is already 1.4 times faster.
 - **The full check barely gets faster**, because it spends its time on adding and copying small numbers. That would be a
   separate task.
+
+## Division
+
+P11.16 rewrote Newton's division in `big_integer.hpp`. It is used from 33 limbs in the divisor and the quotient on.
+
+- **Shorter transforms:** in x - q d, everything above the length of d cancels. So the product is only calculated mod
+  BASE^n - 1, with transforms of half the length. A transform that is used again is kept.
+- **Blocks:** the quotient is calculated in blocks, like in long division, so the inverse only has to be as long as one
+  block. `blocks_for` counts what each number of blocks costs. That matters most just above a power of 2. Measured
+  against all other numbers of blocks for 24 pairs of lengths, its choice was the best or up to 10% slower for 21 of
+  them, and 33% slower for the worst, 200 by 200 limbs.
+- **Only the quotient:** `/` leaves out the limbs of the divisor that can't matter. It calculates one more limb of the
+  quotient, and only needs the remainder if that one is within 10 of 0 or BASE. That is always so if there is no
+  remainder, so then `/` can take as long as `divmod`.
+- **Long divisor, short quotient:** the same way is faster there for short numbers too, for `/` from 10 limbs more than
+  the quotient on, and for the remainder from 20.
+- **How much faster,** with AVX2, by limbs of the divisor and the quotient. Without it, it is about the same:
+
+  | Limbs | `/` in us | times faster | `%` in us | times faster |
+  |---|---|---|---|---|
+  | 40, 40 | 3.3 | 1.5 | 4.3 | 1.2 |
+  | 100, 100 | 8.8 | 3.1 | 12.6 | 2.2 |
+  | 300, 300 | 48 | 4.9 | 64 | 3.7 |
+  | 1000, 1000 | 144 | 3.4 | 176 | 2.8 |
+  | 12000, 12000 | 2555 | 4.1 | 3171 | 3.3 |
+  | 1000, 40 | 3.5 | 32 | 17.6 | 6.5 |
+  | 500, 5000 | 445 | 14 | 538 | 12 |
+
+- **From 100 limbs on, `/` takes 2.3 to 2.7 times as long as a product** of numbers as long as the divisor. Before, that
+  was 6 to 25 times.
+- **What is left:** below 33 limbs, Knuth's algorithm takes about 6 times as long as a product, because it divides by
+  BASE after every step. And if the divisor is far longer than a quotient of more than 100 limbs, most of the time goes
+  into one product of very different lengths for the remainder. Cutting the longer factor into pieces would help all
+  products like that.
 
 ## What to speed up next
 
@@ -146,6 +180,7 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   9,000 digits (0.4159 ms) because `divmod` still uses the pre-P11 Knuth-D cutoff `m <= 500 || n - m + 1 <= 150`. At
   90,000 to 495,000 digits, `divide` takes 6.71 to 39.15 ms vs 1.07 to 4.36 ms for `multiply` (6.3 to 9.0x slower)
   because `inverse()` performs three full products per Newton step and `operator/` always computes the remainder (P11.16).
+  P11.16 changed this, see "Division".
 - **Formulas (`formula`, 15,135 sequences, plus 5,160 new FF formulas) take 14.3% of `check_native` time**, with median
   100 ms reach `n = 9,997` and P10 `n = 97`. Within `formula`, `sum`/`product` (3,620 sequences) take 37% of the time,
   `recurrence a(...)` (3,921) 32%, and other closed forms (4,696) 20%. Rational sums in `src/native/formulas.cpp` do a
