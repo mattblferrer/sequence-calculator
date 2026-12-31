@@ -66,7 +66,8 @@ the commits as "Unverified".
 - **Ready for review** means that the quick check passed: every sequence that it adds or changes matches the OEIS, and so
   does a sample of the others if it changes the code.
 - **The tests** only say whether the code works. If they are red, something is broken. They are skipped if a pull request
-  only changes Markdown files in the main folder or `docs/`. On `main`, they always run.
+  only changes Markdown files in the main folder or `docs/`. On `main`, they always run. The check "tests passed" sums them
+  up, so a ruleset only has to require that one and "ready to merge".
 
 **Merge it when it isn't a draft and everything is green,** in any order. GitHub Actions switches between draft and ready
 by itself, so don't do that by hand. To keep one a draft for another reason, leave a step for it, see below. Merging one
