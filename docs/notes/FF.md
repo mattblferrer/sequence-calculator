@@ -10,7 +10,11 @@ interrupted run goes on where it stopped:
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata FF
 python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula FF
 ```
+
+`transforms.py` goes last. It only does the sequences without a row from `formulas.py`, which deletes its rows when it runs
+again. Its own rows can use all sequences that are native, also those in the tables.
 
 ## Notes
 
@@ -183,3 +187,32 @@ python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
   | 36 | Only right for the first terms |
   | 3 | They fit, but `check_native` takes too long: the same as in P9.5.5 |
   | 3 | A082734 needs too many given terms, and A094505 and A116048 have too few to compare with |
+
+## Dirichlet convolutions, restricted growth and terms of other sequences (P9.5.7)
+
+- **About 475 of the 6,193 that were still open** have a row now, from `transforms.py FF`. About half are transforms, such as
+  `inverse_dirichlet(A252463)` and `restricted_growth(terms(1,A046523(n)),terms(1,A009194(n)))`. The others are formulas with
+  terms of other sequences, such as `A038548(A025487(n))`. `formulas.py` can't have most of these, because it only uses
+  sequences in C++.
+- **New transforms, explained in `src/native/transforms.cpp`:** `dirichlet`, `inverse_dirichlet`, `dirichlet_root` with its
+  denominators, `moebius_transform`, `restricted_growth`, `ordinal`, `plus`, `minus` and `modulo`.
+  - Those about divisors go from each d to its multiples, so they never factor n. They start at n = 1, also if the other
+    sequence has a term 0.
+  - The Dirichlet root has fractions, but 4^w c(n) is whole if n has w prime factors, so it calculates with these.
+- **`scripts/oeis_pari_lists.py` reads PARI programs that make a whole list,** with helpers such as `rgs_transform`,
+  `DirInverse` and `DirSqrt`, and functions that call themselves for the Dirichlet inverse or root. `oeis_transforms.py` reads
+  the names, such as "a(i) = a(j) => f(i) = f(j), where f(n) = [A003557(n), A048250(n)]".
+- **Fits on the terms in the entries are too optimistic here too:** a sample of 200 gave 47, so about 830 for all, but with
+  the b-files it was 472.
+- **Left out:**
+
+  | How many | Why |
+  |---|---|
+  | 2,583 | Nothing that can be read |
+  | 1,349 | Need a sequence that isn't native yet. Another run after more of NS, VS, TF and DF gives more of these |
+  | 1,168 | What can be read doesn't give the terms |
+  | 531 | Too much work, mostly for the later terms in the b-file |
+  | 80 | Only right for the first terms, or the other sequence doesn't go far enough: the parity of A359773 has a b-file to n = 100,000, and A359773 stops at 65,537 |
+  | 10 | Too few terms to compare with, a root that doesn't start with 1, or a number that isn't whole or got too large |
+
+  A063667, A120610 and A398751 stay out as in P9.5.5, because `check_native` could take too long for them.
