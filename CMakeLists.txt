@@ -60,6 +60,7 @@ add_library(engine STATIC
   src/native/expressions.cpp
   src/native/reals.cpp
   src/native/fractions.cpp
+  src/native/ratio_sums.cpp
   src/native/formula_memory.cpp
   src/native/formula_blocks.cpp
   src/native/formulas.cpp

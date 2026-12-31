@@ -1,5 +1,5 @@
-// The sums, products and other ranges in formulas, which calculate many values at once, put fractions together in halves.
-// Each is compared with a slower method, or with an identity that is known.
+// The sums, products and other ranges in formulas, which calculate many values at once, put fractions together in halves, or
+// never calculate the terms at all. Each is compared with a slower method, or with an identity that is known.
 //
 // usage: test_formula_sums [part] [parts]    runs every test, or only part 0, 1, ... of them
 
@@ -266,6 +266,48 @@ static void test_blocks() {
     CHECK_EQUAL(list.compute(300, no_limits).to_string(), term(108, 300).to_string());
 }
 
+// ---- sums without their terms ----
+
+static void test_ratios() {
+    // x+1 isn't a product, so those sums calculate all terms
+    for (const string x : {"binomial(n,k)", "binomial(n,k)^2*(-1)^k", "(2*k+1)*binomial(2*n+3*k+1,n-k)/(2*n+3*k+1)", "3^k*(-2)^(n-k)", "k!", "(n-k)!/k!",
+                           "1/k!", "(2*k)!/(k!*(k+1)!)", "binomial(n-k,k)*A000005(k+1)", "binomial(k,n-2*k)", "binomial(n+k-1,k)*binomial(n+2*k,n-3*k)/4^n",
+                           "(1/3)^k*k^3", "(k+1)^3/(k+2)^2*(2/3)^(n-k)", "-binomial(5*k,2*k)*n/3^(2*k+1)", "A000108(k)*binomial(n,k)", "A000984(n-k)*2^k",
+                           "A000108(k)*A000984(n-k)/(k+1)", "2^k*floor(n/(k+1))", "A000040(k+1)*10^k", "A008683(k+1)*n^k", "(3*k+2)!/(3^k*k!)",
+                           "binomial(3*n-3*k,n-3*k)", "binomial(n,2*k+10)*7^(-k)", "binomial(n,k)*binomial(20,k)", "((-1)^k*k!)^3", "(k!/(k+1)!)^2*2^(k*3)",
+                           "(n/2)^k*binomial(n,k)", "binomial(k+5,k)*2^(n-n)", "binomial(k,3)*2^k", "(n+k)!/(n!*k!)*(k%3)", "n!*2^n*binomial(n,k)",
+                           "(2*n-2*k)!/((n-k)!^2*(k+1))", "(-1)^(k*k)*2^k"})
+        for (const ll n : {39, 45, 100, 333})
+            for (const string first : {"0", "7"})
+                check_same("numerator(sum(k=" + first + ",n," + x + "))", "numerator(sum(k=" + first + ",n," + x + "+1)-(n+1-" + first + "))", n);
+    // long ones, by identities
+    CHECK(value_of("sum(k=0,n,binomial(n,k)^2)", 5000) == term(984, 5000).to_string());
+    CHECK(value_of("sum(k=0,n,A000108(k)*A000108(n-k))", 3000) == term(108, 3001).to_string());
+    check_same("sum(k=1,n,k*k!)", "(n+1)!-1", 5000);
+    check_same("sum(k=0,n,(-1)^k*binomial(3*n,k))", "(-1)^n*binomial(3*n-1,n)", 5000);
+    check_same("sum(k=0,3*n,binomial(n,k)*binomial(2*n,n-k))", "binomial(3*n,n)", 3000);
+    check_same("sum(k=0,n,k*2^k)", "(n-1)*2^(n+1)+2", 20000);
+    check_same("sum(k=0,n,binomial(n+k,k)/2^k)", "2^n", 3000);
+    check_same("sum(k=0,floor(n/2),binomial(n-k,k))", "F(n+1)", 10000);
+    // the terms and the numbers on the way are longer than the result
+    Limits short_ones(nullptr, 0, 400);
+    CHECK_EQUAL(formula_sequence("sum(k=0,n,(-1)^k*binomial(n,k)*binomial(n+k,k)*(-1)^n)", 0).compute(500, short_ones).to_string(), "1");
+}
+
+static void test_errors_in_ratios() {
+    CHECK(fails("sum(k=0,n,binomial(n,k)/(k-77))", 100));
+    CHECK(fails("sum(k=0,n,binomial(50,k)/(k-77))", 100));  // also where the coefficient is 0
+    CHECK(fails("sum(k=0,n,binomial(50,k)*(90-k)!)", 100, Failure::TooLarge));
+    CHECK(fails("sum(k=0,n,0^(5-k)*binomial(n,k))", 100));
+    CHECK(fails("sum(k=0,n,binomial(n,k)/binomial(50,k))", 100));
+    CHECK(fails("sum(k=0,n,2^(k/2))", 100));
+    CHECK(fails("sum(k=0,n,binomial(-n,k+1)*(n-n)/(n-n))", 100));
+    CHECK_EQUAL(value_of("sum(k=0,n,binomial(-n,k+1)*2^k)", 100), "0");
+    CHECK_EQUAL(value_of("sum(k=0,n,0^k*binomial(n,k))", 100), "1");
+    CHECK_EQUAL(value_of("sum(k=0,n,0*binomial(n,k))", 100), "0");
+    CHECK_EQUAL(value_of("sum(k=0,n,binomial(n,k)*A000040(k+1)*0)", 100), "0");
+}
+
 // A list of terms goes on from the last ones, also after an error
 static void test_lists() {
     for (const string formula : {"sum(k=0,n,k^3*2^k)", "(n+1)!*sum(k=0,n,1/(k+1))", "product(k=0,n,2*k+1)", "2^n*product(k=1,n,(2*k-1)/k)",
@@ -308,6 +350,6 @@ static void test_lists() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_fractions, test_random_formulas_1, test_random_formulas_2, test_random_formulas_3,
-                                   test_random_formulas_4, test_blocks, test_lists};
+                                   test_random_formulas_4, test_blocks, test_ratios, test_errors_in_ratios, test_lists};
     return run_part(tests, argc, argv);
 }

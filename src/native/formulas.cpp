@@ -49,8 +49,8 @@
 //
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
-// Sums, products and other ranges calculate many values at once (formula_blocks.cpp), and put fractions together in halves
-// (fractions.cpp).
+// Sums, products and other ranges calculate many values at once (formula_blocks.cpp), put fractions together in halves
+// (fractions.cpp), or don't calculate each term at all (ratio_sums.cpp).
 //
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
 // cos, tan, sinh, cosh and pi.
@@ -72,6 +72,7 @@
 #include "native/formula_blocks.hpp"
 #include "native/formula_memory.hpp"
 #include "native/fractions.hpp"
+#include "native/ratio_sums.hpp"
 #include "native/reals.hpp"
 #include "native/tools.hpp"
 #include "native/triangle_formulas.hpp"
@@ -273,6 +274,7 @@ struct Running {
     Indices with;      // what they were
     Num first, last;
     Total total;
+    ll enough_terms = 40;  // from how many terms on sum_of_ratios() may be worth it
 
     // Can it go on? If not, it starts again from "empty".
     void go_on_or_start(const Node &node, const Indices &indices, const Num &from, const Num &to, const Total &empty) {
@@ -938,6 +940,15 @@ struct Evaluation {
             running.total = total, running.last = last;
             return total;
         }
+        if (is_sum && last - running.last >= Num(running.enough_terms)) {
+            if (const optional<Fraction> next = sum_of_ratios(node, running.last + 1, last)) {
+                running.total = add_lowest(running.total, in_lowest_terms(*next, limits), limits);
+                running.last = last;
+                return running.total;
+            }
+            // Trying it takes about as long as a few of the terms, so not for each of the next sums too
+            running.enough_terms = (last - running.last).is_small() ? (last - running.last).small() / 4 * 5 : LLONG_MAX;
+        }
         SumInHalves sum;
         ProductInHalves product;
         for_range(node.parts[2], node.number, running.last + 1, last,
@@ -950,6 +961,30 @@ struct Evaluation {
         running.total = (is_sum ? add_lowest : multiply_lowest)(running.total, next, limits);
         running.last = last;
         return running.total;
+    }
+
+    // the sum without calculating each term, if ratio_sums.hpp can do that
+    optional<Fraction> sum_of_ratios(const Node &node, const Num &first, const Num &last) {
+        if (in_series || earlier || !first.is_small() || !last.is_small()) return nullopt;
+        const size_t which = (size_t)node.number.small();
+        const Indices saved = indices;
+        const auto exact_at = [&](const Node &part, ll index) {
+            indices[which] = index;
+            return exact(part);
+        };
+        const auto block = [&](const Node &part, ll from, size_t count, ll *values) {
+            return small_block(part, which, from, count, values);
+        };
+        optional<Fraction> result;
+        try {
+            result = RatioSum::find(node.parts[2], (ll)which, first.small(), last.small(),
+                                    {exact_at, block, FormulaBlock::LENGTH}, limits);
+        }
+        catch (const EvalError &error) {  // it comes again when the terms are added one by one
+            if (error.kind == Failure::Time) throw;
+        }
+        indices = saved;
+        return result;
     }
 
     // the largest or smallest value of parts[2] for an index from parts[0] to parts[1]
