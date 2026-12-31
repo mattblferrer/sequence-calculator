@@ -110,7 +110,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.4** `DF`: first table pass over the whole family (#63, #70)
   - [x] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) (#81)
   - [x] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) (#86)
-  - [ ] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) — **Standard**
+  - [x] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) (#102)
   - [ ] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff — **Standard**
   - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
   - [ ] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) — **Standard**
@@ -163,7 +163,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) (#82)
   - [x] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) (#88)
   - [x] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) (#98)
-  - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) (#100)
   - [ ] **P9.9.6** `GT`: n X k arrays with a condition on neighboring elements (15,000) — **Standard**
   - [ ] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) — **Standard**
   - [ ] **P9.9.8** `PT`: partitions with a condition on the whole partition, such as its mean, median or multiplicities (3,400) — **Standard**
@@ -287,8 +287,8 @@ Measured again after P11.13 on 100,840 native sequences (including power series 
 - [x] **P11.16** `BigInt` division: lower the Newton cutoff from 500 limbs, avoid redundant full products in `inverse()`, and add a quotient-only path in `src/num/big_integer.hpp` (#90)
 - [x] **P11.17** Power series CRT and field setup: subproduct-tree or batched Garner reconstruction and cached prime/root/SIMD tables in `src/native/modular_series.cpp` (#92)
 - [x] **P11.18** Power series infinite sums/products and equations: sparse log accumulation in `add_infinite`, fewer redundant zero-checks, and faster `solve` / `zero` in `src/native/generating_functions.cpp` (#94)
-- [ ] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp` — **Deep**
-- [ ] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` — **Deep**
+- [x] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp` (#99)
+- [x] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` (#101)
 - [ ] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions — **Standard**
 - [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
 - [ ] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse`, in `src/native/modular_series.cpp`. They take about 21% of the time of the shorter power series since P11.17 — **Deep**

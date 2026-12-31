@@ -198,6 +198,114 @@ static void test_inverse() {
     CHECK(throws<EvalError>([&] { first_terms("inverse(terms(1,n-3))", 5); }));           // below the offset
 }
 
+static void test_term_by_term() {
+    const vector<Num> b = mixed(COUNT), c = primes(COUNT);
+    vector<Num> sum, difference, rest;
+    for (int i = 0; i < COUNT; i++) {
+        sum.push_back(b[i] + c[i]);
+        difference.push_back(b[i] - c[i]);
+        Num positive = b[i];
+        while (positive < Num(0)) positive = positive + Num(7) * (Num(1) - positive);  // a multiple of 7
+        rest.push_back(positive % Num(7));
+    }
+    check_transform("plus(" + MIXED + ",A000040)", sum);
+    check_transform("minus(" + MIXED + ",A000040)", difference);
+    check_transform("modulo(" + MIXED + ",7)", rest);
+}
+
+static void test_equal_terms() {
+    // compares each n with all before it
+    const int count = 300;
+    vector<vector<ll>> values;
+    for (ll n = 1; n <= count; n++) values.push_back({(ll)divisors_of(n).size(), n % 5});
+    vector<Num> both, only_divisors, times;
+    ll used_both = 0, used = 0;
+    for (int i = 0; i < count; i++) {
+        int same_both = -1, same = -1;
+        ll so_far = 1;
+        for (int j = i - 1; j >= 0; j--) {
+            if (values[j] == values[i]) same_both = j;
+            if (values[j][0] == values[i][0]) same = j, so_far++;
+        }
+        both.push_back(same_both < 0 ? Num(++used_both) : both[same_both]);
+        only_divisors.push_back(same < 0 ? Num(++used) : only_divisors[same]);
+        times.push_back(so_far);
+    }
+    check_transform("restricted_growth(A000005,terms(1,n%5))", both);
+    check_transform("restricted_growth(A000005)", only_divisors);
+    check_transform("ordinal(A000005)", times);
+    check_transform("restricted_growth(terms(0,(-3)^(n%4+50)),terms(3,n%2))", {1, 2, 3, 4, 1, 2, 3, 4});  // more than 64 bits
+}
+
+static void test_dirichlet() {
+    const int count = 200;
+    const string signs = "terms(1,(-1)^n*(n^2-3))", large = "terms(1,(-7)^n)";  // both signs, 1 = -b(1) c(1), and long terms
+    const auto b = [](ll n) { return Num((n % 2 ? -1 : 1) * (n * n - 3)); };
+    vector<Num> c;
+    for (Num power = -7; (int)c.size() < count; power = power * -7) c.push_back(power);
+    vector<Num> expected;
+    for (ll n = 1; n <= count; n++) {
+        Num sum = 0;
+        for (ll d : divisors_of(n)) sum = sum + b(d) * c[n / d - 1];
+        expected.push_back(sum);
+    }
+    check_transform("dirichlet(" + signs + "," + large + ")", expected);
+    // mu * 1 = 1, 0, 0, ..., phi * 1 = n, and the inverse of n is n mu(n)
+    vector<Num> one(count, 0), mu, phi, n_mu;
+    one[0] = 1;
+    for (ll n = 1; n <= count; n++) {
+        ll coprime = 0, value = 1, left = n;
+        for (ll k = 1; k <= n; k++) coprime += gcd(k, n) == 1;
+        for (ll p = 2; p <= left; p++) {
+            if (left % p) continue;
+            value = left / p % p ? -value : 0;
+            while (left % p == 0) left /= p;
+        }
+        mu.push_back(value), phi.push_back(coprime), n_mu.push_back(n * value);
+    }
+    check_transform("inverse_dirichlet(terms(1,1))", mu);
+    check_transform("inverse_dirichlet(terms(1,n))", n_mu);
+    check_transform("moebius_transform(terms(1,n))", phi);
+    check_transform("inverse_dirichlet(terms(1,-1))", [&] { vector<Num> minus; for (const Num &x : mu) minus.push_back(-x); return minus; }());
+    // without a closed form: the product with the sequence itself is 1, 0, 0, ...
+    check_transform("dirichlet(inverse_dirichlet(terms(1,-n^3+2*(n>1))),terms(1,-n^3+2*(n>1)))", one);
+    CHECK(throws<EvalError>([&] { first_terms("inverse_dirichlet(terms(1,n+1))", 3, 1); }));
+    CHECK(throws<EvalError>([&] { first_terms("dirichlet(terms(1,n),terms(2,n))", 3, 1); }));
+    check_transform("moebius_transform(terms(-1,n))", phi);  // b(-1) and b(0) don't count
+    check_transform("dirichlet(terms(0,n+(n=0)*9),inverse_dirichlet(terms(-3,1)))", phi);
+}
+
+// c(1) = 1, and then 2 c(n) = b(n) - (the sum of c(d) c(n/d) for 1 < d < n), with fractions
+static void check_root(const string &text, const function<ll(ll)> &b, int count) {
+    vector<pair<ll, ll>> root{{1, 1}};
+    vector<Num> tops{1}, bottoms{1};
+    for (ll n = 2; n <= count; n++) {
+        ll top = b(n), bottom = 1;
+        for (ll d : divisors_of(n)) {
+            if (d == 1 || d == n) continue;
+            const auto [x, y] = root[d - 1];
+            const auto [z, w] = root[n / d - 1];
+            top = top * y * w - x * z * bottom, bottom *= y * w;
+            const ll common = gcd(top, bottom);
+            top /= common, bottom /= common;
+        }
+        bottom *= 2;
+        const ll common = gcd(top, bottom);
+        root.emplace_back(top / common, bottom / common);
+        tops.push_back(top / common), bottoms.push_back(bottom / common);
+    }
+    check_transform("dirichlet_root(" + text + ")", tops);
+    check_transform("dirichlet_root_denominators(" + text + ")", bottoms);
+}
+
+static void test_dirichlet_root() {
+    check_root("terms(1,1)", [](ll) { return 1; }, 300);
+    check_root("terms(1,n)", [](ll n) { return n; }, 300);
+    check_root("A000005", [](ll n) { return (ll)divisors_of(n).size(); }, 300);  // the root is 1, 1, 1, ...
+    check_root("terms(1,5*n-4*n^2)", [](ll n) { return 5 * n - 4 * n * n; }, 100);
+    CHECK(throws<EvalError>([&] { first_terms("dirichlet_root(terms(1,2*n))", 3, 1); }));
+}
+
 // The largest n of a sequence is also a limit for the ones made from it.
 static void test_largest() {
     NativeSequence squares = formula_sequence("n^2", 1);
@@ -220,11 +328,14 @@ static void test_reading() {
     CHECK(!read("sums(A000040)").from_oeis && read("A000040(n+1)-1").from_oeis);
     CHECK_EQUAL(read("sums(skip(A001037,2))").method, "Calculates the partial sums of A001037 without the first terms, this many: 2.");
     CHECK_EQUAL(read("positions(terms(1,n^2),4)").method, "Calculates the positions of 4 in the numbers n^2 from n = 1 on.");
+    CHECK_EQUAL(read("restricted_growth(A000005,A000010)").method, "Calculates a number for each n that is the same as for an earlier "
+                "n if these are the same: A000005; A000010. New numbers are 1, 2, 3, ... in order.");
     CHECK(is_transform("sums(A000040)") && is_transform("A000040") && !is_transform("A000040(n)") && !is_transform("n+1"));
     CHECK(!is_transform("floor(n/2)") && !is_transform("sums(A000040)+sums(A000045)"));
     for (const string wrong : {"sums(A000040,A000040)", "sums(3)", "sums()", "every(A000040,2)", "every(A000040,0,1)", "skip(A000040,-1)",
                                "differences(A000040,99)", "sums(sums(A000040)", "sums(prime)", "sums(n+1)", "terms(1)", "terms(n,1)",
-                               "sums(terms(1,a(n-1)+1))", "shifted_by_binomial()", "records(A000040)+1", "convolution(A000040)", "sums(A00004)"})
+                               "sums(terms(1,a(n-1)+1))", "shifted_by_binomial()", "records(A000040)+1", "convolution(A000040)", "sums(A00004)",
+                               "restricted_growth()", "restricted_growth(A000040,3)", "modulo(A000040,0)", "dirichlet(A000040)"})
         CHECK(throws<runtime_error>([&] { read(wrong); }));
     CHECK(throws<runtime_error>([&] { transform_sequence("sums(A000040)", 1, {5}, find_native); }));  // first terms are for formulas
     // a sequence that isn't there is only a problem when it is needed
@@ -408,7 +519,7 @@ static void test_eta_product() {
 
 int main(int argc, char **argv) {
     return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_shifted, test_searches, test_inverse,
-                     test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
+                     test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
                      test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
                     argc, argv);
 }
