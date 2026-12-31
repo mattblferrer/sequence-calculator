@@ -120,7 +120,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.5.14** `FF`: a table for sums, counts and products over the divisors of n, also with a condition (3,500) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) (#64)
-  - [ ] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) — **Standard**
+  - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
   - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k (4,600) — **Standard**
   - [ ] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (ECPP or APR-CL), and run `primes.py PS` again, so that A004051 and the searches with the status `unproven` become Native. Until then, they stay Unproven — **Deep**

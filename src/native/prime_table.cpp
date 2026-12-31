@@ -13,7 +13,7 @@
 //   form <where> <d> <c> ...    the primes (c0 x^e + c1 x^(e-1) y + ... + ce y^e) / d. The form has to be positive, and
 //                               "where" is all, nonneg or pos: x and y can be any whole numbers, only >= 0, or only > 0
 //   digits <b> <d> ...          the primes that only have the digits d in base b
-//   terms <A-number>            the primes in an increasing sequence that is native; p is its term for n = k
+//   terms <A-number>            the primes in an increasing sequence that is native, also in a table; p is its term for n = k
 //
 // Then there can be conditions. Formulas have p, and also k where the source has one, and all that formulas.cpp knows:
 //   mod <m> <r> ...             p is one of the r mod m
@@ -42,6 +42,7 @@
 
 #include "native/prime_sieve.hpp"
 #include "native/tools.hpp"
+#include "num/a_number.hpp"
 #include "num/big_math.hpp"
 
 namespace {
@@ -57,6 +58,7 @@ struct Search {
     string formula;  // for the terms; empty if they are p
     ll largest = 300000;
     bool all_primes = false, only_primes = true, unproven = false;
+    vector<int> sources = {};  // the other sequences that it needs
 };
 
 // ---- reading ----
@@ -304,11 +306,15 @@ Source values_of(const string &text, bool unproven) {
     };
 }
 
-Source primes_in(const string &name, bool unproven) {
+int read_a_number(const string &name) {
     if (name.size() != 7 || name[0] != 'A') throw runtime_error("terms needs an A-number");
-    const NativeSequence *sequence = find_native((int)read_ll(name.substr(1)));
-    if (!sequence) throw runtime_error(name + " isn't native");
-    return [sequence, unproven](const Take &take, Limits &limits) {
+    return (int)read_ll(name.substr(1));
+}
+
+Source primes_in(int id, const FindSequence &find, bool unproven) {
+    return [=](const Take &take, Limits &limits) {
+        const NativeSequence *sequence = find(id);  // only now, because its table may be read later than this one
+        if (!sequence) throw EvalError(Failure::NotAvailable, "it needs " + a_number(id));
         const ll first = sequence->offset, end = sequence->largest.value_or(LLONG_MAX);
         const ComputeOne one = compute_several(*sequence);
         Num before = -1;
@@ -391,6 +397,10 @@ public:
             of_x = min({of_x, beside, above / most});
             of_y = min({of_y, above, beside / most});
         }
+        if (degree == 2) {  // the steps are too large for x^2 + 18480 y^2, but a x^2 + b xy + c y^2 has its exact minimum
+            const double rest = 4.0 * (double)c[0] * (double)c[2] - (double)c[1] * (double)c[1];  // below 4 * 10^12, so exact
+            if (c[0] > 0 && rest > 0) of_x = max(of_x, rest / (4.0 * (double)c[2])), of_y = max(of_y, rest / (4.0 * (double)c[0]));
+        }
         return {max(of_x, 0.0), max(of_y, 0.0)};
     }
 
@@ -446,14 +456,17 @@ Source primes_of_form(const string &text, bool unproven) {
     };
 }
 
-void read_source(const Part &part, Search &search) {
+void read_source(const Part &part, const FindSequence &find, Search &search) {
     if (part.name == "primes") search.source = all_primes, search.all_primes = true;
     else if (part.name == "numbers") search.source = all_numbers, search.only_primes = false;
     else if (part.name == "made") search.source = numbers_made_of(part.numbers(2)), search.largest = 1000000, search.only_primes = false;
     else if (part.name == "values") search.source = values_of(part.text, search.unproven);
     else if (part.name == "form") search.source = primes_of_form(part.text, search.unproven), search.largest = 100000;
     else if (part.name == "digits") search.source = primes_with_digits(part.numbers(2), search.unproven), search.largest = 100000;
-    else if (part.name == "terms") search.source = primes_in(part.text, search.unproven), search.largest = 100000;
+    else if (part.name == "terms") {
+        search.sources = {read_a_number(part.text)};
+        search.source = primes_in(search.sources[0], find, search.unproven), search.largest = 100000;
+    }
     else throw runtime_error("unknown source " + part.name);
 }
 
@@ -493,12 +506,12 @@ string method_text(const vector<Part> &parts, const Search &search) {
 
 }  // namespace
 
-NativeSequence read_prime_search(const TableRow &row) {
+NativeSequence read_prime_search(const TableRow &row, const FindSequence &find) {
     if (!row.status.empty() && row.status != "unproven") throw runtime_error("the status of a search is unproven or empty");
     const vector<Part> parts = read_parts(row.formula);
     auto search = make_shared<Search>();
     search->unproven = row.status == "unproven";
-    read_source(parts[0], *search);
+    read_source(parts[0], find, *search);
     bool only_residues = true;  // then more primes are practical
     optional<ll> last;
     for (size_t i = 1; i < parts.size(); i++) {
@@ -519,6 +532,7 @@ NativeSequence read_prime_search(const TableRow &row) {
     sequence.largest = last.value_or(offset - 1 + search->largest);
     if (*sequence.largest < offset) throw runtime_error("the largest n is too small");
     sequence.proven = !search->unproven;
+    sequence.sources = search->sources;
     sequence.list = [=](ll n, Limits &limits) { return run(*search, give, n - offset + 1, true, limits); };
     if (search->all_primes && search->conditions.empty()) {  // a function of the n-th prime
         if (!last) sequence.largest = 100000000000;

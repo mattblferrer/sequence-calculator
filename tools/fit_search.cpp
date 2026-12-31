@@ -1,0 +1,197 @@
+// fit_search: finds out which of the searches suggested for a sequence gives all of its known terms, whether it needs the
+// status "unproven", and up to which n it is practical. For scripts/primes.py.
+//
+// usage: fit_search DIR < suggestions
+//
+// Other sequences that a search needs, such as "terms A002113", can be in DIR/tables. Each line is about one sequence, with
+// tabs in between: its A-number, the offset, the terms with spaces in between, and one or more searches in the language of
+// src/native/prime_table.cpp. The first one that gives all terms is taken.
+//
+// The answer has the same order:
+//     A000353<tab>fits<tab><tab><tab>primes; mod 40 7 19 23; prime (p-1)/2      the status, the largest n, and the search
+//     A000001<tab>none<tab>the reason for each search, with tabs in between
+// The largest n is empty if the one that prime_table.cpp gives to such a search is practical.
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <thread>
+
+#include "engine/engine.hpp"
+#include "native/native.hpp"
+#include "num/a_number.hpp"
+
+// Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
+static constexpr double WORK_AT_LARGEST = 5e9, WORK_FOR_KNOWN_TERMS = 1e10, WORK_FOR_FIRST_TERMS = 5e9;
+static constexpr double WORK_TO_MEASURE = 1e8;  // above this, the work for a larger n is estimated
+static constexpr double MOST_MEASURED = 5e8;    // the next n takes more only if the work grows very fast, so it ends there
+static constexpr double SPARE_WORK = 1.2;       // the estimate is multiplied by this
+static constexpr size_t FIRST_TERMS = 12;       // enough to tell quickly that most wrong searches are wrong
+static constexpr ll LARGEST_LIST = 1000000;     // a list of more terms isn't measured
+
+struct Sequence {
+    int id;
+    ll offset;
+    vector<Num> terms;
+    vector<string> searches;
+    string answer;
+};
+
+static Sequence read_line(const string &line) {
+    vector<string> fields;
+    istringstream items(line);
+    for (string item; getline(items, item, '\t');) fields.push_back(item);
+    if (fields.size() < 4 || fields[0].size() != 7) throw runtime_error("bad line: " + line.substr(0, 80));
+    return {stoi(fields[0].substr(1)), stoll(fields[1]), read_numbers(fields[2]), {fields.begin() + 3, fields.end()}, ""};
+}
+
+// Calls the function with limits on the work and the digits.
+template <class Function>
+static auto limited(double most_work, Function function) {
+    const Limits *self = nullptr;
+    Limits limits([&self] { return self ? (double)self->work() : 0; }, most_work, 1000000);
+    self = &limits;
+    return function(limits);
+}
+
+static void read_tables(Engine &engine, const filesystem::path &tables) {
+    if (!filesystem::is_directory(tables)) return;
+    for (const auto &file : filesystem::directory_iterator(tables)) {
+        ostringstream text;
+        text << ifstream(file.path(), ios::binary).rdbuf();
+        engine.add_file("tables/" + file.path().filename().string(), text.str());
+    }
+}
+
+// Does it give the first terms, as many as there should be?
+static void check_first(const NativeSequence &search, const vector<Num> &terms, size_t count, double most_work) {
+    const vector<Num> found = limited(most_work, [&](Limits &limits) { return search.list(search.offset + (ll)count - 1, limits); });
+    for (size_t i = 0; i < count; i++)
+        if (found.at(i) != terms[i]) throw runtime_error("wrong at n = " + to_string(search.offset + (ll)i));
+}
+
+static double work_for(const NativeSequence &search, ll count, double most_work) {
+    return limited(most_work, [&](Limits &limits) {
+        search.list(search.offset + count - 1, limits);
+        return (double)limits.work();
+    });
+}
+
+// How many terms are practical: all that the search may give, or a number such as 20, 30, 50, 70, 100, 150, but at least
+// the known ones. Below 20, it can be any. The work is measured for a few terms, and for more, it is taken to grow like a power of their number.
+static ll practical_count(const NativeSequence &search, ll known, ll most) {
+    ll good = min(known, most);
+    double work = 0;
+    vector<pair<ll, double>> measured;  // the number of terms and the work for them
+    try {
+        work = work_for(search, good, WORK_AT_LARGEST);
+    }
+    catch (const EvalError &) {
+        return good;
+    }
+    const auto next_step = [most](ll count) {
+        if (count < 20) return min(most, count + 1);
+        for (ll power = 1;; power *= 10)
+            for (ll digits : {10, 15, 20, 30, 50, 70})
+                if (digits * power > count) return min(most, digits * power);
+    };
+    while (good < most && work < WORK_TO_MEASURE && good < LARGEST_LIST) {
+        const ll next = next_step(good);
+        try {
+            const double latest = work_for(search, next, MOST_MEASURED);
+            measured.push_back({good, work});
+            work = latest, good = next;
+        }
+        catch (const EvalError &error) {
+            if (error.kind == Failure::Time) return good;
+            // A number is too large for a proof, or for the calculator. The last n before it, which may be close
+            for (ll bad = next; bad - good > 1;) {
+                const ll middle = good + (bad - good) / 2;
+                try {
+                    work_for(search, middle, MOST_MEASURED);
+                    good = middle;
+                }
+                catch (const EvalError &) {
+                    bad = middle;
+                }
+            }
+            return good;
+        }
+    }
+    double power = 1;
+    if (!measured.empty()) {  // since there were half as many terms, because the steps between single ones can differ a lot
+        auto [count, less] = measured[0];
+        for (const auto &[some, work_for_some] : measured)
+            if (2 * some <= good) count = some, less = work_for_some;
+        power = max(1.0, log(work / less) / log((double)good / (double)count));
+    }
+    const double from = (double)good;
+    while (good < most) {
+        const ll next = next_step(good);
+        if (SPARE_WORK * work * pow((double)next / from, power) > WORK_AT_LARGEST) break;
+        good = next;
+    }
+    return good;
+}
+
+static string try_search(const Engine &engine, const Sequence &sequence, const string &text, const string &status) {
+    const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + ",prime," + status + ",,,\"" + text + "\"";
+    const NativeSequence search = read_table_row(row, [&](int id) { return engine.sequence(id); });
+    for (int source : search.sources) {
+        if (!engine.sequence(source)) throw runtime_error("needs " + a_number(source));
+        for (const NativeSequence *needed : engine.calculated_from(source))
+            for (int other : needed->sources)
+                if (!engine.sequence(other)) throw runtime_error("needs " + a_number(other));
+    }
+    const ll known = (ll)sequence.terms.size(), most = *search.largest - search.offset + 1;
+    if (known > most) throw runtime_error("the b-file goes further than such a search");
+    check_first(search, sequence.terms, min(sequence.terms.size(), FIRST_TERMS), WORK_FOR_FIRST_TERMS);
+    check_first(search, sequence.terms, sequence.terms.size(), WORK_FOR_KNOWN_TERMS);
+    // a function of the n-th prime alone, such as its square, has no loop
+    const ll practical = search.slow_alone ? practical_count(search, known, most) : most;
+    return "fits\t" + status + "\t" + (practical < most ? to_string(search.offset + practical - 1) : "") + "\t" + text;
+}
+
+static string answer_for(const Engine &engine, const Sequence &sequence) {
+    string reasons;
+    for (const string &text : sequence.searches)
+        for (const string status : {"", "unproven"}) {
+            try {
+                return try_search(engine, sequence, text, status);
+            }
+            catch (const EvalError &error) {
+                // the same search, but nothing proves that its terms are prime
+                if (string(error.what()).find("proves that it is prime") != string::npos && status.empty()) continue;
+                reasons += "\t" + (error.kind == Failure::Time ? "too much work" : string(error.what()));
+            }
+            catch (const exception &error) {
+                reasons += "\t" + string(error.what());
+            }
+            break;
+        }
+    return "none" + reasons;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        cerr << "usage: fit_search DIR < suggestions\n";
+        return 2;
+    }
+    ios::sync_with_stdio(false);
+    Engine engine;
+    read_tables(engine, filesystem::path(argv[1]) / "tables");
+    vector<Sequence> sequences;
+    for (string line; getline(cin, line);) sequences.push_back(read_line(line));
+    atomic<size_t> next = 0;
+    vector<thread> workers;
+    for (int i = 0; i < max(1, (int)thread::hardware_concurrency()); i++)
+        workers.emplace_back([&] {
+            for (size_t at; (at = next++) < sequences.size();) sequences[at].answer = answer_for(engine, sequences[at]);
+        });
+    for (thread &worker : workers) worker.join();
+    for (const Sequence &sequence : sequences) cout << a_number(sequence.id) << "\t" << sequence.answer << "\n";
+}
