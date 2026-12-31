@@ -1,6 +1,8 @@
 // Triangles read by rows: finds the row and column of the n-th entry, then computes that entry alone. And sums of rows.
 
+#include <algorithm>
 #include <cmath>
+#include <map>
 #include <numeric>
 
 #include "native/tools.hpp"
@@ -302,7 +304,7 @@ static Num diagonal_denominators(const Num &n, Limits &limits) {
 vector<NativeSequence> triangles() {
     static const string FRACTIONS =
      "Adds up Euler's phi to find the denominator, then the numerators that have no common divisor with it.";
-    return {
+    vector<NativeSequence> all{
         {7318, 0, HUGE_ROWS, pascal, "Finds the row and column, then computes that binomial coefficient."},
         {8279, 0, HUGE_ROWS, falling_factorial,
          "Finds the row and column, then multiplies that many numbers down from the row."},
@@ -347,4 +349,15 @@ vector<NativeSequence> triangles() {
         {20652, 1, 99999999999999, diagonal_numerators, FRACTIONS},
         {20653, 1, 99999999999999, diagonal_denominators, FRACTIONS},
     };
+    // so that others can use their entries
+    static const map<string, vector<int>> LAYOUTS{
+        {"rows 0 0 n", {7318, 8279, 48993, 48994, 49310, 53120, 84938}},
+        {"rows 1 1 n", {1263, 2260, 4736, 8275, 8277, 8284, 8292, 51731}},
+        {"rows 0 0 2*n", {27907}},
+        {"down 0 0", {48720}},
+    };
+    for (NativeSequence &sequence : all)
+        for (const auto &[layout, ids] : LAYOUTS)
+            if (find(ids.begin(), ids.end(), sequence.id) != ids.end()) sequence.layout = layout;
+    return all;
 }

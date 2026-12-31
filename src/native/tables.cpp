@@ -68,7 +68,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "transform") sequence = read_transform(row, find);
         else if (kind == "prime") sequence = read_prime_search(row, find);
         else if (kind == "number") sequence = read_number_search(row);
-        else if (kind == "triangle") sequence = read_triangle(row);
+        else if (kind == "triangle") sequence = read_triangle(row, find);
         else if (kind == "partition") sequence = read_partition(row);
         else if (kind == "walk") sequence = read_walk(row);
         else if (kind == "value") sequence = read_value_search(row);

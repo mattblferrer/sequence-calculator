@@ -44,9 +44,9 @@ add_test_in_parts(number_table 10)
 add_test_in_parts(number_sequences 16)
 add_test_in_parts(prime_sequences 17)
 add_test_in_parts(value_sequences 15)
-add_test_in_parts(triangles 19)
+add_test_in_parts(triangles 20)
 add_test_in_parts(partitions 16)
-add_test_in_parts(walks 33)
+add_test_in_parts(walks 34)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)
@@ -102,6 +102,8 @@ add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_series.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+add_test(NAME oeis_triangle_relations COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_relations.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 add_test(NAME oeis_triangle_pairs COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_pairs.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
@@ -124,6 +126,7 @@ add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
+add_test(NAME walks_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_walks.py)
 
 add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)

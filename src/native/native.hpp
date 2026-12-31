@@ -30,6 +30,7 @@ struct NativeSequence {
     bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
     // makes a function like "compute" that remembers what the next terms can use, for several of them; or empty
     function<ComputeOne()> remembering = {};
+    string layout = {};  // for a triangle or an array, which n and k the terms have: see triangle_formulas.hpp
     vector<int> sources = {};  // the sequences that it is calculated from, if they can be in a table: see transforms.cpp
 };
 
@@ -148,9 +149,11 @@ NativeSequence transform_sequence(const string &text, ll offset, const vector<Nu
 NativeSequence read_transform(const TableRow &row, const FindSequence &find);
 
 // triangle_formulas.cpp
-NativeSequence read_triangle(const TableRow &row);
+NativeSequence read_triangle(const TableRow &row, const FindSequence &find = find_native);
 // first: the entries that the formula doesn't give, such as the top one. See triangle_formulas.hpp for the two texts.
-NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {});
+// find: for the terms and entries of other sequences in them, such as A007318(n,k).
+NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {},
+                                 const FindSequence &find = find_native);
 
 // partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3"
 NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
