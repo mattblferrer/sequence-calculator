@@ -76,7 +76,9 @@ def test_rows(tool, seqcalc):
     comma = lambda terms: terms.replace(" ", ",")
     sums = list(map(int, SIGMA_SUMS.split()))
     twice = [sum(sums[:i + 1]) for i in range(len(sums))]
+    thrice = [sum(twice[:i + 1]) for i in range(len(twice))]
     entries = [
+        (900000, entry("Partial sums of A900001.", 1, ",".join(map(str, thrice)), 900000)),  # has to wait for two rounds
         (900001, entry("Partial sums of A900002.", 1, ",".join(map(str, twice)), 900001)),  # needs the next one
         (900002, entry("Partial sums of A000203.", 1, comma(SIGMA_SUMS), 900002)),
         (900003, entry("a(n) = A000203(n) + 1.", 1, "7," + ",".join(str(b - a + 1) for a, b in zip(sums, sums[1:])), 900003)),
@@ -96,7 +98,7 @@ def test_rows(tool, seqcalc):
         (output / "900.csv").write_text(header + "A900002,1,transform,,5,,sums(A000005)\n" + other, encoding="utf-8")
         lines, left_out = transforms.rows_for(tool, output, entries)
         rows = {f"A{id:06}": line.rstrip().split(",", 3)[3] for id, line in lines}
-        assert set(rows) == {"A900001", "A900002", "A900003", "A900008"}, rows
+        assert set(rows) == {"A900000", "A900001", "A900002", "A900003", "A900008"}, rows
         assert rows["A900001"].endswith(",,sums(A900002)") and rows["A900002"].endswith(",,sums(A000203)")
         assert rows["A900003"].endswith(",7,A000203(n)+1"), rows  # its first term is another one
         assert int(rows["A900002"].split(",")[1]) >= 10000
@@ -115,7 +117,7 @@ def test_rows(tool, seqcalc):
         assert terms("A900001", 60) == [sum(sum(sigma[:k]) for k in range(1, n + 1)) for n in range(1, 61)]
         assert terms("A900003", 100) == [7] + [s + 1 for s in sigma[1:]]
         # once more, for one of them: the same row, and nothing is there twice
-        assert transforms.rows_for(tool, output, entries[2:3])[0][0] in lines
+        assert transforms.rows_for(tool, output, entries[3:4])[0][0] in lines
         assert (output / "900.csv").read_text(encoding="utf-8") == table
 
 

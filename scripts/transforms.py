@@ -88,21 +88,20 @@ def line_for(id, offset, terms, answer):
 
 def rows_for(tool, output, entries):
     """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
-    left_out, lines = {}, []
-    questions = [(id, *known_terms(id, text), suggestions(id, text)) for id, text in entries]
-    ids = {id for id, _ in entries}
-    write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in ids)
-    while questions:
-        answers = fit(tool, output, questions)
-        new = [line_for(id, offset, terms, answers[id]) for id, offset, terms, _ in questions if answers[id][0] == "fits"]
-        lines += new
-        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
-        found = {id for id, _ in new}
-        left_out.update({id: why_not(answer) for id, answer in answers.items() if id not in found})
-        # another try for those that needed one of these
-        questions = [question for question in questions if question[0] not in found
-                     and any(match and int(match[1]) in found for match in map(NEEDS.match, answers[question[0]]))]
-    return lines, {id: why for id, why in left_out.items() if id not in {id for id, _ in lines}}
+    lines, answers = [], {}
+    questions = {id: (id, *known_terms(id, text), suggestions(id, text)) for id, text in entries}
+    write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in questions)
+    found, next_ones = set(), list(questions.values())
+    while next_ones:
+        answers.update(fit(tool, output, next_ones))
+        new = {id for id, *_ in next_ones if answers[id][0] == "fits"}
+        lines += [line_for(id, *questions[id][1:3], answers[id]) for id in sorted(new)]
+        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in questions)
+        found |= new
+        # another try for all that need one of these, also if they had to wait for more than one round
+        next_ones = [question for id, question in questions.items() if id not in found
+                     and any(match and int(match[1]) in new for match in map(NEEDS.match, answers[id]))]
+    return lines, {id: why_not(answer) for id, answer in answers.items() if id not in found}
 
 
 def main():
