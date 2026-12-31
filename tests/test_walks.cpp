@@ -681,6 +681,144 @@ void test_independent_sets() {
     }
 }
 
+// ---- paths in graphs, one edge after the other ----
+
+// Cycles in a graph with the points 0, 1, ..., by their number of edges, up to "longest". The edges have to be sorted, so that
+// all edges of a point come before those that are only between later ones; "stays" is a point that all others can be joined to.
+// If "all" is set, they have to visit every point, and otherwise have the first edge. For each set of edges so far, only
+// what is at the other end of each part matters (Knuth's algorithm Simpath).
+vector<Mod> cycles(int points, const vector<pair<int, int>> &edges, bool all, int longest) {
+    constexpr int INSIDE = -1;
+    using State = vector<int>;  // for each point from "first" on, up to "seen", then the point that stays
+    vector<int> last_edge(points);
+    for (size_t e = 0; e < edges.size(); e++) last_edge[edges[e].first] = last_edge[edges[e].second] = (int)e;
+    const int stays = points - 1;
+    vector<Mod> result(longest + 1);
+    map<State, vector<Mod>> states;
+    vector<Mod> one(longest + 1);
+    one[0] = 1;
+    states[{stays}] = one;
+    int first = 0, seen = 0;  // the state has the points first, ..., seen - 1
+    for (size_t e = 0; e < edges.size(); e++) {
+        const int a = min(edges[e].first, edges[e].second), b = max(edges[e].first, edges[e].second);
+        const int need = b == stays ? a : b;
+        map<State, vector<Mod>> next;
+        const int old_first = first, old_seen = seen;
+        seen = max(seen, need + 1);
+        int leaving = first;
+        while (leaving < seen && last_edge[leaving] <= (int)e) leaving++;
+        first = leaving;
+        for (const auto &[state, counts] : states) {
+            State wide(state.begin(), state.end() - 1);
+            for (int v = old_seen; v < seen; v++) wide.push_back(v);
+            wide.push_back(state.back());
+            auto mate = [&](State &s, int v) -> int & { return v == stays ? s.back() : s[v - old_first]; };
+            auto keep = [&](const State &s, int more) {
+                for (int v = old_first; v < first; v++) {  // the points that leave
+                    const int m = s[v - old_first];
+                    if (m != INSIDE && (m != v || all)) return;
+                }
+                auto &to = next.try_emplace(State(s.begin() + (first - old_first), s.end()), longest + 1).first->second;
+                for (int i = 0; i + more <= longest; i++) to[i + more] += counts[i];
+            };
+            if (all || e > 0) keep(wide, 0);
+            const int end_a = mate(wide, a), end_b = mate(wide, b);
+            if (end_a == INSIDE || end_b == INSIDE) continue;
+            if (end_a == b) {  // closes a cycle
+                bool complete = !all || seen == stays;
+                for (int v = old_first; v <= seen; v++) {
+                    const int u = v == seen ? stays : v, m = mate(wide, u);
+                    if (u != a && u != b && m != INSIDE && (m != u || all)) complete = false;
+                }
+                if (complete)
+                    for (int i = 0; i < longest; i++) result[i + 1] += counts[i];
+                continue;
+            }
+            State joined = wide;
+            if (end_a != a) mate(joined, a) = INSIDE;
+            if (end_b != b) mate(joined, b) = INSIDE;
+            mate(joined, end_a) = end_b;
+            mate(joined, end_b) = end_a;
+            keep(joined, 1);
+        }
+        states = std::move(next);
+    }
+    return result;
+}
+
+struct Strip {
+    int id, points;
+    vector<pair<int, int>> edges;
+    ll far;  // further than the b-file, or than the entry
+};
+const vector<Strip> STRIPS{
+    {3685, 3, {{0, 1}, {1, 2}}, 510},
+    {3732, 5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0}}, 60},
+    {3744, 5, {{0, 1}, {0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 4}, {2, 3}, {2, 4}}, 105},
+    {3760, 4, {{0, 1}, {1, 2}, {2, 0}, {0, 3}}, 100},
+    {3766, 4, {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}}, 100},
+    {3778, 5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}}, 210},
+};
+
+// The edges of G x P_n, with one more point that is joined to all others, so that a cycle through it is a path without it
+vector<pair<int, int>> strip_edges(int points, const vector<pair<int, int>> &edges, int layers) {
+    vector<pair<int, int>> result;
+    for (int layer = 0; layer < layers; layer++) {
+        for (const auto &[a, b] : edges) result.push_back({layer * points + a, layer * points + b});
+        for (int v = 0; v < points; v++) {
+            result.push_back({layer * points + v, layers * points});
+            if (layer + 1 < layers) result.push_back({layer * points + v, (layer + 1) * points + v});
+        }
+    }
+    return result;
+}
+
+void test_hamiltonian_paths() {
+    for (const auto &[id, points, edges, far] : STRIPS)
+        check_function(id, 12 / points, [&, points = points](ll n) {  // one by one
+            const int size = points * (int)n;
+            vector<vector<int>> next(size);
+            for (const auto &[a, b] : strip_edges(points, edges, (int)n))
+                if (b < size) next[a].push_back(b), next[b].push_back(a);
+            vector<char> seen(size);
+            ll count = 0;
+            function<void(int, int)> walk = [&](int v, int steps) {
+                if (steps == size) {
+                    count++;
+                    return;
+                }
+                seen[v] = 1;
+                for (int u : next[v])
+                    if (!seen[u]) walk(u, steps + 1);
+                seen[v] = 0;
+            };
+            for (int v = 0; v < size; v++) walk(v, 1);
+            return Num(count / 2);  // without a direction
+        });
+}
+
+template <int WHICH> void test_strip() {
+    const auto &[id, points, edges, far] = STRIPS[WHICH];
+    for (ll n : {1LL, 2LL, 7LL, far}) {
+        const int size = points * (int)n + 1;
+        const vector<Mod> counts = cycles(size, strip_edges(points, edges, (int)n), true, size);
+        CHECK_EQUAL(Mod((term(id, n) % Num(P)).small()).v, counts[size].v);
+    }
+}
+
+void test_walks_in_a_strip() {
+    constexpr int LAST = 42;  // steps, in a part of the strip that they can't leave
+    const int layers = 2 * LAST + 1, size = 3 * layers + 1, start = 3 * LAST + 1;
+    vector<pair<int, int>> edges = strip_edges(3, {{0, 1}, {1, 2}}, layers);
+    // The edge from the start to the extra point comes first. Then a cycle with it is a walk from the start to somewhere else.
+    erase(edges, pair{start, size - 1});
+    edges.insert(edges.begin(), {start, size - 1});
+    vector<Mod> counts = cycles(size, edges, false, LAST + 2);
+    vector<Mod> expected{1};
+    for (int n = 1; n <= LAST; n++) expected.push_back(counts[n + 2]);
+    check_modulo(7825, expected);
+}
+
 // ---- cycles without the edges of a path ----
 
 void test_cycles_without_a_path() {
@@ -930,6 +1068,14 @@ int main(int argc, char **argv) {
                                    test_unicursal_maps,
                                    test_compositions,
                                    test_independent_sets,
+                                   test_hamiltonian_paths,
+                                   test_strip<0>,
+                                   test_strip<1>,
+                                   test_strip<2>,
+                                   test_strip<3>,
+                                   test_strip<4>,
+                                   test_strip<5>,
+                                   test_walks_in_a_strip,
                                    test_cycles_without_a_path,
                                    test_networks,
                                    test_rules,

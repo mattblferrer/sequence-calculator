@@ -1,5 +1,5 @@
 // The sequences of WL-1: walks and paths, https://oeis.org/A... Most are rows of a table for a
-// method from another file: the walks of walks.cpp, formulas, generating functions
+// method from another file: the walks of walks.cpp, the paths in strips of strip_paths.cpp, formulas, generating functions
 // and linear recurrences. A formula is used where it gets further than the walks themselves. tests/test_walks.cpp compares
 // all of them with walks that are counted directly.
 
@@ -271,6 +271,23 @@ private:
     vector<vector<BigInt>> p;
 };
 
+// ---- Hamiltonian paths in G x P_n ----
+
+// Faase, "On the number of specific spanning subgraphs of the graphs G x P_n", Ars Combin. 49 (1998), 129. The names of the
+// small graphs are his: O_5 is the complete graph with 5 points without one edge, D_4 a triangle with a fourth point joined
+// to one of its corners, and W_4 the complete graph with 4 points without one edge.
+vector<NativeSequence> paths_in_strips() {
+    return {
+        hamiltonian_path_sequence(3685, 5000, 3, {{0, 1}, {1, 2}}, "P_3"),
+        hamiltonian_path_sequence(3732, 3000, 5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0}}, "C_5"),
+        hamiltonian_path_sequence(3744, 2000, 5, {{0, 1}, {0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 4}, {2, 3}, {2, 4}}, "O_5"),
+        hamiltonian_path_sequence(3760, 5000, 4, {{0, 1}, {1, 2}, {2, 0}, {0, 3}}, "D_4"),
+        hamiltonian_path_sequence(3766, 5000, 4, {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}}, "W_4"),
+        hamiltonian_path_sequence(3778, 3000, 5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}}, "P_5"),
+        strip_walk_sequence(7825, 500, 3, {{0, 1}, {1, 2}}, 1, "a grid of width 3 without ends, from a point in the middle"),
+    };
+}
+
 }  // namespace
 
 vector<NativeSequence> walk_table() {
@@ -284,7 +301,7 @@ vector<NativeSequence> walk_table() {
     for (const GeneratingFunction &row : SERIES) all.push_back(from_generating_function(row));
     for (const GeneratingFunction &row : knight_paths()) all.push_back(from_generating_function(row));
     for (const auto &[id, offset, largest, rule] : WALKS) all.push_back(walk_sequence(id, offset, largest, rule));
-    for (auto more : {independent_sets})
+    for (auto more : {independent_sets, paths_in_strips})
         for (NativeSequence &sequence : more()) all.push_back(std::move(sequence));
     all.push_back(from_list(6184, 0, 500, cycles_without_path,
                             "Counts the cycles in the complete graph by inclusion and exclusion over the edges of the path."));
