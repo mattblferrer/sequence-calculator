@@ -191,6 +191,7 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   43.9 s per 100 sequences (10x slower per sequence, due to `O(D^2)` Borwein loops in `constants.cpp` and `std::map`
   lookups in `Powers::sum` in `zeta_functions.cpp`), and `gamma`/`Gamma` (1,151 sequences) take 11.5 s per 100 sequences
   (incomplete gamma series with about `6.26 * D` terms even for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)`) (P11.20).
+  P11.20 changed all three, see "Zeta and Gamma".
 - **Remaining families (`triangle` 4.8%, `compiled-in` 4.1%, `digit` 3.1%, `multiplicative` 2.6%, `automaton` 1.2%,
   `transform` 0.2%, `prime` 0.1%)** have two concentrated bottlenecks plus one upcoming one: `digit` `map` (310 sequences)
   accounts for ~47.6 s of ~55 s in `digit` due to per-term `std::vector<long long>` allocations in
@@ -251,6 +252,41 @@ P11.18 changed how `generating_functions.cpp` solves equations and adds up long 
 - **The largest n in the tables didn't change.** Most equations stop at n = 100 to 300, and could go further now.
 - **What is still slow:** sums of products that are different for each n, such as A194017, and rows with an `N`, which need
   another series for each term, such as A322233.
+
+## Zeta and Gamma
+
+P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` calculate these. D is the number of digits.
+
+- **zeta(2k)** is a Bernoulli number times a power of pi. Its denominator is known (von Staudt and Clausen), so a few digits
+  from the product over the primes are enough to know the numerator.
+- **zeta(3), zeta(5), zeta(7), ...** have a series with 3 digits from each term, like the one of Amdeberhan and Zeilberger for
+  zeta(3), but its terms are polynomials in a variable, and the coefficients are the zeta values. It is added up by binary
+  splitting. If s mod 4 is 3, half of the coefficients are 0, so zeta(7) doesn't take much longer than zeta(5).
+- **The alternating series stays** where it is faster: few digits, or a larger s. Its powers now only need divisions by short
+  numbers. For very large s, it is the product over the primes.
+- **Gamma(k/12)** comes from Gamma(1/3) and Gamma(1/4), and these from arithmetic-geometric means. All other fractions still
+  need the series for the integral, but its numbers are now rounded to D digits during the binary splitting.
+- **zeta(s, a) and L(d, s)** are sums of powers. Such a sum now goes over the primes, with the part that has no smaller
+  prime in a list, instead of a power for every number. L(d, s) is one sum with signs, instead of one for each class.
+  About 0.8 D terms are enough for the best speed, and more for whole s. With fewer, the error bound gets too large.
+- **The logarithms of all primes** up to some n: log(p) is a mean of two logarithms of numbers with smaller primes, plus a
+  short series. The larger the multiple of p that this starts from, the shorter it is, so it takes the largest one that works.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. `zeta(5)` with 10,000 digits takes 38 instead of 592 ms, and `zeta(21)`
+  about 400 instead of 1,574. These are all 1,397 rows of the tables that use such functions, at the last n of their b-files.
+  All their digits are the same as before.
+
+  | Expressions with | Before | After |
+  |---|---|---|
+  | `Gamma(k/12)` | 29.3 s | 12.5 s |
+  | `zeta` of whole numbers | 22.3 s | 2.5 s |
+  | `L(d,s)` | 13.3 s | 8.8 s |
+  | `Gamma` of other fractions | 5.4 s | 2.8 s |
+  | all, with the other kinds | 78.4 s | 29.6 s |
+- **The largest n is higher:** 1,000,000 digits for zeta(2k), 150,000 for zeta(5) and zeta(7), 250,000 for Gamma(k/12), and
+  130,000 for other fractions. For zeta(9) and up, it goes down with the length of the series, but not below 21,000.
+  Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
+- **What is still slow:** L(d, s) and zeta(s, a) with s = 1/4 and similar, because every prime needs a root, and what uses
+  Glaisher's constant, a derivative of zeta.
 
 ## Larger n
 
