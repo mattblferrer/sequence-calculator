@@ -182,8 +182,7 @@ numbers from the remainders.
   series, at the last n of their b-files, the typical one takes 20% less time and all together 10% less. All terms are the
   same.
 - **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
-  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet, and none of P11.18 to
-  P11.22 covers them.
+  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet (P11.23).
 
 ## Larger n
 
