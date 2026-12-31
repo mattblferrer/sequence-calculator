@@ -7,6 +7,7 @@
 #include "native/constants.hpp"
 #include "native/growth.hpp"
 #include "native/tools.hpp"
+#include "native/zeta_functions.hpp"
 #include "native_checks.hpp"
 
 // The digits a(offset), a(offset + 1), ..., read as one whole number
@@ -744,6 +745,37 @@ static void test_zeta() {
     CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
 }
 
+static bool is_zero_within_error(const Real &x) {
+    const BigInt most = (ll)x.error + 1;
+    return x.value <= most && x.value >= -most;
+}
+
+// The parts that zeta functions are made of, against other methods for the same numbers
+static void test_zeta_parts() {
+    for (ll places : {30, 400, 2900}) {  // the last one is more than the series for short numbers is for
+        const Precision precision = Precision::at_least(places, no_limits);
+        Logarithms logarithm(precision);
+        const ll step = places < 100 ? 1 : places < 1000 ? 7 : 101;
+        auto check = [&](ll n) {
+            const Real ours = logarithm(n), difference = ours - function_at("log", Real(n, precision));
+            CHECK(ours.error < 1e9 && is_zero_within_error(difference));
+        };
+        for (ll n = 1; n <= 1200; n += step) check(n);
+        for (ll n : {65537, 66999, 67003, 1000003}) check(n);  // around the largest n for that series, and above
+        // B(2i) / (2i)! is 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+        const size_t count = places < 1000 ? 90 : 40;
+        const vector<Real> bernoulli = bernoulli_over_factorials(count, precision);
+        CHECK_EQUAL(bernoulli.size(), count);
+        const Real square = evaluate("4*pi^2", precision);
+        Real power = square;
+        for (size_t i = 1; i <= count; i++, power = power * square) {
+            const Real expected = zeta_of_whole(2 * (ll)i, precision) * 2 / power;
+            const Real difference = i % 2 == 1 ? bernoulli[i - 1] - expected : bernoulli[i - 1] + expected;
+            CHECK(difference.error < 1e9 && is_zero_within_error(difference));
+        }
+    }
+}
+
 static void check_zeta(ll places) {
     for (auto [x, y] : vector<pair<const char *, const char *>>{
              {"zeta(-1/2)", "-zeta(3/2)/(4*pi)"},  // from the functional equation
@@ -1020,7 +1052,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
                                    test_counting, test_error_bounds, test_certain_digits, test_functions, test_gamma, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
-                                   test_whole_zeta, test_zeta_with_many_places, test_prime_classes,
+                                   test_whole_zeta, test_zeta_with_many_places, test_zeta_parts, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
                                    test_accelerated_series, test_accelerated_series_with_many_places,
                                    test_zeta_of_whole_numbers, test_equations_with_few_places,

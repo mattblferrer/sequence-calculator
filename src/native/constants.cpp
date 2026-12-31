@@ -258,14 +258,56 @@ Real Logarithms::operator()(ll n) {
     return sum;
 }
 
+static const ll LARGEST_MULTIPLE = 67000;  // 2 n^2 is a short number up to here
+
+static vector<int> largest_primes() {  // in each number up to one more than that
+    vector<int> primes(LARGEST_MULTIPLE + 2, 1);
+    for (int p = 2; p < (int)primes.size(); p++)
+        if (primes[p] == 1)
+            for (int n = p; n < (int)primes.size(); n += p) primes[n] = p;
+    return primes;
+}
+
+// k p with the largest k for which k, k p - 1 and k p + 1 only have primes below p, or p itself
+static ll best_multiple(ll p) {
+    static const vector<int> largest_prime = largest_primes();
+    for (ll k = LARGEST_MULTIPLE / p; k > 1; k--)
+        if (largest_prime[k] < p && largest_prime[k * p - 1] < p && largest_prime[k * p + 1] < p) return k * p;
+    return p;
+}
+
+// artanh(1 / m) = (1 + (1/3 + (1/5 + ...) / m^2) / m^2) / m, off by less than 3. The shorter the parts, the fewer places they
+// need. For few places, this is faster than artanh_of_inverse.
+BigInt Logarithms::small_artanh(ll m) {
+    const double limbs_each = 2 * log10((double)m) / BigInt::BASE_DIGITS;  // that dividing by m^2 takes away
+    const ll terms = (ll)((double)(precision.limbs + 1) / limbs_each) + 1;
+    while ((ll)odd_inverses.size() <= terms)
+        odd_inverses.push_back(BigInt(1).shift(precision.limbs) / (2 * (ll)odd_inverses.size() + 1));
+    BigInt sum;
+    int fewer = precision.limbs;  // the places that sum doesn't have
+    for (ll k = terms; k > 0; k--) {
+        const int now = min(fewer, max(0, (int)((double)k * limbs_each) - 1));
+        sum = sum.shift(fewer - now);
+        fewer = now;
+        sum += fewer ? odd_inverses[k].shift(-fewer) : odd_inverses[k];
+        divide_twice(sum, m);
+        precision.limits->tick(3 * (1 + (ll)sum.a.size()));
+    }
+    return (sum.shift(fewer) + odd_inverses[0]) / m;
+}
+
 Real Logarithms::of_prime(ll p) {
     if (auto found = known.find(p); found != known.end()) return found->second;
     Real result(0, precision);
     if (p == 2) result = from(log_2, precision);
     else {
+        // (k p)^2 / ((k p - 1) (k p + 1)) = (m + 1) / (m - 1) for m = 2 (k p)^2 - 1
+        const ll n = best_multiple(p), m = 2 * n * n - 1;
         // off by less than 1 because the series ends, and by less than 1 from rounding
-        const BigInt rest = artanh_of_inverse(2 * p * p - 1, precision.places(), *precision.limits);
-        result = ((*this)(p - 1) + (*this)(p + 1)) / 2 + Real(rest, 2, precision);
+        const BigInt rest = n > 300 && n <= LARGEST_MULTIPLE && precision.limbs < 300
+                                ? small_artanh(m) : artanh_of_inverse(m, precision.places(), *precision.limits);
+        result = ((*this)(n - 1) + (*this)(n + 1)) / 2 + Real(rest, 3, precision);
+        if (n > p) result = result - (*this)(n / p);
     }
     known.emplace(p, result);
     return result;
@@ -348,11 +390,9 @@ static Real dottie(const Precision &precision) {
     }
 }
 
-// zeta(2), zeta(4), ..., zeta(2 count). With the tangent numbers T(n) = 1, 2, 16, 272, ... (A000182),
-// zeta(2n) (1 - 4^-n) = T(n) (pi / 2)^(2n) / (2 (2n - 1)!).
-static vector<Real> even_zeta_values(ll count, const Precision &precision) {
-    Limits &limits = *precision.limits;
-    // Brent and Harvey, "Fast computation of Bernoulli, tangent and secant numbers", 2011, algorithm "TangentNumbers"
+// The tangent numbers T(n) = 1, 2, 16, 272, ... (A000182) for n = 1 to count, after a 0. Brent and Harvey, "Fast computation
+// of Bernoulli, tangent and secant numbers", 2011, algorithm "TangentNumbers"
+static vector<BigInt> tangent_numbers(ll count, Limits &limits) {
     vector<BigInt> tangent(count + 1);
     tangent[1] = 1;
     for (ll n = 2; n <= count; n++) tangent[n] = tangent[n - 1] * (n - 1);
@@ -361,7 +401,13 @@ static vector<Real> even_zeta_values(ll count, const Precision &precision) {
             limits.tick(1 + (ll)tangent[n].a.size());
             tangent[n] = tangent[n] * (n - k + 2) + tangent[n - 1] * (n - k);
         }
+    return tangent;
+}
 
+// zeta(2), zeta(4), ..., zeta(2 count). With these,
+// zeta(2n) (1 - 4^-n) = T(n) (pi / 2)^(2n) / (2 (2n - 1)!).
+static vector<Real> even_zeta_values(ll count, const Precision &precision) {
+    const vector<BigInt> tangent = tangent_numbers(count, *precision.limits);
     const Real circle = from(pi, precision), step = circle * circle / 4;
     Real factor = step;  // (pi / 2)^(2n) / (2n - 1)!, times BASE^limbs, so that it stays above 1
     int limbs = 0;
@@ -377,12 +423,42 @@ static vector<Real> even_zeta_values(ll count, const Precision &precision) {
     return values;
 }
 
-// B(2i) / (2i)! = 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+// |B(2i)| = 2i T(i) / (4^i (4^i - 1)), and its denominator is the product of the primes p for which p - 1 divides 2i (von
+// Staudt and Clausen). So with the numerator, B(2i) / (2i)! only needs one product, and divisions by short numbers.
 vector<Real> bernoulli_over_factorials(size_t count, const Precision &precision) {
-    vector<Real> result = even_zeta_values((ll)max(count, (size_t)1), precision);
-    const Real circle = from(pi, precision) * 2, square = circle * circle;
-    Real power = Real(2, precision) / square;
-    for (Real &value : result) value = value * power, power = -power / square;
+    Limits &limits = *precision.limits;
+    const ll last = (ll)max(count, (size_t)1);
+    vector<vector<ll>> denominators(last + 1, {1});  // short numbers with that product
+    for (ll p : primes_up_to(2 * last + 1, limits))
+        for (ll i = max(1LL, (p - 1) / 2); i <= last; i += max(1LL, (p - 1) / 2)) {
+            ll &factor = denominators[i].back();
+            if (factor * p < 4000000000LL) factor *= p;
+            else denominators[i].push_back(p);
+        }
+    vector<BigInt> numerators = tangent_numbers(last, limits);
+    size_t longest = 0;
+    BigInt power = 1;  // 4^i
+    for (ll i = 1; i <= last; i++) {
+        power *= 4;
+        BigInt &top = numerators[i];
+        top *= 2 * i;
+        for (ll factor : denominators[i]) top *= factor;
+        const BigInt below = multiply(power, power - BigInt(1), limits);
+        tick_division(top, below, limits);
+        top /= below;
+        longest = max(longest, top.a.size());
+    }
+
+    vector<Real> result;
+    const int limbs = precision.limbs + (int)longest + 1;
+    BigInt inverse = BigInt(1).shift(limbs);  // 1 / (2i)!, off by less than 2, which the numerator makes less than 1 / BASE
+    for (ll i = 1; i <= last; i++) {
+        inverse /= 2 * i * (2 * i - 1);
+        const int unused = (int)(longest - numerators[i].a.size());
+        BigInt value = multiply(inverse.shift(-unused), numerators[i], limits).shift(unused - (int)longest - 1);
+        for (ll factor : denominators[i]) value /= factor;
+        result.push_back({i % 2 ? value : -value, 3, precision});
+    }
     return result;
 }
 
