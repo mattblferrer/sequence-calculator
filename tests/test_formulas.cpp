@@ -1001,12 +1001,6 @@ static BigInt lcm_slow(const vector<BigInt> &values) {  // 1 for no values
     return result;
 }
 
-static ll phi_slow(ll n) {
-    ll count = 0;
-    for (ll k = 1; k <= n; k++) count += gcd(k, n) == 1;
-    return count;
-}
-
 static vector<ll> divisors_slow(ll n) {
     vector<ll> found;
     for (ll d = 1; d <= n; d++)
