@@ -459,6 +459,8 @@ static NativeSequence from_series(const Layout &layout, const SeriesInPieces &se
     }
     SeriesInPieces::Places{series};
     NativeSequence sequence;
+    // the values for many y give all powers of x up to the last one, so one term takes as long as the list
+    sequence.slow_alone = any_of(series.pieces.begin(), series.pieces.end(), [](const auto &piece) { return piece.pairs.has_value(); });
     sequence.method = description(series);
     sequence.compute = [=](const Num &n, Limits &limits) {
         const ll index = place_in(n, offset);

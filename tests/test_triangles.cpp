@@ -975,6 +975,8 @@ void test_two_variables() {
     Num expected = big_pow(2, 30, no_limits);
     for (ll i = 1; i <= 30; i++) expected = expected * Num(91 - i) / Num(i);
     CHECK_EQUAL(compute_native(far, 90 * 91 / 2 + 30, no_limits).to_string(), expected.to_string());
+    CHECK(far.slow_alone);  // so that check_native doesn't calculate all rows for each of its samples
+    CHECK(!triangle_sequence("rows 0 0 n 5000", "[x^k](1+x)^N", 0).slow_alone);
 
     const auto fails = [](const string &formula) {
         Limits few_digits(nullptr, 0, 1000);  // it gives up on a fraction only when that has too many
