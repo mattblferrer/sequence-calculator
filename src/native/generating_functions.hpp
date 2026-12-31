@@ -41,9 +41,11 @@ using SeriesMaker = function<Series(const Field &f, ll size)>;
 // With an N in it, there is another series for each term: a(n) is a coefficient of the one for N = n, as in (1+x+x^2)^N.
 // If all of it is in numerator(...) or denominator(...), a(n) is that part of the coefficient, in lowest terms. In
 // mod(...,2), a(n) is the remainder of the coefficient, a whole number, when it is divided by 2, or by another number.
+// If all of it is at(N^2,...), a(n) is the coefficient of x^(n^2) in the rest, or of another power that depends on N.
+bool is_at_position(const string &text);
 bool is_exact_part(const string &text);    // is all of it in one of these three?
 SeriesMaker read_series(const string &text, ll term = 0);
-bool uses_term_index(const string &text);  // is there an N in it?
+bool uses_term_index(const string &text);  // is there an N in it, other than in this power?
 
 // a(n) = c(m) m!^factorials for m = step n + shift, where c(m) is the coefficient of x^m
 struct GeneratingFunction {

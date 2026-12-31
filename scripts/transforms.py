@@ -2,6 +2,8 @@
 
 usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [output folder]
        python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF [output folder]     all batches
+       PT in place of TF does the partitions that have no row from power_series.py or formulas.py, such as those that are
+       counted by the difference of two others
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
 sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
@@ -21,6 +23,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            the largest n, the terms before a formula holds, and the transform or formula
 """
 
+import csv
 import re
 import shutil
 import sys
@@ -96,8 +99,8 @@ def main():
         sys.exit(__doc__)
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
-    if family != families.parse_family("TF"):
-        sys.exit("only TF is about transforms of other sequences")
+    if family not in ("transforms", "partitions"):
+        sys.exit("only TF and PT have sequences made from others here")
     ids = {id for id, row in families.read_ledger().items() if row.family == family and batch in (None, row.batch)}
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
@@ -108,8 +111,12 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     if not any(output.iterdir()):
         shutil.copytree(OUTPUT, output, dirs_exist_ok=True)
+    if family == "partitions":
+        have_row = {int(row["sequence"][1:]) for path in output.glob("*.csv")
+                    for row in csv.DictReader(path.open(encoding="utf-8")) if row["kind"] != "transform"}
+        entries = [(id, text) for id, text in entries if id not in have_row]
     lines, left_out = rows_for(sys.argv[2], output, entries)
-    print(f"{len(lines)} of {len(ids)} sequences, {sum(len(line) for _, line in lines):,} bytes")
+    print(f"{len(lines)} of {len(entries)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in sorted(lines)))
     for why, count in Counter(left_out.values()).most_common():
         print(f"{why}: {count} " + " ".join(f"A{id:06}" for id in sorted(left_out) if left_out[id] == why))
