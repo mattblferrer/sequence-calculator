@@ -36,7 +36,7 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   rows before. A005239 ends at n = 10,000 and A008305 at row 24, because these are searches.
 - **The reading order is easy to get wrong.** Many entries only say "by antidiagonals". The first 7 terms of A008307
   fit both ways, and the 8th decides it.
-- **Direct calculations** are in `tests/test_triangles.cpp`, in 19 parts. Permutations, set partitions, trees and orders are
+- **Direct calculations** are in `tests/test_triangles.cpp`, in 20 parts. Permutations, set partitions, trees and orders are
   counted one by one, exponential series by the block that has n, orthogonal polynomials by their expansion of (2x)^n, and
   fractions by a sort. Layouts are compared with a plain list, also far out.
 - **Left out:**
@@ -118,11 +118,11 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | About 210 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
   | A few more | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |
 
-- **The pass for triangles made from others (P9.8.5).** In a quick trial, it found 808 of the other
-  16,864, not yet checked against the b-files. `scripts/triangles.py` tries them last,
+- **The pass for triangles made from others (P9.8.5): 817 of the other 16,864.** `scripts/triangles.py` tries them last,
   because the triangles that they are made from can be ones that the same run finds. So it goes over them again until there
   are no new ones. `scripts/oeis_triangle_relations.py` reads products, powers, inverses, mirror images, differences, partial
-  sums, signs and shifts from names, comments, formulas and programs.
+  sums, signs and shifts from names, comments, formulas and programs. About 230 are products, 170 are moved, mirrored or
+  transposed, 110 are inverses, and most of the others are formulas with entries of other triangles.
   - **New in the language:** `A137276(n,k)` is an entry of another triangle or array, and 0 outside of it. n and k count as in
     the layout of that one, not as in its entry. The layouts of compiled-in ones are in `src/native/triangles.cpp`.
     `fit_triangle --layouts` lists all of them.
@@ -138,5 +138,5 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | About 13,600 | Nothing new that can be read |
   | About 2,400 | What can be read doesn't give the terms |
   | About 70 | Numbers that are too large, too much work, too few terms, or recurrences that need a later entry |
-  | About 50 | Kimberling's fusions and fissions of polynomial sequences, which need the rows of both as polynomials |
-  | A few more | Matrix logarithms, triangles with their zeros removed, and transforms of a triangle read as one sequence |
+  | Of these, about 50 | Kimberling's fusions and fissions of polynomial sequences, which need the rows of both as polynomials |
+  | Of these, a few | Matrix logarithms, triangles with their zeros removed, and transforms of a triangle read as one sequence |
