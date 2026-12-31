@@ -1161,6 +1161,16 @@ static void test_more_functions() {
                         // an inner sum that starts again for each n, because the n of an outer one is in it
                         "sum(n=1,sum(k=1,n,n*x^n))-sum(n=1,n^2*x^n)"})
         for (ll n : {0, 1, 2, 3, 30, 200}) CHECK_EQUAL(solved(zero, n), "0");
+    // products of factors with few terms, against the logarithm of each one
+    for (string factor : {"1+x^n", "1-n*x^n", "1-3*x^n+x^(2*n)", "1+x^n-x^n", "1-x^(n^2)+2*x^(n^2+n)", "2-1-x^n/2",
+                          "1+sum(k=0,x^(n*2^k))", "1-sum(k=1,(-1)^k*k*x^(n*k^2))", "(1-x^n)^n/(1+x^(2*n)-x^(3*n))",
+                          "1+sum(k=1,x^(n*k))", "1+A010051(n)*x^n"})
+        for (ll n : {0, 1, 2, 3, 30, 150})
+            CHECK_EQUAL(solved("product(n=1," + factor + ")-exp(sum(n=1,log(" + factor + ")))", n), "0");
+    CHECK_EQUAL(solved("product(n=1,2+x^n)", 3), "log needs a series that starts with 1");
+    for (string zero : {"sum(n=0,x^(2^n))-sum(n=0,x^(1+2^n))/x", "sum(n=0,0^n*x^n)-1", "sum(n=0,x^(n+1+(-1)^n))-x/(1-x)",
+                        "sum(n=0,x^(2^(2^n)))-x^2-x^4-x^16"})
+        for (ll n : {0, 1, 2, 3, 30}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
     test_roots();
     test_term_index();

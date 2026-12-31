@@ -3,7 +3,6 @@
 #include <climits>
 #include <map>
 #include <numeric>
-#include <set>
 
 #include "native/expressions.hpp"
 #include "native/generating_functions.hpp"
@@ -93,6 +92,8 @@ static Series networks(const Field &f, ll size) {
 }
 
 // ---- calculating ----
+
+static bool is_one_of(char kind, string_view kinds) { return kinds.find(kind) != string_view::npos; }
 
 namespace {
 // A series, and how it changes with the unknown A of the equation around it: replacing A by A + e adds slope * e, for
@@ -294,7 +295,7 @@ struct Evaluator {
             const Num &index = indices[node.number.small()];
             return index.is_small() ? optional(index.small()) : nullopt;
         }
-        if (string("+-*/~").find(node.kind) == string::npos) return nullopt;
+        if (!is_one_of(node.kind, "+-*/~^")) return nullopt;
         const auto left = whole(node.parts[0]);
         if (!left || node.kind == '~') return left && *left != LLONG_MIN ? optional(-*left) : nullopt;
         const auto right = whole(node.parts[1]);
@@ -304,6 +305,13 @@ struct Evaluator {
             case '+': return __builtin_add_overflow(*left, *right, &result) ? nullopt : optional(result);
             case '-': return __builtin_sub_overflow(*left, *right, &result) ? nullopt : optional(result);
             case '*': return __builtin_mul_overflow(*left, *right, &result) ? nullopt : optional(result);
+            case '^':
+                if (*right < 0 || (*right > 62 && abs(*left) > 1)) return nullopt;
+                if (abs(*left) <= 1) return *right == 0 ? 1 : *right % 2 ? *left : *left * *left;
+                result = 1;
+                for (ll i = 0; i < *right; i++)
+                    if (__builtin_mul_overflow(result, *left, &result)) return nullopt;
+                return result;
             default: return *right > 0 && *left % *right == 0 ? optional(*left / *right) : nullopt;
         }
     }
@@ -451,14 +459,15 @@ struct Evaluator {
         return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
     }
 
-    // Does it depend on another index than this one? Those of sums and products in it don't count.
-    static bool uses_others(const Node &node, set<ll> allowed) {
-        if (node.kind == 'v') return !allowed.count(node.number.small());
-        if (string("&$up|:X").find(node.kind) != string::npos) {
+    // Does it depend on another index than the allowed ones? Those of sums and products in it don't count.
+    using IndexSet = unsigned;  // bit i stands for index i
+    static IndexSet index_of(const Node &node) { return 1u << node.number.small(); }
+    static bool uses_others(const Node &node, IndexSet allowed) {
+        if (node.kind == 'v') return !(allowed & index_of(node));
+        if (is_one_of(node.kind, "&$up|:X")) {
             for (size_t i = 0; i + 1 < node.parts.size(); i++)
                 if (uses_others(node.parts[i], allowed)) return true;
-            allowed.insert(node.number.small());
-            return uses_others(node.parts.back(), allowed);
+            return uses_others(node.parts.back(), allowed | index_of(node));
         }
         return any_of(node.parts.begin(), node.parts.end(),
                       [&](const Node &part) { return uses_others(part, allowed); });
@@ -467,12 +476,12 @@ struct Evaluator {
     // A finite sum or product can go on from the last one if only its last bound has changed. A k in the first bound is
     // the one of a sum around this one.
     static bool can_go_on(const Node &node) {
-        return !uses_others(node.parts[0], {}) && !uses_others(node.parts[2], {node.number.small()});
+        return !uses_others(node.parts[0], 0) && !uses_others(node.parts[2], index_of(node));
     }
 
     // Do the terms or factors stay the same when the bounds change? Then a sum or product can move along with them.
     static bool can_move(const Node &node) {
-        return !uses_others(node.parts.back(), {node.number.small()});
+        return !uses_others(node.parts.back(), index_of(node));
     }
 
     // a sum of a few powers of x, such as 1 - x^(3k)
@@ -480,7 +489,7 @@ struct Evaluator {
         if (!node.has_x || node.kind == 'x') return true;
         if (node.kind == '^') return !node.parts[1].has_x && is_power(node.parts[0]);
         if (node.kind == '*') return is_power(node.parts[0]) && is_power(node.parts[1]);
-        return string("+-~").find(node.kind) != string::npos && all_of(node.parts.begin(), node.parts.end(), is_short);
+        return is_one_of(node.kind, "+-~") && all_of(node.parts.begin(), node.parts.end(), is_short);
     }
     static bool is_power(const Node &node) { return node.kind != '+' && node.kind != '-' && is_short(node); }
 
@@ -511,7 +520,7 @@ struct Evaluator {
     Dual applied(const Dual &y, const Node &node, bool divided) const {
         const vector<Node> &parts = node.parts;
         if (!is_short(node)) {
-            if (string("+-").find(node.kind) != string::npos && !divided && in_steps(node, false)) {
+            if (is_one_of(node.kind, "+-") && !divided && in_steps(node, false)) {
                 const Dual first = applied(y, parts[0], false), second = applied(y, parts[1], false);
                 return node.kind == '+' ? sum_of(first, second) : difference_of(first, second);
             }
@@ -552,26 +561,31 @@ struct Evaluator {
         ll degree;
     };
     static constexpr ll VERY_HIGH = 1000000000000000;  // instead of any degree above it
+    static constexpr int ZEROS = 16;  // so many terms in a row that are 0 are the end of a sum
 
     // factor x^degree, such as (-2 x^n)^3, if that is easy to see and the factor isn't 0
     optional<Monomial> monomial(const Node &node) const {
+        const auto found = monomial_or_zero(node);
+        return found && found->factor != 0 ? found : nullopt;
+    }
+    optional<Monomial> monomial_or_zero(const Node &node) const {
         if (!node.has_x) return nullopt;
         if (node.kind == 'x') return Monomial{f.one(), 1};
         if (node.kind == '~') {
-            const auto found = monomial(node.parts[0]);
+            const auto found = monomial_or_zero(node.parts[0]);
             return found ? optional(Monomial{f.negative(found->factor), found->degree}) : nullopt;
         }
         if (node.kind == '*') {
             Monomial result{f.one(), 0};
             for (const Node &part : node.parts) {
-                const auto found = part.has_x ? monomial(part) : optional(Monomial{not_zero(number(part)), 0});
-                if (!found || found->factor == 0) return nullopt;
+                const auto found = part.has_x ? monomial_or_zero(part) : optional(Monomial{not_zero(number(part)), 0});
+                if (!found) return nullopt;
                 result = {f.mul(result.factor, found->factor), min(VERY_HIGH, result.degree + found->degree)};
             }
             return result;
         }
         if (node.kind != '^' || node.parts[1].has_x) return nullopt;
-        const auto base = monomial(node.parts[0]);
+        const auto base = monomial(node.parts[0]);  // 0^0 is 1
         if (!base) return nullopt;
         if (base->degree && !whole(node.parts[1])) {  // x^(p^k) for a p^k above 2^63
             const Fraction power = exact(node.parts[1]);
@@ -580,7 +594,78 @@ struct Evaluator {
         const auto [top, bottom] = exponent(node.parts[1]);
         if (bottom != 1 || top < 0) return nullopt;
         const bool high = base->degree && top > VERY_HIGH / base->degree;
-        return Monomial{f.power(base->factor, top), high ? VERY_HIGH : base->degree * top};
+        return Monomial{base->factor == f.one() ? base->factor : f.power(base->factor, top), high ? VERY_HIGH : base->degree * top};
+    }
+
+    // Adds factor times this to the terms if it only has a few powers of x, such as 1 - 3 x^n + x^(2n), also as a sum. Those
+    // from the size on don't count. Returns false if there is anything else in it.
+    static constexpr size_t MOST_TERMS = 24;
+    bool collect(const Node &node, Residue factor, vector<Monomial> &terms) const {
+        if (!node.has_x) {
+            terms.push_back({f.mul(factor, not_zero(number(node))), 0});
+            return true;
+        }
+        if (const auto found = monomial_or_zero(node)) {
+            if (found->factor != 0 && found->degree < size) terms.push_back({f.mul(factor, found->factor), found->degree});
+            return terms.size() <= MOST_TERMS;
+        }
+        const vector<Node> &parts = node.parts;
+        switch (node.kind) {
+            case '~': return collect(parts[0], f.negative(factor), terms);
+            case '+':
+            case '-':
+                return collect(parts[0], factor, terms) &&
+                       collect(parts[1], node.kind == '+' ? factor : f.negative(factor), terms);
+            case '&': {
+                Evaluator inside = without_partial();
+                ll at = exponent(parts[0]).first;
+                for (int too_high = 0; too_high < ZEROS; at++) {
+                    inside.indices[node.number.small()] = at;
+                    const auto found = inside.monomial_or_zero(parts[1]);
+                    if (!found || terms.size() > MOST_TERMS) return false;
+                    f.limits.tick(TICKS_FOR_NUMBER);
+                    too_high = found->degree < size ? 0 : too_high + 1;
+                    if (!too_high && found->factor != 0) terms.push_back({f.mul(factor, found->factor), found->degree});
+                }
+                return true;
+            }
+            default: return false;
+        }
+    }
+
+    // total += factor log(1 + these terms), or nothing if the first coefficient isn't 1. For y = 1 + a x^j + ... with the
+    // logarithm l, the numbers n l[n] follow from n y[n] = n l[n] + the sum of y[j] (n - j) l[n - j].
+    optional<bool> add_logarithm(vector<Monomial> terms, Residue factor, Dual *total) const {
+        sort(terms.begin(), terms.end(), [](const Monomial &a, const Monomial &b) { return a.degree < b.degree; });
+        vector<Monomial> merged;
+        ll step = 0;
+        for (const Monomial &term : terms) {
+            if (merged.empty() || merged.back().degree != term.degree) merged.push_back(term);
+            else merged.back().factor = f.add(merged.back().factor, term.factor);
+        }
+        erase_if(merged, [](const Monomial &term) { return term.factor == 0; });
+        if (merged.empty() || merged[0].degree != 0 || merged[0].factor != f.one()) return nullopt;
+        merged.erase(merged.begin());
+        if (merged.empty()) return false;
+        if (!total) return true;
+        for (const Monomial &term : merged) step = gcd(step, term.degree);
+        const size_t count = (size_t)((size - 1) / step + 1);
+        Series weighted(count);  // n l[n], in y = x^step
+        for (Monomial &term : merged) {
+            term.degree /= step;
+            weighted[(size_t)term.degree] = f.mul(term.factor, f.from(term.degree));
+        }
+        for (size_t n = 1; n < count; n++) {
+            for (const auto &[a, degree] : merged) {
+                if (degree >= (ll)n) break;
+                weighted[n] = f.sub(weighted[n], f.mul(a, weighted[n - (size_t)degree]));
+            }
+            if (weighted[n] == 0) continue;
+            Residue &to = total->value[n * (size_t)step];
+            to = f.add(to, f.mul(f.mul(weighted[n], f.inverse((ll)n)), factor));
+        }
+        f.limits.tick((ll)(count * (merged.size() + 2)));
+        return true;
     }
 
     // The largest number that divides the exponents of all powers of x in it, or 0 if there are none below the size.
@@ -588,7 +673,7 @@ struct Evaluator {
     ll common_step(const Node &node) const {
         if (!node.has_x) return 0;
         if (const auto found = monomial(node)) return found->degree < size ? found->degree : 0;
-        if (string("+-*/~^elqsctSCT1234w").find(node.kind) == string::npos) return 1;
+        if (!is_one_of(node.kind, "+-*/~^elqsctSCT1234w")) return 1;
         ll step = 0;
         for (const Node &part : node.parts)
             if (step != 1) step = gcd(step, common_step(part));
@@ -640,6 +725,21 @@ struct Evaluator {
         if (logarithm && node.has_x && node.kind == '^' && !node.parts[1].has_x)
             return add_term(node.parts[0], true, f.mul(factor, not_zero(number(node.parts[1]))), total);
 
+        if (!logarithm) {
+            if (const auto found = monomial_or_zero(node)) {
+                if (found->factor == 0 || found->degree >= size) return false;
+                if (!total) return true;
+                Residue &to = total->value[(size_t)found->degree];
+                to = f.add(to, f.mul(found->factor, factor));
+                f.limits.tick(TICKS_FOR_NUMBER);
+                return true;
+            }
+        }
+        else if (vector<Monomial> terms; collect(node, f.one(), terms)) {
+            f.limits.tick(TICKS_FOR_NUMBER);
+            if (const auto found = add_logarithm(std::move(terms), factor, total)) return *found;
+        }
+
         f.limits.tick(TICKS_FOR_TERM);
         const ll found = common_step(node), step = found ? found : max(size, 1LL);
         const ll power = step == 1 && !logarithm && stride == 1 && !unknown ? power_among(node) : 0;
@@ -668,12 +768,10 @@ struct Evaluator {
     // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
     // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
     bool add_infinite(const Node &node, bool logarithm, Residue factor, Dual *total) const {
-        static constexpr int ZEROS = 16;
         Evaluator inside = *this;
         Num &n = inside.indices[node.number.small()];
         n = exponent(node.parts[0]).first;
-        Evaluator again = without_partial();
-        again.without_zeros = true;
+        optional<Evaluator> again;
         bool any = false;
         int zeros = 0;
         for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
@@ -684,8 +782,16 @@ struct Evaluator {
                 zeros = 0;
                 continue;
             }
-            again.indices = inside.indices;
-            zeros = again.add_term(node.parts[1], logarithm, f.one(), nullptr) ? 0 : zeros + 1;
+            if (const auto found = logarithm ? nullopt : inside.monomial_or_zero(node.parts[1])) {
+                zeros = found->degree < size ? 0 : zeros + 1;
+                continue;
+            }
+            if (!again) {
+                again.emplace(without_partial());
+                again->without_zeros = true;
+            }
+            again->indices[node.number.small()] = n;
+            zeros = again->add_term(node.parts[1], logarithm, f.one(), nullptr) ? 0 : zeros + 1;
         }
         return any;
     }
