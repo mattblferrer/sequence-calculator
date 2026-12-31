@@ -192,7 +192,7 @@ is one, with only those that fit.
 
 ## Dirichlet convolutions, restricted growth and terms of other sequences (P9.5.7)
 
-- **About 475 of the 6,193 that were still open** have a row now, from `transforms.py FF`. About half are transforms, such as
+- **About 460 of the 6,193 that were still open** have a row now, from `transforms.py FF`. About half are transforms, such as
   `inverse_dirichlet(A252463)` and `restricted_growth(terms(1,A046523(n)),terms(1,A009194(n)))`. The others are formulas with
   terms of other sequences, such as `A038548(A025487(n))`. `formulas.py` can't have most of these, because it only uses
   sequences in C++.
