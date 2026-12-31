@@ -1,5 +1,18 @@
 # Other recurrences (RC)
 
+## Commands
+
+`formulas.py` makes the rows of RC as for FM, but the formulas can also have earlier terms, such as `n*a(n-1)+1`, and
+rules in words, such as "smallest number not yet used that ...". The whole family takes about an hour. If a run of a
+family is interrupted, the same command goes on where it stopped:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata RC
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula RC    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **RC-1:** 97 of the 100 are native, 93 of them new. All of their terms match the OEIS, b-files included. 83 are rows
   that `formulas.py` reads from the entries, in 4 KB. The other 10 are in the code.
 - **Earlier terms in the language:** a formula for a(n) can have `a(n-1)`, `a(a(n-1))`, or `a(k)` in a sum. Then it is a

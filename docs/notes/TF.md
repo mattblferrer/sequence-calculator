@@ -1,5 +1,19 @@
 # Transforms of other sequences (TF)
 
+## Commands
+
+The table of sequences made from others (TF), such as `sums(A000203)` for the partial sums of A000203, one batch at a
+time or with `TF` for all of them. The others have to be native already, so do this after the tables of the other
+families. TF-1 takes a minute, and the whole family 2 hours. If that is interrupted, the same command goes on where it
+stopped, unless the tables have changed since:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata TF-1
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    # writes web/data/tables/. A folder build\trial\tables at the end makes it a trial
+```
+
+## Notes
+
 - **TF-1: 96 of the 100 are native.** All 103,237 published terms match, almost all in 79 b-files. 77 are rows of the
   table (`kind = "transform"`, 6 KB), which `scripts/transforms.py` makes in a minute, and 19 are in C++. The batch is a mix,
   because it has the oldest entries: few names say "partial sums of", and most formulas are from

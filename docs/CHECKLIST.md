@@ -282,7 +282,7 @@ What to speed up next, the most useful first. The measurements are in [NOTES.md]
 
 Measured again after P11.13 on 100,840 native sequences (including power series and the new tables). The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next":
 
-- [ ] **P11.15** Linear recurrences: add a `list` path for ranges and `check_native`, and faster single-term polynomial squaring/reduction in `src/native/linear_recurrences.cpp` — **Standard**
+- [x] **P11.15** Linear recurrences: add a `list` path for ranges and `check_native`, and faster single-term polynomial squaring/reduction in `src/native/linear_recurrences.cpp` — **Standard**
 - [ ] **P11.16** `BigInt` division: lower the Newton cutoff from 500 limbs, avoid redundant full products in `inverse()`, and add a quotient-only path in `src/num/big_integer.hpp` — **Deep**
 - [ ] **P11.17** Power series CRT and field setup: subproduct-tree or batched Garner reconstruction and cached prime/root/SIMD tables in `src/native/modular_series.cpp` — **Deep**
 - [ ] **P11.18** Power series infinite sums/products and equations: sparse log accumulation in `add_infinite`, fewer redundant zero-checks, and faster `solve` / `zero` in `src/native/generating_functions.cpp` — **Deep**

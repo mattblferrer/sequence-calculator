@@ -131,8 +131,16 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/generating_functions.cpp` (P11.18).
 - **Linear recurrences (`recurrence`, 37,117 sequences) take 20.2% of `check_native` time**: order <= 5 (23,015
   sequences) takes an estimated 726 s, order 6 to 15 (11,278) 510 s, and order > 15 (2,824) 113 s. `read_linear_recurrence`
-  in `src/native/linear_recurrences.cpp` has no `list` callback, so ranges and `check_native` recompute `power_of_x(n/2)`
-  from scratch for every single term; `squared` and `reduce` also use naive `O(k^2)` `Num` arithmetic (P11.15).
+  in `src/native/linear_recurrences.cpp` had no `list` callback, so ranges and `check_native` recomputed `power_of_x(n/2)`
+  from scratch for every single term; `squared` and `reduce` also used naive `O(k^2)` `Num` arithmetic (P11.15). P11.15
+  added a `list` path (fast 128-bit integer loop + `k`-element `BigInt` ring buffer with a ~200 MB limb cap, plus
+  optional-`largest` guards in `engine.cpp` and `formula_memory.cpp`) and rewrote `power_of_x` / `squared` / `reduce` on
+  `BigInt` directly with pre-parsed sparse coefficients, fused `x`-shift, deferred doubling in schoolbook squaring, and
+  signed Kronecker substitution into a single `BigInt` NTT square for larger orders and limbs. On 200 recurrences with
+  b-files, `check_native` compute time dropped ~5x (12.70 s -> 9.07 s wall time including ~8.2 s table load; all 1,024
+  local recurrences took 11.26 s total); ranges `0..5000` sped up 2.7x to 6.8x (`A000073` 248 -> 74 ms, `A000078` 399 ->
+  84 ms, `A001045` 204 -> 94 ms); and single-term queries at `n = 10^6` sped up 1.6x to 1.8x at orders 10–15 (`A001873`
+  164 -> 115 ms, `A017846` 163 -> 104 ms).
 - **`BigInt` division lags behind multiplication by 6 to 25 times** in `scripts/benchmark.py` (`src/num/big_integer.hpp`).
   At 4,500 digits (500 limbs), `divide` takes 0.5904 ms vs 0.0234 ms for `multiply` (25x slower), and is slower than at
   9,000 digits (0.4159 ms) because `divmod` still uses the pre-P11 Knuth-D cutoff `m <= 500 || n - m + 1 <= 150`. At
