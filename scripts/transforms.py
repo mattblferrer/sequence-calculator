@@ -21,15 +21,17 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            the largest n, the terms before a formula holds, and the transform or formula
 """
 
+import hashlib
 import re
 import shutil
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import families
 import oeis_transforms
-from formulas import GROUP, TOO_MUCH, known_terms
+from formulas import AT_ONCE, GROUP, TOO_MUCH, known_terms
 from import_oeis import entries_at_head
 from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, write_table
@@ -42,17 +44,29 @@ def suggestions(id, text):
     return [BY_HAND[id]] if id in BY_HAND else oeis_transforms.suggestions(text)
 
 
+def checksum(folder):
+    """Changes with every file in the folder"""
+    files = sorted(folder.glob("*.csv"))
+    return hashlib.sha256(b"\0".join(part for file in files for part in (file.name.encode(), file.read_bytes()))).hexdigest()
+
+
 def fit(tool, output, questions):
     """{A-number: the columns of the answer of fit_formula after it}"""
     command, answers = [str(Path(tool).resolve()), "--transforms", str(output.parent)], {}
-    for start in range(0, len(questions), GROUP):
+    long, tables = len(questions) > GROUP, checksum(output)  # more is native with other tables, so the answers differ
+
+    def fit_group(group):
         lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
-                        for id, offset, terms, found in questions[start:start + GROUP])
-        for line in run_or_reuse(command, lines, len(questions) > GROUP).splitlines():
-            id, *answer = line.split("\t")
-            answers[int(id[1:])] = answer
-        if len(questions) > GROUP:
-            print(f"{len(answers):,} of {len(questions):,} sequences fitted", flush=True)
+                        for id, offset, terms, found in group)
+        return run_or_reuse(command, lines, long, ["--transforms", tables]).splitlines()
+
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        for lines in pool.map(fit_group, [questions[start:start + GROUP] for start in range(0, len(questions), GROUP)]):
+            for line in lines:
+                id, *answer = line.split("\t")
+                answers[int(id[1:])] = answer
+            if long:
+                print(f"{len(answers):,} of {len(questions):,} sequences fitted", flush=True)
     return answers
 
 

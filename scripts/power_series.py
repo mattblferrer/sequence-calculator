@@ -87,10 +87,12 @@ def up_to(numbers, last):
     return " ".join([*others, str(last)]) if last <= 1.01 * int(largest) else None
 
 
-def run_or_reuse(command, text, reuse):
-    """What the program prints. With reuse, it is kept in a file for the next time."""
+def run_or_reuse(command, text, reuse, arguments=None):
+    """What the program prints. With reuse, it is kept in a file for the next time. If an argument is a folder, the answer
+    also depends on what is in it, so arguments then says what to compare instead, such as a checksum."""
     program = Path(command[0]).read_bytes() if reuse else b""
-    checksum = hashlib.sha256(b"\0".join([program, *map(str.encode, command[1:]), text.encode()])).hexdigest()
+    compared = command[1:] if arguments is None else arguments
+    checksum = hashlib.sha256(b"\0".join([program, *map(str.encode, compared), text.encode()])).hexdigest()
     kept = FITTED / f"{checksum}.txt"
     if reuse and kept.exists():
         return kept.read_text(encoding="utf-8")

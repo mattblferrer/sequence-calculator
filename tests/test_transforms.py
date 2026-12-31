@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import formulas  # noqa: E402
+import power_series  # noqa: E402
 import transforms  # noqa: E402
 from oeis_transforms import suggestions  # noqa: E402
 
@@ -118,7 +119,33 @@ def test_rows(tool, seqcalc):
         assert (output / "900.csv").read_text(encoding="utf-8") == table
 
 
+def test_reuse(tool):
+    """The answers of a long run are kept, but not when the tables have changed: then more sequences are native."""
+    usual = power_series.FITTED, transforms.GROUP
+    transforms.GROUP = 1  # so that two sequences are a long run
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            power_series.FITTED = Path(folder) / "fitted"
+            output = Path(folder) / "tables"
+            output.mkdir()
+            table = output / "900.csv"
+            header = "sequence,offset,kind,status,coefficients,first_terms,formula\n"
+            table.write_text(header, encoding="utf-8")
+            questions = [(900001, 0, [1, 3, 7, 15, 31, 63, 127, 255], ["sums(A900010)"]),
+                         (900002, 1, list(map(int, SIGMA_SUMS.split())), ["sums(A000203)"])]
+            before = transforms.fit(tool, output, questions)
+            assert before[900001] == ["none", "needs A900010"] and before[900002][0] == "fits", before
+            assert transforms.fit(tool, output, questions) == before
+            assert len(list(power_series.FITTED.iterdir())) == 2  # one for each group, used twice
+            table.write_text(header + "A900010,0,recurrence,proven,2,1,\n", encoding="utf-8")
+            after = transforms.fit(tool, output, questions)
+            assert after[900001][0] == "fits" and after[900002] == before[900002], after
+    finally:
+        power_series.FITTED, transforms.GROUP = usual
+
+
 if __name__ == "__main__":
     test_reading()
+    test_reuse(str(Path(sys.argv[1]).resolve()))
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
     print("ok")
