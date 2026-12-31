@@ -118,10 +118,12 @@ public:
         while ((ll)terms.size() < count) terms.push_back(compute_native(*native, (ll)terms.size(), limits));
         return terms;
     }
-    Num term(int id, ll at, Limits &limits) {
+    // probable: how many are needed at most, unless the index grows faster than the exponent of x. Some sequences are slow,
+    // so it doesn't calculate far more
+    Num term(int id, ll at, ll probable, Limits &limits) {
         if (at < 0) throw EvalError(Failure::Internal, "the formula has a negative index");
         const ll count = known.count(id) ? (ll)known[id].size() : 0;
-        return first(id, at < count ? count : max(at + 1, 2 * count), limits)[at];
+        return first(id, at < count ? count : max(at + 1, min(2 * count, probable)), limits)[at];
     }
 
 private:
@@ -147,6 +149,9 @@ struct Evaluator {
         Dual result;
     };
     mutable map<const Node *, Partial> partial = {};
+
+    static constexpr int ZEROS = 16;  // an infinite sum ends after so many terms in a row that are 0
+    ll probable_terms() const { return size + ZEROS + 1; }  // of a sequence in it
 
     // What is known about numbers without x. It doesn't depend on the size or the stride.
     struct Numbers {
@@ -191,7 +196,7 @@ struct Evaluator {
             case 'b':
                 if (const auto upper = whole(parts[0]), k = whole(parts[1]); upper && k) return binomial(*upper, *k);
                 break;
-            case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, f.limits));
+            case 'a': return f.from(sequences.term((int)node.number.small(), exponent(parts[0]).first, probable_terms(), f.limits));
             case 'u':
             case 'p':
             case '|':
@@ -283,7 +288,7 @@ struct Evaluator {
         const Fraction at = calculate(node.parts[0], indices, f.limits);
         if (at.bottom != Num(1) || !at.top.is_small())
             throw EvalError(Failure::Internal, "an index isn't a whole number");
-        return {'0', sequences.term((int)node.number.small(), at.top.small(), f.limits), {}};
+        return {'0', sequences.term((int)node.number.small(), at.top.small(), probable_terms(), f.limits), {}};
     }
 
     // The same for simple formulas such as n (n + 1) / 2, if everything in them is whole and fits. This is much faster.
@@ -580,7 +585,6 @@ struct Evaluator {
     // several terms in a row that are 0 because of that. A term such as A010051(n) x^n is also 0 if n isn't prime,
     // however long that lasts, which says nothing about the end. So a term that is 0 is checked again without that.
     bool add_infinite(const Node &node, bool logarithm, Residue factor, Dual *total) const {
-        static constexpr int ZEROS = 16;
         Evaluator inside = *this;
         Num &n = inside.indices[node.number.small()];
         n = exponent(node.parts[0]).first;
