@@ -24,6 +24,15 @@ struct ColumnSums {
     array<ull, COLUMNS> low{}, high{};
 };
 
+// One such sum: low + 2^32 high
+struct SplitSum {
+    ull low = 0, high = 0;
+    void add(ull part) {
+        low += (unsigned)part;
+        high += part >> 32;
+    }
+};
+
 #if defined __wasm__ || defined __x86_64__
 #define HAS_SIMD_NTT
 
@@ -351,6 +360,31 @@ struct SimdColumnSums {
     }
 };
 
+// the same as reversed_products, below
+struct SimdReversedProducts {
+    static constexpr size_t COUNT = Lanes::COUNT, AT_ONCE = ColumnSums::AT_ONCE;
+    static SplitSum of(const unsigned *a, const unsigned *b, size_t count) {
+        Lanes::Sums low = Lanes::zero(), high = Lanes::zero();
+        size_t i = 0;
+        while (i + COUNT <= count) {
+            Lanes::Sums sums = Lanes::zero();
+            for (size_t round = 0; round < AT_ONCE && i + COUNT <= count; round++, i += COUNT)
+                Lanes::add_products(sums, Lanes::load(a + i), Lanes::reversed(Lanes::load(b + count - COUNT - i)));
+            Lanes::add_halves(low, high, sums);
+        }
+        array<ull, COUNT> lows, highs;
+        Lanes::store(lows.data(), low);
+        Lanes::store(highs.data(), high);
+        SplitSum result;
+        for (size_t lane = 0; lane < COUNT; lane++) {
+            result.low += lows[lane];
+            result.high += highs[lane];
+        }
+        for (; i < count; i++) result.add((ull)a[i] * b[count - 1 - i]);
+        return result;
+    }
+};
+
 #ifdef __clang__
 #pragma clang attribute pop
 #else
@@ -415,6 +449,20 @@ inline ColumnSums column_sums(const unsigned *rows, const unsigned *weights, siz
     if (can_use_simd()) return SimdColumnSums::of(rows, weights, count);
 #endif
     return column_sums_without_simd(rows, weights, count);
+}
+
+// The sum of a[i] b[count - 1 - i], such as for one coefficient of a product. All numbers are below 2^30, and the count too.
+inline SplitSum reversed_products_without_simd(const unsigned *a, const unsigned *b, size_t count) {
+    SplitSum result;
+    for (size_t i = 0; i < count; i++) result.add((ull)a[i] * b[count - 1 - i]);
+    return result;
+}
+
+inline SplitSum reversed_products(const unsigned *a, const unsigned *b, size_t count) {
+#ifdef HAS_SIMD_NTT
+    if (count >= Lanes::COUNT && can_use_simd()) return SimdReversedProducts::of(a, b, count);
+#endif
+    return reversed_products_without_simd(a, b, count);
 }
 
 // The two halves of a product, also in the fastest way: see NTT::transformed and NTT::multiply_back. The length n is a

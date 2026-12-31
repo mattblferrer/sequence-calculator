@@ -162,7 +162,8 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   quadratic `O(N * P^2)` Garner CRT reconstruction (`Primes::digit` and `from_digits`) and per-call `Field` table
   rebuilds in `src/native/modular_series.cpp` (P11.17), plus per-term `Series` allocations and `log_of` calls in
   `add_infinite` and quadratic `solve_in_steps` / `solve_by_testing` / `solve_term_by_term` in
-  `src/native/generating_functions.cpp` (P11.18). P11.17 changed the first two, see "Power series modulo primes".
+  `src/native/generating_functions.cpp` (P11.18). P11.17 changed the first two, see "Power series modulo primes", and
+  P11.18 the others, see "Equations, one coefficient after the other".
 - **Linear recurrences (`recurrence`, 37,117 sequences) take 20.2% of `check_native` time**: order <= 5 (23,015
   sequences) takes an estimated 726 s, order 6 to 15 (11,278) 510 s, and order > 15 (2,824) 113 s. `read_linear_recurrence`
   in `src/native/linear_recurrences.cpp` had no `list` callback, so ranges and `check_native` recomputed `power_of_x(n/2)`
@@ -218,6 +219,38 @@ numbers from the remainders.
   same.
 - **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
   6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet (P11.23).
+
+## Equations, one coefficient after the other
+
+P11.18 changed how `generating_functions.cpp` solves equations and adds up long sums and products.
+
+- **Equations without a slope,** with A(A(x)), derivatives or integrals, and `zero(...)`, calculated every series in them
+  again for each coefficient of A. Now each series keeps its coefficients, and the next one is a sum over the earlier ones
+  (`online_series.cpp`). So for all coefficients, each one takes about as long as a product without transforms.
+- **The next coefficient of A is a variable e** until the equation says what it is. All others are value + slope * e, so
+  one calculation gives both numbers, instead of putting in 0, 1 and 2. Where e^2 comes up, or the coefficient after the
+  next one, it gives up, and the older methods try. They are still needed for 27 of 3,860 equations.
+- **That is also faster than Newton's method for short series,** up to 300 coefficients, or 100 if there is a sum in the
+  equation. Longer ones start with it. Newton's method also calculates only as many coefficients of the slope as it needs.
+- **Short divisions, exp and log** are such sums too: up to 900 coefficients, or 1,800 for exp. An exp of 300
+  coefficients takes 13 instead of 112 microseconds, and a division 10 instead of 49. `reversed_products` in
+  `ntt_simd.hpp` is the sum of products with SIMD. The sums in `reverse` could use it too (P11.23).
+- **Sums and products:** the logarithm of a factor with few terms, such as 1 - 3 x^n + x^(2n), goes straight into the total,
+  also if the few terms are a sum themselves. Terms that are only a power of x need no series, and no second calculation to
+  find the end of the sum. Exponents such as 2^k are calculated without `BigInt` if they fit.
+- **Measured** on 2026-12-31, on 4 cores with AVX2, at the last n of the b-files, on random samples. All terms are the
+  same.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | 250 `solve` | 28.6 s | 6.2 s |
+  | 22 `zero` | 26.6 s | 5.6 s |
+  | 400 `sum` and `product` | 154 s | 67 s |
+
+  The slowest one, A304393, takes 0.6 instead of 22 seconds.
+- **The largest n in the tables didn't change.** Most equations stop at n = 100 to 300, and could go further now.
+- **What is still slow:** sums of products that are different for each n, such as A194017, and rows with an `N`, which need
+  another series for each term, such as A322233.
 
 ## Larger n
 

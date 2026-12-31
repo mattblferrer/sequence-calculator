@@ -63,6 +63,12 @@ public:
     // (low + 2^32 high) / 2^32 for sums of up to 2^29 numbers of 32 bits, such as those in ColumnSums
     Residue reduce_sum(uint64_t low, uint64_t high) const { return add(reduce(low), mul(reduce(high), square)); }
 
+    // the sum of a[i] b[count - 1 - i], such as for one coefficient of a product
+    Residue reversed_products(const Residue *a, const Residue *b, size_t count) const {
+        const SplitSum sum = ::reversed_products(a, b, count);
+        return reduce_sum(sum.low, sum.high);
+    }
+
     Residue one() const { return unit; }
     Residue inverse(ll n) const { return tables->inverses[n]; }    // 1 / n for 0 < n < size
     Residue factorial(ll n) const { return tables->factorials[n]; }  // for 0 <= n < size
