@@ -1076,6 +1076,11 @@ static void test_moving_products() {
         for (ll n : {0, 1, 2, 9})
             CHECK_EQUAL(solved("solve(A=1+sum(n=1,x^n/product(k=n,2*n," + factor + ")),1)", n),
                         solved("solve(A=1+sum(n=1,x^n/product(k=n,2*n," + factor + "+0*n)),1)", n));
+    // inner quotients whose numerator and denominator start with 0 (such as A196193, A196194, A326086)
+    compare("x^n*", "product(k=1,n,(exp(k*x)-1)/(exp(x)-1))", "");
+    compare("x^n/n!*", "product(k=1,n,(exp(k*x)-1)/(exp(x)-1))", "");
+    CHECK_EQUAL(solved("sum(n=0,2^(n^2)*(lambertw(-x)/(-x))^(2^n)*x^n/n!)", 15, 1),
+                solved("sum(n=0,compose(2^(n^2)*(lambertw(-x)/(-x))^(2^n)*x^n/n!,x))", 15, 1));
     Limits limits;  // with a new product for each n, this would take over 10^10
     terms_of({.id = 1, .offset = 0, .largest = 9999, .text = "sum(n=0,n*x^n/product(k=1,n,1-x^k))", .factorials = 0}, 3000,
              3000, limits);
