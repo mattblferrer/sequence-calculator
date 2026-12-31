@@ -6,7 +6,8 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        counted by the difference of two others
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
-sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
+sequences, oeis_triangle_parts.py which row, column, diagonal or sum of a triangle a sequence is, and transforms_by_hand.py has
+what they can't read. The program fit_formula (made by the native build) keeps the
 one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
 fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
 
@@ -33,17 +34,51 @@ from pathlib import Path
 
 import families
 import oeis_transforms
+import oeis_triangle_parts
+from fetch_bfiles import OUTPUT as BFILES, REFERENCE
 from formulas import AT_ONCE, GROUP, TOO_MUCH, known_terms
 from import_oeis import entries_at_head
 from power_series import end_of_bfile, run_or_reuse
-from recurrences import OUTPUT, checksum, csv_line, wrong_bfiles, write_table
+from recurrences import OUTPUT, checksum, csv_line, longer_list, wrong_bfiles, write_table
 from transforms_by_hand import BY_HAND
+from triangles import native_layouts
 
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
 
 
-def suggestions(id, text):
-    return [BY_HAND[id]] if id in BY_HAND else oeis_transforms.suggestions(text)
+def published(ids):
+    """{A-number: (offset, terms)} from the entries, as import_oeis.py wrote them"""
+    found = {}
+    for block in sorted({id // 1000 for id in ids}):
+        path = REFERENCE / "terms" / f"{block:03}.txt"
+        for line in path.read_text(encoding="utf-8").splitlines():
+            name, offset, terms, *_ = line.split(" ", 3)
+            if int(name[1:]) in ids:
+                found[int(name[1:])] = int(offset), [int(term) for term in terms.split(",") if term]
+    return found
+
+
+def parts_of_triangles(tool, output, entries):
+    """What reads which part of a triangle a sequence is, for these entries"""
+    others = native_layouts(Path(tool).with_name("fit_triangle" + Path(tool).suffix), output.parent)
+    known = published({int(id) for _, text in entries for id in re.findall(r"A(\d{6})", text)} & others.keys())
+
+    def terms_of(id):
+        if id not in known:
+            return None
+        has_bfile = (BFILES / f"b{id:06}.txt").exists()  # those that aren't there only make the comparison shorter
+        return has_bfile and longer_list(id, *known[id], oeis_triangle_parts.MOST_KNOWN) or known[id][1]
+    return oeis_triangle_parts.Parts(others, terms_of)
+
+
+def suggestions(id, text, offset, terms, parts=None):
+    if id in BY_HAND:
+        return [BY_HAND[id]]
+    found = oeis_transforms.suggestions(text)
+    if parts:
+        more = parts.suggestions(id, text, offset, terms)
+        found += [] if found and oeis_triangle_parts.is_missing(more) else more
+    return list(dict.fromkeys(found))
 
 
 def fit(tool, output, questions):
@@ -85,10 +120,13 @@ def line_for(id, offset, terms, answer):
     return id, csv_line([f"A{id:06}", offset, "transform", "", largest, first, formula])
 
 
-def rows_for(tool, output, entries):
+def rows_for(tool, output, entries, parts=None):
     """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
     lines = []
-    questions = {id: (id, *known_terms(id, text), suggestions(id, text)) for id, text in entries}
+    questions = {}
+    for id, text in entries:
+        offset, terms = known_terms(id, text)
+        questions[id] = id, offset, terms, suggestions(id, text, offset, terms, parts)
     answers = {id: ["none"] for id in questions}  # most entries say nothing that can be read, and need no fit
     write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in questions)
     found, next_ones = set(), [question for question in questions.values() if question[-1]]
@@ -125,7 +163,8 @@ def main():
         have_row = {int(row["sequence"][1:]) for path in output.glob("*.csv")
                     for row in csv.DictReader(path.open(encoding="utf-8")) if row["kind"] != "transform"}
         entries = [(id, text) for id, text in entries if id not in have_row]
-    lines, left_out = rows_for(sys.argv[2], output, entries)
+    parts = parts_of_triangles(sys.argv[2], output, entries) if family == "transforms" else None
+    lines, left_out = rows_for(sys.argv[2], output, entries, parts)
     print(f"{len(lines)} of {len(entries)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in sorted(lines)))
     for why, count in Counter(left_out.values()).most_common():

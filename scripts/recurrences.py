@@ -17,6 +17,7 @@ Output, split by thousands of A-numbers. src/native/tables.cpp reads it:
 """
 
 import csv
+import hashlib
 import io
 import sys
 from collections import defaultdict
