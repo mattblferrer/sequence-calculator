@@ -60,6 +60,8 @@ public:
     }
     Residue from(const Num &value) const;
     uint32_t remainder(Residue a) const { return reduce(a); }  // 0 to p - 1
+    // (low + 2^32 high) / 2^32 for sums of up to 2^29 numbers of 32 bits, such as those in ColumnSums
+    Residue reduce_sum(uint64_t low, uint64_t high) const { return add(reduce(low), mul(reduce(high), square)); }
 
     Residue one() const { return unit; }
     Residue inverse(ll n) const { return tables->inverses[n]; }    // 1 / n for 0 < n < size

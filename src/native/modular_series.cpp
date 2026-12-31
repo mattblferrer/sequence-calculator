@@ -604,60 +604,186 @@ Series euler_transform(const Field &f, const Series &a) {  // exp(a(x) + a(x^2)/
 
 // ---- whole numbers from remainders ----
 
-// d0 + d1 p0 + d2 p0 p1 + ..., or the same for the digits p - 1 - d. All primes fit in a limb of a BigInt.
-static BigInt from_digits(const vector<uint32_t> &digits, const vector<uint32_t> &primes, bool complement) {
-    BigInt result;
-    for (size_t at = digits.size(); at-- > 0;) {
-        uint64_t carry = complement ? primes[at] - 1 - digits[at] : digits[at];
-        for (int &limb : result.a) {
-            carry += (uint64_t)limb * primes[at];
-            limb = (int)(carry % BigInt::BASE);
-            carry /= BigInt::BASE;
-        }
-        for (; carry; carry /= BigInt::BASE) result.a.push_back((int)(carry % BigInt::BASE));
-    }
-    return result;
-}
-
 namespace {
-// The primes so far, and the next digit of a number from its remainder modulo the last of them
-class Primes {
+// The primes so far, their products, and numbers from their digits: d0 + d1 p0 + d2 p0 p1 + ...
+//
+// The first LEAF digits are added one by one, each times the product of the primes before it, and so are the next ones.
+// Then two such parts are put together at a time, then four, and so on. The products for that are the same for all
+// numbers, so they are only calculated once.
+class PrimeProducts {
 public:
-    vector<uint32_t> all;
+    vector<uint32_t> primes;
 
-    // Calculates the remainders for the next prime that works, and then calls the function with the Field and them.
-    void next(ll size, const function<Series(const Field &)> &remainders, Limits &limits,
-              const function<void(const Field &, const Series &)> &use) {
+    // The number with these digits, or with the digits p - 1 - d
+    BigInt number(const vector<uint32_t> &digits, bool complement, Limits &limits) {
+        limits.tick((ll)min(digits.size(), LEAF) * (ll)digits.size() / 4);
+        return number(digits, complement, 0, digits.size(), limits);
+    }
+
+    BigInt product(Limits &limits) { return product(0, primes.size(), limits); }
+
+private:
+    static constexpr size_t LEAF = 32;
+    static_assert(BigInt::BASE < 1 << 30);
+
+    vector<vector<vector<uint32_t>>> leaves;  // for each part of LEAF primes, the limbs of 1, p0, p0 p1, ...
+    map<pair<size_t, size_t>, BigInt> nodes;  // the products of "count" primes from "first" on, for {first, count}
+
+    static BigInt from_limbs(const vector<uint32_t> &limbs) {
+        BigInt result;
+        result.a = Limbs(vector<int>(limbs.begin(), limbs.end()));
+        result.trim();
+        return result;
+    }
+
+    // the product of the primes from "first" on, a multiple of LEAF, for "count" up to LEAF
+    const vector<uint32_t> &leaf_product(size_t first, size_t count) {
+        if (leaves.size() <= first / LEAF) leaves.resize(first / LEAF + 1);
+        auto &products = leaves[first / LEAF];
+        if (products.empty()) products.push_back({1});
+        while (products.size() <= count) {
+            vector<uint32_t> next = products.back();
+            uint64_t carry = 0;
+            for (uint32_t &limb : next) {
+                carry += (uint64_t)limb * primes[first + products.size() - 1];
+                limb = (uint32_t)(carry % BigInt::BASE);
+                carry /= BigInt::BASE;
+            }
+            for (; carry; carry /= BigInt::BASE) next.push_back((uint32_t)(carry % BigInt::BASE));
+            products.push_back(std::move(next));
+        }
+        return products[count];
+    }
+
+    // the largest LEAF * 2^k below count, which is above LEAF
+    static size_t lower_part(size_t count) {
+        size_t part = LEAF;
+        while (2 * part < count) part *= 2;
+        return part;
+    }
+
+    BigInt product(size_t first, size_t count, Limits &limits) {
+        if (count <= LEAF) return from_limbs(leaf_product(first, count));
+        const size_t part = lower_part(count);
+        if (count == 2 * part) return node(first, count, limits);
+        return big_mul(node(first, part, limits), product(first + part, count - part, limits), limits);
+    }
+
+    const BigInt &node(size_t first, size_t count, Limits &limits) {
+        const auto found = nodes.find({first, count});
+        if (found != nodes.end()) return found->second;
+        if (count == LEAF) return nodes[{first, count}] = from_limbs(leaf_product(first, count));
+        const size_t half = count / 2;
+        BigInt value = big_mul(node(first, half, limits), node(first + half, half, limits), limits);
+        return nodes[{first, count}] = std::move(value);
+    }
+
+    BigInt number(const vector<uint32_t> &digits, bool complement, size_t first, size_t count, Limits &limits) {
+        if (count > LEAF) {
+            const size_t part = lower_part(count);
+            const BigInt low = number(digits, complement, first, part, limits);
+            const BigInt high = number(digits, complement, first + part, count - part, limits);
+            return low + big_mul(high, node(first, part, limits), limits);
+        }
+        static constexpr size_t AT_ONCE = 15;  // products below 2^60, together with a limb
+        array<uint64_t, LEAF + 2> sums{};
+        size_t used = 0;
+        for (size_t from = 0; from < count; from += AT_ONCE) {
+            for (size_t i = from; i < min(from + AT_ONCE, count); i++) {
+                const uint64_t digit = complement ? primes[first + i] - 1 - digits[first + i] : digits[first + i];
+                const vector<uint32_t> &limbs = leaf_product(first, i);
+                for (size_t j = 0; j < limbs.size(); j++) sums[j] += digit * limbs[j];
+                used = limbs.size();
+            }
+            uint64_t carry = 0;
+            for (size_t j = 0; j < used || carry; j++) {
+                carry += sums[j];
+                sums[j] = carry % BigInt::BASE;
+                carry /= BigInt::BASE;
+            }
+        }
+        BigInt result;
+        result.a = Limbs(sums.size());
+        copy(sums.begin(), sums.end(), result.a.begin());
+        result.trim();
+        return result;
+    }
+};
+
+// The digits of all numbers that aren't complete yet. The next one always comes from the remainders modulo the next
+// prime.
+//
+// The digits so far stand for x = d0 + d1 p0 + d2 p0 p1 + ..., and the next one is (value - x) / (p0 p1 ...) modulo p.
+// That is a sum over all digits with weights that are the same for all numbers. So it takes several numbers at a time,
+// and those that follow each other are together in a tile: first digit 0 of all of them, then digit 1, and so on.
+class Digits {
+public:
+    PrimeProducts products;
+
+    explicit Digits(size_t count): open(count, true), tiles((count + WIDTH - 1) / WIDTH), left(count) {
+        for (size_t i = 0; i < count; i++) tiles[i / WIDTH].open++;
+    }
+
+    bool all_complete() const { return left == 0; }
+    bool is_open(size_t which) const { return open[which]; }
+
+    void close(size_t which) {
+        open[which] = false;
+        left--;
+        Tile &tile = tiles[which / WIDTH];
+        if (--tile.open == 0) vector<uint32_t>().swap(tile.digits);
+    }
+
+    // Calculates the remainders for the next prime that works, and the next digit of all open numbers.
+    void next(ll size, const function<Series(const Field &)> &remainders, Limits &limits) {
         with_next_prime(size, below, limits, [&](const Field &f) {
             const Series values = remainders(f);
+            if (values.size() < open.size()) throw out_of_range("too few remainders");
+            Series weights;  // -p0 p1 ... p(i-1) / (p0 p1 ...), in Montgomery form
             Residue product = f.one();
-            earlier.clear();
-            for (uint32_t prime : all) {
-                earlier.push_back(f.from((ll)prime));
-                product = f.mul(product, earlier.back());
+            for (uint32_t prime : products.primes) {
+                weights.push_back(product);
+                product = f.mul(product, f.from((ll)prime));
             }
-            factor = f.invert(product);
-            all.push_back(f.p);
-            use(f, values);
+            const Residue factor = f.invert(product), minus = f.negative(factor);
+            for (Residue &weight : weights) weight = f.mul(weight, minus);
+            const uint32_t plain_factor = f.remainder(factor);
+
+            for (size_t t = 0; t < tiles.size(); t++) {
+                vector<uint32_t> &digits = tiles[t].digits;
+                if (tiles[t].open == 0) continue;
+                limits.tick((ll)(WIDTH * (4 + weights.size() / 4)));
+                const ColumnSums sums = column_sums(digits.data(), weights.data(), weights.size());
+                for (size_t column = 0; column < WIDTH; column++) {
+                    const size_t which = t * WIDTH + column;
+                    // A product of a number in Montgomery form and one that isn't, isn't.
+                    const uint32_t value = which < open.size() ? f.mul(values[which], plain_factor) : 0;
+                    digits.push_back(f.add(value, f.reduce_sum(sums.low[column], sums.high[column])));
+                }
+            }
+            products.primes.push_back(f.p);
         });
     }
 
-    uint32_t digit(const Field &f, const vector<uint32_t> &digits, Residue value) const {
-        uint32_t known = 0;  // the number that the digits so far stand for, modulo p
-        for (size_t i = digits.size(); i-- > 0;) {
-            // An earlier prime is at most twice as large, so subtracting p once is enough. A product of one number in
-            // Montgomery form and one that isn't, isn't.
-            const uint32_t digit = digits[i] >= f.p ? digits[i] - f.p : digits[i];
-            known = f.add(f.mul(known, earlier[i]), digit);
-        }
-        f.limits.tick(2 * (ll)digits.size());
-        return f.mul(f.sub(f.remainder(value), known), factor);
+    // the digit of an open number for the prime with this index
+    uint32_t digit(size_t which, size_t at) const { return tiles[which / WIDTH].digits[at * WIDTH + which % WIDTH]; }
+    vector<uint32_t> first_digits(size_t which, size_t count) const {
+        vector<uint32_t> result(count);
+        for (size_t at = 0; at < count; at++) result[at] = digit(which, at);
+        return result;
     }
 
 private:
+    static constexpr size_t WIDTH = ColumnSums::COLUMNS;
+    struct Tile {
+        vector<uint32_t> digits;  // digit i of the number in this column is at i * WIDTH + column
+        size_t open = 0;          // how many of them aren't complete
+    };
+
     ll below = 1 << 30;
-    Series earlier;
-    Residue factor = 0;
+    vector<char> open;
+    vector<Tile> tiles;
+    size_t left;
 };
 }  // namespace
 
@@ -666,36 +792,26 @@ static constexpr double DIGITS_PER_PRIME = 8.7;  // decimal, at least
 vector<BigInt> whole_numbers(size_t count, ll size, const function<Series(const Field &)> &remainders, Limits &limits) {
     static constexpr size_t EXTRA = 3;  // digits that show that a number is complete
     vector<BigInt> result(count);
-    vector<vector<uint32_t>> digits(count);
-    vector<size_t> open(count);
-    for (size_t i = 0; i < count; i++) open[i] = i;
-
-    Primes primes;
-    while (!open.empty()) {
-        vector<size_t> still_open;
-        primes.next(size, remainders, limits, [&](const Field &f, const Series &values) {
-            for (size_t which : open) {
-                vector<uint32_t> &d = digits[which];
-                d.push_back(primes.digit(f, d, values.at(which)));
-
-                bool zeros = d.size() > EXTRA, largest = zeros;
-                for (size_t i = d.size() - min(EXTRA, d.size()); i < d.size(); i++) {
-                    zeros &= d[i] == 0;
-                    largest &= d[i] == primes.all[i] - 1;
-                }
-                if (zeros || largest) {
-                    limits.tick((ll)(d.size() * d.size()));
-                    d.resize(d.size() - EXTRA);
-                    result[which] = from_digits(d, primes.all, largest);
-                    if (largest) result[which] = -(result[which] + BigInt(1));
-                    limits.check_digits((double)result[which].size());
-                    d = {};
-                }
-                else still_open.push_back(which);
+    Digits digits(count);
+    const vector<uint32_t> &primes = digits.products.primes;
+    while (!digits.all_complete()) {
+        digits.next(size, remainders, limits);
+        const size_t length = primes.size();
+        for (size_t which = 0; which < count && length > EXTRA; which++) {
+            if (!digits.is_open(which)) continue;
+            bool zeros = true, largest = true;
+            for (size_t i = length; i-- > length - EXTRA && (zeros || largest);) {
+                const uint32_t digit = digits.digit(which, i);
+                zeros &= digit == 0;
+                largest &= digit == primes[i] - 1;
             }
-        });
-        open = std::move(still_open);
-        limits.check_digits(DIGITS_PER_PRIME * ((double)primes.all.size() - (double)EXTRA - 1));
+            if (!zeros && !largest) continue;
+            result[which] = digits.products.number(digits.first_digits(which, length - EXTRA), largest, limits);
+            if (largest) result[which] = -(result[which] + BigInt(1));
+            limits.check_digits((double)result[which].size());
+            digits.close(which);
+        }
+        limits.check_digits(DIGITS_PER_PRIME * ((double)length - (double)EXTRA - 1));
     }
     return result;
 }
@@ -729,28 +845,19 @@ static optional<pair<BigInt, BigInt>> small_fraction(const BigInt &x, const BigI
 vector<pair<BigInt, BigInt>> fractions(size_t count, ll size, const function<Series(const Field &)> &remainders,
                                        Limits &limits) {
     vector<pair<BigInt, BigInt>> result(count);
-    vector<vector<uint32_t>> digits(count);
-    vector<size_t> open(count);
-    for (size_t i = 0; i < count; i++) open[i] = i;
-
-    Primes primes;
-    BigInt product = 1;
-    for (size_t next_try = 5; !open.empty(); next_try += next_try / 2) {
-        while (primes.all.size() < next_try) {
-            primes.next(size, remainders, limits, [&](const Field &f, const Series &values) {
-                for (size_t which : open) digits[which].push_back(primes.digit(f, digits[which], values.at(which)));
-            });
-            product = product * BigInt((ll)primes.all.back());
-        }
-        vector<size_t> still_open;
-        for (size_t which : open) {
-            limits.tick((ll)(next_try * next_try));
-            if (auto found = small_fraction(from_digits(digits[which], primes.all, false), product, limits))
+    Digits digits(count);
+    for (size_t next_try = 5; !digits.all_complete(); next_try += next_try / 2) {
+        while (digits.products.primes.size() < next_try) digits.next(size, remainders, limits);
+        const BigInt product = digits.products.product(limits);
+        for (size_t which = 0; which < count; which++) {
+            if (!digits.is_open(which)) continue;
+            const BigInt number = digits.products.number(digits.first_digits(which, next_try), false, limits);
+            if (auto found = small_fraction(number, product, limits)) {
                 result[which] = *found;
-            else still_open.push_back(which);
+                digits.close(which);
+            }
         }
-        open = std::move(still_open);
-        limits.check_digits(DIGITS_PER_PRIME * (double)primes.all.size() / 4);
+        limits.check_digits(DIGITS_PER_PRIME * (double)next_try / 4);
     }
     return result;
 }
