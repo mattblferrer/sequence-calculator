@@ -297,7 +297,8 @@ public:
             fails = true;  // until it is done
             try {
                 // a few at first, because that is enough to find out if they are polynomials at all
-                known = limited(WORK_FOR_PAIRS, [&](Limits &limits) { return series.rows(before ? max(count, before + before / 2) : FEW_ROWS, limits); });
+                const ll wanted = before ? max(count, before + before / 2) : FEW_ROWS;
+                known = limited(WORK_FOR_PAIRS, [&](Limits &limits) { return series.rows(wanted, limits); });
                 fails = false;
             }
             catch (const EvalError &) {  // the coefficients aren't polynomials in y, it isn't a power series, or it is too much work

@@ -220,7 +220,8 @@ def with_bare_products(tree, letters):
 def with_unknown(tree, letter, variables):
     """The tree with the name of a series instead of G(t,z), and G(u) for G(t,u). Unreadable for others, such as G(t^2,z^2)"""
     def change(part):
-        if part[0] == "^" and part[1][0] == "call" and part[1][1] == letter and len(part[1][2]) == 1 and part[1][2][0] not in map(name, variables):
+        if part[0] == "^" and part[1][0] == "call" and part[1][1] == letter and len(part[1][2]) == 1 \
+                and part[1][2][0] not in map(name, variables):
             return with_unknown(with_bare_products(part, letter), letter, variables)
         if part[0] != "call" or part[1] != letter:
             return None
@@ -306,7 +307,8 @@ def in_text(facts, usual, functions):
 
 # ---- programs ----
 
-EXPANSIONS = re.compile(r"\b(Series|SeriesCoefficient|series|taylor|mtaylor|coeftayl|polcoeff|polcoef|Vec|Vecrev|Ser|serlaplace|CoefficientList)\s*(?=[\[(])")
+EXPANSIONS = re.compile(r"\b(Series|SeriesCoefficient|series|taylor|mtaylor|coeftayl|polcoeff|polcoef|Vec|Vecrev|Ser|serlaplace|"
+                        r"CoefficientList)\s*(?=[\[(])")
 ASSIGNED = re.compile(r"(?:^|[;:,\n({\[])\s*([A-Za-z]\w*)\s*(?:\[[^\[\]]*\]|\([\w\s,]*\))?\s*:?=(?!=)\s*")
 EXPONENTS = {"Coefficient", "polcoeff", "polcoef", "coeff", "coeftayl"}
 PLACE = "zPair"  # a name for a coefficient in a program, with a number after it
@@ -504,7 +506,8 @@ def entries_from(terms, rest, own, n, x, last=None):
 
 def shifted(tree, n, writer):
     """k-2 for (n-1)-((n-(k))+1), so that the calculator sees how far back it goes"""
-    at = [polynomial(replaced(replaced(tree, name("@k"), (NUMBER, a)), name(n), (NUMBER, b)), None) for a, b in ((0, 0), (1, 0), (0, 1), (2, 3))]
+    at = [polynomial(replaced(replaced(tree, name("@k"), (NUMBER, a)), name(n), (NUMBER, b)), None)
+          for a, b in ((0, 0), (1, 0), (0, 1), (2, 3))]
     if all(value and value[0].denominator == 1 for value in at):
         start, by_k, by_n = int(at[0][0]), int(at[1][0] - at[0][0]), int(at[2][0] - at[0][0])
         if at[3][0] == start + 2 * by_k + 3 * by_n and (by_k, by_n) in ((1, 0), (0, 0), (0, 1)):
@@ -717,7 +720,8 @@ def clauses_in_text(facts):
         clauses += list(oeis_triangles.text_clauses(line))
         for match in re.finditer(r"\b([A-Za-z]\w?)\((\d+)(?:, ?([a-z]))?\) *= *", line):
             for part in sides_at(line[match.end():])[:1]:
-                clauses.append(oeis_triangles.Clause(match[1], [(NUMBER, int(match[2])), *([name(match[3])] if match[3] else [])], None, part))
+                more = [name(match[3])] if match[3] else []
+                clauses.append(oeis_triangles.Clause(match[1], [(NUMBER, int(match[2])), *more], None, part))
         for match in re.finditer(r"\b([A-Za-z]\w?)\((n), ?([a-z])\) *= *|\b([A-Za-z]\w?)\((n)\) *= *", line):
             for part in sides_at(line[match.end():])[:1]:
                 letter, more = match[1] or match[4], [name(match[3])] if match[3] else []
