@@ -140,7 +140,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.6.19** `NS`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
-  - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows)
+  - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows) (#97)
   - [ ] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (5,300) — **Standard**
   - [ ] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) — **Standard**
   - [ ] **P9.7.5** `TF`: Hermite, Euler, Bernoulli and Laguerre polynomials at a fraction, as numerators and denominators (2,800) — **Standard**
