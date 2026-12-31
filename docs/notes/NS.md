@@ -1,5 +1,17 @@
 # Numbers with a property (NS)
 
+## Commands
+
+The table of searches for numbers with a property, such as phi(k) = phi(k + 2), works like that of PS, see `PS.md`. NS-1
+takes half a minute. `src/native/number_table.cpp` explains how these are written:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata NS-1
+python scripts/number_searches.py path\to\oeisdata build\native\seqcalc build\native\check_native NS-1    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **NS-1: 80 of the 98 are native.** 5 were already there. Of the 75 new ones, 42 are a line of text in the table
   (`kind = "number"`, 2.4 KB), 17 are formulas in `formula_table.cpp`, and 16 have an algorithm of their own, in
   `number_sequences.cpp` and `square_sums.cpp`. All published terms match.

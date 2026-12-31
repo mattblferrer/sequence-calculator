@@ -586,8 +586,117 @@ static void test_simd_transform() {
     }
 }
 
+// The tables of a Field against their definitions, for new ones and for those that are there already.
+static void test_fields() {
+    Limits limits;
+    for (ll size : {1, 4, 5, 100, 3000}) {
+        ll below = 1 << 30, step = 8;
+        while (step < 2 * size) step *= 2;
+        for (int time = 0; time < 3; time++) {
+            const uint32_t prime = Field::prime_for(size, below);
+            CHECK(prime < below && prime % step == 1 && is_prime(prime));
+            for (ll between = prime + step; between < below; between += step) CHECK(!is_prime(between));
+            CHECK_EQUAL(Field::prime_for(size, below), prime);
+            CHECK_EQUAL(Field::prime_for(size, prime + 1), prime);  // from a number that isn't one of the primes
+            const Field f(prime, size, limits), again(prime, size, limits);
+            CHECK_EQUAL(f.size(), max(size, 2LL));
+            CHECK(f.inverse(1) == f.one() && f.factorial(0) == f.one() && f.inverse_factorial(0) == f.one());
+            for (ll n = 1; n < f.size(); n++) {
+                CHECK(f.mul(f.inverse(n), f.from(n)) == f.one() && again.inverse(n) == f.inverse(n));
+                CHECK(f.factorial(n) == f.mul(f.factorial(n - 1), f.from(n)));
+                CHECK(f.mul(f.factorial(n), f.inverse_factorial(n)) == f.one());
+            }
+            CHECK(f.mul(f.imaginary_unit(), f.imaginary_unit()) == f.negative(f.one()));
+            for (ll value : {0LL, 1LL, -1LL, (ll)prime - 1, (ll)prime, -(ll)prime, LLONG_MAX, LLONG_MIN})
+                CHECK_EQUAL((ll)f.remainder(f.from(value)), (value % (ll)prime + prime) % prime);
+            below = prime;
+        }
+    }
+    // More tables than there is room for, so that some are made again
+    for (int time = 0; time < 2; time++)
+        for (ll size : {1 << 19, 1 << 18, 1 << 19, 100}) {
+            const uint32_t first = Field::prime_for(size), second = Field::prime_for(size, first);
+            const Field f(first, size, limits), g(second, size, limits);
+            for (const Field *field : {&f, &g})
+                CHECK(field->mul(field->inverse(size - 1), field->from(size - 1)) == field->one());
+        }
+}
+
+// Sums over columns with SIMD, without it, and one product after the other.
+static void test_column_sums() {
+    unsigned rng = 1;
+    for (size_t count : {0, 1, 2, 15, 16, 17, 32, 33, 100, 1000}) {
+        for (bool largest : {false, true}) {
+            auto next = [&] { return largest ? (1u << 30) - 1 : (rng = rng * 1103515245u + 12345u) >> 2; };
+            vector<unsigned> rows(count * ColumnSums::COLUMNS), weights(count);
+            for (unsigned &x : rows) x = next();
+            for (unsigned &x : weights) x = next();
+            const ColumnSums fast = column_sums(rows.data(), weights.data(), count);
+            const ColumnSums slow = column_sums_without_simd(rows.data(), weights.data(), count);
+            CHECK(fast.low == slow.low && fast.high == slow.high);
+            for (size_t column = 0; column < ColumnSums::COLUMNS; column++) {
+                unsigned __int128 sum = 0;
+                for (size_t i = 0; i < count; i++) sum += (ull)rows[i * ColumnSums::COLUMNS + column] * weights[i];
+                CHECK(sum == fast.low[column] + ((unsigned __int128)fast.high[column] << 32));
+            }
+        }
+    }
+}
+
+// Whole numbers and fractions of all lengths, in any order, from their remainders.
+static void test_numbers_from_remainders() {
+    Limits limits;
+    unsigned rng = 1;
+    auto random_number = [&](size_t digits) {
+        string text = "1";
+        while (text.size() < digits) text += (char)('0' + (rng = rng * 1103515245u + 12345u) / 65536 % 10);
+        return rng / 65536 % 2 ? -BigInt(text) : BigInt(text);
+    };
+    auto check = [&](const vector<BigInt> &numbers) {
+        const auto found = whole_numbers(numbers.size(), 100, [&](const Field &f) {
+            Series remainders;
+            for (const BigInt &number : numbers) remainders.push_back(f.from(Num(number)));
+            return remainders;
+        }, limits);
+        CHECK(found == numbers);
+    };
+    for (size_t count : {1, 15, 16, 17, 33}) {
+        check(vector<BigInt>(count));  // zeros
+        check(vector<BigInt>(count, BigInt(-1)));
+        for (size_t most : {1, 9, 30, 300, 600}) {
+            vector<BigInt> numbers;
+            for (size_t i = 0; i < count; i++)
+                numbers.push_back(i % 7 == 3 ? BigInt(0) : random_number(1 + rng / 65536 % most));
+            check(numbers);
+        }
+    }
+    vector<BigInt> all;  // up to 160 primes, so that every number of digits comes up
+    for (size_t digits = 1; digits < 1400; digits += 3) all.push_back(random_number(digits));
+    check(all);
+    reverse(all.begin(), all.end());
+    check(all);
+    check({random_number(20000)});
+
+    vector<pair<BigInt, BigInt>> fractions_wanted{{0, 1}, {-1, 1}, {1, 3}};
+    for (size_t digits = 1; digits < 900; digits += 23) {
+        const BigInt top = random_number(digits), bottom = random_number(900 - digits);
+        BigInt divisor = big_gcd(top, bottom, limits);
+        if (bottom < BigInt(0)) divisor = -divisor;
+        fractions_wanted.push_back({top / divisor, bottom / divisor});
+    }
+    CHECK(fractions(fractions_wanted.size(), 100, [&](const Field &f) {
+        Series remainders;
+        for (const auto &[top, bottom] : fractions_wanted)
+            remainders.push_back(f.divide(f.from(Num(top)), f.from(Num(bottom))));
+        return remainders;
+    }, limits) == fractions_wanted);
+}
+
 static void test_method() {
+    test_fields();
     test_simd_transform();
+    test_column_sums();
+    test_numbers_from_remainders();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
     auto exponential = [](const string &text, ll n) {
         return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = 1}, n);

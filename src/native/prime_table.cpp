@@ -107,14 +107,6 @@ bool is_power(ll m, ll a, ll p) {
     return rest == 0 || mod_power(rest, (p - 1) / gcd(m, p - 1), p) == 1;
 }
 
-ll order_of(ll b, ll p, Limits &limits) {  // b isn't 0 mod p
-    ll order = p - 1;
-    limits.tick(1000);
-    for (auto [q, e] : factorize(p - 1, limits))
-        while (order % q == 0 && mod_power(b, order / q, p) == 1) order /= q;
-    return order;
-}
-
 // The powers of b are the group of all c whose order divides that of b, because the group mod p is cyclic.
 bool reaches(ll b, ll c, ll p, Limits &limits) {
     b = positive_rest(b, p), c = positive_rest(c, p);

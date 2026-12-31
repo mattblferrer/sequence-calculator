@@ -292,7 +292,7 @@ def direct(tree, variable, letter):
     while term[0] == "*" and term[2][0] == "sum" and variable not in names_in(term[1]):
         outside.append(("*", term[1]))
         term = term[2]
-    if term[0] != "sum" or term[3] is None or term[3] == "divisors" or term[1] == letter:
+    if term[0] != "sum" or term[3] is None or term[3] in ("divisors", "primes") or term[1] == letter:
         return
     index, body = term[1], term[4]
     inside, exponent = [], None

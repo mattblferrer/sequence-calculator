@@ -1,5 +1,21 @@
 # Multiplicative functions (MU)
 
+## Commands
+
+The table of multiplicative functions comes from the clone of `oeisdata`, for the whole family at once. It takes 3
+minutes, leaves the lines of other tables alone, and prints which sequences are in it, for `check_native` and
+`families.py`:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata MU
+python scripts/multiplicative.py path\to\oeisdata build\native\fit_multiplicative    # writes web/data/tables/
+```
+
+To try it without changing `web/data`, copy `web/data/tables` to a folder `trial\tables`, add that at the end of the
+last command, and check it with `check_native --tables trial --only ...`.
+
+## Notes
+
 - **P9.2 covers all 3,009 sequences that are left in MU:** 135 are in the code, 2,856 are lines of a table with a formula
   for a(p^e), and 18 are power series. All of their terms match the OEIS, b-files included, except in the b-file of
   A357975, which is wrong. See below.
