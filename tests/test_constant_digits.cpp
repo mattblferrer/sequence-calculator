@@ -296,6 +296,21 @@ static void test_functions() {
     CHECK(difference.value.abs_val() < BigInt(BigInt::BASE));
 }
 
+// Those from arithmetic-geometric means against others, which come from a series. Legendre's formula has Gamma(x) Gamma(x + 1/2)
+// for Gamma(2x), and the one of Gauss has Gamma(x) Gamma(x + 1/3) Gamma(x + 2/3) = 2 pi 3^(1/2 - 3x) Gamma(3x).
+static void test_gamma() {
+    auto gamma = [](ll top, ll bottom) { return "Gamma(" + std::to_string(top) + "/" + std::to_string(bottom) + ")"; };
+    for (ll places : {5, 50, 400, 2500})
+        for (ll k = 1; k < 12; k++) {
+            const string over_12 = std::to_string(k) + "/12";
+            if (k % 3) check_same(gamma(k, 36) + "*" + gamma(k + 12, 36) + "*" + gamma(k + 24, 36), "2*pi*3^(1/2-" + over_12 + ")*" + gamma(k, 12), places);
+            else check_same(gamma(k, 24) + "*" + gamma(k + 12, 24), "2^(1-" + over_12 + ")*sqrt(pi)*" + gamma(k, 12), places);
+            check_same(gamma(k, 12) + "*" + gamma(12 - k, 12), "pi/sin(pi*" + over_12 + ")", places);
+        }
+    check_same("Gamma(2/8)/Gamma(1/4)", "1", 100);
+    check_same("Gamma(1/1000000)*Gamma(999999/1000000)", "pi/sin(pi/1000000)", 30);
+}
+
 // Equations against other formulas for their solutions. A wrong slope would stop Newton's method or the proof.
 static void test_solutions() {
     for (ll places : {40, 100, 1000, 3000}) {
@@ -1003,7 +1018,7 @@ static void test_many_places() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
-                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_gamma, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
                                    test_whole_zeta, test_zeta_with_many_places, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,

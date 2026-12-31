@@ -467,27 +467,136 @@ static Real power(const Real &x, const Real &exponent) {
     return exp(exponent * log(x));
 }
 
+// A positive number, digits BASE^limbs, that only keeps its first limbs. So its error is always tiny compared to it.
+struct Rounded {
+    BigInt digits;
+    ll limbs = 0;
+
+    Rounded shortened(int most) const {
+        const int unused = max(0, (int)digits.a.size() - most);
+        return {digits.shift(-unused), limbs + unused};
+    }
+};
+
+static Rounded multiply(const Rounded &a, const Rounded &b, int most, Limits &limits) {
+    return Rounded{multiply(a.digits, b.digits, limits), a.limbs + b.limbs}.shortened(most);
+}
+
+static Rounded add(const Rounded &a, const Rounded &b, int most) {
+    if (a.limbs < b.limbs) return add(b, a, most);
+    const ll apart = a.limbs - b.limbs;
+    if (apart > 2 * (ll)most + (ll)b.digits.a.size()) return a.shortened(most);
+    return Rounded{a.digits.shift((int)apart) + b.digits, b.limbs}.shortened(most);
+}
+
+// The sum over k >= 0 of n^k / (x (x + 1) ... (x + k)) for k < terms, times x = top / bottom. As in join_all, t / q is the sum,
+// and p / q the factor for what comes after it. All of them are positive, so rounding can't add up to much.
+struct RoundedPart {
+    Rounded p, q, t;
+};
+
+static RoundedPart gamma_part(ll from, ll to, ll n, ll top, ll bottom, int most, Limits &limits) {
+    if (to - from <= 8) {
+        Part sum{1, 1, 0};
+        for (ll k = from; k < to; k++) {
+            const BigInt p = k == 0 ? 1 : n * bottom, q = k == 0 ? 1 : top + k * bottom;
+            sum = {sum.p * p, sum.q * q, sum.t * q + sum.p * p};
+        }
+        return {{sum.p}, {sum.q}, {sum.t}};
+    }
+    const ll middle = (from + to) / 2;
+    const RoundedPart left = gamma_part(from, middle, n, top, bottom, most, limits),
+                      right = gamma_part(middle, to, n, top, bottom, most, limits);
+    return {multiply(left.p, right.p, most, limits), multiply(left.q, right.q, most, limits),
+            add(multiply(left.t, right.q, most, limits), multiply(left.p, right.t, most, limits), most)};
+}
+
 // Gamma(x) for x = top / bottom between 0 and 1. For any N it is the integral of t^(x - 1) e^-t from 0 to N, which is
 // N^x e^-N times the sum over k >= 0 of N^k / (x (x + 1) ... (x + k)) (https://dlmf.nist.gov/8.7.E1), plus the rest of the
 // integral, which is below e^-N.
-static Real gamma_function(ll top, ll bottom, const Precision &result_precision) {
-    if (top <= 0 || top > bottom || bottom > 1000000) throw EvalError(Failure::Internal, "Gamma needs 0 < x <= 1");
+static Real gamma_from_series(ll top, ll bottom, const Precision &result_precision) {
     const Precision precision = result_precision.more(20);
+    Limits &limits = *precision.limits;
     const double places = (double)precision.places();
     const ll n = (ll)(places * log(10.0)) + 5;  // so e^-N < 1 / 10^places
-    auto part = [&](ll k) -> Part {
-        if (k == 0) return {1, 1, 1};
-        return {n * bottom, top + k * bottom, n * bottom};
-    };
+    // Everything is only off by 1 / BASE^(limbs + 2) of itself each time, which is nothing, even times 10 N.
+    const int most = precision.limbs + 3;
     // For k > e N the terms are below 1 / x, and each is less than half of the one before. So the rest is below 1 / x.
-    const Part sum = join_all(0, (ll)(2.7183 * (double)n) + 10, part, *precision.limits);
-    // The sum is about e^N, so it is divided by 10^places here, and e^-N multiplied by it.
-    const Real terms(multiply(sum.t, bottom, *precision.limits) / (sum.q * top), 1, precision);
-    const Real decay = exp(Real(log_10(precision.places(), *precision.limits), 200, precision) * precision.places() -
-                           Real(n, precision));
-    Real result = terms * power(root(Real(n, precision), bottom), top) * decay;
+    const RoundedPart sum = gamma_part(0, (ll)(2.7183 * (double)n) + 10, n, top, bottom, most, limits);
+    Rounded power_of_e{1}, square{euler_number((ll)(most + 1) * BigInt::BASE_DIGITS, limits), -(ll)(most + 1)};
+    for (ll left = n; left > 0; left /= 2) {
+        if (left % 2) power_of_e = multiply(power_of_e, square, most, limits);
+        if (left > 1) square = multiply(square, square, most, limits);
+    }
+    const Rounded below = multiply(sum.q, power_of_e, most, limits);
+    // sum.t / below is e^-N times the sum, so it isn't large
+    const int places_after = (int)(precision.limbs + sum.t.limbs - below.limbs);
+    const Real whole(n, precision),
+               power_of_n = bottom <= 250 ? power(root(whole, bottom), top) : exp(log(whole) * top / bottom);
+    Real result = Real(quotient(sum.t.digits, below.digits, places_after, limits), 2, precision) * bottom / top * power_of_n;
     result.error += (double)n * (double)bottom + 1;  // the rest of the sum, as N^x <= N, and that of the integral
     return result.to(result_precision);
+}
+
+// The arithmetic-geometric mean of 1 and x for 1/2 < x < 1. Its slope in x is at most 1.
+static Real mean_with_1(const Real &x) {
+    const Precision &precision = x.precision;
+    Real mean = mean_of_1_and(x.value.shift(3), precision.limbs + 3, precision).to(precision);
+    mean.error += x.error;
+    return mean;
+}
+
+// Gamma(1/4) = sqrt(2 pi^(3/2) / M(1, 1/sqrt(2))), with the arithmetic-geometric mean M. Gauss: M(1, 1/sqrt(2)) is
+// pi / (2 K(1/sqrt(2))) for the elliptic integral K, and K(1/sqrt(2)) = Gamma(1/4)^2 / (4 sqrt(pi)).
+static Real gamma_of_quarter(const Real &pi) {
+    return root(pi * root(pi, 2) * 2 / mean_with_1(root(Real(1, pi.precision) / 2, 2)), 2);
+}
+
+// Gamma(1/3)^3 = 2^(4/3) pi^2 / (3^(1/4) M(1, (sqrt(6) + sqrt(2)) / 4)), from K(sin(pi/12)) in the same way:
+// https://dlmf.nist.gov/19.7, and Borwein and Zucker, "Fast evaluation of the gamma function for small rational fractions
+// using complete elliptic integrals of the first kind", 1992
+static Real gamma_of_third(const Real &pi) {
+    const Precision &precision = pi.precision;
+    auto root_of = [&](ll n, ll k) { return root(Real(n, precision), k); };
+    const Real cosine = (root_of(6, 2) + root_of(2, 2)) / 4;
+    return root(pi * pi * root_of(16, 3) / (root_of(3, 4) * mean_with_1(cosine)), 3);
+}
+
+// Gamma(k / 12) for 0 < k < 12, from Gamma(1/3) and Gamma(1/4). The formula for 1/12 is in the same paper. The others come
+// from Legendre's Gamma(x) Gamma(x + 1/2) = 2^(1 - 2x) sqrt(pi) Gamma(2x), and Gamma(x) Gamma(1 - x) = pi / sin(pi x).
+//
+// An expression often has several of these, so "known" keeps what they share, for one precision.
+static Real gamma_of_twelfths(ll k, const Precision &precision, map<string, Real> &known) {
+    auto once = [&](const string &name, const function<Real()> &value) -> const Real & {
+        auto found = known.find(name);
+        return found == known.end() ? known.emplace(name, value()).first->second : found->second;
+    };
+    const Real &pi = once("pi for Gamma", [&] { return from(::pi, precision); });
+    const Real &half = once("Gamma(1/2)", [&] { return root(pi, 2); });
+    auto quarter = [&]() -> const Real & { return once("Gamma(1/4)", [&] { return gamma_of_quarter(pi); }); };
+    auto third = [&]() -> const Real & { return once("Gamma(1/3)", [&] { return gamma_of_third(pi); }); };
+    auto root_of = [&](ll n, ll r) { return root(Real(n, precision), r); };
+    auto root_3_and_1 = [&] { return root(root_of(3, 2) + Real(1, precision), 2); };
+    switch (k) {
+        case 1: return root_of(27, 8) * root_3_and_1() * third() * quarter() / (root_of(2, 4) * half);
+        case 2: return third() * third() * root_of(3, 2) / (root_of(2, 3) * half);
+        case 3: return quarter();
+        case 4: return third();
+        case 5: return pi * 4 / ((root_of(6, 2) + root_of(2, 2)) * gamma_of_twelfths(7, precision, known));
+        case 6: return half;
+        case 7: return root_of(8, 4) * root_of(3, 8) * half * third() / (root_3_and_1() * quarter());
+        case 8: return pi * 2 / (root_of(3, 2) * third());
+        case 9: return pi * root_of(2, 2) / quarter();
+        case 10: return pi * 2 / gamma_of_twelfths(2, precision, known);
+        default: return pi * 4 / ((root_of(6, 2) - root_of(2, 2)) * gamma_of_twelfths(1, precision, known));
+    }
+}
+
+static Real gamma_function(ll top, ll bottom, const Precision &precision, map<string, Real> &known) {
+    if (top <= 0 || top > bottom || bottom > 1000000) throw EvalError(Failure::Internal, "Gamma needs 0 < x <= 1");
+    if (top == bottom) return {1, precision};
+    if (12 * top % bottom == 0) return gamma_of_twelfths(12 * top / bottom, precision.more(5), known).to(precision);
+    return gamma_from_series(top, bottom, precision);
 }
 
 static Real zeta(ll s, const Precision &precision) { return s == 3 ? from(zeta_3, precision) : zeta_of_whole(s, precision); }
@@ -1007,7 +1116,7 @@ private:
         if (name == "Gamma") {
             const ll top = whole_number(), bottom = accept('/') ? whole_number() : 1;
             if (!accept(')')) fail();
-            return gamma_function(top, bottom, precision);
+            return gamma_function(top, bottom, precision, memory.constants);
         }
         if (name == "L" || name == "stieltjes" || (name == "zeta" && (exact_fraction() || has_comma()))) return zeta_function(name);
         if (OF_WHOLE.count(name)) {
