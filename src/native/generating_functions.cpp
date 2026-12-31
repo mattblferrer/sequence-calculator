@@ -631,8 +631,10 @@ struct Evaluator {
                        collect(parts[1], node.kind == '+' ? factor : f.negative(factor), terms);
             case '&': {
                 Evaluator inside = without_partial();
-                ll at = exponent(parts[0]).first;
+                const ll first = exponent(parts[0]).first;
+                ll at = first;
                 for (int too_high = 0; too_high < ZEROS; at++) {
+                    if (at - first > size + ZEROS) return false;  // perhaps it doesn't end
                     inside.indices[node.number.small()] = at;
                     const auto found = inside.monomial_or_zero(parts[1]);
                     if (!found || terms.size() > MOST_TERMS) return false;

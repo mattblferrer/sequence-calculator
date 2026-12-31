@@ -1365,6 +1365,7 @@ static void test_more_functions() {
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
     CHECK_EQUAL(solved("sum(n=0,1/(1-x))", 3), "the sum doesn't end");
+    CHECK_EQUAL(solved("product(n=1,1+sum(k=0,0*k*x^n))", 3), "the sum doesn't end");
     CHECK_EQUAL(solved("sum(n=0,sum(d|n,1)*x^n)", 3), "divisors of something else than 1, 2, 3, ...");
     for (string bad : {"sum(e=1,x^e)", "sum(x=1,x)", "sum(n=x,x^n)", "sum(d|n,1,x)", "sum(d|x,x)", "sum(n=1,2,3,x)"})
         CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
