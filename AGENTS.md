@@ -347,6 +347,16 @@ python scripts/fetch_bfiles.py path\to\oeisdata TF-1
 python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    # writes web/data/tables/. A folder build\trial\tables at the end makes it a trial
 ```
 
+Partitions (PT) with a generating function or a formula come from three of these scripts, for the whole family at once and in
+this order. The first two keep the row with the larger n, and the last only does the sequences without a row:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata PT
+python scripts/power_series.py path\to\oeisdata build\native\fit_series PT
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula PT
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula PT
+```
+
 After adding native sequences, `full_check.py` does these three. To run them alone:
 
 ```powershell

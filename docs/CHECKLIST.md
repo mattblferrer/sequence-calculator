@@ -159,7 +159,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.8.9** Cutoff for `TR`, as in D30: move what is left to `UN` or mark it `hard` — **Light**
 - [ ] **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) (#66)
-  - [ ] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) — **Standard**
+  - [x] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) (#82)
   - [ ] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) — **Standard**
   - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
@@ -279,6 +279,17 @@ What to speed up next, the most useful first. The measurements are in [NOTES.md]
 - [x] **P11.12** Power series: SIMD for the transforms modulo a prime, like in `BigInt` (#55)
 - [x] **P11.13** Short numbers in `BigInt`: fewer memory allocations, and faster products below 60 limbs (#55)
 - [ ] **P11.14** Time all native sequences again for the ledger, after the steps above: most of its times are from before P11.1 — **Light**
+
+Measured again after P11.13 on 100,840 native sequences (including power series and the new tables). The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next":
+
+- [ ] **P11.15** Linear recurrences: add a `list` path for ranges and `check_native`, and faster single-term polynomial squaring/reduction in `src/native/linear_recurrences.cpp` — **Standard**
+- [ ] **P11.16** `BigInt` division: lower the Newton cutoff from 500 limbs, avoid redundant full products in `inverse()`, and add a quotient-only path in `src/num/big_integer.hpp` — **Deep**
+- [ ] **P11.17** Power series CRT and field setup: subproduct-tree or batched Garner reconstruction and cached prime/root/SIMD tables in `src/native/modular_series.cpp` — **Deep**
+- [ ] **P11.18** Power series infinite sums/products and equations: sparse log accumulation in `add_infinite`, fewer redundant zero-checks, and faster `solve` / `zero` in `src/native/generating_functions.cpp` — **Deep**
+- [ ] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp` — **Deep**
+- [ ] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` — **Deep**
+- [ ] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions — **Standard**
+- [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
 
 ## Later
 

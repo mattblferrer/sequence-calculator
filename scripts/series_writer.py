@@ -18,7 +18,7 @@ ONE_OVER = {"sec": "cos", "csc": "sin", "cosec": "sin", "cot": "tan", "cotan": "
             "cosech": "sinh", "coth": "tanh", "cotanh": "tanh"}
 REVERSION = {"Series_Reversion", "Reversion", "reversion", "serreverse", "Revert", "SeriesReversion"}
 # functions of a whole number
-OF_NUMBERS = {"binomial": "binomial", "C": "binomial", "Fibonacci": "F", "fibonacci": "F", "Lucas": "L",
+OF_NUMBERS = {"binomial": "binomial", "C": "binomial", "Fibonacci": "F", "fibonacci": "F", "F": "F", "Lucas": "L",
               "floor": "floor",
               "sigma": "A000203", "phi": "A000010", "mu": "A008683", "moebius": "A008683", "tau": "A000005",
               "d": "A000005", "omega": "A001221", "bigomega": "A001222", "Catalan": "A000108", "Bell": "A000110",
@@ -56,9 +56,10 @@ class Writer:
     have a power of x that isn't in the calculator's language, and it often cancels, or says which term is first."""
 
     def __init__(self, variables="x", ramanujan=False, unknown=None, definitions=None, start=None, term=None,
-                 modular=False, low=False):
+                 modular=False, low=False, numbers=None):
         self.variables, self.ramanujan, self.unknown = variables, ramanujan, unknown
         self.definitions, self.start = definitions or {}, start
+        self.numbers = numbers or {}  # functions of a whole number with a name of their own: {"p": "A000040"}
         self.low = low          # can the series start with x^-1 or so? Then f(x)/x keeps the power of x apart
         self.modular = modular  # are Delta and j modular forms, and not something else?
         self.term = term    # the name of the n in a(n) = [x^n] (1+x)^n, which is N in the language
@@ -219,6 +220,9 @@ class Writer:
             if self.has_variable(after) and inside != ("number", 1):
                 exponent, text = self.product("*", (kind, index, first, last, inside), after)
                 return self.flat((exponent, text))
+        inside, after = common_factor((kind, index, first, last, term))
+        if after != ("number", 1):
+            return self.flat(self.product("*", inside, after))
         letter = self.free_letter("n" if last is None else "d" if last == "divisors" else "k")
         if (number := constant(first)) is not None:
             first = "number", number  # 1 for 0+1
@@ -300,6 +304,8 @@ class Writer:
         plain = name.rstrip("'")
         if self.unknown and plain == self.unknown and len(arguments) == 1:
             return zero, self.of_unknown(self.text(only), name.count("'"))
+        if name in self.numbers and len(arguments) == 1 and not self.has_variable(only):
+            return zero, f"{self.numbers[name]}({self.text(only)})"
         if plain in self.definitions and len(arguments) == 1:
             return self.defined(plain, self.text(only), name.count("'"))
         if name in self.indices or name in self.variables or name in CONSTANTS or name == self.term:  # x(1+x)
@@ -481,6 +487,24 @@ def without_index(tree, index):
     if tree[0] == "*":
         return product_of(a, c), product_of(b, d)
     return tuple(over if below == one else ("/", over, below) for over, below in ((a, c), (b, d)))
+
+
+def has_infinite(tree):
+    """Is there an infinite sum or product in it?"""
+    return tree[0] in ("sum", "product") and tree[3] is None or any(map(has_infinite, parts_of(tree)))
+
+
+def common_factor(tree):
+    """(sum, factor) for a sum without an end, where the factor has an infinite sum or product in it that is the same in
+    each term, so that it is only calculated once: Sum_{n>=1} x^n/(1-x^n) / Product_{k>=1} (1-x^k)"""
+    one = "number", 1
+    kind, index, first, last, term = tree
+    if kind != "sum" or last is not None or first is None:
+        return tree, one
+    if term[0] == "sum":
+        term = product_of(*common_factor(term))
+    inside, after = without_index(term, index)
+    return ((*tree[:4], inside), after) if inside != one and has_infinite(after) else (tree, one)
 
 
 def product_of(a, b):

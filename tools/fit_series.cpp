@@ -194,9 +194,21 @@ static Choice choose_for_each_term(const Sequence &sequence, const Suggestion &s
     });
 }
 
+// for at(N^2,...), which says itself which coefficients they are
+static Choice choose_at_positions(const Sequence &sequence, const Suggestion &suggestion, const Choice &expected,
+                                  Limits &limits) {
+    static constexpr size_t FEW = 8;
+    const vector<Num> terms = first_terms(sequence, FEW);
+    const GeneratingFunction series{.id = 0, .offset = sequence.offset, .largest = 0, .text = suggestion.text,
+                                    .factorials = suggestion.factorials};
+    if (terms_of(series, sequence.offset, sequence.offset + (ll)terms.size() - 1, limits) != terms)
+        throw runtime_error("doesn't give the terms");
+    return expected;
+}
+
 static Choice choose(const Sequence &sequence, const Suggestion &suggestion, Limits &limits) {
     const Choice expected{suggestion.factorials, suggestion.step, suggestion.shift};
-    const auto method = is_exact_part(suggestion.text) ? choose_exactly
+    const auto method = is_at_position(suggestion.text) ? choose_at_positions : is_exact_part(suggestion.text) ? choose_exactly
                              : uses_term_index(suggestion.text) ? choose_for_each_term : choose_modulo_prime;
     return method(sequence, suggestion, expected, limits);
 }
@@ -213,6 +225,14 @@ static double estimate(const GeneratingFunction &series, const vector<Num> &term
     static constexpr double DIGITS_PER_PRIME = 8.7, EXTRA_PRIMES = 4;
     double digits = 0;
     for (const Num &term : terms) digits = max(digits, (double)term.digits());
+    if (is_at_position(series.text)) {
+        const ll last = series.offset + (ll)terms.size() - 1;
+        const double alone = limited(WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
+            terms_of(series, last, last, limits);
+            return (double)limits.work();
+        });
+        return uses_term_index(series.text) ? alone * max(1.0, (double)terms.size() / 3) : alone;
+    }
     const double primes = digits / DIGITS_PER_PRIME + EXTRA_PRIMES;
     const ll last = series.offset + (ll)terms.size() - 1, size = series.step * last + series.shift + 9;
     const double count = (double)terms.size(), series_needed = uses_term_index(series.text) ? count / 3 : 1;
@@ -233,7 +253,7 @@ static ll find_largest(const GeneratingFunction &series, ll known) {
     static constexpr ll NEIGHBORS = 12;
     ll largest = known;
     double before = 0, latest = 0;  // the work for the last two
-    for (ll power = 100; power <= 1000000; power *= 10) {
+    for (ll power = is_at_position(series.text) ? 10 : 100; power <= 1000000; power *= 10) {  // x^(n^2) gets long early
         for (ll n : {power, 2 * power, 5 * power}) {
             if (n <= known) continue;
             if (before > 0 && latest * latest / before > 2 * WORK_AT_LARGEST) return largest;  // if it grows as it did
