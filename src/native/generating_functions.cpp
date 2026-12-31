@@ -760,7 +760,15 @@ struct Evaluator {
         const ll power = step == 1 && !logarithm && stride == 1 && !unknown ? power_among(node) : 0;
         if (power > 0) {
             if (power >= size) return false;
-            if (const auto y = shorter_term(node, size - power)) return add_to(total, *y, factor, 1, power);
+            Evaluator shorter = without_partial();
+            shorter.size = min(size, size - power + SPARE);  // inner quotients like (exp(k*x)-1)/(exp(x)-1) lose terms
+            shorter.partial.swap(partial);                   // they are longer than needed from now on
+            Dual y = shorter.without_power({shorter.constant(f.one())}, node);
+            shorter.partial.swap(partial);
+            const size_t need = (size_t)(size - power);
+            if (y.value.size() > need) y.value.resize(need);
+            if (y.slope.size() > need) y.slope.resize(need);
+            return add_to(total, y, factor, 1, power);
         }
         if (step == 1) {
             const Dual y = run(node);
@@ -771,22 +779,6 @@ struct Evaluator {
         shorter.stride = step;
         const Dual y = shorter.run(node);
         return add_to(total, logarithm ? log_of(y) : y, factor, step);
-    }
-    // So many coefficients of this without the power of x in it. Nothing if too few are left for a division by a series that
-    // starts with 0, such as (e^(2x) - 1) / (e^x - 1): with one coefficient, that looks like a division by 0.
-    optional<Dual> shorter_term(const Node &node, ll count) const {
-        Evaluator shorter = without_partial();
-        shorter.size = count;
-        shorter.partial.swap(partial);  // they are longer than needed from now on
-        try {
-            const Dual y = shorter.without_power({shorter.constant(f.one())}, node);
-            shorter.partial.swap(partial);
-            if (!y.value.empty()) return y;
-        }
-        catch (const EvalError &error) {
-            if (error.kind != Failure::Internal) throw;  // if it is really wrong, the whole term says so again
-        }
-        return nullopt;
     }
     static constexpr ll TICKS_FOR_TERM = 200;  // to find the exponents and so on, which matters for short series
 
