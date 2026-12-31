@@ -644,6 +644,36 @@ static void test_column_sums() {
     }
 }
 
+// Sums of rows modulo p with SIMD, without it, and one number after the other.
+static void test_sums_of_rows() {
+    unsigned rng = 1;
+    for (unsigned p : {(1u << 30) - 35, 998244353u, 7u})
+        for (size_t count : {0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 17, 100}) {
+            for (size_t row_count : {0, 1, 2, 3, 4, 5, 7, 27}) {
+                for (bool largest : {false, true}) {
+                    vector<vector<unsigned>> rows(row_count, vector<unsigned>(count));
+                    vector<const unsigned *> starts;
+                    for (vector<unsigned> &row : rows) {
+                        for (unsigned &x : row) x = largest ? p - 1 : ((rng = rng * 1103515245u + 12345u) >> 2) % p;
+                        starts.push_back(row.data());
+                    }
+                    vector<unsigned> fast(count + 1, 123), slow = fast;  // the last one must stay as it is
+                    sum_of_rows(fast.data(), starts.data(), row_count, count, p);
+                    sum_of_rows_without_simd(slow.data(), starts.data(), row_count, count, p);
+                    CHECK(fast == slow && fast[count] == 123);
+                    ull all = 0;
+                    for (size_t i = 0; i < count; i++) {
+                        ull sum = 0;
+                        for (const vector<unsigned> &row : rows) sum += row[i];
+                        CHECK(fast[i] == sum % p);
+                        all += fast[i];
+                    }
+                    CHECK(sum_of_numbers(fast.data(), count) == all);
+                }
+            }
+        }
+}
+
 // The same for the sum of a[i] b[count - 1 - i].
 static void test_reversed_products() {
     unsigned rng = 1;
@@ -743,6 +773,7 @@ static void test_method() {
     test_fields();
     test_simd_transform();
     test_column_sums();
+    test_sums_of_rows();
     test_reversed_products();
     test_short_series();
     test_numbers_from_remainders();

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <random>
 #include <set>
 
 #include "modulo.hpp"
@@ -1073,6 +1074,79 @@ void test_rules() {
     check_rule("steps=1,0 5*0,1 -1,-1", 0, powers);
 }
 
+// Random steps, regions, starts and ends, which use what the table leaves out in many combinations: conditions that follow
+// from others, points that are too far away, and those that can't be reached after a length.
+void test_random_rules() {
+    mt19937 random(9);
+    auto pick = [&](int low, int high) { return low + (int)(random() % (unsigned)(high - low + 1)); };
+    struct Condition {
+        Point factors;
+        int least;  // factors * point >= least, or = least for some ends
+        bool exact;
+        bool holds(const Point &p) const {
+            const int value = factors[0] * p[0] + factors[1] * p[1] + factors[2] * p[2];
+            return exact ? value == least : value >= least;
+        }
+    };
+    int with_walks = 0;
+    for (int round = 0; round < 400; round++) {
+        const int dimensions = pick(1, 3), widest = pick(0, 3) ? 1 : 2, longest_step = pick(0, 3) ? 1 : 3;
+        auto text_of = [&](const Point &p) {
+            string text;
+            for (int i = 0; i < dimensions; i++) text += (i ? "," : "") + std::to_string(p[i]);
+            return text;
+        };
+        auto random_point = [&](int most) {
+            Point p{};
+            for (int i = 0; i < dimensions; i++) p[i] = pick(-most, most);
+            return p;
+        };
+        auto condition_text = [&](const Condition &c) {
+            string text;
+            for (int i = 0; i < dimensions; i++)
+                if (c.factors[i]) text += (c.factors[i] < 0 ? "-" : text.empty() ? "" : "+") + std::to_string(abs(c.factors[i])) + "xyz"[i];
+            return text + (c.exact ? "=" : ">=") + std::to_string(c.least);
+        };
+        string text = "steps=";
+        vector<Step> steps;
+        for (int count = pick(1, 6); count > 0; count--) {
+            steps.push_back({random_point(widest), pick(1, longest_step)});
+            text += text_of(steps.back().by) + "@" + std::to_string(steps.back().length) + " ";
+        }
+        vector<Condition> region, end;
+        for (int i = 0; i < dimensions; i++)  // the quadrant or octant, or a part of it
+            if (pick(0, 4)) region.push_back({{}, -pick(0, 1), false}), region.back().factors[i] = 1;
+        for (int count = max(0, pick(-2, 2)); count > 0; count--)
+            if (const Point p = random_point(2); p != Point{}) region.push_back({p, -pick(0, 3), false});
+        for (int count = max(0, pick(-1, dimensions)); count > 0; count--) {
+            Point p{};
+            if (pick(0, 2)) p[pick(0, dimensions - 1)] = pick(0, 1) ? 1 : -1;
+            else p = random_point(1);
+            if (p != Point{}) end.push_back({p, pick(-2, 2), pick(0, 1) == 1});
+        }
+        const Point start = pick(0, 2) ? Point{} : random_point(1);
+        text += ";region=";
+        for (const Condition &c : region) text += condition_text(c) + " ";
+        text += ";start=" + text_of(start) + ";end=";
+        for (const Condition &c : end) text += condition_text(c) + " ";
+        const int per_n = pick(1, 2), shift = pick(0, 2);
+        text += ";length=" + std::to_string(per_n) + "n+" + std::to_string(shift);
+
+        const int last = (dimensions == 3 ? 12 : dimensions == 2 ? 24 : 40) / per_n;  // the longest have more than 2^63 walks
+        auto inside = [&](const Point &p) { return all_of(region.begin(), region.end(), [&](const Condition &c) { return c.holds(p); }); };
+        auto ways = all_walks(steps, per_n * last + shift, start, inside);
+        if (!inside(start)) for (auto &level : ways) level.clear();
+        vector<Num> expected;
+        for (int n = 0; n <= last; n++)
+            expected.push_back(to_num(total(ways[per_n * n + shift], [&](const Point &p) {
+                return all_of(end.begin(), end.end(), [&](const Condition &c) { return c.holds(p); });
+            })));
+        with_walks += expected[last] != Num(0);
+        check_rule(text, 0, expected);
+    }
+    CHECK(with_walks > 100);
+}
+
 void test_errors() {
     for (const string rule : {"", "region=x>=0", "steps=", "steps=1 1,0", "steps=1,0,0,0", "steps=1;start=1,2", "steps=a", "steps=0*1",
                               "steps=1@0", "steps=1@", "steps=1;region=y>=0", "steps=1;region=x", "steps=1;region=x=0", "steps=1;region=x>=n",
@@ -1146,6 +1220,7 @@ int main(int argc, char **argv) {
                                    test_manhattan_walks,
                                    test_linked_walks,
                                    test_rules,
+                                   test_random_rules,
                                    test_errors,
                                    test_table_rows};
     return run_part(tests, argc, argv);
