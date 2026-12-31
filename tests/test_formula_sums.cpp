@@ -276,7 +276,8 @@ static void test_ratios() {
                            "A000108(k)*A000984(n-k)/(k+1)", "2^k*floor(n/(k+1))", "A000040(k+1)*10^k", "A008683(k+1)*n^k", "(3*k+2)!/(3^k*k!)",
                            "binomial(3*n-3*k,n-3*k)", "binomial(n,2*k+10)*7^(-k)", "binomial(n,k)*binomial(20,k)", "((-1)^k*k!)^3", "(k!/(k+1)!)^2*2^(k*3)",
                            "(n/2)^k*binomial(n,k)", "binomial(k+5,k)*2^(n-n)", "binomial(k,3)*2^k", "(n+k)!/(n!*k!)*(k%3)", "n!*2^n*binomial(n,k)",
-                           "(2*n-2*k)!/((n-k)!^2*(k+1))", "(-1)^(k*k)*2^k"})
+                           "(2*n-2*k)!/((n-k)!^2*(k+1))", "(-1)^(k*k)*2^k",
+                           "2^k*binomial(20,k)^(n%3)", "2^k*(k-20)^(n%3)", "3^k*binomial(20,k)^2/(k+1)^(n%2)"})
         for (const ll n : {39, 45, 100, 333})
             for (const string first : {"0", "7"})
                 check_same("numerator(sum(k=" + first + ",n," + x + "))", "numerator(sum(k=" + first + ",n," + x + "+1)-(n+1-" + first + "))", n);

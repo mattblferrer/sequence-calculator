@@ -100,7 +100,8 @@ private:
             case '^':
                 if (!depends_on(parts[1], place)) {
                     const ll times = small(source.exact(parts[1], first));
-                    if (abs(times) > MOST_EXPONENT || abs(times * exponent) > MOST_EXPONENT) throw NotSuchASum();
+                    // x^0 is 1, also where x is a binomial coefficient that is 0
+                    if (times == 0 || abs(times) > MOST_EXPONENT || abs(times * exponent) > MOST_EXPONENT) throw NotSuchASum();
                     return include(parts[0], times * exponent);
                 }
                 if (depends_on(parts[0], place) || !is_linear(parts[1], place)) throw NotSuchASum();
