@@ -23,7 +23,8 @@ from oeis_triangle_relations import regular
 from series_writer import PRODUCT, bracketed
 
 MOST_SOURCES = 3        # in one line
-MOST_SUGGESTIONS = 6    # for one sequence
+MOST_SUGGESTIONS = 3    # for one sequence
+CERTAIN = 10            # with as many equal terms, no other suggestions are needed. Each takes fit_formula a while
 MOST_COMPARED = 40      # terms
 MOST_KNOWN = 6000       # terms of the other sequence
 ENOUGH = 3              # terms that both sequences know, if the line says only in words what it is
@@ -479,28 +480,33 @@ class Parts:
                     missing += [f"A{name:06}"] * is_name
                     continue
                 for source in self.sources_of(name):
-                    found += matches(line, source, offset, terms)
-                    if len(found) >= MOST_SUGGESTIONS:
+                    for formula, compared in matches(line, source, offset, terms):
+                        if compared >= CERTAIN:
+                            return [formula]
+                        found.append(formula)
+                    if len(set(found)) >= MOST_SUGGESTIONS:
                         return list(dict.fromkeys(found))[:MOST_SUGGESTIONS]
         return list(dict.fromkeys(found)) or missing[:1]
 
 
 def matches(line, source, offset, terms):
+    """The formulas for a line that give the known terms, each with how many of these there are"""
     found = []
     for trees, enough in ((entry_trees(line, source), ENOUGH_FOR_FORMULA), (parts_in(line, source), ENOUGH)):
         for tree in trees:
             try:
-                if (changed := agreeing(tree, line, offset, terms, enough)) is not None:
-                    found.append(Writer().text(changed))
+                if (match := agreeing(tree, line, offset, terms, enough)) is not None:
+                    found.append((Writer().text(match[0]), match[1]))
             except (Unreadable, RecursionError, OverflowError, TypeError, ValueError):
                 continue
-            if len(found) == 2:
-                return found
+            if len(found) == 2 or found and found[-1][1] >= CERTAIN:
+                return found[::-1] if found[-1][1] >= CERTAIN else found
     return found
 
 
 def agreeing(tree, line, offset, terms, enough):
-    """The tree if it gives the known terms, maybe with another sign or a factor if the line has a word for that, or None"""
+    """(the tree, how many terms were compared) if it gives the known terms, maybe with another sign, or a factor if the line has
+    a word for that. Otherwise None"""
     pairs, wrong = [], 0
     factor = SCALED.search(line.lower())
     for i, term in enumerate(terms[:MOST_COMPARED]):
@@ -517,17 +523,17 @@ def agreeing(tree, line, offset, terms, enough):
     if len(pairs) < min(enough, len(terms) - wrong) or not any(term for _, _, term in pairs):
         return None
     if all(value == term for _, value, term in pairs):
-        return tree
+        return tree, len(pairs)
     if all(value == -term for _, value, term in pairs):
-        return "negative", tree
+        return ("negative", tree), len(pairs)
     if all(abs(value) == term for _, value, term in pairs):
-        return "call", "abs", [tree]
+        return ("call", "abs", [tree]), len(pairs)
     for exponent in (N, plus(N, 1)):
         if all(value * (-1) ** (n + exponent[0].count("+")) == term for n, value, term in pairs):
-            return signed(tree, exponent)
+            return signed(tree, exponent), len(pairs)
     if factor and (first := next(((value, term) for _, value, term in pairs if term), None)):
         ratio = Fraction(first[0]) / first[1]
         if ratio and all(value == ratio * term for _, value, term in pairs):
             tree = "/", tree, number(ratio.numerator)
-            return tree if ratio.denominator == 1 else ("*", tree, number(ratio.denominator))
+            return (tree if ratio.denominator == 1 else ("*", tree, number(ratio.denominator))), len(pairs)
     return None
