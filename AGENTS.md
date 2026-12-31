@@ -331,7 +331,8 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
 
 The table of sequences made from others (TF), such as `sums(A000203)` for the partial sums of A000203, one batch at a time
 or with `TF` for all of them. The others have to be native already, so do this after the tables above. TF-1 takes a
-minute:
+minute, and the whole family 2 hours. If that is interrupted, the same command goes on where it stopped, unless the tables
+have changed since:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata TF-1
