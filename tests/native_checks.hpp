@@ -136,3 +136,14 @@ inline int run_part(const vector<void (*)()> &tests, int argc, char **argv) {
     for (size_t i = part; i < tests.size(); i += parts) tests[i]();
     return test_result();
 }
+
+inline void check_error(const function<void()> &action, const string &part_of_message) {
+    try {
+        action();
+        CHECK(false);
+    }
+    catch (const exception &error) {
+        if (string(error.what()).find(part_of_message) == string::npos) cerr << "    got " << error.what() << "\n";
+        CHECK(string(error.what()).find(part_of_message) != string::npos);
+    }
+}

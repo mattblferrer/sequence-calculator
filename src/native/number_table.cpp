@@ -1,0 +1,432 @@
+// Searches for numbers k with a property, that are given by a line of text in web/data/tables (kind "number"). It is in
+// the column "formula", and has parts with a semicolon between them:
+//
+//     numbers 1; if A000010(k)=A000010(k+2)           the k with phi(k) = phi(k+2)
+//     numbers 1; prime 25*4^k+1                       the k where 25 * 4^k + 1 is prime
+//     values 1 n^2; nosums 2 any 1 - 1 n^2            the squares that aren't the sum of two squares above 0
+//
+// The first part is where the numbers k come from, in the order of the sequence. Each has a place n too:
+//   numbers <k>                 n = k = this number, the next one, ...
+//   values <n> <formula>        the values of a formula in n, from this n on. They have to increase
+//   digits <b> <d> ...          the numbers that only have the digits d in base b
+//   anydigit <b> <d> ...        the numbers that have at least one of the digits d in base b
+//   sums ...                    see below
+//
+// Then there can be conditions. Formulas have k and n, and all that formulas.cpp knows:
+//   if <formula>                the value isn't 0, such as digitsum(k,10)=7. A fraction isn't 0 either
+//   prime <formula>, composite <formula>       the value is prime, or it is above 1 and not prime
+//   sums <s> <any or distinct> <least> <most> <n> <formula>
+//                               k is a sum of s values of a formula in n, from this n on. "any" ones, so also with the
+//                               same value several times, or only distinct ones. There are "least" to "most" ways to
+//                               do so, where the order doesn't matter, and "most" can be -, for any number of ways
+//   nosums ...                  k isn't one of these
+//   spelled begins <letters>    the name of k in English begins with one of these letters
+//
+// In the end, there can be
+//   give <formula>              the term, if it isn't k
+//   last <n>                    the largest n, instead of the one for this kind of search
+//
+// The status is empty if all numbers are certain to be prime. If a number above 3.3 * 10^24 only passes the Baillie-PSW
+// test, which isn't a proof, the calculation stops, except with the status "unproven".
+//
+// Numbers are tested in blocks, which is much faster, see column_formulas.hpp. Each condition can have a quick test for a
+// block. It can leave some numbers open, and these are tested alone afterward, in order, only until there are enough terms.
+
+#include <algorithm>
+#include <cmath>
+
+#include "native/column_formulas.hpp"
+#include "native/search_parts.hpp"
+#include "native/sums_of_terms.hpp"
+
+namespace {
+
+constexpr ll LARGEST_BLOCK = 32768;
+constexpr ll LARGEST_NUMBER = 4000000000000000000;  // 4 * 10^18
+
+struct Block {
+    vector<ll> numbers, places;  // increasing
+    ll low = 0, high = 0;        // all are in [low, high)
+
+    bool is_dense() const { return (high - low) / 64 <= (ll)numbers.size(); }
+};
+
+using NextBlock = function<Block(ll size)>;  // about this many numbers. Without any, there are no more
+using Source = function<NextBlock(Limits &limits)>;
+
+EvalError too_large() { return EvalError(Failure::TooLarge, "a number to test got above 4 * 10^18"); }
+
+enum Verdict : char { NO, YES, OPEN };
+
+struct Condition {
+    function<vector<char>(const Block &block)> quick;  // a verdict for each number; empty if all are open
+    function<bool(ll k, ll n)> alone;
+};
+using MakeCondition = function<Condition(Limits &limits)>;
+
+struct Search {
+    Source source;
+    function<ll(ll place, Limits &limits)> direct;  // the number at a place without those before it; or empty
+    vector<MakeCondition> conditions;
+    string formula;  // for the terms; empty if they are k
+    bool unproven = false;
+};
+
+// ---- sources ----
+
+Source all_numbers(ll first) {
+    if (first < 0) throw runtime_error("the numbers start at 0 or above");
+    return [=](Limits &limits) -> NextBlock {
+        return [&limits, k = first](ll size) mutable {
+            limits.tick(size);
+            Block block;
+            block.low = k, block.high = k + size;
+            for (; k < block.high; k++) block.numbers.push_back(k);
+            block.places = block.numbers;
+            return block;
+        };
+    };
+}
+
+Source values_of(const string &text) {
+    const size_t space = text.find(' ');
+    if (space == string::npos) throw runtime_error("values needs the first n and a formula");
+    const ll first = read_ll(text.substr(0, space));
+    const auto formula = formula_in_n_and_k(text.substr(space + 1));
+    return [=](Limits &limits) -> NextBlock {
+        return [&limits, value_of = formula(limits), n = first, before = -1LL](ll size) mutable {
+            Block block;
+            for (; size > 0; size--, n++) {
+                limits.tick(20);
+                const optional<Num> value = value_of(n, 0);
+                if (!value || *value < Num(0)) throw EvalError(Failure::Internal, "a value to test isn't a whole number from 0 on");
+                if (*value > Num(LARGEST_NUMBER)) {
+                    if (block.numbers.empty()) throw too_large();
+                    break;
+                }
+                if (value->small() <= before) throw EvalError(Failure::Internal, "the values to test don't increase");
+                before = value->small();
+                block.numbers.push_back(before), block.places.push_back(n);
+            }
+            block.low = block.numbers.front(), block.high = before + 1;
+            return block;
+        };
+    };
+}
+
+Source sums_of(const SumRule &rule) {
+    return [=](Limits &limits) -> NextBlock {
+        return [sums = make_shared<SumsOfTerms>(rule, limits), n = 0LL](ll) mutable {
+            Block block;
+            block.numbers = sums->next(block.low, block.high);
+            for (size_t i = 0; i < block.numbers.size(); i++) block.places.push_back(++n);
+            return block;
+        };
+    };
+}
+
+// Numbers by their digits. The one at a place is found by going down from its first digit.
+class DigitSet {
+public:
+    DigitSet(const vector<ll> &numbers, bool any) : base(numbers[0]), any(any) {
+        if (base < 2 || base > 1000) throw runtime_error("the base is 2 to 1000");
+        wanted.resize((size_t)base);
+        for (size_t i = 1; i < numbers.size(); i++) {
+            if (numbers[i] < 0 || numbers[i] >= base) throw runtime_error("a digit is too large");
+            wanted[(size_t)numbers[i]] = 1;
+        }
+        chosen = count(wanted.begin(), wanted.end(), 1);
+        if (any ? chosen == 0 : chosen == wanted[0]) throw runtime_error("a digit above 0 is missing");
+        for (int digits = 0; digits <= 64; digits++) {
+            const i128 all = power_up_to(any ? base : chosen, digits);
+            enough.push_back(all);
+            missing.push_back(!any || all == MANY ? 0 : power_up_to(base - chosen, digits));
+        }
+    }
+
+    optional<ll> at(ll place) const {  // place 1 is the smallest one, which can be 0. Nothing if it is too large
+        if (wanted[0] && --place == 0) return 0;
+        int digits = 1;
+        for (i128 all; place > (all = first_digit_from(1, digits)); digits++) {
+            place -= (ll)all;
+            if (digits > 63) return nullopt;
+        }
+        i128 value = 0;
+        bool has_one = !any;
+        for (; digits > 0; digits--) {
+            ll digit = value == 0 ? 1 : 0;
+            for (;; digit++) {
+                const i128 all = with_first(digit, digits - 1, has_one);
+                if (place <= all) break;
+                place -= (ll)all;
+            }
+            value = value * base + digit;
+            has_one = has_one || wanted[(size_t)digit];
+            if (value > LARGEST_NUMBER) return nullopt;
+        }
+        return (ll)value;
+    }
+
+private:
+    static constexpr i128 MANY = (i128)4 * LARGEST_NUMBER;
+
+    static i128 power_up_to(ll x, int exponent) {
+        i128 result = 1;
+        while (exponent-- > 0) result = min(MANY, result * x);
+        return result;
+    }
+
+    // how many ways there are for so many more digits
+    i128 rest(int digits, bool has_one) const {
+        return has_one ? enough[(size_t)digits] : enough[(size_t)digits] - missing[(size_t)digits];
+    }
+    i128 with_first(ll digit, int more, bool has_one) const {
+        const bool fits = wanted[(size_t)digit];
+        return any || fits ? rest(more, has_one || fits) : 0;
+    }
+    i128 first_digit_from(ll digit, int digits) const {
+        i128 sum = 0;
+        for (; digit < base; digit++) sum = min(MANY, sum + with_first(digit, digits - 1, !any));
+        return sum;
+    }
+
+    ll base;
+    bool any;  // is one wanted digit enough?
+    vector<char> wanted;
+    ll chosen;
+    vector<i128> enough, missing;  // for each number of digits, how many ways there are, and how many have no wanted digit
+};
+
+Source with_digits(const DigitSet &set) {
+    return [=](Limits &limits) -> NextBlock {
+        return [&limits, set, n = 0LL](ll size) mutable {
+            limits.tick(200 * size);
+            Block block;
+            for (optional<ll> k; size > 0 && (k = set.at(n + 1)); size--) block.places.push_back(++n), block.numbers.push_back(*k);
+            if (block.numbers.empty()) throw too_large();
+            block.low = block.numbers.front(), block.high = block.numbers.back() + 1;
+            return block;
+        };
+    };
+}
+
+void read_source(const SearchPart &part, Search &search) {
+    if (part.name == "numbers") search.source = all_numbers(part.numbers(1, 1)[0]);
+    else if (part.name == "values") search.source = values_of(part.text);
+    else if (part.name == "sums") search.source = sums_of(read_sum_rule(part.text));
+    else if (part.name == "digits" || part.name == "anydigit") {
+        const DigitSet set(part.numbers(2), part.name == "anydigit");
+        search.source = with_digits(set);
+        search.direct = [set](ll place, Limits &limits) {
+            limits.tick(300);
+            const optional<ll> k = set.at(place);
+            return k ? *k : throw too_large();
+        };
+    }
+    else throw runtime_error("unknown source " + part.name);
+}
+
+// ---- conditions ----
+
+// "wants" says if a known value fits
+vector<char> verdicts(const ColumnFormula &formula, const Block &block, Limits &limits, const function<bool(ll top, ll bottom)> &wants) {
+    const Column values = formula.at(block.numbers, block.places, block.low, block.high, limits);
+    vector<char> result(block.numbers.size());
+    for (size_t i = 0; i < result.size(); i++) result[i] = !values.is_known(i) ? OPEN : wants(values.top_at(i), values.bottom_at(i)) ? YES : NO;
+    return result;
+}
+
+MakeCondition if_formula(const string &text) {
+    const auto formula = formula_in_n_and_k(text);
+    const auto column = ColumnFormula::read(text);
+    return [=](Limits &limits) {
+        Condition condition;
+        if (column) condition.quick = [&limits, column](const Block &block) {
+            return verdicts(*column, block, limits, [](ll top, ll) { return top != 0; });
+        };
+        condition.alone = [value_of = formula(limits)](ll k, ll n) {
+            const optional<Num> value = value_of(n, k);
+            return !value || !value->is_zero();
+        };
+        return condition;
+    };
+}
+
+MakeCondition if_prime(const string &text, bool wanted, bool unproven) {
+    const auto formula = formula_in_n_and_k(text);
+    const auto column = ColumnFormula::read(text);
+    return [=](Limits &limits) {
+        Condition condition;
+        if (column) condition.quick = [&limits, column, wanted](const Block &block) {
+            return verdicts(*column, block, limits, [&limits, wanted](ll top, ll bottom) {
+                limits.tick(100);
+                return bottom == 1 && top > 1 && is_prime(top) == wanted;
+            });
+        };
+        condition.alone = [&limits, value_of = formula(limits), wanted, unproven](ll k, ll n) {
+            const optional<Num> value = value_of(n, k);
+            return value && *value > Num(1) && certain_prime(*value, unproven, limits) == wanted;
+        };
+        return condition;
+    };
+}
+
+MakeCondition if_sum(const SumRule &rule, bool wanted) {
+    return [=](Limits &limits) {
+        const auto sums = make_shared<SumsOfTerms>(rule, limits);
+        const auto testing = make_shared<SumsOfTerms>(rule, limits);  // it needs other tables for that
+        Condition condition;
+        condition.quick = [=](const Block &block) {
+            // One number of three or more terms is quick to test if it is a sum, because the first few ways to try are enough
+            if (sums->can_test_one() && (rule.count > 2 || !block.is_dense())) return vector<char>(block.numbers.size(), OPEN);
+            vector<char> result(block.numbers.size(), wanted ? NO : YES);
+            const vector<ll> fitting = sums->between(block.low, block.high);
+            size_t j = 0;
+            for (size_t i = 0; i < result.size(); i++) {
+                while (j < fitting.size() && fitting[j] < block.numbers[i]) j++;
+                if (j < fitting.size() && fitting[j] == block.numbers[i]) result[i] = wanted ? YES : NO;
+            }
+            return result;
+        };
+        condition.alone = [=](ll k, ll) { return testing->contains(k) == wanted; };
+        return condition;
+    };
+}
+
+// The first letter of the name of k in English. It only depends on the digits at the front: "one hundred", "twenty
+// million".
+char first_letter(ll k) {
+    while (k >= 1000) k /= 1000;
+    if (k >= 100) k /= 100;
+    if (k >= 20) k = k / 10 + 18;  // 20 for twenty, 21 for thirty, ...
+    return "zottffssentettffssenttffssen"[k];
+}
+
+MakeCondition if_spelled(const string &text) {
+    const size_t space = text.find(' ');
+    if (space == string::npos || text.substr(0, space) != "begins") throw runtime_error("spelled needs begins and letters");
+    const string letters = text.substr(space + 1);
+    return [=](Limits &limits) {
+        Condition condition;
+        condition.alone = [=](ll k, ll) { return letters.find(first_letter(k)) != string::npos; };
+        condition.quick = [=, &limits](const Block &block) {
+            limits.tick(20 * (ll)block.numbers.size());
+            vector<char> result;
+            for (ll k : block.numbers) result.push_back(letters.find(first_letter(k)) != string::npos ? YES : NO);
+            return result;
+        };
+        return condition;
+    };
+}
+
+MakeCondition read_condition(const SearchPart &part, bool unproven) {
+    if (part.name == "if") return if_formula(part.text);
+    if (part.name == "prime" || part.name == "composite") return if_prime(part.text, part.name == "prime", unproven);
+    if (part.name == "sums" || part.name == "nosums") return if_sum(read_sum_rule(part.text), part.name == "sums");
+    if (part.name == "spelled") return if_spelled(part.text);
+    throw runtime_error("unknown condition " + part.name);
+}
+
+// ---- the sequence ----
+
+Num term_from(const FormulaValue &formula, ll k, ll n) {
+    if (!formula) return k;
+    const optional<Num> value = formula(n, k);
+    if (!value) throw EvalError(Failure::Internal, "the formula doesn't give a whole number here");
+    return *value;
+}
+
+// Leaves the numbers of a block that fit, except that some conditions can still be open for them: bit i for the i-th one
+vector<unsigned> keep_quickly(Block &block, const vector<Condition> &conditions) {
+    vector<unsigned> open(block.numbers.size());
+    for (size_t c = 0; c < conditions.size() && !block.numbers.empty(); c++) {
+        if (!conditions[c].quick) {
+            for (unsigned &bits : open) bits |= 1u << c;
+            continue;
+        }
+        const vector<char> result = conditions[c].quick(block);
+        size_t kept = 0;
+        for (size_t i = 0; i < result.size(); i++) {
+            if (result[i] == NO) continue;
+            block.numbers[kept] = block.numbers[i], block.places[kept] = block.places[i];
+            open[kept++] = open[i] | (result[i] == OPEN ? 1u << c : 0);
+        }
+        block.numbers.resize(kept), block.places.resize(kept), open.resize(kept);
+    }
+    return open;
+}
+
+vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &give, ll count, bool all, Limits &limits) {
+    vector<Condition> conditions;
+    for (const MakeCondition &make : search.conditions) conditions.push_back(make(limits));
+    const FormulaValue formula = give ? give(limits) : nullptr;
+    const NextBlock next = search.source(limits);
+    vector<Num> terms;
+    ll found = 0;
+    for (ll size = 256;; size = min(2 * size, LARGEST_BLOCK)) {
+        Block block = next(size);
+        const vector<unsigned> open = keep_quickly(block, conditions);
+        for (size_t i = 0; i < block.numbers.size(); i++) {
+            const ll k = block.numbers[i], n = block.places[i];
+            bool fits = true;
+            for (size_t c = 0; fits && open[i] >> c; c++)
+                if (open[i] >> c & 1) fits = conditions[c].alone(k, n);
+            if (!fits) continue;
+            found++;
+            if (all || found == count) terms.push_back(term_from(formula, k, n));
+            if (found == count) return terms;
+        }
+    }
+}
+
+string method_text(const vector<SearchPart> &parts) {
+    string text = "Goes through the numbers in blocks, and keeps those that fit: ";
+    for (size_t i = 0; i < parts.size(); i++)
+        if (parts[i].name != "last") text += (i ? "; " : "") + parts[i].name + " " + parts[i].text;
+    return text + ".";
+}
+
+}  // namespace
+
+NativeSequence read_number_search(const TableRow &row) {
+    if (!row.status.empty() && row.status != "unproven") throw runtime_error("the status of a search is unproven or empty");
+    const vector<SearchPart> parts = read_search(row.formula);
+    auto search = make_shared<Search>();
+    search->unproven = row.status == "unproven";
+    read_source(parts[0], *search);
+    optional<ll> last;
+    for (size_t i = 1; i < parts.size(); i++) {
+        if (parts[i].name == "give") search->formula = parts[i].text;
+        else if (parts[i].name == "last") last = parts[i].numbers(1, 1)[0];
+        else {
+            if (last || !search->formula.empty()) throw runtime_error("a condition comes after give or last");
+            search->conditions.push_back(read_condition(parts[i], search->unproven));
+        }
+    }
+    if (search->conditions.size() > 30) throw runtime_error("there are too many conditions");
+    const ll offset = row.offset;
+    const function<FormulaValue(Limits &)> give = search->formula.empty() ? nullptr : formula_in_n_and_k(search->formula);
+
+    NativeSequence sequence;
+    sequence.offset = offset;
+    sequence.largest = last.value_or(offset + 999999);
+    if (*sequence.largest < offset) throw runtime_error("the largest n is too small");
+    sequence.proven = !search->unproven;
+    sequence.list = [=](ll n, Limits &limits) { return run(*search, give, n - offset + 1, true, limits); };
+    if (search->direct && search->conditions.empty()) {
+        if (!last) sequence.largest = 1000000000000000;
+        sequence.list_up_to = 1000000;
+        sequence.compute = [=](const Num &n, Limits &limits) {
+            const ll place = n.small() - offset + 1;
+            return term_from(give ? give(limits) : nullptr, search->direct(place, limits), place);
+        };
+        sequence.method = "Finds the digits of the n-th number by counting the numbers with each beginning: " + row.formula + ".";
+        return sequence;
+    }
+    sequence.compute = [=](const Num &n, Limits &limits) { return run(*search, give, n.small() - offset + 1, false, limits).back(); };
+    sequence.slow_alone = true;
+    sequence.method = method_text(parts);
+    if (search->unproven)
+        sequence.method += " Numbers above 3.3 * 10^24 pass the Baillie-PSW test, which isn't a proof that they are prime.";
+    return sequence;
+}

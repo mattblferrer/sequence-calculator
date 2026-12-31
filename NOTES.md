@@ -116,6 +116,45 @@ sequences for each family. So the numbers are estimates. The 18,565 power series
   sequences again takes about 4 hours, one at a time, so do it once, at the end.
 - **Not worth it now:** LR, whose time only grows in proportion to n, and MU, where a term takes 0.02 ms in the median.
 
+Measured again for P11.15 to P11.22 on 2026-12-30 on 100,840 native sequences (commit `b432963`, 4 cores with AVX2),
+using 200-sequence random samples per table kind for `check_native`, 40-sequence samples for 100 ms reach (`--time`),
+80-to-100-sequence sub-category drilldowns, and `scripts/benchmark.py`. Now that power series, digits, automata, and
+new tables are included and formulas/constants got faster, the bottlenecks shifted:
+
+- **Power series (`series`, 18,595 sequences) now take 33.3% of `check_native` time**, with median and P10 100 ms reach
+  both at `n = 97`. By sub-category, `sum`/`product` (4,438 sequences) take 46% of `series` time (20.1 s per 80
+  sequences), `elementary` (5,762) 19% (6.4 s/80), `solve` (3,715) 19% (9.7 s/80), `rational`/`alg` (2,844) 6%,
+  `reverse` (1,435) 5%, `zero` (145) 3.3% (0.55 s/sequence), and `compose` (71) 1% (0.36 s/sequence). The hot spots are
+  quadratic `O(N * P^2)` Garner CRT reconstruction (`Primes::digit` and `from_digits`) and per-call `Field` table
+  rebuilds in `src/native/modular_series.cpp` (P11.17), plus per-term `Series` allocations and `log_of` calls in
+  `add_infinite` and quadratic `solve_in_steps` / `solve_by_testing` / `solve_term_by_term` in
+  `src/native/generating_functions.cpp` (P11.18).
+- **Linear recurrences (`recurrence`, 37,117 sequences) take 20.2% of `check_native` time**: order <= 5 (23,015
+  sequences) takes an estimated 726 s, order 6 to 15 (11,278) 510 s, and order > 15 (2,824) 113 s. `read_linear_recurrence`
+  in `src/native/linear_recurrences.cpp` has no `list` callback, so ranges and `check_native` recompute `power_of_x(n/2)`
+  from scratch for every single term; `squared` and `reduce` also use naive `O(k^2)` `Num` arithmetic (P11.15).
+- **`BigInt` division lags behind multiplication by 6 to 25 times** in `scripts/benchmark.py` (`src/num/big_integer.hpp`).
+  At 4,500 digits (500 limbs), `divide` takes 0.5904 ms vs 0.0234 ms for `multiply` (25x slower), and is slower than at
+  9,000 digits (0.4159 ms) because `divmod` still uses the pre-P11 Knuth-D cutoff `m <= 500 || n - m + 1 <= 150`. At
+  90,000 to 495,000 digits, `divide` takes 6.71 to 39.15 ms vs 1.07 to 4.36 ms for `multiply` (6.3 to 9.0x slower)
+  because `inverse()` performs three full products per Newton step and `operator/` always computes the remainder (P11.16).
+- **Formulas (`formula`, 15,135 sequences, plus 5,160 new FF formulas) take 14.3% of `check_native` time**, with median
+  100 ms reach `n = 9,997` and P10 `n = 97`. Within `formula`, `sum`/`product` (3,620 sequences) take 37% of the time,
+  `recurrence a(...)` (3,921) 32%, and other closed forms (4,696) 20%. Rational sums in `src/native/formulas.cpp` do a
+  `make_fraction` (`BigInt::divmod` / GCD) on every term instead of binary splitting (P11.19).
+- **Constants (`constant`, 11,629 sequences, 13.6%) and continued fractions (`fraction`, 1,519 sequences, 2.6%) take
+  16.2% combined**, with median 100 ms reach `n = 9,997` and P10 `n = 997`. `zeta`/`L`-functions (360 sequences) take
+  43.9 s per 100 sequences (10x slower per sequence, due to `O(D^2)` Borwein loops in `constants.cpp` and `std::map`
+  lookups in `Powers::sum` in `zeta_functions.cpp`), and `gamma`/`Gamma` (1,151 sequences) take 11.5 s per 100 sequences
+  (incomplete gamma series with about `6.26 * D` terms even for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)`) (P11.20).
+- **Remaining families (`triangle` 4.8%, `compiled-in` 4.1%, `digit` 3.1%, `multiplicative` 2.6%, `automaton` 1.2%,
+  `transform` 0.2%, `prime` 0.1%)** have two concentrated bottlenecks plus one upcoming one: `digit` `map` (310 sequences)
+  accounts for ~47.6 s of ~55 s in `digit` due to per-term `std::vector<long long>` allocations in
+  `src/native/digit_table.cpp`; `multiplicative` (2,856 sequences) has no linear-sieve `list` path and `factorize` in
+  `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
+  and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
+  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22).
+
 ## Larger n
 
 Measured for P11.10 on 2026-12-27, in the same kind of session, on 150 formulas and 120 constants from the tables. The
