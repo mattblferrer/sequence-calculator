@@ -492,9 +492,7 @@ struct Evaluation {
                     limits.tick(500);
                     return {value > Num(1) && is_prime(value.small()) ? 1 : 0};
                 }
-                const Primality found = value.sign() < 0 ? Primality::Composite : primality(value, limits);
-                if (found == Primality::Probable) throw EvalError(Failure::TooLarge, "the number is too large to prove that it is prime");
-                return {found == Primality::Prime ? 1 : 0};
+                return {is_certainly_prime(value, limits) ? 1 : 0};
             }
             case 'G': return {gcd_of(whole(x[0]).abs(), whole(x[1]).abs())};
             case 'M': return less(x[0], x[1]) ? x[1] : x[0];
@@ -1086,7 +1084,7 @@ struct Evaluation {
             for (const Factor &factor : factorize(x.small(), limits)) found[factor.prime] += factor.exponent * times;
             return;
         }
-        if (primality(x, limits) != Primality::Prime)
+        if (!is_certainly_prime(x, limits))
             throw EvalError(Failure::TooLarge, "the prime factors of this number are too large");
         found[x] += times;
     }

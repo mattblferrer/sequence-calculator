@@ -84,10 +84,12 @@ def test_fit():
     assert fitted(multiples, from_1, from_0) == ["fits", "", "", from_0]
     assert fitted(multiples[1:], from_1, from_0) == ["fits", "", "", from_1]
     assert fitted(multiples, from_1) == ["none", "wrong at n = 1"]
-    # The k where 2^k - 1 is prime: the 10th one is 89, and nothing here proves that 2^89 - 1 is prime
+    # The k where 2^k - 1 is prime, with a proof for each
     exponents = [2, 3, 5, 7, 13, 17, 19, 31, 61, 89]
-    assert fitted(exponents[:7], "numbers 1; prime 2^k-1") == ["fits", "", "9", "numbers 1; prime 2^k-1"]
-    assert fitted(exponents, "numbers 1; prime 2^k-1")[1] == "unproven"
+    status, largest = fitted(exponents, "numbers 1; prime 2^k-1")[1:3]
+    assert status == "" and int(largest) >= 10
+    # A proof for a prime with 1001 digits takes too long
+    assert fitted([453], "numbers 453; prime 10^1000+k")[1] == "unproven"
 
 
 if __name__ == "__main__":

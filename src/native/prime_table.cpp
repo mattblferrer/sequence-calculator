@@ -32,8 +32,8 @@
 //   give <formula>              the term, if it isn't p
 //   last <n>                    the largest n, instead of the one for this kind of search
 //
-// The status is empty if all numbers are certain to be prime. If a number above 3.3 * 10^24 only passes the Baillie-PSW
-// test, which isn't a proof, the calculation stops, except with the status "unproven".
+// The status is empty if all numbers are certain to be prime. Those above 3.3 * 10^24 need a proof, see prime_proofs.cpp. If the
+// proofs take too long, the status is "unproven", and these numbers only pass the Baillie-PSW test.
 
 #include <cmath>
 #include <numeric>
@@ -48,9 +48,9 @@
 namespace {
 
 using Take = function<bool(const Num &p, ll k)>;  // takes the next number, and returns false when there are enough
-using Source = function<void(const Take &take, Limits &limits)>;
+using Source = function<void(const Take &take, PrimeTests &primes, Limits &limits)>;
 using Condition = function<bool(const Num &p, ll k)>;
-using MakeCondition = function<Condition(Limits &limits)>;
+using MakeCondition = function<Condition(PrimeTests &primes, Limits &limits)>;
 
 struct Search {
     Source source;
@@ -151,24 +151,24 @@ ll small_prime(const Num &p) {
 }
 
 MakeCondition for_small(function<bool(ll p, Limits &limits)> test) {
-    return [test](Limits &limits) -> Condition { return [&limits, test](const Num &p, ll) { return test(small_prime(p), limits); }; };
+    return [test](PrimeTests &, Limits &limits) -> Condition { return [&limits, test](const Num &p, ll) { return test(small_prime(p), limits); }; };
 }
 
 MakeCondition one_of_residues(const vector<ll> &numbers) {
     const ll m = numbers[0];
     const auto wanted = make_shared<const vector<char>>(wanted_residues(numbers));
-    return [=](Limits &) -> Condition { return [=](const Num &p, ll) { return (*wanted)[(p % m).small()]; }; };
+    return [=](PrimeTests &, Limits &) -> Condition { return [=](const Num &p, ll) { return (*wanted)[(p % m).small()]; }; };
 }
 
-MakeCondition with_formula(const string &name, const string &text, bool unproven) {
+MakeCondition with_formula(const string &name, const string &text) {
     const auto formula = formula_in_p(text);
-    return [=](Limits &limits) -> Condition {
+    return [=](PrimeTests &primes, Limits &limits) -> Condition {
         const FormulaValue value_of = formula(limits);
-        return [=, &limits](const Num &p, ll k) {
+        return [=, &primes](const Num &p, ll k) {
             const optional<Num> value = value_of(p, k);
             if (name == "if") return !value || !value->is_zero();  // a fraction isn't 0
             if (!value || *value <= Num(1)) return false;
-            return certain_prime(*value, unproven, limits) == (name == "prime");
+            return name == "prime" ? primes.prime(*value, p) : primes.composite(*value);
         };
     };
 }
@@ -187,9 +187,9 @@ bool has_gaps(ll p, const vector<ll> &gaps) {
     return true;
 }
 
-MakeCondition read_condition(const SearchPart &part, bool unproven) {
+MakeCondition read_condition(const SearchPart &part) {
     const string &name = part.name;
-    if (name == "if" || name == "prime" || name == "composite") return with_formula(name, part.text, unproven);
+    if (name == "if" || name == "prime" || name == "composite") return with_formula(name, part.text);
     if (name == "mod") return one_of_residues(part.numbers(2));
     if (name == "gaps") {
         const vector<ll> gaps = part.numbers(1);
@@ -213,19 +213,19 @@ MakeCondition read_condition(const SearchPart &part, bool unproven) {
 
 // ---- sources ----
 
-void all_primes(const Take &take, Limits &limits) {
+void all_primes(const Take &take, PrimeTests &, Limits &limits) {
     ll k = 0;
     PrimeSieve(0, limits).visit([&](ll p) { return take(p, ++k); });
 }
 
-void all_numbers(const Take &take, Limits &limits) {
+void all_numbers(const Take &take, PrimeTests &, Limits &limits) {
     for (ll k = 1; take(k, k); k++) limits.tick(5);
 }
 
 Source numbers_made_of(const vector<ll> &numbers) {
     const auto wanted = one_of_residues(numbers);
-    return [=](const Take &take, Limits &limits) {
-        const Condition is_wanted = wanted(limits);
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
+        const Condition is_wanted = wanted(primes, limits);
         ll k = 0;
         for (ll low = 1, size = 1024;; low += size, size = min(2 * size, 1LL << 20)) {
             vector<char> fits(size, 1);
@@ -236,23 +236,23 @@ Source numbers_made_of(const vector<ll> &numbers) {
     };
 }
 
-Source values_of(const string &text, bool unproven) {
+Source values_of(const string &text) {
     const size_t space = text.find(' ');
     if (space == string::npos) throw runtime_error("values needs the first k and a formula");
     const ll first = read_ll(text.substr(0, space));
     const auto formula = formula_in_n_and_k(text.substr(space + 1));
-    return [=](const Take &take, Limits &limits) {
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
         const FormulaValue value_of = formula(limits);
         for (ll k = first;; k++) {
             const optional<Num> value = value_of(0, k);
             if (value) limits.check_digits((double)value->digits());
-            if (value && *value > Num(1) && certain_prime(*value, unproven, limits) && !take(*value, k)) return;
+            if (value && *value > Num(1) && primes.prime(*value, k) && !take(*value, k)) return;
         }
     };
 }
 
-Source primes_in(int id, const FindSequence &find, bool unproven) {
-    return [=](const Take &take, Limits &limits) {
+Source primes_in(int id, const FindSequence &find) {
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
         const NativeSequence *sequence = find(id);  // only now, because its table may be read later than this one
         if (!sequence) throw EvalError(Failure::NotAvailable, "it needs " + a_number(id));
         const ll first = sequence->offset, end = sequence->largest.value_or(LLONG_MAX);
@@ -262,7 +262,7 @@ Source primes_in(int id, const FindSequence &find, bool unproven) {
             limits.tick(20);
             const bool again = p == before;
             before = p;
-            return again || p < Num(2) || !certain_prime(p, unproven, limits) || take(p, k);
+            return again || p < Num(2) || !primes.prime(p, k) || take(p, k);
         };
         if (!sequence->list) {
             for (ll k = first; k <= end; k++)
@@ -277,15 +277,18 @@ Source primes_in(int id, const FindSequence &find, bool unproven) {
     };
 }
 
+// If k is the number of primes so far, and a condition or the term depends on it, a proof can't wait until the others.
+bool is_next_prime(const Num &value, bool uses_k, PrimeTests &primes) { return primes.prime(value, 0) && (!uses_k || primes.proven()); }
+
 // Counts up in base b with only these digits, from the shortest numbers to the longest.
-Source primes_with_digits(const vector<ll> &numbers, bool unproven) {
+Source primes_with_digits(const vector<ll> &numbers, bool uses_k) {
     const ll base = numbers[0];
     vector<ll> digits(numbers.begin() + 1, numbers.end());
     sort(digits.begin(), digits.end());
     digits.erase(unique(digits.begin(), digits.end()), digits.end());
     if (base < 2 || base > 1000 || digits[0] < 0 || digits.back() >= base) throw runtime_error("a digit is too large");
     if (digits.back() == 0) throw runtime_error("there is no number with only the digit 0");
-    return [=](const Take &take, Limits &limits) {
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
         ll k = 0;
         // the numbers with the digits so far, in order; those with one more digit come from each of them
         vector<size_t> places{digits[0] == 0 ? size_t{1} : 0};
@@ -294,7 +297,7 @@ Source primes_with_digits(const vector<ll> &numbers, bool unproven) {
             for (size_t place : places) value = value * base + digits[place];
             limits.tick(10 * (ll)places.size());
             limits.check_digits((double)value.digits());
-            if (certain_prime(value, unproven, limits) && !take(value, ++k)) return;
+            if (is_next_prime(value, uses_k, primes) && !take(value, ++k)) return;
             size_t i = places.size();
             while (i > 0 && places[i - 1] + 1 == digits.size()) places[--i] = 0;
             if (i > 0) places[i - 1]++;
@@ -348,7 +351,7 @@ public:
     int degree;
 };
 
-Source primes_of_form(const string &text, bool unproven) {
+Source primes_of_form(const string &text, bool uses_k) {
     istringstream words(text);
     string where, divisor;
     words >> where >> divisor;
@@ -363,7 +366,7 @@ Source primes_of_form(const string &text, bool unproven) {
     if (all && form.degree % 2) throw runtime_error("a form of odd degree isn't positive everywhere");
     const auto [of_x, of_y] = form.bounds(!all);
     if (of_x <= 0 || of_y <= 0) throw runtime_error("the form isn't positive");
-    return [=](const Take &take, Limits &limits) {
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
         const double sizes = accumulate(form.c.begin(), form.c.end(), 0.0, [](double sum, ll c) { return sum + fabs((double)c); });
         i128 before = 0;
         ll k = 0;
@@ -389,23 +392,23 @@ Source primes_of_form(const string &text, bool unproven) {
             values.erase(unique(values.begin(), values.end()), values.end());
             for (i128 p : values) {
                 const Num value = to_num(p);
-                if (certain_prime(value, unproven, limits) && !take(value, ++k)) return;
+                if (is_next_prime(value, uses_k, primes) && !take(value, ++k)) return;
             }
             before = (i128)bound;
         }
     };
 }
 
-void read_source(const SearchPart &part, const FindSequence &find, Search &search) {
+void read_source(const SearchPart &part, const FindSequence &find, bool uses_k, Search &search) {
     if (part.name == "primes") search.source = all_primes, search.all_primes = true;
     else if (part.name == "numbers") search.source = all_numbers, search.only_primes = false;
     else if (part.name == "made") search.source = numbers_made_of(part.numbers(2)), search.largest = 1000000, search.only_primes = false;
-    else if (part.name == "values") search.source = values_of(part.text, search.unproven);
-    else if (part.name == "form") search.source = primes_of_form(part.text, search.unproven), search.largest = 100000;
-    else if (part.name == "digits") search.source = primes_with_digits(part.numbers(2), search.unproven), search.largest = 100000;
+    else if (part.name == "values") search.source = values_of(part.text);
+    else if (part.name == "form") search.source = primes_of_form(part.text, uses_k), search.largest = 100000;
+    else if (part.name == "digits") search.source = primes_with_digits(part.numbers(2), uses_k), search.largest = 100000;
     else if (part.name == "terms") {
         search.sources = {read_a_number(part.text)};
-        search.source = primes_in(search.sources[0], find, search.unproven), search.largest = 100000;
+        search.source = primes_in(search.sources[0], find), search.largest = 100000;
     }
     else throw runtime_error("unknown source " + part.name);
 }
@@ -419,18 +422,22 @@ Num term_from(const FormulaValue &formula, const Num &p, ll k) {
 }
 
 vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &give, ll count, bool all, Limits &limits) {
+    PrimeTests primes(search.unproven, limits);
     vector<Condition> conditions;
-    for (const MakeCondition &make : search.conditions) conditions.push_back(make(limits));
+    for (const MakeCondition &make : search.conditions) conditions.push_back(make(primes, limits));
     const FormulaValue formula = give ? give(limits) : nullptr;
     vector<Num> terms;
     ll found = 0;
     search.source([&](const Num &p, ll k) {
-        for (const Condition &fits : conditions)
-            if (!fits(p, k)) return true;
+        if (!all_of(conditions.begin(), conditions.end(), [&](const Condition &fits) { return fits(p, k); })) {
+            primes.forget();
+            return true;
+        }
+        if (!primes.proven()) return true;
         found++;
         if (all || found == count) terms.push_back(formula ? term_from(formula, p, k) : p);
         return found < count;
-    }, limits);
+    }, primes, limits);
     return terms;
 }
 
@@ -451,7 +458,9 @@ NativeSequence read_prime_search(const TableRow &row, const FindSequence &find) 
     const vector<SearchPart> parts = read_search(row.formula);
     auto search = make_shared<Search>();
     search->unproven = row.status == "unproven";
-    read_source(parts[0], find, *search);
+    static const regex K("\\bk\\b");
+    const bool uses_k = any_of(parts.begin() + 1, parts.end(), [](const SearchPart &part) { return regex_search(part.text, K); });
+    read_source(parts[0], find, uses_k, *search);
     bool only_residues = true;  // then more primes are practical
     optional<ll> last;
     for (size_t i = 1; i < parts.size(); i++) {
@@ -459,7 +468,7 @@ NativeSequence read_prime_search(const TableRow &row, const FindSequence &find) 
         else if (parts[i].name == "last") last = parts[i].numbers(1, 1)[0];
         else {
             if (last || !search->formula.empty()) throw runtime_error("a condition comes after give or last");
-            search->conditions.push_back(read_condition(parts[i], search->unproven));
+            search->conditions.push_back(read_condition(parts[i]));
             only_residues &= parts[i].name == "mod" || parts[i].name == "symbol";
         }
     }

@@ -7,10 +7,10 @@ of a list such as A000353,A001122. Sequences that are in the C++ code are left o
 more searches in the language of src/native/prime_table.cpp, and BY_HAND has those for names that it can't read.
 
 The program fit_search, from the same build as seqcalc, takes the first one that gives all known terms, so run
-fetch_bfiles.py for the batch first. It also looks for the largest n that is practical, and writes it at the end, as in
-"last 20000", if it is less than usual for such a search. If a search needs primes above 3.3 * 10^24, no test here proves
-that they are prime. Then its status is "unproven". At last, check_native compares every published term. Lines of other
-sequences stay as they are.
+fetch_bfiles.py for the batch first. It also looks for the largest n that is practical, and writes it at the end, as
+in "last 20000", if it is less than usual for such a search. Primes above 3.3 * 10^24 need a proof, which takes time.
+If the known terms take too much work with proofs, but not without, the status is "unproven". At last, check_native
+compares every published term. Lines of other sequences stay as they are.
 
 If a run of the whole family is interrupted, the same command goes on where it stopped, as for power series. Searches in
 other sequences, such as "terms A002113", need those to be native, in C++ or in web/data/tables.

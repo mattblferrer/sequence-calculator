@@ -24,7 +24,7 @@
 #include <thread>
 
 #include "engine/engine.hpp"
-#include "native/native.hpp"
+#include "native/tools.hpp"
 #include "num/a_number.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
@@ -51,13 +51,25 @@ static Sequence read_line(const string &line) {
     return {stoi(fields[0].substr(1)), stoll(fields[1]), read_numbers(fields[2]), {fields.begin() + 3, fields.end()}, ""};
 }
 
+// The search may be practical without proofs that the large numbers are prime.
+struct TooManyProofs : EvalError {
+    using EvalError::EvalError;
+};
+
 // Calls the function with limits on the work and the digits.
 template <class Function>
 static auto limited(double most_work, Function function) {
     const Limits *self = nullptr;
     Limits limits([&self] { return self ? (double)self->work() : 0; }, most_work, 1000000);
     self = &limits;
-    return function(limits);
+    try {
+        return function(limits);
+    }
+    catch (const EvalError &error) {
+        const bool long_proofs = error.kind == Failure::Time && limits.work_of_proofs > limits.work() / 10;
+        if (long_proofs || error.what() == string(NO_PROOF)) throw TooManyProofs(error.kind, error.what());
+        throw;
+    }
 }
 
 static void read_tables(Engine &engine, const filesystem::path &tables) {
@@ -110,7 +122,7 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
         }
         catch (const EvalError &error) {
             if (error.kind == Failure::Time) return good;
-            // A number is too large for a proof, or for the calculator. The last n before it, which may be close
+            // A number is too large for the calculator. The last n before it, which may be close
             for (ll bad = next; bad - good > 1;) {
                 const ll middle = good + (bad - good) / 2;
                 try {
@@ -165,9 +177,11 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
             try {
                 return try_search(engine, kind, sequence, text, status);
             }
+            catch (const TooManyProofs &) {
+                if (status.empty()) continue;
+                reasons += "\ttoo much work";
+            }
             catch (const EvalError &error) {
-                // the same search, but nothing proves that its terms are prime
-                if (string(error.what()).find("proves that it is prime") != string::npos && status.empty()) continue;
                 reasons += "\t" + (error.kind == Failure::Time ? "too much work" : string(error.what()));
             }
             catch (const exception &error) {

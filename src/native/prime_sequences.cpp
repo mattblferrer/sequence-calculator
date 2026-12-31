@@ -295,7 +295,6 @@ vector<Num> primes_after_5_smooth(ll n, Limits &limits) {
 }
 
 // A004051, the primes 2^a + 3^b: https://oeis.org/A004051
-// Above 3.3 * 10^24, the test isn't a proof that they are prime, so the terms are unproven.
 vector<Num> primes_2_and_3(ll n, Limits &limits) {
     vector<Num> found;
     for (BigInt low = 0, high = 1000000;; low = high, high = high * high) {
@@ -308,7 +307,7 @@ vector<Num> primes_2_and_3(ll n, Limits &limits) {
         sort(sums.begin(), sums.end());
         sums.erase(unique(sums.begin(), sums.end()), sums.end());
         for (const BigInt &sum : sums) {
-            if (primality(sum, limits) != Primality::Composite) found.push_back(sum);
+            if (is_certainly_prime(sum, limits)) found.push_back(sum);
             if ((ll)found.size() == n) return found;
         }
     }
@@ -360,10 +359,6 @@ vector<Num> numbers_of_measurement(ll n, Limits &limits) {
 }  // namespace
 
 vector<NativeSequence> prime_sequences() {
-    NativeSequence sums_of_powers = listed(4051, 1, 3000, primes_2_and_3,
-        "Lists the sums 2^a + 3^b in order, and tests each. Those above 3.3 * 10^24 pass the Baillie-PSW test, which isn't a "
-        "proof that they are prime.");
-    sums_of_powers.proven = false;
     const string kummer = "Adds up the cosines for each prime p = 3k + 1, and compares the sum with sqrt(p).";
     return {
         {430, 1, 10000000000, prime_or_square, "Counts the primes up to x and sqrt(x), and moves x to the right place."},
@@ -398,6 +393,7 @@ vector<NativeSequence> prime_sequences() {
                "Lists 1 + q + ... + q^(m-1) for the prime powers q and primes m up to a bound, and tests each."),
         listed(4022, 1, 5, repunit_primes,
                "Tests (10^k - 1) / 9 for each prime k. The numbers that pass up to here are known to be prime."),
-        sums_of_powers,
+        listed(4051, 1, 1500, primes_2_and_3,
+               "Lists the sums 2^a + 3^b in order, and tests each. Those above 3.3 * 10^24 are proven to be prime with Jacobi sums."),
     };
 }

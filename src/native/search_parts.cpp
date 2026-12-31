@@ -39,11 +39,23 @@ vector<SearchPart> read_search(const string &line) {
     return parts;
 }
 
-bool certain_prime(const Num &value, bool unproven, Limits &limits) {
+bool PrimeTests::prime(const Num &value, const Num &hint) {
     const Primality found = primality(value, limits);
-    if (found == Primality::Probable && !unproven)
-        throw EvalError(Failure::TooLarge, "a number got too large for a test that proves that it is prime");
+    if (found == Primality::Probable && !unproven) waiting.push_back({value, hint.is_small() ? hint.small() : 0});
     return found != Primality::Composite;
+}
+
+bool PrimeTests::composite(const Num &value) {
+    return value > Num(1) && (unproven ? primality(value, limits) == Primality::Composite : !is_certainly_prime(value, limits));
+}
+
+bool PrimeTests::proven() {
+    sort(waiting.begin(), waiting.end());
+    const bool all = all_of(waiting.begin(), waiting.end(), [&](const auto &entry) {
+        return prove_prime(entry.first.to_big(), limits, entry.second);
+    });
+    waiting.clear();
+    return all;
 }
 
 vector<char> wanted_residues(const vector<ll> &numbers) {
