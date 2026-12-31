@@ -11,13 +11,6 @@
 
 namespace {
 
-// from_list, for a list where each term alone takes as long as all up to it
-NativeSequence listed(int id, ll offset, ll largest, ComputeAll list, const string &method) {
-    NativeSequence sequence = from_list(id, offset, largest, std::move(list), method);
-    sequence.slow_alone = true;
-    return sequence;
-}
-
 double prime_guess(ll n) { return (double)n * log((double)n + 2); }
 
 // ---- by counting primes ----

@@ -1,0 +1,54 @@
+# Numbers with a property (NS)
+
+- **NS-1: 80 of the 98 are native.** 5 were already there. Of the 75 new ones, 42 are a line of text in the table
+  (`kind = "number"`, 2.4 KB), 17 are formulas in `formula_table.cpp`, and 16 have an algorithm of their own, in
+  `number_sequences.cpp` and `square_sums.cpp`. All published terms match.
+- **A search is a source, conditions, and sometimes a formula for the term,** as for primes, such as
+  `sums 2 any 1 - 0 n^2; if k>0; nosums 3 any 1 - 1 n^2`. The top of `src/native/number_table.cpp` has the whole language:
+
+  | Source | In NS-1 | Such as |
+  |---|---|---|
+  | `numbers` | 24 | A001494, phi(k) = phi(k + 2) |
+  | `sums` | 14 | A001235, the taxicab numbers |
+  | `digits`, `anydigit` | 4 | A001742, only the digits 1, 2, 3, 5 and 7 |
+
+  `values`, for numbers of a form such as n^2, isn't used yet. The conditions are `if`, `prime`, `composite`, `sums`,
+  `nosums` and `spelled`. This is a different kind than `prime`, because those searches go through primes one at a time, with
+  numbers of any size. Here, k has at most 64 bits, but the formulas in `prime` can give larger numbers.
+- **Numbers are tested in blocks of up to 32,768.** `column_formulas.cpp` calculates a formula for a whole block. It sieves the
+  block once for all functions of prime factors in it, also of a k + b. phi(k) = phi(k + 2) takes about 25 ns for each k,
+  instead of 1 microsecond, up to about 10^9. A value that doesn't fit in 64 bits, or an unknown function, goes to
+  `formulas.cpp`, only for that number. Large primes are tested last, and only until there are enough terms.
+- **Sums of squares, cubes and other terms** are in `sums_of_terms.cpp`. It goes through all sums in a window if they are
+  rare, and counts the ways as for giving change if they are common. It takes 1.4 seconds for the 30,000 taxicab numbers of the
+  b-file, up to 5.2 * 10^11.
+- **`scripts/oeis_numbers.py` reads the names,** and `number_searches.py` writes the first search that gives every published term.
+  Both kinds of searches share `search_tables.py` and `fit_search`. The names of 19 of the 42 can be read. The others are in
+  `BY_HAND`, 5 of them with another form of the definition that has a test of its own: A000379, A000548, A001074, A001284 and
+  A001682.
+- **What it can read already:** 2,467 of the 35,182 names in NS: 1,216 with primes, 685 with sums, about 530 with an
+  equation or a square, and a few with digits. Of 80 random ones, 72 gave all terms of their entries (2 of them Unproven), 5 took
+  too much work, and 3 didn't fit. So a pass over the family, with P9.6.4, should give about 2,200. The b-files weren't
+  compared in this trial.
+- **How far they go:** as for primes, up to 5 * 10^9 units of work, about 5 seconds. That is n = 1,000,000 or more for most of
+  NS-1.
+- **Algorithms of their own:**
+  - **A001032 and A001033,** where k consecutive squares can add up to a square: this is a generalized Pell equation for each
+    k. The smallest solution can have thousands of digits, but whether there is one only depends on cycles of quadratic forms.
+    Both match their b-files up to k = 250,000. The direct test can only find runs that start early.
+  - **A000350,** where F(k) ends with k: the residues mod 3 * 10^d come from those mod 3 * 10^(d-1), so it gets to 6 * 10^16.
+  - **A000696,** de Bruijn's good pairs (1, k). The entry says that every number has to be M s - N t in exactly one way,
+    but its terms only fit with 2N in place of N, so s - 2k t.
+  - **A002311,** tetrahedral numbers that are the sum of two others: it solves a quadratic equation for each divisor of
+    z^3 - z. The b-file goes to k = 990,298.
+  - **A002263,** primes 25 * 4^k + 1: the primes 2 and 5 of 25 * 4^k give a proof. All 25 terms take 7 seconds.
+- **Left out:**
+
+  | Sequence | Why |
+  |---|---|
+  | A002150 to A002159, ranks of elliptic curves | see P9.6.18 |
+  | A001985, A001987, A001989 class numbers | of the terms of A002223, A001986 and A001988, which aren't native, and get large |
+  | A001103, A001104 k divided by the product of its digits | the b-files go to 10^12 and 1.7 * 10^19. That needs a search by the product, see P9.6.13 |
+  | A001229 phi(sigma(k)) = k | the entry goes to 6.7 * 10^11 |
+  | A001274 phi(k) = phi(k + 1) | the b-file goes to 10^15. The search itself works |
+  | A001549 about Gilbreath's conjecture | the entry goes to 5 * 10^13 |

@@ -29,6 +29,10 @@ struct Node {
     //   'k'      the one of rank parts[1] of the indices from parts[0] on for which parts[2] isn't 0
     //   '4' '5'  a sum or product of parts[1] over the primes that divide parts[0]
     //   '6' '7'  the largest and smallest value of parts[1] over these
+    //   '8' '9'  the greatest common divisor and least common multiple of parts[1] over these
+    //   '{' '}'  these two over an index, as for 'u'
+    //   '(' ')' '>' '?'      these two, and the largest and smallest value, over the divisors of parts[0]
+    //   '_' '"' '\''         a sum, the largest and the smallest value over the numbers k with phi(k) = parts[0]
     //   'o'      in how many ways parts[1] is parts[0]. After these come its indices, each 'v' and with all but the
     //            first the relation to the one before: a part '<' or '~' for <=, or none
     // A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of something else, and

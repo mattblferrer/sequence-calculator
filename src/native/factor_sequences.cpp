@@ -285,7 +285,7 @@ static ll field_discriminant(const Num &n, Limits &limits) {
 // The class number of a fundamental discriminant -d < 0 is the number of reduced forms a x^2 + b xy + c y^2 with
 // b^2 - 4ac = -d: |b| <= a <= c, and b >= 0 if |b| = a or a = c. Then 3 b^2 <= d. For each b >= 0, it goes through the
 // divisors a of (b^2 + d) / 4. Forms with b != 0 count twice, for b and -b, unless one of the equalities holds.
-static ll class_number(ll d, Limits &limits) {
+ll class_number(ll d, Limits &limits) {
     ll count = 0;
     for (ll b = d % 2; 3 * b * b <= d; b += 2) {
         const ll m = (b * b + d) / 4;

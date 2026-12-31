@@ -109,7 +109,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.3** `DF-1` to `DF-6` (#41, #47, #49, #50, #52, #53)
   - [x] **P9.5.4** `DF`: first table pass over the whole family (#63, #70)
   - [x] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) (#81)
-  - [ ] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) — **Standard**
+  - [x] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) (#86)
   - [ ] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) — **Standard**
   - [ ] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff — **Standard**
   - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
@@ -121,7 +121,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) (#64)
   - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
-  - [ ] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) (#84)
   - [ ] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k (4,600) — **Standard**
   - [ ] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (ECPP or APR-CL), and run `primes.py PS` again, so that A004051 and the searches with the status `unproven` become Native. Until then, they stay Unproven — **Deep**
   - [ ] **P9.6.6** `PS`: forms that `primes.py` can't read yet, such as those with multifactorials (3,500 names have a form, with those of P9.6.2) — **Standard**
