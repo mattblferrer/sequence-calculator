@@ -286,7 +286,7 @@ Measured again after P11.13 on 100,840 native sequences (including power series 
 - [x] **P11.16** `BigInt` division: lower the Newton cutoff from 500 limbs, avoid redundant full products in `inverse()`, and add a quotient-only path in `src/num/big_integer.hpp` (#90)
 - [x] **P11.17** Power series CRT and field setup: subproduct-tree or batched Garner reconstruction and cached prime/root/SIMD tables in `src/native/modular_series.cpp` (#92)
 - [x] **P11.18** Power series infinite sums/products and equations: sparse log accumulation in `add_infinite`, fewer redundant zero-checks, and faster `solve` / `zero` in `src/native/generating_functions.cpp` (#94)
-- [x] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp`
+- [x] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp` (#99)
 - [ ] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` — **Deep**
 - [ ] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions — **Standard**
 - [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
