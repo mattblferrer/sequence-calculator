@@ -161,7 +161,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) (#66)
   - [x] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) (#82)
   - [x] **P9.9.3** `WL-1`: lattice-walk engine and batch 1 (**Gate**) (#88)
-  - [ ] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) — **Standard**
+  - [x] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) (#98)
   - [ ] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.9.6** `GT`: n X k arrays with a condition on neighboring elements (15,000) — **Standard**
   - [ ] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) — **Standard**
