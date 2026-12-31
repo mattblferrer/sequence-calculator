@@ -4,9 +4,12 @@
 // coefficient, factorial or power is often a few small factors away from the last one. Only for formulas.cpp.
 
 #include <map>
+#include <memory>
 #include <unordered_map>
 
 #include "native/native.hpp"
+
+class Layout;  // in triangle_formulas.hpp
 
 class LastFactorial {
 public:
@@ -55,6 +58,8 @@ class OtherTerms {
 public:
     explicit OtherTerms(FindSequence find = find_native): find(std::move(find)) {}
     Num at(int id, ll index, Limits &limits);
+    // T(n,k) of a sequence that is a triangle or an array, and 0 outside of it
+    Num entry(int id, ll n, ll k, Limits &limits);
     const NativeSequence &sequence(int id);  // throws if it isn't native
 
 private:
@@ -64,6 +69,7 @@ private:
         ll asked = 0;
         vector<Num> listed;  // from the offset on
         map<ll, Num> others;
+        shared_ptr<Layout> layout;  // only for entry()
     };
     Terms &terms_of(int id);
 
