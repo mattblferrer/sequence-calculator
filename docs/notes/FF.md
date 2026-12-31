@@ -18,6 +18,14 @@ again. Its own rows can use all sequences that are native, also those in the tab
 All of FF takes it about two hours. It can also do a list, such as `A007431,A046692`. The step of P9.5.7 for the full check
 is one, with only those that fit.
 
+`scripts/factors_by_hand.py` has the formulas and searches of P9.5.8, written from the names. `transforms.py` and
+`number_searches.py` use them, for a list of A-numbers. Both have to run after `formulas.py FF` too:
+
+```powershell
+python scripts/number_searches.py path\to\oeisdata build\native\seqcalc build\native\check_native A072774,A083207
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula A045778,A144316
+```
+
 ## Notes
 
 - **FF-1: 82 of the 93 to do are native,** so 87 of the 98 in the batch. All 425,551 published terms match, 421,440 of
@@ -218,3 +226,36 @@ is one, with only those that fit.
   | 10 | Too few terms to compare with, a root that doesn't start with 1, or a number that isn't whole or got too large |
 
   A063667, A120610 and A398751 stay out as in P9.5.5, because `check_native` could take too long for them.
+
+## The last groups that share an algorithm, and the cutoff (P9.5.8)
+
+- **302 of the 5,721 that were still open** have a row now, 169 searches and 133 formulas. `check_native` compared all of them
+  with every published term.
+- **New in the formula language,** see the top of `src/native/formulas.cpp`: `factorizations`, `strictfactorizations`,
+  `orderedfactorizations` and `fittingfactorizations` count the ways to write a number as a product, with a weight or a
+  condition for each factor. `divisorsets` and `divisorsums` count sets of divisors by their sum, and the different sums, such
+  as for Zumkeller and practical numbers.
+- **New sources of searches,** see the top of `src/native/number_table.cpp`: `powers`, `powerful` and `smooth` list only these
+  numbers. Most of the powers k^m took too much work before, because the 10,000th is near 10^8. A search can also end with
+  `record` or `lowrecord`.
+- **New transforms:** `multiplicative_records` finds the records of a multiplicative function, one prime after the other, so
+  they can have hundreds of digits. `shifted_by_dirichlet` goes on with a Dirichlet power of itself.
+- **44 of the searches were read from the programs in the entries** by the reader that P9.6.4 is making for NS. They are
+  written by hand here, so that this doesn't depend on it, and each was compared with the name of its entry.
+- **To decide: A318749 and A319786.** The names say "no two factors are relatively prime", so 900 = 6 * 10 * 15 has a
+  factorization like that without a prime that divides all factors. The programs and the b-files only count factorizations
+  where all factors have a common divisor, so they differ from the name from about n = 900 on. Both are left out until the
+  developer decides which one is right.
+- **A larger group got its own step:** about 500 lexicographically earliest sequences and others where each term depends on the
+  gcd with the ones before, P9.5.15.
+- **The cutoff:** 956 sequences move to `UN`, because no script can read them, and they don't belong to a group that shares an
+  algorithm. Examples are amicable pairs with a property, Pythagorean triangles, and fundamental units.
+- **What stays in FF,** apart from P9.5.14 and P9.5.15:
+
+  | Why | Examples |
+  |---|---|
+  | They have formulas or programs that can be read, but these don't give the terms, or take too much work. See the tables for the steps above | |
+  | They need another sequence that isn't native yet | A100827 |
+  | The method is there, but it is too much work to get to the last published term | A335397 to A335399, A333021 to A333024, A348077 to A348079, A348099 to A348101 (long runs), A268333, A268334, A369238, A369521, A120316 to A120318, A120320 to A120322, A214305, A215672, A307114, A307115, A249263, A334118, A334902, A335144, A335217, A339983, A063947, A319745, A119239, A308618 |
+  | The terms get above 4 * 10^18, where a search stops | A059960, A389226, A389394, A389397, A389682, A264164, A264165 |
+  | Only right for the first terms, because A003586 doesn't go far enough | A033031, A069352, A086412, A086416, A086417, A086419, A086420 |

@@ -8,9 +8,9 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
-sequences, and transforms_by_hand.py and factors_by_hand.py have what it can't read. The program fit_formula (made by the native build) keeps the
-one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
-fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
+sequences, and transforms_by_hand.py and factors_by_hand.py have what it can't read. The program fit_formula (made by the
+native build) keeps the one that gives every known term with the least work. Those are the terms in the entry and in the
+b-file, so run fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
 
 The other sequences have to be native, either in C++ or in the tables. Those of this family can also need each other, so
 it goes on until a round finds no more. The answers of fit_formula for many sequences are kept in reference/fitted, so if
