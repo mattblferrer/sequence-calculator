@@ -173,7 +173,7 @@ constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 bool is_with_small(char kind) {
     static const array<bool, 256> all = [] {
         array<bool, 256> found{};
-        for (unsigned char c : string("+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\")) found[c] = true;
+        for (unsigned char c : string("+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\,")) found[c] = true;
         return found;
     }();
     return all[(unsigned char)kind];
@@ -391,6 +391,7 @@ struct Evaluation {
             case 'R':
             case 'U': return {floor_of(node)};
             case 'a': return {memory.others.at((int)node.number.small(), small_whole(exact(parts[0])), limits)};
+            case ',': return {memory.others.entry((int)node.number.small(), small_whole(exact(parts[0])), small_whole(exact(parts[1])), limits)};
             case 'T': return {earlier_term(small_whole(exact(parts[0])))};
             case '%':
                 if (const optional<ll> rest = power_mod(node)) return {*rest};
@@ -595,6 +596,7 @@ struct Evaluation {
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case '2': return as_small(earlier_entry(x[0], x[1]));
+            case ',': return as_small(memory.others.entry((int)node.number.small(), x[0], x[1], limits));
             case '@': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
             case '\\': return x[0] >= 0 && is_square(x[0]);
             case 'D':
@@ -1684,17 +1686,21 @@ NativeSequence read_formula(const TableRow &row) {
 // ---- the entries of a triangle ----
 
 struct EntryFormula::Remembered {
+    explicit Remembered(const FindSequence &find): memory(find) {}
     Memory memory;
 };
 
-EntryFormula::EntryFormula(const string &text)
-    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), remembered(make_shared<Remembered>()) {}
+EntryFormula::EntryFormula(const string &text, const FindSequence &find)
+    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), find(find),
+      remembered(make_shared<Remembered>(find)) {}
 
-EntryFormula::EntryFormula(const EntryFormula &other): formula(other.formula), remembered(make_shared<Remembered>()) {}
+EntryFormula::EntryFormula(const EntryFormula &other)
+    : formula(other.formula), find(other.find), remembered(make_shared<Remembered>(other.find)) {}
 
 EntryFormula &EntryFormula::operator=(const EntryFormula &other) {
     formula = other.formula;
-    remembered = make_shared<Remembered>();
+    find = other.find;
+    remembered = make_shared<Remembered>(find);
     return *this;
 }
 

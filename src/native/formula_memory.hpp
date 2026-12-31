@@ -4,6 +4,7 @@
 // coefficient, factorial or power is often a few small factors away from the last one. Only for formulas.cpp.
 
 #include <map>
+#include <memory>
 #include <unordered_map>
 
 #include "native/native.hpp"
@@ -19,6 +20,8 @@ inline bool small_power(ll x, ll y, ll &result) {
         if (__builtin_mul_overflow(result, x, &result)) return false;
     return true;
 }
+
+class Layout;  // in triangle_formulas.hpp
 
 class LastFactorial {
 public:
@@ -69,6 +72,8 @@ public:
     Num at(int id, ll index, Limits &limits);
     // The terms for all of these indices. Returns false if one of them doesn't fit in 64 bits.
     bool small_terms(int id, const ll *indices, size_t count, ll *result, Limits &limits);
+    // T(n,k) of a sequence that is a triangle or an array, and 0 outside of it
+    Num entry(int id, ll n, ll k, Limits &limits);
     const NativeSequence &sequence(int id);  // throws if it isn't native
 
 private:
@@ -82,6 +87,7 @@ private:
         // array, and the others
         vector<optional<Num>> near;
         map<ll, Num> others;
+        shared_ptr<Layout> layout;  // only for entry()
 
         const Num *known(ll place) const;  // or a nullptr
     };

@@ -82,6 +82,11 @@ private:
         if (!number.empty() && number.size() != 6) fail();
         if (!accept("(")) return {number.empty() ? 'Y' : 'A', Num(number), {}, true};
         Node inside = sum();
+        if (!series && accept(",")) {
+            Node column = sum();
+            expect(")");
+            return {',', Num(number), {inside, column}};
+        }
         expect(")");
         if (number.empty()) return {'@', 0, {inside}, true};
         if (inside.has_x) fail();
@@ -138,7 +143,7 @@ private:
         if (series && accept("dirichlet(")) return large_operator("X");
         if (accept("A")) {
             Node node = sequence_or_unknown();
-            if (!series && node.kind != 'a') fail();  // a formula in n only has terms
+            if (!series && node.kind != 'a' && node.kind != ',') fail();  // a formula in n only has terms
             return node;
         }
         if (accept("a(")) {
