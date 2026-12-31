@@ -3,8 +3,8 @@
 ## Commands
 
 The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and
-generating functions, in one variable for their rows and columns or in two for all of T(n,k), for one batch, a list, or
-`TR` for the whole family. That takes about an hour. An interrupted run goes on where it stopped, as for power series:
+generating functions, in one variable for their rows and columns or in two for all of T(n,k), and entries of other
+triangles such as `sum(m=k,n,A007318(n,m)*A008277(m,k))`, for one batch, a list, or `TR` for the whole family. That takes about an hour. An interrupted run goes on where it stopped, as for power series:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata TR
@@ -117,3 +117,26 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | About 4,200 | What can be read doesn't give the terms. Many are for something else, or need a sequence that isn't native yet, such as A003319 for A059438 |
   | About 210 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
   | A few more | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |
+
+- **The pass for triangles made from others (P9.8.5).** In a quick trial, it found 808 of the other
+  16,864, not yet checked against the b-files. `scripts/triangles.py` tries them last,
+  because the triangles that they are made from can be ones that the same run finds. So it goes over them again until there
+  are no new ones. `scripts/oeis_triangle_relations.py` reads products, powers, inverses, mirror images, differences, partial
+  sums, signs and shifts from names, comments, formulas and programs.
+  - **New in the language:** `A137276(n,k)` is an entry of another triangle or array, and 0 outside of it. n and k count as in
+    the layout of that one, not as in its entry. The layouts of compiled-in ones are in `src/native/triangles.cpp`.
+    `fit_triangle --layouts` lists all of them.
+  - **No matrices are stored.** A product is `sum(m=k,n,X(n,m)*Y(m,k))`, and an inverse is a recurrence with T(m,k) for the
+    earlier rows, divided by the entry on the diagonal. A sequence without a layout is a matrix with its terms on the diagonal.
+  - **Which matrix is meant** often isn't clear, such as whether A000012 is the triangle of ones, or whether the product is the
+    other way around. The script writes all usual ways, and `fit_triangle` compares them with every known term.
+  - **"Unproven" is passed on:** a triangle made from an unproven one is unproven too.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 13,600 | Nothing new that can be read |
+  | About 2,400 | What can be read doesn't give the terms |
+  | About 70 | Numbers that are too large, too much work, too few terms, or recurrences that need a later entry |
+  | About 50 | Kimberling's fusions and fissions of polynomial sequences, which need the rows of both as polynomials |
+  | A few more | Matrix logarithms, triangles with their zeros removed, and transforms of a triangle read as one sequence |
