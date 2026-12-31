@@ -43,6 +43,8 @@ add_library(engine STATIC
   src/native/divisors.cpp
   src/native/prime_sieve.cpp
   src/native/big_primes.cpp
+  src/native/long_modulus.cpp
+  src/native/prime_proofs.cpp
   src/native/prime_table.cpp
   src/native/search_parts.cpp
   src/native/column_formulas.cpp
