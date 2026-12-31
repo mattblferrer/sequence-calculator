@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
@@ -138,6 +139,21 @@ def test_programs():
         assert found[:1] == expected, (program, found)
 
 
+def test_chosen():
+    ledger = {1: SimpleNamespace(family="transforms", batch=1), 2: SimpleNamespace(family="transforms", batch=2),
+              3: SimpleNamespace(family="partitions", batch=1)}
+    assert transforms.chosen("TF", ledger) == ("transforms", {1, 2})
+    assert transforms.chosen("TF-2", ledger) == ("transforms", {2})
+    assert transforms.chosen("A000001,A000002", ledger) == ("transforms", {1, 2})
+    assert transforms.chosen("A000003", ledger) == ("partitions", {3})
+    try:
+        transforms.chosen("A000001,A000003", ledger)
+    except SystemExit as stopped:
+        assert "several families" in str(stopped)
+    else:
+        raise AssertionError("a list of several families has to stop it")
+
+
 def test_reading():
     for name, expected in READ.items():
         found = suggestions(entry(name))
@@ -199,6 +215,7 @@ def test_rows(tool, seqcalc):
 
 
 if __name__ == "__main__":
+    test_chosen()
     test_reading()
     test_programs()
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))

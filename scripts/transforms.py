@@ -4,7 +4,8 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF [output folder]     all batches
        PT in place of TF does the partitions that have no row from power_series.py or formulas.py, such as those that are
        counted by the difference of two others, and FF the divisors and factors that have none from formulas.py, such as
-       Dirichlet inverses. For FF, it also reads the programs in the entries, and takes about an hour
+       Dirichlet inverses. For FF, it also reads the programs in the entries, and takes about two hours
+       A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
 sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
@@ -99,15 +100,26 @@ def rows_for(tool, output, entries, native=None):
     return lines, {id: why for id, why in left_out.items() if id not in {id for id, _ in lines}}
 
 
+def chosen(which, ledger):
+    """(the family, the A-numbers) for a family, a batch or a list, such as TF, TF-1 or A007431,A046692"""
+    if re.fullmatch(r"A\d{6}(,A\d{6})*", which):
+        ids = {int(id[1:]) for id in which.split(",")}
+        found = {ledger[id].family if id in ledger else "none" for id in ids}
+        if len(found) > 1:
+            sys.exit(f"these sequences are of several families: {', '.join(sorted(found))}")
+        return found.pop(), ids
+    family, batch = families.parse_batch(which) if "-" in which else (families.parse_family(which), None)
+    return family, {id for id, row in ledger.items() if row.family == family and batch in (None, row.batch)}
+
+
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
-    family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
+    ledger = families.read_ledger()
+    family, ids = chosen(sys.argv[3], ledger)
     if family not in ("transforms", "partitions", "factor-functions"):
         sys.exit("only TF, PT and FF have sequences made from others here")
-    ledger = families.read_ledger()
-    ids = {id for id, row in ledger.items() if row.family == family and batch in (None, row.batch)}
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
