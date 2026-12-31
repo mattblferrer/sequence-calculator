@@ -6,6 +6,7 @@
 #include <numeric>
 
 #include "native/native.hpp"
+#include "native/prime_powers.hpp"
 #include "native/tools.hpp"
 
 // Is n prime? Certain for every n that fits in a long long, with these bases (Jim Sinclair, see miller-rabin.appspot.com).
@@ -177,6 +178,8 @@ ll power(ll base, int exponent) {
     return result;
 }
 
+static constexpr ll LISTED = 1000000;  // after that, a few terms alone are quicker than the list of all terms
+
 // A000005, d(n): https://oeis.org/A000005
 Num divisor_count(const Num &n, Limits &limits) {
     ll result = 1;
@@ -197,14 +200,16 @@ Num divisor_sum(const Num &n, Limits &limits) {
 
 // sigma_k(n), the sum of the k-th powers of the divisors: https://oeis.org/A001157, "Formula", for k = 2, and the same
 // with k in place of 2. It is multiplicative, and sigma_k(p^e) = 1 + p^k + ... + p^(ke).
+static Num power_sum_at(ll p, int e, int k) {
+    Num step = 1, sum = 1;
+    for (int i = 0; i < k; i++) step = step * p;
+    for (int i = 0; i < e; i++) sum = sum * step + 1;
+    return sum;
+}
+
 static Num divisor_power_sum(const Num &n, int k, Limits &limits) {
     Num result = 1;
-    for (auto [p, e] : factorize(n.small(), limits)) {
-        Num step = 1, sum = 1;
-        for (int i = 0; i < k; i++) step = step * p;
-        for (int i = 0; i < e; i++) sum = sum * step + 1;
-        result = result * sum;
-    }
+    for (auto [p, e] : factorize(n.small(), limits)) result = result * power_sum_at(p, e, k);
     limits.check_digits(result.digits());
     return result;
 }
@@ -220,6 +225,9 @@ vector<NativeSequence> divisor_power_sums() {
         sequences.push_back({id, 1, ANY_64_BIT, compute,
                              "Factors n with Pollard's rho, then multiplies 1 + p^k + ... + p^(ke) over its primes, where "
                              "k is the power."});
+        sequences.back().list = list_from_prime_powers(
+            [k = k](ll p, int e, Limits &) { return power_sum_at(p, e, k); }, multiplies<Num>(), 1);
+        sequences.back().list_up_to = LISTED;
     }
     return sequences;
 }
@@ -250,14 +258,45 @@ Num prime_factors(const Num &n, Limits &limits) {
 
 // A002322, Carmichael's lambda(n): https://oeis.org/A002322
 // lambda(p^e) = p^(e - 1) (p - 1), halved for 8, 16, 32, ...
+static ll lambda_at(ll p, int e) {
+    const ll phi = power(p, e - 1) * (p - 1);
+    return p == 2 && e >= 3 ? phi / 2 : phi;
+}
+
 Num carmichael_lambda(const Num &n, Limits &limits) {
     ll result = 1;
-    for (auto [p, e] : factorize(n.small(), limits)) {
-        ll part = power(p, e - 1) * (p - 1);
-        if (p == 2 && e >= 3) part /= 2;
-        result = lcm(result, part);  // a divisor of phi(n), so it fits
-    }
+    for (auto [p, e] : factorize(n.small(), limits)) result = lcm(result, lambda_at(p, e));  // divides phi(n), so it fits
     return result;
+}
+
+// These functions, also with the list of all terms, where each is put together from two earlier ones
+vector<NativeSequence> divisor_functions() {
+    vector<NativeSequence> sequences{
+        {.id = 5, .offset = 1, .largest = ANY_64_BIT, .compute = divisor_count,
+         .method = "Factors n with Pollard's rho, then multiplies (exponent + 1) over its primes.",
+         .list = list_from_prime_powers([](ll, int e, Limits &) { return e + 1; }, multiplies<Num>(), 1)},
+        {.id = 203, .offset = 1, .largest = ANY_64_BIT, .compute = divisor_sum,
+         .method = "Factors n with Pollard's rho, then multiplies 1 + p + ... + p^e over its primes.",
+         .list = list_from_prime_powers([](ll p, int e, Limits &) { return power_sum_at(p, e, 1); }, multiplies<Num>(), 1)},
+        {.id = 10, .offset = 1, .largest = ANY_64_BIT, .compute = euler_phi,
+         .method = "Factors n with Pollard's rho, then multiplies p^(e-1) (p - 1) over its primes.",
+         .list = list_from_prime_powers([](ll p, int e, Limits &) { return power(p, e - 1) * (p - 1); }, multiplies<Num>(), 1)},
+        {.id = 8683, .offset = 1, .largest = ANY_64_BIT, .compute = moebius,
+         .method = "Factors n with Pollard's rho: 0 if a prime repeats, otherwise -1 to the number of primes.",
+         .list = list_from_prime_powers([](ll, int e, Limits &) { return e == 1 ? -1 : 0; }, multiplies<Num>(), 1)},
+        {.id = 1221, .offset = 1, .largest = ANY_64_BIT, .compute = distinct_primes,
+         .method = "Factors n with Pollard's rho, then counts the different primes.",
+         .list = list_from_prime_powers([](ll, int, Limits &) { return 1; }, plus<Num>(), 0)},
+        {.id = 1222, .offset = 1, .largest = ANY_64_BIT, .compute = prime_factors,
+         .method = "Factors n with Pollard's rho, then counts the primes with repeats.",
+         .list = list_from_prime_powers([](ll, int e, Limits &) { return e; }, plus<Num>(), 0)},
+        {.id = 2322, .offset = 1, .largest = ANY_64_BIT, .compute = carmichael_lambda,
+         .method = "Factors n with Pollard's rho, then takes the least common multiple of lambda(p^e) over its primes.",
+         .list = list_from_prime_powers([](ll p, int e, Limits &) { return lambda_at(p, e); },
+                                        [](const Num &a, const Num &b) -> Num { return lcm(a.small(), b.small()); }, 1)},
+    };
+    for (NativeSequence &sequence : sequences) sequence.list_up_to = LISTED;
+    return sequences;
 }
 
 ll pow_mod(ll base, ll exponent, ll modulus) {

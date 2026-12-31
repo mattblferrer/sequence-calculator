@@ -130,6 +130,7 @@ struct Source {
     function<vector<Num>(ll, ll, Limits &)> list;  // optional fast range [offset..last]
     ll largest = ANY_64_BIT;
     string label;
+    ll list_up_to = LLONG_MAX;  // as in NativeSequence
 };
 
 Source read_source(istringstream &in) {
@@ -234,7 +235,8 @@ Source read_source(istringstream &in) {
             };
         }
         return {[=](const Num &n, Limits &limits) { return compute_native(*target, n + shift, limits); }, list, lim,
-                "A" + to_string(id) + "(n+" + to_string(shift) + ")"};
+                "A" + to_string(id) + "(n+" + to_string(shift) + ")",
+                target->list_up_to == LLONG_MAX ? LLONG_MAX : target->list_up_to - max(0LL, shift)};
     }
     throw runtime_error("unknown source " + kind);
 }
@@ -405,6 +407,7 @@ NativeSequence map_sequence(ll offset, istringstream &in) {
             for (Num &v : vals) v = apply_digit_op(v, op, base, p1, p2, limits);
             return vals;
         };
+        seq.list_up_to = src.list_up_to;
     }
     return seq;
 }

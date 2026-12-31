@@ -42,6 +42,7 @@
 #include <set>
 
 #include "native/native.hpp"
+#include "native/prime_powers.hpp"
 #include "num/a_number.hpp"
 #include "num/big_math.hpp"
 
@@ -81,6 +82,9 @@ const map<string, Function> FUNCTIONS = {
     {"curve", {Kind::Curve, 5}}, {"at", {Kind::At, 2}}, {"prime", {Kind::NthPrime, 3}},
     {"zeckendorf", {Kind::Zeckendorf, 1}}, {"root", {Kind::Root, 2}}, {"coeff", {Kind::Coefficient, 1}}, {"a", {Kind::Itself, 1}},
 };
+// Terms of other sequences that take long: partitions, Fibonacci numbers, factorials, primorials and others that are long
+// numbers, tau, primes and their gaps, and an elliptic curve
+const set<int> SLOW_TERMS = {9, 32, 40, 41, 45, 108, 110, 123, 142, 594, 1223, 2110, 3418, 6571, 34386, 108951};
 const string INDEX_NAMES = "ijk";
 constexpr ll LARGEST_FOR_PRIME_PI = 10000000000000;  // as for A000720
 constexpr ll LARGEST_FOR_NEXT_PRIME = 1000000000000000000;
@@ -758,6 +762,38 @@ ll largest_for(const Node &node) {
     return largest;
 }
 
+bool contains(const Node &node, Kind kind) {
+    return node.kind == kind ||
+           any_of(node.parts.begin(), node.parts.end(), [kind](const Node &part) { return contains(part, kind); });
+}
+
+// Does a value at a prime near 100,000 take long, at least compared with factoring? Then a list of all terms would be too
+// slow for someone who asks for a few of them.
+bool is_slow(const Node &node) {
+    switch (node.kind) {
+        case Kind::Curve:
+        case Kind::NthPrime: return true;
+        case Kind::PrimePi:
+            if (node.parts.size() == 3) return true;  // lists the primes
+            break;
+        case Kind::Power:  // such as p^(p*e), but not p^e
+            if (depends_on_prime(node.parts[1])) return true;
+            break;
+        case Kind::Sum:
+        case Kind::Product:  // over all primes up to p
+            if (contains(node.parts[1], Kind::PrimePi)) return true;
+            break;
+        case Kind::Itself:  // needs the values at all primes before it, one after the other
+            if (contains(node.parts[0], Kind::PreviousPrime)) return true;
+            break;
+        case Kind::Term:
+            if (depends_on_prime(node.parts[0]) && SLOW_TERMS.count((int)node.number.small())) return true;
+            break;
+        default: break;
+    }
+    return any_of(node.parts.begin(), node.parts.end(), is_slow);
+}
+
 }  // namespace
 
 // A row such as A003602,1,multiplicative,,2 -1,,(p^e+1)/2
@@ -775,6 +811,7 @@ NativeSequence read_multiplicative(const TableRow &row) {
     auto formula = make_shared<const Node>(Reader(row.formula).read_all());
 
     NativeSequence sequence;
+    sequence.offset = row.offset;
     sequence.given = (ll)first.size();
     sequence.largest = (ll)min<__int128>(ANY_64_BIT, ((__int128)largest_for(*formula) - shift) / factor);
     string argument = factor == 1 ? "n" : std::to_string(factor) + "n";
@@ -788,5 +825,7 @@ NativeSequence read_multiplicative(const TableRow &row) {
         if (n < Num(start)) return first[(n - Num(offset)).small()];
         return value_at((n * factor + shift).small(), *formula, limits);
     };
+    auto value = [formula](ll p, int e, Limits &limits) { return Evaluator(*formula, p, e, limits).run(); };
+    add_shared_prime_powers(sequence, value, factor, shift, first, is_slow(*formula));
     return sequence;
 }
