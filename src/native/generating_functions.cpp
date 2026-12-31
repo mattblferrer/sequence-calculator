@@ -6,6 +6,7 @@
 
 #include "native/expressions.hpp"
 #include "native/generating_functions.hpp"
+#include "native/online_series.hpp"
 #include "num/big_math.hpp"
 
 // ---- the functions ----
@@ -141,6 +142,7 @@ struct Evaluator {
     Indices indices = {};        // in sums and products
     bool without_zeros = false;  // count factors that are 0 as 1, to see where a sum ends
     ll stride = 1;               // the series are in y = x^stride. All powers of x are multiples of it then
+    ll slope_size = LLONG_MAX;   // how many coefficients of the slopes are needed
 
     // The last sum or product, for each place in the text, or 1 over it. The next one often only needs one more term, or
     // one less. The last index isn't used if it has no end.
@@ -341,7 +343,7 @@ struct Evaluator {
 
     Evaluator without_partial() const {
         return {.f = f, .size = size, .sequences = sequences, .unknown = unknown, .with_slope = with_slope,
-                .indices = indices, .without_zeros = without_zeros, .stride = stride,
+                .indices = indices, .without_zeros = without_zeros, .stride = stride, .slope_size = slope_size,
                 .numbers = numbers};
     }
 
@@ -352,6 +354,12 @@ struct Evaluator {
     }
 
     // ---- series with a slope ----
+
+    Series slope_of_unknown() const {
+        Series result((size_t)min(size, slope_size));
+        if (!result.empty()) result[0] = f.one();
+        return result;
+    }
 
     Series times(const Series &a, const Series &b) const {
         return a.empty() || b.empty() ? Series() : multiply(f, a, b);
@@ -442,7 +450,7 @@ struct Evaluator {
         if (with_slope && !is_x && !is_higher) throw NoSlope();
         Series a = *unknown;
         a.resize(size);
-        if (is_x) return {a, with_slope ? constant(f.one()) : Series()};
+        if (is_x) return {a, with_slope ? slope_of_unknown() : Series()};
         return {compose(f, a, y)};
     }
 
@@ -947,9 +955,10 @@ struct Evaluator {
 
     // ---- equations ----
 
-    // left - right, with these coefficients of A, as far as "count" coefficients or a few less
-    Dual difference(const Node &node, const Series &a, ll count, bool slope) const {
-        const Evaluator inside{f, min(count, f.size()), sequences, &a, slope, indices};
+    // left - right, with these coefficients of A, as far as "count" coefficients or a few less, and so many of the slope
+    Dual difference(const Node &node, const Series &a, ll count, ll slope_count = 0) const {
+        const Evaluator inside{.f = f, .size = min(count, f.size()), .sequences = sequences, .unknown = &a,
+                               .with_slope = slope_count > 0, .indices = indices, .slope_size = slope_count};
         const Dual left = inside.run(node.parts[0]), right = inside.run(node.parts[1]);
         return sum_of(left, {minus(right.value), minus(right.slope)});
     }
@@ -964,32 +973,337 @@ struct Evaluator {
         return a;
     }
 
+    // ---- equations, one coefficient after the other ----
+
+    // Is the A of this equation in it? Those of other equations inside it don't count.
+    static bool has_unknown(const Node &node) {
+        if (node.kind == '=' || node.kind == 'Z') return false;
+        return is_one_of(node.kind, "Y@z") ||
+               any_of(node.parts.begin(), node.parts.end(), has_unknown);
+    }
+
+    // The series in an equation. In zero(...), those with an N in them are temporary, because N changes.
+    struct Online {
+        OnlineSeries all;
+        ll count, temporary_count;                // how many coefficients of A they can need
+        map<const Node *, OnlinePart *> kept = {};  // those that don't depend on an index
+    };
+
+    // Below which power of x a series has nothing, as far as that is easy to see
+    ll lowest_power(const Online &online, const Node &node) const {
+        if (!node.has_x) return 0;
+        if (const auto found = monomial(node)) return found->degree;
+        auto lowest = [&](size_t part) { return lowest_power(online, node.parts[part]); };
+        switch (node.kind) {
+            case 'Y': {
+                const Series &a = online.all.unknown->known.value;
+                const auto end = a.begin() + (ptrdiff_t)online.all.known();
+                return find_if(a.begin(), end, [](Residue c) { return c != 0; }) - a.begin();
+            }
+            case '~': return lowest(0);
+            case '+':
+            case '-': return min(lowest(0), lowest(1));
+            case '*': return min(VERY_HIGH, lowest(0) + lowest(1));
+            case '/': return starts_with_nonzero(online, node.parts[1]) ? lowest(0) : 0;
+            case '^': {
+                if (node.parts[1].has_x) return 0;
+                const auto [top, bottom] = exponent(node.parts[1]);
+                const ll low = lowest(0);
+                return top <= 0 || low == 0 ? 0 : top > VERY_HIGH / low ? VERY_HIGH : low * top / bottom;
+            }
+            case '@': return min(VERY_HIGH, min(size, lowest_power(online, Node{'Y', 0, {}, true})) * lowest(0));
+            case 'l':
+            case 'r': return 1;  // they start with 0
+            case 'i': return min(VERY_HIGH, lowest(0) + 1);
+            case 's':
+            case 'S':
+            case 't':
+            case 'T':
+            case '1':
+            case '2':
+            case '3':
+            case '4': return lowest(0);
+            default: return 0;
+        }
+    }
+    bool starts_with_nonzero(const Online &online, const Node &node) const {
+        if (!node.has_x) return number(node) != 0;
+        auto starts = [&](size_t part) { return starts_with_nonzero(online, node.parts[part]); };
+        switch (node.kind) {
+            case 'Y':
+            case '@': return online.all.unknown->known.value[0] != 0;
+            case '~': return starts(0);
+            case '+':
+            case '-':
+                return (starts(0) && lowest_power(online, node.parts[1]) > 0) ||
+                       (starts(1) && lowest_power(online, node.parts[0]) > 0);
+            case '*':
+            case '/': return starts(0) && starts(1);
+            case '^': return !node.parts[1].has_x && starts(0);
+            case 'e': return true;
+            default: return false;
+        }
+    }
+
+    // The same as run(), for one coefficient after the other. Throws NotOnline for what isn't there.
+    OnlinePart *read_online(Online &online, const Node &node, bool temporary) const {
+        const bool keep = !uses_others(node, 0);
+        if (keep) {
+            temporary = false;
+            if (const auto found = online.kept.find(&node); found != online.kept.end()) return found->second;
+        }
+        OnlinePart *result = read_part(online, node, temporary);
+        if (keep) online.kept[&node] = result;
+        return result;
+    }
+
+    OnlinePart *read_part(Online &online, const Node &node, bool temporary) const {
+        OnlineSeries &all = online.all;
+        const vector<Node> &parts = node.parts;
+        auto read = [&](size_t part) { return read_online(online, parts[part], temporary); };
+        // Parts of the same kind can only be made after those that they are made of.
+        auto here = [&]() -> OnlineSeries & {
+            all.temporary = temporary;
+            return all;
+        };
+        if (!has_unknown(node)) {
+            if (!node.has_x) return here().number(number(node));
+            Evaluator inside = without_partial();
+            inside.unknown = nullptr;
+            inside.stride = 1;
+            inside.size = min((temporary ? online.temporary_count : online.count) + SPARE, f.size());
+            Series value = inside.run(node).value;
+            return here().constant(std::move(value));
+        }
+        if (!node.has_x) throw NotOnline();  // a(n)
+
+        // The sum or product of the last part, for these values of the index
+        auto for_each = [&](const vector<ll> &values, bool product) {
+            Evaluator inside = without_partial();
+            OnlinePart *result = nullptr;
+            for (ll at : values) {
+                inside.indices[node.number.small()] = at;
+                OnlinePart *next = inside.read_online(online, parts.back(), temporary);
+                result = !result ? next : product ? here().product(result, next) : here().sum(result, next);
+            }
+            return result ? result : here().number(f.from(product ? 1 : 0));
+        };
+        auto compose = [&](OnlinePart *a, const Node &b) {
+            const auto simple = has_unknown(b) ? nullopt : monomial(b);
+            if (simple && simple->degree > 0) return here().stretch(a, simple->factor, (size_t)simple->degree);
+            OnlinePart *inside = read_online(online, b, temporary);
+            return here().compose(a, inside);
+        };
+        // the integral of (1 + sign y^2)^(-1 / root) y', as in inverse_function
+        auto inverse_function = [&](int sign, ll root) {
+            OnlinePart *y = read(0);
+            here();
+            OnlinePart *weight = all.sum(all.number(f.one()), all.scale(all.product(y, y), f.from(sign)));
+            return all.integral(all.product(all.power(weight, -1, root), all.derivative(y)));
+        };
+
+        switch (node.kind) {
+            case 'Y': return all.unknown;
+            case '@': return compose(all.unknown, parts[0]);
+            case 'o': return compose(read(0), parts[1]);
+            case '~': {
+                OnlinePart *y = read(0);
+                return here().scale(y, f.from(-1));
+            }
+            case '+':
+            case '-': {
+                OnlinePart *a = read(0), *b = read(1);
+                here();
+                return all.sum(a, node.kind == '+' ? b : all.scale(b, f.from(-1)));
+            }
+            case '*':
+                for (size_t simple : {0, 1}) {
+                    if (has_unknown(parts[simple])) continue;
+                    if (!parts[simple].has_x) {
+                        OnlinePart *y = read(1 - simple);
+                        return here().scale(y, number(parts[simple]));
+                    }
+                    if (const auto found = monomial(parts[simple])) {
+                        OnlinePart *y = read(1 - simple);
+                        here();
+                        if (found->factor != f.one()) y = all.scale(y, found->factor);
+                        return all.shift(y, (size_t)found->degree);
+                    }
+                }
+                [[fallthrough]];
+            case '/': {
+                OnlinePart *a = read(0), *b = read(1);
+                return node.kind == '*' ? here().product(a, b) : here().quotient(a, b);
+            }
+            case '^': {
+                OnlinePart *y = read(0);
+                if (parts[1].has_x) {
+                    OnlinePart *times = read(1);
+                    here();
+                    return all.exp(all.product(times, all.log(y)));
+                }
+                const auto [top, bottom] = exponent(parts[1]);
+                return here().power(y, top, bottom);
+            }
+            case 'q':
+            case 'e':
+            case 'l':
+            case 's':
+            case 'c':
+            case 'S':
+            case 'C':
+            case 't':
+            case 'T':
+            case 'd':
+            case 'i':
+            case 'r':
+            case 'E': break;
+            case '1': return inverse_function(-1, 2);
+            case '2': return inverse_function(1, 1);
+            case '3': return inverse_function(1, 2);
+            case '4': return inverse_function(-1, 1);
+            case '|':
+            case ':': return for_each(divisors(parts[0]), node.kind == ':');
+            case 'p': {
+                static constexpr ll MOST_FACTORS = 200;
+                const ll first = exponent(parts[0]).first, last = exponent(parts[1]).first;
+                if (last - first > MOST_FACTORS) throw NotOnline();
+                vector<ll> values;
+                for (ll at = first; at <= last; at++) values.push_back(at);
+                return for_each(values, true);
+            }
+            case 'u':
+            case '&': {
+                const ll first = exponent(parts[0]).first;
+                const ll count = node.kind == '&' ? LLONG_MAX : exponent(parts[1]).first - first + 1;
+                auto inside = make_shared<Evaluator>(without_partial());
+                auto at = [inside, first, &node](ll i) -> const Evaluator & {
+                    inside->indices[node.number.small()] = first + i;
+                    return *inside;
+                };
+                return here().sum_of(
+                    [at, count, &online, &node](ll i) {
+                        return i < count ? at(i).lowest_power(online, node.parts.back()) : -1;
+                    },
+                    [at, temporary, &online, &node](ll i) {
+                        return at(i).read_online(online, node.parts.back(), temporary);
+                    });
+            }
+            default: throw NotOnline();
+        }
+        OnlinePart *y = read(0);
+        here();
+        switch (node.kind) {
+            case 'q': return all.power(y, 1, 2);
+            case 'e': return all.exp(y);
+            case 'l': return all.log(y);
+            case 's': return all.sine(y, false);
+            case 'c': return all.cosine(y, false);
+            case 'S': return all.sine(y, true);
+            case 'C': return all.cosine(y, true);
+            case 't': return all.quotient(all.sine(y, false), all.cosine(y, false));
+            case 'T': return all.quotient(all.sine(y, true), all.cosine(y, true));
+            case 'd': return all.derivative(y);
+            case 'i': return all.integral(y);
+            case 'r': return all.reverse(y);
+            default:  // 'E': exp(y(x) + y(x^2)/2 + y(x^3)/3 + ...), where y starts with 0
+                return all.exp(all.sum_of([](ll i) { return i + 1; },
+                                          [&all, y, temporary](ll i) {
+                                              all.temporary = temporary;
+                                              return all.scale(all.stretch(y, all.f.one(), (size_t)i + 1),
+                                                               all.f.inverse(i + 1));
+                                          }));
+        }
+    }
+
+    // The next coefficient of A is the one for which the first coefficient of left - right that depends on it is 0. The
+    // ones before that have to be 0 already. So the result needs no other check.
+    Series solve_online(const Node &node, const Series &start) const {
+        if ((ll)start.size() >= size) throw NotOnline();
+        Online online{OnlineSeries(f, start), size, size};
+        OnlinePart *left = read_online(online, node.parts[0], false), *right = read_online(online, node.parts[1], false);
+        OnlinePart *gap = online.all.sum(left, online.all.scale(right, f.from(-1)));
+        for (size_t i = 0; (ll)online.all.known() < size; i++) {
+            const Linear next = gap->at(i);
+            if (next.slope != 0) online.all.set_next(f.negative(f.divide(next.value, next.slope)));
+            else if (next.value != 0 || i > online.all.known() + SPARE) throw NotOnline();
+        }
+        return online.all.unknown->known.value;
+    }
+
+    // The same for solve_term_by_term
+    Series solve_terms_online(const Node &node) const {
+        const Series start = beginning(node.parts[1]);
+        Online online{OnlineSeries(f, start), size, size};
+        Evaluator inside = without_partial();
+        while ((ll)online.all.known() < size) {
+            const size_t known = online.all.known();
+            inside.indices[TERM_INDEX] = (ll)known;
+            online.temporary_count = (ll)known + 1;
+            const Linear next = inside.read_online(online, node.parts[0], true)->at(known);
+            if (next.slope == 0) throw NotOnline();
+            online.all.set_next(f.negative(f.divide(next.value, next.slope)));
+            online.all.drop_temporary();
+        }
+        return online.all.unknown->known.value;
+    }
+
+    // ---- equations, with other methods ----
+
+    // Up to these lengths, one coefficient after the other is faster than Newton's method. Each term of a sum makes the
+    // first one slower.
+    static constexpr ll SHORT = 300, SHORT_WITH_SUM = 100;
+    static bool has_sum(const Node &node) {
+        return is_one_of(node.kind, "&$up|:") || any_of(node.parts.begin(), node.parts.end(), has_sum);
+    }
+    static ll most_for_online(const Node &node) { return has_sum(node) ? SHORT_WITH_SUM : SHORT; }
+
+    // The same as solve_online, or nothing if that doesn't work
+    Series try_online(const Node &node, const Series &start) const {
+        try {
+            return solve_online(node, start);
+        }
+        catch (const NotOnline &) {
+        }
+        catch (const EvalError &error) {
+            if (error.kind != Failure::Internal) throw;
+        }
+        return {};
+    }
+
     // The A with left = right. Newton's method doubles the number of coefficients in each round: if A is right up to
     // x^m, then A - (left - right) / slope is up to x^(2m). Without a slope, it takes a round for each coefficient.
     Series solve(const Node &node) const {
         const Series start = beginning(node.parts[2]);
+        const ll most_online = most_for_online(node);
+        if (size <= most_online)
+            if (const Series a = try_online(node, start); !a.empty()) return a;
         const ll seen = min((ll)start.size() + SPARE, f.size());
         Series filled = start;
         filled.resize(seen, arbitrary());
-        const Series gap = difference(node, start, seen, false).value;
-        const Series check = difference(node, filled, seen, false).value;
+        const Series gap = difference(node, start, seen).value;
+        const Series check = difference(node, filled, seen).value;
         // With a derivative, whether it holds at 0 can depend on the next coefficient.
         if (gap.empty() || check.empty() || (gap[0] != 0 && check[0] == gap[0]))
             throw EvalError(Failure::Internal, "the equation doesn't hold at x = 0");
         Series a;
-        for (auto method : {&Evaluator::solve_with_slope, &Evaluator::solve_in_steps, &Evaluator::solve_by_testing}) {
+        for (auto method : {&Evaluator::solve_with_slope, &Evaluator::solve_online, &Evaluator::solve_in_steps,
+                            &Evaluator::solve_by_testing}) {
+            if (method == &Evaluator::solve_online && size <= most_online) continue;  // it was the first one
             try {
                 a = (this->*method)(node, start);
                 break;
             }
             catch (const NoSlope &) {
             }
+            catch (const NotOnline &) {
+            }
             catch (const EvalError &error) {
                 if (error.kind != Failure::Internal || method == &Evaluator::solve_by_testing) throw;
             }
         }
         if (!equal(start.begin(), start.begin() + (ptrdiff_t)min(start.size(), a.size()), a.begin()) ||
-            !all_zero(difference(node, a, size, false).value))
+            !all_zero(difference(node, a, size).value))
             cannot_solve();
         return a;
     }
@@ -999,14 +1313,21 @@ static constexpr ll MOST_FOR_TERM = 2000;
 
     Series solve_with_slope(const Node &node, const Series &start) const {
         Series a = start;
+        Evaluator shorter = without_partial();
+        while (shorter.size > most_for_online(node)) shorter.size = (shorter.size + 1) / 2;
+        if (Series first = shorter.try_online(node, start); !first.empty()) a = std::move(first);
         while ((ll)a.size() < size) {
             const ll known = (ll)a.size(), goal = min(2 * known, size);
             a.resize(min(goal + SPARE, f.size()));
-            const Dual gap = difference(node, a, (ll)a.size(), true);
+            const Dual gap = difference(node, a, (ll)a.size(), (ll)a.size() - known);
             if (gap.slope.empty() || gap.slope[0] == 0) throw NoSlope();
-            a = subtract(f, a, divide(f, gap.value, gap.slope));
-            a.resize(min((ll)a.size(), goal));
-            if ((ll)a.size() <= known) throw NoSlope();
+            if ((ll)gap.value.size() <= known || !all_zero(Series(gap.value.begin(), gap.value.begin() + known)))
+                throw NoSlope();
+            // The gap starts with x^known, so only the first coefficients of the slope matter.
+            const Series next = divide(f, Series(gap.value.begin() + known, gap.value.end()), gap.slope);
+            a.resize((size_t)known);
+            for (Residue c : next)
+                if ((ll)a.size() < goal) a.push_back(f.negative(c));
         }
         return a;
     }
@@ -1042,7 +1363,7 @@ static constexpr ll MOST_FOR_TERM = 2000;
                 Series filled = a;
                 filled.push_back(f.from(next));
                 filled.resize(seen, others);
-                return difference(node, filled, seen, false).value;
+                return difference(node, filled, seen).value;
             };
             const Series at_0 = gap(0, 0), at_1 = gap(1, 0), at_2 = gap(2, 0), check = gap(0, arbitrary());
             const size_t count = min({at_0.size(), at_1.size(), at_2.size(), check.size()});
@@ -1123,7 +1444,13 @@ static constexpr ll MOST_FOR_TERM = 2000;
             case 'p': return finite(node, true);
             case 'X': return dirichlet(node);
             case '=': return {solve(node)};
-            case 'Z': return {solve_term_by_term(node)};
+            case 'Z':
+                try {
+                    return {solve_terms_online(node)};
+                }
+                catch (const NotOnline &) {
+                    return {solve_term_by_term(node)};
+                }
             case 'A': {
                 const int id = (int)node.number.small();
                 if (id == 84) return {networks(f, size)};
@@ -1137,7 +1464,7 @@ static constexpr ll MOST_FOR_TERM = 2000;
                 Series x(size);
                 if (size > 1) x[1] = f.one();
                 if (node.kind == 'x') return {x};
-                if (size == 1 && unknown) return {Series(1, (*unknown)[0]), with_slope ? constant(f.one()) : Series()};
+                if (size == 1 && unknown) return {Series(1, (*unknown)[0]), with_slope ? slope_of_unknown() : Series()};
                 return unknown_at(x);
             }
             default: break;
