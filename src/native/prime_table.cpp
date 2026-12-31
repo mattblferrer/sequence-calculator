@@ -41,7 +41,7 @@
 #include <sstream>
 
 #include "native/prime_sieve.hpp"
-#include "native/tools.hpp"
+#include "native/search_parts.hpp"
 #include "num/a_number.hpp"
 #include "num/big_math.hpp"
 
@@ -63,42 +63,6 @@ struct Search {
 
 // ---- reading ----
 
-string trimmed(const string &text) {
-    const size_t from = text.find_first_not_of(' '), to = text.find_last_not_of(' ');
-    return from == string::npos ? "" : text.substr(from, to - from + 1);
-}
-
-ll read_ll(const string &text) {
-    size_t used = 0;
-    const ll value = stoll(text, &used);
-    if (used != text.size()) throw runtime_error(text + " isn't a number");
-    return value;
-}
-
-struct Part {
-    string name, text;  // text is all after the name
-
-    vector<ll> numbers(size_t least, size_t most = SIZE_MAX) const {
-        istringstream words(text);
-        vector<ll> found;
-        for (string word; words >> word;) found.push_back(read_ll(word));
-        if (found.size() < least || found.size() > most) throw runtime_error("wrong number of values after " + name);
-        return found;
-    }
-};
-
-vector<Part> read_parts(const string &line) {
-    vector<Part> parts;
-    istringstream items(line);
-    for (string item; getline(items, item, ';');) {
-        item = trimmed(item);
-        const size_t space = item.find(' ');
-        parts.push_back({item.substr(0, space), space == string::npos ? "" : trimmed(item.substr(space))});
-    }
-    if (parts.empty()) throw runtime_error("the search is missing");
-    return parts;
-}
-
 // formulas.cpp calls the first variable n
 function<FormulaValue(Limits &)> formula_in_p(const string &text) {
     static const regex P("\\bp\\b");
@@ -106,15 +70,6 @@ function<FormulaValue(Limits &)> formula_in_p(const string &text) {
 }
 
 // ---- tests ----
-
-bool certain_prime(const Num &value, bool unproven, Limits &limits) {
-    const Primality found = primality(value, limits);
-    if (found == Primality::Probable && !unproven)
-        throw EvalError(Failure::TooLarge, "a number got too large for a test that proves that it is prime");
-    return found != Primality::Composite;
-}
-
-ll positive_rest(ll a, ll m) { return (a % m + m) % m; }
 
 ll mod_power(ll base, ll exponent, ll p) {  // base in [0, p) and p prime
     if (p == 2) return exponent ? base : 1;
@@ -209,9 +164,7 @@ MakeCondition for_small(function<bool(ll p, Limits &limits)> test) {
 
 MakeCondition one_of_residues(const vector<ll> &numbers) {
     const ll m = numbers[0];
-    if (m < 1 || m > 100000000) throw runtime_error("the modulus is too small or too large");
-    auto wanted = make_shared<vector<char>>(m);
-    for (size_t i = 1; i < numbers.size(); i++) (*wanted)[positive_rest(numbers[i], m)] = 1;
+    const auto wanted = make_shared<const vector<char>>(wanted_residues(numbers));
     return [=](Limits &) -> Condition { return [=](const Num &p, ll) { return (*wanted)[(p % m).small()]; }; };
 }
 
@@ -242,7 +195,7 @@ bool has_gaps(ll p, const vector<ll> &gaps) {
     return true;
 }
 
-MakeCondition read_condition(const Part &part, bool unproven) {
+MakeCondition read_condition(const SearchPart &part, bool unproven) {
     const string &name = part.name;
     if (name == "if" || name == "prime" || name == "composite") return with_formula(name, part.text, unproven);
     if (name == "mod") return one_of_residues(part.numbers(2));
@@ -304,11 +257,6 @@ Source values_of(const string &text, bool unproven) {
             if (value && *value > Num(1) && certain_prime(*value, unproven, limits) && !take(*value, k)) return;
         }
     };
-}
-
-int read_a_number(const string &name) {
-    if (name.size() != 7 || name[0] != 'A') throw runtime_error("terms needs an A-number");
-    return (int)read_ll(name.substr(1));
 }
 
 Source primes_in(int id, const FindSequence &find, bool unproven) {
@@ -456,7 +404,7 @@ Source primes_of_form(const string &text, bool unproven) {
     };
 }
 
-void read_source(const Part &part, const FindSequence &find, Search &search) {
+void read_source(const SearchPart &part, const FindSequence &find, Search &search) {
     if (part.name == "primes") search.source = all_primes, search.all_primes = true;
     else if (part.name == "numbers") search.source = all_numbers, search.only_primes = false;
     else if (part.name == "made") search.source = numbers_made_of(part.numbers(2)), search.largest = 1000000, search.only_primes = false;
@@ -494,7 +442,7 @@ vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &gi
     return terms;
 }
 
-string method_text(const vector<Part> &parts, const Search &search) {
+string method_text(const vector<SearchPart> &parts, const Search &search) {
     string text = search.all_primes ? "Sieves the primes" : search.only_primes ? "Tests numbers for primes" : "Goes through the numbers";
     text += " in order, and keeps those that fit: ";
     for (size_t i = 0; i < parts.size(); i++) {
@@ -508,7 +456,7 @@ string method_text(const vector<Part> &parts, const Search &search) {
 
 NativeSequence read_prime_search(const TableRow &row, const FindSequence &find) {
     if (!row.status.empty() && row.status != "unproven") throw runtime_error("the status of a search is unproven or empty");
-    const vector<Part> parts = read_parts(row.formula);
+    const vector<SearchPart> parts = read_search(row.formula);
     auto search = make_shared<Search>();
     search->unproven = row.status == "unproven";
     read_source(parts[0], find, *search);
