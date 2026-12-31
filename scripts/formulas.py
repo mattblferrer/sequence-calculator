@@ -1,5 +1,6 @@
 """Makes the lines of web/data/tables for the families FM, RC and FF, from the formulas for a(n) in the OEIS entries. For RC
-and FF, these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words, and for FF, PARI programs.
+and FF, these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words, and for FF, PARI and
+Mathematica programs.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
@@ -8,8 +9,8 @@ usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [out
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
 state as a fact, and for RC and FF oeis_rules.py also rules in words, such as "smallest number that ...". For FF,
-oeis_pari.py reads the PARI programs too, which say what an entry means by its prime factors and divisors. The program
-fit_formula (made by the native build) keeps the one that gives every known term with the least work. Those are the terms
+oeis_pari.py and oeis_mathematica.py read the programs too, which say what an entry means by its prime factors and divisors.
+The program fit_formula (made by the native build) keeps the one that gives every known term with the least work. Those are the terms
 in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without such a formula is left out,
 and the script says why. Lines of other sequences stay as they are.
 
@@ -36,6 +37,7 @@ from pathlib import Path
 
 import families
 import oeis_closed_forms
+import oeis_mathematica
 import oeis_pari
 import oeis_rules
 from import_oeis import entries_at_head, read_entry
@@ -51,11 +53,11 @@ GROUP = 400  # sequences for one run of fit_formula, which shows how far it is
 AT_ONCE = 2  # runs at the same time, because each has to wait for the slowest of its sequences
 
 
-def known_terms(id, text):
+def known_terms(id, text, most=MOST_TERMS):
     """(offset, terms), from the b-file if it has more"""
     entry = read_entry(text)
     terms = [int(term) for term in entry["terms"].split(",")]
-    return entry["offset"], longer_list(id, entry["offset"], terms, MOST_TERMS) or terms
+    return entry["offset"], longer_list(id, entry["offset"], terms, most) or terms
 
 
 def fit(tool, questions, reuse=False):
@@ -74,7 +76,8 @@ def rules(text, id, native):
 
 
 def all_kinds(text, id, native):
-    return list(dict.fromkeys(oeis_closed_forms.suggestions(text) + oeis_pari.suggestions(text, id, native) + oeis_rules.suggestions(text)))
+    return list(dict.fromkeys(oeis_closed_forms.suggestions(text) + oeis_pari.suggestions(text, id, native) +
+                              oeis_rules.suggestions(text) + oeis_mathematica.suggestions(text, id, native)))
 
 
 # What reads the formulas from an entry. native says if a formula can have the terms of a sequence, given its number

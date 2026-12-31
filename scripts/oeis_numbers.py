@@ -1,7 +1,7 @@
 """Reads names of OEIS entries about numbers with a property, such as "Numbers k such that phi(k) = phi(k+2).", and turns
 them into searches in the language of src/native/number_table.cpp, such as "numbers 1; if A000010(k)=A000010(k+2)". For
 number_searches.py. The PARI and Mathematica programs of an entry give more of them, through oeis_pari.py and
-oeis_mathematica.py.
+oeis_conditions.py.
 
 A name can give several searches if it leaves something open, such as whether k starts at 0 or 1. They are in the order in
 which they should be tried. What a name really means shows when all published terms are compared.
@@ -9,7 +9,7 @@ which they should be tried. What a name really means shows when all published te
 
 import re
 
-import oeis_mathematica
+import oeis_conditions
 import oeis_pari
 from import_oeis import read_entry
 from oeis_code import end_of, parts
@@ -381,7 +381,7 @@ def conditions_of(formula):
 def from_programs(text, id, native):
     """The searches in the PARI and Mathematica programs of an entry"""
     found = [(formula, None) for formula in oeis_pari.suggestions(text, id, native, simplified)]
-    found += oeis_mathematica.conditions(text, native, simplified)
+    found += oeis_conditions.conditions(text, native, simplified)
     first_term = re.search(r"^%S A\d+ (\d+)", text, re.MULTILINE)
     for formula, values in found:
         match = re.fullmatch(r"nth\(k=(\d+),(n[-+\d]*),(.*)\)", formula)

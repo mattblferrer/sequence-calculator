@@ -51,6 +51,8 @@ add_library(engine STATIC
   src/native/prime_sequences.cpp
   src/native/number_sequences.cpp
   src/native/square_sums.cpp
+  src/native/value_table.cpp
+  src/native/value_sequences.cpp
   src/native/multiplicative.cpp
   src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
@@ -65,6 +67,10 @@ add_library(engine STATIC
   src/native/combinatorics.cpp
   src/native/partitions.cpp
   src/native/partition_sequences.cpp
+  src/native/walks.cpp
+  src/native/strip_paths.cpp
+  src/native/self_avoiding_walks.cpp
+  src/native/walk_sequences.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
   src/native/digit_patterns.cpp
@@ -99,6 +105,7 @@ add_library(engine STATIC
   src/native/modular_series.cpp
   src/native/generating_functions.cpp
   src/native/power_series.cpp
+  src/native/two_variables.cpp
   src/native/structure_counts.cpp
   src/native/triangles.cpp
   src/native/triangle_formulas.cpp

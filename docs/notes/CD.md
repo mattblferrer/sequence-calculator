@@ -1,5 +1,20 @@
 # Digits of constants (CD)
 
+## Commands
+
+The table of constants, such as `2*pi/sqrt(3)`, comes from the clone of `oeisdata`, for the whole family at once. It
+takes 7 minutes, almost all of it to compare digits:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata CD
+python scripts/constants.py path\to\oeisdata build\native\fit_constants    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+The Engel, Pierce and Egyptian expansions in CD come from `continued_fractions.py`, with `expansions` in place of the
+batch, see `CF.md`.
+
+## Notes
+
 - **CD-1: 94 of its 100 sequences are native,** 8 from before and 86 new. All of their terms match the OEIS, b-files
   included.
 - **6 are left out:**

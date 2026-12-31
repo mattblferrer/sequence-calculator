@@ -1,5 +1,19 @@
 # Partitions (PT)
 
+## Commands
+
+Partitions (PT) with a generating function or a formula come from three scripts, for the whole family at once and in
+this order. The first two keep the row with the larger n, and the last only does the sequences without a row:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata PT
+python scripts/power_series.py path\to\oeisdata build\native\fit_series PT
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula PT
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula PT
+```
+
+## Notes
+
 - **PT-1: 87 of the 99 are native,** 75 of them new. All 458,642 published terms of the 75 match, in 64 b-files, and
   `check_native` takes 13 seconds for them (on four cores). Where they are:
   - **The engine, `partitions.cpp`, 33:** a rule such as `parts=1,5,10,25,50` or `parts=k^2;count<=3` says which parts

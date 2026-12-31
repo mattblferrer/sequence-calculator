@@ -30,21 +30,6 @@ Num decimal_digit_sum(const Num &x, Limits &limits) { return digit_sum(x.abs().t
 
 Num written_backward(const Num &x, Limits &) { return from_text(reversed(x.to_string())); }
 
-ll pow_mod(ll base, ll exponent, ll modulus) {
-    i128 result = 1 % modulus, b = base % modulus;
-    for (; exponent > 0; exponent /= 2, b = b * b % modulus)
-        if (exponent % 2) result = result * b % modulus;
-    return (ll)result;
-}
-
-ll order_of(ll base, ll m, Limits &limits) {
-    if (m == 1) return 1;
-    ll order = carmichael_lambda(m, limits).small();  // a multiple of the order
-    for (auto [p, e] : factorize(order, limits))
-        while (order % p == 0 && pow_mod(base, order / p, m) == 1) order /= p;
-    return order;
-}
-
 ComputeAll iterate(ll offset, string start, string (*step)(const string &, ll k, Limits &limits)) {
     return [=](ll last, Limits &limits) {
         vector<Num> all;

@@ -8,13 +8,14 @@ terms. The programs are data, and never run. A Parser turns one into a tree, and
 letters in place of numbers, so that it ends with a formula. It only knows the functions and loops below, and anything else
 is an Unreadable error.
 
-A value in the Translator is a tree that Writer can write, or one of the classes Column, Factored, Closure and Vector:
+A value in the Translator is a tree that Writer can write, or one of the classes Column, Factored, Closure, Vector and Modular:
   ("number", 5), ("name", "n"), (sign, a, b) for + - * / ^ % and the comparisons, ("negative", a), ("factorial", a)
   ("call", name, [trees])                        a function of the language, or a term of a native sequence
-  (kind, index, first, last, tree)               for the kinds sum, product, maxof and minof
-  (kind, index, number, tree)                    for sumdiv and proddiv
+  (kind, index, first, last, tree)               for the kinds sum, product, maxof, minof, gcdof and lcmof
+  (kind, index, number, tree)                    for sumdiv and proddiv, the others over divisors, and those over the
+                                                 numbers with a totient, such as sumtotient
   (kind, index, number, base, tree)              for sumdigits and proddigits
-  (kind, index, number, tree)                    for sumprimes, prodprimes, maxprimes and minprimes. The index "7" stands for
+  (kind, index, number, tree)                    for sumprimes, prodprimes and the like. The index "7" stands for
                                                  the names p7, e7 and r7: a prime, its exponent and its rank
   (kind, index, first, condition) and ("nth", index, first, rank, condition)      for the kinds least and greatest
 """
@@ -37,6 +38,7 @@ LARGEST_LIST = 12  # elements of a list that is written out
 TOKEN = re.compile(r'\s*(\d+(?:\.\d+)?(?:[eE]\d+)?|[A-Za-z]\w*|"[^"]*"|<-|->|\.\.|===|==|!=|<>|<=|>=|<<=?|>>=?|&&|\|\||\+\+|--|\\/=?'
                    r"|[-+*/%\\^]=|[-+*/%\\^~!#<>=\[\](),;|&'.@:])")
 COMMENT = re.compile(r"/\*.*?\*/|\\\\.*?$", re.DOTALL | re.MULTILINE)
+OPPOSITES = {"=": "<>", "<>": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
 COMPARISONS = {"==": "=", "===": "=", "!=": "<>", "<>": "<>", "<": "<", "<=": "<=", ">": ">", ">=": ">="}
 CHANGES = ("+=", "-=", "*=", "/=", "%=", "\\=", "^=", ">>=", "<<=", "\\/=")
 
@@ -270,8 +272,10 @@ class Parser:
 
 ZERO, ONE, TWO = ("number", 0), ("number", 1), ("number", 2)
 N = "name", "n"
-OVER_PRIMES = {"sumprimes", "prodprimes", "maxprimes", "minprimes"}
-WITH_INDEX = {"sum", "product", "maxof", "minof", "sumdiv", "proddiv", "sumdigits", "proddigits", "least", "greatest", "nth"} | OVER_PRIMES
+OVER_PRIMES = {"sumprimes", "prodprimes", "maxprimes", "minprimes", "gcdprimes", "lcmprimes"}
+WITH_COMMA = {"sumdiv", "proddiv", "maxdiv", "mindiv", "gcddiv", "lcmdiv", "sumtotient", "maxtotient", "mintotient", "sumdigits",
+              "proddigits"}  # these have their index before a comma, and the others before an =
+WITH_INDEX = {"sum", "product", "maxof", "minof", "gcdof", "lcmof", "least", "greatest", "nth"} | WITH_COMMA | OVER_PRIMES
 
 
 def call(name, *arguments):
@@ -315,6 +319,46 @@ def both(a, b):
     return b if a in (None, ONE) else a if b in (None, ONE) else call("and", a, b)
 
 
+def without_step(condition):
+    """(the condition without the ++ or -- in it, that step)"""
+    steps = []
+
+    def changed(tree):
+        if isinstance(tree, list):
+            return list(map(changed, tree))
+        if not isinstance(tree, tuple):
+            return tree
+        if tree[0] == "assign":
+            steps.append(tree)
+            return tree[1]
+        return tuple(map(changed, tree))
+    condition = changed(condition)
+    if len(steps) != 1:
+        raise Unreadable("another kind of while")
+    return condition, steps[0]
+
+
+def negated(condition):
+    """The opposite, with one for used(k) first, where formulas.cpp can skip many numbers at once"""
+    if condition[0] in OPPOSITES:
+        return OPPOSITES[condition[0]], *condition[1:]
+    if condition[:2] == ("call", "not"):
+        return condition[2][0]
+    if condition[:2] in (("call", "or"), ("call", "and")):
+        a, b = map(negated, condition[2])
+        if b[:2] == ("call", "not") and b[2][0][:2] == ("call", "used"):
+            a, b = b, a
+        return call("and" if condition[1] == "or" else "or", a, b)
+    return call("not", condition)
+
+
+def whole_part(tree):
+    """The end of a sum up to n/2 is floor(n/2)"""
+    def is_fraction(part):
+        return part[0] == "/" or part[:2] == ("call", "sqrt") or part[0] in ("+", "-", "*", "negative") and any(map(is_fraction, parts_of(part)))
+    return call("floor", tree) if is_fraction(tree) else tree
+
+
 def assigned_in(tree):
     """The names that get a value somewhere in a program"""
     if isinstance(tree, (list, tuple)):
@@ -350,8 +394,8 @@ def constant_prime(tree):
 @dataclass
 class Column:
     """A list with an element for each prime that divides a number, each prime divisor, or each number in a range. "source" is
-    ("primes", number), ("divisors", number), ("range", first, last) or ("digits", number, base), "index" is as in the trees,
-    and the elements without the condition are left out."""
+    ("primes", number), ("divisors", number), ("range", first, last), ("digits", number, base) or ("totients", number) for the k
+    with phi(k) = number. "index" is as in the trees, and the elements without the condition are left out."""
     source: tuple
     index: str
     body: tuple
@@ -384,6 +428,16 @@ class Vector:
 
 
 @dataclass
+class Modular:
+    """Mod(number, modulus)"""
+    number: tuple
+    modulus: tuple
+
+    def lifted(self):
+        return self.number if self.number[0] == "%" and self.number[2] == self.modulus else ("%", self.number, self.modulus)
+
+
+@dataclass
 class Poison:
     """A value that is only known after a loop"""
 
@@ -402,10 +456,13 @@ class Loop:
     used: set = field(default_factory=set)        # the names of values that start over in every round
 
 
-REDUCTIONS = {"primes": {"+": "sumprimes", "*": "prodprimes", "max": "maxprimes", "min": "minprimes"},
-              "divisors": {"+": "sumdiv", "*": "proddiv"},
+REDUCTIONS = {"primes": {"+": "sumprimes", "*": "prodprimes", "max": "maxprimes", "min": "minprimes", "gcd": "gcdprimes",
+                         "lcm": "lcmprimes"},
+              "divisors": {"+": "sumdiv", "*": "proddiv", "max": "maxdiv", "min": "mindiv", "gcd": "gcddiv", "lcm": "lcmdiv"},
               "digits": {"+": "sumdigits", "*": "proddigits"},
-              "range": {"+": "sum", "*": "product", "max": "maxof", "min": "minof"}}
+              "totients": {"+": "sumtotient", "max": "maxtotient", "min": "mintotient"},
+              "range": {"+": "sum", "*": "product", "max": "maxof", "min": "minof", "gcd": "gcdof", "lcm": "lcmof"}}
+LOOPS = ("for", "fordiv", "forprime", "forstep")
 
 
 class Translator:
@@ -454,7 +511,10 @@ class Translator:
                 if condition[0] == "number":  # only one of them can happen
                     return self.run([yes if condition[1] else no, *rest], known)
                 return self.choice(condition, self.run([yes, *rest], dict(known)), self.run([no, *rest], dict(known)))
-            if statement[0] == "call" and statement[1] in ("for", "fordiv", "forprime"):
+            if statement[0] == "call" and statement[1] in ("while", "until"):
+                self.search_loop(statement, known)
+                continue
+            if statement[0] == "call" and statement[1] in LOOPS:
                 exits = self.loop(statement, known)
                 if exits:
                     others = self.run(rest, known)
@@ -482,6 +542,32 @@ class Translator:
             return either_of(condition, yes, no)
         raise Unreadable("a choice between lists")
 
+    def search_loop(self, statement, known):
+        """while(condition, k++) and until(condition, k++), also with k-- or k += 2: k is then the first number without the
+        condition, or with it"""
+        kind, (condition, *others) = statement[1:]
+        change = others[0] if others else ("sequence", [])
+        if change == ("sequence", []) and kind == "while":  # while(!isprime(k++), ) also has its condition after the first step
+            condition, change = without_step(condition)
+            kind = "while, after a step"
+        if change[0] == "sequence" and len(change[1]) == 1:
+            change = change[1][0]
+        if change[0] != "assign" or change[1][0] != "name" or change[2][0] != "binary" or change[2][1] not in ("+", "-") \
+                or change[2][2] != change[1]:
+            raise Unreadable("another kind of while")
+        name, sign, step = change[1][1], change[2][1], self.number(change[2][3], known)
+        start, index = self.number(change[1], known), self.new_index()
+        if kind != "while":  # until has its condition after the first step
+            start = binary(sign, start, step)
+        own = "name", f"i{index}"
+        place = own if step == ONE else binary(sign, start, binary("*", step, own))
+        stop = self.number(condition, {**known, name: place})
+        stop = stop if kind == "until" else negated(stop)
+        if step == ONE:
+            known[name] = "least" if sign == "+" else "greatest", index, start, stop
+        else:
+            known[name] = binary(sign, start, binary("*", step, ("least", index, ZERO, stop)))
+
     def new_index(self):
         return str(next(self.numbers))
 
@@ -495,7 +581,7 @@ class Translator:
             return ("primes", end[2]), first[1], shift
         if end[:2] == ("sumdiv", "0") and end[3] == ONE and first in (ONE, TWO) and shift in (0, 1):
             return ("divisors", end[2]), first[1], shift
-        return ("range", first, last), None, 0
+        return ("range", first, whole_part(last)), None, 0
 
     def start(self, first, last, name, known):
         """(source, index, condition), and adds the name to the known ones"""
@@ -527,12 +613,21 @@ class Translator:
             source, body = ("divisors", self.number_of(self.value(arguments[0], known))), arguments[2]
             inside[arguments[1][1]] = "name", f"i{index}"
         else:
-            if len(arguments) != 3 or arguments[0][0] != "assign" or arguments[0][1][0] != "name":
+            if len(arguments) != 3 + (kind == "forstep") or arguments[0][0] != "assign" or arguments[0][1][0] != "name":
                 raise Unreadable("a loop")
             name, first = arguments[0][1][1], self.number(arguments[0][2], known)
             endless = arguments[1] in (("name", "oo"), ("sequence", []))
-            last, body = ONE if endless else self.number(arguments[1], known), arguments[2]
-            source, index, condition = self.start(first, last, name, inside)
+            last, body = ONE if endless else self.number(arguments[1], known), arguments[-1]
+            if kind == "forstep":
+                step = self.number(arguments[2], known)
+                if endless or step[0] not in ("number", "negative") or step == ZERO:
+                    raise Unreadable("a loop with other steps")
+                index, up = self.new_index(), step[0] == "number"
+                length, step = binary("-", last, first) if up else binary("-", first, last), step if up else step[1]
+                source = "range", ZERO, length if step == ONE else call("floor", ("/", length, step))
+                inside[name] = binary("+" if up else "-", first, binary("*", step, ("name", f"i{index}")))
+            else:
+                source, index, condition = self.start(first, last, name, inside)
             if kind == "forprime":
                 condition = both(condition, call("isprime", inside[name]))
         loop = Loop(source, index, None, condition, {}, [])
@@ -546,11 +641,12 @@ class Translator:
             if len({sign for sign, _ in changes}) != 1:
                 raise Unreadable("a loop with two kinds of totals")
             for sign, tree in changes:
-                neutral = ONE if sign == "*" else ZERO
+                neutral = ONE if sign in ("*", "lcm") else ZERO
                 total = self.reduced(sign, Column(source, index, tree, None))
                 if known.get(name) is None or not isinstance(known[name], tuple):
                     raise Unreadable("a total without a start")
                 known[name] = call(sign, known[name], total) if sign in ("max", "min") else \
+                    self.arithmetic(sign, [known[name], total]) if sign in ("gcd", "lcm") and known[name] != neutral else \
                     total if known[name] == neutral else (sign, known[name], total)
         self.apply_settings(loop, known)
         for name in loop.used:
@@ -658,7 +754,7 @@ class Translator:
             known[name] = self.value(value, known)
             return
         known[name] = Poison()
-        if value[0] == "call" and value[1] in ("max", "min") and len(value[2]) == 2 and target in value[2]:
+        if value[0] == "call" and value[1] in ("max", "min", "gcd", "lcm") and len(value[2]) == 2 and target in value[2]:
             sign, other = value[1], value[2][value[2][0] == target]
         elif value[0] == "binary" and value[1] in ("+", "*") and target in value[2:]:
             sign, other = value[1], value[3] if value[2] == target else value[2]
@@ -674,7 +770,7 @@ class Translator:
             return
         tree = self.number(other, known)
         if loop.guard is not None:
-            tree = either_of(loop.guard, tree, ONE if sign == "*" else ZERO) if sign != "min" else self.fail("a smallest value")
+            tree = either_of(loop.guard, tree, ONE if sign in ("*", "lcm") else ZERO) if sign != "min" else self.fail("a smallest value")
         loop.totals.setdefault(name, []).append((sign, tree))
 
     @staticmethod
@@ -693,6 +789,8 @@ class Translator:
         if isinstance(column, Vector):
             if not column.items or not all(isinstance(item, tuple) for item in column.items):
                 raise Unreadable("a list of lists")
+            if sign in ("gcd", "lcm"):
+                return self.arithmetic(sign, column.items) if len(column.items) > 1 else call("abs", column.items[0])
             total = column.items[0]
             for item in column.items[1:]:
                 total = call(sign, total, item) if sign in ("max", "min") else binary(sign, total, item)
@@ -704,7 +802,7 @@ class Translator:
         if column.condition is not None:
             if sign == "min":
                 raise Unreadable("the smallest of a part")
-            body = either_of(column.condition, body, ONE if sign == "*" else ZERO)
+            body = either_of(column.condition, body, ONE if sign in ("*", "lcm") else ZERO)
         if kind is None:  # the largest of the divisors
             raise Unreadable("the largest of these")
         return (kind, column.index, *column.source[1:], body)
@@ -860,7 +958,7 @@ class Translator:
             return Vector([self.value(item, known) for item in tree[1]])
         if kind == "range":
             index = self.new_index()
-            return Column(("range", self.number(tree[1], known), self.number(tree[2], known)), index, ("name", f"i{index}"))
+            return Column(("range", self.number(tree[1], known), whole_part(self.number(tree[2], known))), index, ("name", f"i{index}"))
         if kind == "set":
             _, item, name, source, condition = tree
             column = self.value(source, known)
@@ -868,6 +966,8 @@ class Translator:
                 column = self.selected(lambda x: self.value(condition, {**known, name: x}), column)
             return self.changed(lambda x: self.value(item, {**known, name: x}), column)
         if kind == "index":
+            if tree[1][:2] == ("call", "znstar") and tree[2] == [ONE]:
+                return self.value(("call", "eulerphi", tree[1][2]), known)
             return self.place(self.value(tree[1], known), tree[2], known)
         if kind == "binary":
             return self.binary(tree, known)
@@ -877,6 +977,9 @@ class Translator:
                 self.change_place(tree[1], value, known)
             elif tree[1][0] == "name":
                 known[tree[1][1]] = value
+            elif tree[1][0] == "length" and tree[1][1][0] == "name":  # #f = factor(n)~
+                known[tree[1][1][1]] = value
+                return self.length(value)
             else:
                 raise Unreadable("a change of something else")
             return value
@@ -917,6 +1020,8 @@ class Translator:
         if sign in ("&&", "&", "||", "|"):
             return call("and" if sign[0] == "&" else "or", self.number_of(a), self.number(right, known))
         b = self.value(right, known)
+        if isinstance(a, Modular) or isinstance(b, Modular):
+            return self.modular(sign, a, b)
         if not isinstance(a, tuple) or not isinstance(b, tuple):
             if sign in ("==", "!=", "<>", "==="):
                 result = self.compared_lists(a, b)
@@ -942,6 +1047,34 @@ class Translator:
         if sign == "<<":
             return "*", a, ("^", TWO, b)
         return binary(sign, a, b)
+
+    def modular(self, sign, a, b):
+        """Mod(2, n)^k and the like"""
+        modulus = a.modulus if isinstance(a, Modular) else b.modulus
+        if isinstance(a, Modular) and isinstance(b, Modular) and a.modulus != b.modulus:
+            raise Unreadable("two moduli")
+        if sign == "^":
+            if isinstance(b, Modular):
+                raise Unreadable("a power")
+            if b[0] == "negative":
+                return self.modular("^", self.inverse(a), b[1])
+            return Modular(("%", binary("^", a.number, self.number_of(b)), modulus), modulus)
+        if sign == "/":
+            return self.modular("*", a, self.inverse(b if isinstance(b, Modular) else Modular(self.number_of(b), modulus)))
+        x, y = (part.number if isinstance(part, Modular) else self.number_of(part) for part in (a, b))
+        if sign in ("==", "===", "!=", "<>"):
+            if not isinstance(a, Modular) or not isinstance(b, Modular):  # one of them is a number, such as 1
+                x, y = (part.number if isinstance(part, Modular) else part for part in (a, b))
+            return compare("=" if sign[0] == "=" else "<>", ("%", binary("-", x, y), modulus), ZERO)
+        if sign not in ("+", "-", "*"):
+            raise Unreadable("arithmetic with a Mod")
+        return Modular(binary(sign, x, y), modulus)
+
+    def inverse(self, a):
+        """1/x is x^(phi(m) - 1)"""
+        coprime = compare("=", call("gcd", a.number, a.modulus), ONE)
+        power = "%", ("^", a.number, binary("-", self.arithmetic("eulerphi", [a.modulus]), ONE)), a.modulus
+        return Modular(either_of(coprime, power, ("/", ONE, ZERO)), a.modulus)  # an error, as in PARI
 
     def changed(self, function, value):
         if isinstance(value, Vector):
@@ -991,6 +1124,9 @@ class Translator:
             if condition[0] == "number":
                 return self.value(yes if condition[1] else no, known)
             return self.choice(condition, self.value(yes, dict(known)), self.value(no, dict(known)))
+        if name == "lcm" and len(arguments) == 1 and arguments[0][0] == "index" and arguments[0][1][:2] == ("call", "znstar") \
+                and arguments[0][2] == [TWO]:  # the orders of the cycles
+            return call("A002322", self.number(arguments[0][1][2][0], known))
         if name in ("sum", "prod", "vector", "sumdiv", "sumdivmult", "vecmax", "vecmin", "apply", "select", "vecsum", "vecprod"):
             return self.over_list(name, arguments, known)
         if isinstance(known.get(name), Closure):
@@ -1011,6 +1147,7 @@ class Translator:
                 last = self.number(arguments[1], known)
                 if len(arguments) > 3 and arguments[3] != ("number", int(name == "prod")):
                     raise Unreadable("a sum with a start")
+                inside = dict(known)  # with the f of #f = factor(n)~
             source, index, condition = self.start(first, last, letter, inside)
             column = Column(source, index, self.number(arguments[2], inside), condition)
             return column if name == "vector" else self.reduced("+" if name == "sum" else "*", column)
@@ -1063,15 +1200,35 @@ class Translator:
                 raise Unreadable("factors from two numbers")
             return self.reduced("*", replace(primes, body=binary("^", primes.body, exponents.body)))
         if name in ("lcm", "gcd") and len(arguments) == 1:
-            if isinstance(arguments[0], Vector):
-                return self.arithmetic(name, [self.number_of(item) for item in arguments[0].items])
             whole = arguments[0]
             if name == "lcm" and isinstance(whole, Column) and whole.source[:2] == ("range", ONE) and whole.condition is None \
                     and whole.body == ("name", f"i{whole.index}"):
                 return call("A003418", whole.source[2])
-            if name == "gcd" and isinstance(whole, Column) and whole.source[0] == "primes" and whole.condition is None:
-                return self.common_divisor(whole)
-            raise Unreadable("what a list has in common")
+            return self.reduced(name, whole)
+        if name == "content" and len(arguments) == 1:
+            return self.reduced("gcd", arguments[0])
+        if name == "Mod" and len(arguments) == 2:
+            number = arguments[0].number if isinstance(arguments[0], Modular) else self.number_of(arguments[0])
+            return Modular(number, self.number_of(arguments[1]))
+        if name in ("lift", "centerlift", "znorder") and isinstance(arguments[0], Modular):
+            own = arguments[0]
+            if name == "centerlift":
+                raise Unreadable("a centerlift")
+            return own.lifted() if name == "lift" else call("order", own.number, own.modulus)
+        if name == "znprimroot" and len(arguments) == 1:
+            modulus, index = self.number_of(arguments[0]), self.new_index()
+            own = "name", f"i{index}"
+            most = self.arithmetic("eulerphi", [modulus])
+            condition = both(compare("=", call("gcd", own, modulus), ONE), compare("=", call("order", own, modulus), most))
+            return Modular(("least", index, ONE, condition), modulus)
+        if name in ("invphi", "invphitau") and len(arguments) == 1:  # from the script that many entries link to
+            index = self.new_index()
+            return Column(("totients", self.number_of(arguments[0])), index, ("name", f"i{index}"))
+        if name in OF_TOTIENTS and len(arguments) == 1:
+            kind, body = OF_TOTIENTS[name]
+            index = self.new_index()
+            total = kind, index, self.number_of(arguments[0]), body or ("name", f"i{index}")
+            return compare(">", total, ZERO) if name == "istotient" else total
         if name == "norml2" and len(arguments) == 1 and isinstance(arguments[0], Column):
             return self.reduced("+", replace(arguments[0], body=("^", arguments[0].body, TWO)))
         if name == "divisors" and len(arguments) == 1:
@@ -1090,6 +1247,9 @@ class Translator:
             return self.length(arguments[0])
         if name == "vecsort" and len(arguments) == 1 and isinstance(arguments[0], Column):
             return replace(arguments[0], sorted=True)
+        if name == "setintersect" and all(isinstance(part, Column) and part.source[0] == "divisors" and part.condition is None
+                                          and part.body == ("name", f"i{part.index}") for part in arguments):
+            return self.call_by_name("divisors", [self.arithmetic("gcd", [part.source[1] for part in arguments])])
         if name in ("Vec", "Col") and len(arguments) == 1:
             return arguments[0]
         return self.arithmetic(name, [self.number_of(argument) for argument in arguments])
@@ -1157,17 +1317,19 @@ class Translator:
                 return call(TWO_ARGUMENTS[name], a, b)
             if name == "lcm":
                 return "/", ("*", a, b), call("gcd", a, b)
+            if name == "polcyclo":  # for a number b, from x^n - 1 = the product of these over the divisors of n
+                index = self.new_index()
+                own = "name", f"i{index}"
+                return "proddiv", index, a, ("^", binary("-", ("^", b, own), ONE), self.arithmetic("moebius", [("/", a, own)]))
+            if name == "stirling":
+                return self.arithmetic("stirling", [a, b, ONE])
+        if name == "stirling" and len(x) == 3 and x[2] in (ONE, TWO):
+            if x[2] == TWO:
+                return call("stirling2", *x[:2])
+            return "*", ("^", ("negative", ONE), binary("-", *x[:2])), call("stirling1", *x[:2])
         if name in ("max", "min", "gcd", "lcm") and len(x) > 2:
             return self.arithmetic(name, [x[0], self.arithmetic(name, x[1:])])
         raise Unreadable(f"the function {name}")
-
-    def common_divisor(self, column):
-        """The gcd of a list: the sum of phi(d) for the d that divide all of it"""
-        index = self.new_index()
-        own = "name", f"i{index}"
-        others = self.reduced("+", replace(column, body=compare("<>", ("%", column.body, own), ZERO)))
-        divides = both(compare(">", column.source[1], ONE), compare("=", others, ZERO))  # for 1, the list is empty
-        return "sumdiv", index, call("max", ONE, self.reduced("max", column)), either_of(divides, call("A000010", own), ZERO)
 
     def is_power(self, n, exponent):
         return compare("=", self.primes("sumprimes", n, lambda p, e, r: compare("<>", ("%", e, exponent), ZERO)), ZERO)
@@ -1192,6 +1354,8 @@ FROM_PRIMES = {
     "moebius": ("prodprimes", over_p(lambda p, e: either_of(compare("=", e, ONE), ("negative", ONE), ZERO))),
     "core": ("prodprimes", over_p(lambda p, e: ("^", p, ("%", e, TWO)))),
 }
+OF_TOTIENTS = {"istotient": ("sumtotient", ONE), "invphiNum": ("sumtotient", ONE), "invphiMax": ("maxtotient", None),
+               "invphiMin": ("mintotient", None)}
 ONE_ARGUMENT = {"isprime": "isprime", "ispseudoprime": "isprime", "prime": "A000040", "primepi": "A000720", "abs": "abs",
                 "sign": "sign", "floor": "floor", "ceil": "ceiling", "round": "round", "sqrt": "sqrt", "numerator": "numerator",
                 "denominator": "denominator", "truncate": "floor", "numbpart": "A000041", "exp": "exp", "log": "log"}
@@ -1257,7 +1421,7 @@ class Writer:
             raise Unreadable("too many sums inside each other")
         before, self.letters = self.letters, self.letters | {index: free[0]}
         try:
-            return f"{kind}({free[0]}{',' if 'di' in kind else '='}{','.join(others)},{self.write(body)})"
+            return f"{kind}({free[0]}{',' if kind in WITH_COMMA else '='}{','.join(others)},{self.write(body)})"
         finally:
             self.letters = before
 
@@ -1284,12 +1448,15 @@ def written(tree):
 # ---- what a program is about ----
 
 PRINTING_LOOPS = ("for", "forprime", "forcomposite", "forstep")
-LIST_NAME = re.compile(r"is_?(?:ok|A\d+|\w*)$|ok$", re.IGNORECASE)
+LIST_NAME = re.compile(r"is_?(?:ok|A\d+|\w*)$|ok$|(?-i:\w*Q$)", re.IGNORECASE)
 
 
 class Program:
-    def __init__(self, text, own_names, native, others=None, change=lambda tree: tree):
-        self.functions, self.statements, self.change = dict(others or {}), [], change
+    change = staticmethod(lambda tree: tree)  # what to do with the tree of a formula before it is written
+
+    def __init__(self, text, own_names, native, others=None, change=None):
+        self.functions, self.statements = dict(others or {}), []
+        if change: self.change = change
         self.own_names, self.native = own_names, native
         self.own = []  # the names of the functions that this program defines
         for line in lines_of(text):
@@ -1322,9 +1489,12 @@ class Program:
         self.functions[name] = [(parameter, None) for parameter in names], body
         self.own.append(name)
 
+    def new_translator(self):
+        return Translator(self.functions, self.own_names, self.native)
+
     def translated(self, read):
         """What read(a Translator) gives, as text. None if it can't be read"""
-        translator = Translator(self.functions, self.own_names, self.native)
+        translator = self.new_translator()
         try:
             return written(self.change(read(translator)))
         except (Unreadable, RecursionError):
@@ -1370,7 +1540,7 @@ class Program:
     @staticmethod
     def listed(translator, column, rank):
         """The element of a list with this rank"""
-        if not isinstance(column, Column) or column.source[0] != "range":
+        if not isinstance(column, Column) or column.source[0] != "range" or not isinstance(column.body, tuple):
             raise Unreadable("another kind of list")
         first, own = column.source[1], f"i{column.index}"
         if column.condition is None:
@@ -1410,7 +1580,9 @@ class Program:
                     known[statement[1][1]] = self.total_so_far(translator, statement, known, index, first)
                 elif statement[0] == "assign" or statement[:2] == ("call", "my"):
                     translator.value(statement, known)
-                elif statement[0] != "call" or statement[1] not in ("for", "fordiv", "forprime") or translator.loop(statement, known):
+                elif statement[:2] in (("call", "while"), ("call", "until")):
+                    translator.search_loop(statement, known)
+                elif statement[0] != "call" or statement[1] not in LOOPS or translator.loop(statement, known):
                     raise Unreadable("a loop that does more")
             elif statement[:2] == ("call", "if") and len(statement[2]) == 2:
                 condition = both(condition, translator.number(statement[2][0], known))
@@ -1460,7 +1632,7 @@ def from_first_term(formula, text):
     return None
 
 
-def suggestions(text, id, native, change=lambda tree: tree):
+def suggestions(text, id, native, change=None):
     """The formulas for a(n) from the PARI programs of an entry. text: the entry in the OEIS format, native: says if a
     sequence is native, given its number, change: what to do with the tree of a formula before it is written"""
     blocks = [program for translate, program in programs(text) if translate is pari and len(program) <= TOO_LONG]

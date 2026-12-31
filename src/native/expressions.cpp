@@ -111,6 +111,15 @@ private:
         if (!series && accept("prodprimes(")) return over_primes('5');
         if (!series && accept("maxprimes(")) return over_primes('6');
         if (!series && accept("minprimes(")) return over_primes('7');
+        if (!series && accept("gcdprimes(")) return over_primes('8');
+        if (!series && accept("lcmprimes(")) return over_primes('9');
+        if (!series && accept("gcddiv(")) return over_divisors('(');
+        if (!series && accept("lcmdiv(")) return over_divisors(')');
+        if (!series && accept("maxdiv(")) return over_divisors('>');
+        if (!series && accept("mindiv(")) return over_divisors('?');
+        if (!series && accept("sumtotient(")) return over_divisors('_');
+        if (!series && accept("maxtotient(")) return over_divisors('"');
+        if (!series && accept("mintotient(")) return over_divisors('\'');
         if (!series && accept("sumdigits(")) return over_digits(';');
         if (!series && accept("proddigits(")) return over_digits('.');
         if (!series && accept("least(")) return search('W');
@@ -120,6 +129,8 @@ private:
         if (!series && accept("pi")) return {'P', 0, {}};
         if (!series && accept("maxof(")) return large_operator("$]");
         if (!series && accept("minof(")) return large_operator("$[");
+        if (!series && accept("gcdof(")) return large_operator("${");
+        if (!series && accept("lcmof(")) return large_operator("$}");
         if (accept("sum(")) return large_operator("&u|");
         if (accept("product(")) return large_operator("$p:");
         if (series && accept("dirichlet(")) return large_operator("X");
@@ -137,12 +148,14 @@ private:
         return {'v', index(), {}};
     }
     ll index() {
-        const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
-        if (which == string::npos || (!series && string("nkjmi").find(text[at]) == string::npos && !(in_primes && (ll)which >= PRIME_INDEX)) ||
-            (series && (ll)which >= PRIME_INDEX))
-            fail();
+        const size_t found = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
+        if (found == string::npos) fail();
+        const ll which = (ll)found;
+        const bool about_primes = which >= PRIME_INDEX && which < OTHER_VARIABLE;
+        const bool in_formula = (in_primes && about_primes) || string("nkjmi").find(text[at]) != string::npos;
+        if (series ? about_primes : !in_formula) fail();
         at++;
-        return (ll)which;
+        return which;
     }
     ll own_index() {  // for a sum or a search. n, p, e and r aren't free
         const ll which = index();
@@ -171,7 +184,7 @@ private:
         node.has_x |= node.kind == 'X';
         return node;
     }
-    // after "sumdiv(" or "proddiv(": k,n,y is the same as k|n,y in a series. The | of a row is between its formulas.
+    // after "sumdiv(", "sumtotient(" and the like: k,n,y is the same as k|n,y in a series. The | of a row is between its formulas.
     Node over_divisors(char kind) {
         const ll which = own_index();
         expect(",");
