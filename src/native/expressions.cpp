@@ -2,6 +2,8 @@
 
 #include "native/expressions.hpp"
 
+#include <algorithm>
+
 class Reader {
 public:
     Reader(const string &text, const vector<FunctionName> &functions, bool series)
@@ -257,6 +259,34 @@ private:
     }
 };
 
+static bool all_simple(const vector<Node> &parts) {
+    return all_of(parts.begin(), parts.end(), [](const Node &part) { return part.is_simple; });
+}
+
+static bool is_simple(const Node &node) {
+    const vector<Node> &parts = node.parts;
+    if (node.kind == '0') return node.number.is_small();
+    if (node.kind == 'f' || node.kind == 'U') return all_simple(parts[0].kind == '/' ? parts[0].parts : parts);
+    if (node.kind == '^') {  // a small power, or one of 1 or -1
+        const Node &base = parts[0].kind == '~' ? parts[0].parts[0] : parts[0];
+        const Node &exponent = parts[1];
+        return all_simple(parts) && ((exponent.kind == '0' && exponent.number.sign() >= 0 && exponent.number <= Num(3)) ||
+                                     (base.kind == '0' && base.number == Num(1)));
+    }
+    return string("v+-*~%BgMmG<=NKOI").find(node.kind) != string::npos && all_simple(parts);
+}
+
+// Sets is_real and is_simple for all nodes of a formula in n
+static void mark(Node &node) {
+    bool has_real = false;
+    for (Node &part : node.parts) mark(part), has_real |= part.is_real;
+    const auto is_one_of = [&](const char *kinds) { return string(kinds).find(node.kind) != string::npos; };
+    node.is_real = is_one_of("qrelsctSCP") || (has_real && !is_one_of("fRU<=NKOih#yjHWw"));
+    node.is_simple = is_simple(node);
+}
+
 Node read_expression(const string &text, const vector<FunctionName> &functions, bool series) {
-    return Reader(text, functions, series).read_all();
+    Node node = Reader(text, functions, series).read_all();
+    if (!series) mark(node);
+    return node;
 }
