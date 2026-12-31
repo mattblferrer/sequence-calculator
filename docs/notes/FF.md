@@ -15,6 +15,8 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula FF
 
 `transforms.py` goes last. It only does the sequences without a row from `formulas.py`, which deletes its rows when it runs
 again. Its own rows can use all sequences that are native, also those in the tables.
+All of FF takes it about two hours. It can also do a list, such as `A007431,A046692`. The step of P9.5.7 for the full check
+is one, with only those that fit.
 
 ## Notes
 
