@@ -137,6 +137,24 @@ static void test_linear_recurrences() {
     CHECK_EQUAL(row_value("A000079,0,recurrence,proven,2,1,", "1" + string(18, '0')), "too large");
     CHECK_EQUAL(row_value("A000079,0,recurrence,proven,2,1,", "100000000"), "too large");  // over a million digits
 
+    // list path vs single-term (including offset > 0, terms before recurrence holds, signed coefficients, i128->BigInt,
+    // and large n where signed Kronecker squaring is used)
+    for (string line : {
+             "A000073,0,recurrence,proven,1 1 1,0 0 1,",
+             "A000338,3,recurrence,unproven,-1 0 3,5 18 42 75,",
+             "A999991,2,recurrence,proven,1 -2 3 -4 5 -6 7,1 0 0 -1 0 0 2 9,",
+             "A999992,0,recurrence,proven,-3 2 -5 4 -7 6 -9 8 -11 10,1 -1 2 -2 3 -3 4 -4 5 -5,",
+         }) {
+        NativeSequence sequence = read_table_row(line);
+        CHECK((bool)sequence.list);
+        Limits limits;
+        const ll last = sequence.offset + 600;
+        const vector<Num> all = sequence.list(last, limits);
+        CHECK_EQUAL(all.size(), (size_t)(last - sequence.offset + 1));
+        for (ll n : {sequence.offset, sequence.offset + 1, sequence.offset + 50, sequence.offset + 250, last})
+            CHECK_EQUAL(sequence.compute(n, limits).to_string(), all[(size_t)(n - sequence.offset)].to_string());
+    }
+
     CHECK(read_table_row("A000079,0,recurrence,proven,2,1,").proven);
     CHECK(!read_table_row("A000079,0,recurrence,unproven,2,1,").proven);
     CHECK_EQUAL(read_table_row("A000338,3,recurrence,unproven,-1 0 3,5 18 42 75,").given, 4);
