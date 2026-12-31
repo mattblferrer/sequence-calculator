@@ -1355,6 +1355,11 @@ static void test_more_functions() {
     for (string zero : {"sum(n=0,x^(2^n))-sum(n=0,x^(1+2^n))/x", "sum(n=0,0^n*x^n)-1", "sum(n=0,x^(n+1+(-1)^n))-x/(1-x)",
                         "sum(n=0,x^(2^(2^n)))-x^2-x^4-x^16"})
         for (ll n : {0, 1, 2, 3, 30}) CHECK_EQUAL(solved(zero, n), "0");
+    // terms with a division by a series that starts with 0, which needs more than the last coefficient
+    for (string zero : {"sum(n=0,x^n*((exp(2*x)-1)/(exp(x)-1)))-(exp(x)+1)/(1-x)",
+                        "sum(n=0,x^n*(lambertw(-x)/(-x)))-exp(-lambertw(-x))/(1-x)",
+                        "sum(n=1,x^n*product(k=1,2,(exp(k*x)-1)/(exp(x)-1)))-x*(exp(x)+1)/(1-x)"})
+        for (ll n : {0, 1, 5, 30}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
     test_roots();
     test_term_index();
