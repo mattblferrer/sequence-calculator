@@ -33,6 +33,13 @@ struct Lanes {
         sums.even = _mm256_add_epi64(sums.even, _mm256_mul_epu32(x, y));
         sums.odd = _mm256_add_epi64(sums.odd, _mm256_mul_epu32(_mm256_srli_epi64(x, 32), y));
     }
+    static void add_products(Sums &sums, Numbers x, Numbers y) {
+        sums.even = _mm256_add_epi64(sums.even, _mm256_mul_epu32(x, y));
+        sums.odd = _mm256_add_epi64(sums.odd, _mm256_mul_epu32(_mm256_srli_epi64(x, 32), _mm256_srli_epi64(y, 32)));
+    }
+    static Numbers reversed(Numbers x) {  // the last number first
+        return _mm256_permutevar8x32_epi32(x, _mm256_setr_epi32(7, 6, 5, 4, 3, 2, 1, 0));
+    }
     // adds the lower and the upper 32 bits of each sum to two others
     static void add_halves(Sums &low, Sums &high, const Sums &sums) {
         const __m256i mask = _mm256_set1_epi64x(0xffffffff);
