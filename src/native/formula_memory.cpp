@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "native/triangle_formulas.hpp"
 #include "num/big_math.hpp"
 
 // With more factors than this, calculating a value from nothing is quicker.
@@ -169,4 +170,14 @@ Num OtherTerms::at(int id, ll index, Limits &limits) {
     }
     if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
     return terms.others[index] = compute_native(sequence, index, limits);
+}
+
+Num OtherTerms::entry(int id, ll n, ll k, Limits &limits) {
+    Terms &terms = terms_of(id);
+    if (!terms.layout) {
+        if (terms.sequence->layout.empty()) throw EvalError(Failure::Internal, "it needs an entry of a sequence that isn't a triangle");
+        terms.layout = make_shared<Layout>(terms.sequence->layout, find);
+    }
+    const optional<ll> index = terms.layout->index_of(n, k, limits);
+    return index ? at(id, terms.sequence->offset + *index, limits) : Num(0);
 }

@@ -999,6 +999,91 @@ void test_two_variables() {
         CHECK(fails(formula));
 }
 
+// Entries of other triangles and arrays, and what is made from them, against matrices that are multiplied one row after the other
+void test_other_triangles() {
+    // some that are in no table: the entry n*n+k with different layouts, and a sequence that isn't a triangle
+    map<int, NativeSequence> others;
+    const FindSequence find = [&](int id) { return others.count(id) ? &others[id] : find_native(id); };
+    const vector<string> shapes{"rows 0 0 n", "rows 2 1 n-1", "rows 0 1 n", "rows 1 0 floor(n/2)", "rows 1 floor((2*n+1)/5) n+4-n%4",
+                                "rows 0 0 n*(n+1)/2", "rows 1 -n 2^(n%5)", "up 0 0", "down 1 0", "up 2 1"};
+    for (size_t i = 0; i < shapes.size(); i++) others[900000 + (int)i] = triangle_sequence(shapes[i], "n*n+k+1000", (ll)i % 3);
+    for (size_t i = 0; i < shapes.size(); i++) {
+        const string name = "A" + std::to_string(900000 + i);
+        Layout layout(shapes[i]);
+        const EntryFormula entry(name + "(n,k)", find);
+        vector<vector<char>> inside(40, vector<char>(80));
+        for (ll index = 0; index < 150; index++) {
+            const auto [n, k] = layout.entry(layout.locate(index, no_limits), no_limits);
+            CHECK_EQUAL(*layout.index_of(n, k, no_limits), index);
+            CHECK_EQUAL(entry.at(n, k, no_limits).to_string(), std::to_string(n * n + k + 1000));
+            if (n < 40 && k >= -40 && k < 40) inside[(size_t)n][(size_t)k + 40] = 1;
+        }
+        for (ll n = 0; n < 5; n++)  // these rows are complete, but arrays go on to the right
+            for (ll k = -40; k < (layout.by_antidiagonals() ? 5 : 40); k++)
+                if (!inside[(size_t)n][(size_t)k + 40]) CHECK_EQUAL(entry.at(n, k, no_limits).to_string(), "0");
+    }
+    // far out, without the rows before it
+    CHECK_EQUAL(EntryFormula("A007318(n,k)").at(1000000, 2, no_limits).to_string(), "499999500000");
+
+    // the same as products of matrices: Pascal's triangle P and the Stirling numbers of the second kind S, which start with 1, 1
+    static constexpr ll SIZE = 14;
+    using Square = vector<vector<Num>>;
+    Square p(SIZE, vector<Num>(SIZE)), s = p, one = p;
+    for (ll n = 0; n < SIZE; n++) {
+        one[n][n] = 1;
+        for (ll k = 0; k <= n; k++) {
+            p[n][k] = n == 0 || k == 0 ? Num(1) : p[n - 1][k] + p[n - 1][k - 1];
+            s[n][k] = n == 0 ? Num(1) : Num(k + 1) * s[n - 1][k] + (k ? s[n - 1][k - 1] : Num(0));
+        }
+    }
+    const auto times = [](const Square &a, const Square &b) {
+        Square c(SIZE, vector<Num>(SIZE));
+        for (ll n = 0; n < SIZE; n++)
+            for (ll m = 0; m < SIZE; m++)
+                for (ll k = 0; k < SIZE; k++) c[n][k] = c[n][k] + a[n][m] * b[m][k];
+        return c;
+    };
+    const auto entries = [](const Square &a) {
+        vector<Num> flat;
+        for (ll n = 0; n < SIZE; n++) flat.insert(flat.end(), a[n].begin(), a[n].begin() + n + 1);
+        return flat;
+    };
+    const auto made = [&](const string &formula) { return triangle_sequence("rows 0 0 n 500", formula, 0, {}, find); };
+    compare(made("sum(m=k,n,A007318(n,m)*A008277(m+1,k+1))"), entries(times(p, s)));
+    compare(made("sum(m=k,n,sum(j=m,n,A007318(n,j)*A008277(j+1,m+1))*A007318(m,k))"), entries(times(times(p, s), p)));
+    const auto listed = [&](const string &formula) {  // for a recurrence
+        const vector<Num> terms = made(formula).list(SIZE * (SIZE + 1) / 2 - 1, no_limits);
+        Square a(SIZE, vector<Num>(SIZE));
+        size_t index = 0;
+        for (ll n = 0; n < SIZE; n++)
+            for (ll k = 0; k <= n; k++) a[n][k] = terms[index++];
+        return a;
+    };
+    // T from S T = 1, S T = P and T S = P
+    CHECK(times(s, listed("(if(n=k,1,0)-sum(m=k,n-1,A008277(n+1,m+1)*T(m,k)))/A008277(n+1,n+1)")) == one);
+    CHECK(times(s, listed("(A007318(n,k)-sum(m=k,n-1,A008277(n+1,m+1)*T(m,k)))/A008277(n+1,n+1)")) == p);
+    CHECK(times(listed("(A007318(n,k)-sum(m=k+1,n,T(n,m)*A008277(m+1,k+1)))/A008277(k+1,k+1)"), s) == p);
+
+    // what others need to know about it
+    const NativeSequence mirror = read_table_row("A999999,0,triangle,,rows 0 0 n 99,,\"A007318(n,n-k)*A000045(k)\"", find);
+    CHECK(mirror.sources == (vector<int>{45, 7318}));
+    CHECK_EQUAL(mirror.layout, "rows 0 0 n 99");
+    const auto fails = [&](const string &formula) {
+        try {
+            compute_native(made(formula), 7, no_limits);
+        }
+        catch (const exception &) {
+            return true;
+        }
+        return false;
+    };
+    CHECK(!fails("A000045(k)"));
+    CHECK(fails("A000045(n,k)"));       // not a triangle
+    CHECK(fails("A999998(n,k)"));       // not native
+    CHECK(fails("A007318(n,k,1)"));
+    CHECK(fails("A007318(n,)"));
+}
+
 // Each entry from the known ones before it, so a wrong one only counts for those that need it
 void test_known_entries() {
     const vector<Num> known{1, 1, 1, 1, 5, 1, 1, 6, 6, 1};  // Pascal's triangle with a 5 for the 2
@@ -1032,6 +1117,6 @@ int main(int argc, char **argv) {
         test_simple_arrays,  test_simple_rows, test_binomial_tables, test_polynomials,       test_derivatives,
         test_bell_transforms, test_permutations, test_permutations_with_gaps, test_orders_and_places, test_zigzag_numbers,
         test_blocks_and_parts, test_trees,      test_fractions,       test_wythoff_and_queens, test_searches_and_counts,
-        test_layouts,        test_kinds_of_formulas, test_two_variables, test_known_entries};
+        test_layouts,        test_kinds_of_formulas, test_two_variables, test_other_triangles, test_known_entries};
     return run_part(tests, argc, argv);
 }
