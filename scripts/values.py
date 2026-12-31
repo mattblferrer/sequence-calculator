@@ -16,15 +16,21 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            A002373,3,value,,,,least prime k >= 3; prime 2*n-k
 """
 
+import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import oeis_values
 from digits import compiled_native
 from import_oeis import entries_at_head, read_entry
-from primes import FIRST_TERMS, chosen, find_searches
+from primes import check, chosen
 from recurrences import OUTPUT, csv_line, write_table
+
+FIRST_TERMS = 12
+SECONDS = 5  # for the first terms
 
 # The suborder of b mod m = b n + 1: the least e >= 1 with b^e = 1 or -1 mod m. If b^e = -1 for some e, then e is half the
 # order. Otherwise it is the order. For m = 1, it is 1.
@@ -81,13 +87,53 @@ for base, id in zip(range(2, 12), range(3558, 3568)):  # A003558 to A003567: b^e
     BY_HAND[id] = formula(SUBORDER.format(b=base, m=f"({base}*n+1)"))
 
 
-def row(id, offset, search, status=""):
+def row(id, offset, search):
     kind, first, text, coefficients = search if isinstance(search, tuple) else ("value", "", search, "")
-    return csv_line([f"A{id:06}", offset, kind, status, coefficients, first, text])
+    return csv_line([f"A{id:06}", offset, kind, "", coefficients, first, text])
 
 
-def candidates(id, name):
-    return [(search, "") for search in ([BY_HAND[id]] if id in BY_HAND else oeis_values.searches(name))]
+def why_not_first_terms(seqcalc, folder, id, offset, terms):
+    """Empty if the search in the tables of this folder gives these terms soon, or why not"""
+    last = offset + len(terms) - 1
+    result = subprocess.run([seqcalc, f"A{id:06}", f"{offset}..{last}", "--data", folder, "--time", str(SECONDS)],
+                            capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        return result.stderr.strip()
+    found = [line.split()[-1] for line in result.stdout.splitlines()]
+    return "" if found == list(map(str, terms)) else "wrong"
+
+
+def find_searches(seqcalc, check_native, entries):
+    """({id: (offset, search)}, {id: why there is none}) for {id: (name, offset, first terms)}"""
+    found, left_out, candidates = {}, {}, {}
+    for id, (name, _, _) in entries.items():
+        candidates[id] = [BY_HAND[id]] if id in BY_HAND else oeis_values.searches(name)
+        if not candidates[id]:
+            left_out[id] = "no search for its name"
+    while trial := {id: searches.pop(0) for id, searches in candidates.items() if searches and id not in found}:
+        with tempfile.TemporaryDirectory() as folder:
+            # one table for each, so that one with an error doesn't stop the others
+            def try_first(id):
+                _, offset, terms = entries[id]
+                own = Path(folder) / f"A{id:06}"
+                write_table(own / "tables", [(id, row(id, offset, trial[id]))], stays=lambda line: False)
+                return why_not_first_terms(seqcalc, own, id, offset, terms)
+
+            with ThreadPoolExecutor() as pool:
+                failed = dict(zip(trial, pool.map(try_first, trial)))
+            fits = sorted(id for id, why in failed.items() if not why)
+            together = Path(folder) / "all"
+            write_table(together / "tables", [(id, row(id, entries[id][1], trial[id])) for id in fits],
+                        stays=lambda line: False)
+            passed, wrong = check(check_native, together, fits)
+        failed.update(wrong)
+        for id, search in trial.items():
+            if id in passed:
+                found[id] = (entries[id][1], search)
+                left_out.pop(id, None)
+            else:
+                left_out[id] = f"{search}: {failed[id] or 'check_native gave no result'}"
+    return found, left_out
 
 
 def main():
@@ -103,11 +149,11 @@ def main():
             terms = [int(term) for term in entry["terms"].split(",") if term][:FIRST_TERMS]
             entries[id] = (entry["name"], entry["offset"], terms)
 
-    found, left_out = find_searches(seqcalc, check_native, entries, candidates, row)
+    found, left_out = find_searches(seqcalc, check_native, entries)
     lines = [(id, row(id, *line)) for id, line in sorted(found.items())]
     write_table(output, lines, stays=lambda line: int(line["sequence"][1:]) not in ids)
     print(f"{len(lines):,} of {len(entries):,} sequences, {sum(len(line) for _, line in lines):,} bytes")
-    kinds = Counter(search[0] if isinstance(search, tuple) else search.split()[0] for _, search, _ in found.values())
+    kinds = Counter(search[0] if isinstance(search, tuple) else search.split()[0] for _, search in found.values())
     for kind, count in kinds.most_common():
         print(f"  {kind}: {count:,}")
     print("written: " + ",".join(f"A{id:06}" for id in sorted(found)))

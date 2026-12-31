@@ -123,7 +123,7 @@ using FormulaValue = function<optional<Num>(const Num &n, const Num &k)>;
 function<FormulaValue(Limits &)> formula_in_n_and_k(const string &text);
 
 // prime_table.cpp
-NativeSequence read_prime_search(const TableRow &row);
+NativeSequence read_prime_search(const TableRow &row, const FindSequence &find = find_native);
 
 // value_table.cpp, the family VS: the least or the largest number with a condition
 NativeSequence read_value_search(const TableRow &row);

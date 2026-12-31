@@ -9,7 +9,10 @@ It changes nothing. A branch is ready if
   - finish.py checked its changes, and recorded that in docs/to_finish/, in a file with the name of the branch. The record
     is about the changes and not about main, so it stays valid when others are merged
   - it leaves the files that scripts make alone, such as the ledger and the site data. Only full_check.py changes those
-  - the titles of the new commits have the right format, see titles.py. --github checks that of the pull request too
+  - the titles of the new commits have the right format, see titles.py
+  - no new commit names an AI tool as its author, or says that one made it. Only docs/AI_USE.md says that
+--github also checks the pull request itself: its title and text in the same way, that its branch is named after the
+change, and that docs/ai_use/ has its row, which ai_use.py writes.
 The branch of a full check is ready if its code and site data are exactly those that passed, as recorded in
 docs/ledger/checked.json.
 
@@ -18,6 +21,7 @@ docs/ledger/checked.json.
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +35,14 @@ CHECKED = "src", "web/data"  # what the full check depends on
 # Only full_check.py commits changes to these, or all branches would conflict in them.
 MADE = "docs/ledger", "docs/families", "web/data/names", "web/data/terms", "web/data/tables", "web/data/snapshot.json"
 MOST_CHARACTERS = 140  # of a status on GitHub
+AI_TOOLS = (r"\b(?:claude|anthropic|openai|chatgpt|codex|copilot|gemini|antigravity|cursor|cursoragent|windsurf|aider|"
+            r"devin-ai|google-labs-jules)\b")  # without tools whose name is also a common first name
+AI_AUTHOR = re.compile(AI_TOOLS + r"|\[bot\]", re.IGNORECASE)
+# "Co-Authored-By: Claude", "Generated with [Claude Code]" or a link to a session. Other texts may name the tools.
+ATTRIBUTION = re.compile(rf"^\W*co-authored-by:.*{AI_TOOLS}|(?<![a-z])generated (?:with|by|using)\b.{{0,20}}{AI_TOOLS}|"
+                         r"^\W*[\w-]+-session: *http", re.IGNORECASE | re.MULTILINE)
+BRANCH_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")  # tools put a / in the names that they generate
+LAST_WITH_ANY_NAME = 75  # the pull requests up to this one are from before the rule about names
 
 
 def git(*arguments, folder=ROOT, fine=(0,), given=None):
@@ -92,6 +104,42 @@ def bad_titles(head, main, folder=ROOT):
     return bad
 
 
+def attributions(head, main, folder=ROOT):
+    """The new commits that name an AI tool as the one who made them, as a list of short texts"""
+    bad = []
+    commits = git("log", "--format=%h%x00%an <%ae> %cn <%ce>%x00%B%x01", f"{main}..{head}", folder=folder)[1]
+    for entry in filter(None, (entry.strip() for entry in commits.split("\x01"))):
+        commit, people, message = entry.split("\x00")
+        if AI_AUTHOR.search(people):
+            bad.append(f"commit {commit} has an AI tool as its author or committer")
+        if ATTRIBUTION.search(message):
+            bad.append(f"commit {commit} says that an AI tool made it")
+    return bad
+
+
+def has_ai_use(number, head, folder=ROOT):
+    """Is there a row for this pull request? The full check moves the older ones to the table."""
+    import ai_use  # not at the top, because it imports this file
+
+    texts = [git("show", f"{head}:{path}", folder=folder, fine=(0, 128)) for path in
+             (f"{ai_use.ROWS}/{number}.md", ai_use.TABLE)]
+    return any(ai_use.number_of(line) == number for code, text in texts if code == 0 for line in text.splitlines())
+
+
+def wrong_with_pull_request(pull, head, folder=ROOT):
+    """What is wrong with the pull request itself, as GitHub describes it, as a list of short texts"""
+    number, branch, left = pull["number"], pull["head"]["ref"], []
+    if mistake := titles.mistake(pull["title"]):
+        left.append(f"the title {mistake}")
+    if number > LAST_WITH_ANY_NAME and not BRANCH_NAME.fullmatch(branch):
+        left.append("the branch isn't named after the change, like mu-1")
+    if ATTRIBUTION.search(pull["body"] or ""):
+        left.append("its text says that an AI tool made it")
+    if not has_ai_use(number, head, folder):
+        left.append(f"docs/ai_use/{number}.md is missing or wrong")
+    return left
+
+
 def whats_left(head="HEAD", main="origin/main", folder=ROOT):
     """What has to be done before the merge, as a list of short texts"""
     conflicts, output = git("merge-tree", "--write-tree", "--name-only", "--no-messages", main, head, folder=folder,
@@ -105,7 +153,7 @@ def whats_left(head="HEAD", main="origin/main", folder=ROOT):
             left.append(f"only full_check.py may change {', '.join(made)}")
         if not passed_quick_check(head, main, folder):
             left.append("finish.py has to check it")
-    return left + bad_titles(head, main, folder)
+    return left + bad_titles(head, main, folder) + attributions(head, main, folder)
 
 
 def github(*arguments):
@@ -118,9 +166,7 @@ def update_pull_requests():
     for pull in json.loads(github("api", f"repos/{repo}/pulls?state=open&base=main&per_page=100")):
         number, commit = pull["number"], pull["head"]["sha"]
         git("fetch", "--quiet", "origin", f"refs/pull/{number}/head")
-        left = whats_left(commit)
-        if mistake := titles.mistake(pull["title"]):
-            left.insert(0, f"the title {mistake}")
+        left = wrong_with_pull_request(pull, commit) + whats_left(commit)
         text = f"Not finished: {'; '.join(left)}" if left else "Finished. Merge it once the tests are green too"
         if len(text) > MOST_CHARACTERS:
             text = text[:MOST_CHARACTERS - 3] + "..."

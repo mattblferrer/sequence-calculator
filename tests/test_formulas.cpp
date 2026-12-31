@@ -874,10 +874,147 @@ static void test_exactly_whole() {
     CHECK_EQUAL(formula_sequence("floor(((1+sqrt(5))/2)^(20000*n+1))-L(20000*n+1)", 0).compute(1, no_limits).to_string(), "0");
 }
 
+// ---- sums and products over the primes in a number ----
+
+struct PrimePower {
+    ll prime, exponent, rank;
+};
+
+// The primes in x and their exponents, by trial division
+static vector<PrimePower> primes_in(BigInt x) {
+    vector<PrimePower> found;
+    for (ll p = 2; x > BigInt(1); p++) {
+        ll exponent = 0;
+        for (; x % p == BigInt(0); exponent++) x = x / p;
+        if (exponent) found.push_back({p, exponent, (ll)found.size() + 1});
+    }
+    return found;
+}
+
+static BigInt total_over(const BigInt &x, const function<BigInt(const PrimePower &)> &f, bool product = false) {
+    BigInt total = product;
+    for (const PrimePower &factor : primes_in(x)) {
+        if (product) total *= f(factor);
+        else total += f(factor);
+    }
+    return total;
+}
+
+// maxprimes and minprimes: 0 if there are no primes
+static BigInt extreme_over(const BigInt &x, const function<ll(const PrimePower &)> &f, bool largest) {
+    set<ll> values;
+    for (const PrimePower &factor : primes_in(x)) values.insert(f(factor));
+    return values.empty() ? 0 : largest ? *values.rbegin() : *values.begin();
+}
+
+static void test_primes() {
+    const ll LAST = 300;
+    check_memory("sumprimes(n+1,p*e+r)", LAST, [](ll n) {
+        return total_over(n + 1, [](auto &f) { return f.prime * f.exponent + f.rank; });
+    });
+    check_memory("prodprimes((n+1)^3,p^(e-r)+2)", 100, [](ll n) {  // here, e is at least 3 and r at most 3
+        return total_over(power_of(n + 1, 3), [](auto &f) { return power_of(f.prime, f.exponent - f.rank) + 2; }, true);
+    });
+    check_memory("maxprimes(n+1,(-1)^r*p)", LAST, [](ll n) {
+        return extreme_over(n + 1, [](auto &f) { return f.rank % 2 ? -f.prime : f.prime; }, true);
+    });
+    check_memory("minprimes(n+1,e)*10^6+minprimes(n+1,p)", LAST, [](ll n) {
+        return extreme_over(n + 1, [](auto &f) { return f.exponent; }, false) * BigInt(1000000) +
+               extreme_over(n + 1, [](auto &f) { return f.prime; }, false);
+    });
+    // a sum inside of another one: p, e and r are those of the inner one there, and the outer ones again after it
+    check_memory("sumprimes(n+1,sumprimes(p+1,p*e)*e+r)", LAST, [](ll n) {
+        return total_over(n + 1, [](auto &f) {
+            return total_over(f.prime + 1, [](auto &g) { return g.prime * g.exponent; }) * f.exponent + BigInt(f.rank);
+        });
+    });
+    check_memory("sum(k=1,n,sumprimes(k,k*p-e))", LAST, [](ll n) {
+        BigInt total = 0;
+        for (ll k = 1; k <= n; k++) total += total_over(k, [&](auto &f) { return k * f.prime - f.exponent; });
+        return total;
+    });
+}
+
+// The primes in products come from those of their parts
+static void test_primes_of_products() {
+    const ll LAST = 45;
+    const auto value = [](const PrimePower &f) { return BigInt(f.prime * f.exponent + 1000 * f.rank); };
+    const auto check = [&](const string &x, const function<BigInt(ll n)> &direct) {
+        check_memory("sumprimes(" + x + ",p*e+1000*r)", LAST, [&](ll n) { return total_over(direct(n), value); });
+    };
+    check("n!", fact);
+    check("(n!)^3*(n+2)", [](ll n) { return fact(n) * fact(n) * fact(n) * (n + 2); });
+    check("binomial(2*n,n)", [](ll n) { return choose(2 * n, n); });
+    check("(2*n+1)!/n!", [](ll n) { return fact(2 * n + 1) / fact(n); });
+    check("product(k=1,n,k^2+1)", [](ll n) {
+        BigInt product = 1;
+        for (ll k = 1; k <= n; k++) product *= k * k + 1;
+        return product;
+    });
+    check("numerator((n+1)!/12^n)", [](ll n) {
+        BigInt top = fact(n + 1), bottom = power_of(12, n);
+        for (ll p : {2, 3})
+            for (; top % p == BigInt(0) && bottom % p == BigInt(0); bottom = bottom / p) top = top / p;
+        return top;
+    });
+    check("A002110(n)*A003418(n+1)", [](ll n) {  // the product of the first n primes, and the lcm of 1, ..., n + 1
+        BigInt product = 1;
+        ll left = n;
+        for (ll p = 2; left || p <= n + 1; p++) {
+            if (primes_in(p)[0].prime != p) continue;
+            if (left && left--) product *= p;
+            for (ll power = p; power <= n + 1; power *= p) product *= p;
+        }
+        return product;
+    });
+    check("10^5+n", [](ll n) { return BigInt(100000 + n); });
+    // what isn't a whole number from 1 on has no primes
+    for (const string x : {"0*n", "-n-1", "(n+1)/(n+2)"}) {
+        bool failed = false;
+        try {
+            formula_sequence("sumprimes(" + x + ",e)", 0).compute(3, no_limits);
+        }
+        catch (const EvalError &) {
+            failed = true;
+        }
+        CHECK(failed);
+    }
+    for (const string wrong : {"p", "sumprimes(n,p)+e", "sum(p=1,n,p)", "sumprimes(p,p)", "sumprimes(n)"}) {
+        bool failed = false;
+        try {
+            formula_sequence(wrong, 0);
+        }
+        catch (const runtime_error &) {
+            failed = true;
+        }
+        CHECK(failed);
+    }
+}
+
+// The one of rank n goes on from the one before, unless something else changed
+static void test_memory_of_searches() {
+    const auto ranked = [](ll start, ll rank, const function<bool(ll k)> &condition) {
+        for (ll k = start;; k++)
+            if (condition(k) && --rank == 0) return k;
+    };
+    check_memory("nth(k=1,n+1,maxprimes(k,e)=2)", 120, [&](ll n) {
+        return ranked(1, n + 1, [](ll k) { return extreme_over(k, [](auto &f) { return f.exponent; }, true) == BigInt(2); });
+    });
+    check_memory("nth(k=n,2,gcd(k,n+1)=1)", 120, [&](ll n) {
+        return ranked(n, 2, [&](ll k) { return gcd(k, n + 1) == 1; });
+    });
+    check_memory("sum(j=1,5,nth(k=j,n+1,k%(j+1)=1))", 60, [&](ll n) {
+        BigInt total = 0;
+        for (ll j = 1; j <= 5; j++) total += ranked(j, n + 1, [&](ll k) { return k % (j + 1) == 1; });
+        return total;
+    });
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
-                                   test_memory,    test_memory_after_errors,  test_exactly_whole, test_modular_functions};
+                                   test_memory,    test_memory_after_errors,  test_exactly_whole, test_primes,
+                                   test_primes_of_products, test_memory_of_searches, test_modular_functions};
     return run_part(tests, argc, argv);
 }

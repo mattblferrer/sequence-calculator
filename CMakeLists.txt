@@ -138,6 +138,8 @@ else()
   target_link_libraries(fit_formula engine Threads::Threads)
   add_executable(fit_triangle tools/fit_triangle.cpp)
   target_link_libraries(fit_triangle engine Threads::Threads)
+  add_executable(fit_search tools/fit_search.cpp)
+  target_link_libraries(fit_search engine Threads::Threads)
 endif()
 
 enable_testing()

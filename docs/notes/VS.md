@@ -19,7 +19,7 @@
   common factor, and `issquare(x)`. `pow_mod` and `order_of` moved to `tools.hpp`, as `digit_tools` and `prime_table`
   had one each.
 - **`scripts/oeis_values.py` reads the names,** and `values.py` writes the first search that gives every published term.
-  `values.py` shares the loop of `primes.py`. In VS-1, it reads none of the names that pass: all 34 rows are in `BY_HAND`
+  In VS-1, it reads none of the names that pass: all 34 rows are in `BY_HAND`
   in `values.py`, with the part of the entry they come from where that isn't the name. It takes 10 seconds. Of the 17,212 names in the family, it reads 373 so far: 171 are a `first`,
   130 a search over primes and 72 another `least`. P9.11.2 and later need more kinds of names.
 - **A002123: its name and its terms have different signs.** The terms are a(n) = n [n is prime] - sum a(n - p) over the

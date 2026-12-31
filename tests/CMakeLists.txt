@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 14)
-add_test_in_parts(formulas 14)
+add_test_in_parts(formulas 17)
 add_test_in_parts(constant_digits 27)
 add_test_in_parts(continued_fractions 10)
 add_test_in_parts(square_roots 8)
@@ -103,6 +103,9 @@ add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 
+add_test(NAME pari COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_pari.py
+         $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
+
 add_test(NAME constants COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_constants.py
          $<TARGET_FILE:fit_constants> $<TARGET_FILE:seqcalc>)
 
@@ -111,7 +114,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
-add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py)
+add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
 
 add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py

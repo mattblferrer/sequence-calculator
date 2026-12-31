@@ -66,7 +66,8 @@ the commits as "Unverified".
 - **Ready for review** means that the quick check passed: every sequence that it adds or changes matches the OEIS, and so
   does a sample of the others if it changes the code.
 - **The tests** only say whether the code works. If they are red, something is broken. They are skipped if a pull request
-  only changes Markdown files in the main folder or `docs/`. On `main`, they always run.
+  only changes Markdown files in the main folder or `docs/`. On `main`, they always run. The check "tests passed" sums them
+  up, so a ruleset only has to require that one and "ready to merge".
 
 **Merge it when it isn't a draft and everything is green,** in any order. GitHub Actions switches between draft and ready
 by itself, so don't do that by hand. To keep one a draft for another reason, leave a step for it, see below. Merging one
@@ -117,6 +118,19 @@ description.
 
 `scripts/ready.py` checks this, and a pull request stays a draft until its title and new commits are right. For families,
 it also checks that there is an ID. Commits from before this rule stay as they are.
+
+### Rules that a script checks
+
+`scripts/ready.py` also keeps a pull request a draft, and its status says why, if (D38)
+
+- its branch isn't named like `mu-1`: only lowercase letters, digits and single hyphens. Tools put a `/` in the names that
+  they generate. Renaming the branch on GitHub closes the pull request, so do it before the first push,
+- its text or a new commit says that an AI tool made it, or a commit has one as its author or committer. Some tools add
+  such a line by themselves, so look at the text again after opening the pull request. In a Claude Code cloud session, it
+  comes back with every edit, so tell the developer, who can remove it on GitHub,
+- `docs/ai_use/` doesn't have its row yet.
+
+If a rule is broken and a script could have noticed, add it to `ready.py` instead of only wording it differently here.
 
 ### Files that only the full check writes
 
@@ -248,6 +262,14 @@ The same script makes the rows of RC, where the formulas can also have earlier t
 words, such as "smallest number not yet used that ...". The whole family takes about an hour. If a run of a family is
 interrupted, the same command goes on where it stopped, as for power series.
 
+And those of FF, which also come from the PARI programs in the entries. `scripts/oeis_pari.py` translates these into
+formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of n, and never runs them. The whole family takes a
+bit over an hour, and goes on where it stopped too:
+
+```powershell
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
+```
+
 The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and generating
 functions of their rows and columns, for one batch, a list, or `TR` for the whole family. An interrupted run goes on where it stopped, as for power series:
 
@@ -298,7 +320,9 @@ python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\chec
 ```
 
 The table of searches for primes, such as the primes p where 2p + 1 is also prime, for one batch, a list, or `PS` for the
-whole family. A batch takes 10 to 20 seconds. `src/native/prime_table.cpp` explains how a search is written:
+whole family. It uses `fit_search` from the same folder as `seqcalc`. If a run of the family is
+interrupted, the same command goes on where it stopped, as for power series. `src/native/prime_table.cpp` explains how a
+search is written:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata PS-1
@@ -354,9 +378,9 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `values.py` and `transforms.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_values.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `values.py` and `transforms.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_values.py`, `oeis_pari.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
-| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `bench_bigint` is the program that `benchmark.py` runs |
+| `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `fit_search` finds the search for primes, for `primes.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
 | `docs/ai_use/` | new rows for it. The full check moves them there and updates the total |

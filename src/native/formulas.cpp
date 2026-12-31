@@ -10,6 +10,9 @@
 //   sum(k=1,n,y), product(k=1,n,y)      y for k from 1 to n; also with j instead of k, for a sum inside a sum
 //   maxof(k=1,n,y), minof(k=1,n,y)      the largest and the smallest y, if there is any
 //   sumdiv(k,n,y), proddiv(k,n,y)      y for each divisor k of n >= 1; also with j
+//   sumprimes(x,y), prodprimes(x,y)     y for each prime p that divides x >= 1, where p^e is the highest power of p in it, and
+//                                       p is the r-th of these primes. For example, sumprimes(n,p*e) is A001414(n)
+//   maxprimes(x,y), minprimes(x,y)      the largest and the smallest of these y, or 0 for x = 1
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   numerator(x), denominator(x)        of a fraction in lowest terms
 //   A000040(n)                          a term of a sequence that is native itself
@@ -33,6 +36,9 @@
 //   complement(m)                       the m-th number of 1, 2, 3, ... that isn't in an increasing sequence
 //   ways(x,i<=j,y)                      for how many earlier i <= j the value y is x, such as a(i)*a(j)-1. Up to 4
 //                                       indices, with < or <= between them, or : for any order
+// The x of sumprimes can be a large product, power, factorial or binomial coefficient, such as (2*n)!/n!: its primes come
+// from those of its parts. If its value has to be factored, it may only have one prime above 10^5 or so, or two below 2^63.
+//
 // Everything is exact: a value on the way can be a fraction, but not a(n).
 //
 // Inside floor, round and ceiling, there can also be real numbers: sqrt, root(x,m) for the m-th root, exp, log, sin,
@@ -70,7 +76,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
         {"numerator(", '1'},     {"denominator(", '3'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"},
-        {"powmod(", '4', ",,"},  {"order(", '5', ","},     {"issquare(", '6'}};
+        {"powmod(", '8', ",,"},  {"order(", '9', ","},     {"issquare(", '_'}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -207,7 +213,7 @@ bool has_real(const Node &node) {  // anywhere
 constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 
 // the kinds that Evaluation::small() calculates from the values of all their parts
-const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2456";
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD289_";
 
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
@@ -279,12 +285,15 @@ private:
 // functions such as used(x), whose values change when there are more terms
 bool needs_all_terms(const Node &node) { return string("#hyjHo").find(node.kind) != string::npos; }
 
+bool is_over_primes(const Node &node) { return node.kind >= '4' && node.kind <= '7'; }
+
 constexpr int NEW_TERMS = 1 << 30;  // for a value that isn't the same anymore when there are more terms
 
 // The indices that a value depends on, as bits, and maybe NEW_TERMS
 int indices_in(const Node &node) {
     if (node.kind == 'v') return 1 << node.number.small();
     int found = needs_all_terms(node) ? NEW_TERMS : 0;
+    if (is_over_primes(node)) return indices_in(node.parts[0]) | (indices_in(node.parts[1]) & ~(7 << PRIME_INDEX));
     const bool has_own = string("up|:;.][Wwk").find(node.kind) != string::npos;  // an index for the last part
     for (size_t i = 0; i < node.parts.size(); i++) {
         const int inside = indices_in(node.parts[i]);
@@ -312,6 +321,24 @@ struct Running {
     }
 };
 
+// The last number that nth(k=1,m,c) found. The one for a larger m comes after it.
+struct RunningSearch {
+    int needs = -1;  // as in Running
+    Indices with;
+    Num start, found;
+    ll rank = 0;  // of the one that was found. 0: nothing yet
+
+    bool goes_on(const Node &node, const Indices &indices, const Num &from, ll wanted) {
+        if (needs < 0) needs = indices_in(node.parts[2]) & ~(1 << node.number.small());
+        bool same = rank > 0 && rank <= wanted && !(needs & NEW_TERMS) && start == from;
+        for (size_t i = 0; i < indices.size() && same; i++) same = !(needs >> i & 1) || with[i] == indices[i];
+        return same;
+    }
+};
+
+// The primes in a number and their exponents, which can be negative for one in the denominator
+using Exponents = map<Num, ll>;
+
 // What the next value can use, for each node of the formula. Everything in it also holds after an error.
 struct Memory {
     explicit Memory(const FindSequence &find = find_native): others(find) {}
@@ -322,6 +349,10 @@ struct Memory {
     unordered_map<const Node *, pair<LastPower, LastPower>> powers;  // of the top and the bottom
     unordered_map<const Node *, Running<Fraction>> totals;
     unordered_map<const Node *, map<int, Running<Ball>>> real_totals;  // for each number of limbs
+    unordered_map<const Node *, RunningSearch> searches;
+    unordered_map<const Node *, Running<Exponents>> exponents;  // of a product
+    vector<ll> primes;  // all up to primes_to
+    ll primes_to = 0;
     StirlingRow cycles{true}, groups{false};
 };
 
@@ -353,6 +384,10 @@ struct Evaluation {
             case 'p': return sum_or_product(node);
             case '|':
             case ':': return over_divisors(node);
+            case '4':
+            case '5':
+            case '6':
+            case '7': return over_primes(node);
             case ';':
             case '.': return over_digits(node);
             case ']':
@@ -440,9 +475,9 @@ struct Evaluation {
             case 'n': return {bitwise(node.kind, whole(x[0]), whole(x[1]))};
             case 'J': return {concatenated(whole(x[0]), whole(x[1]))};
             case '2': return {earlier_entry(small_whole(x[0]), small_whole(x[1]))};
-            case '4': return {modular_power(whole(x[0]), whole(x[1]), whole(x[2]))};
-            case '5': return {modular_order(whole(x[0]), whole(x[1]))};
-            case '6': {
+            case '8': return {modular_power(whole(x[0]), whole(x[1]), whole(x[2]))};
+            case '9': return {modular_order(whole(x[0]), whole(x[1]))};
+            case '_': {
                 if (x[0].bottom != Num(1) || x[0].top.sign() < 0) return {0};
                 if (x[0].top.is_small()) return {is_square(x[0].top.small())};
                 const BigInt root = big_root(x[0].top.to_big(), 2, limits);
@@ -497,6 +532,10 @@ struct Evaluation {
                     return root;
                 }
                 return small(parts[0]);
+            case '4':
+            case '5':
+            case '6':
+            case '7': return small_over_primes(node);
             default: break;
         }
         if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
@@ -540,9 +579,9 @@ struct Evaluation {
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case '2': return as_small(earlier_entry(x[0], x[1]));
-            case '4': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
-            case '5': return x[1] < 1 ? nullopt : optional(modular_order(x[0], x[1]).small());
-            case '6': return x[0] >= 0 && is_square(x[0]);
+            case '8': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
+            case '9': return x[1] < 1 ? nullopt : optional(modular_order(x[0], x[1]).small());
+            case '_': return x[0] >= 0 && is_square(x[0]);
             case 'D':
                 if (x[0] < 0 || x[1] < 2) return nullopt;
                 for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
@@ -719,15 +758,20 @@ struct Evaluation {
     Num ranked(const Node &node) {
         Num &variable = indices[(size_t)node.number.small()];
         const Num saved = variable, start = whole(exact(node.parts[0]));
-        ll left = small_whole(exact(node.parts[1]));
-        if (left < 1) throw EvalError(Failure::Internal, "there is no such number");
+        const ll rank = small_whole(exact(node.parts[1]));
+        if (rank < 1) throw EvalError(Failure::Internal, "there is no such number");
         bool all_small = true;
-        for (variable = start;; variable = variable + 1) {
+        RunningSearch &last = memory.searches[&node];
+        const bool goes_on = last.goes_on(node, indices, start, rank);
+        if (goes_on && last.rank == rank) return last.found;
+        ll left = goes_on ? rank - last.rank : rank;
+        for (variable = goes_on ? last.found + 1 : start;; variable = variable + 1) {
             if (!one_of_many(node.parts[2], all_small).top.is_zero() && --left == 0) break;
             if (most_steps && variable - start == Num(most_steps)) throw EvalError(Failure::Internal, "there is no such number nearby");
         }
         const Num found = variable;
         variable = saved;
+        last.with = indices, last.start = start, last.found = found, last.rank = rank;
         return found;
     }
 
@@ -859,6 +903,184 @@ struct Evaluation {
             include(total, exact(node.parts[1]), is_sum);
         }
         variable = saved;
+        return total;
+    }
+
+    // ---- the primes that divide a number ----
+
+    static constexpr ll TRIAL_PRIMES = 100000;  // for numbers with more than 64 bits
+
+    [[noreturn]] static void no_primes() { throw EvalError(Failure::Internal, "the formula needs the prime factors of a number below 1"); }
+
+    const vector<ll> &primes_to(ll n) {
+        if (n > memory.primes_to) {
+            n = max(n, min(2 * memory.primes_to, 100000000LL));
+            memory.primes = primes_up_to(n, limits);
+            memory.primes_to = n;
+        }
+        return memory.primes;
+    }
+
+    // Adds "times" the exponents of all primes in a number
+    void factor_number(Num x, ll times, Exponents &found) {
+        if (x.sign() <= 0) no_primes();
+        if (!x.is_small()) {
+            for (ll p : primes_to(TRIAL_PRIMES)) {
+                limits.tick(1 + x.limbs());
+                if (!(x % Num(p)).is_zero()) continue;
+                ll exponent = 0;
+                for (; (x % Num(p)).is_zero(); exponent++) {
+                    limits.tick(2 * x.limbs());
+                    x = x / Num(p);
+                }
+                found[p] += exponent * times;
+                if (x.is_small()) break;
+            }
+        }
+        if (x.is_small()) {
+            for (const Factor &factor : factorize(x.small(), limits)) found[factor.prime] += factor.exponent * times;
+            return;
+        }
+        if (primality(x, limits) != Primality::Prime)
+            throw EvalError(Failure::TooLarge, "the prime factors of this number are too large");
+        found[x] += times;
+    }
+
+    // The exponent of p in m! is floor(m/p) + floor(m/p^2) + ... (Legendre)
+    void factor_factorial(ll m, ll times, Exponents &found) {
+        for (ll p : primes_to(m)) {
+            if (p > m) break;
+            ll exponent = 0;
+            for (ll rest = m; rest; rest /= p) exponent += rest / p;
+            limits.tick(50);
+            found[p] += exponent * times;
+        }
+    }
+
+    static bool has_known_parts(const Node &node) {
+        return string("!*/^bp13").find(node.kind) != string::npos ||
+               (node.kind == 'a' && (node.number == Num(2110) || node.number == Num(3418)));
+    }
+
+    // Adds "times" the exponents of the primes in a node, from those of its parts, where that is possible
+    void factor_node(const Node &node, ll times, Exponents &found) {
+        constexpr ll LARGEST_FACTORIAL = 10000000;
+        const vector<Node> &parts = node.parts;
+        limits.tick(NODE_WORK);
+        switch (has_known_parts(node) ? node.kind : ' ') {
+            case '!': {
+                const Num m = whole(exact(parts[0]));
+                if (m.sign() < 0 || m > Num(LARGEST_FACTORIAL)) throw EvalError(Failure::TooLarge, "a factorial got far too large");
+                return factor_factorial(m.small(), times, found);
+            }
+            case '*':
+            case '/':
+                factor_node(parts[0], times, found);
+                return factor_node(parts[1], node.kind == '*' ? times : -times, found);
+            case '^': {
+                const ll exponent = small_whole(exact(parts[1]));
+                ll both;
+                if (__builtin_mul_overflow(times, exponent, &both) || abs(both) > (1LL << 40))
+                    throw EvalError(Failure::TooLarge, "a number got far too large");
+                if (both) factor_node(parts[0], both, found);
+                return;
+            }
+            case 'b': {
+                const Num upper = whole(exact(parts[0])), lower = whole(exact(parts[1]));
+                if (lower.sign() < 0 || upper < lower) no_primes();
+                if (upper > Num(LARGEST_FACTORIAL)) break;
+                factor_factorial(upper.small(), times, found);
+                factor_factorial(lower.small(), -times, found);
+                return factor_factorial((upper - lower).small(), -times, found);
+            }
+            case 'p': {
+                const Num first = whole(exact(parts[0])), last = whole(exact(parts[1]));
+                Running<Exponents> &running = memory.exponents[&node];
+                running.go_on_or_start(node, indices, first, last, {});
+                Num &variable = indices[(size_t)node.number.small()];
+                const Num saved = variable;
+                for (variable = running.last + 1; variable <= last; variable = variable + 1) {
+                    Exponents next;  // so that an error leaves the total as it is
+                    factor_node(parts[2], 1, next);
+                    for (const auto &[p, e] : next) running.total[p] += e;
+                    running.last = variable;
+                }
+                variable = saved;
+                limits.tick(50 * (ll)running.total.size());
+                for (const auto &[p, e] : running.total) found[p] += e * times;
+                return;
+            }
+            case '1':
+            case '3': {  // the numerator or denominator
+                Exponents all;
+                factor_node(parts[0], 1, all);
+                for (const auto &[p, e] : all)
+                    if (e && (e > 0) == (node.kind == '1')) found[p] += abs(e) * times;
+                return;
+            }
+            case 'a': {
+                const ll m = small_count(whole(exact(parts[0])));
+                if (node.number == Num(2110)) {  // the product of the first m primes
+                    for (ll p : first_primes(m, limits)) found[p] += times;
+                    return;
+                }
+                for (ll p : primes_to(m)) {  // the least common multiple of 1, ..., m
+                    if (p > m) break;
+                    ll exponent = 0;
+                    for (ll rest = m; rest >= p; rest /= p) exponent++;
+                    limits.tick(50);
+                    found[p] += exponent * times;
+                }
+                return;
+            }
+            default: break;
+        }
+        const Fraction x = exact(node);
+        if (x.top.sign() <= 0) no_primes();
+        factor_number(x.top, times, found);
+        if (x.bottom != Num(1)) factor_number(x.bottom, -times, found);
+    }
+
+    // parts[1] for each prime that divides parts[0]: their sum, their product, or the largest or smallest of them
+    Fraction over_primes(const Node &node) {
+        Exponents factors;
+        factor_node(node.parts[0], 1, factors);
+        const array<Num, 3> saved{indices[PRIME_INDEX], indices[PRIME_INDEX + 1], indices[PRIME_INDEX + 2]};
+        Fraction total{node.kind == '5' ? 1 : 0};
+        bool all_small = true, is_first = true;
+        ll rank = 0;
+        for (const auto &[prime, exponent] : factors) {
+            if (exponent < 0) throw EvalError(Failure::Internal, "the formula needs the prime factors of a fraction");
+            if (exponent == 0) continue;
+            indices[PRIME_INDEX] = prime, indices[PRIME_INDEX + 1] = exponent, indices[PRIME_INDEX + 2] = ++rank;
+            const Fraction next = one_of_many(node.parts[1], all_small);
+            if (node.kind <= '5') include(total, next, node.kind == '4');
+            else if (is_first || (node.kind == '6' ? less(total, next) : less(next, total))) total = next;
+            is_first = false;
+        }
+        for (size_t i = 0; i < 3; i++) indices[PRIME_INDEX + i] = saved[i];
+        return total;
+    }
+
+    // The same if everything fits in 64 bits
+    optional<ll> small_over_primes(const Node &node) {
+        if (has_known_parts(node.parts[0])) return nullopt;  // that could be larger than its factors
+        const optional<ll> number = small(node.parts[0]);
+        if (!number || *number < 1) return nullopt;
+        const array<Num, 3> saved{indices[PRIME_INDEX], indices[PRIME_INDEX + 1], indices[PRIME_INDEX + 2]};
+        optional<ll> total = node.kind == '5' ? 1 : 0;
+        ll rank = 0;
+        for (const Factor &factor : factorize(*number, limits)) {
+            indices[PRIME_INDEX] = factor.prime, indices[PRIME_INDEX + 1] = factor.exponent, indices[PRIME_INDEX + 2] = ++rank;
+            const optional<ll> next = small(node.parts[1]);
+            ll result = 0;
+            if (!next) total = nullopt;
+            else if (node.kind == '4') total = __builtin_add_overflow(*total, *next, &result) ? nullopt : optional(result);
+            else if (node.kind == '5') total = __builtin_mul_overflow(*total, *next, &result) ? nullopt : optional(result);
+            else total = rank == 1 ? *next : node.kind == '6' ? max(*total, *next) : min(*total, *next);
+            if (!total) break;
+        }
+        for (size_t i = 0; i < 3; i++) indices[PRIME_INDEX + i] = saved[i];
         return total;
     }
 

@@ -2,6 +2,7 @@
 //
 // usage: test_prime_table [part] [parts]    runs every test, or only part 0, 1, ... of them
 
+#include <map>
 #include <set>
 
 #include "native/tools.hpp"
@@ -80,6 +81,20 @@ void test_sources() {
 
     check("terms A000045", {2, 3, 5, 13, 89, 233, 1597, 28657, 514229, 433494437, 2971215073});
     check("terms A000045; give k", {3, 4, 5, 7, 11, 13, 17, 23, 29, 43, 47, 83});
+    // a sequence that is only in a table, which may be read after this row
+    map<int, NativeSequence> in_tables;
+    const auto find = [&](int id) -> const NativeSequence * {
+        const auto found = in_tables.find(id);
+        return found == in_tables.end() ? find_native(id) : &found->second;
+    };
+    const NativeSequence primes_in_table = read_table_row("A999998,1,prime,,,,terms A999999", find);
+    CHECK_EQUAL(primes_in_table.sources.size(), 1u);
+    CHECK_EQUAL(primes_in_table.sources.at(0), 999999);
+    check_error([&] { primes_in_table.list(3, no_limits); }, "needs A999999");
+    in_tables[999999] = read_table_row("A999999,0,formula,,,,n^2+1", find);
+    const vector<Num> listed = primes_in_table.list(5, no_limits), expected{2, 5, 17, 37, 101};
+    CHECK(listed == expected);
+
     vector<Num> squares_beside;
     for (ll n = 1; n <= 40000; n++)
         if (const vector<ll> factors = prime_factors_of(n); prime(n) && prime_factors_of(n + 1).size() % 2) squares_beside.push_back(n);
@@ -138,6 +153,13 @@ void test_forms() {
         for (ll y = 0; y <= 60; y++)
             if (const ll value = x * x * x + 2 * y * y * y; value <= 200000 && prime(value)) cubes.insert(value);
     check("form nonneg 1 1 0 0 2", {cubes.begin(), cubes.end()});
+
+    set<ll> large_coefficient;
+    for (ll x = 0; x * x <= 200000; x++)
+        for (ll y = 0; x * x + 18480 * y * y <= 200000; y++)
+            if (const ll value = x * x + 18480 * y * y; prime(value)) large_coefficient.insert(value);
+    CHECK(large_coefficient.size() > 10);
+    check("form all 1 1 0 18480", {large_coefficient.begin(), large_coefficient.end()});
 
     // x^8 + y^8 passes 2^63 soon. All x and y up to 300, which is right up to 300^8, or 6.6 * 10^19
     set<BigInt> large;
@@ -272,7 +294,7 @@ void test_errors() {
              {"primes; order 2", "wrong number of values"}, {"primes; order 2 0", "above 0"}, {"primes; gaps 2 0", "at least 1"},
              {"values k^2", ""}, {"digits 10 0", "only the digit 0"}, {"digits 10 12", "too large"}, {"digits 10", "wrong number"},
              {"form some 1 1 0 1", "form needs"}, {"form all 1 1 1", "degree"}, {"terms A999999999", "A-number"},
-             {"terms A999999", "isn't native"}, {"primes; last 5; mod 4 1", "after give or last"}, {"primes; prime 2*q", ""}})
+             {"primes; last 5; mod 4 1", "after give or last"}, {"primes; prime 2*q", ""}})
         check_error([&] { search(text); }, message);
     check_error([] { search("primes", "conjectured"); }, "status");
 }
