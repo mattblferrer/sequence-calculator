@@ -952,7 +952,7 @@ static BigInt modulus_of(const Node &node) {
 
 SeriesMaker read_series(const string &text, ll term) {
     Node node = read_text(text);
-    if (has_other_variable(node)) throw runtime_error("there is a y in " + text);
+    if (has_other_variable(node)) throw runtime_error("cannot read the formula " + text);  // that is for read_series_in_two
     if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
