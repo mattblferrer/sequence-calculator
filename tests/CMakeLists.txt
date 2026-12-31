@@ -44,7 +44,7 @@ add_test_in_parts(number_table 10)
 add_test_in_parts(number_sequences 16)
 add_test_in_parts(prime_sequences 17)
 add_test_in_parts(value_sequences 15)
-add_test_in_parts(triangles 18)
+add_test_in_parts(triangles 19)
 add_test_in_parts(partitions 16)
 add_test_in_parts(walks 33)
 
@@ -101,6 +101,8 @@ add_test(NAME closed_forms COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangles.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_series.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+add_test(NAME oeis_triangle_pairs COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_pairs.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
