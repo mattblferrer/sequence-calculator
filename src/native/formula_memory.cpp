@@ -147,14 +147,36 @@ OtherTerms::Terms &OtherTerms::terms_of(int id) {
 
 const NativeSequence &OtherTerms::sequence(int id) { return *terms_of(id).sequence; }
 
+const Num *OtherTerms::Terms::known(ll place) const {
+    if (place < (ll)listed.size()) return &listed[(size_t)place];
+    if (place < (ll)near.size() && near[(size_t)place]) return &*near[(size_t)place];
+    if (others.empty()) return nullptr;
+    const auto found = others.find(place);
+    return found == others.end() ? nullptr : &found->second;
+}
+
+bool OtherTerms::small_terms(int id, const ll *indices, size_t count, ll *result, Limits &limits) {
+    Terms &terms = terms_of(id);
+    limits.tick(2 * (ll)count);
+    for (size_t i = 0; i < count; i++) {
+        const ll place = indices[i] - terms.sequence->offset;
+        const Num *known = place < 0 ? nullptr : terms.known(place);
+        terms.asked += known != nullptr;
+        const Num term = known ? Num() : at(id, indices[i], limits);
+        const Num &value = known ? *known : term;
+        if (!value.is_small() || value == Num(LLONG_MIN)) return false;
+        result[i] = value.small();
+    }
+    return true;
+}
+
 Num OtherTerms::at(int id, ll index, Limits &limits) {
     Terms &terms = terms_of(id);
     const NativeSequence &sequence = *terms.sequence;
     const ll place = index - sequence.offset;
     if (place < 0) throw EvalError(Failure::Internal, "it needs a term below the offset of another sequence");
     terms.asked++;
-    if (place < (ll)terms.listed.size()) return terms.listed[place];
-    if (auto found = terms.others.find(index); found != terms.others.end()) return found->second;
+    if (const Num *known = terms.known(place)) return *known;
     // A list of all terms is worth it once it was asked for many of them, or for a few if one alone takes as long.
     const bool worth_it = sequence.slow_alone ? terms.asked > 2 : terms.asked > 8 && place / 32 <= terms.asked;
     const ll cap = sequence.largest ? min(*sequence.largest, sequence.list_up_to) : sequence.list_up_to;
@@ -167,6 +189,14 @@ Num OtherTerms::at(int id, ll index, Limits &limits) {
             if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
         }
     }
-    if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
-    return terms.others[index] = compute_native(sequence, index, limits);
+    Num term = compute_native(sequence, index, limits);
+    if (place < min(MOST_NEAR, 16 * terms.asked + 1000)) {
+        if (place >= (ll)terms.near.size()) terms.near.resize((size_t)max(place + 1, min(MOST_NEAR, 2 * (ll)terms.near.size())));
+        terms.near[(size_t)place] = term;
+    }
+    else {
+        if (terms.others.size() > MOST_REMEMBERED) terms.others.clear();
+        terms.others[place] = term;
+    }
+    return term;
 }

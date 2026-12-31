@@ -59,7 +59,9 @@ add_library(engine STATIC
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
   src/native/reals.cpp
+  src/native/fractions.cpp
   src/native/formula_memory.cpp
+  src/native/formula_blocks.cpp
   src/native/formulas.cpp
   src/native/formula_table.cpp
   src/native/formula_functions.cpp

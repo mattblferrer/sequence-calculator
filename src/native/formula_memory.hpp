@@ -8,6 +8,18 @@
 
 #include "native/native.hpp"
 
+// x^y for y >= 0. Returns false if it doesn't fit in 64 bits.
+inline bool small_power(ll x, ll y, ll &result) {
+    if (y < 0) return false;
+    result = 1;
+    if (x == 0 || x == 1) return result = x || !y, true;
+    if (x == -1) return result = y % 2 ? -1 : 1, true;
+    if (y > 63) return false;
+    for (ll i = 0; i < y; i++)
+        if (__builtin_mul_overflow(result, x, &result)) return false;
+    return true;
+}
+
 class LastFactorial {
 public:
     Num at(const Num &n, Limits &limits);  // n!
@@ -55,15 +67,23 @@ class OtherTerms {
 public:
     explicit OtherTerms(FindSequence find = find_native): find(std::move(find)) {}
     Num at(int id, ll index, Limits &limits);
+    // The terms for all of these indices. Returns false if one of them doesn't fit in 64 bits.
+    bool small_terms(int id, const ll *indices, size_t count, ll *result, Limits &limits);
     const NativeSequence &sequence(int id);  // throws if it isn't native
 
 private:
-    static constexpr size_t MOST_REMEMBERED = 200000;  // terms of one sequence, besides the list
+    static constexpr size_t MOST_REMEMBERED = 200000;  // of the terms in a map
+    static constexpr ll MOST_NEAR = 1 << 20;           // of those in an array, 32 MB
     struct Terms {
         const NativeSequence *sequence = nullptr;
         ll asked = 0;
         vector<Num> listed;  // from the offset on
+        // Without a list: the terms from the offset on that were asked for, if they are close enough to each other for an
+        // array, and the others
+        vector<optional<Num>> near;
         map<ll, Num> others;
+
+        const Num *known(ll place) const;  // or a nullptr
     };
     Terms &terms_of(int id);
 
