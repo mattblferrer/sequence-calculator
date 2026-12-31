@@ -45,6 +45,7 @@ add_library(engine STATIC
   src/native/big_primes.cpp
   src/native/prime_table.cpp
   src/native/search_parts.cpp
+  src/native/column_formulas.cpp
   src/native/prime_sequences.cpp
   src/native/multiplicative.cpp
   src/native/multiplicative_formulas.cpp
