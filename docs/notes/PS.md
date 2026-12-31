@@ -1,5 +1,19 @@
 # Primes with a property (PS)
 
+## Commands
+
+The table of searches for primes, such as the primes p where 2p + 1 is also prime, for one batch, a list, or `PS` for
+the whole family. It uses `fit_search` from the same folder as `seqcalc`. If a run of the family is interrupted, the
+same command goes on where it stopped, as for power series. `src/native/prime_table.cpp` explains how a search is
+written:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata PS-1
+python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\check_native PS-1    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **PS-1: 94 of the 100 are native.** 10 were already there. Of the 84 new ones, 64 are a line of text in the table
   (`kind = "prime"`, 2.4 KB), and 20 have an algorithm of their own in `prime_sequences.cpp`. All published terms match.
 - **A search is a source, conditions, and sometimes a formula for the term,** such as

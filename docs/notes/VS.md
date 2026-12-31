@@ -1,5 +1,18 @@
 # Least and largest (VS)
 
+## Commands
+
+The table of least and largest numbers, such as the least prime power >= n or the least k with exactly n divisors, for
+one batch, a list, or `VS` for the whole family. VS-1 takes 10 seconds. `src/native/value_table.cpp` explains how a
+search is written:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata VS-1
+python scripts/values.py path\to\oeisdata build\native\seqcalc build\native\check_native VS-1    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **VS-1: 56 of the 99 are native.** A003418 was already there. Of the 55 new ones, 34 are a line of text in the table
   (3.1 KB), and 21 have an algorithm of their own in `value_sequences.cpp`. All published terms match, except for two in the
   b-file of A003102, which are wrong (D39).
