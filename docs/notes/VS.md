@@ -15,8 +15,8 @@
   | a formula (kind `formula`), also with earlier terms | 23 | A003558 to A003567, the suborder of b mod b n + 1, from `least(...)`, and A002938 the distance from n^3 to the nearest square |
 
   `first` goes through k once and gives all terms up to n. The others search for each n alone, as far as n = 100,000.
-- **`formulas.cpp` has three new functions for these:** `powmod(x,e,m)`, `order(x,m)`, which is 0 when x and m have a
-  common factor, and `issquare(x)`. `pow_mod` and `order_of` moved to `tools.hpp`, as `digit_tools` and `prime_table`
+- **`formulas.cpp` has two new functions for these:** `powmod(x,e,m)` and `issquare(x)`. `order(x,m)` came with FF: it is an
+  error when x and m have a common factor, so a search where that can happen needs `if(gcd(x,m)=1,...)` around it. `pow_mod` and `order_of` moved to `tools.hpp`, as `digit_tools` and `prime_table`
   had one each.
 - **`scripts/oeis_values.py` reads the names,** and `values.py` writes the first search that gives every published term.
   In VS-1, it reads none of the names that pass: all 34 rows are in `BY_HAND`

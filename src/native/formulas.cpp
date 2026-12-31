@@ -13,12 +13,18 @@
 //   sumprimes(x,y), prodprimes(x,y)     y for each prime p that divides x >= 1, where p^e is the highest power of p in it, and
 //                                       p is the r-th of these primes. For example, sumprimes(n,p*e) is A001414(n)
 //   maxprimes(x,y), minprimes(x,y)      the largest and the smallest of these y, or 0 for x = 1
+//   maxdiv(k,n,y), mindiv(k,n,y)        the same for each divisor k of n >= 1
+//   gcdof(k=1,n,y), lcmof(k=1,n,y)      the greatest common divisor and the least common multiple of y for k from 1 to n
+//   gcddiv(k,n,y), lcmdiv(k,n,y)        the same for each divisor k of n, and gcdprimes(x,y) and lcmprimes(x,y) for each
+//                                       prime in x. The gcd of no numbers is 0, and their lcm is 1
+//   sumtotient(k,x,y)                   the sum of y for each k with phi(k) = x, so sumtotient(k,n,1) is A014197(n)
+//   maxtotient(k,x,y), mintotient(k,x,y)      the largest and the smallest of these y, or 0 if there is no such k
+//   order(x,m)                          the multiplicative order of x mod m, for coprime x and m
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   numerator(x), denominator(x)        of a fraction in lowest terms
 //   A000040(n)                          a term of a sequence that is native itself
 //   gcd(x,y), max(x,y), min(x,y), xor(x,y), bitor(x,y), bitand(x,y)
 //   powmod(x,e,m)                       x^e mod m, in [0, m), for e >= 0 and 1 <= m < 2^63
-//   order(x,m)                          the least e >= 1 with x^e = 1 mod m, or 0 if x and m >= 1 have a common factor
 //   issquare(x)                         1 if x is the square of a whole number, otherwise 0
 //   concat(x,y)                         the decimal digits of x, and then those of y
 //   rebase(x,b,c)                       the digits of x in base b, read in base c
@@ -36,6 +42,8 @@
 //   complement(m)                       the m-th number of 1, 2, 3, ... that isn't in an increasing sequence
 //   ways(x,i<=j,y)                      for how many earlier i <= j the value y is x, such as a(i)*a(j)-1. Up to 4
 //                                       indices, with < or <= between them, or : for any order
+// x^y%m doesn't calculate x^y if x, y and m fit in 64 bits.
+//
 // The x of sumprimes can be a large product, power, factorial or binomial coefficient, such as (2*n)!/n!: its primes come
 // from those of its parts. If its value has to be factored, it may only have one prime above 10^5 or so, or two below 2^63.
 //
@@ -56,6 +64,7 @@
 #include <sstream>
 #include <unordered_map>
 
+#include "native/digit_tools.hpp"
 #include "native/expressions.hpp"
 #include "native/formula_memory.hpp"
 #include "native/reals.hpp"
@@ -76,7 +85,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
         {"numerator(", '1'},     {"denominator(", '3'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"},
-        {"powmod(", '8', ",,"},  {"order(", '9', ","},     {"issquare(", '_'}};
+        {"order(", '`', ","},    {"powmod(", '@', ",,"},   {"issquare(", '\\'}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -213,7 +222,7 @@ bool has_real(const Node &node) {  // anywhere
 constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 
 // the kinds that Evaluation::small() calculates from the values of all their parts
-const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD289_";
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\";
 
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
@@ -285,7 +294,7 @@ private:
 // functions such as used(x), whose values change when there are more terms
 bool needs_all_terms(const Node &node) { return string("#hyjHo").find(node.kind) != string::npos; }
 
-bool is_over_primes(const Node &node) { return node.kind >= '4' && node.kind <= '7'; }
+bool is_over_primes(const Node &node) { return node.kind >= '4' && node.kind <= '9'; }
 
 constexpr int NEW_TERMS = 1 << 30;  // for a value that isn't the same anymore when there are more terms
 
@@ -294,7 +303,7 @@ int indices_in(const Node &node) {
     if (node.kind == 'v') return 1 << node.number.small();
     int found = needs_all_terms(node) ? NEW_TERMS : 0;
     if (is_over_primes(node)) return indices_in(node.parts[0]) | (indices_in(node.parts[1]) & ~(7 << PRIME_INDEX));
-    const bool has_own = string("up|:;.][Wwk").find(node.kind) != string::npos;  // an index for the last part
+    const bool has_own = string("up|:;.][Wwk{}()>?_\"'").find(node.kind) != string::npos;  // an index for the last part
     for (size_t i = 0; i < node.parts.size(); i++) {
         const int inside = indices_in(node.parts[i]);
         found |= has_own && i + 1 == node.parts.size() ? inside & ~(1 << node.number.small()) : inside;
@@ -382,12 +391,23 @@ struct Evaluation {
         switch (node.kind) {
             case 'u':
             case 'p': return sum_or_product(node);
+            case '{':
+            case '}': return common_of_range(node);
             case '|':
-            case ':': return over_divisors(node);
+            case ':':
+            case '(':
+            case ')':
+            case '>':
+            case '?': return over_divisors(node);
+            case '_':
+            case '"':
+            case '\'': return over_totients(node);
             case '4':
             case '5':
             case '6':
-            case '7': return over_primes(node);
+            case '7':
+            case '8':
+            case '9': return over_primes(node);
             case ';':
             case '.': return over_digits(node);
             case ']':
@@ -411,6 +431,9 @@ struct Evaluation {
             case 'U': return {floor_of(node)};
             case 'a': return {memory.others.at((int)node.number.small(), small_whole(exact(parts[0])), limits)};
             case 'T': return {earlier_term(small_whole(exact(parts[0])))};
+            case '%':
+                if (const optional<ll> rest = power_mod(node)) return {*rest};
+                break;
             default: break;
         }
         array<Fraction, 3> x;  // none of the others has more
@@ -462,10 +485,15 @@ struct Evaluation {
             case '<': return {less(x[0], x[1]) ? 1 : 0};
             case '=': return {x[0].top.sign() == x[1].top.sign() && !less(x[0], x[1]) && !less(x[1], x[0]) ? 1 : 0};
             case 'i': {
-                const Num value = whole(x[0]);
-                if (!value.is_small()) throw EvalError(Failure::TooLarge, "the number is too large for the test for primes");
-                limits.tick(500);
-                return {value > Num(1) && is_prime(value.small()) ? 1 : 0};
+                if (x[0].bottom != Num(1)) return {0};  // a fraction isn't a prime
+                const Num &value = x[0].top;
+                if (value.is_small()) {
+                    limits.tick(500);
+                    return {value > Num(1) && is_prime(value.small()) ? 1 : 0};
+                }
+                const Primality found = value.sign() < 0 ? Primality::Composite : primality(value, limits);
+                if (found == Primality::Probable) throw EvalError(Failure::TooLarge, "the number is too large to prove that it is prime");
+                return {found == Primality::Prime ? 1 : 0};
             }
             case 'G': return {gcd_of(whole(x[0]).abs(), whole(x[1]).abs())};
             case 'M': return less(x[0], x[1]) ? x[1] : x[0];
@@ -473,11 +501,16 @@ struct Evaluation {
             case 'E':
             case 'V':
             case 'n': return {bitwise(node.kind, whole(x[0]), whole(x[1]))};
+            case '`': {
+                const ll modulus = small_whole(x[1]);
+                if (modulus < 1) throw EvalError(Failure::Internal, "an order needs a modulus of at least 1");
+                const Num base = whole(x[0]) % Num(modulus);
+                return {order(base.small(), modulus)};
+            }
             case 'J': return {concatenated(whole(x[0]), whole(x[1]))};
             case '2': return {earlier_entry(small_whole(x[0]), small_whole(x[1]))};
-            case '8': return {modular_power(whole(x[0]), whole(x[1]), whole(x[2]))};
-            case '9': return {modular_order(whole(x[0]), whole(x[1]))};
-            case '_': {
+            case '@': return {modular_power(whole(x[0]), whole(x[1]), whole(x[2]))};
+            case '\\': {
                 if (x[0].bottom != Num(1) || x[0].top.sign() < 0) return {0};
                 if (x[0].top.is_small()) return {is_square(x[0].top.small())};
                 const BigInt root = big_root(x[0].top.to_big(), 2, limits);
@@ -535,7 +568,12 @@ struct Evaluation {
             case '4':
             case '5':
             case '6':
-            case '7': return small_over_primes(node);
+            case '7':
+            case '8':
+            case '9': return small_over_primes(node);
+            case '%':
+                if (const optional<ll> rest = power_mod(node)) return rest;
+                break;
             default: break;
         }
         if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
@@ -566,6 +604,7 @@ struct Evaluation {
             case 'G': return gcd(x[0], x[1]);
             case 'M': return max(x[0], x[1]);
             case 'm': return min(x[0], x[1]);
+            case '`': return x[1] < 1 ? nullopt : optional(order(x[0] % x[1], x[1]));
             case 'E':
             case 'V':
             case 'n': return x[0] < 0 || x[1] < 0 ? nullopt : optional(bitwise(node.kind, x[0], x[1]));
@@ -579,9 +618,8 @@ struct Evaluation {
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case '2': return as_small(earlier_entry(x[0], x[1]));
-            case '8': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
-            case '9': return x[1] < 1 ? nullopt : optional(modular_order(x[0], x[1]).small());
-            case '_': return x[0] >= 0 && is_square(x[0]);
+            case '@': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
+            case '\\': return x[0] >= 0 && is_square(x[0]);
             case 'D':
                 if (x[0] < 0 || x[1] < 2) return nullopt;
                 for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
@@ -607,6 +645,25 @@ struct Evaluation {
         return times(a.top, b.bottom, limits) < times(b.top, a.bottom, limits);
     }
 
+    // x^y mod m without x^y, if all three fit in 64 bits. Nothing if they don't, or if the node is something else
+    optional<ll> power_mod(const Node &node) {
+        const Node &power = node.parts[0];
+        if (power.kind != '^') return nullopt;
+        const optional<ll> modulus = small(node.parts[1]);
+        if (!modulus || *modulus < 1) return nullopt;
+        const optional<ll> base = small(power.parts[0]), exponent = small(power.parts[1]);
+        if (!base || !exponent || *exponent < 0) return nullopt;
+        limits.tick(500);
+        return digit_tools::pow_mod(*base % *modulus + (*base < 0 ? *modulus : 0), *exponent, *modulus);
+    }
+
+    ll order(ll base, ll modulus) {
+        if (base < 0) base += modulus;
+        limits.tick(1000);
+        if (gcd(base, modulus) != 1) throw EvalError(Failure::Internal, "only a number that is coprime to the modulus has an order");
+        return digit_tools::order_of(base, modulus, limits);
+    }
+
     Num gcd_of(const Num &a, const Num &b) {
         if (a.is_small() && b.is_small()) return gcd(a.small(), b.small());
         return big_gcd(a.to_big(), b.to_big(), limits);
@@ -630,15 +687,6 @@ struct Evaluation {
         limits.tick(4 * 64);
         tick_divide(x, modulus, limits);
         return pow_mod((x % modulus).small(), exponent.small(), m);
-    }
-
-    Num modular_order(const Num &x, const Num &modulus) {
-        const ll m = small_modulus(modulus);
-        tick_divide(x, modulus, limits);
-        const ll rest = ((x % modulus).small() % m + m) % m;
-        if (gcd(rest, m) != 1) return 0;
-        limits.tick(2000);
-        return order_of(rest, m, limits);
     }
 
     static ll bitwise(char kind, ll a, ll b) { return kind == 'E' ? a ^ b : kind == 'V' ? a | b : a & b; }
@@ -880,13 +928,114 @@ struct Evaluation {
         return *best;
     }
 
-    // a sum or product of parts[1] over the divisors of parts[0]
+    // the gcd or lcm of the total and the next number
+    Num common_with(const Num &total, const Num &next, bool is_gcd) {
+        const Num a = total.abs(), b = next.abs();
+        if (is_gcd) return gcd_of(a, b);
+        if (a.is_zero() || b.is_zero()) return 0;
+        const Num common = gcd_of(a, b);
+        if (common == b) return a;
+        tick_divide(b, common, limits);
+        return times(a, b / common, limits);
+    }
+
+    // the gcd or lcm of parts[2] for an index from parts[0] to parts[1]
+    Fraction common_of_range(const Node &node) {
+        const bool is_gcd = node.kind == '{';
+        const Num first = whole(exact(node.parts[0])), last = whole(exact(node.parts[1]));
+        Running<Fraction> &running = memory.totals[&node];
+        running.go_on_or_start(node, indices, first, last, {is_gcd ? 0 : 1});
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable;
+        bool all_small = true;
+        for (variable = running.last + 1; variable <= last; variable = variable + 1) {
+            running.total = {common_with(running.total.top, whole(one_of_many(node.parts[2], all_small)), is_gcd)};
+            running.last = variable;
+        }
+        variable = saved;
+        return running.total;
+    }
+
+    // Adds the next value to the total of an operator, where "kinds" has the characters for a sum, a product, the largest and
+    // the smallest value, a gcd and an lcm, in this order
+    void fold(Fraction &total, const Fraction &next, char kind, const string &kinds, bool is_first) {
+        switch (kinds.find(kind)) {
+            case 0: return include(total, next, true);
+            case 1: return include(total, next, false);
+            case 2: if (is_first || less(total, next)) total = next; return;
+            case 3: if (is_first || less(next, total)) total = next; return;
+            default: total = {common_with(total.top, whole(next), kind == kinds[4])};
+        }
+    }
+
+    static Fraction start_of(char kind, const string &kinds) { return {kind == kinds[1] || kind == kinds[5] ? 1 : 0}; }
+
+    // all k with phi(k) = value, in increasing order
+    vector<ll> with_totient(ll value) {
+        if (value < 1) return {};
+        vector<ll> primes, found;  // the primes that can divide k: p - 1 divides the value
+        for (ll divisor : divisors_of(value)) {
+            limits.tick(500);
+            if (is_prime(divisor + 1)) primes.push_back(divisor + 1);
+        }
+        const function<void(size_t, ll, ll)> choose = [&](size_t count, ll left, ll k) {  // with the first "count" primes
+            limits.tick(20 + 5 * (ll)count);
+            if (left == 1) found.push_back(k);
+            for (size_t i = count; i-- > 0;) {
+                const ll p = primes[i];
+                if (left % (p - 1)) continue;
+                ll rest = left / (p - 1), next = k;
+                while (true) {
+                    if (__builtin_mul_overflow(next, p, &next)) throw EvalError(Failure::TooLarge, "a number got far too large");
+                    choose(i, rest, next);
+                    if (rest % p) break;
+                    rest /= p;
+                }
+            }
+        };
+        choose(primes.size(), value, 1);
+        sort(found.begin(), found.end());
+        return found;
+    }
+
+    // the sum, largest or smallest value of parts[1] over the k with phi(k) = parts[0]
+    Fraction over_totients(const Node &node) {
+        const string kinds = "_ \"'  ";
+        const Num value = whole(exact(node.parts[0]));
+        if (!value.is_small()) throw EvalError(Failure::TooLarge, "a number got far too large");
+        const vector<ll> all = with_totient(value.small());
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable;
+        Fraction total = start_of(node.kind, kinds);
+        bool all_small = true, is_first = true;
+        for (ll k : all) {
+            variable = k;
+            fold(total, one_of_many(node.parts[1], all_small), node.kind, kinds, is_first);
+            is_first = false;
+        }
+        variable = saved;
+        return total;
+    }
+
+    // a sum, product, largest or smallest value, gcd or lcm of parts[1] over the divisors of parts[0]
     Fraction over_divisors(const Node &node) {
-        const bool is_sum = node.kind == '|';
+        const string kinds = "|:>?()";
         Num &variable = indices[node.number.small()];
         const Num saved = variable;
         const ll number = small_whole(exact(node.parts[0]));
         if (number < 1) throw EvalError(Failure::Internal, "the formula needs the divisors of a number below 1");
+        Fraction total = start_of(node.kind, kinds);
+        bool all_small = true, is_first = true;
+        for (ll divisor : divisors_of(number)) {
+            variable = divisor;
+            fold(total, one_of_many(node.parts[1], all_small), node.kind, kinds, is_first);
+            is_first = false;
+        }
+        variable = saved;
+        return total;
+    }
+
+    vector<ll> divisors_of(ll number) {  // in increasing order
         vector<ll> divisors{1};
         for (const Factor &factor : factorize(number, limits)) {
             const size_t before = divisors.size();
@@ -897,13 +1046,7 @@ struct Evaluation {
             }
         }
         sort(divisors.begin(), divisors.end());
-        Fraction total{is_sum ? 0 : 1};
-        for (ll divisor : divisors) {
-            variable = divisor;
-            include(total, exact(node.parts[1]), is_sum);
-        }
-        variable = saved;
-        return total;
+        return divisors;
     }
 
     // ---- the primes that divide a number ----
@@ -1041,21 +1184,20 @@ struct Evaluation {
         if (x.bottom != Num(1)) factor_number(x.bottom, -times, found);
     }
 
-    // parts[1] for each prime that divides parts[0]: their sum, their product, or the largest or smallest of them
+    // parts[1] for each prime that divides parts[0]: their sum, product, gcd or lcm, or the largest or smallest of them
     Fraction over_primes(const Node &node) {
+        const string kinds = "456789";
         Exponents factors;
         factor_node(node.parts[0], 1, factors);
         const array<Num, 3> saved{indices[PRIME_INDEX], indices[PRIME_INDEX + 1], indices[PRIME_INDEX + 2]};
-        Fraction total{node.kind == '5' ? 1 : 0};
+        Fraction total = start_of(node.kind, kinds);
         bool all_small = true, is_first = true;
         ll rank = 0;
         for (const auto &[prime, exponent] : factors) {
             if (exponent < 0) throw EvalError(Failure::Internal, "the formula needs the prime factors of a fraction");
             if (exponent == 0) continue;
             indices[PRIME_INDEX] = prime, indices[PRIME_INDEX + 1] = exponent, indices[PRIME_INDEX + 2] = ++rank;
-            const Fraction next = one_of_many(node.parts[1], all_small);
-            if (node.kind <= '5') include(total, next, node.kind == '4');
-            else if (is_first || (node.kind == '6' ? less(total, next) : less(next, total))) total = next;
+            fold(total, one_of_many(node.parts[1], all_small), node.kind, kinds, is_first);
             is_first = false;
         }
         for (size_t i = 0; i < 3; i++) indices[PRIME_INDEX + i] = saved[i];
@@ -1068,7 +1210,7 @@ struct Evaluation {
         const optional<ll> number = small(node.parts[0]);
         if (!number || *number < 1) return nullopt;
         const array<Num, 3> saved{indices[PRIME_INDEX], indices[PRIME_INDEX + 1], indices[PRIME_INDEX + 2]};
-        optional<ll> total = node.kind == '5' ? 1 : 0;
+        optional<ll> total = node.kind == '5' || node.kind == '9' ? 1 : 0;
         ll rank = 0;
         for (const Factor &factor : factorize(*number, limits)) {
             indices[PRIME_INDEX] = factor.prime, indices[PRIME_INDEX + 1] = factor.exponent, indices[PRIME_INDEX + 2] = ++rank;
@@ -1077,6 +1219,12 @@ struct Evaluation {
             if (!next) total = nullopt;
             else if (node.kind == '4') total = __builtin_add_overflow(*total, *next, &result) ? nullopt : optional(result);
             else if (node.kind == '5') total = __builtin_mul_overflow(*total, *next, &result) ? nullopt : optional(result);
+            else if (*next == LLONG_MIN) total = nullopt;
+            else if (node.kind == '8') total = gcd(*total, *next);
+            else if (node.kind == '9') {
+                const ll common = gcd(*total, *next);  // never 0: the total starts at 1, and stays 0 once it is
+                total = !*next || !*total ? optional<ll>(0) : __builtin_mul_overflow(*total, abs(*next) / common, &result) ? nullopt : optional(result);
+            }
             else total = rank == 1 ? *next : node.kind == '6' ? max(*total, *next) : min(*total, *next);
             if (!total) break;
         }
