@@ -71,6 +71,8 @@ add_library(engine STATIC
   src/native/strip_paths.cpp
   src/native/self_avoiding_walks.cpp
   src/native/walk_sequences.cpp
+  src/native/grids.cpp
+  src/native/grid_rules.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
   src/native/digit_patterns.cpp

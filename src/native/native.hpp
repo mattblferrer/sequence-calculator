@@ -162,6 +162,9 @@ NativeSequence read_partition(const TableRow &row);
 // walks.cpp, the family WL: walks on a lattice with a given set of steps, such as "steps=1 0 -1;region=x>=0;end=x=0"
 NativeSequence read_walk(const TableRow &row);
 
+// grids.cpp, the family GT: arrays with a condition around each element, "rows=n;columns=3;values=0..1;each=count(h+v:y=x)<2"
+NativeSequence read_grid(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
