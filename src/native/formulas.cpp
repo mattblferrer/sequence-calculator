@@ -24,6 +24,8 @@
 //   numerator(x), denominator(x)        of a fraction in lowest terms
 //   A000040(n)                          a term of a sequence that is native itself
 //   gcd(x,y), max(x,y), min(x,y), xor(x,y), bitor(x,y), bitand(x,y)
+//   powmod(x,e,m)                       x^e mod m, in [0, m), for e >= 0 and 1 <= m < 2^63
+//   issquare(x)                         1 if x is the square of a whole number, otherwise 0
 //   concat(x,y)                         the decimal digits of x, and then those of y
 //   rebase(x,b,c)                       the digits of x in base b, read in base c
 //   sumdigits(k,x,b,y), proddigits(k,x,b,y)      y for each digit k of x in base b
@@ -83,7 +85,7 @@ const vector<FunctionName> FORMULA_FUNCTIONS = [] {
         {"count(", '#'},         {"used(", 'h'},          {"last(", 'y'},          {"before(", 'j'},         {"complement(", 'H'},   {"gcd(", 'G', ","},
         {"max(", 'M', ","},      {"min(", 'm', ","},      {"xor(", 'E', ","},     {"bitor(", 'V', ","},   {"bitand(", 'n', ","},
         {"numerator(", '1'},     {"denominator(", '3'},    {"concat(", 'J', ","},   {"rebase(", 'd', ",,"},
-        {"order(", '`', ","}};
+        {"order(", '`', ","},    {"powmod(", '@', ",,"},   {"issquare(", '\\'}};
     all.insert(all.end(), more.begin(), more.end());
     return all;
 }();
@@ -220,7 +222,7 @@ bool has_real(const Node &node) {  // anywhere
 constexpr ll NODE_WORK = 20, SMALL_NODE_WORK = 4, REAL_NODE_WORK = 100;
 
 // the kinds that Evaluation::small() calculates from the values of all their parts
-const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2`";
+const string WITH_SMALL = "+-*/%^<=~BgNGMmEVnihjy#TaD2`@\\";
 
 constexpr size_t MOST_WAYS = 10000000;      // different values in ways(), about 500 MB
 
@@ -434,7 +436,7 @@ struct Evaluation {
                 break;
             default: break;
         }
-        array<Fraction, 2> x;  // none of the others has more
+        array<Fraction, 3> x;  // none of the others has more
         for (size_t i = 0; i < parts.size(); i++) x[i] = exact(parts[i]);
         switch (node.kind) {
             case '0': return {node.number};
@@ -507,6 +509,13 @@ struct Evaluation {
             }
             case 'J': return {concatenated(whole(x[0]), whole(x[1]))};
             case '2': return {earlier_entry(small_whole(x[0]), small_whole(x[1]))};
+            case '@': return {modular_power(whole(x[0]), whole(x[1]), whole(x[2]))};
+            case '\\': {
+                if (x[0].bottom != Num(1) || x[0].top.sign() < 0) return {0};
+                if (x[0].top.is_small()) return {is_square(x[0].top.small())};
+                const BigInt root = big_root(x[0].top.to_big(), 2, limits);
+                return {Num(big_mul(root, root, limits)) == x[0].top ? 1 : 0};
+            }
             case 'D': {
                 const Num value = whole(x[0]), base = whole(x[1]);
                 if (value.sign() < 0 || base < Num(2)) throw EvalError(Failure::Internal, "digitsum needs n >= 0, b >= 2");
@@ -568,7 +577,7 @@ struct Evaluation {
             default: break;
         }
         if (WITH_SMALL.find(node.kind) == string::npos) return nullopt;
-        array<ll, 2> x{};
+        array<ll, 3> x{};
         for (size_t i = 0; i < parts.size(); i++) {
             const optional<ll> value = small(parts[i]);
             if (!value || *value == LLONG_MIN) return nullopt;  // so that -x and abs(x) fit
@@ -609,6 +618,8 @@ struct Evaluation {
                 return as_small((*earlier)[(size_t)(x[0] - offset)]);
             case 'a': return as_small(memory.others.at((int)node.number.small(), x[0], limits));
             case '2': return as_small(earlier_entry(x[0], x[1]));
+            case '@': return x[1] < 0 || x[2] < 1 ? nullopt : optional(modular_power(x[0], x[1], x[2]).small());
+            case '\\': return x[0] >= 0 && is_square(x[0]);
             case 'D':
                 if (x[0] < 0 || x[1] < 2) return nullopt;
                 for (result = 0; x[0]; x[0] /= x[1]) result += x[0] % x[1];
@@ -656,6 +667,26 @@ struct Evaluation {
     Num gcd_of(const Num &a, const Num &b) {
         if (a.is_small() && b.is_small()) return gcd(a.small(), b.small());
         return big_gcd(a.to_big(), b.to_big(), limits);
+    }
+
+    static bool is_square(ll x) {
+        const ll root = x < 0 ? -1 : isqrt(x);
+        return root >= 0 && root * root == x;
+    }
+
+    static ll small_modulus(const Num &m) {
+        if (m.sign() <= 0) throw EvalError(Failure::Internal, "the modulus has to be at least 1");
+        if (!m.is_small()) throw EvalError(Failure::TooLarge, "the modulus is too large");
+        return m.small();
+    }
+
+    Num modular_power(const Num &x, const Num &exponent, const Num &modulus) {
+        const ll m = small_modulus(modulus);
+        if (exponent.sign() < 0) throw EvalError(Failure::Internal, "powmod needs an exponent >= 0");
+        if (!exponent.is_small()) throw EvalError(Failure::TooLarge, "the exponent is too large");
+        limits.tick(4 * 64);
+        tick_divide(x, modulus, limits);
+        return pow_mod((x % modulus).small(), exponent.small(), m);
     }
 
     static ll bitwise(char kind, ll a, ll b) { return kind == 'E' ? a ^ b : kind == 'V' ? a | b : a & b; }

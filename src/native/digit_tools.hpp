@@ -17,9 +17,8 @@ Num written_in_base(const Num &x, ll base, Limits &limits);
 Num decimal_digit_sum(const Num &x, Limits &limits);
 Num written_backward(const Num &x, Limits &limits);
 
-ll pow_mod(ll base, ll exponent, ll modulus);
-// the multiplicative order of the base mod m, if they are coprime: the least k >= 1 with base^k = 1 (mod m)
-ll order_of(ll base, ll m, Limits &limits);
+using ::order_of;  // in tools.hpp
+using ::pow_mod;
 
 // The terms from a(offset) = start to a(last), where a(k + 1) = step(a(k), k)
 ComputeAll iterate(ll offset, string start, string (*step)(const string &, ll k, Limits &limits));

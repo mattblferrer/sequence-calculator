@@ -1,5 +1,17 @@
 # Cellular automata (CA)
 
+## Commands
+
+The table of cellular automata (1D elementary, 2D 5-neighbor outer totalistic, and 2D OddRule) comes from the clone of
+`oeisdata`, for the whole family at once. It takes under a minute:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata CA
+python scripts/automata.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **CA-1: 92 of the 99 are native.** All 582,524 published terms match except one, and almost all are in 51 b-files.
   `check_native` takes 5 seconds for them. The batch is a mix, because it has the oldest entries:
   - **`elementary_automata.cpp`, 72:** rows of cells from a single ON cell. One class runs any of the 256 rules, 64 cells at

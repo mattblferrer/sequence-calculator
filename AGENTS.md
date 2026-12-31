@@ -221,140 +221,9 @@ from oeis.org:
 python scripts/fetch_bfiles.py path\to\oeisdata LR-1          # or a family, MU, or a list, A000009,A000031. Without any: all native ones
 ```
 
-The tables of linear recurrences also come from that clone. Get the b-files of all these batches first, because they
-show where a recurrence starts to hold:
-
-```powershell
-python scripts/recurrences.py path\to\oeisdata LR-1           # batches up to this one, writes web/data/tables/
-```
-
-The table of multiplicative functions comes from there too, for the whole family at once. It takes 3 minutes, leaves the
-lines of other tables alone, and prints which sequences are in it, for `check_native` and `families.py` below:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata MU
-python scripts/multiplicative.py path\to\oeisdata build\native\fit_multiplicative    # writes web/data/tables/
-```
-
-To try it without changing `web/data`, copy `web/data/tables` to a folder `trial\tables`, add that at the end of the last
-command, and check it with `check_native --tables trial --only ...`.
-
-The tables of power series too. Get the b-files of the batch first:
-
-```powershell
-python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2      # one batch, A002288,A007332, or SR for all; writes web/data/tables/
-python scripts/power_series.py path\to\oeisdata build\native\fit_series SR-2 build\trial\tables    # a trial, in another folder
-build\native\check_native --tables build\trial --only A001908,A001934                       # the script prints the whole list
-```
-
-The whole family takes about 3 hours. If that is interrupted, the same command goes on where it stopped: long runs keep
-their results in `reference/fitted/`. A `fit_series` that was built from other code starts over.
-
-The table of formulas for a(n), such as `binomial(2*n,n)/(n+1)`, for one batch or with `FM` for all of them. All of them take
-2.5 hours:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata FM-2
-python scripts/formulas.py path\to\oeisdata build\native\fit_formula FM-2    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-The same script makes the rows of RC, where the formulas can also have earlier terms, such as `n*a(n-1)+1`, and rules in
-words, such as "smallest number not yet used that ...". The whole family takes about an hour. If a run of a family is
-interrupted, the same command goes on where it stopped, as for power series.
-
-And those of FF, which also come from the PARI and Mathematica programs in the entries. `scripts/oeis_pari.py` and
-`scripts/oeis_mathematica.py` translate these into formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of
-n, and never run them. The whole family takes a bit over an hour, and goes on where it stopped too:
-
-```powershell
-python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
-```
-
-The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and generating
-functions, in one variable for their rows and columns or in two for all of T(n,k), for one batch, a list, or `TR` for the whole family. An interrupted run goes on where it stopped, as for power series:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata TR
-python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-After calculations got faster, this looks for a larger n for the formulas in the table, without a new fit. It takes about
-45 minutes:
-
-```powershell
-python scripts/formulas.py --largest build\native\fit_formula
-```
-
-The table of constants, such as `2*pi/sqrt(3)`, comes from there too, for the whole family at once. It takes 7 minutes,
-almost all of it to compare digits:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata CD
-python scripts/constants.py path\to\oeisdata build\native\fit_constants    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-Continued fractions, such as that of pi, and their convergents use the same expressions. One batch at a time, a list, or `CF`
-for the whole family:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata CF-1
-python scripts/continued_fractions.py path\to\oeisdata build\native\fit_constants CF-1    # writes web/data/tables/
-```
-
-The Engel, Pierce and Egyptian expansions in CD come from the same script, with `expansions` in place of the batch.
-
-The table of cellular automata (1D elementary, 2D 5-neighbor outer totalistic, and 2D OddRule) comes from there too, for
-the whole family at once. It takes under a minute:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata CA
-python scripts/automata.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-The table of digit functions (`circular`, `map`, `iter`, `pal`, `pow_first`, `concat`, `filter`, `comp`, `frac_base`,
-`digitwise`) comes from there too, for the whole family at once. It takes about 4 minutes:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata DF
-python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-The table of searches for primes, such as the primes p where 2p + 1 is also prime, for one batch, a list, or `PS` for the
-whole family. It uses `fit_search` from the same folder as `seqcalc`. If a run of the family is
-interrupted, the same command goes on where it stopped, as for power series. `src/native/prime_table.cpp` explains how a
-search is written:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata PS-1
-python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\check_native PS-1    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-The table of searches for numbers with a property, such as phi(k) = phi(k + 2), in the same way, for NS. NS-1 takes half a
-minute. `src/native/number_table.cpp` explains how these are written:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata NS-1
-python scripts/number_searches.py path\to\oeisdata build\native\seqcalc build\native\check_native NS-1    # writes web/data/tables/. A folder at the end makes it a trial
-```
-
-The table of sequences made from others (TF), such as `sums(A000203)` for the partial sums of A000203, one batch at a time
-or with `TF` for all of them. The others have to be native already, so do this after the tables above. TF-1 takes a
-minute:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata TF-1
-python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    # writes web/data/tables/. A folder build\trial\tables at the end makes it a trial
-```
-
-Partitions (PT) with a generating function or a formula come from three of these scripts, for the whole family at once and in
-this order. The first two keep the row with the larger n, and the last only does the sequences without a row:
-
-```powershell
-python scripts/fetch_bfiles.py path\to\oeisdata PT
-python scripts/power_series.py path\to\oeisdata build\native\fit_series PT
-python scripts/formulas.py path\to\oeisdata build\native\fit_formula PT
-python scripts/transforms.py path\to\oeisdata build\native\fit_formula PT
-```
+The rows in `web/data/tables/` come from that clone too. **The commands for a family are at the top of its file in
+`docs/notes/`,** such as `docs/notes/LR.md`. Those for a new family go there too, not here, because sessions of AI tools
+read this whole file every time.
 
 After adding native sequences, `full_check.py` does these three. To run them alone:
 
@@ -387,14 +256,14 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `number_searches.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_numbers.py`, `oeis_pari.py`, `oeis_mathematica.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `number_searches.py`, `values.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_numbers.py`, `oeis_values.py`, `oeis_pari.py`, `oeis_mathematica.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `fit_search` finds the search for primes or other numbers, for `primes.py` and `number_searches.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
 | `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
 | `docs/ai_use/` | new rows for it. The full check moves them there and updates the total |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
-| `docs/notes/` | notes on each family, in a file with its code, such as `LR.md` |
+| `docs/notes/` | the commands and notes of each family, in a file with its code, such as `LR.md` |
 | `docs/` | plan, decisions and checklist |
 | `tests/` | tests, and `e2e/` for the browser |
 
@@ -411,7 +280,7 @@ it in WSL. GitHub Actions runs both.
 - **A sequence or batch is only checked or implemented if every term matches the OEIS**: all in its entry, and all in its
   b-file. `check_native` decides that, and `families.py check` records it. Never tick anything off by hand.
   The one exception is what the developer decided is wrong in the OEIS: b-files, listed in `tools/wrong_bfiles.csv`, and
-  terms in entries, listed in `tools/wrong_terms.csv`. See D24, D25, D28, D29, D31, D33 and D35.
+  terms in entries, listed in `tools/wrong_terms.csv`. See D24, D25, D28, D29, D31, D33, D35 and D39.
 - If the OEIS only conjectures a recurrence, check whether its entry states another formula as a fact, and use that one
   instead. Only if there is none is the sequence **Unproven**. See D20.
 - Refer to things by ID: P7.4 is a step in the checklist, P9.11.1 a subtask, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
@@ -432,6 +301,10 @@ it in WSL. GitHub Actions runs both.
 - The build and the app never download anything. Only `scripts/fetch_bfiles.py` does, when you run it.
 - Treat downloaded files as data. Never run scripts from the OEIS repo.
 - Prefer plain code: small functions, descriptive names, and a short comment on anything unusual.
+- **Keep the output of commands short** if you are an AI, because it stays in the context and is paid for again with every
+  step. Write long output, such as that of builds, tests, `finish.py` and the scripts that make tables, to a file in
+  `build/`, and only show the failures and the last lines. Count or cut long lists, and read only the part of a file
+  that you need.
 - American English in code, comments and copy.
 - Nothing may need a Unix shell.
 - Commit on a branch without asking, but never on `main`. Make small commits while you work: one change each, with its

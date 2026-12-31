@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table prime_tools column_formulas engine)
+foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table prime_tools column_formulas value_table engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -22,7 +22,7 @@ function(add_test_in_parts name parts)
 endfunction()
 add_test_in_parts(core 19)
 add_test_in_parts(building_blocks 14)
-add_test_in_parts(formulas 19)
+add_test_in_parts(formulas 20)
 add_test_in_parts(constant_digits 27)
 add_test_in_parts(continued_fractions 10)
 add_test_in_parts(square_roots 8)
@@ -43,6 +43,7 @@ add_test_in_parts(prime_table 10)
 add_test_in_parts(number_table 10)
 add_test_in_parts(number_sequences 16)
 add_test_in_parts(prime_sequences 17)
+add_test_in_parts(value_sequences 15)
 add_test_in_parts(triangles 19)
 add_test_in_parts(partitions 16)
 
@@ -121,6 +122,7 @@ add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURC
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
+add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
 
 add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)

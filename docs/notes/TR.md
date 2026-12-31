@@ -1,5 +1,18 @@
 # Triangles and arrays (TR)
 
+## Commands
+
+The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and
+generating functions, in one variable for their rows and columns or in two for all of T(n,k), for one batch, a list, or
+`TR` for the whole family. That takes about an hour. An interrupted run goes on where it stopped, as for power series:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata TR
+python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # writes web/data/tables/. A folder at the end makes it a trial
+```
+
+## Notes
+
 - **TR-1: 92 of the 97 are native.** 9 were before, and 83 are new. All 601,889 published terms of the new ones match, and
   74 of them have b-files. `check_native` takes 6 seconds for them.
 - **Most are two texts,** a layout and a formula, explained in `src/native/triangle_formulas.hpp`:
