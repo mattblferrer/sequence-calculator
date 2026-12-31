@@ -57,9 +57,12 @@ static const vector<Ingredient> INGREDIENTS{
     {"arcsinh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
     {"arccosh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
     {"arctanh", 250000, "The logarithm comes from the arithmetic-geometric mean."},
-    {"Gamma", 80000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
-    {"zeta", 20000, "The zeta function comes from an alternating series, with the method of Cohen, Rodriguez Villegas and "
-     "Zagier."},
+    {"Gamma", 130000, "Gamma comes from a series for its integral up to some N, where the rest doesn't matter."},
+    {"Gamma(k/12)", 250000, "Gamma(k/12) comes from Gamma(1/3) and Gamma(1/4), and these from arithmetic-geometric means."},
+    {"zeta", 150000, "The zeta function at an odd number comes from a series like the one of Amdeberhan and Zeilberger for "
+     "zeta(3), with 3 digits from each term. For few places it is an alternating series, with the method of Cohen, Rodriguez "
+     "Villegas and Zagier, and for large numbers a product over primes."},
+    {"zeta(2k)", 1000000, "The zeta function at an even number is a Bernoulli number times a power of pi."},
     {"zeta(s,a,m)", 10010, "Zeta functions and their derivatives come from the Euler-Maclaurin formula, with a bound for the "
      "error."},
     {"solve", 1000000, "solve(f,s) is the x near s where f is 0. It comes from Newton's method, and the slope of f proves that "
@@ -76,6 +79,15 @@ static size_t end_of_brackets(const string &expression, size_t start) {  // star
     for (int depth = 1; depth > 0 && start < expression.size(); start++)
         depth += (expression[start] == '(') - (expression[start] == ')');
     return start;
+}
+
+// Is this a whole number or a fraction whose denominator divides 12, as Gamma needs for its fast formulas?
+static bool is_twelfth(const string &x) {
+    if (x.empty() || x.find_first_not_of("0123456789/-") != string::npos) return false;
+    const size_t slash = x.find('/');
+    if (slash == string::npos) return true;
+    const string bottom = x.substr(slash + 1);
+    return bottom == "1" || bottom == "2" || bottom == "3" || bottom == "4" || bottom == "6" || bottom == "12";
 }
 
 static Ingredient series_with(const string &kind, const string &inside) {  // such as 1/2^k,0
@@ -116,14 +128,24 @@ static vector<Ingredient> ingredients_of(const string &expression) {
             end = after - 1;
             continue;
         }
+        const string inside = called ? expression.substr(end + 1, end_of_brackets(expression, end + 1) - end - 2) : "";
+        if (called && word == "Gamma" && is_twelfth(inside)) {
+            add("Gamma(k/12)", false, start);  // the same for all of them
+            continue;
+        }
         if (called && (word == "zeta" || word == "stieltjes" || word == "L")) {
-            const string inside = expression.substr(end + 1, end_of_brackets(expression, end + 1) - end - 2);
             if (word != "zeta" || inside.find_first_not_of("0123456789") != string::npos) {
                 word = "zeta(s,a,m)";
                 // without fractions, each term needs a logarithm and a power, and L(d,s) needs one sum for each k below |d|.
                 // Measured: zeta(pi) takes 7 s with 5,000 places.
                 if (inside.find_first_not_of("0123456789,/-") != string::npos) slower = 0.5;
                 else if (expression[start] == 'L') slower = pow(4 / max(4.0, abs(stod(inside))), 0.6);
+            }
+            else if (const ll s = max(2LL, stoll(inside)); s == 3) word = "zeta3";
+            else if (s % 2 == 0) word = "zeta(2k)";
+            else {  // the series has this many times more numbers than for zeta(3), but few places never need it
+                const double count = s % 4 == 3 ? (double)(s + 1) / 4 : (double)(s - 1) / 2;
+                slower = max(2 / count, 0.14);
             }
         }
         add(word, called, start);

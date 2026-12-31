@@ -44,6 +44,9 @@ struct Node {
     Num number;  // for '0', 'A', 'a' and ','. For an index, and for sums and products, the place in INDEX_NAMES
     vector<Node> parts;
     bool has_x = false;  // is it a series in x? If not, it is a number that depends on the indices at most
+    // The next two are only for a formula in n:
+    bool is_real = false;    // is it a real number, outside a floor, round or ceiling?
+    bool is_simple = false;  // is it a whole number that is hardly larger than its indices, such as 2*n+1 or (-1)^k?
 };
 
 struct FunctionName {

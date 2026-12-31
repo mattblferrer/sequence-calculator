@@ -19,6 +19,7 @@ public:
 
     bool is_small() const { return !big; }    // true exactly when the value fits in a long long
     ll small() const { return value; }        // only valid if is_small()
+    const BigInt &large() const { return *big; }  // only valid if !is_small()
     BigInt to_big() const { return big ? *big : BigInt(value); }
     int sign() const { return big ? big->sign : (value > 0) - (value < 0); }
     bool is_zero() const { return !big && value == 0; }

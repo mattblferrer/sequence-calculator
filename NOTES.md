@@ -185,12 +185,14 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
 - **Formulas (`formula`, 15,135 sequences, plus 5,160 new FF formulas) take 14.3% of `check_native` time**, with median
   100 ms reach `n = 9,997` and P10 `n = 97`. Within `formula`, `sum`/`product` (3,620 sequences) take 37% of the time,
   `recurrence a(...)` (3,921) 32%, and other closed forms (4,696) 20%. Rational sums in `src/native/formulas.cpp` do a
-  `make_fraction` (`BigInt::divmod` / GCD) on every term instead of binary splitting (P11.19).
+  `make_fraction` (`BigInt::divmod` / GCD) on every term instead of binary splitting (P11.19). P11.19 changed this, see
+  "Sums and products in formulas".
 - **Constants (`constant`, 11,629 sequences, 13.6%) and continued fractions (`fraction`, 1,519 sequences, 2.6%) take
   16.2% combined**, with median 100 ms reach `n = 9,997` and P10 `n = 997`. `zeta`/`L`-functions (360 sequences) take
   43.9 s per 100 sequences (10x slower per sequence, due to `O(D^2)` Borwein loops in `constants.cpp` and `std::map`
   lookups in `Powers::sum` in `zeta_functions.cpp`), and `gamma`/`Gamma` (1,151 sequences) take 11.5 s per 100 sequences
   (incomplete gamma series with about `6.26 * D` terms even for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)`) (P11.20).
+  P11.20 changed all three, see "Zeta and Gamma".
 - **Remaining families (`triangle` 4.8%, `compiled-in` 4.1%, `digit` 3.1%, `multiplicative` 2.6%, `automaton` 1.2%,
   `transform` 0.2%, `prime` 0.1%)** have two concentrated bottlenecks plus one upcoming one: `digit` `map` (310 sequences)
   accounts for ~47.6 s of ~55 s in `digit` due to per-term `std::vector<long long>` allocations in
@@ -251,6 +253,70 @@ P11.18 changed how `generating_functions.cpp` solves equations and adds up long 
 - **The largest n in the tables didn't change.** Most equations stop at n = 100 to 300, and could go further now.
 - **What is still slow:** sums of products that are different for each n, such as A194017, and rows with an `N`, which need
   another series for each term, such as A322233.
+
+## Sums and products in formulas
+
+P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` and the other ranges.
+
+- **Many values at once** (`formula_blocks.cpp`): as long as all numbers fit in 64 bits, it goes through the formula once
+  for up to 256 values of k, and not once for each. If one doesn't fit, it calculates the next ones alone and then tries
+  again, because often only the first values are too large, as in `floor(n/k)^6`. This also works for a sum inside a sum.
+- **Sums of fractions** (`fractions.cpp`) are added up in halves, and stay in lowest terms with common divisors of the
+  denominators only. Before, each term needed a common divisor of the whole total.
+- **Products** multiply the numerators and the denominators in halves, and only cancel at the end. If one of them gets
+  longer than the limit on the way, it cancels earlier.
+- **Sums without their terms** (`ratio_sums.cpp`): in `sum(k=0,n,(2*k+1)*binomial(n,k)^2*3^k)`, the ratio of two terms is a
+  short fraction, 3 (n-k)^2 / (k+1)^2, apart from the factor 2k + 1. With binary splitting, n terms of n digits take about
+  n log(n)^3 steps instead of n^2. The other factor can be anything that fits in 64 bits, such as `A000040(k)` or 1/k.
+  Below 40 terms, or if a rough count of the steps says so, the terms are still added one by one.
+- **Terms of other sequences** that have no list of all terms are kept in an array if they are close to each other. The
+  map before took more time than most formulas.
+- **Every value is the same,** and where a formula fails, so is the error.
+- **Measured** on 2026-12-31, on 4 cores with AVX2, as the time of all cores together:
+
+  | Sample | Before | After |
+  |---|---|---|
+  | all 4,600 formulas with a sum or product, for every n in their b-files | 430 s | 60 s |
+  | 240 of them, only at their largest n | 254 s | 140 s |
+  | 160 of those with fractions in the terms, only at their largest n | 143 s | 29 s |
+
+- **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
+  earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
+
+## Zeta and Gamma
+
+P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` calculate these. D is the number of digits.
+
+- **zeta(2k)** is a Bernoulli number times a power of pi. Its denominator is known (von Staudt and Clausen), so a few digits
+  from the product over the primes are enough to know the numerator.
+- **zeta(3), zeta(5), zeta(7), ...** have a series with 3 digits from each term, like the one of Amdeberhan and Zeilberger for
+  zeta(3), but its terms are polynomials in a variable, and the coefficients are the zeta values. It is added up by binary
+  splitting. If s mod 4 is 3, half of the coefficients are 0, so zeta(7) doesn't take much longer than zeta(5).
+- **The alternating series stays** where it is faster: few digits, or a larger s. Its powers now only need divisions by short
+  numbers. For very large s, it is the product over the primes.
+- **Gamma(k/12)** comes from Gamma(1/3) and Gamma(1/4), and these from arithmetic-geometric means. All other fractions still
+  need the series for the integral, but its numbers are now rounded to D digits during the binary splitting.
+- **zeta(s, a) and L(d, s)** are sums of powers. Such a sum now goes over the primes, with the part that has no smaller
+  prime in a list, instead of a power for every number. L(d, s) is one sum with signs, instead of one for each class.
+  About 0.8 D terms are enough for the best speed, and more for whole s. With fewer, the error bound gets too large.
+- **The logarithms of all primes** up to some n: log(p) is a mean of two logarithms of numbers with smaller primes, plus a
+  short series. The larger the multiple of p that this starts from, the shorter it is, so it takes the largest one that works.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. `zeta(5)` with 10,000 digits takes 35 instead of 518 ms, and `zeta(21)`
+  327 instead of 1,316. These are all 1,397 rows of the tables that use such functions, at the last n of their b-files.
+  All their digits are the same as before.
+
+  | Expressions with | Before | After |
+  |---|---|---|
+  | `Gamma(k/12)` | 31.3 s | 14.2 s |
+  | `zeta` of whole numbers | 19.1 s | 2.5 s |
+  | `L(d,s)` | 14.2 s | 9.5 s |
+  | `Gamma` of other fractions | 5.6 s | 3.2 s |
+  | all, with the other kinds | 77.8 s | 32.8 s |
+- **The largest n is higher:** 1,000,000 digits for zeta(2k), 150,000 for zeta(5) and zeta(7), 250,000 for Gamma(k/12), and
+  130,000 for other fractions. For zeta(9) and up, it goes down with the length of the series, but not below 21,000.
+  Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
+- **What is still slow:** L(d, s) and zeta(s, a) with s = 1/4 and similar, because every prime needs a root, and what uses
+  Glaisher's constant, a derivative of zeta.
 
 ## Larger n
 

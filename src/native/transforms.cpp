@@ -25,12 +25,24 @@
 //   record_positions(b)             and their n
 //   missing_from(b,x)               the numbers x, x+1, x+2, ... that aren't in b, which may not decrease
 //   inverse(b)                      the n with b(n) = x, for x from the offset of b on, if b is a permutation of these
+//   plus(b,c), minus(b,c)           b(n) + c(n) and b(n) - c(n), term by term
+//   modulo(b,k)                     b(n) mod k, never negative
+//   restricted_growth(b,c,...)      the same number as for an earlier n with the same b(n), c(n), ... If there is none, it is the
+//                                   smallest number that isn't used yet: 1, then 2, and so on
+//   ordinal(b)                      how many of the terms up to b(n) are b(n)
+// These start at n = 1, also if b starts earlier, and d goes through the divisors of n:
+//   dirichlet(b,c)                  the sum of b(d) c(n/d)
+//   inverse_dirichlet(b)            the c for which dirichlet(b,c) is 1, 0, 0, 0, ... This needs b(1) = 1 or -1
+//   dirichlet_root(b)               the numerators of the c with c(1) = 1 for which dirichlet(c,c) is b. This needs b(1) = 1
+//   dirichlet_root_denominators(b)  and its denominators
+//   moebius_transform(b)            the sum of moebius(n/d) b(d)
 // The first term of a row is always the first of the transform. Only the positions depend on the offset of b.
 //
 // The other sequences can be in a table too, so a row only looks for them when it calculates something.
 
 #include <algorithm>
 #include <climits>
+#include <map>
 #include <regex>
 #include <sstream>
 #include <unordered_set>
@@ -247,15 +259,135 @@ vector<Num> inverse(const Input &in, size_t, Limits &) {
     return found;
 }
 
+// ---- term by term ----
+
+template <bool add>
+vector<Num> combined(const Input &in, size_t count, Limits &limits) {
+    List list(limits);
+    for (size_t i = 0; i < count; i++) list.add(add ? in.terms[0][i] + in.terms[1][i] : in.terms[0][i] - in.terms[1][i]);
+    return list.terms;
+}
+
+vector<Num> modulo(const Input &in, size_t, Limits &limits) {
+    List list(limits);
+    const Num divisor = in.numbers[0];
+    for (const Num &term : in.terms[0]) {
+        const Num rest = term % divisor;
+        list.add(rest < Num(0) ? rest + divisor : rest);
+    }
+    return list.terms;
+}
+
+// ---- equal terms ----
+
+vector<Num> restricted_growth(const Input &in, size_t count, Limits &limits) {
+    map<vector<Num>, ll> numbers;
+    vector<Num> found;
+    for (size_t i = 0; i < count; i++) {
+        vector<Num> key;
+        for (const vector<Num> &terms : in.terms) key.push_back(terms[i]), limits.tick(200 + terms[i].limbs());
+        found.push_back(numbers.try_emplace(std::move(key), (ll)numbers.size() + 1).first->second);
+    }
+    return found;
+}
+
+vector<Num> ordinal(const Input &in, size_t, Limits &limits) {
+    map<Num, ll> times;
+    vector<Num> found;
+    for (const Num &term : in.terms[0]) found.push_back(++times[term]), limits.tick(200 + term.limbs());
+    return found;
+}
+
+// ---- divisors ----
+
+// These go from each d to its multiples, which takes about n log n steps and needs no factors. Place i is for n = i + 1.
+
+void add_product(Num &sum, const Num &a, const Num &b, Limits &limits) {
+    limits.tick(10 + (ll)a.limbs() * b.limbs());
+    sum = sum + a * b;
+}
+
+vector<Num> checked(vector<Num> terms, Limits &limits) {  // their size, which List looks at
+    List list(limits);
+    for (Num &term : terms) list.add(std::move(term));
+    return list.terms;
+}
+
+vector<Num> dirichlet(const Input &in, size_t count, Limits &limits) {
+    vector<Num> sums(count, 0);
+    for (size_t d = 1; d <= count; d++) {
+        if (in.terms[0][d - 1] == Num(0)) continue;
+        for (size_t k = 1; k * d <= count; k++) add_product(sums[k * d - 1], in.terms[0][d - 1], in.terms[1][k - 1], limits);
+    }
+    return checked(std::move(sums), limits);
+}
+
+// c(1) = 1 / b(1), and b(1) c(n) = -(the sum of b(n/d) c(d) for d < n). When the loop comes to n, that sum is complete.
+vector<Num> inverse_dirichlet(const Input &in, size_t count, Limits &limits) {
+    const vector<Num> &b = in.terms[0];
+    if (b[0].abs() != Num(1)) throw EvalError(Failure::Internal, "the Dirichlet inverse needs 1 or -1 as the first term");
+    vector<Num> c(count, 0);
+    for (size_t n = 1; n <= count; n++) {
+        c[n - 1] = n == 1 ? b[0] : -(b[0] * c[n - 1]);
+        if (c[n - 1] == Num(0)) continue;
+        for (size_t k = 2; k * n <= count; k++) add_product(c[k * n - 1], c[n - 1], b[k - 1], limits);
+    }
+    return checked(std::move(c), limits);
+}
+
+vector<Num> moebius_transform(const Input &in, size_t count, Limits &limits) {
+    vector<Num> ones(count, 1);
+    const Input all{{std::move(ones)}, {}, 1};
+    return dirichlet({{in.terms[0], inverse_dirichlet(all, count, limits)}, {}, 1}, count, limits);
+}
+
+vector<int> prime_factors_up_to(size_t count) {  // how many, with multiplicity. Place i is for n = i + 1
+    vector<int> number(count, 0);
+    for (size_t p = 2; p <= count; p++) {
+        if (number[p - 1]) continue;
+        for (size_t power = p; power <= count; power *= p)
+            for (size_t n = power; n <= count; n += power) number[n - 1]++;
+    }
+    return number;
+}
+
+// The root is the sum of binomial(1/2,k) x^k, where x is b without b(1) = 1 and the powers are Dirichlet convolutions. The
+// k-th power of x is 0 at all n with fewer than k prime factors, and 4^k binomial(1/2,k) is a whole number. So with w prime
+// factors, 4^w c(n) is one too. As 4^w is completely multiplicative, these are the root of 4^w b(n), without fractions:
+//   2 c(n) = b(n) - (the sum of c(d) c(n/d) for 1 < d < n)
+template <bool denominators>
+vector<Num> dirichlet_root(const Input &in, size_t count, Limits &limits) {
+    if (in.terms[0][0] != Num(1)) throw EvalError(Failure::Internal, "the Dirichlet root needs 1 as the first term");
+    const vector<int> factors = prime_factors_up_to(count);
+    vector<Num> powers{1}, rest(count, 0), root(count, 0), found;
+    while (powers.size() < 64) powers.push_back(powers.back() * Num(4));
+    for (size_t n = 1; n <= count; n++) {
+        const Num twice = in.terms[0][n - 1] * powers[factors[n - 1]] - rest[n - 1];
+        root[n - 1] = n == 1 ? Num(1) : twice / Num(2);
+        if (n == 1 || root[n - 1] == Num(0)) continue;
+        // each pair of d and k once, when the loop comes to the larger one
+        for (size_t k = 2; k <= n && k * n <= count; k++)
+            add_product(rest[k * n - 1], root[n - 1], k == n ? root[k - 1] : root[k - 1] * Num(2), limits);
+    }
+    List list(limits);
+    for (size_t i = 0; i < count; i++) {
+        Num top = root[i], bottom = powers[factors[i]];
+        while (bottom != Num(1) && top % Num(2) == Num(0)) top = top / Num(2), bottom = bottom / Num(2);
+        list.add(denominators ? bottom : top);
+    }
+    return list.terms;
+}
+
 struct Transform {
     string name;
-    int sequences, numbers;  // in the brackets. -1 numbers are one or more
+    int sequences, numbers;  // in the brackets. -1 of them are one or more
     // How many terms of the sequences are enough for "count" terms. If there is no such number, it is empty, and the
     // transform gets more and more until it has found enough.
     ll (*needs)(ll count, const vector<ll> &numbers);
     vector<Num> (*apply)(const Input &in, size_t count, Limits &limits);
-    string description;  // # and $ stand for the sequences, and @ for the numbers
+    string description;  // # and $ stand for the sequences, & for all of them, and @ for the numbers
     bool direct = false;  // can one term come from a few terms of the sequence, see term_at?
+    bool from_one = false;  // do the sequences have to start at n = 1?
 };
 
 ll as_many(ll count, const vector<ll> &) { return count; }
@@ -286,6 +418,19 @@ const vector<Transform> TRANSFORMS{
     {"record_positions", 1, 0, nullptr, record_positions, "the positions of the records in #"},
     {"missing_from", 1, 1, nullptr, missing_from, "the numbers from @ on that aren't in #"},
     {"inverse", 1, 0, nullptr, inverse, "the inverse of the permutation #"},
+    {"plus", 2, 0, as_many, combined<true>, "the sum of # and $, term by term"},
+    {"minus", 2, 0, as_many, combined<false>, "# minus $, term by term"},
+    {"modulo", 1, 1, as_many, modulo, "# mod @"},
+    {"restricted_growth", -1, 0, as_many, restricted_growth,
+     "a number for each n that is the same as for an earlier n if these are the same: &. New numbers are 1, 2, 3, ... in order"},
+    {"ordinal", 1, 0, as_many, ordinal, "how many terms so far are the same, for #"},
+    {"dirichlet", 2, 0, as_many, dirichlet, "the Dirichlet convolution of # and $", false, true},
+    {"inverse_dirichlet", 1, 0, as_many, inverse_dirichlet, "the Dirichlet inverse of #", false, true},
+    {"dirichlet_root", 1, 0, as_many, dirichlet_root<false>,
+     "the numerators of the sequence whose Dirichlet convolution with itself is #", false, true},
+    {"dirichlet_root_denominators", 1, 0, as_many, dirichlet_root<true>,
+     "the denominators of the sequence whose Dirichlet convolution with itself is #", false, true},
+    {"moebius_transform", 1, 0, as_many, moebius_transform, "the Moebius transform of #", false, true},
 };
 
 // ---- reading them ----
@@ -350,7 +495,7 @@ void check_numbers(const Transform &transform, const vector<ll> &numbers) {
     if (transform.name == "positions" || transform.name == "missing_from" || transform.numbers < 0) return;  // any number
     constexpr ll MOST = 1000000000;
     const bool fine = all_of(numbers.begin(), numbers.end(), [](ll x) { return x >= 0 && x <= MOST; });
-    if (!fine || (transform.name == "every" && numbers[0] == 0) || (transform.name == "differences" && numbers[0] > 60))
+    if (!fine || ((transform.name == "every" || transform.name == "modulo") && numbers[0] == 0) || (transform.name == "differences" && numbers[0] > 60))
         throw runtime_error("a number of " + transform.name + " is out of range");
 }
 
@@ -374,7 +519,8 @@ Source read_source(const string &text, const FindSequence &find) {
     }
     const Transform &transform = *source.transform;
     const bool enough = transform.numbers < 0 ? !source.numbers.empty() : (int)source.numbers.size() == transform.numbers;
-    if (!enough || (int)source.sources.size() != transform.sequences) throw runtime_error("wrong number of arguments in " + text);
+    const bool all_sequences = transform.sequences < 0 ? !source.sources.empty() : (int)source.sources.size() == transform.sequences;
+    if (!enough || !all_sequences) throw runtime_error("wrong number of arguments in " + text);
     check_numbers(transform, source.numbers);
     return source;
 }
@@ -391,6 +537,9 @@ string describe(const Source &source) {
     for (char c : source.transform->description) {
         if (c == '#') result += describe(source.sources[0]);
         else if (c == '$') result += describe(source.sources[1]);
+        else if (c == '&') {
+            for (const Source &inside : source.sources) result += (&inside == &source.sources[0] ? "" : "; ") + describe(inside);
+        }
         else if (c == '@') result += numbers;
         else result += c;
     }
@@ -399,10 +548,13 @@ string describe(const Source &source) {
 
 // ---- calculating ----
 
+constexpr ll MOST_BEFORE_ONE = 100;
+
 ll first_index(const Source &source, OtherTerms &others) {
     if (source.values) return source.values->offset;
     if (source.id) return others.sequence(source.id).offset;
     if (source.sources.empty()) return 0;
+    if (source.transform->from_one) return 1;
     const ll inside = first_index(source.sources[0], others);
     if (source.transform->name == "skip") return inside + source.numbers[0];
     if (source.transform->name == "prepend") return inside - (ll)source.numbers.size();
@@ -432,7 +584,15 @@ vector<Num> terms_of_sequence(const NativeSequence &sequence, size_t count, Limi
 
 Input input_for(const Source &source, size_t needed, OtherTerms &others, Limits &limits) {
     Input in{{}, source.numbers, first_index(source, others)};
-    for (const Source &inside : source.sources) in.terms.push_back(first_terms(inside, needed, others, limits));
+    if (source.transform->from_one) in.first = 1;
+    for (const Source &inside : source.sources) {
+        const ll before = source.transform->from_one ? 1 - first_index(inside, others) : 0;  // terms such as b(0)
+        if (before < 0 || before > MOST_BEFORE_ONE)
+            throw EvalError(Failure::Internal, source.transform->name + " needs sequences that start at n = 1");
+        vector<Num> terms = first_terms(inside, needed + (size_t)before, others, limits);
+        terms.erase(terms.begin(), terms.begin() + before);
+        in.terms.push_back(std::move(terms));
+    }
     return in;
 }
 
