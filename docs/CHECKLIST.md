@@ -111,7 +111,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.5.5** `FF`: counts and sums over the prime factors of n and their exponents (1,400) (#81)
   - [x] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) (#86)
   - [x] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) (#102)
-  - [ ] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff — **Standard**
+  - [x] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff (#106)
   - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
   - [ ] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) — **Standard**
   - [ ] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) — **Standard**
