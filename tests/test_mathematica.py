@@ -80,6 +80,7 @@ def test_simpler_formulas():
         "omega(2*k+1) == 2 && isprime(k+4)": "numbers 1; if A001221(2*k+1)=2; prime k+4",
         "if (k % 2, sumdigits(k) == 7)": "numbers 1; if k%2; if digitsum(k,10)=7",
         "!(sigma(k) % 3)": "numbers 1; if not(A000203(k)%3)",
+        "ispower(k-1, 3)": "numbers 1; if or(k-1=0,sumprimes(k-1,e%3<>0)=0)",
         "sigma(3*k) == 7": "numbers 1; if A000203(3*k)=7",
         "sigma(k!) == 7": "numbers 1; if prodprimes(k!,(p^(e+1)-1)/(p-1))=7",
     }.items():

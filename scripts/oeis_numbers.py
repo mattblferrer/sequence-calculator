@@ -358,6 +358,9 @@ def simplified(tree):
         return opposite(tree[2][0])
     if kind in ("=", "<>", ">") and tree[2] == ZERO and all(map(is_condition, parts := addends(tree[1]))):
         return joined("and", [opposite(part) for part in parts]) if kind == "=" else joined("or", parts)
+    if kind == "=" and tree[2] == ZERO and tree[1][0] == "sumprimes" and re.fullmatch(r"\('<>', \('%', \('name', 'e\d+'\), .*\), \('number', 0\)\)", repr(tree[1][3])) \
+            and tree[1][2][0] != "name":  # oeis_pari.py writes ispower(x, 3) as this, but 0 has no prime factors
+        return "call", "or", [("=", tree[1][2], ZERO), tree]
     if kind == "nth" and tree[-1][:2] == ("call", "if") and tree[-1][2][2] == ZERO:  # if(c, x, 0) is true if both are
         return *tree[:-1], ("call", "and", tree[-1][2][:2])
     return tree
