@@ -107,14 +107,14 @@ vector<Factor> factorize(ll n, Limits &limits) {
     return result;
 }
 
-ll inverse_mod_prime(ll a, ll p) {
-    ll left = p, x = 0, right = a % p, y = 1;  // left = x a and right = y a mod p
+ll inverse_mod(ll a, ll m) {
+    ll left = m, x = 0, right = a % m, y = 1;  // left = x a and right = y a mod m
     while (right) {
         const ll quotient = left / right;
         left -= quotient * right, x -= quotient * y;
         swap(left, right), swap(x, y);
     }
-    return x < 0 ? x + p : x;
+    return x < 0 ? x + m : x;
 }
 
 ll power(ll base, int exponent) {

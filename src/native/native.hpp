@@ -38,6 +38,8 @@ using FindSequence = function<const NativeSequence *(int id)>;
 
 // for a sequence where a term needs all the ones before it anyway
 NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const string &method);
+// the same, where each term alone takes as long as the list of all up to it
+NativeSequence listed(int id, ll offset, ll largest, ComputeAll list, const string &method);
 
 const vector<NativeSequence> &native_sequences();  // sorted by id
 const NativeSequence *find_native(int id);  // nullptr if there is none; those from data files are in the engine
@@ -187,6 +189,8 @@ vector<NativeSequence> partition_table();  // partition_sequences.cpp, the seque
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
+vector<NativeSequence> number_sequences();
+vector<NativeSequence> square_sums();
 vector<NativeSequence> greedy_sequences();
 vector<NativeSequence> elementary_automata();
 vector<NativeSequence> automaton_cycles();

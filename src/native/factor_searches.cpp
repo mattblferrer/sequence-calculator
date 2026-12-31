@@ -30,13 +30,6 @@ static NativeSequence by_sweep(int id, ll largest, ll first, MakeBlocks blocks, 
     return {.id = id, .offset = 1, .largest = largest, .compute = one, .method = method, .list = all};
 }
 
-// from_list, for a list where each term alone takes as long as all up to it
-static NativeSequence listed(int id, ll offset, ll largest, ComputeAll list, const string &method) {
-    NativeSequence sequence = from_list(id, offset, largest, std::move(list), method);
-    sequence.slow_alone = true;
-    return sequence;
-}
-
 // A000028, numbers whose exponents together have an odd number of ones in binary: https://oeis.org/A000028
 static Blocks odd_exponent_bits(Limits &limits) {
     return [&limits](ll low, ll high) {

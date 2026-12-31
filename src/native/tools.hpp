@@ -66,7 +66,7 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
 vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
-ll inverse_mod_prime(ll a, ll p);  // the x in (0, p) with a x = 1 mod p, if p doesn't divide a
+ll inverse_mod(ll a, ll m);  // the x in [0, m) with a x = 1 mod m, if they have no common factor
 
 // Factors start, start + step, ..., "count" numbers from 1 to 10^18, with a sieve: visit(i, p, e) for each prime power p^e
 // that exactly divides start + i step. The primes of each number come in increasing order.
@@ -79,7 +79,7 @@ void factor_progression(ll start, ll step, ll count, Visit visit, Limits &limits
         ll i = 0, next = 1;  // the first multiple of p, and how far the others are apart
         if (step % p) i = (p - start % p) % p, next = p;
         else if (start % p) continue;
-        if (next == p && step != 1) i = (ll)((i128)i * inverse_mod_prime(step % p, p) % p);
+        if (next == p && step != 1) i = (ll)((i128)i * inverse_mod(step % p, p) % p);
         limits.tick(1 + count / next);
         if (p == 2) {
             for (; i < count; i += next) {
@@ -110,6 +110,8 @@ template <class Visit>
 void factor_block(ll low, ll high, Visit visit, Limits &limits) {
     factor_progression(low, 1, high - low, visit, limits);
 }
+
+ll class_number(ll d, Limits &limits);  // factor_sequences.cpp: of the discriminant -d < 0, which has to be fundamental
 
 Num to_num(i128 value);
 

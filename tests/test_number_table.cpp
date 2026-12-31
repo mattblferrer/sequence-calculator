@@ -2,7 +2,9 @@
 //
 // usage: test_number_table [part] [parts]    runs every test, or only part 0, 1, ... of them
 
+#include <complex>
 #include <map>
+#include <numbers>
 #include <set>
 
 #include "native/tools.hpp"
@@ -195,6 +197,44 @@ void test_names() {
                       [&](ll k) { return letters.find(name(name, k)[0]) != string::npos; });
 }
 
+// Searches of number_searches.py that don't follow directly from the name of the entry
+void test_other_forms_of_definitions() {
+    // A001074: a sum of cube roots of 1 and other roots isn't 0
+    check_numbers("numbers 1; if prodprimes(k,or(p%3=1,e%3<>1))", 1, 2000, [](ll m) {
+        complex<double> sum = 0;
+        for (ll k = 0; k < m; k++) sum += polar(1.0, 2 * numbers::pi * (double)(k * k % m * k % m) / (double)m);
+        return abs(sum) > 1e-6;
+    });
+    // A000379: how many ones there are in the binary exponents together
+    check_numbers("numbers 1; if sumprimes(k,digitsum(e,2))%2=0", 1, 20000, [](ll k) {
+        int ones = 0;
+        for (ll p = 2; k > 1; p++) {
+            unsigned e = 0;
+            for (; k % p == 0; k /= p) e++;
+            ones += popcount(e);
+        }
+        return ones % 2 == 0;
+    });
+    // A001682: 3^k, 3^(k+1) and 3^(k+2) have the same number of digits
+    vector<size_t> digits;
+    BigInt value = 1;
+    for (int k = 0; k <= 1502; k++, value = value * BigInt(3)) digits.push_back(value.to_string().size());
+    check_numbers("numbers 0; if if(k=0,1,floor((k+2)*log(3)/log(10))=floor(k*log(3)/log(10)))", 0, 1500,
+                  [&](ll k) { return digits[(size_t)k] == digits[(size_t)k + 2]; });
+    // A001284: k = m j with m < j < 2m
+    check_numbers("numbers 1; if sumdiv(j,k,and(j*j<k,2*j*j>k))", 1, 5000, [](ll k) {
+        for (ll m = 1; m * m < k; m++)
+            if (k % m == 0 && k / m < 2 * m) return true;
+        return false;
+    });
+    // A000548: the squares that aren't the sum of two squares above 0
+    const vector<ll> two = ways_to_add(powers(1, 2, 1000000), 2, false, 1000000);
+    vector<Num> squares;
+    for (ll n = 1; n <= 1000; n++)
+        if (!two[(size_t)(n * n)]) squares.push_back(n * n);
+    check("numbers 1; if prodprimes(k,p%4<>1); give k^2", squares);
+}
+
 void test_mistakes() {
     for (const char *text : {"numbers", "numbers -1", "number 1", "numbers 1; if", "numbers 1; unknown 5", "digits 10", "digits 10 0", "digits 10 10",
                              "digits 1 0", "values n^2", "sums 1 any 1 - 0 n^2", "sums 2 some 1 - 0 n^2", "sums 2 any 0 - 0 n^2", "sums 2 any 3 2 0 n^2",
@@ -211,6 +251,6 @@ void test_mistakes() {
 
 int main(int argc, char **argv) {
     return run_part({test_formulas, test_places, test_primes, test_digits, test_large_places, test_sums, test_sums_among_other_numbers, test_names,
-                     test_mistakes},
+                     test_other_forms_of_definitions, test_mistakes},
                     argc, argv);
 }
