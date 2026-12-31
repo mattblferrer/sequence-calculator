@@ -271,17 +271,17 @@ P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` ca
   About 0.8 D terms are enough for the best speed, and more for whole s. With fewer, the error bound gets too large.
 - **The logarithms of all primes** up to some n: log(p) is a mean of two logarithms of numbers with smaller primes, plus a
   short series. The larger the multiple of p that this starts from, the shorter it is, so it takes the largest one that works.
-- **Measured** on 2026-12-31, on 4 cores with AVX2. `zeta(5)` with 10,000 digits takes 38 instead of 592 ms, and `zeta(21)`
-  about 400 instead of 1,574. These are all 1,397 rows of the tables that use such functions, at the last n of their b-files.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. `zeta(5)` with 10,000 digits takes 35 instead of 518 ms, and `zeta(21)`
+  327 instead of 1,316. These are all 1,397 rows of the tables that use such functions, at the last n of their b-files.
   All their digits are the same as before.
 
   | Expressions with | Before | After |
   |---|---|---|
-  | `Gamma(k/12)` | 29.3 s | 12.5 s |
-  | `zeta` of whole numbers | 22.3 s | 2.5 s |
-  | `L(d,s)` | 13.3 s | 8.8 s |
-  | `Gamma` of other fractions | 5.4 s | 2.8 s |
-  | all, with the other kinds | 78.4 s | 29.6 s |
+  | `Gamma(k/12)` | 31.3 s | 14.2 s |
+  | `zeta` of whole numbers | 19.1 s | 2.5 s |
+  | `L(d,s)` | 14.2 s | 9.5 s |
+  | `Gamma` of other fractions | 5.6 s | 3.2 s |
+  | all, with the other kinds | 77.8 s | 32.8 s |
 - **The largest n is higher:** 1,000,000 digits for zeta(2k), 150,000 for zeta(5) and zeta(7), 250,000 for Gamma(k/12), and
   130,000 for other fractions. For zeta(9) and up, it goes down with the length of the series, but not below 21,000.
   Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
