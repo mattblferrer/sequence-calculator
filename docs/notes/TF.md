@@ -59,26 +59,27 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    #
 
 ## The whole family (P9.7.2)
 
-- **3,923 of the 29,794 sequences have a row,** 3,846 of them new, with 232 KB in total. 3,365 are
-  formulas, and 558 are transforms: 132 positions, 127 sums, 91 differences, 58 sections, 27 binomial transforms, and the
-  rest. 1,250 rows don't need another sequence, because the entry also has a formula without one.
+- **3,979 of the 29,794 sequences have a row,** 3,902 of them new, with 235 KB in total. 3,424 are
+  formulas, and 555 are transforms: 132 positions, 128 sums, 91 differences, 59 sections, 27 binomial transforms, and the
+  rest. 1,257 rows don't need another sequence, because the entry also has a formula without one.
   `transforms.py` takes 2 hours for them on 4 cores, and the b-files are another 14,970 downloads.
-- **Two mistakes in `transforms.py` are fixed.** A sequence that had to wait for more than one round, because what it needs
+- **Three mistakes in `transforms.py` are fixed.** A sequence that had to wait for more than one round, because what it needs
   was itself waiting, was forgotten: 9 were lost that way. And the answers that are kept for an interrupted run didn't
-  depend on the tables, so the full check would have used answers from before other sequences became native.
+  depend on the tables, so the full check would have used answers from before other sequences became native. And a largest n
+  could be before the end of a very long b-file, as for A165582 and A165587.
 - **Left out:**
 
   | How many | Why |
   |---|---|
-  | 17,011 | nothing that the script can read. 13,719 of them have another sequence in their name, see P9.7.3 to P9.7.6 |
-  | 7,558 | need a sequence that isn't native yet, and 6,660 of them only one. See P9.7.7 |
-  | 1,135 | what was read doesn't give the terms: often a part of a longer definition, or a fraction of which the entry only has the numerator |
-  | 85 | too much work |
-  | 82 | other reasons, such as 32 that give the first 60 terms but not all |
+  | 17,008 | nothing that the script can read. 13,708 of them have another sequence in their name, see P9.7.3 to P9.7.6 |
+  | 7,538 | need a sequence that isn't native yet, and 6,623 of them only one. See P9.7.7 |
+  | 1,125 | what was read doesn't give the terms: often a part of a longer definition, or a fraction of which the entry only has the numerator |
+  | 84 | too much work |
+  | 60 | other reasons, such as 35 that give the first 60 terms but not all |
 
-- **The sequences they wait for** are mostly in TF itself (1,925 of the 7,558), then in VS (776), FM (595), UN (575), NS
-  (564) and FF (547). No single one holds up many: A000668, the Mersenne primes, is first with 23.
-- **The 32 that only give the first terms** are no mistakes in the OEIS as far as checked. In 21 of the 26 looked at, a
+- **The sequences they wait for** are mostly in TF itself (1,916 of the 7,538), then in VS (768), FM (594), UN (573), NS
+  (560) and FF (539). No single one holds up many: A000668, the Mersenne primes, is first with 23.
+- **The 35 that only give the first terms** are no mistakes in the OEIS as far as checked. In 21 of the 26 looked at, a
   sequence is asked for its term at a very large n, such as A007814(A000041(n)), the exponent of 2 in a partition number.
   The sequence could give it, but the language of formulas only allows an n below 2^63 there. Allowing larger ones is a
   small change for P9.7.6. In 2, the other sequence ends too early, and 3 were too slow to tell.
