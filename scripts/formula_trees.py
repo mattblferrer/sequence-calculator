@@ -22,6 +22,7 @@ class Unreadable(Exception):
 #   over all whole numbers
 
 #   ("sum" or "product", index, number, "divisors", tree), over the divisors of a number
+#   ("sum" or "product", index, number, "primes", tree), over the primes that divide a number
 #   ("list", [trees]), only as the argument of a function
 #   ("series", 108, "g"), the generating function of A000108, or with "e" its exponential one
 
@@ -236,10 +237,24 @@ class Reader:
         index, relation = self.take(), self.take()
         if index.isalpha() and relation in ("|", "divides"):
             number = self.expression()
+            only_primes = index == "p"  # nobody uses this letter for all divisors
+            if self.accept(","):
+                self.expect(index)
+                self.accept("is")
+                self.expect("prime")
+                only_primes = True
             self.expect(close)
-            return kind, index, number, "divisors", self.term()
+            return kind, index, number, "primes" if only_primes else "divisors", self.term()
         if index == "p" and relation == "prime":  # the k-th prime for k = 1, 2, 3, ..., or from a number on
             first = 1
+            if self.peek() == ",":
+                before = self.at
+                self.take()
+                if self.take() == "p" and self.take() in ("|", "divides"):  # p prime, p|n
+                    number = self.expression()
+                    self.expect(close)
+                    return kind, index, number, "primes", self.term()
+                self.at = before
             if self.peek() in (">=", ">"):
                 relation, least = self.take(), self.take()
                 if not re.fullmatch(r"\d{1,3}", least):

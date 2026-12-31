@@ -129,7 +129,8 @@ class Writer:
         if kind == "^":
             return self.power(tree[1], tree[2])
         if kind in ("sum", "product"):
-            return self.over_divisors(*tree) if tree[3] == "divisors" else self.large_operator(*tree)
+            return self.over_divisors(*tree) if tree[3] == "divisors" else self.over_primes(*tree) if tree[3] == "primes" else \
+                self.large_operator(*tree)
         if kind == "call":
             return self.call(tree[1], tree[2])
         raise Unreadable(f"a {kind}")
@@ -216,6 +217,16 @@ class Writer:
         letter, body = self.with_index(index, lambda: self.text(term))
         name = "sumdiv" if kind == "sum" else "proddiv"
         return f"{name}({letter},{of},{body})"
+
+    def over_primes(self, kind, index, number, _, term):
+        of, before = self.text(number), self.indices
+        if "p" in before.values():
+            raise Unreadable("a sum over primes in another one")
+        self.indices = before | {index: "p"}
+        try:
+            return f"{'sum' if kind == 'sum' else 'prod'}primes({of},{self.text(term)})"
+        finally:
+            self.indices = before
 
     def call(self, name, arguments):
         texts = lambda: [self.text(argument) for argument in arguments]

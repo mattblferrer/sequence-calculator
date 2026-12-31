@@ -554,7 +554,7 @@ class Reader(oeis_closed_forms.Reader):
         if self.accept("_"):
             self.at -= 1
             tree = self.large_operator("sum")  # with the same bounds as a sum
-            if tree[2] is None or tree[3] in (None, "divisors"):
+            if tree[2] is None or tree[3] in (None, "divisors", "primes"):
                 raise Unreadable("the largest of infinitely many numbers")
             return what, *tree[1:]
         close = {"(": ")", "{": "}"}.get(self.take())

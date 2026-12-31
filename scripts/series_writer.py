@@ -219,6 +219,8 @@ class Writer:
             if self.has_variable(after) and inside != ("number", 1):
                 exponent, text = self.product("*", (kind, index, first, last, inside), after)
                 return self.flat((exponent, text))
+        if last == "primes":
+            raise Unreadable("a sum over the primes in a number")
         letter = self.free_letter("n" if last is None else "d" if last == "divisors" else "k")
         if (number := constant(first)) is not None:
             first = "number", number  # 1 for 0+1
