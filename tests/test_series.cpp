@@ -586,7 +586,44 @@ static void test_simd_transform() {
     }
 }
 
+// The tables of a Field against their definitions, for new ones and for those that are there already.
+static void test_fields() {
+    Limits limits;
+    for (ll size : {1, 4, 5, 100, 3000}) {
+        ll below = 1 << 30, step = 8;
+        while (step < 2 * size) step *= 2;
+        for (int time = 0; time < 3; time++) {
+            const uint32_t prime = Field::prime_for(size, below);
+            CHECK(prime < below && prime % step == 1 && is_prime(prime));
+            for (ll between = prime + step; between < below; between += step) CHECK(!is_prime(between));
+            CHECK_EQUAL(Field::prime_for(size, below), prime);
+            CHECK_EQUAL(Field::prime_for(size, prime + 1), prime);  // from a number that isn't one of the primes
+            const Field f(prime, size, limits), again(prime, size, limits);
+            CHECK_EQUAL(f.size(), max(size, 2LL));
+            CHECK(f.inverse(1) == f.one() && f.factorial(0) == f.one() && f.inverse_factorial(0) == f.one());
+            for (ll n = 1; n < f.size(); n++) {
+                CHECK(f.mul(f.inverse(n), f.from(n)) == f.one() && again.inverse(n) == f.inverse(n));
+                CHECK(f.factorial(n) == f.mul(f.factorial(n - 1), f.from(n)));
+                CHECK(f.mul(f.factorial(n), f.inverse_factorial(n)) == f.one());
+            }
+            CHECK(f.mul(f.imaginary_unit(), f.imaginary_unit()) == f.negative(f.one()));
+            for (ll value : {0LL, 1LL, -1LL, (ll)prime - 1, (ll)prime, -(ll)prime, LLONG_MAX, LLONG_MIN})
+                CHECK_EQUAL((ll)f.remainder(f.from(value)), (value % (ll)prime + prime) % prime);
+            below = prime;
+        }
+    }
+    // More tables than there is room for, so that some are made again
+    for (int time = 0; time < 2; time++)
+        for (ll size : {1 << 19, 1 << 18, 1 << 19, 100}) {
+            const uint32_t first = Field::prime_for(size), second = Field::prime_for(size, first);
+            const Field f(first, size, limits), g(second, size, limits);
+            for (const Field *field : {&f, &g})
+                CHECK(field->mul(field->inverse(size - 1), field->from(size - 1)) == field->one());
+        }
+}
+
 static void test_method() {
+    test_fields();
     test_simd_transform();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
     auto exponential = [](const string &text, ll n) {

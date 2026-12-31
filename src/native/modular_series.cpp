@@ -1,6 +1,9 @@
 // Power series modulo primes. See modular_series.hpp.
 
 #include <cmath>
+#include <map>
+#include <mutex>
+#include <unordered_map>
 
 #include "native/modular_series.hpp"
 #include "num/big_math.hpp"
@@ -13,48 +16,159 @@ static ll prime_step(ll size) {
     return step;
 }
 
-uint32_t Field::prime_for(ll size, ll below) {
-    const ll step = prime_step(size);
+static uint32_t search_prime(ll step, ll below) {
     for (ll candidate = (below - 2) / step * step + 1; candidate >= 1 << 29; candidate -= step)
         if (is_prime(candidate)) return (uint32_t)candidate;
     throw EvalError(Failure::TooLarge, "the numbers got far too large");
 }
 
-Field::Field(uint32_t prime, ll size, Limits &limits): p(prime), limits(limits) {
+FieldTables::FieldTables(uint32_t prime, ll step): p(prime) {
     uint32_t inverse = 1;  // of p modulo 2^32: each step doubles the number of correct bits
     for (int round = 0; round < 5; round++) inverse *= 2 - p * inverse;
     minus_inverse = 0 - inverse;
-    square = (uint32_t)((((uint64_t)1 << 32) % p * (((uint64_t)1 << 32) % p)) % p);
+    one = (uint32_t)(((uint64_t)1 << 32) % p);
+    square = (uint32_t)((uint64_t)one * one % p);
+    auto plus = [&](Residue a, Residue b) { return a + b >= p ? a + b - p : a + b; };
 
-    limits.tick(20 * size);
-    inverses = factorials = inverse_factorials = Series(max(size, 2LL), one());
-    for (ll n = 2; n < size; n++) {
-        inverses[n] = negative(mul(from(p / n), inverses[p % n]));
-        factorials[n] = mul(factorials[n - 1], from(n));
-        inverse_factorials[n] = mul(inverse_factorials[n - 1], inverses[n]);
+    const size_t size = (size_t)step / 2;
+    inverses = factorials = inverse_factorials = Series(size, one);
+    Residue number = one;
+    for (size_t n = 2; n < size; n++) {
+        number = plus(number, one);
+        factorials[n] = mul(factorials[n - 1], number);
+    }
+    inverse_factorials[size - 1] = power(factorials[size - 1], p - 2);
+    for (size_t n = size - 1; n >= 2; n--) {
+        inverses[n] = mul(inverse_factorials[n], factorials[n - 1]);
+        inverse_factorials[n - 1] = mul(inverse_factorials[n], number);
+        number = plus(number, p - one);
     }
 
     // a root of unity w of order "step" is one with w^(step / 2) = -1
-    const ll step = prime_step(size);
     Residue root = 0;
-    for (ll base = 2; root == 0; base++) {
-        Residue candidate = power(from(base), (p - 1) / step);
-        if (power(candidate, step / 2) == negative(one())) root = candidate;
+    for (Residue base = plus(one, one); root == 0; base = plus(base, one)) {
+        const Residue candidate = power(base, (p - 1) / step);
+        if (power(candidate, step / 2) == p - one) root = candidate;
     }
-    i = power(root, step / 4);
     roots.resize(step);
-    for (ll half = step / 2; half >= 1; half /= 2) {
-        roots[half] = one();
-        for (ll j = 1; j < half; j++) roots[half + j] = mul(roots[half + j - 1], root);
-        root = mul(root, root);
+    roots[size] = one;
+    for (size_t j = 1; j < size; j++) roots[size + j] = mul(roots[size + j - 1], root);
+    for (size_t j = size - 1; j >= 1; j--) roots[j] = roots[2 * j];  // w^2 is the root of half the order
+
+    uint32_t half_of = 1;  // 1 / 2^k
+    for (int k = 0; (1LL << k) <= step; k++) {
+        inverse_lengths[k] = half_of;
+        half_of = half_of % 2 ? (half_of + p) / 2 : half_of / 2;
+    }
+
+    if (!can_use_simd()) return;
+    const size_t lanes = simd_lanes();
+    simd.p = p;
+    simd.neg_inv = minus_inverse;
+    for (int level = 0; (1LL << level) < step; level++) {
+        const size_t k = (size_t)1 << level, count = max(k, lanes);
+        vector<unsigned> table(2 * count);
+        for (size_t j = 0; j < count; j++) {
+            const Residue w = roots[k + (j & (k - 1))];
+            const size_t place = (j / lanes) * 2 * lanes + (j % lanes);
+            table[place] = reduce(w);
+            // This is floor(2^32 r / p) for that number r: 2^32 r - w is a multiple of p, and w is less than p.
+            table[place + lanes] = w * minus_inverse;
+        }
+        simd.levels[level] = std::move(table);
     }
 }
 
-Residue Field::power(Residue a, ll exponent) const {
-    Residue result = one();
+size_t FieldTables::bytes() const {
+    size_t numbers = inverses.size() + factorials.size() + inverse_factorials.size() + roots.size();
+    for (const auto &level : simd.levels) numbers += level.size();
+    return sizeof(FieldTables) + numbers * sizeof(uint32_t);
+}
+
+Residue FieldTables::power(Residue a, ll exponent) const {
+    Residue result = one;
     for (; exponent; exponent >>= 1, a = mul(a, a))
         if (exponent & 1) result = mul(result, a);
     return result;
+}
+
+namespace {
+// The primes below 2^30 and their tables, for all threads. Every calculation starts with the same primes, so if there is
+// no more room, the first ones stay.
+class FieldCache {
+public:
+    // the next prime below a number, for transforms up to this length
+    uint32_t prime(ll step, ll below) {
+        {
+            lock_guard<mutex> guard(lock);
+            const vector<uint32_t> &known = groups[step].primes;  // from the largest on
+            if (below == FIRST && !known.empty()) return known.front();
+            const auto here = lower_bound(known.begin(), known.end(), below, greater<ll>());
+            if (here != known.end() && *here == below && here + 1 != known.end()) return here[1];
+        }
+        const uint32_t found = search_prime(step, below);
+        lock_guard<mutex> guard(lock);
+        vector<uint32_t> &known = groups[step].primes;
+        if (known.empty() ? below == FIRST : known.back() == below) known.push_back(found);
+        return found;
+    }
+
+    shared_ptr<const FieldTables> tables(uint32_t prime, ll step) {
+        {
+            lock_guard<mutex> guard(lock);
+            Group &group = groups[step];
+            group.last_use = ++uses;
+            if (const auto found = group.tables.find(prime); found != group.tables.end()) return found->second;
+        }
+        const auto made = make_shared<const FieldTables>(prime, step);  // without the lock, because it can take long
+        lock_guard<mutex> guard(lock);
+        Group &group = groups[step];
+        make_room(made->bytes(), step);
+        if (bytes + made->bytes() <= MOST_BYTES && group.tables.emplace(prime, made).second) bytes += made->bytes();
+        return made;
+    }
+
+private:
+    static constexpr ll FIRST = 1 << 30;
+    static constexpr size_t MOST_BYTES = 64 << 20;
+
+    struct Group {  // for one step
+        vector<uint32_t> primes;
+        unordered_map<uint32_t, shared_ptr<const FieldTables>> tables;
+        ll last_use = 0;
+    };
+
+    // Forgets the tables of the other groups, those that weren't used for the longest time first. A Field that is still
+    // there keeps its own.
+    void make_room(size_t needed, ll step) {
+        while (bytes + needed > MOST_BYTES) {
+            Group *oldest = nullptr;
+            for (auto &[other, group] : groups)
+                if (other != step && !group.tables.empty() && (!oldest || group.last_use < oldest->last_use)) oldest = &group;
+            if (!oldest) return;
+            for (const auto &[prime, tables] : oldest->tables) bytes -= tables->bytes();
+            oldest->tables.clear();
+        }
+    }
+
+    mutex lock;
+    map<ll, Group> groups;
+    size_t bytes = 0;
+    ll uses = 0;
+};
+}  // namespace
+
+static FieldCache &field_cache() {
+    static FieldCache cache;
+    return cache;
+}
+
+uint32_t Field::prime_for(ll size, ll below) { return field_cache().prime(prime_step(size), below); }
+
+Field::Field(uint32_t prime, ll size, Limits &limits)
+    : p(prime), limits(limits), length(max(size, 2LL)), tables(field_cache().tables(prime, prime_step(size))),
+      minus_inverse(tables->minus_inverse), square(tables->square), unit(tables->one) {
+    limits.tick(20 * size);  // the same with and without new tables, so that the count doesn't depend on what came before
 }
 
 Residue Field::invert(Residue a) const {
@@ -92,11 +206,6 @@ Residue Field::square_root(ll value) const {
     return result;
 }
 
-Residue Field::from(ll value) const {
-    ll rest = value % (ll)p;
-    return mul((uint32_t)(rest < 0 ? rest + p : rest), square);
-}
-
 Residue Field::from(const Num &value) const {
     if (value.is_small()) return from(value.small());
     const BigInt big = value.to_big();
@@ -106,28 +215,10 @@ Residue Field::from(const Num &value) const {
     return from(big.sign < 0 ? -(ll)rest : (ll)rest);
 }
 
-void Field::ensure_simd_levels(size_t n) const {
-    const size_t lanes = simd_lanes();
-    simd_table.p = p;
-    simd_table.neg_inv = minus_inverse;
-    for (int level = 0; ((size_t)1 << level) < n; level++) {
-        if (!simd_table.levels[level].empty()) continue;
-        const size_t k = (size_t)1 << level, count = max(k, lanes);
-        vector<unsigned> table(2 * count);
-        for (size_t j = 0; j < count; j++) {
-            const unsigned r = remainder(roots[k + (j & (k - 1))]);
-            const size_t place = (j / lanes) * 2 * lanes + (j % lanes);
-            table[place] = r;
-            table[place + lanes] = (unsigned)(((uint64_t)r << 32) / p);
-        }
-        simd_table.levels[level] = std::move(table);
-    }
-}
-
 void Field::transform_scalar(Series &a) const {
     limits.tick((ll)a.size() * 16);
     for (size_t half = a.size() / 2; half >= 1; half /= 2) {
-        const Residue *w = &roots[half];
+        const Residue *w = &tables->roots[half];
         for (size_t start = 0; start < a.size(); start += 2 * half) {
             Residue *low = &a[start], *high = low + half;
             for (size_t j = 0; j < half; j++) {
@@ -142,7 +233,7 @@ void Field::transform_scalar(Series &a) const {
 void Field::transform_back_scalar(Series &a) const {
     limits.tick((ll)a.size() * 16);
     for (size_t half = 1; half < a.size(); half *= 2) {
-        const Residue *w = &roots[half];
+        const Residue *w = &tables->roots[half];
         for (size_t start = 0; start < a.size(); start += 2 * half) {
             Residue *low = &a[start], *high = low + half;
             for (size_t j = 0; j < half; j++) {
@@ -154,7 +245,7 @@ void Field::transform_back_scalar(Series &a) const {
     }
     // this used w where it should be 1 / w, which puts the result in the opposite order
     std::reverse(a.begin() + 1, a.end());
-    Residue factor = invert(from((ll)a.size()));
+    const Residue factor = from((ll)tables->inverse_lengths[__builtin_ctzll(a.size())]);
     for (Residue &x : a) x = mul(x, factor);
 }
 
@@ -162,8 +253,7 @@ void Field::transform(Series &a) const {
 #ifdef HAS_SIMD_NTT
     if (can_use_simd() && a.size() >= 2 * simd_lanes()) {
         limits.tick((ll)a.size() * 16);
-        ensure_simd_levels(a.size());
-        DynamicSimdNTT::transform(a, simd_table);
+        DynamicSimdNTT::transform(a, tables->simd);
         return;
     }
 #endif
@@ -174,8 +264,7 @@ void Field::transform_back(Series &a) const {
 #ifdef HAS_SIMD_NTT
     if (can_use_simd() && a.size() >= 2 * simd_lanes()) {
         limits.tick((ll)a.size() * 16);
-        ensure_simd_levels(a.size());
-        DynamicSimdNTT::transform_back(a, simd_table, remainder(invert(from((ll)a.size()))));
+        DynamicSimdNTT::transform_back(a, tables->simd, tables->inverse_lengths[__builtin_ctzll(a.size())]);
         return;
     }
 #endif
