@@ -740,7 +740,13 @@ static void test_zeta() {
     CHECK(small.error < 5 && small.value == power_of(10, many.places() - 400));
 
     CHECK(*read_table_row("A999999,1,constant,,,,\"stieltjes(1)/2\"").largest == 10010);
-    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest > 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest == 1000000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(3)\"").largest == *read_table_row("A999999,1,constant,,,,zeta3").largest);
+    // the longer the numbers in the series, the smaller the largest n
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(5)\"").largest == 150000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(21)\"").largest == 30000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"Gamma(1/5)\"").largest == 130000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"Gamma(7/12)^2/Gamma(1/6)\"").largest == 250000);
     CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 5005);
     CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
 }
