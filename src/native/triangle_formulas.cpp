@@ -4,7 +4,6 @@
 
 #include <map>
 #include <numeric>
-#include <regex>
 #include <set>
 #include <sstream>
 
@@ -577,9 +576,9 @@ static NativeSequence from_entries(const Layout &layout, const string &text, ll 
 
 // The A-numbers in a text
 static vector<int> sequences_in(const string &text) {
-    static const regex SEQUENCE("A([0-9]{6})");
     set<int> ids;
-    for (sregex_iterator it(text.begin(), text.end(), SEQUENCE), end; it != end; ++it) ids.insert(stoi((*it)[1]));
+    for (size_t at = text.find('A'); at != string::npos; at = text.find('A', at + 1))
+        if (at + 1 < text.size() && isdigit((unsigned char)text[at + 1])) ids.insert(stoi(text.substr(at + 1, 6)));
     return {ids.begin(), ids.end()};
 }
 
