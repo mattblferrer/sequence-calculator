@@ -995,7 +995,7 @@ void test_two_variables() {
     CHECK(fails("(k-n-1)![x^n*y^k]1/(1-x-x*y)"));   // the factorial of a negative number
     CHECK(fails("[x^n]1/(1-x-x*y)"));               // y without an exponent
     for (const char *formula : {"[x^n*y^k]", "[x^n*z^k]x", "[y^n*x^k]x", "[x^n*y^]x", "[x^n*y^k]1/(1-x-x*", "[x^n*y^k]x+z",
-                                "n[x^n*y^k]x", "n!*[x^n*y^k]x", "(n![x^n*y^k]x", "[x^n*y^k]numerator(1+x*y)"})
+                                "n[x^n*y^k]x", "n!*[x^n*y^k]x", "(n![x^n*y^k]x", "[x^n*y^k]numerator(1+x*y)", "[x^n*y^k]at(2*N,1/(1-x-x*y))"})
         CHECK(fails(formula));
 }
 

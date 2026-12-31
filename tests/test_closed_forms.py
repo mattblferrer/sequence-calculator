@@ -215,6 +215,20 @@ def test_larger():
         assert after[id][:3] + after[id][4:] == [str(cell) for cell in row[:3] + row[4:]], (id, after[id])
 
 
+def test_iverson_brackets():
+    where = "where [ ] is the Iverson bracket"
+    for text, expected in (
+        (f"a(n) = Sum_{{k=1..n}} [gcd(k,n) = 1], {where}.", "sum(k=1,n,(gcd(k,n)=1))"),
+        (f"a(n) = Sum_{{k=1..n}} (1 - [k^2 >= n]), {where}.", "sum(k=1,n,1-(n<=k^2))"),
+        (f"a(n) = Sum_{{i=1..n}} i*[Omega(i) = 2]*c(n-i), {where}, c = A010051 and Omega = A001222.",
+         "sum(k=1,n,k*(A001222(k)=2)*A010051(n-k))"),
+        (f"a(n) = Sum_{{k=1..n}} [d(k) = d(n) = 2], {where}.",
+         "sum(k=1,n,(A000005(k)=A000005(n))*(A000005(n)=2))"),
+    ):
+        found = suggestions(entry("%N test", "%O 1,1", "%S 1,2,3", f"%F {text}"))
+        assert found == [expected], (text, expected, found)
+
+
 def test_factor_names():
     for text, expected in (
         ("%F a(n) = sopf(prime(n) - 3).", "A008472(A000040(n)-3)"),

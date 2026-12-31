@@ -70,10 +70,55 @@ TOO_MUCH = 400  # characters of a formula
 def variable_of(line):
     if match := VARIABLE.search(line):
         return match[1]
-    if match := re.search(r"\b[A-Z]\(([a-z])\)", line):
-        return match[1]
     letters = set(re.findall(r"(?<![A-Za-z_])([xqzty])(?![A-Za-z_])", line))
+    if (match := re.search(r"\b[A-Z]\(([a-z])\)", line)) and (match[1] in letters or not letters):  # not the j of F(j)
+        return match[1]
     return next((letter for letter in "xqzty" if letter in letters), "x")
+
+
+# where p(j) is the j-th prime, where q(k) is the number of partitions of k into distinct parts (A000009)
+OF_NUMBER = re.compile(r"(?:\b([A-Za-z]{1,6})\([a-z.]?\)|(?:\bwhere|\band|,) ([A-Za-z]{1,6})) *(?:=|\bis\b|denotes)"
+                       r"(?=(?P<what>[^:;]*))")
+NUMBERED = re.compile(r"\(?\b(A\d{6})\b(?:\([a-z]\))?\)?")
+IN_NUMBER_WORDS = [(re.compile(words), f"A{id:06}") for words, id in [
+    (r"^ *(?:the )?\w-th prime(?! power)", 40), (r"^ *(?:the )?partition function(?! into)", 41),
+    (r"^ *(?:the )?number of partitions of \w(?: *$|[.,)])", 41), (r"^ *(?:the )?(?:M(?:oe|ö)bius|Moebius) function", 8683),
+    (r"^ *(?:the )?Euler totient", 10)]]
+
+
+def functions_of_numbers(line):
+    """{name: A-number} for the functions of a whole number that a line explains, in words or by their number"""
+    found = {}
+    where = re.search(r"\b(?:where|here)\b", line, re.IGNORECASE)
+    for match in OF_NUMBER.finditer(line, where.start() if where else 0):
+        name = match[1] or match[2]
+        words = re.split(r"\band +(?:[a-zA-Z]+(?:\([a-z.]?\))? *(?:=|is\b)|\[)|, *[a-zA-Z]+(?:\([a-z.]?\))? *(?:=|is\b)",
+                         match["what"])[0]
+        words = re.split(r",? - _", words)[0]
+        numbers = set(NUMBERED.findall(words))
+        known = next((id for pattern, id in IN_NUMBER_WORDS if pattern.match(words)), None)
+        if len(numbers) == 1 and not re.search(r"g\. ?f\.", words, re.IGNORECASE) and name not in WORDS | {"a"}:
+            found[name] = numbers.pop()
+        elif known and not numbers:
+            found[name] = known
+    return found
+
+
+F_WITH_INDEX = re.compile(r"\bf(?:_([a-z])|\(([a-z])\))(?:\([xq]\))? *(?:=|:=|is) *Product_\{([a-z]) *(?:>= *1|> *0)\} *"
+                          r"\(1 *- *([xq])\^\(?(?:\3 *\*? *(?:\1|\2)|(?:\1|\2) *\*? *\3)\)?\)")
+Q_POCHHAMMER = re.compile(r"\(a; *q\)_(?:M|n|k|m) as Q\(a, *q, *\w\)")
+
+
+def written_out(line):
+    """The line with the products that some authors have short names for: f_9(x) = Product_{m>=1} (1 - x^(9*m)), and
+    Q(a,q,oo) for (a;q)_oo"""
+    if match := F_WITH_INDEX.search(line):
+        x, before = match[4], line[:match.start()]
+        name = r"\bf_(\d+)(?:\([xq]\))?" if match[1] else r"\bf\((\d+)\)"
+        return re.sub(name, lambda number: f"(Product_{{m>=1}} (1-{x}^({number[1]}*m)))", before)
+    if Q_POCHHAMMER.search(line):
+        return re.sub(r"\bQ\(([^(),]+(?:\([^()]*\))?), *([^(),]+), *([^(),]+)\)", r"(\1;\2)_{\3}", line)
+    return line
 
 
 def definitions_in(line, unknown):
@@ -260,14 +305,15 @@ def coefficient(line):
         tree, _ = read_whole(line[match.end():match.end() + TOO_MUCH])
         if match["divided"]:  # [x^n/n!]
             factor = product_of(factor, ("factorial", at))
-        writer = Writer(variable, "ramanujan" in line.lower(), None, definitions_in(line, None), "1", "n")
+        writer = Writer(variable, "ramanujan" in line.lower(), None, definitions_in(line, None), "1", "n",
+                        numbers=functions_of_numbers(line))
         try:
             low, tree = writer.leading_power(tree, "n", 1)
         except Unreadable:
             low = [Fraction(0)]
         wanted = polynomial(("-", at, tree_of(low, "n")), "n")  # [x^m] x^low tree
         if wanted is None or len(wanted) != 2 or wanted[1] < 1 or any(c.denominator != 1 for c in wanted):
-            return []
+            return at_position(at, low, factor, tree, writer) if "n" in names_in(at) else []
         shift, step = map(int, wanted)
         factorials = 0
         if factor == ("factorial", at) and low == [0]:
@@ -284,6 +330,18 @@ def coefficient(line):
             f"{factorials} {step} {shift - int(exponent)} {text}"]
     except (Unreadable, RecursionError):
         return []
+
+
+def at_position(at, low, factor, tree, writer):
+    """[x^(n^2)] f(x) as at(N^2,f), and with (n^2)! before it as an exponential one"""
+    if any(c.denominator != 1 for c in low):
+        return []
+    position = writer.text(at if low == [0] else ("-", at, tree_of(low, "n")))
+    factorials = int(factor == ("factorial", at) and low == [0])
+    text = writer.text(tree)
+    if not factorials and factor != ("number", 1):
+        text = f"{bracketed(writer.text(factor), PRODUCT)}*{bracketed(text, PRODUCT)}"
+    return [f"{factorials} 1 0 at({position},{text})"]
 
 
 CONDITION = re.compile(r"(?:\([\w.]+\) *)?(?:0 *= *)?(?=\[[a-z]\^n\])")
@@ -527,10 +585,10 @@ def written(line, formula, terms, offset):
     ramanujan = "ramanujan" in line.lower() or re.search(r"\b(phi|psi|chi)\(-?[xq]", line) is not None
     modular = MODULAR_FORMS.search(line) is not None
     unknown = find_unknown(line, formula, trees, variable)
-    definitions = definitions_in(line, unknown)
+    definitions, numbers = definitions_in(line, unknown), functions_of_numbers(line)
 
     def writer_for(start, name=None):
-        return Writer(variable, ramanujan, name, definitions, start, modular=modular, low=offset < 0)
+        return Writer(variable, ramanujan, name, definitions, start, modular=modular, low=offset < 0, numbers=numbers)
 
     named = unknown and any(is_unknown(tree, unknown, variable) for tree in trees)
     if len(trees) == 1 or named or not unknown:  # the sides without the unknown series say what it is
@@ -682,7 +740,7 @@ def suggestions(text, terms, offset):
             for made in dirichlet_product(line):
                 found.setdefault(made)
             continue
-        line = OF_SOME_POWERS.sub("", line)
+        line = written_out(OF_SOME_POWERS.sub("", line))
         part = PART.match(line)
         if part:  # what comes after it is written in the same ways as for whole numbers
             line = line[part.end():]
