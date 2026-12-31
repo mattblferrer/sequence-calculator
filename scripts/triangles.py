@@ -14,7 +14,8 @@ If a formula has entries of another triangle in it, such as A028246(n,k), it tak
 one. So it goes through the entries that are left over again, until nothing new is found.
 
 Those for which no formula fits then get the generating functions that oeis_triangle_series.py reads: of the rows, the
-columns or Riordan arrays. They come last because a formula is quicker.
+columns or Riordan arrays. They come last because a formula is quicker. What is still left over gets those of
+oeis_triangle_pairs.py: generating functions in two variables, and polynomials given by a recurrence.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   008.csv  sequence,offset,kind,status,coefficients,first_terms,formula
@@ -29,6 +30,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+import oeis_triangle_pairs
 import oeis_triangle_series
 import oeis_triangles
 from formulas import known_terms
@@ -85,8 +87,10 @@ def rows_for(tool, entries, quick=False):
         waiting = [(id, text) for id, text in waiting if id not in done and names & set(re.findall(r"A\d{6}", text))]
         if not waiting:
             break
-    more, left_out = rows_from_series(tool, entries, {id for id, _ in lines}, left_out, quick)
-    return sorted(lines + more), left_out
+    for reader in (oeis_triangle_series, oeis_triangle_pairs):
+        more, left_out = rows_from_series(reader, tool, entries, {id for id, _ in lines}, left_out, quick)
+        lines += more
+    return sorted(lines), left_out
 
 
 def row(id, offset, terms, answer):
@@ -95,13 +99,13 @@ def row(id, offset, terms, answer):
     return id, csv_line([f"A{id:06}", offset, "triangle", "", layout, " ".join(map(str, terms[:int(before)])), formula])
 
 
-def rows_from_series(tool, entries, done, left_out, quick):
-    """The same as rows_for with generating functions, for the entries that aren't done"""
+def rows_from_series(reader, tool, entries, done, left_out, quick):
+    """The same as rows_for with the generating functions that a module reads, for the entries that aren't done"""
     lines, questions, left_out = [], [], dict(left_out)
     for id, text in entries:
         if id in done:
             continue
-        layouts, found = oeis_triangle_series.suggestions(text)
+        layouts, found = reader.suggestions(text)
         if found:
             questions.append((id, *known_terms(id, text), layouts, found))
     for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):

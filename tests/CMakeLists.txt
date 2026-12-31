@@ -98,6 +98,8 @@ add_test(NAME oeis_triangles COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_series.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+add_test(NAME oeis_triangle_pairs COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_pairs.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
