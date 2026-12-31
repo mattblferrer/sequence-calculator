@@ -117,6 +117,7 @@ add_library(engine STATIC
   src/native/triangle_functions.cpp
   src/native/constants.cpp
   src/native/zeta_functions.cpp
+  src/native/whole_zeta.cpp
   src/native/expansion.cpp
   src/native/prime_sums.cpp
   src/native/growth.cpp
