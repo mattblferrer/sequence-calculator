@@ -3,8 +3,8 @@
 usage: python scripts/number_searches.py path/to/oeisdata path/to/seqcalc path/to/check_native NS-1 [output folder]
 
 It does the same as primes.py, for a batch of NS, NS for the whole family, or a list such as A000068,A001494. See there.
-oeis_numbers.py turns a name into searches in the language of src/native/number_table.cpp, and BY_HAND has those for names
-that it can't read.
+oeis_numbers.py turns the name and the programs of an entry into searches in the language of src/native/number_table.cpp, and
+BY_HAND has those for entries that it can't read.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula

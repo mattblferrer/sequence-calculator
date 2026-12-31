@@ -1,6 +1,7 @@
 """Reads names of OEIS entries about numbers with a property, such as "Numbers k such that phi(k) = phi(k+2).", and turns
 them into searches in the language of src/native/number_table.cpp, such as "numbers 1; if A000010(k)=A000010(k+2)". For
-number_searches.py.
+number_searches.py. The PARI and Mathematica programs of an entry give more of them, through oeis_pari.py and
+oeis_mathematica.py.
 
 A name can give several searches if it leaves something open, such as whether k starts at 0 or 1. They are in the order in
 which they should be tried. What a name really means shows when all published terms are compared.
