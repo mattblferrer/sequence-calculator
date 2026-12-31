@@ -115,6 +115,12 @@ def longer_list(id, offset, terms, most=MOST_TERMS):
     return longer if in_order and len(longer) > len(terms) and longer[:len(terms)] == terms else None
 
 
+def checksum(folder):
+    """Changes with every file in the folder"""
+    files = sorted(folder.glob("*.csv"))
+    return hashlib.sha256(b"\0".join(part for file in files for part in (file.name.encode(), file.read_bytes()))).hexdigest()
+
+
 def write_table(folder, lines, stays):
     """Writes (id, line) pairs, and keeps the lines in the folder for which stays({column: value}) is true."""
     kept = []

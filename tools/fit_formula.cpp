@@ -28,15 +28,11 @@
 
 #include <algorithm>
 #include <atomic>
-#include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <thread>
 
-#include "engine/engine.hpp"
-#include "native/native.hpp"
-#include "num/a_number.hpp"
+#include "known_sequences.hpp"
 
 // Limits count the work, not the time, so that the result is the same on every computer. A unit of work is 0.7 to
 // 3.4 ns, and up to twice that on the page, so the first is 1 to 7 seconds.
@@ -80,38 +76,6 @@ static auto limited(double most_work, Function function) {
     self = &limits;
     return function(limits);
 }
-
-// All sequences that are native so far, for --transforms
-class Known {
-public:
-    explicit Known(const string &folder) {
-        const filesystem::path tables = filesystem::path(folder) / "tables";
-        for (const auto &file : filesystem::directory_iterator(tables)) {
-            ostringstream text;
-            text << ifstream(file.path(), ios::binary).rdbuf();
-            engine.add_file("tables/" + file.path().filename().string(), text.str());
-        }
-    }
-
-    NativeSequence transform(const string &text, ll offset, const vector<Num> &first = {}) const {
-        const auto find = [this](int id) { return engine.sequence(id); };
-        NativeSequence sequence = transform_sequence(text, offset, first, find);
-        for (int source : sequence.sources) check(source);
-        return sequence;
-    }
-
-private:
-    // Everything that this sequence needs has to be there too. So one can't need itself, because it isn't in a table yet.
-    void check(int id) const {
-        if (!engine.sequence(id)) throw runtime_error(NOT_NATIVE + a_number(id));
-        for (const NativeSequence *needed : engine.calculated_from(id))
-            for (int source : needed->sources)
-                if (!engine.sequence(source)) throw runtime_error(NOT_NATIVE + a_number(source));
-    }
-
-    inline static const string NOT_NATIVE = "needs ";  // transforms.py looks for this
-    Engine engine;
-};
 
 static NativeSequence read_suggestion(const string &text, ll offset, const vector<Num> &first, const Known *known) {
     return known ? known->transform(text, offset, first) : formula_sequence(text, offset, first);

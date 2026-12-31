@@ -152,7 +152,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows (#72)
   - [x] **P9.8.3** Whole-family pass for generating functions in one variable: rows, columns, `[x^n]` and Riordan arrays (#75)
   - [x] **P9.8.4** Engine and whole-family pass for generating functions in two variables, and rows of polynomials given by a recurrence (#91)
-  - [ ] **P9.8.5** Whole-family pass for triangles made from others: matrix products, powers and inverses, mirror images, and differences and sums of rows or columns — **Standard**
+  - [x] **P9.8.5** Whole-family pass for triangles made from others: matrix products, powers and inverses, mirror images, and differences and sums of rows or columns (#96)
   - [ ] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica — **Deep**
   - [ ] **P9.8.7** Hand-coded: what is left of `TR-2` to `TR-6` — **Standard**
   - [ ] **P9.8.8** Hand-coded: the largest groups of entries that share one algorithm in the rest of `TR`, up to about 500 sequences (**Gate**: more groups as new subtasks, or the cutoff) — **Standard**

@@ -24,7 +24,6 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 """
 
 import csv
-import hashlib
 import re
 import shutil
 import sys
@@ -37,7 +36,7 @@ import oeis_transforms
 from formulas import AT_ONCE, GROUP, TOO_MUCH, known_terms
 from import_oeis import entries_at_head
 from power_series import end_of_bfile, run_or_reuse
-from recurrences import OUTPUT, csv_line, wrong_bfiles, write_table
+from recurrences import OUTPUT, checksum, csv_line, wrong_bfiles, write_table
 from transforms_by_hand import BY_HAND
 
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
@@ -45,12 +44,6 @@ NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequen
 
 def suggestions(id, text):
     return [BY_HAND[id]] if id in BY_HAND else oeis_transforms.suggestions(text)
-
-
-def checksum(folder):
-    """Changes with every file in the folder"""
-    files = sorted(folder.glob("*.csv"))
-    return hashlib.sha256(b"\0".join(part for file in files for part in (file.name.encode(), file.read_bytes()))).hexdigest()
 
 
 def fit(tool, output, questions):

@@ -15,6 +15,8 @@
 //   n*binomial(n-1,k-1)          one in n and k, with everything from formulas.cpp
 //   k*T(n-1,k)+T(n-1,k-1)        the same with other entries, which have to come before it, or be in the same row. T is 0
 //                                outside of the layout
+//   A007318(n,j)*A000045(k)      entries of another triangle or array, which are 0 outside of it, and terms of other
+//                                sequences. A product of two matrices is a sum of these, and an inverse is a recurrence
 //   n![x^n](exp(x)-1)^N/N!       the coefficient of x^n in a power series, times n!, where N stands for k. See
 //                                generating_functions.hpp. The n! can be left out
 //   [x^k](1+x+x^2)^N             the coefficient of x^k, where N stands for n. Also with k! before it
@@ -34,7 +36,7 @@ class EntryFormula {
 public:
     using Earlier = function<Num(ll n, ll k)>;  // gives T(n, k)
 
-    explicit EntryFormula(const string &text);
+    explicit EntryFormula(const string &text, const FindSequence &find = find_native);
     EntryFormula(const EntryFormula &other);
     EntryFormula &operator=(const EntryFormula &other);
 
@@ -46,13 +48,14 @@ private:
     struct Remembered;
 
     shared_ptr<const Node> formula;
+    FindSequence find;
     shared_ptr<Remembered> remembered;
 };
 
 // Which n and k the terms have. "Row" is a row or an antidiagonal here, and they count from 0.
 class Layout {
 public:
-    explicit Layout(const string &text);
+    explicit Layout(const string &text, const FindSequence &find = find_native);
 
     struct Row {
         ll start;  // the index of its first term, where the first of all is 0
@@ -70,6 +73,7 @@ public:
     Place locate(ll index, Limits &limits);             // often without the rows before it
     Entry entry(const Place &place, Limits &limits);    // for a place in the layout
     optional<Place> find(ll n, ll k, ll last_row, Limits &limits);  // nothing outside. "position" is 0 after the last row
+    optional<ll> index_of(ll n, ll k, Limits &limits);  // from 0. Nothing outside
     bool by_antidiagonals() const { return kind != 'r'; }
 
     optional<ll> largest;
