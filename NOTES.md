@@ -128,7 +128,7 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   quadratic `O(N * P^2)` Garner CRT reconstruction (`Primes::digit` and `from_digits`) and per-call `Field` table
   rebuilds in `src/native/modular_series.cpp` (P11.17), plus per-term `Series` allocations and `log_of` calls in
   `add_infinite` and quadratic `solve_in_steps` / `solve_by_testing` / `solve_term_by_term` in
-  `src/native/generating_functions.cpp` (P11.18).
+  `src/native/generating_functions.cpp` (P11.18). P11.17 changed the first two, see "Power series modulo primes".
 - **Linear recurrences (`recurrence`, 37,117 sequences) take 20.2% of `check_native` time**: order <= 5 (23,015
   sequences) takes an estimated 726 s, order 6 to 15 (11,278) 510 s, and order > 15 (2,824) 113 s. `read_linear_recurrence`
   in `src/native/linear_recurrences.cpp` had no `list` callback, so ranges and `check_native` recomputed `power_of_x(n/2)`
@@ -162,6 +162,28 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
   ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22).
+
+## Power series modulo primes
+
+P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole
+numbers from the remainders.
+
+- **The tables stay** for later calculations, in all threads, up to 64 MB. Each calculation starts with the same primes, so
+  if there is no more room, those that were there first stay. The tables for other lengths go first. New tables are
+  faster to make too, because only the longest list of roots and one inverse are calculated, and the rest follows from them.
+- **The work is counted as if the tables were new,** because `limits.work()` must not depend on what ran before.
+- **The next digit of a number** (Garner's algorithm) is a sum over its earlier digits with weights that are the same for
+  all numbers. So SIMD adds up 16 numbers at a time, and only divides at the end. This is still quadratic, but it is now
+  a small part of the time, so a method with remainder trees wasn't worth it.
+- **The number from its digits:** 32 digits at a time are added up, each times the product of the primes before it, and
+  then two parts are put together at a time. All numbers share these products.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. Without the series themselves, 500 numbers of up to 1,500 digits take
+  4.4 instead of 19 ms, and 3,000 numbers of up to 18,000 digits 1.5 instead of 14.7 s. In a random sample of 142 power
+  series, at the last n of their b-files, the typical one takes 20% less time and all together 10% less. All terms are the
+  same.
+- **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
+  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet, and none of P11.18 to
+  P11.22 covers them.
 
 ## Larger n
 

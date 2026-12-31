@@ -173,7 +173,7 @@ Field::Field(uint32_t prime, ll size, Limits &limits)
 
 Residue Field::invert(Residue a) const {
     if (a == 0) throw EvalError(Failure::Internal, "the generating function divides by 0");
-    return power(a, p - 2);
+    return a == unit ? a : power(a, p - 2);  // most series start with 1
 }
 
 // The algorithm of Tonelli and Shanks: p - 1 = 2^e odd, and r^2 = q t, where the order of t is a smaller and smaller
