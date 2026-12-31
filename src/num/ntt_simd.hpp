@@ -360,6 +360,36 @@ struct SimdColumnSums {
     }
 };
 
+// the same as sum_of_rows and sum_of_numbers, below, for at least COUNT numbers
+struct SimdRows {
+    static constexpr size_t COUNT = Lanes::COUNT, AT_ONCE = 3;  // four numbers below 2^30 fit in 32 bits
+    static void sum(unsigned *to, const unsigned *const *rows, size_t row_count, size_t count, unsigned p) {
+        const Lanes::Numbers once = Lanes::all(p), twice = Lanes::all(2 * p);
+        for (size_t i = 0;; i = min(i + COUNT, count - COUNT)) {  // the last numbers can overlap with those before them
+            Lanes::Numbers sum = Lanes::load(rows[0] + i);
+            for (size_t row = 1; row < row_count;) {
+                for (const size_t end = min(row + AT_ONCE, row_count); row < end; row++)
+                    sum = Lanes::add(sum, Lanes::load(rows[row] + i));
+                sum = Lanes::smaller(sum, Lanes::subtract(sum, twice));
+                sum = Lanes::smaller(sum, Lanes::subtract(sum, once));
+            }
+            Lanes::store(to + i, sum);
+            if (i + COUNT == count) return;
+        }
+    }
+    static ull sum(const unsigned *numbers, size_t count) {
+        Lanes::Sums sums = Lanes::zero();
+        size_t i = 0;
+        for (; i + COUNT <= count; i += COUNT) Lanes::add_products(sums, Lanes::load(numbers + i), 1u);
+        array<ull, COUNT> parts;
+        Lanes::store(parts.data(), sums);
+        ull sum = 0;
+        for (ull part : parts) sum += part;
+        for (; i < count; i++) sum += numbers[i];
+        return sum;
+    }
+};
+
 // the same as reversed_products, below
 struct SimdReversedProducts {
     static constexpr size_t COUNT = Lanes::COUNT, AT_ONCE = ColumnSums::AT_ONCE;
@@ -449,6 +479,34 @@ inline ColumnSums column_sums(const unsigned *rows, const unsigned *weights, siz
     if (can_use_simd()) return SimdColumnSums::of(rows, weights, count);
 #endif
     return column_sums_without_simd(rows, weights, count);
+}
+
+// The sum of several rows of numbers, modulo p: to[i] = rows[0][i] + rows[1][i] + ... All numbers are below p, p is below
+// 2^30, and the row for the result is another one.
+inline void sum_of_rows_without_simd(unsigned *to, const unsigned *const *rows, size_t row_count, size_t count, unsigned p) {
+    fill(to, to + count, 0);
+    for (size_t row = 0; row < row_count; row++)
+        for (size_t i = 0; i < count; i++) {  // a + b - p wraps around if a + b < p, so the smaller one is right
+            const unsigned sum = to[i] + rows[row][i];
+            to[i] = min(sum, sum - p);
+        }
+}
+
+inline void sum_of_rows(unsigned *to, const unsigned *const *rows, size_t row_count, size_t count, unsigned p) {
+#ifdef HAS_SIMD_NTT
+    if (count >= Lanes::COUNT && row_count && can_use_simd()) return SimdRows::sum(to, rows, row_count, count, p);
+#endif
+    sum_of_rows_without_simd(to, rows, row_count, count, p);
+}
+
+// The sum of up to 2^32 numbers
+inline ull sum_of_numbers(const unsigned *numbers, size_t count) {
+#ifdef HAS_SIMD_NTT
+    if (count >= Lanes::COUNT && can_use_simd()) return SimdRows::sum(numbers, count);
+#endif
+    ull sum = 0;
+    for (size_t i = 0; i < count; i++) sum += numbers[i];
+    return sum;
 }
 
 // The sum of a[i] b[count - 1 - i], such as for one coefficient of a product. All numbers are below 2^30, and the count too.

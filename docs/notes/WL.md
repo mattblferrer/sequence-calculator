@@ -1,5 +1,18 @@
 # Walks and lattices (WL)
 
+## Commands
+
+Walks within N^2 and N^3 with a given set of steps, for the whole family at once. The first command is for the 74 of them
+that have a b-file: the list is in the file `docs/to_finish/wl-steps.txt` of the commits of P9.9.4. All of `WL` works too,
+but most of that is for coordination sequences:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata WL
+python scripts/walks.py path\to\oeisdata build\native\seqcalc build\native\check_native
+```
+
+## Notes
+
 - **WL-1: 64 of the 100 are native,** 62 of them new. All 34,735 published terms of the 62 match, in their entries and
   b-files, and `check_native` takes 20 seconds for them (on four cores). Where they are:
   - **The engine, `walks.cpp`, 10:** a rule such as `steps=1,0 -1,0 0,1 0,-1;region=x>=0 y>=0` says which steps there are,
@@ -37,10 +50,21 @@
   beyond the b-files, second formulas, all planar maps with 4 edges, and rules that aren't rows. Cycles in graphs one edge
   after the other (Knuth's Simpath) check the paths in strips. For the searches, the direct calculation is much slower,
   so it only goes to 7 to 40 steps, and beyond that only the published terms check them.
-- **For the other batches:** 150 random rows for walks in N^2 and N^3 (P9.9.4), read from the names, all match the terms in
-  their entries. All terms to n = 500 take 3 seconds in the plane, and to n = 150 take 5 seconds in space. All terms to n =
-  1,000 in the plane take 53 seconds, close to the limit of 60 in `check_native`, so b-files of that length need a faster
-  table first, for example without the points that a walk can't be at after an even or odd number of steps.
+- **Walks with a given set of steps (P9.9.4): all 3,498 are in the table,** 3,254 of them in space and 244 in the plane, from
+  names such as "Number of walks within N^3 (the first octant of Z^3) starting at (0,0,0) and consisting of n steps taken
+  from {...}". `walks.py` reads the steps, the end and the length from the name, and every published term matches, also those
+  of the 74 b-files, with up to 2,000 terms. Checking all of them takes 100 seconds on four cores.
+- **What made the engine 3 to 30 times faster for that,** from WL-1 to P9.9.4: a(n) for n = 0 to 200 takes 0.5 seconds
+  instead of 14 for A151332, and to 150 it takes 1 instead of 10 for A151029.
+  - It leaves out points that are too far from the end or from the start, and those that can't be reached after a length
+    (`Lattice`), such as three of four for the steps of A151332.
+  - A condition that follows from the others is dropped. For A148554, that leaves a table in the plane.
+  - It plans the rows of the table once, and not for each prime, and a border of zeros means that no row has to be cut. In
+    space, finding out which rows there are had taken 80% of the time.
+  - The additions use SIMD: `sum_of_rows` in `ntt_simd.hpp`.
+  - The largest n is 200 in space, 700 in the plane and 5,000 if one coordinate is enough, or the last term of the b-file if
+    that is more. The slowest is A148556, where all terms to n = 300 take about 35 seconds.
+- **Random rules** in `test_walks.cpp`, 400 of them, compare all of this with a map of all points.
 - **Left out:**
 
   | Sequence | Why |
