@@ -148,12 +148,14 @@ private:
         return {'v', index(), {}};
     }
     ll index() {
-        const size_t which = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
-        if (which == string::npos || (!series && string("nkjmi").find(text[at]) == string::npos && !(in_primes && (ll)which >= PRIME_INDEX)) ||
-            (series && (ll)which >= PRIME_INDEX))
-            fail();
+        const size_t found = at < text.size() ? INDEX_NAMES.find(text[at]) : string::npos;
+        if (found == string::npos) fail();
+        const ll which = (ll)found;
+        const bool about_primes = which >= PRIME_INDEX && which < OTHER_VARIABLE;
+        const bool in_formula = (in_primes && about_primes) || string("nkjmi").find(text[at]) != string::npos;
+        if (series ? about_primes : !in_formula) fail();
         at++;
-        return (ll)which;
+        return which;
     }
     ll own_index() {  // for a sum or a search. n, p, e and r aren't free
         const ll which = index();

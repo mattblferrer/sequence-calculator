@@ -892,6 +892,113 @@ void test_kinds_of_formulas() {
     CHECK(!row("A002262,0,triangle,,rows 0 0 n,,k").list);
 }
 
+// Coefficients of power series in two variables, against recurrences and counts
+void test_two_variables() {
+    // The first terms also one by one, and all of them at once
+    const auto terms_are = [](const string &layout, const string &formula, const vector<Num> &expected) {
+        static constexpr size_t ALONE = 60;
+        const NativeSequence sequence = triangle_sequence(layout, formula, 0);
+        compare(sequence, {expected.begin(), expected.begin() + min(ALONE, expected.size())});
+        const vector<Num> listed = sequence.list((ll)expected.size() - 1, no_limits);
+        CHECK_EQUAL(listed.size(), expected.size());
+        for (size_t i = 0; i < expected.size(); i++) CHECK_EQUAL(listed.at(i).to_string(), expected[i].to_string());
+    };
+    // rows n = 0, 1, 2, ... with k = 0 to n
+    const auto rows_are = [&](const string &formula, const Table &entry, ll count) {
+        vector<Num> expected;
+        for (ll n = 0; n < count; n++)
+            for (ll k = 0; k <= n; k++) expected.push_back(entry(n, k));
+        terms_are("rows 0 0 n 5000", formula, expected);
+    };
+    // T(n,k) = a(n,k) T(n-1,k-1) + b(n,k) T(n-1,k), with T(0,0) = 1
+    using Factor = function<ll(ll n, ll k)>;
+    const auto from_recurrence = [](ll count, const Factor &a, const Factor &b) {
+        vector<Row> rows{{1}};
+        for (ll n = 1; n < count; n++) {
+            rows.emplace_back((size_t)n + 1, 0);
+            for (ll k = 0; k <= n; k++) {
+                if (k > 0) rows.back()[k] = rows.back()[k] + Num(a(n, k)) * rows[n - 1][k - 1];
+                if (k < n) rows.back()[k] = rows.back()[k] + Num(b(n, k)) * rows[n - 1][k];
+            }
+        }
+        return [rows](ll n, ll k) { return rows[n][k]; };
+    };
+    const auto always = [](ll value) { return [value](ll, ll) { return value; }; };
+    const Table pascal = from_recurrence(60, always(1), always(1));
+    const Table subsets = from_recurrence(60, always(1), [](ll, ll k) { return k; });        // Stirling numbers of the second kind
+    const Table cycles = from_recurrence(60, always(1), [](ll n, ll) { return 1 - n; });     // of the first kind, with signs
+    rows_are("[x^n*y^k]1/(1-x-x*y)", pascal, 60);
+    rows_are("n!/(n-k)!/k![x^0*y^0]1+x*y", pascal, 30);
+    rows_are("n![x^n*y^k]exp(y*(exp(x)-1))", subsets, 60);
+    rows_are("n![x^n*y^k](1+x)^y", cycles, 60);
+    rows_are("n![x^n*y^(n-k)]exp((exp(x*y)-1)/y)", subsets, 20);
+
+    // roots and equations: Narayana numbers, which are binomial(n,k) binomial(n,k-1) / n
+    const auto narayana = [&](ll n, ll k) { return k == 0 ? Num(n == 0) : pascal(n, k) * pascal(n, k - 1) / Num(n); };
+    rows_are("[x^n*y^k](1+x-x*y-sqrt((1-x-x*y)^2-4*x^2*y))/(2*x)", narayana, 40);
+    rows_are("[x^n*y^k]solve(A=1+x*A*(A-1+y),1)", narayana, 40);
+
+    // partitions of n into k parts, by the size of the largest
+    const ll most = 30;
+    vector<Row> partitions(most, Row(most, 0));
+    partitions[0][0] = 1;
+    for (ll part = 1; part < most; part++)
+        for (ll n = part; n < most; n++)
+            for (ll k = 1; k <= n; k++) partitions[n][k] = partitions[n][k] + partitions[n - part][k - 1];
+    rows_are("[x^n*y^k]product(n=1,1/(1-y*x^n))", [&](ll n, ll k) { return partitions[n][k]; }, most);
+
+    // longer rows than n: the ways to get k with n dice that have 0 to 3
+    vector<Num> dice;
+    for (Row row{1}; dice.size() < 500;) {
+        dice.insert(dice.end(), row.begin(), row.end());
+        Row next(row.size() + 3, 0);
+        for (size_t i = 0; i < row.size(); i++)
+            for (size_t j = 0; j < 4; j++) next[i + j] = next[i + j] + row[i];
+        row = next;
+    }
+    terms_are("rows 0 0 3*n 5000", "[x^n*y^k]1/(1-x*(1+y+y^2+y^3))", dice);
+
+    // arrays, with x y for y
+    vector<Num> choices, powers;
+    for (ll sum = 0; sum < 25; sum++)
+        for (ll k = 0; k <= sum; k++) {
+            choices.push_back(pascal(sum, k));
+            powers.push_back(Num(big_pow(sum - k, k, no_limits)));
+        }
+    terms_are("up 0 0 5000", "[x^(n+k)*y^k]1/(1-x-x*y)", choices);
+    terms_are("up 0 0 5000", "k![x^(n+k)*y^k]1/(1-x*exp(x*y))", powers);
+
+    // together with other values, and with exponents below 0, for which it is 0
+    rows_are("if(k=n,7,[x^(n-2)*y^k]1/(1-x-x*y))", [&](ll n, ll k) { return k == n ? Num(7) : k <= n - 2 ? pascal(n - 2, k) : Num(0); }, 20);
+    // one term that is far out: 2^k binomial(n,k) in row 90
+    const NativeSequence far = triangle_sequence("rows 0 0 n 5000", "[x^n*y^k]1/(1-x-2*x*y)", 0);
+    Num expected = big_pow(2, 30, no_limits);
+    for (ll i = 1; i <= 30; i++) expected = expected * Num(91 - i) / Num(i);
+    CHECK_EQUAL(compute_native(far, 90 * 91 / 2 + 30, no_limits).to_string(), expected.to_string());
+    CHECK(far.slow_alone);  // so that check_native doesn't calculate all rows for each of its samples
+    CHECK(!triangle_sequence("rows 0 0 n 5000", "[x^k](1+x)^N", 0).slow_alone);
+
+    const auto fails = [](const string &formula) {
+        Limits few_digits(nullptr, 0, 1000);  // it gives up on a fraction only when that has too many
+        try {
+            compute_native(triangle_sequence("rows 0 0 n 5000", formula, 0), 7, few_digits);
+        }
+        catch (const exception &) {
+            return true;
+        }
+        return false;
+    };
+    CHECK(!fails("[x^n*y^k]1/(1-x-x*y)"));
+    CHECK(fails("[x^n*y^k]1/(1-x-y)"));             // the coefficients of x^n aren't polynomials
+    CHECK(fails("[x^n*y^k]1/(x-x*y)"));             // no power series
+    CHECK(fails("[x^n*y^k]1/2/(1-x-x*y)"));         // not whole
+    CHECK(fails("(k-n-1)![x^n*y^k]1/(1-x-x*y)"));   // the factorial of a negative number
+    CHECK(fails("[x^n]1/(1-x-x*y)"));               // y without an exponent
+    for (const char *formula : {"[x^n*y^k]", "[x^n*z^k]x", "[y^n*x^k]x", "[x^n*y^]x", "[x^n*y^k]1/(1-x-x*", "[x^n*y^k]x+z",
+                                "n[x^n*y^k]x", "n!*[x^n*y^k]x", "(n![x^n*y^k]x", "[x^n*y^k]numerator(1+x*y)", "[x^n*y^k]at(2*N,1/(1-x-x*y))"})
+        CHECK(fails(formula));
+}
+
 // Each entry from the known ones before it, so a wrong one only counts for those that need it
 void test_known_entries() {
     const vector<Num> known{1, 1, 1, 1, 5, 1, 1, 6, 6, 1};  // Pascal's triangle with a 5 for the 2
@@ -925,6 +1032,6 @@ int main(int argc, char **argv) {
         test_simple_arrays,  test_simple_rows, test_binomial_tables, test_polynomials,       test_derivatives,
         test_bell_transforms, test_permutations, test_permutations_with_gaps, test_orders_and_places, test_zigzag_numbers,
         test_blocks_and_parts, test_trees,      test_fractions,       test_wythoff_and_queens, test_searches_and_counts,
-        test_layouts,        test_kinds_of_formulas, test_known_entries};
+        test_layouts,        test_kinds_of_formulas, test_two_variables, test_known_entries};
     return run_part(tests, argc, argv);
 }

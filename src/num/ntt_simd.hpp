@@ -16,6 +16,14 @@ struct SimdModTable {
     array<vector<unsigned>, 32> levels;  // levels[L] has 2 * max(2^L, lanes) entries: values and Shoup quotients
 };
 
+// Sums of products for 16 columns at a time, which modular_series.cpp needs to put whole numbers back together
+struct ColumnSums {
+    static constexpr size_t COLUMNS = 16;
+    static constexpr size_t AT_ONCE = 16;  // so many products of two numbers below 2^30 fit in 64 bits
+    // The sum in a column is low + 2^32 high. For less than 2^30 rows, both are far below 2^60.
+    array<ull, COLUMNS> low{}, high{};
+};
+
 #if defined __wasm__ || defined __x86_64__
 #define HAS_SIMD_NTT
 
@@ -317,6 +325,32 @@ struct DynamicSimdNTT {
     }
 };
 
+// the same as column_sums, below
+struct SimdColumnSums {
+    static constexpr size_t COUNT = Lanes::COUNT;
+    static ColumnSums of(const unsigned *rows, const unsigned *weights, size_t count) {
+        ColumnSums result;
+        for (size_t column = 0; column < ColumnSums::COLUMNS; column += 2 * COUNT) {
+            Lanes::Sums low[2] = {Lanes::zero(), Lanes::zero()}, high[2] = {Lanes::zero(), Lanes::zero()};
+            for (size_t from = 0; from < count; from += ColumnSums::AT_ONCE) {
+                Lanes::Sums left = Lanes::zero(), right = Lanes::zero();
+                for (size_t i = from; i < min(from + ColumnSums::AT_ONCE, count); i++) {
+                    const unsigned *row = rows + i * ColumnSums::COLUMNS + column;
+                    Lanes::add_products(left, Lanes::load(row), weights[i]);
+                    Lanes::add_products(right, Lanes::load(row + COUNT), weights[i]);
+                }
+                Lanes::add_halves(low[0], high[0], left);
+                Lanes::add_halves(low[1], high[1], right);
+            }
+            for (size_t half = 0; half < 2; half++) {
+                Lanes::store(&result.low[column + half * COUNT], low[half]);
+                Lanes::store(&result.high[column + half * COUNT], high[half]);
+            }
+        }
+        return result;
+    }
+};
+
 #ifdef __clang__
 #pragma clang attribute pop
 #else
@@ -357,6 +391,30 @@ vector<unsigned> fast_convolve(const int *x, size_t nx, const int *y, size_t ny)
 template <unsigned P>
 vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
     return fast_convolve<P>(x.data(), x.size(), y.data(), y.size());
+}
+
+// For each column, the sum of row[column] * weight over all rows. The rows follow each other in memory, and all numbers
+// are below 2^30.
+inline ColumnSums column_sums_without_simd(const unsigned *rows, const unsigned *weights, size_t count) {
+    ColumnSums result;
+    for (size_t from = 0; from < count; from += ColumnSums::AT_ONCE) {
+        array<ull, ColumnSums::COLUMNS> sums{};
+        for (size_t i = from; i < min(from + ColumnSums::AT_ONCE, count); i++)
+            for (size_t column = 0; column < ColumnSums::COLUMNS; column++)
+                sums[column] += (ull)rows[i * ColumnSums::COLUMNS + column] * weights[i];
+        for (size_t column = 0; column < ColumnSums::COLUMNS; column++) {
+            result.low[column] += (unsigned)sums[column];
+            result.high[column] += sums[column] >> 32;
+        }
+    }
+    return result;
+}
+
+inline ColumnSums column_sums(const unsigned *rows, const unsigned *weights, size_t count) {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd()) return SimdColumnSums::of(rows, weights, count);
+#endif
+    return column_sums_without_simd(rows, weights, count);
 }
 
 // The two halves of a product, also in the fastest way: see NTT::transformed and NTT::multiply_back. The length n is a

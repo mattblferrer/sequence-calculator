@@ -12,13 +12,35 @@ using Series = vector<Residue>;  // the coefficients of 1, x, x^2, ... as far as
 
 struct UnusablePrime {};  // thrown if a formula has no value modulo this prime
 
-// The numbers modulo p, and tables for series with up to "size" coefficients.
+// What only depends on the prime and on "step", the length of the longest transform, which is a power of 2. It never
+// changes, so other calculations and threads use it too.
+struct FieldTables {
+    FieldTables(uint32_t prime, ll step);
+    size_t bytes() const;
+
+    uint32_t p, minus_inverse;  // -1/p modulo 2^32
+    Residue square, one;        // 2^64 mod p, to get into Montgomery form, and 2^32 mod p, which stands for 1
+    vector<Residue> inverses, factorials, inverse_factorials;  // for n < step / 2
+    vector<Residue> roots;  // roots[h + j] is w^j for the 2h-th root of unity w, for h = 1, 2, 4, ... and j < h
+    array<uint32_t, 32> inverse_lengths{};  // 1 / 2^k for 2^k <= step, not in Montgomery form
+    SimdModTable simd;                      // the roots in the order that SIMD needs
+
+    Residue mul(Residue a, Residue b) const { return reduce((uint64_t)a * b); }
+    Residue power(Residue a, ll exponent) const;  // exponent >= 0
+    uint32_t reduce(uint64_t a) const {           // a / 2^32 mod p, for a < 2^32 p
+        uint32_t q = (uint32_t)a * minus_inverse;
+        uint32_t result = (uint32_t)((a + (uint64_t)q * p) >> 32);
+        return result >= p ? result - p : result;
+    }
+};
+
+// The numbers modulo p, for series with up to "size" coefficients. Making one is fast if its tables are still there.
 class Field {
 public:
     Field(uint32_t prime, ll size, Limits &limits);  // see prime_for
-    ll size() const { return (ll)inverses.size(); }
+    ll size() const { return length; }
     // The largest prime below a number that works for series of this length: p - 1 is a multiple of a power of 2.
-    // Throws if there is none left above 2^29.
+    // Throws if there is none left above 2^29. It remembers those that follow each other from 2^30 on.
     static uint32_t prime_for(ll size, ll below = 1 << 30);  // so that products of two residues can be reduced
 
     const uint32_t p;
@@ -28,19 +50,24 @@ public:
     Residue sub(Residue a, Residue b) const { return a >= b ? a - b : a + p - b; }
     Residue negative(Residue a) const { return a ? p - a : 0; }
     Residue mul(Residue a, Residue b) const { return reduce((uint64_t)a * b); }
-    Residue power(Residue a, ll exponent) const;  // exponent >= 0
-    Residue invert(Residue a) const;              // a != 0
+    Residue power(Residue a, ll exponent) const { return tables->power(a, exponent); }  // exponent >= 0
+    Residue invert(Residue a) const;                                                    // a != 0
     Residue divide(Residue a, Residue b) const { return mul(a, invert(b)); }
 
-    Residue from(ll value) const;
+    Residue from(ll value) const {
+        if (value < 0 || value >= (ll)p) value = (value % (ll)p + (ll)p) % (ll)p;
+        return mul((uint32_t)value, square);
+    }
     Residue from(const Num &value) const;
     uint32_t remainder(Residue a) const { return reduce(a); }  // 0 to p - 1
+    // (low + 2^32 high) / 2^32 for sums of up to 2^29 numbers of 32 bits, such as those in ColumnSums
+    Residue reduce_sum(uint64_t low, uint64_t high) const { return add(reduce(low), mul(reduce(high), square)); }
 
-    Residue one() const { return from(1); }
-    Residue inverse(ll n) const { return inverses[n]; }    // 1 / n for 0 < n < size
-    Residue factorial(ll n) const { return factorials[n]; }  // for 0 <= n < size
-    Residue inverse_factorial(ll n) const { return inverse_factorials[n]; }
-    Residue imaginary_unit() const { return i; }  // its square is -1
+    Residue one() const { return unit; }
+    Residue inverse(ll n) const { return tables->inverses[n]; }    // 1 / n for 0 < n < size
+    Residue factorial(ll n) const { return tables->factorials[n]; }  // for 0 <= n < size
+    Residue inverse_factorial(ll n) const { return tables->inverse_factorials[n]; }
+    Residue imaginary_unit() const { return tables->roots.at(tables->roots.size() * 3 / 4); }  // its square is -1
     // The same root of a number for every formula, so that sqrt(2) * sqrt(3) is sqrt(6). Throws UnusablePrime if there
     // is none modulo p, which is the case for half of all primes.
     Residue square_root(ll value) const;
@@ -53,16 +80,13 @@ public:
 
 private:
     Residue root_of_prime(ll q) const;
-    void ensure_simd_levels(size_t n) const;
 
-    uint32_t minus_inverse;  // -1/p modulo 2^32
-    Residue square;          // 2^64 mod p, to get into Montgomery form
-    Residue i;
-    vector<Residue> inverses, factorials, inverse_factorials;
-    vector<Residue> roots;  // roots[h + j] is w^j for the 2h-th root of unity w, for h = 1, 2, 4, ... and j < h
-    mutable SimdModTable simd_table;  // built lazily per level when SIMD is used
+    const ll length;
+    const shared_ptr<const FieldTables> tables;
+    const uint32_t minus_inverse;  // these three as in the tables, because nearly everything needs them
+    const Residue square, unit;
 
-    uint32_t reduce(uint64_t a) const {  // a / 2^32 mod p, for a < 2^32 p
+    uint32_t reduce(uint64_t a) const {  // the same as FieldTables::reduce
         uint32_t q = (uint32_t)a * minus_inverse;
         uint32_t result = (uint32_t)((a + (uint64_t)q * p) >> 32);
         return result >= p ? result - p : result;
