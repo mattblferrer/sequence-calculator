@@ -147,7 +147,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2), and terms of others at an n above 2^63 — **Standard**
   - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (10,727) — **Light**
   - [ ] **P9.7.8** `TF`: the last groups that share an algorithm, then the cutoff — **Standard**
-  - [ ] **P9.7.9** `TF`: larger limits for triangles whose sums and columns have long b-files (up to 331), and count the work of A001597 — **Standard**
+  - [ ] **P9.7.9** `TF`: larger limits for triangles whose sums and columns have long b-files (up to 331) — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) (#67)
   - [x] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows (#72)

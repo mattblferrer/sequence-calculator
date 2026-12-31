@@ -107,6 +107,5 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    #
 - **Triangles end too early for long b-files.** In the whole family, 331 sequences only give their first terms. In all 9
   looked at, the triangle is the reason: its largest index is 15,000 to 200,000, which is row 170 to 450, but the b-file goes to
   n = 1000 and needs row 1000 or 2000. See P9.7.9.
-- **A326119 takes more than half an hour,** the alternating sums of the perfect powers. A001597 only counts a small part of
-  its work, so the limit doesn't stop it. That was so in P9.7.2 too, and every run of the whole family waits for it. The
-  page can also be slow for such sums at a large n. See P9.7.9.
+- **A326119, the alternating sums of the perfect powers, took more than half an hour,** and every run of the whole family
+  waited for it. A001597 didn't count its work, so the limit didn't stop the sum. Now it does, and this takes 16 seconds.
