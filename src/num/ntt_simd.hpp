@@ -176,6 +176,16 @@ struct SimdNTT {
         return f;
     }
 
+    // the same as NTT::multiply_back
+    static void multiply_back(vector<unsigned> &f, const vector<unsigned> &g) {
+        const size_t n = f.size();
+        const Factor inverse_n = factor(Mod::inverse(Mod::from((unsigned)n)));  // 2^32 / n, against the / 2^32
+        for (size_t i = 0; i < n; i += COUNT)
+            Lanes::store(&f[i], multiply(multiply_both(Lanes::load(&f[i]), Lanes::load(&g[i])), inverse_n));
+        transform_back(f);
+        for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], reduce_once(Lanes::load(&f[i])));
+    }
+
     // the same as NTT::convolve
     static vector<unsigned> convolve(const int *x, size_t nx, const int *y, size_t ny) {
         const size_t size = nx + ny - 1;
@@ -184,12 +194,7 @@ struct SimdNTT {
         vector<unsigned> f = transformed(x, nx, n);
         const bool square = x == y || (nx == ny && equal(x, x + nx, y));
         const vector<unsigned> other = square ? vector<unsigned>() : transformed(y, ny, n);
-        const vector<unsigned> &g = square ? f : other;
-        const Factor inverse_n = factor(Mod::inverse(Mod::from((unsigned)n)));  // 2^32 / n, against the / 2^32
-        for (size_t i = 0; i < n; i += COUNT)
-            Lanes::store(&f[i], multiply(multiply_both(Lanes::load(&f[i]), Lanes::load(&g[i])), inverse_n));
-        transform_back(f);
-        for (size_t i = 0; i < n; i += COUNT) Lanes::store(&f[i], reduce_once(Lanes::load(&f[i])));
+        multiply_back(f, square ? f : other);
         f.resize(size);
         return f;
     }
@@ -352,4 +357,22 @@ vector<unsigned> fast_convolve(const int *x, size_t nx, const int *y, size_t ny)
 template <unsigned P>
 vector<unsigned> fast_convolve(const vector<int> &x, const vector<int> &y) {
     return fast_convolve<P>(x.data(), x.size(), y.data(), y.size());
+}
+
+// The two halves of a product, also in the fastest way: see NTT::transformed and NTT::multiply_back. The length n is a
+// power of 2, and at least 16.
+template <unsigned P>
+vector<unsigned> fast_transformed(const int *limbs, size_t len, size_t n) {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd()) return SimdNTT<P>::transformed(limbs, len, n);
+#endif
+    return NTT<P>::transformed(limbs, len, n);
+}
+
+template <unsigned P>
+void fast_multiply_back(vector<unsigned> &f, const vector<unsigned> &g) {
+#ifdef HAS_SIMD_NTT
+    if (can_use_simd()) return SimdNTT<P>::multiply_back(f, g);
+#endif
+    NTT<P>::multiply_back(f, g);
 }
