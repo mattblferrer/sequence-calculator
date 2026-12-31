@@ -44,4 +44,4 @@ BY_HAND = {
 
 
 if __name__ == "__main__":
-    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND, oeis_numbers.searches))
+    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND, oeis_numbers.searches_in_entry))
