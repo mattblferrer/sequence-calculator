@@ -42,8 +42,29 @@
 
   A000092 (FM), the radii for A000413, is also left out: its b-file goes to 79,858,350, and this algorithm to about
   1.5 million in the time.
-- **What to expect from the whole family:** `transforms.py` on a random 500 of the 29,794 sequences, with the terms of their
-  entries only, gave 61 rows in a minute. So a pass over all of TF would give about 3,600 rows (3,000 to 4,500) with 200 KB
-  in one to three hours, minus what the b-files refuse. Of the others, 144 (29 %) say how they are made, but from a sequence
-  that isn't native yet, so another pass after more of PS, NS and FF helps. For 273 (55 %), the script reads nothing: rows,
-  columns and diagonals of triangles are the largest group without a transform yet.
+
+## The whole family (P9.7.2)
+
+- **3,923 of the 29,794 sequences have a row,** 3,846 of them new, with 232 KB in total. 3,365 are
+  formulas, and 558 are transforms: 132 positions, 127 sums, 91 differences, 58 sections, 27 binomial transforms, and the
+  rest. 1,250 rows don't need another sequence, because the entry also has a formula without one.
+  `transforms.py` takes 2 hours for them on 4 cores, and the b-files are another 14,970 downloads.
+- **Two mistakes in `transforms.py` are fixed.** A sequence that had to wait for more than one round, because what it needs
+  was itself waiting, was forgotten: 9 were lost that way. And the answers that are kept for an interrupted run didn't
+  depend on the tables, so the full check would have used answers from before other sequences became native.
+- **Left out:**
+
+  | How many | Why |
+  |---|---|
+  | 17,011 | nothing that the script can read. 13,719 of them have another sequence in their name, see P9.7.3 to P9.7.6 |
+  | 7,558 | need a sequence that isn't native yet, and 6,660 of them only one. See P9.7.7 |
+  | 1,135 | what was read doesn't give the terms: often a part of a longer definition, or a fraction of which the entry only has the numerator |
+  | 85 | too much work |
+  | 82 | other reasons, such as 32 that give the first 60 terms but not all |
+
+- **The sequences they wait for** are mostly in TF itself (1,925 of the 7,558), then in VS (776), FM (595), UN (575), NS
+  (564) and FF (547). No single one holds up many: A000668, the Mersenne primes, is first with 23.
+- **The 32 that only give the first terms** are no mistakes in the OEIS as far as checked. In 21 of the 26 looked at, a
+  sequence is asked for its term at a very large n, such as A007814(A000041(n)), the exponent of 2 in a partition number.
+  The sequence could give it, but the language of formulas only allows an n below 2^63 there. Allowing larger ones is a
+  small change for P9.7.6. In 2, the other sequence ends too early, and 3 were too slow to tell.

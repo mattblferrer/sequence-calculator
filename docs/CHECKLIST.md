@@ -140,12 +140,12 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.6.19** `NS`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
-  - [ ] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (about 3,600 rows expected) — **Standard**
+  - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,923 rows)
   - [ ] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (5,300) — **Standard**
   - [ ] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) — **Standard**
   - [ ] **P9.7.5** `TF`: Hermite, Euler, Bernoulli and Laguerre polynomials at a fraction, as numerators and denominators (2,800) — **Standard**
-  - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2) — **Standard**
-  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (29 percent in a trial) — **Light**
+  - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2), and terms of others at an n above 2^63 — **Standard**
+  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (7,558) — **Light**
   - [ ] **P9.7.8** `TF`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) (#67)
