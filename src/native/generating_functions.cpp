@@ -651,10 +651,13 @@ struct Evaluator {
         if (power > 0) {
             if (power >= size) return false;
             Evaluator shorter = without_partial();
-            shorter.size = size - power;
-            shorter.partial.swap(partial);  // they are longer than needed from now on
-            const Dual y = shorter.without_power({shorter.constant(f.one())}, node);
+            shorter.size = min(size, size - power + SPARE);  // inner quotients like (exp(k*x)-1)/(exp(x)-1) lose terms
+            shorter.partial.swap(partial);                   // they are longer than needed from now on
+            Dual y = shorter.without_power({shorter.constant(f.one())}, node);
             shorter.partial.swap(partial);
+            const size_t need = (size_t)(size - power);
+            if (y.value.size() > need) y.value.resize(need);
+            if (y.slope.size() > need) y.slope.resize(need);
             return add_to(total, y, factor, 1, power);
         }
         if (step == 1) {
