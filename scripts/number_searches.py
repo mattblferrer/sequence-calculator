@@ -40,6 +40,8 @@ BY_HAND = {
     1974: "sums 3 distinct 1 - 0 n^2",
     1983: "sums 2 distinct 1 - 0 n^2",
     1995: "sums 5 distinct 1 - 0 n^2",
+    # The programs in the entry also accept the digits 0000, first for k = 5000^2 + 1
+    73585: "numbers 1; if floor(sqrt(k*10^8))%10000>0; if floor(sqrt(k*10^8))%10000%1111=0",
 }
 
 
