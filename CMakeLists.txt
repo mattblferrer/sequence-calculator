@@ -59,7 +59,10 @@ add_library(engine STATIC
   src/native/linear_recurrences.cpp
   src/native/expressions.cpp
   src/native/reals.cpp
+  src/native/fractions.cpp
+  src/native/ratio_sums.cpp
   src/native/formula_memory.cpp
+  src/native/formula_blocks.cpp
   src/native/formulas.cpp
   src/native/formula_table.cpp
   src/native/formula_functions.cpp
@@ -71,6 +74,12 @@ add_library(engine STATIC
   src/native/strip_paths.cpp
   src/native/self_avoiding_walks.cpp
   src/native/walk_sequences.cpp
+  src/native/matrix_counts.cpp
+  src/native/matrix_symmetry.cpp
+  src/native/grids.cpp
+  src/native/grid_rules.cpp
+  src/native/grid_paths.cpp
+  src/native/grid_sequences.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp
   src/native/digit_patterns.cpp
@@ -103,6 +112,7 @@ add_library(engine STATIC
   src/native/transforms.cpp
   src/native/transform_functions.cpp
   src/native/modular_series.cpp
+  src/native/online_series.cpp
   src/native/generating_functions.cpp
   src/native/power_series.cpp
   src/native/two_variables.cpp
@@ -113,6 +123,7 @@ add_library(engine STATIC
   src/native/triangle_functions.cpp
   src/native/constants.cpp
   src/native/zeta_functions.cpp
+  src/native/whole_zeta.cpp
   src/native/expansion.cpp
   src/native/prime_sums.cpp
   src/native/growth.cpp

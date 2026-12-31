@@ -7,6 +7,7 @@
 #include "native/constants.hpp"
 #include "native/growth.hpp"
 #include "native/tools.hpp"
+#include "native/zeta_functions.hpp"
 #include "native_checks.hpp"
 
 // The digits a(offset), a(offset + 1), ..., read as one whole number
@@ -294,6 +295,21 @@ static void test_functions() {
     }
     const Real difference = evaluate("19*pi^7/56700-zeta(7)", precision) - sum * 2;
     CHECK(difference.value.abs_val() < BigInt(BigInt::BASE));
+}
+
+// Those from arithmetic-geometric means against others, which come from a series. Legendre's formula has Gamma(x) Gamma(x + 1/2)
+// for Gamma(2x), and the one of Gauss has Gamma(x) Gamma(x + 1/3) Gamma(x + 2/3) = 2 pi 3^(1/2 - 3x) Gamma(3x).
+static void test_gamma() {
+    auto gamma = [](ll top, ll bottom) { return "Gamma(" + std::to_string(top) + "/" + std::to_string(bottom) + ")"; };
+    for (ll places : {5, 50, 400, 2500})
+        for (ll k = 1; k < 12; k++) {
+            const string over_12 = std::to_string(k) + "/12";
+            if (k % 3) check_same(gamma(k, 36) + "*" + gamma(k + 12, 36) + "*" + gamma(k + 24, 36), "2*pi*3^(1/2-" + over_12 + ")*" + gamma(k, 12), places);
+            else check_same(gamma(k, 24) + "*" + gamma(k + 12, 24), "2^(1-" + over_12 + ")*sqrt(pi)*" + gamma(k, 12), places);
+            check_same(gamma(k, 12) + "*" + gamma(12 - k, 12), "pi/sin(pi*" + over_12 + ")", places);
+        }
+    check_same("Gamma(2/8)/Gamma(1/4)", "1", 100);
+    check_same("Gamma(1/1000000)*Gamma(999999/1000000)", "pi/sin(pi/1000000)", 30);
 }
 
 // Equations against other formulas for their solutions. A wrong slope would stop Newton's method or the proof.
@@ -724,9 +740,76 @@ static void test_zeta() {
     CHECK(small.error < 5 && small.value == power_of(10, many.places() - 400));
 
     CHECK(*read_table_row("A999999,1,constant,,,,\"stieltjes(1)/2\"").largest == 10010);
-    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest > 10010);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(2)\"").largest == 1000000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(3)\"").largest == *read_table_row("A999999,1,constant,,,,zeta3").largest);
+    // the longer the numbers in the series, the smaller the largest n
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(5)\"").largest == 150000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(21)\"").largest == 30000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"Gamma(1/5)\"").largest == 130000);
+    CHECK(*read_table_row("A999999,1,constant,,,,\"Gamma(7/12)^2/Gamma(1/6)\"").largest == 250000);
     CHECK(*read_table_row("A999999,1,constant,,,,\"zeta(sqrt(2))\"").largest == 5005);
     CHECK(*read_table_row("A999999,1,constant,,,,\"L(-163,2)\"").largest < 2000);
+}
+
+static bool is_zero_within_error(const Real &x) {
+    const BigInt most = (ll)x.error + 1;
+    return x.value <= most && x.value >= -most;
+}
+
+// The parts that zeta functions are made of, against other methods for the same numbers
+static void test_zeta_parts() {
+    for (ll places : {30, 400, 2900}) {  // the last one is more than the series for short numbers is for
+        const Precision precision = Precision::at_least(places, no_limits);
+        Logarithms logarithm(precision);
+        const ll step = places < 100 ? 1 : places < 1000 ? 7 : 101;
+        auto check = [&](ll n) {
+            const Real ours = logarithm(n), difference = ours - function_at("log", Real(n, precision));
+            CHECK(ours.error < 1e9 && is_zero_within_error(difference));
+        };
+        for (ll n = 1; n <= 1200; n += step) check(n);
+        for (ll n : {65537, 66999, 67003, 1000003}) check(n);  // around the largest n for that series, and above
+        // B(2i) / (2i)! is 2 zeta(2i) / (2 pi)^(2i), with alternating signs
+        const size_t count = places < 1000 ? 90 : 40;
+        const vector<Real> bernoulli = bernoulli_over_factorials(count, precision);
+        CHECK_EQUAL(bernoulli.size(), count);
+        const Real square = evaluate("4*pi^2", precision);
+        Real power = square;
+        for (size_t i = 1; i <= count; i++, power = power * square) {
+            const Real expected = zeta_of_whole(2 * (ll)i, precision) * 2 / power;
+            const Real difference = i % 2 == 1 ? bernoulli[i - 1] - expected : bernoulli[i - 1] + expected;
+            CHECK(difference.error < 1e9 && is_zero_within_error(difference));
+        }
+    }
+}
+
+// The sums of powers over the primes: numbers that don't start at 1, large denominators, and characters
+static void test_power_sums() {
+    // the character of d as a sum over the classes modulo |d|, where every one is a sum of its own
+    auto by_classes = [](ll d, const string &s, int derivative = 0) {
+        string sum = "(0";
+        for (ll k = 1; k < abs(d); k++)
+            if (const int sign = kronecker(d, k); sign != 0)
+                sum += (sign == 1 ? "+zeta(" : "-zeta(") + s + "," + to_string(k) + "/" + to_string(abs(d)) +
+                       (derivative > 0 ? "," + to_string(derivative) : "") + ")";
+        return sum + ")";
+    };
+    for (ll places : {30, 250}) {
+        for (auto [x, y] : vector<pair<string, string>>{
+                 {"zeta(3/2,7/2)", "zeta(3/2,1/2)-sqrt(2)^3*(1+1/sqrt(3)^3+1/sqrt(5)^3)"},
+                 {"zeta(1/3,29/6)", "zeta(1/3,5/6)-root(6,3)*(1/root(5,3)+1/root(11,3)+1/root(17,3)+1/root(23,3))"},
+                 {"zeta(3,500)-zeta(3,501)", "1/500^3"},  // fewer terms than what is left out before them, for few places
+                 // the terms of the first two are added one by one, and those of the last one over the primes
+                 {"zeta(5/2,1/1006)+zeta(5/2,252/503)", "sqrt(2)^5*zeta(5/2,1/503)"},
+                 {"zeta(2,1/1006,1)+zeta(2,252/503,1)", "4*zeta(2,1/503,1)+log(2)*4*zeta(2,1/503)"},
+                 {"zeta(1/2,1/6,1)+zeta(1/2,1/2,1)+zeta(1/2,5/6,1)", "sqrt(3)*zeta(1/2,1/2,1)+log(3)*sqrt(3)*zeta(1/2,1/2)"},
+                 {"L(-163,0)", "1"}, {"L(-163,1)", "pi/sqrt(163)"}, {"L(-84,1)", "4*pi/sqrt(84)"}, {"L(12,1)", "log(2+sqrt(3))/sqrt(3)"},
+                 {"L(-20,1/2)", by_classes(-20, "1/2") + "/sqrt(20)"}, {"L(21,5/3)", by_classes(21, "5/3") + "/root(21,3)^5"},
+                 // powers with whole numbers in them, which can cancel exactly, unlike the logarithms
+                 {"L(-20,0,1)", by_classes(-20, "0", 1) + "-log(20)*L(-20,0)"},
+                 {"L(21,-1,1)", "21*(" + by_classes(21, "-1", 1) + ")-log(21)*L(21,-1)"},
+                 {"L(-24,-1/2)", by_classes(-24, "-1/2") + "*sqrt(24)"}})
+            check_same(x, y, places);
+    }
 }
 
 static void check_zeta(ll places) {
@@ -756,6 +839,16 @@ static void check_zeta(ll places) {
 
 static void test_zeta_identities() {
     for (ll places : {20, 100, 700}) check_zeta(places);
+}
+
+// The four methods for whole s against the Euler-Maclaurin formula, which zeta(s,1) uses
+static void test_whole_zeta() {
+    for (auto [places, most, step] : vector<tuple<ll, ll, ll>>{{10, 70, 1}, {90, 130, 1}, {300, 90, 3}, {1000, 40, 5}, {3000, 25, 11}})
+        for (ll s = 2; s <= most; s += step) check_same("zeta(" + to_string(s) + ")", "zeta(" + to_string(s) + ",1)", places);
+    for (ll s : {249, 250, 401, 998, 999}) check_same("zeta(" + to_string(s) + ")", "zeta(" + to_string(s) + ",1)", 700);
+    check_same("zeta(100000)", "1", 20000);
+    // the sum over all s: 1/2^2 + 1/3^2 + ... + 1/2^3 + ... is 1/(1 2) + 1/(2 3) + ... = 1
+    check_same("sum(zeta(k)-1,2)", "1", 400);
 }
 
 // This is where Bernoulli numbers with fewer places come in.
@@ -993,9 +1086,9 @@ static void test_many_places() {
 
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_square_roots, test_pi, test_e, test_logarithms, test_equations, test_khinchin,
-                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_rows, test_solutions, test_growth,
+                                   test_counting, test_error_bounds, test_certain_digits, test_functions, test_gamma, test_rows, test_solutions, test_growth,
                                    test_series, test_slow_series, test_prime_series, test_zeta, test_zeta_identities,
-                                   test_zeta_with_many_places, test_prime_classes,
+                                   test_whole_zeta, test_zeta_with_many_places, test_zeta_parts, test_power_sums, test_prime_classes,
                                    test_prime_classes_with_many_places, test_log_series, test_log_series_with_many_places,
                                    test_accelerated_series, test_accelerated_series_with_many_places,
                                    test_zeta_of_whole_numbers, test_equations_with_few_places,

@@ -30,6 +30,7 @@ struct NativeSequence {
     bool slow_alone = false;  // does one term take as long as the list of all terms up to it?
     // makes a function like "compute" that remembers what the next terms can use, for several of them; or empty
     function<ComputeOne()> remembering = {};
+    string layout = {};  // for a triangle or an array, which n and k the terms have: see triangle_formulas.hpp
     vector<int> sources = {};  // the sequences that it is calculated from, if they can be in a table: see transforms.cpp
 };
 
@@ -148,9 +149,11 @@ NativeSequence transform_sequence(const string &text, ll offset, const vector<Nu
 NativeSequence read_transform(const TableRow &row, const FindSequence &find);
 
 // triangle_formulas.cpp
-NativeSequence read_triangle(const TableRow &row);
+NativeSequence read_triangle(const TableRow &row, const FindSequence &find = find_native);
 // first: the entries that the formula doesn't give, such as the top one. See triangle_formulas.hpp for the two texts.
-NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {});
+// find: for the terms and entries of other sequences in them, such as A007318(n,k).
+NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {},
+                                 const FindSequence &find = find_native);
 
 // partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3"
 NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
@@ -158,6 +161,9 @@ NativeSequence read_partition(const TableRow &row);
 
 // walks.cpp, the family WL: walks on a lattice with a given set of steps, such as "steps=1 0 -1;region=x>=0;end=x=0"
 NativeSequence read_walk(const TableRow &row);
+
+// grids.cpp, the family GT: arrays with a condition around each element, "rows=n;columns=3;values=0..1;each=count(h+v:y=x)<2"
+NativeSequence read_grid(const TableRow &row);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
@@ -194,6 +200,7 @@ vector<NativeSequence> partition_counts();
 vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
+vector<NativeSequence> grid_table();  // grid_sequences.cpp, the sequences of GT-1
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();

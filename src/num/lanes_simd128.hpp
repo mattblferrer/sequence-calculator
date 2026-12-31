@@ -33,6 +33,11 @@ struct Lanes {
         sums.first = wasm_i64x2_add(sums.first, wasm_u64x2_extmul_low_u32x4(x, y));
         sums.last = wasm_i64x2_add(sums.last, wasm_u64x2_extmul_high_u32x4(x, y));
     }
+    static void add_products(Sums &sums, Numbers x, Numbers y) {
+        sums.first = wasm_i64x2_add(sums.first, wasm_u64x2_extmul_low_u32x4(x, y));
+        sums.last = wasm_i64x2_add(sums.last, wasm_u64x2_extmul_high_u32x4(x, y));
+    }
+    static Numbers reversed(Numbers x) { return wasm_i32x4_shuffle(x, x, 3, 2, 1, 0); }  // the last number first
     // adds the lower and the upper 32 bits of each sum to two others
     static void add_halves(Sums &low, Sums &high, const Sums &sums) {
         const v128_t mask = wasm_i64x2_splat(0xffffffff);

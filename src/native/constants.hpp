@@ -26,8 +26,9 @@ Real evaluate(const string &expression, const Precision &precision);
 
 Real function_at(const string &name, const Real &x);  // one of those with one argument, such as sin
 
-// The logarithms of whole numbers. Each prime is only calculated once, in the same way as in alternating_log_sum: log(p) is
-// half the logarithms of p - 1 and p + 1, which only have smaller primes in them, plus artanh(1 / (2 p^2 - 1)).
+// The logarithms of whole numbers. Each prime is only calculated once, in a similar way as in alternating_log_sum: for some
+// n = k p, log(n) is half the logarithms of n - 1 and n + 1, which only have smaller primes in them, plus
+// artanh(1 / (2 n^2 - 1)).
 class Logarithms {
 public:
     explicit Logarithms(const Precision &precision): precision(precision) {}
@@ -36,8 +37,10 @@ public:
 private:
     Precision precision;
     map<ll, Real> known;
+    vector<BigInt> odd_inverses;  // 1/1, 1/3, 1/5, ...
 
     Real of_prime(ll p);
+    BigInt small_artanh(ll m);
 };
 
 vector<Real> bernoulli_over_factorials(size_t count, const Precision &precision);  // B(2i) / (2i)! for i = 1 to count

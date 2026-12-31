@@ -97,6 +97,7 @@ python scripts/formulas.py --largest build\native\fit_formula
     sample had pointed to 70, and 26 minutes of processor time instead of 117. 60 random ranges took 16 seconds
     instead of 45, and printed the same.
   - **What is still slow:** `binomial(n*k,k)`, because it changes too much from one k to the next.
+  - P11.19 made sums and products faster again, see [NOTES.md](../../NOTES.md), "Sums and products in formulas".
   - `fit_formula` still calculates each term alone, because the largest n is for a single term.
 - **What could be added:** constants by their A-number, such as `floor(n*A065421)` in Beatty sequences, conditions such as
   "a(n) = n! if n is odd otherwise 0", real powers with real exponents, such as `sqrt(n)^sqrt(n)`, and Gamma of other

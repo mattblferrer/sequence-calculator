@@ -283,14 +283,26 @@ void Field::pointwise_mul(Series &a, const Series &b) const {
 
 // ---- series ----
 
-static constexpr size_t FEW = 64;  // with so few terms, multiplying one by one is faster than the transform
+// With so few terms, taking one after the other is faster than a transform. A long division, exp or power needs several
+// of those.
+static constexpr size_t FEW = 16, FEW_FOR_LONG = 64;
 
-// the positions of the terms that aren't 0, or nothing if there are more than FEW
-static optional<vector<size_t>> few_terms(const Series &a) {
+// Up to these lengths, calculating one coefficient after the other, each as a sum over the earlier ones, is faster than
+// transforms. A division needs several of those, exp even more, and a product only three.
+static constexpr size_t SHORT_PRODUCT = 90, SHORT_DIVISION = 900, SHORT_EXP = 1800;
+static size_t few_for(size_t size) { return clamp(size / 16, FEW, FEW_FOR_LONG); }  // for a division or exp
+static ll ticks_for_short(size_t size) { return (ll)(size * (size / 8 + 10)); }
+
+// The positions of the terms that aren't 0, or nothing if there are more than that. A term with a high power of x counts
+// less, because it is only multiplied by the few terms that aren't above the last power then.
+static optional<vector<size_t>> few_terms(const Series &a, size_t most) {
     vector<size_t> found;
+    size_t rest = most * a.size();
     for (size_t i = 0; i < a.size(); i++) {
         if (a[i] == 0) continue;
-        if (found.size() == FEW) return nullopt;
+        const size_t work = a.size() - i;
+        if (work > rest) return nullopt;
+        rest -= work;
         found.push_back(i);
     }
     return found;
@@ -336,9 +348,15 @@ static Series multiply_few(const Field &f, const Series &a, const Series &b, con
 }
 
 Series multiply(const Field &f, const Series &a, const Series &b) {
-    if (auto terms = few_terms(b)) return multiply_few(f, a, b, *terms);
-    if (auto terms = few_terms(a)) return multiply_few(f, b, a, *terms);
+    if (auto terms = few_terms(b, FEW)) return multiply_few(f, a, b, *terms);
+    if (auto terms = few_terms(a, FEW)) return multiply_few(f, b, a, *terms);
     const size_t size = min(a.size(), b.size());
+    if (size <= SHORT_PRODUCT) {
+        Series result(size);
+        for (size_t n = 0; n < size; n++) result[n] = f.reversed_products(a.data(), b.data(), n + 1);
+        f.limits.tick(ticks_for_short(size));
+        return result;
+    }
     size_t length = 1;
     while (length < 2 * size) length *= 2;
     Series x = first_terms(a, size);
@@ -357,9 +375,26 @@ Series multiply(const Field &f, const Series &a, const Series &b) {
     return x;
 }
 
+static Series divide_short(const Field &f, const Series &a, const Series &b) {  // b doesn't start with 0
+    Series result(min(a.size(), b.size()));
+    const Residue factor = f.invert(b[0]);
+    for (size_t n = 0; n < result.size(); n++)
+        result[n] = f.mul(f.sub(a[n], f.reversed_products(result.data(), b.data() + 1, n)), factor);
+    f.limits.tick(ticks_for_short(result.size()));
+    return result;
+}
+
+// With how many coefficients Newton's method starts, if there is another method for short series
+static size_t short_start(size_t size, size_t most) {
+    while (size > most) size = (size + 1) / 2;
+    return size;
+}
+
 // 1 / a by Newton's method: if g is correct up to x^k, then g (2 - a g) is correct up to x^(2k)
 static Series invert(const Field &f, const Series &a) {
-    Series g(1, f.invert(a[0]));
+    Series one(short_start(a.size(), SHORT_DIVISION / 3));
+    one[0] = f.one();
+    Series g = divide_short(f, one, a);
     while (g.size() < a.size()) {
         const size_t size = min(2 * g.size(), a.size());
         g.resize(size);
@@ -380,9 +415,10 @@ Series divide(const Field &f, const Series &a, const Series &b) {
         if (a.size() <= zeros) return {};
         return divide(f, Series(a.begin() + (ptrdiff_t)zeros, a.end()), Series(b.begin() + (ptrdiff_t)zeros, b.end()));
     }
-    const auto terms = few_terms(b);
-    if (!terms) return multiply(f, a, invert(f, b));
     Series result(min(a.size(), b.size()));  // long division
+    const bool is_short = result.size() <= SHORT_DIVISION;
+    const auto terms = few_terms(b, few_for(result.size()));
+    if (!terms) return is_short ? divide_short(f, a, b) : multiply(f, a, invert(f, b));
     if (b[0] == f.one() && terms->size() <= 2) {  // by 1 + c x^k, or by 1
         copy(a.begin(), a.begin() + (ptrdiff_t)result.size(), result.begin());
         f.limits.tick((ll)result.size());
@@ -419,8 +455,18 @@ Series log(const Field &f, const Series &a) {
 Series exp(const Field &f, const Series &a) {
     if (!a.empty() && a[0] != 0) throw EvalError(Failure::Internal, "exp needs a series that starts with 0");
     if (a.empty()) return {};
-    if (const auto terms = few_terms(a)) {  // from e' = a' e, one coefficient after the other
+    if (const auto terms = few_terms(a, few_for(a.size()))) {  // from e' = a' e, one coefficient after the other
         Series weighted, e(a.size());
+        if (terms->size() == 1) {  // the sum of (c x^k)^n / n!
+            const size_t k = terms->front();
+            Residue power = f.one();
+            for (size_t n = 0; n * k < e.size(); n++) {
+                e[n * k] = f.mul(power, f.inverse_factorial((ll)n));
+                power = f.mul(power, a[k]);
+            }
+            f.limits.tick((ll)e.size());
+            return e;
+        }
         for (size_t k : *terms) weighted.push_back(f.mul(a[k], f.from((ll)k)));
         e[0] = f.one();
         for (size_t n = 1; n < e.size(); n++) {
@@ -432,7 +478,14 @@ Series exp(const Field &f, const Series &a) {
         f.limits.tick((ll)(e.size() * (terms->size() + 1)));
         return e;
     }
-    Series e(1, f.one());  // Newton's method: if e is correct up to x^k, then e (1 + a - log e) is up to x^(2k)
+    // the same with all terms, and if there are too many for that, Newton's method: if e is correct up to x^k, then
+    // e (1 + a - log e) is up to x^(2k)
+    Series weighted(short_start(a.size(), SHORT_EXP)), e(weighted.size());
+    for (size_t n = 0; n < e.size(); n++) weighted[n] = f.mul(a[n], f.from((ll)n));
+    e[0] = f.one();
+    for (size_t n = 1; n < e.size(); n++)
+        e[n] = f.mul(f.reversed_products(weighted.data() + 1, e.data(), n), f.inverse((ll)n));
+    f.limits.tick(ticks_for_short(e.size()));
     while (e.size() < a.size()) {
         const size_t size = min(2 * e.size(), a.size());
         e.resize(size);
@@ -482,7 +535,7 @@ Series power(const Field &f, const Series &a, ll top, ll bottom) {
         const Residue factor = top < 0 ? f.invert(f.power(root, -top)) : f.power(root, top);
         return scale(f, power(f, scale(f, a, f.invert(a[0])), top, bottom), factor);
     }
-    const auto terms = few_terms(a);
+    const auto terms = few_terms(a, FEW_FOR_LONG);
     if (terms && terms->size() == 1 && bottom == 1) {  // (c x^k)^top
         const ll k = (ll)terms->front();
         Series result(a.size());
@@ -545,7 +598,7 @@ Series compose(const Field &f, const Series &a, const Series &b) {
     const size_t size = min(a.size(), b.size());
     if (size == 0) return {};
     if (b[0] != 0) throw EvalError(Failure::Internal, "a series can only be put into another if it starts with 0");
-    const auto terms = few_terms(b);
+    const auto terms = few_terms(b, 1);
     if (terms && terms->size() <= 1) {  // a(c x^k)
         Series result(size);
         result[0] = a[0];

@@ -8,6 +8,7 @@
 
 #include "check.hpp"
 #include "native/generating_functions.hpp"
+#include "native/online_series.hpp"
 #include "num/big_math.hpp"
 
 static string value(int id, ll n) {
@@ -643,6 +644,82 @@ static void test_column_sums() {
     }
 }
 
+// Sums of rows modulo p with SIMD, without it, and one number after the other.
+static void test_sums_of_rows() {
+    unsigned rng = 1;
+    for (unsigned p : {(1u << 30) - 35, 998244353u, 7u})
+        for (size_t count : {0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 17, 100}) {
+            for (size_t row_count : {0, 1, 2, 3, 4, 5, 7, 27}) {
+                for (bool largest : {false, true}) {
+                    vector<vector<unsigned>> rows(row_count, vector<unsigned>(count));
+                    vector<const unsigned *> starts;
+                    for (vector<unsigned> &row : rows) {
+                        for (unsigned &x : row) x = largest ? p - 1 : ((rng = rng * 1103515245u + 12345u) >> 2) % p;
+                        starts.push_back(row.data());
+                    }
+                    vector<unsigned> fast(count + 1, 123), slow = fast;  // the last one must stay as it is
+                    sum_of_rows(fast.data(), starts.data(), row_count, count, p);
+                    sum_of_rows_without_simd(slow.data(), starts.data(), row_count, count, p);
+                    CHECK(fast == slow && fast[count] == 123);
+                    ull all = 0;
+                    for (size_t i = 0; i < count; i++) {
+                        ull sum = 0;
+                        for (const vector<unsigned> &row : rows) sum += row[i];
+                        CHECK(fast[i] == sum % p);
+                        all += fast[i];
+                    }
+                    CHECK(sum_of_numbers(fast.data(), count) == all);
+                }
+            }
+        }
+}
+
+// The same for the sum of a[i] b[count - 1 - i].
+static void test_reversed_products() {
+    unsigned rng = 1;
+    for (size_t count : {0, 1, 3, 4, 7, 8, 9, 15, 16, 17, 127, 128, 129, 1000, 1003}) {
+        for (bool largest : {false, true}) {
+            auto next = [&] { return largest ? (1u << 30) - 1 : (rng = rng * 1103515245u + 12345u) >> 2; };
+            vector<unsigned> a(count), b(count);
+            for (unsigned &x : a) x = next();
+            for (unsigned &x : b) x = next();
+            unsigned __int128 sum = 0;
+            for (size_t i = 0; i < count; i++) sum += (ull)a[i] * b[count - 1 - i];
+            const SplitSum fast = reversed_products(a.data(), b.data(), count);
+            const SplitSum slow = reversed_products_without_simd(a.data(), b.data(), count);
+            CHECK(sum == fast.low + ((unsigned __int128)fast.high << 32));
+            CHECK(sum == slow.low + ((unsigned __int128)slow.high << 32));
+        }
+    }
+}
+
+// Products, divisions, exp and log around the lengths where another method starts, with many terms and with few.
+static void test_short_series() {
+    Limits limits;
+    unsigned rng = 1;
+    for (ll size : {1, 2, 15, 89, 90, 91, 300, 301, 899, 900, 901, 1799, 1800, 1801, 2500}) {
+        const Field f(Field::prime_for(size), size, limits);
+        for (ll gap : {1, 6, 30, 200}) {  // between terms that aren't 0
+            Series a((size_t)size), b((size_t)size);
+            for (ll i = 0; i < size; i++) a[(size_t)i] = f.from(rng = rng * 1103515245u + 12345u);
+            for (ll i = 0; i < size; i += gap) b[(size_t)i] = f.from(rng = rng * 1103515245u + 12345u);
+            b[0] = f.one();
+            Series product((size_t)size);
+            for (size_t i = 0; i < b.size(); i++)
+                for (size_t j = 0; b[i] && i + j < product.size(); j++)
+                    product[i + j] = f.add(product[i + j], f.mul(b[i], a[j]));
+            CHECK(multiply(f, a, b) == product && multiply(f, b, a) == product);
+            CHECK(divide(f, product, b) == a);
+            const Series l = log(f, b);  // b l' = b'
+            CHECK(derivative(f, b) == multiply(f, b, derivative(f, l)));
+            CHECK(exp(f, l) == b);
+            Series few = b;  // exp of few terms
+            few[0] = 0;
+            CHECK(log(f, exp(f, few)) == few);
+        }
+    }
+}
+
 // Whole numbers and fractions of all lengths, in any order, from their remainders.
 static void test_numbers_from_remainders() {
     Limits limits;
@@ -696,6 +773,9 @@ static void test_method() {
     test_fields();
     test_simd_transform();
     test_column_sums();
+    test_sums_of_rows();
+    test_reversed_products();
+    test_short_series();
     test_numbers_from_remainders();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };
     auto exponential = [](const string &text, ll n) {
@@ -753,6 +833,187 @@ static void test_method() {
 
 static string solved(const string &text, ll n, int factorials = 0) {
     return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text, .factorials = factorials}, n);
+}
+
+// Each kind of series that is calculated one coefficient after the other, against the same with all coefficients of A at
+// once. For those, A is a random series, and its next coefficient is only told after the one that depends on it.
+static void test_online_series() {
+    using Part = OnlinePart *;
+    struct Case {
+        size_t start;  // how many coefficients of A it knows at first, of which the ones before the last are 0
+        function<Part(OnlineSeries &, Part)> online;
+        function<Series(const Field &, const Series &)> at_once;
+        size_t later = 0;  // the coefficient of x^n depends on the one of x^(n + later) in A
+    };
+    Limits limits;
+    static constexpr ll SIZE = 40;
+    const Field f(Field::prime_for(SIZE), SIZE, limits);
+    const Series y = [&] {  // another series, 1 + 2 x + 3 x^2 + ...
+        Series result;
+        for (ll n = 1; n <= SIZE; n++) result.push_back(f.from(n));
+        return result;
+    }();
+    auto times_x = [&](Series a, size_t power) {
+        a.insert(a.begin(), power, 0);
+        a.resize(SIZE);
+        return a;
+    };
+    const Series x_y = times_x(y, 1);
+    auto sine = [&](const Series &a, bool hyperbolic, int sign) {  // the cosine for 1
+        const Residue i = hyperbolic ? f.one() : f.imaginary_unit();
+        const Series up = exp(f, scale(f, a, i)), down = exp(f, scale(f, a, f.negative(i)));
+        return scale(f, sign > 0 ? add(f, up, down) : subtract(f, up, down),
+                     f.divide(f.inverse(2), sign > 0 ? f.one() : i));
+    };
+    const vector<Case> cases{
+        {1, [&](OnlineSeries &all, Part a) { return all.sum(all.scale(a, f.from(3)), all.constant(y)); },
+         [&](const Field &, const Series &a) { return add(f, scale(f, a, f.from(3)), y); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.sum(a, all.number(f.from(5))); },
+         [&](const Field &, Series a) { a[0] = f.add(a[0], f.from(5)); return a; }},
+        {1, [&](OnlineSeries &all, Part a) { return all.product(all.product(a, a), all.shift(a, 2)); },
+         [&](const Field &, const Series &a) { return times_x(power(f, a, 3, 1), 2); }},
+        {3, [&](OnlineSeries &all, Part a) { return all.product(all.constant(x_y), a); },
+         [&](const Field &, const Series &a) { return multiply(f, x_y, a); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.quotient(all.constant(y), a); },
+         [&](const Field &, const Series &a) { return divide(f, y, a); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.quotient(all.product(a, all.constant(y)), all.constant(x_y)); },
+         [&](const Field &, const Series &a) { return divide(f, multiply(f, a, y), x_y); }, 1},
+        {2, [&](OnlineSeries &all, Part a) { return all.quotient(all.constant(x_y), a); },
+         [&](const Field &, const Series &a) { return divide(f, x_y, a); }, 1},
+        {1, [&](OnlineSeries &all, Part a) { return all.power(a, -7, 1); },
+         [&](const Field &, const Series &a) { return power(f, a, -7, 1); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.power(a, -2, 3); },
+         [&](const Field &, const Series &a) { return power(f, a, -2, 3); }},
+        {3, [&](OnlineSeries &all, Part a) { return all.power(a, 5, 2); },
+         [&](const Field &, const Series &a) { return power(f, a, 5, 2); }},
+        {3, [&](OnlineSeries &all, Part a) { return all.sum(all.power(a, 4, 1), all.power(a, 0, 1)); },
+         [&](const Field &, const Series &a) { return add(f, power(f, a, 4, 1), power(f, a, 0, 1)); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.exp(a); },
+         [&](const Field &, const Series &a) { return exp(f, a); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.log(a); },
+         [&](const Field &, const Series &a) { return log(f, a); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.sine(a, false); },
+         [&](const Field &, const Series &a) { return sine(a, false, -1); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.cosine(a, false); },
+         [&](const Field &, const Series &a) { return sine(a, false, 1); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.sine(a, true); },
+         [&](const Field &, const Series &a) { return sine(a, true, -1); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.cosine(a, true); },
+         [&](const Field &, const Series &a) { return sine(a, true, 1); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.derivative(a); },
+         [&](const Field &, const Series &a) { return derivative(f, a); }, 1},
+        {1, [&](OnlineSeries &all, Part a) { return all.integral(all.product(a, a)); },
+         [&](const Field &, const Series &a) { return ::integral(f, multiply(f, a, a)); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.compose(a, a); },
+         [&](const Field &, const Series &a) { return compose(f, a, a); }},
+        {3, [&](OnlineSeries &all, Part a) { return all.compose(all.constant(y), a); },
+         [&](const Field &, const Series &a) { return compose(f, y, a); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.compose(a, all.constant(x_y)); },
+         [&](const Field &, const Series &a) { return compose(f, a, x_y); }},
+        {1, [&](OnlineSeries &all, Part a) { return all.stretch(a, f.from(-2), 3); },
+         [&](const Field &, const Series &a) { return compose(f, a, times_x(Series(1, f.from(-2)), 3)); }},
+        {2, [&](OnlineSeries &all, Part a) { return all.reverse(a); },
+         [&](const Field &, const Series &a) { return reverse(f, a); }},
+        // a x + a^2 x^2 + a^3 x^3, and without an end
+        {1, [&](OnlineSeries &all, Part a) {
+             return all.sum_of([](ll i) { return i < 3 ? i + 1 : -1; },
+                               [&all, a](ll i) { return all.shift(all.power(a, i + 1, 1), (size_t)i + 1); });
+         },
+         [&](const Field &, const Series &a) {
+             return add(f, times_x(a, 1), add(f, times_x(power(f, a, 2, 1), 2), times_x(power(f, a, 3, 1), 3)));
+         }},
+        {1, [&](OnlineSeries &all, Part a) {
+             return all.sum_of([](ll i) { return i; },
+                               [&all, a](ll i) { return all.shift(all.power(a, i, 1), (size_t)i); });
+         },
+         [&](const Field &, const Series &a) {
+             Series one(SIZE), below = scale(f, times_x(a, 1), f.from(-1));
+             one[0] = below[0] = f.one();
+             return divide(f, one, below);
+         }},
+    };
+    unsigned rng = 1;
+    for (const Case &c : cases) {
+        for (bool keep : {false, true}) {  // Do the parts keep their coefficients?
+            Series a((size_t)SIZE);
+            for (size_t i = c.start - 1; i < a.size(); i++) a[i] = f.from(rng = rng * 1103515245u + 12345u);
+            if (c.start != 2) a[c.start - 1] = f.one();  // for logarithms and roots
+            const Series expected = c.at_once(f, a);
+            OnlineSeries all(f, Series(a.begin(), a.begin() + (ptrdiff_t)c.start));
+            Part part = c.online(all, all.unknown);
+            for (size_t n = 0; n < expected.size() && n + c.later < a.size(); n++) {
+                while (all.known() < n + c.later) all.set_next(a[all.known()]);
+                if (keep) part->need(n);
+                const Linear found = part->at(n);
+                const Residue next = all.known() < a.size() ? a[all.known()] : 0;
+                CHECK(f.add(found.value, f.mul(found.slope, next)) == expected[n]);
+            }
+        }
+        // all at once, when A is known already
+        Series a((size_t)SIZE);
+        for (size_t i = c.start - 1; i < a.size(); i++) a[i] = f.from(rng = rng * 1103515245u + 12345u);
+        if (c.start != 2) a[c.start - 1] = f.one();
+        const Series expected = c.at_once(f, a);
+        OnlineSeries all(f, a);
+        Part part = c.online(all, all.unknown);
+        CHECK(part->at(expected.size() - 1 - c.later).value == expected[expected.size() - 1 - c.later]);
+        for (size_t n = 0; n + c.later < expected.size(); n++) CHECK(part->at(n).value == expected[n]);
+    }
+
+    // what can't be calculated in this way
+    auto refuses = [&](const Series &start, const function<Part(OnlineSeries &)> &make, size_t n) {
+        OnlineSeries all(f, start);
+        try {
+            make(all)->at(n);
+        }
+        catch (const NotOnline &) {
+            return true;
+        }
+        return false;
+    };
+    const Residue one = f.one();
+    CHECK(refuses({one}, [](OnlineSeries &all) { return all.unknown; }, 2));  // two unknown coefficients
+    CHECK(refuses({0}, [](OnlineSeries &all) { return all.product(all.unknown, all.unknown); }, 2));  // e^2
+    CHECK(refuses({one}, [](OnlineSeries &all) { return all.exp(all.unknown); }, 1));
+    CHECK(refuses({0}, [](OnlineSeries &all) { return all.log(all.unknown); }, 1));
+    CHECK(refuses({one}, [](OnlineSeries &all) { return all.compose(all.unknown, all.unknown); }, 1));
+    CHECK(refuses({one}, [](OnlineSeries &all) { return all.reverse(all.unknown); }, 1));
+    CHECK(refuses({0, one}, [](OnlineSeries &all) { return all.power(all.unknown, 1, 2); }, 1));
+    CHECK(refuses({0, one}, [](OnlineSeries &all) { return all.power(all.unknown, -1, 1); }, 1));
+    CHECK(refuses({one}, [](OnlineSeries &all) { return all.quotient(all.unknown, all.number(0)); }, 1));
+    CHECK(refuses({one}, [&](OnlineSeries &all) { return all.quotient(all.unknown, all.constant(x_y)); }, 1));
+    CHECK(refuses({one}, [&](OnlineSeries &all) { return all.constant({one, one}); }, 2));
+    CHECK(refuses({one}, [](OnlineSeries &all) {  // a sum that doesn't end
+        return all.sum_of([](ll) { return 0; }, [&all](ll) { return all.unknown; });
+    }, 0));
+}
+
+// Equations that need them, against a solution in another form
+static void test_online_equations() {
+    for (string zero : {"solve(A=integral(cos(arcsin(A))),0)-sin(x)", "solve(A=integral(1/cosh(A)),0)-arcsinh(x)",
+                        "solve(A=integral(1/(1+tan(A)^2)),0)-arctan(x)", "solve(A=integral(1/(1-tanh(A)^2)),0)-arctanh(x)",
+                        "solve(A=integral(1/sqrt(1-sin(A)^2)),0)-arcsin(x)",
+                        "solve(A=integral(1+tan(arctan(A))^2),0)-tan(x)", "solve(A=integral(cosh(arcsinh(A))),0)-sinh(x)",
+                        "solve(A=1+integral(A*log(A)+A),1)-exp(exp(x)-1)", "solve(A=1+integral(A^(5/3)),1)-(1-2*x/3)^(-3/2)",
+                        "solve(A=1+integral(A^(1+x)*A^(-x)),1)-exp(x)", "solve(A=x*compose(exp(x),A),0)+lambertw(-x)",
+                        "solve(2*A=2*x/(1-x)+x/(1+x)-reverse(A),x)-x/(1-x)"})
+        for (ll n : {0, 1, 2, 3, 24, 41}) CHECK_EQUAL(solved(zero, n, 1), "0");
+    for (string zero : {"solve(A^2-x*A=x^3/(1-x)^2,x)-x/(1-x)", "solve(A^3-A^2*x=x^4*(1+x)^2,x+x^2)-x-x^2",
+                        // Bell numbers
+                        "solve(A=1+x*A(x/(1-x))/(1-x),1)-sum(n=0,x^n/product(k=1,n,1-k*x))",
+                        // sums and products with A under the index, which can't use the slope because of the integral
+                        "solve(A=1+x*product(k=1,3,A)+x^99*integral(A),1)-solve(A=1+x*A^3,1)",
+                        "solve(A=1+x*sum(n=0,x^n*A^n)+x^99*integral(A),1)-solve(A=1+x/(1-x*A),1)",
+                        "solve(A=1+x*sum(d|6,A^d)+x^99*integral(A),1)-solve(A=1+x*(A+A^2+A^3+A^6),1)",
+                        "solve(A=1+x*product(d|6,A^d)+x^99*integral(A),1)-solve(A=1+x*A^12,1)"})
+        for (ll n : {0, 1, 2, 3, 24, 41}) CHECK_EQUAL(solved(zero, n), "0");
+    // on both sides of the length where Newton's method starts
+    for (ll n : {280, 292, 300, 350}) CHECK_EQUAL(solved("solve(A=1+x*A^2,1)-A000108", n), "0");
+    for (ll n : {85, 100, 130}) CHECK_EQUAL(solved("solve(A=1+x*sum(n=0,x^n*A^n),1)-solve(A=1+x/(1-x*A),1)", n), "0");
+    // By Lagrange, as for A^(N+1) below, the coefficient of x^N in exp((N+1)*x) is (N+1)^N/N!
+    for (string zero : {"zero(exp((N+1)*A)-(N+1)^N/N!*x^N,0)-x", "zero(x*derivative(A)-N*x^N,1)-1/(1-x)",
+                        "zero((1+x)^(N^2)/A-binomial(N^2,N)*x^N,1)-1"})
+        for (ll n : {0, 1, 2, 3, 40}) CHECK_EQUAL(solved(zero, n), "0");
 }
 
 static void test_equations() {
@@ -822,6 +1083,8 @@ static void test_equations() {
     CHECK_EQUAL(solved("solve(derivative(A)=A^2,1)-1/(1-x)", 30), "0");
     CHECK_EQUAL(solved("solve(A=x+x*derivative(A)*A,0)-solve(A=x/(1-x*derivative(A)),0)", 20), "0");
     CHECK_EQUAL(solved("solve(A^2=x^2+x^3,x)-x*(1+x)^(1/2)", 30, 1), "0");
+    test_online_series();
+    test_online_equations();
     // inside a larger formula
     CHECK_EQUAL(solved("exp(x*solve(A=1+x*A^2,1))-exp((1-sqrt(1-4*x))/2)", 60, 1), "0");
 
@@ -1118,6 +1381,21 @@ static void test_more_functions() {
                         // an inner sum that starts again for each n, because the n of an outer one is in it
                         "sum(n=1,sum(k=1,n,n*x^n))-sum(n=1,n^2*x^n)"})
         for (ll n : {0, 1, 2, 3, 30, 200}) CHECK_EQUAL(solved(zero, n), "0");
+    // products of factors with few terms, against the logarithm of each one
+    for (string factor : {"1+x^n", "1-n*x^n", "1-3*x^n+x^(2*n)", "1+x^n-x^n", "1-x^(n^2)+2*x^(n^2+n)", "2-1-x^n/2",
+                          "1+sum(k=0,x^(n*2^k))", "1-sum(k=1,(-1)^k*k*x^(n*k^2))", "(1-x^n)^n/(1+x^(2*n)-x^(3*n))",
+                          "1+sum(k=1,x^(n*k))", "1+A010051(n)*x^n"})
+        for (ll n : {0, 1, 2, 3, 30, 150})
+            CHECK_EQUAL(solved("product(n=1," + factor + ")-exp(sum(n=1,log(" + factor + ")))", n), "0");
+    CHECK_EQUAL(solved("product(n=1,2+x^n)", 3), "log needs a series that starts with 1");
+    for (string zero : {"sum(n=0,x^(2^n))-sum(n=0,x^(1+2^n))/x", "sum(n=0,0^n*x^n)-1", "sum(n=0,x^(n+1+(-1)^n))-x/(1-x)",
+                        "sum(n=0,x^(2^(2^n)))-x^2-x^4-x^16"})
+        for (ll n : {0, 1, 2, 3, 30}) CHECK_EQUAL(solved(zero, n), "0");
+    // terms with a division by a series that starts with 0, which needs more than the last coefficient
+    for (string zero : {"sum(n=0,x^n*((exp(2*x)-1)/(exp(x)-1)))-(exp(x)+1)/(1-x)",
+                        "sum(n=0,x^n*(lambertw(-x)/(-x)))-exp(-lambertw(-x))/(1-x)",
+                        "sum(n=1,x^n*product(k=1,2,(exp(k*x)-1)/(exp(x)-1)))-x*(exp(x)+1)/(1-x)"})
+        for (ll n : {0, 1, 5, 30}) CHECK_EQUAL(solved(zero, n), "0");
     CHECK_EQUAL(solved("sum(n=0,3^(n^2)*x^n/n!)", 3, 1), "19683");
     test_roots();
     test_term_index();
@@ -1128,6 +1406,7 @@ static void test_more_functions() {
     CHECK_EQUAL(solved("lambertw(1+x)", 3), "lambertw needs a series that starts with 0");
     CHECK_EQUAL(solved("theta(x+x^2,x)", 3), "theta needs multiples of powers of x");
     CHECK_EQUAL(solved("sum(n=0,1/(1-x))", 3), "the sum doesn't end");
+    CHECK_EQUAL(solved("product(n=1,1+sum(k=0,0*k*x^n))", 3), "the sum doesn't end");
     CHECK_EQUAL(solved("sum(n=0,sum(d|n,1)*x^n)", 3), "divisors of something else than 1, 2, 3, ...");
     for (string bad : {"sum(e=1,x^e)", "sum(x=1,x)", "sum(n=x,x^n)", "sum(d|n,1,x)", "sum(d|x,x)", "sum(n=1,2,3,x)"})
         CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
