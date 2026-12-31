@@ -36,8 +36,8 @@ import families
 import oeis_transforms
 from formulas import AT_ONCE, GROUP, TOO_MUCH, known_terms
 from import_oeis import entries_at_head
-from power_series import run_or_reuse
-from recurrences import OUTPUT, csv_line, write_table
+from power_series import end_of_bfile, run_or_reuse
+from recurrences import OUTPUT, csv_line, wrong_bfiles, write_table
 from transforms_by_hand import BY_HAND
 
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
@@ -85,6 +85,9 @@ def why_not(answer):
 
 def line_for(id, offset, terms, answer):
     _, _, before, largest, formula = answer
+    if largest and id not in wrong_bfiles():  # it is empty if there is none
+        # fit_formula doesn't get all terms of a very long b-file, so its n can be before the end. check_native goes there
+        largest = max(int(largest), end_of_bfile(id) or 0)
     first = " ".join(map(str, terms[:int(before)]))
     return id, csv_line([f"A{id:06}", offset, "transform", "", largest, first, formula])
 

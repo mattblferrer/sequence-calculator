@@ -121,6 +121,18 @@ def test_rows(tool, seqcalc):
         assert (output / "900.csv").read_text(encoding="utf-8") == table
 
 
+def test_end_of_bfile():
+    """A row goes at least to the end of a b-file that is longer than what fit_formula gets."""
+    usual = transforms.end_of_bfile
+    try:
+        for end, fitted, largest in ((524287, 300000, 524287), (1000, 300000, 300000), (None, 300000, 300000), (9, "", "")):
+            transforms.end_of_bfile = lambda id: end
+            line = transforms.line_for(900001, 0, [1, 2], ["fits", "", "1", str(fitted), "sums(A000203)"])
+            assert line == (900001, f"A900001,0,transform,,{largest},1,sums(A000203)\n"), line
+    finally:
+        transforms.end_of_bfile = usual
+
+
 def test_reuse(tool):
     """The answers of a long run are kept, but not when the tables have changed: then more sequences are native."""
     usual = power_series.FITTED, transforms.GROUP
@@ -148,6 +160,7 @@ def test_reuse(tool):
 
 if __name__ == "__main__":
     test_reading()
+    test_end_of_bfile()
     test_reuse(str(Path(sys.argv[1]).resolve()))
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
     print("ok")
