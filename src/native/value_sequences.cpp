@@ -31,11 +31,10 @@ vector<ll> primes_1_mod_4(size_t count) {
     return found;
 }
 
-// The number of ways to write m as x^2 + y^2 with 0 <= x <= y is (d + 1) / 2, rounded down, if all primes 3 mod 4 have even
-// exponents in m, and m isn't twice a square, where d is the product of (e + 1) over the primes p^e of m that are 1 mod 4
+// The number of ways to write m > 0 as x^2 + y^2 with 0 <= x <= y is (d + 1) / 2, rounded down, if all primes 3 mod 4 have
+// even exponents in m, and 0 otherwise. Here, d is the product of (e + 1) over the powers p^e of the primes 1 mod 4 in m
 // (Jacobi's theorem on r2, see Hardy and Wright, Theorem 278). The factor 2 and the squares of primes 3 mod 4 don't change
 // the count, so the least m with a count only has primes 1 mod 4, the smallest ones and with the larger exponents first.
-// Then the count is d / 2 for an even d, and (d + 1) / 2 for an odd one, where m is a square.
 
 // The least product of q_i^(f_i - 1) over the primes q_i = 1 mod 4 in order, with f_1 >= f_2 >= ... >= 2 and the product of
 // the f_i equal to d: it goes through the ways to write d as such a product
