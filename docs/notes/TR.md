@@ -23,7 +23,7 @@
   rows before. A005239 ends at n = 10,000 and A008305 at row 24, because these are searches.
 - **The reading order is easy to get wrong.** Many entries only say "by antidiagonals". The first 7 terms of A008307
   fit both ways, and the 8th decides it.
-- **Direct calculations** are in `tests/test_triangles.cpp`, in 17 parts. Permutations, set partitions, trees and orders are
+- **Direct calculations** are in `tests/test_triangles.cpp`, in 19 parts. Permutations, set partitions, trees and orders are
   counted one by one, exponential series by the block that has n, orthogonal polynomials by their expansion of (2x)^n, and
   fractions by a sort. Layouts are compared with a plain list, also far out.
 - **Left out:**
@@ -75,3 +75,32 @@
   | About 13,600 | No formula for T(n,k) and no generating function in one variable that can be read. See P9.8.4 to P9.8.8 |
   | About 4,400 | What can be read doesn't give the terms, neither the formulas nor the generating functions. Many are for something else, such as the row sums, or satisfy a functional equation |
   | About 180 | Too much work, often because of a long b-file, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
+
+- **The pass for generating functions in two variables, and polynomials given by a recurrence (P9.8.4): 1,232 of the other
+  18,115.** `scripts/triangles.py` tries them last. `scripts/oeis_triangle_pairs.py` reads them from formulas, comments and
+  programs. 1,158 are series such as `[x^n*y^k]1/(1-x-x*y)`, 169 of these with an equation, and 74 are recurrences for
+  T(n,k).
+  - **How it calculates them:** `src/native/two_variables.cpp` puts numbers in place of y, modulo a prime, so that a series in x
+    alone is left, and everything that works for one variable works here too, also roots, equations and `(1+x)^y`. The
+    polynomial in y for each power of x follows from its values at roots of unity. One more place shows whether there were
+    enough of them.
+  - **Arrays** have infinitely many y for each power of x. With x y in place of y, there are only finitely many, so T(n,k) is
+    `[x^(n+k)*y^k]` then.
+  - **Polynomials defined together,** such as `u(n,x) = u(n-1,x) + x*v(n-1,x)` with another line for v, have a fraction as their
+    generating function if the coefficients are constant. It follows from the linear equations. Other linear recurrences,
+    also with derivatives, become one for T(n,k).
+  - **What the variables mean** is often only said in words, so the script writes all usual ways, and `fit_triangle` finds out
+    which it is. It calculates the rows of a series only once for all of them.
+  - **The length of the rows** can now also grow like a square root, such as `floor((sqrt(8*n+1)-1)/2)` for partitions into
+    different parts, start with several equal ones, or have a period. These need 32 rows, so that they aren't just luck. This
+    also found 4 more triangles for P9.8.3.
+  - **One term takes as long as all up to it,** because the values for many y give every row. A201922, connected graphs, is the
+    slowest: 9 seconds for its last known term.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 12,400 | Nothing that can be read: no formula, generating function or recurrence. See P9.8.5 to P9.8.8 |
+  | About 4,200 | What can be read doesn't give the terms. Many are for something else, or need a sequence that isn't native yet, such as A003319 for A059438 |
+  | About 230 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
+  | A few of those | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |
