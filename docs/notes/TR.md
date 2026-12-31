@@ -103,4 +103,4 @@
   | About 12,400 | Nothing that can be read: no formula, generating function or recurrence. See P9.8.5 to P9.8.8 |
   | About 4,200 | What can be read doesn't give the terms. Many are for something else, or need a sequence that isn't native yet, such as A003319 for A059438 |
   | About 230 | Too much work, numbers that are too large, a function that the calculator doesn't have, recurrences that need a later entry, or only right for the first terms |
-  | A few of those | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |
+  | A few more | Equations with the series at another place, such as A(x^2,y^2), Euler transforms in two variables, and numerators or denominators of fractions |

@@ -40,6 +40,7 @@ from recurrences import OUTPUT, csv_line, write_table
 
 GROUP = 400      # sequences for one run of fit_triangle, which shows how far it is
 MOST_ROUNDS = 4  # through the entries that refer to others
+ALL_TERMS = 1000000  # of a b-file, which has fewer. The largest index of a row has to be at least that of the last one
 
 
 def fit(tool, questions, quick=False):
@@ -69,7 +70,7 @@ def rows_for(tool, entries, quick=False):
                 left_out.setdefault(id, "no formula for T(n,k) that can be read")
                 continue
             tried[id].update(new)
-            questions.append((id, *known_terms(id, text), layouts, new))
+            questions.append((id, *known_terms(id, text, ALL_TERMS), layouts, new))
         direct = {}
         for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):
             if isinstance(answer, str):
@@ -107,7 +108,7 @@ def rows_from_series(reader, tool, entries, done, left_out, quick):
             continue
         layouts, found = reader.suggestions(text)
         if found:
-            questions.append((id, *known_terms(id, text), layouts, found))
+            questions.append((id, *known_terms(id, text, ALL_TERMS), layouts, found))
     for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):
         if isinstance(answer, str):
             left_out[id] = answer
