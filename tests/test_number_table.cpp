@@ -267,8 +267,61 @@ void test_records() {
     CHECK(values.list(8, no_limits) == (vector<Num>{1, 2, 3, 4, 6, 8, 9, 10}));
 }
 
+void test_powers_and_smooth_numbers() {
+    // the slow way: try all numbers
+    const auto check_all = [](const string &text, ll bound, const function<bool(ll k)> &fits) {
+        vector<Num> expected;
+        for (ll k = 1; k <= bound; k++)
+            if (fits(k)) expected.push_back(k);
+        check(text, expected);
+    };
+    const auto is_power = [](ll k, ll least) {
+        for (ll r = 2; r * r <= k; r++) {
+            ll power = r, m = 1;
+            while (power < k) power *= r, m++;
+            if (power == k && m >= least) return true;
+        }
+        return k == 1;
+    };
+    const auto largest_prime = [](ll k) {
+        ll largest = 1;
+        for (ll p = 2; k > 1; p++)
+            while (k % p == 0) k /= p, largest = p;
+        return largest;
+    };
+    check_all("powers 2", 200000, [&](ll k) { return is_power(k, 2); });
+    check_all("powers 3", 200000, [&](ll k) { return is_power(k, 3); });
+    check_all("powers 5; if k%2=0", 200000, [&](ll k) { return k % 2 == 0 && is_power(k, 5); });
+    check_all("powerful", 200000, [](ll k) {
+        for (ll p = 2; k > 1; p++) {
+            ll e = 0;
+            while (k % p == 0) k /= p, e++;
+            if (e == 1) return false;
+            if (p * p > k && k > 1) return false;
+        }
+        return true;
+    });
+    for (ll p : {2, 3, 7, 23}) check_all("smooth " + to_string(p), 20000, [&](ll k) { return largest_prime(k) <= p; });
+    check_all("smooth 6; if n>3", 9000, [&](ll k) { return k > 3 && largest_prime(k) <= 5; });
+
+    // far out, where they come in many blocks: a(n) are the squares, except that cubes and others can come between them
+    const vector<Num> powers = search("powers 2").list(60000, no_limits);
+    CHECK(is_sorted(powers.begin(), powers.end()) && adjacent_find(powers.begin(), powers.end()) == powers.end());
+    set<Num> expected{1};
+    for (Num r = 2; r * r <= powers.back(); r = r + 1)
+        for (Num power = r * r; power <= powers.back(); power = power * r) expected.insert(power);
+    CHECK(vector<Num>(expected.begin(), expected.end()) == powers);
+    const vector<Num> smooth = search("smooth 3").list(1100, no_limits);
+    expected.clear();
+    for (Num a = 1; a <= smooth.back(); a = a * 2)
+        for (Num b = a; b <= smooth.back(); b = b * 3) expected.insert(b);
+    CHECK(vector<Num>(expected.begin(), expected.end()) == smooth);
+    check_error([] { search("smooth 2").list(100, no_limits); }, "above 4 * 10^18");
+}
+
 void test_mistakes() {
-    for (const char *text : {"numbers", "numbers -1", "number 1", "numbers 1; if", "numbers 1; unknown 5", "digits 10", "digits 10 0", "digits 10 10",
+    for (const char *text : {"powers", "powers 1", "powers 61", "powerful 2", "smooth 1", "smooth 101", "smooth 2 3",
+                             "numbers", "numbers -1", "number 1", "numbers 1; if", "numbers 1; unknown 5", "digits 10", "digits 10 0", "digits 10 10",
                              "digits 1 0", "values n^2", "sums 1 any 1 - 0 n^2", "sums 2 some 1 - 0 n^2", "sums 2 any 0 - 0 n^2", "sums 2 any 3 2 0 n^2",
                              "sums 2 any 1000 - 0 n^2", "numbers 1; give k; if k", "numbers 1; last 0", "numbers 1; spelled ends y", "numbers 1; record", "numbers 1; record k; if k"})
         check_error([&] { search(text); }, "");
@@ -283,6 +336,7 @@ void test_mistakes() {
 
 int main(int argc, char **argv) {
     return run_part({test_formulas, test_places, test_primes, test_digits, test_large_places, test_sums, test_sums_among_other_numbers, test_names,
-                     test_other_forms_of_definitions, test_records, test_mistakes},
+                     test_other_forms_of_definitions, test_records, test_powers_and_smooth_numbers,
+                     test_mistakes},
                     argc, argv);
 }

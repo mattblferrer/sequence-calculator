@@ -351,6 +351,28 @@ static void check_root(const string &text, const function<ll(ll)> &b, int count)
     check_transform("dirichlet_root_denominators(" + text + ")", bottoms);
 }
 
+static void test_shifted_by_dirichlet() {
+    // its Dirichlet power, one factor after the other, is the sequence without the first terms
+    const size_t count = 90;
+    for (const vector<ll> &numbers : {vector<ll>{2, 1}, {2, 1, 1, 1}, {3, 1}, {4, 1, 5}, {7, 2, -1}, {512, 1}}) {
+        string text = "shifted_by_dirichlet(";
+        for (const ll &number : numbers) text += to_string(number) + (&number == &numbers.back() ? ")" : ",");
+        const vector<Num> terms = first_terms(text, count, 1);
+        const size_t start = numbers.size() - 1;
+        for (size_t i = 0; i < start; i++) CHECK(terms[i] == Num(numbers[i + 1]));
+        vector<Num> power = terms;
+        for (ll times = 1; times < numbers[0]; times++) {
+            vector<Num> next(count, 0);
+            for (size_t i = 1; i <= count; i++)
+                for (size_t j = 1; i * j <= count; j++) next[i * j - 1] = next[i * j - 1] + power[i - 1] * terms[j - 1];
+            power = next;
+        }
+        CHECK(vector<Num>(power.begin(), power.end() - (ptrdiff_t)start) == vector<Num>(terms.begin() + (ptrdiff_t)start, terms.end()));
+    }
+    CHECK(throws<EvalError>([] { first_terms("shifted_by_dirichlet(1,1)", 3, 1); }));
+    CHECK(throws<EvalError>([] { first_terms("shifted_by_dirichlet(2)", 3, 1); }));
+}
+
 static void test_dirichlet_root() {
     check_root("terms(1,1)", [](ll) { return 1; }, 300);
     check_root("terms(1,n)", [](ll n) { return n; }, 300);
@@ -572,7 +594,7 @@ static void test_eta_product() {
 
 int main(int argc, char **argv) {
     return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_shifted, test_searches, test_inverse,
-                     test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
+                     test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_shifted_by_dirichlet, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
                      test_multiplicative_records, test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
                     argc, argv);
 }

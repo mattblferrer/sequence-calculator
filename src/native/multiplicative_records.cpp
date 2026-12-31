@@ -54,7 +54,9 @@ public:
         Num product = 1;
         for (ll p = next_wanted(1); product * p <= bound; p = next_wanted(p)) {
             product = product * p;
-            found = with_prime(found, p, bound);
+            const vector<Candidate> powers = powers_of(p, bound);
+            if (!has_other && none_helps(powers)) break;
+            found = with_powers(found, powers, bound);
         }
         vector<Num> numbers;
         optional<Ratio> best;
@@ -104,8 +106,14 @@ private:
         return before = powers;
     }
 
-    vector<Candidate> with_prime(const vector<Candidate> &numbers, ll p, const Num &bound) {
-        const vector<Candidate> powers = powers_of(p, bound);
+    // If f(p^e) <= 1 for all e, the numbers without p are better, and it is the same for all larger primes
+    static bool none_helps(const vector<Candidate> &powers) {
+        for (const Candidate &power : powers)
+            if (power.value.top > power.value.bottom) return false;
+        return true;
+    }
+
+    vector<Candidate> with_powers(const vector<Candidate> &numbers, const vector<Candidate> &powers, const Num &bound) {
         vector<Candidate> all = numbers;
         for (const Candidate &one : numbers) {
             for (const Candidate &power : powers) {
