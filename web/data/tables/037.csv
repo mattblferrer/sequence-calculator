@@ -1,9 +1,12 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A037012,0,triangle,,rows 0 0 n 3000000000000,,"binomial(n-1,k)-binomial(n-1,k-1)"
+A037027,0,triangle,,rows 0 0 n 70000000,,"sum(j=0,n-k,binomial(k+j,k)*binomial(j,n-j-k))"
 A037078,0,recurrence,proven,0 3 1 0 -3,0 1 2 3 7,
 A037085,0,formula,,,0,floor(n*pi^2)
 A037086,0,formula,,,0,floor(n*sqrt(pi))
 A037092,2,formula,,3000,,"sum(k=2,n-1,sum(j=k,floor(sqrt((n^3-1)/k)),floor((n^3-1)/(k*j))-j+1))"
 A037123,0,formula,,100000000,,"sum(k=0,n,A007953(k))"
+A037126,1,triangle,,rows 1 1 n,,A000040(k)
 A037140,0,recurrence,proven,3 -2 -1 1,5 18 44 91,
 A037141,0,recurrence,proven,3 -2 -1 1,5 7 11 14,
 A037145,0,recurrence,proven,0 1 1 1 0 0 -2 -2 -1 0 1 2 2 0 0 -1 -1 -1 0 1,1 0 1 1 2 2 4 3 6 6 9 9 14 13 19 20 26 27 36 36,
@@ -21,6 +24,7 @@ A037215,0,series,,0 1 0 200000,,"sum(n=0,n*x^(n^2))^3"
 A037216,0,series,,0 1 0 200000,,"sum(n=0,n*x^(n^2))^4"
 A037217,0,series,,0 1 0 100000,,"sum(n=0,n*x^(n^2))^8"
 A037222,2,constant,,,,pi*e^2
+A037225,0,formula,,,,A000010(2*n+1)
 A037227,1,multiplicative,,,,2*e+1 if p=2; 1 if p>2
 A037235,0,recurrence,proven,4 -6 4 -1,0 1 4 13,
 A037236,0,recurrence,proven,4 -6 4 -1,3 12 32 68,
@@ -35,12 +39,14 @@ A037250,0,recurrence,proven,6 -15 20 -15 6 -1,0 0 20 180 816 2600,
 A037251,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 0 72 1512 12480 63000 234360 707952,
 A037252,0,formula,,,,n^12*(n^6+1)*(n^4-1)*(n^3+1)*(n-1)
 A037253,0,formula,,,,n^12*(n^8+n^4+1)*(n^6-1)*(n^2-1)
+A037254,1,triangle,,rows 1 1 n 200000,1 1,"if(and(n=1,k=1),1,if(k=1,T(n-1,floor((n+1)/2)),T(n,1)+T(n-1,k-1)))"
 A037255,0,recurrence,proven,5 -10 10 -5 1,0 1 4 12 31,
 A037256,0,formula,,1000,,"n!*sum(k=0,n-1,(n-k)*(-2)^k/(k+1)!)"
 A037267,0,formula,,20,1,"2^(2^n)-binomial(2^n,2^(n-1))"
 A037269,0,recurrence,proven,0 0 0 1 1 2 0 0 -1 -2 -2 -1 0 0 2 1 1 0 0 0 -1,1 0 0 0 1 1 1 0 1 1 2 1 3 1 2 2 4 3 4 2 5 4 6 4 8,
 A037270,0,recurrence,proven,5 -10 10 -5 1,0 1 10 45 136,
 A037293,0,formula,,20,,A001405(2^n)
+A037306,1,triangle,,rows 1 1 n 5000000000000,,"sumdiv(j,gcd(n,k),A000010(j)*binomial(n/j,k/j))/n"
 A037445,1,multiplicative,,,,2^(A000120(e))
 A037451,0,recurrence,proven,3 6 -3 -1,0 1 3 16,
 A037458,1,formula,,30000000,1,n-a(n-floor(sqrt(n)))

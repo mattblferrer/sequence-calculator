@@ -6,6 +6,7 @@ A090020 Number of distinct lines through the origin in the n-dimensional lattice
 A090021 Number of distinct lines through the origin in the n-dimensional lattice of side length 5.
 A090023 Number of distinct lines through the origin in the n-dimensional lattice of side length 7.
 A090024 Number of distinct lines through the origin in the n-dimensional lattice of side length 8.
+A090030 Triangle read by rows: T(n,k) = number of distinct lines through the origin in the n-dimensional cubic lattice of side length k with one corner at the origin.
 A090039 a(1) = 1, otherwise a(n) = floor(e^(n+1)/(e^2 + 1)).
 A090040 a(n) = (3*6^n + 2^n)/4.
 A090041 a(n) = 10*a(n-1) - 20*a(n-2), a(0)=1, a(1)=6.
@@ -25,13 +26,17 @@ A090168 Floor( 3n/2 ) - floor( 2n/3 ).
 A090169 a(n) = floor( 3*n/2 ) + floor( 2*n/3 ).
 A090176 Expansion of (1+x^9)/((1-x^4)*(1-x^6)*(1-x^12)).
 A090178 a(1) = 2; for n > 1, a(n) = n + prime(n-1).
+A090181 Triangle of Narayana (A001263) with 0 <= k <= n, read by rows.
+A090182 Triangle T(n,k), 0 <= k <= n, composed of k-Catalan numbers.
 A090183 a(n) = (10 - (prime(n+3) mod 10) mod 4) - (n mod 4) + 3.
 A090197 a(n) = n^3 + 6*n^2 + 6*n + 1.
 A090198 a(n) = N(5,n), where N(5,x) is the 5th Narayana polynomial.
 A090199 a(n) = N(6,n), where N(6,x) is the 6th Narayana polynomial.
 A090200 a(n) = N(7,n), where N(7,x) is the 7th Narayana polynomial.
 A090205 a(n) = n^n * (n+1)^(n+1).
+A090214 Generalized Stirling2 array S_{4,4}(n,k).
 A090223 Nonnegative integers with doubled multiples of 4.
+A090238 Triangle T(n, k) read by rows. T(n, k) is the number of lists of k unlabeled permutations whose total length is n.
 A090244 a(0) = 1; a(1) = 2; a(n) = { a(n-1) + a(n-2) for n even, a(n-1) - a(n-2) for n odd }.
 A090247 a(n) = 26*a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 26.
 A090248 a(n) = 27a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 27.
@@ -45,6 +50,7 @@ A090281 "Plain Bob Minimus" in bell-ringing is a sequence of permutations p_1=(1
 A090282 "Plain Bob Minimus" in bell-ringing is a sequence of permutations p_1=(1,2,3,4), p_2=(2,1,4,3), .. which runs through all permutations of {1,2,3,4} with period 24; sequence gives position of bell 2 in n-th permutation.
 A090283 "Plain Bob Minimus" in bell-ringing is a sequence of permutations p_1=(1,2,3,4), p_2=(2,1,4,3), .. which runs through all permutations of {1,2,3,4} with period 24; sequence gives position of bell 3 in n-th permutation.
 A090284 "Plain Bob Minimus" in bell-ringing is a sequence of permutations p_1=(1,2,3,4), p_2=(2,1,4,3), .. which runs through all permutations of {1,2,3,4} with period 24; sequence gives position of bell 4 (the tenor bell) in n-th permutation.
+A090285 Triangle T(n,k), 0<=k<=n, read by rows, defined by: T(n,k)=0 if k>n, T(n,0) = A000108(n); T(n+1,k)= Sum_{j=0..n} T(n-j,k-1)*binomial(2j+1,j+1).
 A090288 a(n) = 2*n^2 + 6*n + 2.
 A090297 a(n) = K_5(n) = Sum_{k>=0} A090285(5,k)*2^k*binomial(n,k). a(n) = 2*(2*n^5+45*n^4+360*n^3+1215*n^2+1528*n+315)/15.
 A090300 a(n) = 14*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 14.
@@ -58,10 +64,15 @@ A090310 a(n) = 21*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 21.
 A090313 a(n) = 22*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 22.
 A090314 a(n) = 23*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 23.
 A090316 a(n) = 24*a(n-1) + a(n-2), starting with a(0) = 2 and a(1) = 24.
+A090321 T(n,k) = prime(n+1) - prime(n-k+1), 1<=k<=n, triangular array read by rows.
 A090326 Number of rules of a context-free grammar in Chomsky normal form that generates all permutations of n symbols.
 A090327 Number of rules of a context-free grammar in Chomsky normal form that generates all permutations of n symbols.
 A090328 Number of rules of a context-free grammar in Chomsky normal form that generates all permutations of n symbols.
 A090337 Let b(0) = 1, b(n) = b(n-1) + (-1)^(n-1)*b(n-1)/10; sequence gives numerator of b(n).
+A090340 Difference between the sums of the prime factors, including multiplicity, of n and those of n + 1.
+A090341 Difference between the sums of the prime factors, including multiplicity, of n and those of n + 2.
+A090342 Difference between the sums of the prime factors, including multiplicity, of n and those of n + 3.
+A090343 Difference between the sums of the prime factors, including multiplicity, of n and those of n + 4.
 A090350 a(n) = Floor[(n-PrimePi[n])/(2-PrimePi[n]+PrimePi[n-1])].
 A090355 G.f. satisfies A^4 = BINOMIAL(A)^3.
 A090357 G.f. satisfies A^5 = BINOMIAL(A)^4; also equals A090356^4.
@@ -72,12 +83,14 @@ A090390 Repeatedly multiply (1,0,0) by ([1,2,2],[2,1,2],[2,2,3]); sequence gives
 A090391 a(n) = n*(n^4 + 30*n^3 + 395*n^2 + 2910*n + 11064)/120.
 A090392 Seventh diagonal (m=6) of triangle A084938; a(n) = A084938(n+6,n) = (n^6 + 45*n^5 + 925*n^4 + 11475*n^3 + 92314*n^2 + 413640*n)/720.
 A090394 Ninth diagonal (m=8) of triangle A084938; a(n) = A084938(n+8,n) = (n^8 + 84*n^7 + 3346*n^6 + 84840*n^5 + 1550689*n^4 + 21632436*n^3 + 224782284*n^2 + 1377648720*n)/40320.
+A090395 Denominator of d(n)/n, where d(n) is the number of divisors of n (A000005).
 A090396 Remainder when the sum of the first n primes is divided by n.
 A090397 Number of terms in simple continued fraction for (3/2)^n.
 A090398 a(n) = Floor[(2*Pi/E)*n^2].
 A090399 Expansion of 1/(1-2x+2x^4).
 A090400 Expansion of 1/(1-3x+3x^3) in powers of x.
 A090401 Expansion of 1/(1-3x+3x^4).
+A090402 Symmetric triangle, read by rows, where the terms in each row, after being divided by their corresponding binomial coefficients, have an integer sum.
 A090405 a(n) = PrimePi(n+2) - PrimePi(n).
 A090406 a(n) = PrimePi(n+3) - PrimePi(n).
 A090407 a(n) = Sum_{k = 0..n} C(4*n + 1, 4*k).
@@ -86,9 +99,13 @@ A090409 a(n) = (7*8^n + 2*(-1)^n)/9.
 A090411 Expansion of g.f. (1-x)/(1-16*x).
 A090415 a(n) = Floor[4*Pi*n/(E)].
 A090426 a(1) = 1, otherwise a(n) = floor(Pi^(n+1)/(Pi^2 + 1)).
+A090438 Generalized Stirling2 array (4,2).
+A090441 Triangle read by rows: T(n, k) = k!^(n - k)*Product_{j=0..n-k-1} binomial(k + j, j).
 A090443 a(n) = (n+2)! * (n+1)! * n! / 2.
+A090447 Triangle of partial products of binomials.
 A090448 Fourth column (m=3) of triangle A090447.
 A090449 Fifth column (m=4) of triangle A090447.
+A090452 Scaled array A078740 ((3,2)-Stirling2).
 A090453 Third column (m=4) of array A090452.
 A090458 Decimal expansion of (3 + sqrt(21))/2.
 A090462 Decimal expansion of maximum real value at which the Pochhammer limit lim_{k->infinity} Product_{i=0..k} (z + i/k) converges.
@@ -104,12 +121,16 @@ A090541 a(n) = floor((Sum_{r=1..n} r)*(Sum_{r=1..n} 1/r)).
 A090550 Decimal expansion of solution to n/x = x - n for n = 5.
 A090551 Decimal expansion of sqrt(3) - Pi/2.
 A090570 Numbers that are congruent to {0, 1} mod 9.
+A090582 T(n, k) = Sum_{j=0..n-k} (-1)^j*binomial(n - k + 1, j)*(n - k + 1 - j)^n. Triangle read by rows, T(n, k) for 1 <= k <= n.
 A090590 (1,1) entry of powers of the orthogonal design shown below.
 A090591 Expansion of g.f. 1/(1 - 2*x + 8*x^2).
 A090592 (1,1) entry of powers of the orthogonal design shown below.
 A090597 a(n) = - a(n-1) + 5(a(n-2) + a(n-3)) - 2(a(n-4) + a(n-5)) - 8(a(n-6) + a(n-7)).
 A090611 Decimal expansion of (24*e^5 - 96*e^4 + 108*e^3 - 32*e^2 + e)/24.
+A090623 Triangle of T(n,k) = [n/k] + [n/k^2] + [n/k^3] + [n/k^4] + ... for n, k > 1.
 A090625 Decimal expansion of real solution of x^x = 10.
+A090626 T(n,k) = if (k-th digit of pi) = (n-th digit of pi) then 1 else 0, 1<=k<=n (pi=3.14159... ), triangular array read by rows.
+A090642 Triangle read by rows: T(n,k) = binomial(n^2, k), 0 <= k <= n.
 A090643 a(n) = (-1)^(n+1)*(3/4)*(9^n-1)*B(2*n) where B(k) denotes the k-th Bernoulli number.
 A090644 a(n)=(-1)^(n+1)*(5/4)*(25^n-1)*B(2n) where B(k) denotes the k-th Bernoulli number.
 A090645 a(n)=(-1)^(n+1)*2*(16^n-1)*B(2n) where B(k) denotes the k-th Bernoulli number.
@@ -119,13 +140,16 @@ A090650 a(n) = n^(n+6).
 A090654 Decimal expansion of 4 + 2*sqrt(6).
 A090655 Decimal expansion of solution to n/x = x-n for n = 9.
 A090656 Decimal expansion of 5 + sqrt(35).
+A090657 Triangle read by rows: T(n,k) = number of functions from {1,2,...,n} to {1,2,...,n} such that the image contains exactly k elements (0<=k<=n).
 A090663 Second term in continued fraction for the n-th root of n.
 A090664 a(n) = n-th term of the continued fraction for the n-th root of n.
+A090665 Triangle read by rows: T(n,k) = number of preferential arrangements of n things where the first object has rank k.
 A090666 For each possible representation of n as n = 2*nb + 3*nu + K with nb, nu, K nonnegative integers, add numbers K, K+1, ..., 2*K except for 2*K-1 into a multiset. a(n) is the size of the resulting multiset minus the number of distinct numbers in it.
 A090667 Number of compositions of 3n with each part less than or equal to n.
 A090672 a(n) = (n^2-1)*n!/3.
 A090676 a(n) = round(n^3/12) - floor(n/4)*floor((n+2)/4).
 A090681 Expansion of (sec(x/2)^2 + sech(x/2)^2)/2 in powers of x^4.
+A090683 Triangle read by rows, defined by T(n,k) = C(n,k)*S2(n,k), 0 <= k <= n, where C(n,k) are the binomial coefficients and S2(n,k) are the Stirling numbers of the second kind.
 A090691 5x - 1 sequence starting at 50 (a(n+1) = a(n)/2 if a(n) is even, or 5*a(n)-1 if a(n) is odd).
 A090692 Expansion of 2*(x^2-9*x+15) / ((1+x)*(1-3*x+x^2)).
 A090699 Decimal expansion of the Erdos-Szekeres constant zeta(3/2)/zeta(3).
@@ -136,6 +160,7 @@ A090730 a(n) = 22*a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 22.
 A090731 a(n) = 23a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 23.
 A090732 a(n) = 24a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 24.
 A090733 a(n) = 25*a(n-1) - a(n-2), starting with a(0) = 2 and a(1) = 25.
+A090737 Triangle of Eulerian numbers modulo 3.
 A090740 Exponent of 2 in 3^n - 1.
 A090749 a(n) = 12 * C(2n+1,n-5) / (n+7).
 A090763 a(n) = (3*n+3)!/(3*n!*(2*n+2)!).
@@ -146,14 +171,19 @@ A090771 Numbers that are congruent to {1, 9} mod 10.
 A090772 Numbers that are congruent to {2, 8} mod 10.
 A090773 Numbers that are congruent to {4, 6} mod 10.
 A090780 a(n) = n*Product_{p prime, p|n} (p - 1)/2.
+A090802 Triangle read by rows: a(n,k) = number of k-length walks in the Hasse diagram of a Boolean algebra of order n.
 A090809 Coefficient of the irreducible character of S_m indexed by (m-2n+2,2n-2) in the n-th Kronecker power of the representation indexed by (m-2,2).
 A090813 a(n)=3*(3^prime(n)-1)*B(2*prime(n)) where prime(n)=n-th prime and B(k) denotes the k-th Bernoulli number.
 A090816 a(n) = (3*n+1)!/((2*n)! * n!).
 A090823 a(n) = (3/2)*(1/p)*(2*p+1)*(3^p+1)*B(2*p) where p = prime(n) and where B(k) denotes the k-th Bernoulli number.
+A090842 Square array of numbers read by antidiagonals where T(n,k) = ((k+3)*(k+2)^n-2)/(k+1).
 A090843 Number of nodes on a tree with degree 11 interior nodes and degree 1 boundary nodes.
+A090844 Square array of numbers read by antidiagonals with T(n,k)=((k+3)(k+1)^n-2*0^n)/(k+1).
+A090850 Clark's triangle with f=6 read by row.
 A090860 Number of ways of 4-coloring a map in which there is a central circle surrounded by an annulus divided into n-1 regions. There are n regions in all.
 A090879 a(n) = Sum_{d|n} d*2^(n-d).
 A090884 a(n) is the derivative of n via transport of structure from polynomials. Completely multiplicative with a(2) = 1, a(prime(i+1)) = prime(i)^i for i > 0.
+A090888 Matrix defined by a(n,k) = 3^n*Fibonacci(k) - 2^n*Fibonacci(k-2), read by antidiagonals.
 A090895 a(1)=1 then a(n)=a(n-1)/2 if a(n-1) is even, a(n)=a(n-1)+n otherwise.
 A090932 a(n) = n! / 2^floor(n/2).
 A090937 a(1) = 1, a(2) = 2; for n > 2, a(n) = a(n-1) + (smallest integer >= n which is coprime to a(n-1)).
@@ -164,9 +194,12 @@ A090950 a(n) = (1/24)*(n+1)*(n+3)*(n^2+22*n+88).
 A090957 a(n) = 1/(Integral_{x=0..1} (x^4 - x^5)^n dx).
 A090965 a(n) = 8*a(n-1) - 4*a(n-2), where a(0) = 1, a(1) = 4.
 A090969 a(n) = 1/Integral_{x=0..1} (x^5 - x^6)^n.
+A090971 Sierpiński's triangle, read by rows, starting from 1: T(n,k) = (T(n-1,k) + T(n-1,k-1)) mod 2.
 A090973 a(n) = ceiling(prime(n)/n).
 A090976 a(n) = 100 reduced mod n.
+A090981 Triangle read by rows: T(n,k) = number of Schroeder paths of length 2n and having k ascents.
 A090986 Decimal expansion of Pi/sinh(Pi).
+A090988 a(n) = 2^A004736(n).
 A090989 Number of meaningful differential operations of the n-th order on the space R^4.
 A090990 Number of meaningful differential operations of the n-th order on the space R^5.
 A090991 Number of meaningful differential operations of the n-th order on the space R^6.
@@ -188,6 +221,9 @@ A091027 Sixth column (m=7) of array A090452.
 A091030 Partial sums of powers of 13 (A001022).
 A091037 Second column (k=5) of array A090214 ((4,4)-Stirling2) divided by 4*4!=96.
 A091038 Second column (k=6) of array A090216 ((5,5)-Stirling2) divided by 5*5! = 600.
+A091039 Triangle of scaled second column sequences of (k,k)-Stirling2 arrays.
+A091042 Triangle of even numbered entries of odd numbered rows of Pascal's triangle A007318.
+A091044 One half of odd-numbered entries of even-numbered rows of Pascal's triangle A007318.
 A091045 Partial sums of powers of 17 (A001026).
 A091052 Record values in A091023.
 A091054 Expansion of (1 - 5*x - 2*x^2) / ((1 - x)*(1 + 2*x)*(1 - 6*x)).
@@ -220,13 +256,20 @@ A091146 a(n) = ceiling((n - sqrt(n))^n).
 A091147 Expansion of (1-x-sqrt(1-2*x-15*x^2))/(8*x^2).
 A091148 Expansion of (1-x-sqrt(1-2x-19x^2))/(10x^2).
 A091149 Expansion of (1 - x - sqrt(1 - 2*x - 23*x^2))/(12*x^2).
+A091150 Triangle, read by rows, where the n-th row lists the coefficients of the polynomial of degree n that generates the n-th diagonal of this sequence.
 A091154 Numerator of Maclaurin expansion of (t*sqrt(t^2+1) + arcsinh(t))/2, the arc length of Archimedes' spiral.
+A091173 Triangle, read by rows, where the n-th row lists the coefficients of the polynomial of degree n, with root -1, that generates the n-th diagonal of this sequence.
+A091186 Triangle read by rows, in which n-th row gives expansion of x^n/((1-x)(1-x-x^2)^n).
+A091187 Triangle read by rows: T(n,k) is the number of ordered trees with n edges and k branches.
 A091197 Denominators of Taylor series expansion of 3*sin(2*x)/(2*(2+cos(2*x))) (with 0's omitted).
 A091198 Numerators of Taylor series expansion of 3*sin(2*x)/(2*(2+cos(2*x))) (with 0's omitted).
+A091262 Sum of totient function values of powers of n, as exponent runs from 1 to n.
+A091264 Matrix defined by a(n,k) = 2^n + (k-1), read by antidiagonals.
 A091270 Smallest number having in binary representation a prefix of length n that is also a suffix of its successor.
 A091281 Central term in powers of the Lo-Shu Magic Square as a matrix.
 A091306 Sum of squares of unitary, squarefree divisors of n, including 1.
 A091307 a(n) = 6*2^n + 4 (Bode Number A003461(n+2)) except for a(1)=6.
+A091320 Triangle read by rows: T(n,k) is the number of noncrossing trees with n edges and k leaves.
 A091324 a(n) = (2^n)^(2^n)-(2^n-1)^(2^n).
 A091337 a(n) = (2/n), where (k/n) is the Kronecker symbol.
 A091338 a(n) = (3/n), where (k/n) is the Kronecker symbol.
@@ -235,8 +278,11 @@ A091343 Decimal expansion of Gamma(1/4)/(2*Pi^(3/4)).
 A091344 a(n) = 2*3^n - 3*2^n + 1.
 A091347 a(n) = 6*4^n - 12*3^n + 7*2^n - 1.
 A091348 a(n) = 24*5^n - 60*4^n + 50*3^n - 15*2^n + 1.
+A091351 Triangle T, read by rows, such that T(n,k) equals the (n-k)-th row sum of T^k, where T^k is the k-th power of T as a lower triangular matrix.
 A091363 a(n) = n!*n^3.
 A091364 a(n) = n! * n^4.
+A091369 a(n) = Sum_{i=1..n} phi(i)*ceiling(n/i).
+A091370 Triangle read by rows: T(n,k) is the number of dissections of a convex n-gon by nonintersecting diagonals, having a k-gon over a fixed edge (base).
 A091379 a(n) = Product_{ p | n } (1 + Legendre(-1,p) ).
 A091392 Product_{ p | n } (1 + Legendre(-2,p) ).
 A091393 a(n) = Product_{ p | n } (1 + Legendre(-3,p) ).
@@ -251,17 +297,22 @@ A091423 G.f.: ((1 + x^9)*(1 + x^(15)) ) / ( (1 - x^3)*(1 - x^5)*(1 - x^8)*(1 - x
 A091426 Expansion of (1 + x^18 + x^21 + x^22 + x^23 + x^24 + x^27 + x^45) / ( (1 - x^8)*(1 - x^12)*(1 - x^14)*(1 - x^15)).
 A091433 a(n) = 2*3^n - 18*4^n + 24*5^n.
 A091434 Poincaré series [or Poincare series] (or Molien series) for a certain four-fold wreath product P_4.
+A091435 Array T(n,k) = n*(n+k), read by antidiagonals.
+A091441 Table (by antidiagonals) of permutations of two types of objects such that each cycle contains at least one object of each type. Each type of object is labeled from its own label set.
 A091449 Array T(n,k) read by antidiagonals, where row n is the increasing sequence of numbers m for which the simple continued fraction of sqrt(m) has period n, n >= 0, k >= 1.
 A091450 Transpose of A091449: array T(n,k) read by antidiagonals, where column k is the increasing sequence of numbers m for which the simple continued fraction of sqrt(m) has period k, n >= 1, k >= 0.
 A091474 Decimal expansion of Pi^2 * (2-sqrt(2))/32.
 A091475 Decimal expansion of Catalan - Pi^2/16 + Pi*log(2)/4.
 A091476 Decimal expansion of Pi^2/4.
 A091477 Decimal expansion of (3*Catalan*Pi)/4 - Pi^3/64 + (Pi^2*log(64))/64 - (105*zeta(3))/64.
+A091480 Table of multigraphs (by antidiagonals) with n (>=1) nodes and k (>=0) edges. Each type of object labeled from its own label set.
 A091482 a(n) = (3*n)^n.
 A091483 a(n) = (4*n)^n.
 A091484 Recamán's Fibonacci variation : a(1)=a(2)=1 then a(n) = a(n-1)+a(n-2)-F(n) if that number is >0 and not already in the sequence; a(n) = a(n-1)+a(n-2)+F(n) otherwise where F(n) denotes the n-th Fibonacci number.
+A091491 Triangle, read by rows, where the n-th diagonal is generated from the n-th row by the sum of the products of the n-th row terms with binomial coefficients.
 A091496 a(n) = ((5*n)!/(n!*(2*n)!))*(Gamma(1+n/2)/Gamma(1+5*n/2)).
 A091498 The sixth column of triangle A091492, excluding leading zeros.
+A091499 Triangle read by rows, such that T(n,k) equals the k-th term of the convolution of the two prior rows indexed by (n-k) and (k-1).
 A091505 Decimal expansion of (2 + sqrt(2) + 5*arcsinh(1))/15.
 A091506 Decimal expansion of (2 + sqrt(2) + 5*arcsinh(1))/9.
 A091512 a(n) is the largest integer m such that 2^m divides (2*n)^n, i.e., the exponent of 2 in (2*n)^n.
@@ -271,17 +322,25 @@ A091520 Expansion of 1 / ((1 - 4*x) * sqrt(1 + 4*x)) in powers of x.
 A091526 Coefficient of x^n in 1/((1+x)*(1-x)^(n-1)).
 A091527 a(n) = ((3*n)!/n!^2)*(Gamma(1+n/2)/Gamma(1+3n/2)).
 A091530 a(n) = Sum_{k=1..n} H(k) k! (n-k)!, where H(k) is the k-th harmonic number.
+A091533 Triangle read by rows, related to Pascal's triangle, starting with rows 1; 1,1.
+A091543 Triangle built from first column sequences of generalized Stirling2 arrays (m+2,2)-Stirling2, m >= 0.
 A091556 Decimal expansion of 1/(1-Gamma).
 A091557 Decimal expansion of zeta(Gamma) (negated).
 A091558 Decimal expansion of zeta(Gamma^2).
 A091559 Decimal expansion of zeta(1/(1-Gamma)).
 A091561 Expansion of (1-2x-sqrt(1-4x+4x^2-4x^3))/(2x^2).
+A091562 Triangle read by rows, related to Pascal's triangle, starting with 1, 0, 0.
 A091565 Expansion of (1 - x - sqrt(1 - 2*x + x^2 - 8*x^3)) / (4*x^2) in powers of x.
 A091573 Poincaré series [or Poincare series] of the preprojective algebra of an extended Dynkin diagram of type E_6.
 A091574 Poincaré series [or Poincare series] of the preprojective algebra of an extended Dynkin diagram of type D_4.
 A091589 Decimal expansion of the analog of the Mertens constant B_2 in the asymptotic series for the variance of the number of prime factors Omega.
 A091593 Reversion of Jacobsthal numbers A001045.
+A091594 Triangle read by rows: T(n,m) := Sum_{k=0..floor((n-m)/2)} binomial(n-2k,m) * binomial(n-m-k,k).
+A091595 Triangle read by rows: T(n,m) := Sum_{k=0..floor((n-m)/2)} binomial(n-2k,m) * binomial(n-m-k,k) * 2^k.
 A091596 Expansion of x*(1-2*x^2)/(1-x-2*x^2)^2.
+A091597 Triangle read by rows: T(n,0) = A001045(n+1), T(n,n)=1, T(n,m) = T(n-1,m-1) + T(n-1,m).
+A091598 Triangle read by rows: T(n,0) = A078008(n), T(n,m) = T(n-1,m-1) + T(n-1,m).
+A091599 Triangle read by rows: T(n,k) is the number of nonseparable planar maps with r*n edges and a fixed outer face of r*k edges which are invariant under a rotation of 1/r for any r >= 2 (independent of actual value of r).
 A091628 Concatenation of n 2's followed by 3.
 A091629 Product of digits associated with A091628(n). Essentially the same as A007283.
 A091630 a(n) = A091628(n) + product of digits of A091628(n).
@@ -290,6 +349,7 @@ A091650 Let M = the 4 X 4 matrix [0 1 0 0 / 0 0 1 0 / 0 0 0 1 / -1 -1 3 2]. Set 
 A091651 Decimal expansion of (5 - Pi)/4.
 A091659 Decimal expansion of (PolyGamma(1,(1+sqrt(5))/4)-PolyGamma(1,(3+sqrt(5))/4))/2.
 A091660 Decimal expansion of -PolyGamma(2,(1+sqrt(3))/2)/2.
+A091665 Triangle read by rows: T(n,k) is the number of nonseparable planar maps with 2*n+1 edges and a fixed outer face of 2*k edges which are invariant under a rotation of a 1/2 turn.
 A091667 Decimal expansion of ((-1-sqrt(5))/2 + sqrt((5+sqrt(5))/2))*e^((2*Pi)/5).
 A091668 Decimal expansion of exp(2*Pi/v) * (v/(1+(5^(3/4)/((1+v)/2)^(5/2)-1)^(1/5))-(1+v)/2), where v = sqrt(5).
 A091669 a(n) = (2^(n-1)/n!) * Product_{k=1..n-1} (2^k-1).
@@ -316,6 +376,7 @@ A091722 Babylonian sexagesimal (base 60) expansion of 1/13.
 A091724 Decimal expansion of e^(2*EulerGamma).
 A091725 Decimal expansion of second exponential integral at 1, ExpIntegralEi[1].
 A091732 Iphi(n): infinitary analog of Euler's phi function.
+A091752 Generalized Stirling2 array (-1,2)S2. Irregular triangle a(n, m) for n >= 1 and 2 <= m <= 2*n.
 A091759 a(n) = 0^n + 2((n+1)^n - (-1)^n) / (n+2).
 A091760 a(n) = 0^n + 3*((n+2)^n/(n+3) - (-1)^n/(n+3)).
 A091761 a(n) = Pell(4n) / Pell(4).
@@ -326,19 +387,25 @@ A091775 a(n) = 1 + 4^n + 9^n + 16^n.
 A091777 Product of the numbers from (n-1)^2+1 to n^2.
 A091778 Expansion of g.f. Product((1+x^i)/(1-x^i),i=1..n-1)/(1-x^n), with n = 7.
 A091779 G.f.: Product((1+x^i)/(1-x^i),i=1..n-1)/(1-x^n), with n = 8.
+A091811 Array read by rows: T(n,k) = binomial(n+k-2,k-1)*binomial(2*n-1,n-k).
 A091812 Decimal expansion of Sum_{k>=1} (-1)^k*log(k)/k.
+A091818 Sum of the even proper divisors of 2n. Sum of the even divisors of 2n that are less than 2n.
 A091823 a(n) = 2*n^2 + 3*n - 1.
 A091831 Pierce expansion of 1/sqrt(2).
 A091832 Pierce expansion of 1/e^2.
 A091833 Pierce expansion of 1/zeta(2).
+A091836 A triangle of Motzkin ballot numbers.
 A091846 Pierce expansion of log(2).
 A091848 Johnson bound J(n,4,2).
 A091865 G.f. satisfies A(x) = 1 + x*A(x)*A(x^2)*A(x^3)*...*A(x^n)*...
+A091867 Triangle read by rows: T(n,k) = number of Dyck paths of semilength n having k peaks at odd height.
 A091868 a(n) = (n!)^(n+1).
+A091869 Triangle read by rows: T(n,k) is the number of Dyck paths of semilength n having k peaks at even height.
 A091870 A trinomial transform of Fibonacci(3n).
 A091881 Expansion of (1-11*x)/((1-x)*(1-16*x)).
 A091882 Expansion of g.f. (1-10x)/(1-15x).
 A091883 Expansion of (1-5x)/((1+5x)(1-10x)).
+A091884 Triangle of numbers defined by Knuth.
 A091899 Decimal expansion of (1+sqrt(5)+sqrt(2*(5+sqrt(5))))/(2*e^((2*Pi)/5)).
 A091900 Decimal expansion of 1/(exp(2*Pi/sqrt(5))*(sqrt(5)/(1+(5^(3/4)*(phi-1)^(5/2)-1)^(1/5))-phi)).
 A091903 Expansion of x/((1+5*x)*(1-10*x)).
@@ -347,6 +414,7 @@ A091905 Expansion of (1-4*x)/((1+4*x)*(1-8*x)).
 A091906 E.g.f.: exp(1-sqrt(3-2*exp(x))).
 A091914 a(n) = 2*a(n-1) + 12*a(n-2).
 A091916 Maximum of odd products of partitions of n.
+A091917 Coefficient array of polynomials (z-1)^n-1.
 A091919 Expansion of 1/((1-2*x)*(1-x^2)^2).
 A091925 Decimal expansion of Pi^3.
 A091927 Expansion of (1-6*x)/(1-6*x-5*x^2).
@@ -359,11 +427,14 @@ A091942 a(n) equals the maximum number of partial quotients in the simple contin
 A091943 Triangle, read by rows, where T(n,k) equals the least m>0 that produces the maximum number of partial quotients in the simple continued fraction expansion of (1/n + 1/k + 1/m).
 A091944 Triangle, read by rows, where T(n,k) equals the maximum number of partial quotients in the simple continued fraction expansion of (1/n + 1/k + 1/m) for m>=1.
 A091946 a(n) = floor(11^n/10^n).
+A091958 Triangle read by rows: T(n,k)=number of ordered trees with n edges and k branch nodes at odd height.
 A091962 From enumerating paths in the plane.
+A091965 Triangle read by rows: T(n,k) = number of lattice paths from (0,0) to (n,k) that do not go below the line y=0 and consist of steps U=(1,1), D=(1,-1) and three types of steps H=(1,0) (left factors of 3-Motzkin steps).
 A091971 G.f.: (1+x^3)*(1+x^5)*(1+x^6)/((1-x^4)*(1-x^5)*(1-x^6)).
 A091972 Expansion of g.f. (1 + x^5 ) / ( (1-x^3)*(1-x^4)).
 A091973 Poincaré series [or Poincare series] (or Molien series) for a certain three-dimensional group of order 1344.
 A091981 Poincaré series [or Poincare series] (or Molien series) for GL_2(4):2.
+A091983 a(0) = 1, a(n) = 20*sigma_3(n).
 A091998 Numbers that are congruent to {1, 11} mod 12.
 A091999 Numbers that are congruent to {2, 10} mod 12.
 A092034 Decimal expansion of (e/Pi)^2.
@@ -374,8 +445,13 @@ A092040 Decimal expansion of Pi^(1/4).
 A092041 Decimal expansion of cube root of e.
 A092042 Decimal expansion of e^(1/4).
 A092055 a(n) = binomial(2 + 2^n,3).
+A092056 Square table read by downward antidiagonals where T(n,k) = binomial(n+2^k-1,n).
 A092070 Molien series for genus 2 complete weight enumerators of self-dual codes over GF(3) containing the all-ones vector.
 A092076 Expansion of (1+4*x^3+x^6)/((1-x)*(1-x^3)^2).
+A092080 Triangle read by rows in which row n lists the partition numbers of the first n positive integers.
+A092081 Triangle of certain double factorials.
+A092082 Triangle of numbers related to triangle A092083; generalization of Stirling numbers of second kind A008277, Lah-numbers A008297, ...
+A092083 A convolution triangle of numbers obtained from A034789.
 A092089 Number of odd-length palindromes among the k-tuples of partial quotients of the continued fraction expansions of n/r, r = 1, ..., n.
 A092091 Molien series for 9-dimensional group of structure Z_2 X Z_2 and order 4, corresponding to complete weight enumerators of Hermitian self-dual GF(3)-linear codes over GF(9).
 A092092 Back and Forth Summant S(n, _3): a(n) = Sum_{i=0..floor(2n/3)} (n-3i).
@@ -389,6 +465,7 @@ A092136 Number of spanning trees in S_5 x P_n.
 A092138 Decimal expansion of (Pi*e)^3.
 A092140 Decimal expansion of (Pi*e)^4.
 A092141 Decimal expansion of (Pi*e)^5.
+A092143 Cumulative product of all divisors of 1..n.
 A092147 Number of even-length palindromes among the k-tuples of partial quotients of the continued fraction expansions of n/r, r=1,...,n.
 A092148 Expansion of e.g.f. 1/(exp(x)-x*exp(2*x)).
 A092152 Sign of A092673(n).
@@ -424,9 +501,11 @@ A092261 Sum of unitary, squarefree divisors of n, including 1.
 A092263 a(1)=1, a(n+1)=ceiling(phi*a(n))+1 if a(n) is odd, a(n+1)=ceiling(phi*a(n)) if a(n) is even, where phi=(1+sqrt(5))/2.
 A092264 a(n)*a(n-5) = a(n-1)*a(n-4)+a(n-2)+a(n-3), with initial terms a(1) = ... = a(5) = 1.
 A092266 Expansion of (1+4x)/AGM(1+4x,1-4x) where AGM denotes the arithmetic-geometric mean.
+A092276 Triangle read by rows: T(n,k) is the number of noncrossing trees with root degree equal to k.
 A092277 a(n) = 7*n^2 + n.
 A092278 Floor( (3*n+4)/16 ).
 A092279 a(n) = floor(7*n/16) + 5.
+A092283 Triangular array read by rows: T(n,k)=n+k^2, 1<=k<=n.
 A092290 Decimal expansion of solution to n/x = x-n for n = 7.
 A092294 Decimal expansion of 3 + sqrt(15).
 A092297 Number of ways of 3-coloring an annulus consisting of n zones joined like a pearl necklace.
@@ -434,16 +513,27 @@ A092299 a(n) = 4*3^(n^2+2n+1)*Product_{j=1..n} (9^j-1).
 A092300 a(n) = 2*5^(n^2+2n+1)*Product_{j=1..n} (25^j-1).
 A092301 a(n) = 3^(n^2+2n+1)*Product_{j=1..n} (9^j-1).
 A092327 a(n) = (1/12)*(n+1)*(n^3+19*n^2+118*n+228).
+A092350 a(n) = sigma_3(n) - sigma_2(n) - sigma_1(n).
 A092352 G.f.: (1+3*x^3)/((1-x)^2*(1-x^3)^2).
 A092353 Expansion of (1+x^3)/((1-x)^2*(1-x^3)^2).
 A092364 a(n) = n^2*binomial(n,2).
 A092365 Coefficient of X^2 in expansion of (1 + n*X + n*X^2)^n.
 A092366 Coefficient of x^n in expansion of (1+n*x+n*x^2)^n.
+A092370 Triangle read by rows: T(n,k)=(1/2)*C(n+k,k)*C(n,n-k).
+A092371 Triangle read by rows: T(n, k) = binomial(n, k) * binomial(n+k, n-k).
 A092387 a(n) = Fibonacci(2*n+1) + Fibonacci(2*n-1) + 2.
+A092392 Triangle read by rows: T(n,k) = C(2*n - k,n), 0 <= k <= n.
+A092393 Triangle read by rows: T(n,k) = (n+k)*binomial(n,k) (for k=0..n-1).
+A092403 a(n) = sigma(n) + sigma(n+1).
+A092404 a(n) = phi(n) + phi(n+1).
+A092405 a(n) = tau(n) + tau(n+1), where tau(n) = A000005(n), the number of divisors of n.
 A092406 a(1)=1, a(n) = sigma(n) if sigma(n) >= a(n-1), otherwise a(n) = a(n-1) + sigma(n).
+A092410 a(n) = moebius(n)+moebius(n+1).
+A092411 a(n) = sigma(n,2) + sigma(n+1,2).
 A092412 Fixed point of the morphism 0->11, 1->12, 2->13, 3->10, starting from a(1) = 1.
 A092414 Negative of the determinant of the 3 X 3 matrix with entries (X+Y)^n.
 A092420 a(n+2) = 9*a(n+1) - a(n) + 1, with a(1)=1, a(2)=10.
+A092422 Triangle, read by rows, where T(n,k) equals the k-th term of the convolution of the (n-k)-th row with the (2k)-th Fibonacci polynomial (A011973).
 A092425 Decimal expansion of Pi^4.
 A092426 Decimal expansion of e^4.
 A092431 Numbers having in binary representation a leading 1 followed by n zeros and n-1 ones.
@@ -458,6 +548,7 @@ A092464 Numbers congruent to 4 or 9 mod 13.
 A092467 a(n) = Sum_{i+j+k=n, 0<=i,j,k<=n} (n+2k)!/(i! * j! * (3*k)!).
 A092472 a(n)=sum(i+j+k=n,(2n)!/(i+j)!/(j+k)!/(k+i)!) 0<=i<=n, 0<=j<=n, 0<=k<=n.
 A092476 Numbers that are congruent to {1, 3, 9} mod 13.
+A092477 Triangle read by rows: T(n,k) = (2^k - 1)^n, 1<=k<=n.
 A092484 Expansion of Product_{m>=1} (1 + m^2*q^m).
 A092485 Expansion of Product_{m>=1} (1+m*(m+1)*q^m).
 A092486 Take natural numbers, exchange first and third quadrisection.
@@ -481,6 +572,7 @@ A092516 Decimal expansion of e^(1/7).
 A092517 Product of tau values for consecutive integers.
 A092520 Number of square divisors of n-th cube: a(n) = A046951(n^3).
 A092521 a(n) = 8*a(n-1) - 8*a(n-2) + a(n-3), with a(1) = 1, a(2) = 8, a(3) = 56.
+A092523 Number of distinct prime factors of n-th odd number.
 A092526 Decimal expansion of (2/3)*cos( (1/3)*arccos(29/2) ) + 1/3, the real root of x^3 - x^2 - 1.
 A092530 a(0) = 0; for n > 0, a(n) = T(n) + k where T(n) is the n-th triangular number (A000217) and k (see A026741) is the smallest positive number such that a(n) is divisible by n.
 A092531 Expansion of (1+x^10)/((1-x)*(1-x^4)^2*(1-x^8)).
@@ -501,12 +593,18 @@ A092560 Decimal expansion of e^(-5).
 A092563 Coefficients in asymptotic expansion of I_0(x)sqrt(2*Pi*x)/e^x in powers of 1/(16x).
 A092577 Decimal expansion of e^(-6).
 A092578 Decimal expansion of e^(-7).
+A092582 Triangle read by rows: T(n,k) is the number of permutations p of [n] having length of first run equal to k.
+A092583 Triangle read by rows: T(n,k) is the number of permutations p of [n] in which the length of the longest initial segment avoiding the 123-pattern is equal to k.
+A092590 a(n) = A065395(A000040(n)); values of commutator of sigma and phi function at prime number arguments.
 A092605 Decimal expansion of e^(-1/2) or 1/sqrt(e).
 A092615 Decimal expansion of e^(-1/3).
 A092616 Decimal expansion of e^(-1/4).
 A092618 Decimal expansion of e^(-1/5).
 A092634 a(n) = 1 - Sum_{k=2..n} k*k!.
 A092673 a(n) = moebius(n) - moebius(n/2) where moebius(n) is zero if n is not an integer.
+A092683 Triangle, read by rows, such that the convolution of each row with {1,1} produces a triangle which, when flattened, equals this flattened form of the original triangle.
+A092686 Triangle, read by rows, such that the convolution of each row with {1,2} produces a triangle which, when flattened, equals this flattened form of the original triangle.
+A092689 Triangle, read by rows, such that the convolution of each row with {1,2} produces a triangle which, after the main diagonal is divided by 2 and the triangle is flattened, equals this flattened form of the original triangle.
 A092691 a(n) = n! * Sum_{k=1..floor(n/2)} 1/(2k).
 A092692 Expansion of e.g.f. -log(1-x)/(1-x^2).
 A092727 Decimal expansion of e^(-1/6).
@@ -522,10 +620,12 @@ A092746 Decimal expansion of Pi^(-6).
 A092747 Decimal expansion of Pi^(-7).
 A092748 Decimal expansion of Pi^(-8).
 A092750 Decimal expansion of e^(-1/7).
+A092759 a(n) = prime(n)^7.
 A092763 a(n) = floor(3^n / n).
 A092780 Sum(prime(k),k=1..n)^2-1.
 A092784 a(n) = round(n*(Pi - 2)).
 A092786 a(n) = round(n*Pi^n).
+A092790 a(n) = (n+1)*phi(n-1)/2.
 A092794 Number of connected relations.
 A092795 Number of connected relations.
 A092796 Number of connected relations.
@@ -539,12 +639,15 @@ A092809 Expansion of (1+x-x^2) / ((1-x^2)*(1-4*x^2)).
 A092810 Binomial transform of a Jacobsthal trisection.
 A092811 Expansion of g.f. (1-4*x)/(1-8*x).
 A092812 Number of closed walks of length 2*n on the 4-cube.
+A092820 a(0) = 1; for n>0, a(n) = 16 times sum of cubes of divisors of n.
 A092833 Expansion of q / (chi(-q) * chi(-q^23)) in powers of q where chi() is a Ramanujan theta function.
 A092844 a(n) = Sum_{k=1..n} prime(k)*10^(k-1).
 A092848 Expansion of reciprocal of Hauptmodul for Gamma_0(18).
+A092865 Nonzero elements in Klee's identity Sum[(-1)^k binomial[n,k]binomial[n+k,m],{k,0,n}] == (-1)^n binomial[n,m-n].
 A092870 Expansion of Hypergeometric function F(1/12, 5/12; 1; 1728*x) in powers of x.
 A092876 Expansion of q * (f(-q, -q^12) * f(-q^3, -q^10) * f(-q^4, -q^9)) / (f(-q^2, -q^11) * f(-q^5, -q^8) * f(-q^6, -q^7)) in powers of q where f(, ) is Ramanujan's general theta function.
 A092877 Expansion of (eta(q^4) / eta(q))^8 in powers of q.
+A092879 Triangle of coefficients of the product of two consecutive Fibonacci polynomials.
 A092880 Number of ordered 2-multiantichains on an n-set.
 A092881 Number of ordered 3-multiantichains on an n-set.
 A092886 Expansion of x/(x^4-x^3-2x^2-x+1).
@@ -553,14 +656,17 @@ A092897 Expansion of (1-x-x^2-3*x^3) / ((1+x)^2*(1-3*x)).
 A092898 Expansion of (1 - 4*x + 4*x^2 - 4*x^3)/(1 - 4*x).
 A092899 Expansion of (1+2x+3x^2+6x^3)/((1+x)(1-x)^2).
 A092900 A Jacobsthal sequence (A078008) to base 4.
+A092921 Array F(k, n) read by descending antidiagonals: k-generalized Fibonacci numbers in row k >= 1, starting (0, 1, 1, ...), for column n >= 0.
 A092924 Expansion of a Schwarzian ({f_{32|8}, tau} / (4*Pi)^2) in powers of q^8.
 A092929 n-th partial arithmetic mean is equal to the n-th noncomposite number or to prime(n-1) for n>1.
 A092936 Area of n-th triple of hexagons around a triangle.
 A092942 A Fibonacci sequence with "corrections" at every third step: -++-++-++-++-++..., i.e., at every 3rd step there is a subtraction instead of an addition.
 A092952 Smallest unhappy number that takes n iterations of the sum of the squares of digits to reach 4, which is the smallest number of the unhappy numbers cycle.
 A092956 a(n) = (2*n+2)!/((n+2)*n!).
+A092964 Numbers > 1 in A051168, with a(0) = 1.
 A092966 Number of interior balls in a truncated tetrahedral arrangement.
 A093005 a(n) = n * ceiling(n/2).
+A093010 Triangle, read by rows, such that the convolution of the n-th row with the natural numbers forms the n-th diagonal, for n>=0, where each row begins with 1.
 A093033 Number of interior balls in a truncated octahedral arrangement.
 A093040 Expansion of (1+x)/((1+x+x^2)(1-x-x^2)).
 A093041 Expansion of (1-4x+6x^2-3x^3)/(1-5x+9x^2-8x^3+4x^4).
@@ -569,6 +675,7 @@ A093043 a(n) = Jacobsthal(n)*Fibonacci(n-1).
 A093044 A Jacobsthal Fibonacci product: a(n) = (2^n + 2*(-1)^n)*Fibonacci(n-1)/3.
 A093045 2*Jacobsthal(n-1)*Fibonacci(n).
 A093048 a(n) = n minus exponent of 2 in n, with a(0) = 0.
+A093057 Triangle T(j,k) read by rows, where T(j,k) = number of matrix elements remaining at fixed position in the in-situ transposition of a rectangular j X k matrix (singleton cycles).
 A093063 Decimal expansion of (2 + 4*sqrt(2) + (4 + sqrt(2))*arcsinh(1))/30.
 A093064 Decimal expansion of (4 + 3*log(3))/20.
 A093065 Expansion of (eta(q^3)eta(q^15)/(eta(q)eta(q^5)))^2 in powers of q.
@@ -587,6 +694,7 @@ A093119 Number of convex polyominoes with a 3 X n+1 minimal bounding rectangle.
 A093121 A Jacobsthal Fibonacci product.
 A093122 a(n) = Jacobsthal(n) * Fibonacci(n+1).
 A093123 Third binomial transform of Fibonacci(3n-1) (A015448).
+A093127 Triangle read by rows: differences of Narayana numbers.
 A093129 Binomial transform of Fibonacci(2n-1) (A001519).
 A093130 Third binomial transform of Fibonacci(3n).
 A093131 Binomial transform of Fibonacci(2n).
@@ -610,6 +718,7 @@ A093149 a(1) = 4; a(n) = (n^(n+1)+2*n-3)/(n-1) for n > 1.
 A093160 Expansion of q^(-1/2) * (eta(q^4) / eta(q))^4 in powers of q.
 A093175 Tetranacci numbers starting with first four squares.
 A093178 If n is even then 1, otherwise n.
+A093190 Array t read by antidiagonals: number of {112,212}-avoiding words.
 A093196 Number of 4 X 4 pandiagonal magic squares with line sum 2*n.
 A093198 Number of 4 X 4 symmetric magic squares with line sum 2n.
 A093199 Number of 4 X 4 magic squares with line sum n.
@@ -634,6 +743,7 @@ A093333 a(0) = 0, a(1) = 1 and for n >= 2, a(n) = floor(2 * sqrt(a(n-2) * a(n-1)
 A093335 a(0) = 1, a(1) = 1 and for n >= 2, a(n) = floor(4 * a(n-2) * a(n-1) / (a(n-2) + a(n-1))).
 A093341 Decimal expansion of "lemniscate case".
 A093345 a(n) = n! * {1 + Sum[i=1..n, 1/i*Sum(j=0..i-1, 1/j!)]}.
+A093346 Array read by antidiagonals: T(r,n) = number of two-stack sortable r-permutations.
 A093353 a(n) = (n + (n mod 2))*(n + 1)/2.
 A093356 Number of occurrences of pattern 1-2 after n iterations of morphism A007413.
 A093357 Number of occurrences of pattern 2-1 after n iterations of morphism A007413.
@@ -641,6 +751,7 @@ A093358 Decimal expansion of Sum_{n>=1} 1/prime(n)^n.
 A093360 a(n) = prime(n)^(n-1).
 A093361 Add/multiply sequence, see example.
 A093374 Number of 1-2-3-avoiding permutations with exactly thrice the 1-3-2 pattern.
+A093375 Array T(m,n) read by ascending antidiagonals: T(m,n) = m*binomial(n+m-2, n-1) for m, n >= 1.
 A093379 Expansion of x(1-2x-2x^2)/((1+x)(1-2x)(1-3x)).
 A093380 Expansion of (1+4x+x^2-10x^3)/((1-x)(1-x-2x^2)).
 A093381 Expansion of (1 - 2*x - 3*x^2 - 4*x^3)/((1-x)*(1-2*x)*(1-3*x)*(1-4*x)).
@@ -652,10 +763,18 @@ A093392 [n/25] + [(n+1)/25] + [(n+2)/25] + [(n+3)/25] + [(n+4)/25].
 A093393 [n/9] + [n/4] + [(n+1)/9] + [(n+1)/4] + [(n+2)/9].
 A093406 a(n) = 4*a(n-1) - 6*a(n-2) + 4*a(n-3) + a(n-4).
 A093409 Decimal expansion of the smaller real zero of 10x^6 - 75x^3 - 190x + 21.
+A093412 Triangle read by rows: a(n, k) is the numerator of (n + (n-1) + ... + (n-k+1))/(1 + 2 + ... + k), 0 < k <= n.
+A093415 Triangle read by rows: a(n, k) is the denominator of (n + (n-1) + ... + (n-k+1))/(1 + 2 + ... + k), 0 < k <= n.
+A093420 Triangle read by rows: T(n,k) is the numerator of f(n, k) = (Product_{i = 0..k-1} (n-i))/(Sum_{i = 1..k} i) for 1 <= k <= n.
+A093421 Triangle read by rows: T(n,k) is the denominator of f(n, k) = (Product_{i = 0..k-1} (n-i))/(Sum_{i = 1..k} i) for 1 <= k <= n.
+A093422 In the triangle shown below the n-th row contains n rational numbers n/1, {n*(n-1)}/{n +(n-1)}, {(n)*(n-1)*(n-2)}/{n +(n-1)+(n-2)}, ..., the last term being 2*(n-1)!/(n+1). Sequence gives the numerators in each row.
+A093423 Consider the triangle whose first part is shown as an example in the entry A093422. If the n-th term of the triangle read by rows is a fraction then a(n) is the denominator of the fraction, otherwise a(n)=1.
 A093434 a(n) = Product_{i=1..n} (2*n-i)*(2*n+i).
 A093436 Decimal expansion of exp(Pi*sqrt(67)).
 A093443 Decimal expansion of (Pi*e)^(1/3).
 A093444 Decimal expansion of (Pi*e)^(1/4).
+A093445 The triangular triangle.
+A093447 Triangle a(n,k) read by rows n which contain columns k=1,2,..,n, where each entry is the product of numbers (k-1)*n-T(k-2)+1 through k*n-T(k-1).
 A093460 a(n) = 2n^(n-1) - 1.
 A093461 a(1)=1, a(n) = 2*(n^(n-1)-1)/(n-1) for n >= 2.
 A093462 a(1)=1, a(n) = 2(n^(n-1)-1)/(n-1)^2.
@@ -679,7 +798,16 @@ A093516 Transform of the prime sequence by the Rule137 cellular automaton.
 A093517 Transform of the prime sequence by the Rule225 cellular automaton.
 A093524 Decimal expansion of 3977/216000 - Pi^2/2160.
 A093525 Decimal expansion of 13/720 - Pi^2/15015.
+A093541 Square array, read by antidiagonals, where column (k+1) equals the self-convolution of row k, with row 0 and column 0 consisting of all 1's.
 A093545 Sorted mapping of A093544 onto the integers.
+A093556 Triangle of numerators of coefficients of Faulhaber polynomials in Knuth's version.
+A093557 Triangle of denominators of coefficients of Faulhaber polynomials in Knuth's version.
+A093560 (3,1) Pascal triangle.
+A093561 (4,1) Pascal triangle.
+A093562 (5,1) Pascal triangle.
+A093563 (6,1)-Pascal triangle.
+A093564 (7,1) Pascal triangle.
+A093565 (8,1) Pascal triangle.
 A093566 a(n) = n*(n-1)*(n-2)*(n-3)*(n^2-3*n-2)/48.
 A093567 Binomial (Binomial (n,2), 3) - Binomial (Binomial (n,3), 2).
 A093570 a(n) = Product_{k=1..n}(k + prime(k)).
@@ -700,6 +828,8 @@ A093611 Numerators of convergents to 3/(1 + sqrt(10)).
 A093619 Decimal expansion of e^(-2*e).
 A093624 Decimal expansion of e^(-3*e).
 A093626 Decimal expansion of e^(-4*e).
+A093644 (9,1) Pascal triangle.
+A093645 (10,1) Pascal triangle.
 A093652 Let a(1) = 1, a(2) = 2, a(3) = 7, a(4) = 15 and for n >= 5 set a(n) = (n*b(n) - b(n-2)) / 2, where b(n) = 4*b(n-2) - b(n-4) for n >= 5 and b(1) = 1, b(2) = 2, b(3) = 5, b(4) = 8.
 A093667 a(n) = prime(n) - prime(n+1) + prime(n+2).
 A093701 a(n) = smallest m>a(n-1) such that 1+m*n is prime, a(1) = 1.
@@ -715,6 +845,7 @@ A093732 Number of connected relations.
 A093753 Decimal expansion of (-2*Catalan + Pi*log(2))/2.
 A093766 Decimal expansion of Pi/(2*sqrt(3)).
 A093767 Decimal expansion of (8 - 4*sqrt(2) - log(2))/(-1 + 2*sqrt(2)).
+A093768 Positive first differences of the rows of triangle A088459, which enumerates symmetric Dyck paths.
 A093801 a(n) = b(n)*Integral_{x=0..1/(4^n)} (1 - sqrt(x)) dx, where b(n) = 3*24^n.
 A093814 Decimal expansion of sqrt(2*Pi/e).
 A093820 a(n) = Sum_{k=1..n-1} gcd(n, a(k)) for n > 1; a(1) = 1.
@@ -730,11 +861,16 @@ A093831 Expansion of q * (chi(-q) * chi(-q^5))^-4 in powers of q where chi() is 
 A093833 3^n-Jacobsthal(n).
 A093834 Expansion of (1-2x)^2/((1-3x)(1-4x)).
 A093835 a(n) = n * Jacobsthal(n).
+A093846 Triangle read by rows: T(n, k) = 10^(n-1) - 1 + k*floor(9*10^(n-1)/n), for 1 <= k <= n.
+A093850 Triangle T(n,k) = 10^(n-1) -1 + k*floor(9*10^(n-1)/(n+1)), with 1 <= r <= n, read by rows.
 A093852 a(n) = 10^(n-1) - 1 + n*floor(9*10^(n-1)/(n+1)).
 A093856 a(0)=1; a(1)=2; a(n+1) = 2*n*a(n) - a(n-1) for n >= 1.
 A093858 a(0) = 1, a(1)= 2, a(n) = (a(n+1) - a(n-1))/n, or a(n+1) = n*a(n) + a(n-1).
 A093878 a(1)=a(2)=1; for n >=3, a(n) = a(a(a(n-1))) + a(n-a(a(n-1))).
+A093880 a(n) = lcm(1, 2, ..., 2n) / lcm(1, 2, ..., n).
 A093883 Product of all possible sums of two distinct numbers taken from among first n natural numbers.
+A093898 Triangle read by rows: T(n,r) = n^r + r^n (1 <= r <= n).
+A093905 Triangle read by rows: for 0 <= k < n, a(n, k) is the sum of the products of all subsets of {n-k, n-k+1, ..., n} with k members.
 A093907 Number of elements in the n-th period of the periodic table as predicted by the Aufbau principle.
 A093916 a(2*k-1) = (2*k-1)^2 + 2 - k, a(2*k) = 6*k^2 + 2 - k: First column of the triangle A093915.
 A093917 a(n) = n^3+n for odd n, (n^3+n)*3/2 for even n: Row sums of A093915.
@@ -746,12 +882,14 @@ A093953 a(n) = rightmost term in M^n * [1,1,1], where M = a 3 X 3 matrix compose
 A093954 Decimal expansion of Pi/(2*sqrt(2)).
 A093960 a(1) = 1, a(2) = 2, a(n+1) = n*a(1) + (n-1)*a(2) + ... + (n-r)*a(r+1) + ... + a(n).
 A093964 a(n) = Sum_{k=1..n} k*k!*C(n,k).
+A093966 Array read by antidiagonals: number of {112,221}-avoiding words.
 A093967 a(n) = n * Pell(n).
 A093968 Inverse binomial transform of n*Pell(n).
 A093969 a(n) = n*Pell(n-2).
 A093985 a(1) = 1, a(2) = 2; a(n+1) = 2n*a(n) - a(n-1). Symmetrically, a(n) = (a(n-1) + a(n+1))/((n-1) + (n+1)).
 A093986 a(1) = 1, a(2) = 1, a(n+1) = 2n*a(n) - a(n-1). Symmetrically a(n) = (a(n-1) + a(n+1))/((n-1) + (n+1)).
 A093987 a(1) = 1, a(2) = 2, a(n+1) = a(n)^(2n)/ a(n-1). Symmetrically a(n) = {a(n-1)*a(n+1)}^[1/{(n-1) +(n+1)}].
+A093995 n^2 appears n times, triangle read by rows.
 A094001 Decimal expansion of (Pi + e)^Pi.
 A094002 a(n+3) = 3*a(n+2) - 2*a(n+1) + 1 with a(0)=1, a(1)=5.
 A094003 a(1) = 2, a(n+1) = (a(n)^(n+1) - 1)/(a(n) - 1).
@@ -759,6 +897,7 @@ A094012 Expansion of x*(1-6*x+10*x^2)/(1-4*x+2*x^2)^2.
 A094013 Expansion of (1-4*x)/(1-4*x-4*x^2).
 A094014 Expansion of (1-2*x)/(1-8*x^2).
 A094015 Expansion of (1+4*x)/(1-8*x^2).
+A094021 Triangle read by rows: T(n,k) is the number of noncrossing forests with n vertices and k components (1<=k<=n).
 A094022 Expansion of eta(q^2) * eta(q^30) / (eta(q^3) * eta(q^5)) in powers of q.
 A094023 Expansion of eta(q^6) * eta(q^10) / (eta(q) * eta(q^15)) in powers of q.
 A094024 Alternating 1 with one less than the powers of 2.
@@ -770,8 +909,13 @@ A094033 Number of connected 2-element antichains on a labeled n-set.
 A094034 Number of connected 3-element antichains on a labeled n-set.
 A094038 Binomial transform of (Pell(-n)+Pell(n))/2.
 A094039 Binomial transform of (Jacobsthal(n) + 2^n*Jacobsthal(-n))/2.
+A094040 Triangle read by rows: T(n,k) is the number of noncrossing forests with n vertices and k edges.
+A094046 Triangle read by rows: T(n,k) is the number of noncrossing connected graphs on n nodes on a circle, having exactly k four-sided faces, n>=2, 0<=k<=floor(n/2)-1.
+A094051 a(n) = phi(phi(p))/2 where p = prime(n).
 A094052 Number of walks of length n between two adjacent nodes in the cycle graph C_7.
+A094053 Triangle read by rows: T(n,k) = k*(n-k), 1 <= k <= n.
 A094062 a(n) = ceiling((3-sqrt(3))*4^(n-3)) + 1 for n>=2, a(1)=1.
+A094067 Triangle read by rows: T(n,k) is the number of permutations p of [n] in which the length of the longest initial segment avoiding the 123-, the 132- and the 321-pattern is equal to k.
 A094074 Coefficients arising in combinatorial field theory.
 A094075 Denominator of I(n)=integral_{x=0 to 1/n}(x^2-1)^3 dx.
 A094077 a(1)=1 and, for n>1, a(n)=a(n-1)+n if n is even and a(n)=smallest positive integer which has not yet appeared in the sequence if n is odd.
@@ -780,6 +924,7 @@ A094088 E.g.f. 1/(2-cosh(x)) (even coefficients).
 A094090 Decimal expansion of positive solution to 5*(1-exp(u)) + u*exp(u) = 0.
 A094094 Define x[1]...x[n] by the equations Sum_{j=1..n} x[j]^i = i, i=1..n; a(n) = n! * Sum_{j=1..n} x[j]^(n+1).
 A094103 a(n) = sum along n-th diagonal of A094102 (sloping downward to left).
+A094112 Triangle read by rows: T(n,k) is the number of permutations p of [n] in which the length of the longest initial segment avoiding the 123-, the 132- and the 231-pattern is equal to k.
 A094118 Decimal expansion of (e/Pi)^7.
 A094119 Decimal expansion of (e/Pi)^8.
 A094121 Decimal expansion of (e/Pi)^9.
@@ -804,6 +949,8 @@ A094160 Column 4 of A048790.
 A094161 Column 5 of A048790.
 A094170 Number of quasi-triominoes in an n X n bounding box.
 A094172 Number of quasi-pentominoes in an n X n bounding box.
+A094181 a(n) = (n - tau(n))*(n - phi(n)), where tau=A000005 and phi=A000010.
+A094184 Triangle read by rows in which each term equals the entry above minus the entry left plus twice the entry left-above.
 A094188 Number of levels in the compositions of n with odd summands.
 A094195 Expansion of g.f.: (1-4*x)/((1-5*x)*(1-x)^2).
 A094196 Indices of the start of a string of 24 consecutive squares whose sum is a square.
@@ -816,6 +963,7 @@ A094213 a(n) = Sum_{k=0..n} binomial(9*n,9*k).
 A094214 Decimal expansion of 1/phi = phi - 1.
 A094222 a(n+1) = a(n) + (number of distinct prime factors of a(n)) for n>1; a(1)=1, a(2)=2.
 A094233 Number of closed walks of length n at a vertex of the cyclic graph on 9 nodes C_9.
+A094236 Triangle read by rows: T(n,k) is the number of standard tableaux of shape (n,n,k) (0<=k<=n).
 A094237 Decimal expansion of (Pi + e)^2.
 A094238 Decimal expansion of (Pi + e)^3.
 A094239 Decimal expansion of (Pi + e)^(1/2).
@@ -828,6 +976,7 @@ A094245 Decimal expansion of (Pi + e)^(-1/3).
 A094246 Decimal expansion of (Pi + e)^e.
 A094247 Expansion of (phi(-q^5)^2 - phi(-q)^2) / 4 in powers of q where phi() is a Ramanujan theta function.
 A094248 Consider 3 X 3 matrix M = [0 1 0 / 0 0 1 / 5 2 0]; a(n) = the center term in M^n * [1 1 1].
+A094250 Array, A(n, k) = ((n+2)^(k+1) + (k+1)*n*(n+1) - 1)/(n+1)^2, read by antidiagonals.
 A094253 Let M be the 3 X 3 Matrix [ -4 4 8 / 1 0 0 / 0 1 0], a(n) = absolute value of the center term of M^n * [1 1 1].
 A094254 Let M be the 3 X 3 matrix [ 6 0 -8 / 1 0 0 / 0 1 0]. Then M^n * [1 1 1] = [a(n-1), a(n), a(n+1)].
 A094256 Expansion of x / ( (x-1)*(x^3 - 9*x^2 + 6*x - 1) ).
@@ -835,15 +984,19 @@ A094257 Let M be the 3 X 3 matrix [0 1 0 / 0 0 1 / 7 -35 21]. Take M^n * [1 1 1]
 A094258 a(1) = 1, a(n+1) = n*n! for n >= 1.
 A094259 Expansion of g.f.: (1-5*x)/((1-6*x)*(1-x)^2).
 A094260 Sum of next n numbers/n if n divides the sum else n times the sum of next n numbers.
+A094263 Triangle read by rows: for 1 <= k <= n, a(n, k) = n^k mod k.
 A094286 Number of (s(0), s(1), ..., s(n)) such that 0 < s(i) < 6 and |s(i) - s(i-1)| <= 1 for i = 1,2,...,n, s(0) = 1, s(n) = 1.
 A094292 Number of (s(0), s(1), ..., s(n)) such that 0 < s(i) < 5 and |s(i) - s(i-1)| <= 1 for i = 1,2,...,n, s(0) = 2, s(n) = 4.
 A094294 a(n) = n*a(n-1) - n + 2 for n > 1; a(1)=1.
 A094297 Number of (s(0), s(1), ..., s(n)) such that 0 < s(i) < 6 and |s(i) - s(i-1)| <= 1 for i = 1,2,...,n, s(0) = 2, s(n) = 2.
 A094301 a(0)=0, a(1)=1, a(2)=2; for n>2, a(n) = a(n-1) - a(n-2) + a(n-3)^2.
 A094304 Sum of all possible sums formed from all but one of the previous terms, starting 1.
+A094305 Triangle read by rows: T(n,k) = ((n+1)(n+2)/2) * binomial(n,k) (0 <= k <= n).
 A094306 Number of (s(0), s(1), ..., s(n)) such that 0 < s(i) < 6 and |s(i) - s(i-1)| <= 1 for i = 1,2,...,n, s(0) = 2, s(n) = 4.
 A094309 Number of (s(0), s(1), ..., s(n)) such that 0 < s(i) < 6 and |s(i) - s(i-1)| <= 1 for i = 1,2,...,n, s(0) = 2, s(n) = 5.
+A094310 Triangle read by rows: T(n,k), the k-th term of the n-th row, is the product of all numbers from 1 to n except k: T(n,k) = n!/k.
 A094311 a(n) = n*(1+n^2)*((2+n^2)^2-n^2)/16.
+A094314 Triangle read by rows: T(n,k) = number of ways of seating n couples around a circular table so that exactly k married couples are adjacent (0 <= k <= n).
 A094323 a(n) = n*(n+1)*(2*n+1)*(3*n+1)*(4*n+1)/30.
 A094324 a(n) = 5 written in base n.
 A094325 a(n) = 6 written in base n.
@@ -860,10 +1013,13 @@ A094364 Expansion of (1-5*x)/(1-10*x-100*x^2).
 A094373 Expansion of (1-x-x^2)/((1-x)*(1-2*x)).
 A094374 a(n) = (3^n-1)/2 + 2^n.
 A094375 a(n) = (4^n - 2^n)/2 + 3^n.
+A094385 Triangle read by rows: T(n, k) = binomial(2*n, k-1)*binomial(2*n-k-1, n-k)/n for n, k >= 1, and T(n, 0) = 0^n.
 A094386 a(n) = floor(sqrt(3)*2^(n-1)).
 A094388 Expansion of (1- 2*x - x^2)/((1-x)*(1-3*x)).
 A094390 Beatty sequence of exp(Pi/4).
 A094391 A Beatty sequence using exp(Pi/4)/(exp(Pi/4) - 1).
+A094414 Triangle T read by rows: dot product <1,2,...,r> * <s+1,s+2,...,r,1,2,...,s>.
+A094415 Triangle T read by rows: dot product <r,r-1,...,1> * <s+1,s+2,...,r,1,2,...,s>.
 A094421 a(n) = n * (6*n^2 + 6*n + 1).
 A094423 a(n) = A045873(n)^2.
 A094428 Expansion of infinite product (q^12, q^12, q^6; q^5, q^7; q^12)_oo.
@@ -873,19 +1029,44 @@ A094431 a(n) = left term in M^n * [1 0 0], where M = the 3 X 3 matrix [1 -1 0 / 
 A094432 a(n) = rightmost term in M^n * [1 0 0]. M = the 3 X 3 stiffness matrix [1 -1 0 / -1 4 -3 / 0 -3 3].
 A094433 a(n) is the left term in M^n * [1 0 0], M = the 3 X 3 matrix [1 -1 0 / -1 3 -2 / 0 -2 2].
 A094434 a(n) = rightmost term of M^n * [1 0 0], with M = the 3 X 3 matrix [1 -1 0 / -1 3 -2 / 0 -2 2].
+A094435 Triangular array read by rows: T(n,k) = Fibonacci(k)*C(n,k), k = 1...n; n>=1.
+A094436 Triangular array T(n,k) = Fibonacci(k+1)*binomial(n,k) for k = 0..n; n >= 0.
+A094437 Triangular array T(n,k) = Fibonacci(k+2)*C(n,k), k=0..n, n>=0.
+A094438 Triangular array T(n,k) = Fibonacci(k+3)*C(n,k), k=0..n, n>=0.
+A094439 Triangular array T(n,k) = Fibonacci(k+4)*C(n,k), k=0..n, n>=0.
+A094440 Triangular array read by rows: T(n,k) = Fibonacci(n+1-k)*C(n,k-1), k = 1..n; n >= 1.
+A094441 Triangular array T(n,k) = Fibonacci(n+1-k)*C(n,k), 0 <= k <= n.
+A094442 Triangular array T(n,k) = Fibonacci(n+2-k)*C(n,k), 0 <= k <= n.
+A094443 Triangular array T(n,k) = Fibonacci(n+3-k)*C(n,k), k=0..n, n>=0.
+A094444 Triangular array T(n,k) = Fibonacci(n+4-k)*C(n,k), k=0..n, n>=0.
 A094471 a(n) = Sum_{(n - k)|n, 0 <= k <= n} k.
+A094472 a(n) = n*tau(n) - sigma(n) - phi(n), where tau(n) is the number of divisors of n.
+A094485 T(n, k) = Stirling1(n+1, k) - Stirling1(n, k-1), for 1 <= k <= n. Triangle read by rows.
+A094495 Table of binomial coefficients mod m^2, read by rows: T(m, n) = binomial(m, n) mod m^2.
+A094503 Triangle read by rows: coefficients d(n,k) of André polynomials D(x,n) = Sum_{k>0} d(n,k)*x^k.
 A094506 Numerator of I(n) = (-1) * Integral_{x=0..4^n} (1-x^(3/2)) dx.
+A094525 Square array of binomial transforms read by antidiagonals.
+A094526 Square array of binomial transforms read by antidiagonals.
+A094527 Triangle T(n,k), read by rows, defined by T(n,k) = binomial(2*n,n-k).
+A094528 Triangle T(n,k) read by rows related to A004001.
+A094531 Array read by rows: right-hand side of triangle A027907 of trinomial coefficients.
+A094544 Triangle of a(n,m) = number of m-member minimal T_0-covers of an n-set (n >= 0, 0<= m <=n).
 A094554 Number of closed walks of length n at a base vertex of a truncated tetrahedron (triangular prism).
 A094555 Number of walks of length n between two vertices on the same triangular face of a truncated tetrahedron (triangular prism).
 A094556 Number of walks of length n between opposite vertices on a triangular prism.
+A094565 Triangle read by rows: binary products of Fibonacci numbers.
 A094567 Associated with alternating row sums of array in A094566.
 A094569 Associated with alternating row sums of array in A094568.
+A094570 Triangle T(n,k) read by rows: T(n,k) = F(k) + F(n-k) where F(n) is the n-th Fibonacci number.
 A094584 Dot product of (1,2,...,n) and first n distinct Fibonacci numbers.
+A094585 Triangle T of all positive differences of distinct Fibonacci numbers; also, triangle of all sums of consecutive distinct Fibonacci numbers.
 A094586 Central numbers of the triangle T of all positive differences of distinct Fibonacci numbers.
+A094587 Triangle of permutation coefficients arranged with 1's on the diagonal. Also, triangle of permutations on n letters with exactly k+1 cycles and with the first k+1 letters in separate cycles.
 A094588 a(n) = n*F(n-1) + F(n), where F = A000045.
 A094601 G.f. satisfies: A(x) = F(x*A(x)), where F(x) is the g.f. of A094600.
 A094603 a(n) is the length of the maximal sequence of rightmost black cells in the n-th row of Rule 30 (begun from an initial black cell).
 A094605 a(n) is the period of the n-th diagonal, from the right, of Rule 30 (begun from an initial black cell).
+A094615 Triangular array T of numbers generated by these rules: 1 is in T; and if x is in T, then 2x+1 and 3x+2 are in T.
 A094618 a(n) = 3^(n+1) - 2^(n+1) + n + 1.
 A094620 Expansion of x*(11 + 22*x + 20*x^2)/((1-x)*(1+x)*(1 - 10*x^2)).
 A094621 Expansion of x*(11+13*x+20*x^2) / ( (x-1)*(1+x)*(10*x^2-1) ).
@@ -897,11 +1078,14 @@ A094626 Expansion of x*(1+x)/((1-x)*(1-10*x^2)).
 A094627 Expansion of (1+x)^2/((1-x)*(1-10*x^2)).
 A094632 A trace sequence for a Napoleon graph.
 A094633 A Lucas Jacobsthal product.
+A094638 Triangle read by rows: T(n,k) = |s(n,n+1-k)|, where s(n,k) are the signed Stirling numbers of the first kind A008276 (1 <= k <= n; in other words, the unsigned Stirling numbers of the first kind in reverse order).
 A094640 Decimal expansion of the "alternating Euler constant" log(4/Pi).
 A094641 Continued fraction for the "alternating Euler constant" log(4/Pi).
 A094642 Decimal expansion of log(Pi/2).
 A094643 Continued fraction for log(Pi/2).
 A094644 Continued fraction for e^gamma.
+A094645 Triangle of generalized Stirling numbers of the first kind read by rows: T(n, k) = (-1)^(n+k)*Sum_{m=0..n} Stirling1(n, m) * binomial(m, k), where Stirling1 is A048994.
+A094646 Triangle of generalized Stirling numbers of the first kind read by rows: T(n, k) = (-1)^(n+k)*Sum_{m=0..n} Stirling1(n, m) * binomial(m, k) * 2^(m-k), where Stirling1 is A048994.
 A094647 a(n) = n^(2n) - (2n)^n.
 A094648 An accelerator sequence for Catalan's constant.
 A094649 An accelerator sequence for Catalan's constant.
@@ -923,6 +1107,8 @@ A094707 Partial sums of repeated Fibonacci sequence.
 A094717 a(n) = n! * Sum_{i+2j+3k=n} 1/(i!*(2j)!*(3k)!).
 A094723 a(n) = Pell(n+2) - 2^n.
 A094726 Let M = the 2 X 2 matrix [ 0 3 / 3 2]. Take (M^n * [1 1])/3 = [p q]; then a(n) = p.
+A094727 Triangle read by rows: T(n,k) = n + k, 0 <= k < n, n >= 1.
+A094728 Triangle read by rows: T(n,k) = n^2 - k^2, 0 <= k < n.
 A094729 Number of connected ordered 2-element multiantichains on a labeled n-set.
 A094731 Number of connected ordered 4-element multiantichains on a labeled n-set.
 A094734 Number of connected 2-element multiantichains on a labeled n-set.
@@ -934,6 +1120,7 @@ A094772 Decimal expansion of e^(Pi - e).
 A094773 Decimal expansion of e^(e - Pi).
 A094774 Decimal expansion of Pi^(e - Pi).
 A094775 Decimal expansion of Pi^(Pi - e).
+A094785 Triangle read by rows: T(n,k) is the number of permutations p of [n] such that the length of the longest 2-stack sortable initial segment of p is equal to k.
 A094788 Number of (s(0), s(1), ..., s(2n+1)) such that 0 < s(i) < 10 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n+1, s(0) = 1, s(2n+1) = 6.
 A094789 Number of (s(0), s(1), ..., s(2n+1)) such that 0 < s(i) < 7 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n+1, s(0) = 1, s(2n+1) = 4.
 A094790 Number of (s(0), s(1), ..., s(2n)) such that 0 < s(i) < 7 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2*n, s(0) = 1, s(2n) = 3.
@@ -946,6 +1133,7 @@ A094803 Number of (s(0), s(1), ..., s(2n)) such that 0 < s(i) < 8 and |s(i) - s(
 A094806 Number of (s(0), s(1), ..., s(2n)) such that 0 < s(i) < 8 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n, s(0) = 1, s(2n) = 5.
 A094811 Number of (s(0), s(1), ..., s(2n+1)) such that 0 < s(i) < 8 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n+1, s(0) = 1, s(2n+1) = 6.
 A094814 a(n) = n^(prime(prime(n))).
+A094816 Triangle read by rows: T(n,k) are the coefficients of Charlier polynomials: A046716 transposed, for 0 <= k <= n.
 A094817 Number of (s(0), s(1), ..., s(2n)) such that 0 < s(i) < 8 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n, s(0) = 3, s(2n) = 3.
 A094818 Number of classes of dp-homogeneous spherical curves with n double points.
 A094821 Number of (s(0), s(1), ..., s(2n)) such that 0 < s(i) < 8 and |s(i) - s(i-1)| = 1 for i = 1,2,...,2n, s(0) = 3, s(2n) = 5.
@@ -987,6 +1175,7 @@ A094911 Expansion of e.g.f. exp(7*x)/(1-7*x)^(1/7).
 A094914 Absolute value of n^2 + n - 1354363.
 A094918 a(n) = (3^n-1)/2 mod n.
 A094923 (8^n-1)/7 mod n.
+A094930 Triangle T(n,m) read by rows, defined by squaring a matrix with row entries 2+3*(m-1).
 A094935 Expansion of e.g.f.: exp(8*x)/(1-8*x)^(1/8).
 A094936 Decimal expansion of 2/(Pi*e).
 A094938 a(n)=(-36^n/18)*B(2n,1/6)/B(2n,1/3) where B(n,x) is the n-th Bernoulli polynomial.
@@ -996,6 +1185,7 @@ A094941 a(n) is n! times the coefficient of Pi^floor(n/2) in the volume of an n-
 A094944 A sequence with a(n)/a(n-1) converging to 7, generated from a semi-magic square.
 A094947 G.f.: A(x) = Product_{n>=1} 1/(1 - A007947(n)*x^n)^(1/n), where A007947(n) is the product of the distinct prime factors of n.
 A094951 a(n) = A081038(n) + A077616(n).
+A094954 Array T(k,n) read by antidiagonals. G.f.: x(1-x)/(1-kx+x^2), k>1.
 A094958 Numbers of the form 2^k or 5*2^k.
 A094961 Decimal expansion of A064582/2, i.e., real part of omega_1 in the equianharmonic case.
 A094962 Decimal expansion of A064582*sqrt(3)/2, i.e., imaginary part of omega_1 in the equianharmonic case.
@@ -1031,9 +1221,11 @@ A094996 a(n) = floor(10^n/9^n).
 A094997 a(n) = floor(11^n/9^n).
 A094999 a(n) = floor(12^n/11^n).
 A095000 E.g.f.: exp(x)/(1-x)^4.
+A095001 a(n) = Sum_{d|n} rad(d)^(n/d), where rad(d) = A007947(d) is the squarefree kernel of d.
 A095002 a(n) = 9*a(n-1) - 9*a(n-2) + a(n-3); given a(1) = 1, a(2) = 3, a(3) = 19.
 A095003 a(n) = 9*a(n-1) - 9*a(n-2) + a(n-3).
 A095004 a(n) = 9*a(n-1) - 9*a(n-2) + a(n-3); given a(1) = 1, a(2) = 10, a(3) = 81.
+A095026 Triangle read by rows, where T(n,k) is the number of occurrences of the digit k as least significant digit in the base-n multiplication table, and 0 <= k < n.
 A095051 E.g.f.: exp(-x)/eta(x), where eta(x) is the Dedekind eta function.
 A095114 a(1)=1. a(n) = a(n-1) + (number of elements of {a(1),...,a(n-1)} that are <= n-1).
 A095116 a(n) = prime(n) + n - 1.
@@ -1046,6 +1238,13 @@ A095127 a(n+3) = 2*a(n+2) + 3*a(n+1) - a(n); with a(1) = 1, a(2) = 4, a(3) = 10.
 A095128 a(n+3) = 3*a(n+2) + 2*a(n+1) - a(n).
 A095129 a(n) = Jac(n)*(2Jac(n)-1), where Jac(n) = A001045(n).
 A095130 Expansion of (x+x^2)/(1-x^6); period 6: repeat [0, 1, 1, 0, 0, 0].
+A095140 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 5.
+A095141 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 6.
+A095142 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 7.
+A095143 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 9.
+A095144 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 11.
+A095145 Triangle, read by rows, formed by reading Pascal's triangle (A007318) mod 12.
+A095149 Triangle read by rows: Aitken's array (A011971) but with a leading diagonal before it given by the Bell numbers (A000110), 1, 1, 2, 5, 15, 52, ...
 A095151 a(n+3) = 3*a(n+2) - 2*a(n+1) + 1 with a(0)=0, a(1)=2.
 A095152 Number of 3-block covers of a labeled n-set.
 A095153 Number of 4-block covers of a labeled n-set.
@@ -1054,6 +1253,7 @@ A095155 Number of 6-block covers of a labeled n-set.
 A095176 E.g.f.: exp(9x)/(1-9x)^(1/9).
 A095177 E.g.f.: exp(x)/(1-x)^5.
 A095187 Least significant digit of (n mod 10)^floor(n/10).
+A095195 T(n,0) = prime(n), T(n,k) = T(n,k-1)-T(n-1,k-1), 0<=k<n, triangle read by rows.
 A095214 a(n) = floor((Pi/sqrt(2))^n).
 A095232 a(1) = 1, a(n+1) = floor(a(n)*10^n/n).
 A095234 a(1) = 1, a(n) = n+a(n-1) if n does not divide a(n-1), else a(n) = n*a(n-1).
@@ -1076,12 +1276,17 @@ A095367 Number of walks of length n between two nodes at distance 2 in the cycle
 A095368 Number of walks of length n between two nodes at distance 3 in the cycle graph C_9.
 A095369 Number of walks of length n between two nodes at distance 4 in the cycle graph C_9.
 A095372 1+integers repeating "90" decimal digit pattern.
+A095374 One less than the number of divisors of 2*n + 1.
 A095399 Modified juggler modified further: a(n) = (1- (n mod 2)) * floor(n^(3/4)) + (n mod 2) * floor(n^(4/3)); original exponents {1/2,3/2} are replaced with {3/4,4/3}.
+A095421 Triangle read by rows: T(n,m) = number of m-block proper covers (without empty blocks and without multiple blocks) of a labeled n-set (n>=2, 2<=m<=2^n-2).
+A095422 Triangle read by rows: T(n,m) = number of m-block proper T_0-covers (without empty blocks and without multiple blocks) of a labeled n-set (n>=2, 2<=m<=2^n-2).
+A095660 Pascal (1,3) triangle.
 A095661 Fifth column (m=4) of (1,3)-Pascal triangle A095660.
 A095662 Seventh column (m=6) of (1,3)-Pascal triangle A095660.
 A095663 Eighth column (m=7) of (1,3)-Pascal triangle A095660.
 A095664 Ninth column (m=8) of (1,3)-Pascal triangle A095660.
 A095665 Tenth column (m=9) of (1,3)-Pascal triangle A095660.
+A095666 Pascal (1,4) triangle.
 A095667 Fifth column of the (1,4)-Pascal triangle A095666.
 A095668 Sixth column (m=5) of (1,4)-Pascal triangle A095666.
 A095669 Seventh column (m=6) of (1,4)-Pascal triangle A095666.
@@ -1109,13 +1314,42 @@ A095794 a(n) = A005449(n) - 1, where A005449 = second pentagonal numbers.
 A095795 a(0)=2, a(1)=5, a(n+2) = a(n+1) + (-1)^n a(n).
 A095796 a(n) = 1 + (26*n+17+7*n^2)*n/2.
 A095797 Four-column array read by rows: T(n,k) for k=0..3 is the k-th component of the vector obtained by multiplying the n-th power of the 4 X 4 matrix (1,1,1,1; 7,3,1,0; 12,2,0,0; 6,0,0,0) and the vector (1,1,1,1).
+A095800 Triangle T(n,k) = abs( k *( (2*n+1)*(-1)^(n+k)+2*k-1) /4 ) read by rows, 1<=k<=n.
+A095801 Square of Narayana triangle A001263: View A001263 as a lower triangular matrix. Then the square of that matrix is also lower triangular. Sequence gives this lower triangle, read by rows.
 A095807 Number of integers from 0 to 10^n - 1 whose decimal digits include at least one 0.
 A095813 Expansion of q * chi(-q) / chi(-q^5)^5 in powers of q where chi() is a Ramanujan theta function.
 A095819 Tenth column (m=9) of (1,4)-Pascal triangle A095666.
+A095831 Triangle read by rows: T(n,k) = (n-k)^2, n>=1, 1<=k<=n.
+A095832 Triangle read by rows: T(n,k) = (n-k+1)*(n-k), n>=1, 1<=k<=n.
+A095833 Triangle read by rows: T(n,k) = (n-k+1)*n, n>=1, 1<=k<=n.
+A095834 Triangle read by rows: T(n,k) = (n-k)*n, n>=1, 1<=k<=n.
+A095835 Triangle read by rows: T(n,k) = n^((n-k)^2), n>=1, 1<=k<=n.
+A095836 Triangle read by rows: T(n,k) = k^((n-k)^2), n>=1, 1<=k<=n.
+A095837 Triangle read by rows: T(n,k) = (n-k+1)^((n-k)^2), n>=1, 1<=k<=n.
+A095838 Triangle read by rows: T(n,k) = n^((n-k+1)^2), n>=1, 1<=k<=n.
+A095843 Triangle read by rows: T(n,k) = (n-k)^((n-k+1)^2), n>=1, 1<=k<=n.
 A095846 Expansion of eta(q^2)eta(q^10)^3/(eta(q^5)eta(q)^3) in powers of q.
+A095850 Triangle read by rows: T(n,k) = k^((n-k+1)^2), n>=1, 1<=k<=n.
+A095851 Triangle read by rows: T(n,k) = (n-k+1)^((n-k+1)^2), n>=1, 1<=k<=n.
+A095852 Triangle read by rows: T(n,k) = (n-k+1)^(k^2), n>=1, 1<=k<=n.
+A095859 Triangle read by rows: T(n,k) = (n-k)^(k^2), n>=1, 1<=k<=n.
+A095860 Triangle read by rows: T(n,k) = n^(k^2), n>=1, 1<=k<=n.
+A095871 Triangle read by rows: T(n,k)=(n+1)*(3*(n+1)-1)/2-k*(3*k-1)/2.
+A095873 Triangle T(n,k) = (2*k-1)*(n+k-1)*(n-k+1) read by rows, 1<=k<=n.
+A095876 Triangle read by rows: T(n,k) = k^(n^2), n>=1, 1<=k<=n.
+A095881 Triangle read by rows: T(n,k) = (n-k+1)^(n^2), n>=1, 1<=k<=n.
+A095882 Triangle read by rows: T(n,k) = (n-k)^(n^2), n>=1, 1<=k<=n.
+A095884 Triangle read by rows: T(n,k) = (n-k)^k, n>=1, 1<=k<=n.
+A095886 Triangle read by rows: T(n,k) = (n-k)^n, n>=1, 1<=k<=n.
+A095887 Triangle read by rows: T(n,k) = (n-k+1)^n, n>=1, 1<=k<=n.
+A095888 Triangle read by rows: T(n,k) = n^(n-k), n>=1, 1<=k<=n.
 A095889 Number of permutations of [n] with exactly 3 descents which avoid the pattern 4321.
+A095890 Triangle read by rows: T(n,k) = (n-k+1)^(n-k), n>=1, 1<=k<=n.
+A095891 Triangle read by rows: T(n,k) = (n-k+1)^(n-k+1), n>=1, 1<=k<=n.
+A095893 Triangle read by rows: T(n,k) = (n-k)^(n-k+1), n>=1, 1<=k<=n.
 A095894 a(2n) = 6*n^2 + 7*n + 1; a(2n+1) = 6*n^2 + 13*n + 7.
 A095895 G.f.: A(x) = Product_{n>=1} 1/(1 - n*A007947(n)*x^n)^(1/n^2), where A007947(n) is the product of the distinct prime factors of n.
+A095896 Triangle read by rows: T(n,k) = n^(n-k+1), n>=1, 1<=k<=n.
 A095897 Expansion of x*(1+4*x-4*x^2)/((1+2*x)*(1-6*x)*(1-8*x^2)).
 A095898 The (1,1)-term of the 3 X 3 matrix M^n, where M = [1,2,3 / 4,7,11 / 6,10,16].
 A095905 Sequence generated from Golomb's proof of de Bruijn's theorem on a torus considered as a matrix.
@@ -1131,9 +1365,13 @@ A095939 a(n+2) = 5a(n+1) - 3a(n) (n >= 1); a(0) = 1, a(1) = 2, a(2) = 9.
 A095940 a(n+2) = 5*a(n+1) - 3*a(n) (n >= 1); a(0) = 0, a(1) = 1, a(2) = 4.
 A095950 Number of distinct excluded blocks of length n in the evolution language of width 1 (i.e., time series) generated by the elementary cellular automaton of Rule 110, which has the capability of a universal Turing machine.
 A095951 Number of distinct excluded blocks of length n in the evolution language of width 1 (i.e., time series) generated by the elementary cellular automaton of Rule 41, which is famous for its complexity.
+A095972 Number of quadratic nonresidues modulo n.
 A095977 Expansion of g.f. 2*x / ((1+x)^2*(1-2*x)^2).
 A095982 a(n) = a(n-1) + a(n-2) + a(n-4) with a(0) = 2, a(1) = 3, a(2) = 6, a(3) = 9.
 A096000 Cupolar numbers: a(n) = (n+1)*(5*n^2 + 7*n + 3)/3.
+A096006 Triangle read by rows: T(n,k) = largest prime factor of binomial(n,k), 1 <= k <= n-1.
+A096007 Triangle read by rows: T(n,k) = smallest prime factor of binomial(n,k), 1 <= k <= n-1.
+A096014 a(n) = (smallest prime factor of n) * (least prime that is not a factor of n), with a(1)=2.
 A096018 Number of Pythagorean quadruples mod n; i.e., number of solutions to w^2 + x^2 + y^2 = z^2 mod n.
 A096019 a(0)=3, a(n) = 3*a(n-1) + 2*(-1)^n.
 A096020 Number of Pythagorean quintuples mod n; i.e., number of solutions to v^2 + w^2 + x^2 + y^2 = z^2 mod n.
@@ -1144,6 +1382,8 @@ A096025 Numbers n such that (n+j) mod (2+j) = 1 for j from 0 to 6 and (n+7) mod 
 A096026 Numbers k such that (k+j) mod (2+j) = 1 for j from 0 to 8 and (k+9) mod 11 <> 1.
 A096027 Numbers k such that (k+j) mod (2+j) = 1 for j from 0 to 10 and (k+11) mod 13 <> 1.
 A096036 a(n) = ceiling(n/a(ceiling(n/2))); a(1) = 1.
+A096037 Triangle T(n,m) = (3*n+3*m-2)*(n+1-m)/2 read by rows.
+A096038 Triangle T(n,m) = (3*n^2-3*m^2+5*m-4+n)/2 read by rows.
 A096045 a(n) = B(2*n, 2)/B(2*n) (see formula section).
 A096046 a(n) = B(2n,3)/B(2n) (see comment).
 A096047 a(n) = B(2n,4)/B(2n) (see comment).
@@ -1155,13 +1395,18 @@ A096052 Decimal expansion of lim_{n->oo} B(2n,5)/(B(2n)*25^n) (see comment for B
 A096053 a(n) = (3*9^n - 1)/2.
 A096054 a(n) = (36^n/6)*B(2n,1/6)/B(2n) where B(n,x) is the n-th Bernoulli polynomial and B(k) = B(k,0) is the k-th Bernoulli number.
 A096062 a(1) = a(2) = 1; for n > 2, if a(n-2) + a(n-1) > n then a(n) = abs(a(n-2) - a(n-1)) else a(n) = a(n-2) + a(n-1).
+A096078 Triangle read by rows: T(n,k) = (k+1)*T(n-1,k) + (n-k+1)*T(n,k-1).
 A096080 a(n) = floor((a(n-2)*a(n-1))/(a(n-1)+a(n-2))) + a(n-1) + a(n-2), a(0) = 0, a(1) = 1, a(2) = 1, ...
 A096081 a(n) = floor(a(n-2)^2/a(n-1)) + a(n-1) + a(n-2), a(0) = 0, a(1) = 1, a(2) = 1, ...
 A096084 a(n) = 155*a(n-1) - 4290*a(n-2) + 7931*a(n-3) + 74*a(n-4).
 A096086 a(n) = 153*a(n-1) - 3984*a(n-2) - 37*a(n-3).
 A096129 Middle term of a triple of consecutive numbers which are sums of two squares.
+A096130 Triangle read by rows: T(n,k) = binomial(k*n,n), 1 <= k <= n.
+A096132 Triangle read by rows in which the r-th term of the n-th row is C(n^r,r*n), where r = 1 to n.
+A096133 Triangle T(j,k) = (j^k) mod (j*k) for 1 <= k <= j, read by rows.
 A096140 a(n) = sum of n Fibonacci numbers starting from F(n).
 A096143 a(n) = ceiling(Sum_{i=1..n} 1/i).
+A096164 Triangle T(n,m) read by rows: matrix product A053121 * A038207.
 A096181 Floor (e^(n / log(n))).
 A096190 Engel expansion of the Landau-Ramanujan constant K (A064533).
 A096191 a(n) = Sum_{k=1..n} C(n,k)^3 where C(n,k) is binomial(n,k).
@@ -1169,6 +1414,7 @@ A096192 a(n) = Sum_{k=1..n} C(n,k)^4 where C(n,k) is binomial(n,k).
 A096194 Engel expansion of exp(e).
 A096196 a(n) = (1 + 2^n) mod n.
 A096197 a(n) = (1+prime(n)) mod n.
+A096198 Triangle read by rows: T(m,n)=A029837(m)+A029837(n), where (m,n)=(1,1); (2,1), (1,2); (3,1), (2,2), (1,3); ...
 A096200 a(n) = n*(n-1)*(n-2)*(3*n-2)/6.
 A096216 a(n) = number of terms among {a(1), a(2), a(3), ..., a(n-1)} that are coprime to n; a(1)=1.
 A096217 a(n) = sum of terms of {a(1),a(2),a(3),...a(n-1)} which are coprime to n.
@@ -1189,7 +1435,9 @@ A096302 Number of combinations of two natural numbers that together have n digit
 A096307 E.g.f.: exp(x)/(1-x)^6.
 A096308 a(n) = Sum_{d divides n} (-1)^(n-d)*Stirling1(n,d).
 A096313 a(n) = determinant of n X n matrix m(i,j) = Product_{k=1..i} k+j.
+A096314 a(n) = Sum_{1<=k<=n, gcd(n,k)=1} (-1)^(n-k)*Stirling1(n,k).
 A096320 a(n) = (n^2+n+4)/2, modulo 10.
+A096334 Triangle read by rows: T(n,k) = prime(n)#/prime(k)#, 0<=k<=n.
 A096338 a(n) = (2/(n-1))*a(n-1) + ((n+5)/(n-1))*a(n-2) with a(0)=0 and a(1)=1.
 A096341 E.g.f.: exp(x)/(1-x)^7.
 A096363 Length of repeating cycle of the final n digits in the Fibonacci sequence.
@@ -1235,7 +1483,11 @@ A096439 Decimal expansion of (Pi^3 - e^3)^(1/2).
 A096440 Decimal expansion of (Pi^3 - e^3)^(1/3).
 A096444 Decimal expansion of (Pi - 1)/2.
 A096456 Numerators of convergents to Pi/2.
+A096459 Triangle read by rows: T(n,k) = n^2 mod prime(k), 1<=k<=n.
 A096463 Denominators of convergents to Pi/2.
+A096465 Triangle (read by rows) formed by setting all entries in the first column and in the main diagonal ((i,i) entries) to 1 and the rest of the entries by the recursion T(n, k) = T(n-1, k) + T(n, k-1).
+A096466 Triangle T(n,k), read by rows, formed by setting all entries in the zeroth column ((n,0) entries) and the main diagonal ((n,n) entries) to powers of 2 with all other entries formed by the recursion T(n,k) = T(n-1,k) + T(n,k-1).
+A096470 Triangle T(n,k), read by rows, formed by setting all entries in the zeroth column and in the main diagonal ((n,n) entries) to 1 and defining the rest of the entries by the recursion T(n,k) = T(n-1,k) - T(n,k-1).
 A096472 Numbers containing squares of Pythagorean triples in their divisor set.
 A096487 Largest term in periodic part of continued fraction expansion of square root of n-th repunit.
 A096491 a(n) = sqrt(n) of n if n is a perfect square, otherwise a(n) = largest term in period of continued fraction expansion of square root of n.
@@ -1251,7 +1503,10 @@ A096535 a(0) = a(1) = 1; a(n) = (a(n-1) + a(n-2)) mod n.
 A096538 E.g.f.: A(x) = exp(x*exp(2*x*exp(2^2*x*exp(...exp(2^n*x*exp(...))...)))), for n>=0.
 A096562 Coefficients of replicable function number "25a" with a(0) = -1.
 A096563 McKay-Thompson series of class 25a for the Monster group.
+A096587 Triangle read by rows: T(n,k)=number of Catalan knight paths in Quadrant I from (0,0) to (n,k), for 0 <= k <= 2*n, n >= 0. A Catalan knight moves (1 right and 2 up) or (1 right and 2 down) or (2 right and 1 up) or (2 right and 1 down).
+A096591 Triangle T, read by rows, such that the matrix square shifts T one place diagonally left and upward, with T(n,0)=T(n,n)=1 for n>=0.
 A096605 a(n) = floor((floor(n/2) + a(floor(n/2)))/2), a(1) = 1.
+A096608 Triangle read by rows: T(n,k)=number of Catalan knight paths in right half-plane from (0,0) to (n,k), for 0 <= k <= 2n, n >= 0. (See A096587 for the definition of a Catalan knight.)
 A096615 Decimal expansion of 5 Pi^2/96.
 A096616 Decimal expansion of 2/3 + zeta(1/2)/sqrt(2*Pi).
 A096627 Decimal expansion of golden angle in degrees, 360*(2-phi).
@@ -1271,12 +1526,17 @@ A096721 Numerators of terms in series expansion of arcsin(arctan(x)) - arctan(ar
 A096722 Denominators of terms in series expansion of arcsin(arctan(x)) - arctan(arcsin(x)).
 A096726 Expansion of eta(q^3)^10 / (eta(q) * eta(q^9))^3 in powers of q.
 A096727 Expansion of eta(q)^8 / eta(q^2)^4 in powers of q.
+A096744 Triangle T, read by rows, such that the matrix cube shifts T one place diagonally left and upward, with T(n, 0) = T(n, n) = 1 for n>=0.
+A096747 Triangle read by rows: T(n,1) = 1, T(n,k) = T(n-1,k)+(n-1)*T(n-1,k-1) for 1<=k<=n+1.
 A096748 Expansion of (1+x)^2/(1-x^2-x^4).
 A096750 Expansion of (1-x+x^2)/(1-2x+2x^2-x^3-x^4).
 A096773 a(n) = 4*a(n-2) + 1 with a(1) = 0, a(2) = 3.
 A096777 a(n) = a(n-1) + Sum_{k=1..n-1}(a(k) mod 2), a(1) = 1.
 A096789 Decimal expansion of BesselI(1,2).
+A096794 Triangle read by rows: a(n,k) = number of Dyck n-paths such that number of DUs at level 1 plus number of UDs at level 2 is k, 0<=k<=n-1.
 A096796 a(n) = n for n <= 2; for n > 2, a(n) = 2a(n-1) - a(n - floor( 1/2 + sqrt(2n) )).
+A096811 Triangle, read by rows, such that T(n,k) equals the k-th term of the convolution of the two prior rows indexed by (n-k) and (k-2).
+A096815 Triangle, read by rows, such that T(n,k) equals the k-th term of the convolution of the two prior rows indexed by (n-k) and k.
 A096824 a(n) = n for n <= 2; for n > 2, a(n) = 2a(n-1) - a(n - floor(1/2 + sqrt(2(n-1)))).
 A096881 Expansion of g.f. (1 + 4*x)/(1 - 17*x^2).
 A096882 Expansion of g.f. (1 + 7*x)/(1 - 50*x^2).
@@ -1285,8 +1545,10 @@ A096884 a(n) = 101^n.
 A096885 Related to diagonals of Pascal's triangle.
 A096886 Expansion of (1+3*x)/(1-8*x^2).
 A096920 Expansion of q^(-1/12) * eta(q^2)^4 / (eta(q)^2 * eta(q^4)) in powers of q.
+A096921 Triangle array of binomial coefficients.
 A096936 Half of number of integer solutions to the equation x^2 + 3y^2 = n.
 A096938 McKay-Thompson series of class 60F for the Monster group.
+A096940 Pascal (1,5) triangle.
 A096941 Fourth column of (1,5)-Pascal triangle A096940.
 A096942 Fifth column of (1,5)-Pascal triangle A096940.
 A096943 Sixth column of (1,5)-Pascal triangle A096940.
@@ -1295,6 +1557,7 @@ A096945 Eighth column of (1,5)-Pascal triangle A096940.
 A096946 Ninth column of (1,5)-Pascal triangle A096940.
 A096947 Tenth column of (1,5)-Pascal triangle A096940.
 A096951 Sum of odd powers of 2 and of 3 divided by 5.
+A096956 Pascal (1,6) triangle.
 A096957 Fourth column (m=3) of (1,6)-Pascal triangle A096956.
 A096958 Fifth column (m=4) of (1,6)-Pascal triangle A096956.
 A096959 Sixth column (m=5) of (1,6)-Pascal triangle A096956.
@@ -1310,6 +1573,10 @@ A096977 a(n) = 4*a(n-1) + 3*a(n-2) - 14*a(n-3) + 8*a(n-4).
 A096978 Sum of the areas of the first n Jacobsthal rectangles.
 A096979 Sum of the areas of the first n+1 Pell triangles.
 A096980 Expansion of (1+3*x)/(1-2*x-7*x^2).
+A097011 Remainder of sigma(n) modulo 30.
+A097012 a(n) = sigma(n) mod 210.
+A097017 a(n) = sigma(5*n) modulo 6.
+A097022 a(n) = (sigma(2n^2)-3)/6.
 A097038 A Jacobsthal variant.
 A097039 a(n) = Sum_{i=0..n} i*L(i), where L = A000032.
 A097040 a(n) = 2*sum(C(n,2k+1)*F(2k), k=0..floor((n-1)/2)), where F(n) are Fibonacci numbers A000045.
@@ -1336,8 +1603,10 @@ A097076 Expansion of g.f. x/(1 - x - 3*x^2 - x^3).
 A097080 a(n) = 2*n^2 - 2*n + 3.
 A097081 a(n) = Sum_{k=0..n} C(n,4k)*2^k.
 A097083 Positive values of k such that there is exactly one permutation p of (1,2,3,...,k) such that i+p(i) is a Fibonacci number for 1<=i<=k.
+A097084 Triangle, read by rows, where the n-th diagonal equals the n-th row transformed by triangle A008459 (squared binomial coefficients).
 A097090 G.f. A(x) satisfies: A(A(x)) = x*(1+2*x)^2.
 A097095 Main diagonal of triangle A097094; g.f. A(x) satisfies A(x)/(1-x-x^2) = A(x^2)^2/(1-x-x^3)^2.
+A097098 Triangle read by rows: T(n,k) is the number of peakless Motzkin paths of length n and having a total of k level steps (1,0) to the left of the first (1,1) step and to the right of the last (1,-1) step (i.e., total length of the two tails is k; can be easily expressed in terms of RNA secondary structure terminology).
 A097108 If a geodesic dome is made by dividing each triangle of an icosahedron into n^2 identical equilateral triangles and the vertices of those newly created triangles are pushed out from the center to lie on the surface of the sphere in which the icosahedron is inscribed, then this sequence gives the number of different strut lengths that are required to build the dome.
 A097109 G.f.: s(2)^2*s(3)^3/(s(1)*s(6)^2), where s(k) = eta(q^k) and eta(q) is Dedekind's function, cf. A010815.
 A097110 Expansion of (1 + 2x - 2x^3) / (1 - 3x^2 + 2x^4).
@@ -1392,7 +1661,11 @@ A097194 Row sums of triangle A097190, in which the n-th row polynomial R_n(y) is
 A097195 Expansion of s(12)^3*s(18)^2/(s(6)^2*s(36)), where s(k) = eta(q^k) and eta(q) is Dedekind's function, cf. A010815. Then replace q^6 with q.
 A097196 Expansion of psi(x^3)^2 / f(-x^2) in powers of x where psi(), f() are Ramanujan theta functions.
 A097197 Expansion of q^(-1/3) * eta(q^6)^2 / (eta(q) * eta(q^3)) in powers of q.
+A097207 Triangle read by rows: T(n,k) = binomial(n,k) + 2*binomial(n,k-1).
 A097228 Numbers n such that the product of digits of n equals the concatenation of pi(d)'s where d runs through the digits of n.
+A097229 Triangle read by rows: number of Motzkin paths by length and by number of humps.
+A097230 Triangle read by rows: number of binary sequences with no isolated 1's.
+A097240 a(n) = (n+1)*prime(n) + n*prime(n+1).
 A097242 Expansion of q-series 1 / (q^2, q^3, q^9, q^10; q^12)_infinity.
 A097243 Expansion of 1 + 32 * (eta(q^4) / eta(q))^8 in powers of q.
 A097246 Replace factors of n that are squares of a prime with the prime succeeding this prime.
@@ -1401,6 +1674,7 @@ A097297 Seventh column (m=6) of (1,6)-Pascal triangle A096956.
 A097298 Eighth column (m=7) of (1,6)-Pascal triangle A096956.
 A097299 Ninth column (m=8) of (1,6)-Pascal triangle A096956.
 A097300 Tenth column (m=9) of (1,6)-Pascal triangle A096956.
+A097304 Triangle of numbers of partitions of n with m parts which are all odd.
 A097308 Chebyshev T-polynomials T(n,13) with Diophantine property.
 A097309 Chebyshev polynomials of the second kind, U(n,x), evaluated at x=13.
 A097310 Chebyshev T-polynomials T(n,14) with Diophantine property.
@@ -1422,6 +1696,7 @@ A097340 McKay-Thompson series of class 4A for the Monster group with a(0) = 24.
 A097348 Decimal expansion of arccsch(2)/log(10).
 A097362 a(n) = (n+1)/2 if n is odd, n+2 otherwise.
 A097377 a(n) = CubeFreeKernel(n) + 1.
+A097378 a(n) = SquareFreeKernel(n)*CubeFreeKernel(n) + 1.
 A097388 2n-th derivative of the Gaussian exp(-x^2) evaluated at x=0.
 A097397 Coefficients in asymptotic expansion of normal probability function.
 A097401 Largest achievable determinant of a 3 X 3 matrix whose elements are 9 distinct nonnegative integers chosen from the range 0..n.
@@ -1435,13 +1710,16 @@ A097430 Integer part of the radii of circles with area n.
 A097431 Integer part of the hypotenuse of right triangles with consecutive prime legs.
 A097432 Integer part of the hypotenuse of right triangles with consecutive integer legs.
 A097454 a(n) = (number of nonprimes <= n) - (number of primes <= n).
+A097462 Multiplication table for numbers 0 through 10 read by rows.
 A097469 Decimal expansion of growth constant C for dimer model on square grid.
 A097472 Number of different candle trees having a total of m edges.
+A097474 Triangle T(n,k) read by rows: see formula lines for definition.
 A097476 a(n) = Product_{i=0..n-1} ((2i)!)^2.
 A097477 a(n) = number of earlier terms greater than a(floor(n/2)); a(1)=1.
 A097482 a(1) = 1, a(2) = 1, a(n) = floor(sqrt(a(n-2)*a(n-1))) + 3 for n > 2.
 A097494 a(n) = floor( prime(n+1)*prime(n+2)/prime(n) ).
 A097497 Floor( prime(n)*(prime(n)+prime(n+1))/prime(n+1)).
+A097505 Triangle read by rows: T(n,k) = Sum_{j=1..k} Prime(n+j-1).
 A097508 a(n) = floor(n*(sqrt(2)-1)).
 A097512 a(n) = 6*Lucas(2n) - Fibonacci(2n+2).
 A097513 Number of ways to label the vertices of the octahedron (or faces of the cube) with nonnegative integers summing to n, where labelings that differ only by rotation or reflection are considered the same.
@@ -1468,7 +1746,10 @@ A097594 a(n) = (a(n-1) mod a(n-2)) + a(n-2), a(0) = 3, a(1) = 2.
 A097595 a(0) = 2, a(1) = 5, a(n) = a(n-2)^2 + a(n-1)*a(n-2).
 A097596 Expansion of g.f. x*(1-x+x^5+x^6-x^7+x^9)/(1-2*x+x^4+x^6-2*x^7+x^10).
 A097602 a(n+1) = a(n) + number of squares so far; a(1) = 1.
+A097604 a(n) = floor( phi(n)*sqrt(2*n) ) - n.
 A097606 a(n) = number of terms among {a(1), a(2), a(3), ..., a(n-1)} that are coprime to n; a(1)=6.
+A097609 Triangle read by rows: T(n,k) is number of Motzkin paths of length n having k horizontal steps at level 0.
+A097610 Triangle read by rows: T(n,k) is number of Motzkin paths of length n and having k horizontal steps.
 A097613 a(n) = binomial(2n-3,n-1) + binomial(2n-2,n-2).
 A097621 In canonical prime factorization of n replace p^e with its index in A000961.
 A097625 a(n) = Sum_{k=0..n} (-2)^k * binomial(2n-k,k) * (n-k)!.
@@ -1501,8 +1782,12 @@ A097693 Largest achievable determinant of a 3 X 3 matrix whose elements are 9 di
 A097701 Expansion of 1/((1-x)^2*(1-x^2)^2*(1-x^3)).
 A097705 a(n) = 4*a(n-1) + 17*a(n-2), a(1)=1, a(2)=4.
 A097706 Part of n composed of prime factors of form 4k+3.
+A097710 Lower triangular matrix T, read by rows, such that row (n) is formed from the sums of adjacent terms in row (n-1) of the matrix square T^2, with T(0,0)=1.
+A097712 Lower triangular matrix T, read by rows, such that T(n,0) = 1 and T(n,k) = T(n-1,k) + T^2(n-1,k-1) for k>0, where T^2 is the matrix square of T.
 A097715 Decimal expansion of 7*sqrt(3)/2.
 A097718 E.g.f. A(x) satisfies A(x) = exp(x(A(x)-2)).
+A097723 One fourth of sum of divisors of 4n+3.
+A097724 Triangle read by rows: T(n,k) is the number of left factors of Motzkin paths without peaks, having length n and endpoint height k.
 A097725 Chebyshev U(n,x) polynomial evaluated at x=51.
 A097726 Pell equation solutions (5*a(n))^2 - 26*b(n)^2 = -1 with b(n):=A097727(n), n >= 0.
 A097727 Pell equation solutions (5*b(n))^2 - 26*a(n)^2 = -1 with b(n) = A097726(n), n >= 0.
@@ -1522,6 +1807,7 @@ A097740 Chebyshev U(n,x) polynomial evaluated at x=201.
 A097741 Pell equation solutions (10*a(n))^2 - 101*b(n)^2 = -1 with b(n) = A097742(n), n >= 0.
 A097742 Pell equation solutions (10*b(n))^2 - 101*a(n)^2 = -1 with b(n) = A097741(n), n >= 0.
 A097747 a(n) = a(n mod a(n-1)) + floor(n/a(n-1)), a(0) = 1.
+A097750 Reversal of the binomial transform of the Whitney triangle A004070 (see A131250), triangle read by rows, T(n,k) for 0 <= k <= n.
 A097765 Chebyshev U(n,x) polynomial evaluated at x=243=2*11^2+1.
 A097766 Pell equation solutions (11*a(n))^2 - 122*b(n)^2 = -1 with b(n):=A097767(n), n >= 0.
 A097767 Pell equation solutions (11*b(n))^2 - 122*a(n)^2 = -1 with b(n) = A097766(n), n >= 0.
@@ -1551,6 +1837,10 @@ A097801 a(n) = (2*n)!/(n!*2^(n-1)).
 A097802 a(n) = 3*(25*n + 1).
 A097803 a(n) = 3*(2*n^2 + 1).
 A097804 a(n) = 3*(2*5^n + 1).
+A097805 Number of compositions of n with k parts, T(n, k) = binomial(n-1, k-1) for n, k >= 1 and T(n, 0) = 0^n, triangle read by rows for n >= 0 and 0 <= k <= n.
+A097806 Riordan array (1+x, 1) read by rows.
+A097807 Riordan array (1/(1+x),1) read by rows.
+A097808 Riordan array ((1+2x)/(1+x)^2, 1/(1+x)) read by rows.
 A097809 a(n) = 5*2^n - 2*n - 4.
 A097810 a(n) = 7*2^n - 3*n - 6.
 A097813 a(n) = 3*2^n - 2*n - 2.
@@ -1582,9 +1872,11 @@ A097842 Chebyshev polynomials S(n,123) + S(n-1,123) with Diophantine property.
 A097843 First differences of Chebyshev polynomials S(n,123) = A049670(n+1) with Diophantine property.
 A097844 Chebyshev polynomials S(n,171).
 A097845 Chebyshev polynomials S(n,171) + S(n-1,171) with Diophantine property.
+A097850 a(n) = floor(2*sqrt(n)*phi(n)) - n.
 A097851 G.f.: (1+x^8+x^9+x^10+x^18)/((1-x^2)*(1-x^3)*(1-x^4)*(1-x^5)*(1-x^6)*(1-x^7)).
 A097852 Expansion of (1+x^15)/((1-x^2)*(1-x^4)*(1-x^6)*(1-x^10)).
 A097853 Period of continued fraction for square root of n (or 1 if n is a square).
+A097854 Triangle read by rows: T(n,k) = number of Motzkin paths of length n and having abscissa of first return (i.e., first down step hitting the x-axis) equal to k (k>0); T(n,0)=1 (accounts for the paths consisting only of level steps).
 A097857 a(0) = 1, a(1) = 1, a(n) = floor((a(n-1)+a(n-2))/2) + 3 if a(n-2) is even, a(n) = floor((a(n-1)-a(n-2))/2) + 3 if a(n-2) is odd.
 A097863 Sum of 5-infinitary divisors of n.
 A097864 Matrix recurrence A[n] = M * A[n-1] with A[0] = [[0,1,1],[1,1,2],[1,2,4]] and M = [[0,1,0],[0,1,0],[1,1,1]], flattened.
@@ -1593,6 +1885,7 @@ A097870 Molien series for group of order 4608 acting on joint weight enumerators
 A097882 a(n) = floor( n^2/prime(n) ).
 A097895 Number of compositions of n with at least 1 odd and 1 even part.
 A097896 Number of compositions of n with either all parts odd or all parts even.
+A097905 Triangle where T(n,m) = largest divisor of n! coprime to m.
 A097913 G.f.: (1+x^18)/((1-x)*(1-x^8)*(1-x^12)*(1-x^24)).
 A097919 a(1)=1; a(n+1) = Sum_{k=1 to n} a(k) a(ceiling(n/k)).
 A097920 G.f.: (1+x^10)/((1-x)*(1-x^3)*(1-x^5)).
@@ -1602,7 +1895,9 @@ A097923 Expansion of (1+x^20)/((1-x)*(1-x^3)*(1-x^5)).
 A097924 a(n) = 4*a(n-1) + a(n-2), n>=2, a(0) = 2, a(1) = 7.
 A097926 Number of (n,4) Freiman-Wyner sequences.
 A097927 If a(n-1) is divisible by 2 then a(n) = a(n-1)/2. If a(n-1) is not divisible by 2 then a(n) = 47-(a(n-1)+1)/2; a(0)=1.
+A097944 Number of digits in n-th prime.
 A097945 a(n) = mu(n)*phi(n) where mu(n) is the Mobius function (A008683) and phi(n) is the Euler totient function (A000010).
+A097946 a(n) = A008683(n)*A014197(n) where A008683 is the Moebius (or Mobius) function mu(n) and A014197 is the number of numbers m with Euler phi(m) = n.
 A097947 Expansion of g.f. (2+7*x+2*x^2)/((x^2-1)*(1+4*x+x^2)).
 A097948 G.f.: -(1-3*x^2-x^3)/(1+4*x-4*x^3-x^4).
 A097949 G.f.: -(2+7*x-x^3)/(1+4*x-4*x^3-x^4).
@@ -1614,7 +1909,11 @@ A097995 Cell populations in the development of the 1 X 5 cell pattern (I-pentomi
 A097996 Cell populations in the development of the L-pentomino with the 2D cellular automaton rule "Seeds" (/2).
 A098005 Beatty sequence for 1/(3 - e): a(n) = floor(n/(3-e)).
 A098011 10^a(n) + 1 = A088773(n).
+A098012 Triangle read by rows in which the k-th term in row n (n >= 1, k = 1..n) is Product_{i=0..k-1} prime(n-i).
+A098035 a(n) = Sum_{d|n} mu(d+1), where mu() is the Moebius function.
 A098077 a(n) = n^2*(n+1)*(2*n+1)/3.
+A098086 Triangle read by rows: T(n,k) is the number of peakless Motzkin paths in which the k-th step is the leftmost (1,0)-step (can be easily expressed using RNA secondary structure terminology).
+A098098 a(n) = sigma(6*n+5)/6.
 A098102 a(n) = 2^(prime(n) - 1) - 1 where prime(n) is the n-th prime.
 A098107 Sum of all matrix elements M(i,j) = n!*(i/j), (i,j = 1..n).
 A098108 a(n) = 1 if n is an odd square, otherwise 0.
@@ -1631,6 +1930,10 @@ A098149 a(0)=-1, a(1)=-1, a(n)=-3*a(n-1)-a(n-2) for n>1.
 A098150 a(n) = 2(a(n-2) - a(n-1)) + a(n-3) where a(0)=-3, a(1)=11 & a(2)=-30.
 A098152 a(n) = a(n-1)^2 + n, with a(0)=0.
 A098156 Interleave n+1 and 2n+1 and take binomial transform.
+A098157 Triangle T(n,k) with diagonals T(n,n-k) = binomial(n+1,2k).
+A098158 Triangle T(n,k) with diagonals T(n,n-k) = binomial(n, 2*k).
+A098172 Triangle T(n,k) with diagonals T(n,n-k) = binomial(n,3k).
+A098173 Triangle T(n,k) with diagonals T(n,n-k) = binomial(n, 4k).
 A098178 Expansion of (1+x)(1-x+x^2)/((1-x)(1+x^2)).
 A098179 Expansion of (1-3*x+3*x^2)/(1-5*x+10*x^2-10*x^3+4*x^4).
 A098180 Odd numbers with twice the odd numbers repeated in order between them.
@@ -1638,12 +1941,15 @@ A098181 Two consecutive odd numbers separated by multiples of four, repeated twi
 A098182 a(n) = 3*a(n-1) - a(n-2) + a(n-3), a(0)=1,a(1)=1,a(2)=3.
 A098183 a(n) = 3*a(n-1) + a(n-3), a(0) = 1, a(1) = 1, a(2) = 4.
 A098184 a(n) = 3a(n-1)+a(n-2)+a(n-3), a(0)=1, a(1)=1, a(2)=5.
+A098189 Sum of unitary divisors minus Euler phi: a(n) = A034448(n) - A000010(n).
 A098198 Decimal expansion of Pi^4/36 = zeta(2)^2.
 A098199 Continued fraction expansion for Pi^4/36, the limiting value of A024916(n)/A002088(n).
 A098207 a(n) is the square of near-repdigit number A033175(n).
 A098209 a(n) = A067275(n+1)^2 - 1.
 A098210 a(n) = -1 + A093137(n)^2.
 A098212 Expansion of (5-x^2)/((1+x)*(1-6*x+x^2)).
+A098219 a(n) = floor(sigma(sigma(n))/n) = floor(A051027(n)/n).
+A098228 a(n) = floor(n/(n-phi(n))) = floor(n/cototient(n)).
 A098230 75-gonal numbers: a(n) = n*(73*n-71)/2.
 A098244 First differences of Chebyshev polynomials S(n,171) = A097844(n) with Diophantine property.
 A098245 Chebyshev polynomials S(n,227).
@@ -1670,6 +1976,7 @@ A098265 G.f. : 1/(1-2x-23x^2)^(1/2).
 A098269 a(n) = 2^n*P_n(4), 2^n times the Legendre polynomial of order n at 4.
 A098270 a(n) = 2^n*P_n(5), 2^n times the Legendre polynomial of order n at 5.
 A098272 a(n) = 2^(2n+1) * binomial(3n,n)/(2n+1).
+A098273 Array by antidiagonals: Number of planar lattice walks of length 3n+2k starting at (0,0) and ending at (k,0), remaining in the first quadrant and using only NE,W,S steps.
 A098291 Chebyshev polynomials S(n,731) + S(n-1,731) with Diophantine property.
 A098292 First differences of Chebyshev polynomials S(n,731) = A098263(n) with Diophantine property.
 A098293 Powers of 2 alternating with powers of 3.
@@ -1704,6 +2011,18 @@ A098339 Expansion of 1/sqrt(1 - 6x + 17x^2).
 A098340 Expansion of 1/sqrt(1 - 6x + 21x^2).
 A098341 Expansion of 1/sqrt(1 - 6*x + 25*x^2).
 A098347 A sequence derived from a Ferrers graph partition of 16.
+A098348 Triangular array read by rows: T(n, k) = number of ordered factorizations of a "hook-type" number with n total prime factors and k distinct prime factors. "Hook-type" means that only one prime can have multiplicity > 1.
+A098350 Multiplication table of the primes read by antidiagonals.
+A098351 Multiplication table of the composites read by antidiagonals.
+A098352 Multiplication table of the even numbers read by antidiagonals.
+A098353 Multiplication table of the odd numbers read by antidiagonals.
+A098355 Multiplication table of the powers of three read by antidiagonals.
+A098356 Multiplication table of the Fibonacci numbers read by antidiagonals.
+A098358 Multiplication table of the triangular numbers read by antidiagonals.
+A098359 Multiplication table of the square numbers read by antidiagonals.
+A098361 Multiplication table of the factorial numbers read by antidiagonals.
+A098364 Multiplication table of the digits of the square root of 2 read by antidiagonals.
+A098385 Ordered factorizations over hook-type prime signatures with exactly three distinct primes (third column of A098348).
 A098388 a(n) = floor(log_2(prime(n))).
 A098399 a(n) = 3^n*binomial(2*n+1, n).
 A098400 a(n) = 4^n*binomial(2*n+1, n).
@@ -1715,12 +2034,15 @@ A098409 Expansion of 1/(sqrt(1-3*x)*sqrt(1-7*x)).
 A098410 Expansion of 1/(sqrt(1-4*x)*sqrt(1-8*x)).
 A098411 Expansion of 1/(sqrt(1-4x)sqrt(1-12x)).
 A098430 a(n) = 4^n*(2*n)!/(n!)^2.
+A098436 Triangle of 3rd central factorial numbers T(n,k).
 A098439 Expansion of 1/sqrt(1-2x-47x^2).
 A098440 Expansion of 1/sqrt(1-2x-59x^2).
 A098441 Expansion of 1/sqrt(1 - 2*x - 63*x^2).
 A098442 Expansion of 1/sqrt(1-2*x-95*x^2).
 A098443 Expansion of 1/sqrt(1-8*x-4*x^2).
 A098444 Expansion of 1/sqrt(1-6x-11x^2).
+A098446 Triangle, read by rows, such that T(n,k) equals the k-th term of the convolution of the (n-1)-th diagonal with the k-th row of this triangle.
+A098447 Triangle T, read by rows, such that diagonal n equals column 0 of T^(n+1), the (n+1)-th matrix power of T.
 A098453 Expansion of 1/sqrt(1 - 4*x - 12*x^2).
 A098455 Expansion of 1/sqrt(1-4*x-36*x^2).
 A098456 Expansion of 1/sqrt(1-4*x-64*x^2).
@@ -1730,6 +2052,8 @@ A098460 Expansion of e.g.f. 1/sqrt(1-2x-2x^2).
 A098461 Expansion of E.g.f.: 1/sqrt(1-2*x-3*x^2).
 A098462 a(n) = n^n + (n+1)^n.
 A098465 Expansion of (sqrt(1+3*x)-sqrt(1-5*x))/(4*x*sqrt(1-x)).
+A098473 Triangle T(n,k) read by rows, T(n, k) = binomial(2*k, k)*binomial(n, k), 0<=k<=n.
+A098474 Triangle read by rows, T(n,k) = C(n,k)*C(2*k,k)/(k+1), n >= 0, 0 <= k <= n.
 A098477 Expansion of 1/sqrt(1-2*x-7*x^2+8*x^3).
 A098478 Expansion of 1/sqrt(1-2x-11x^2+12x^3).
 A098479 Expansion of 1/sqrt((1-x)^2 - 4*x^3).
@@ -1738,11 +2062,14 @@ A098481 Expansion of 1/sqrt((1-x)^2 - 12*x^3).
 A098482 Expansion of 1/sqrt((1-x)^2 - 4*x^4).
 A098483 Expansion of 1/sqrt((1-x)^2-8x^4).
 A098484 Expansion of 1/sqrt((1-x)^2-12x^4).
+A098493 Triangle T(n,k) read by rows: difference between A098489 and A098490 at triangular rows.
 A098498 Number of squares on infinite half chessboard at <=n knight moves from a fixed point on the edge.
 A098499 Number of squares on infinite half chessboard at <=n knight moves from a fixed point on the diagonal.
 A098500 Number of squares on infinite quarter chessboard at <=n knight moves from the corner.
 A098501 Number of squares on infinite octant of chessboard at <=n knight moves from the corner. The octant includes the diagonal.
 A098502 a(n) = 16*n - 4.
+A098505 Numerators in inverse of a Catalan scaled binomial matrix.
+A098509 Denominators of the inverse of a Catalan scaled binomial matrix.
 A098513 Number of points (x,y) on the elliptic curve y^2 = x^3 + x + 1 (mod n), not including the point at infinity.
 A098518 E.g.f. exp(x)*BesselI(1,2*sqrt(2)*x)/sqrt(2).
 A098519 E.g.f. exp(x)*BesselI(1,2*sqrt(3)*x)/sqrt(3).
@@ -1768,6 +2095,7 @@ A098557 Expansion of e.g.f. (1/2)*(1+x)*log((1+x)/(1-x)).
 A098558 Expansion of e.g.f. (1+x)/(1-x).
 A098559 Expansion of e.g.f. (1+3*x)/(1-3*x).
 A098560 Expansion of e.g.f. (1+4*x)/(1-4*x).
+A098568 Triangle of triangular binomial coefficients, read by rows, where column k has the g.f.: 1/(1-x)^((k+1)*(k+2)/2) for k >= 0.
 A098574 a(n) = Sum_{k=0..floor(n/7)} C(n-5*k,2*k).
 A098575 a(n) = Sum_{k=0..floor(n/4)} C(n-2*k,2*k)*2^k.
 A098576 a(n) = Sum_{k=0..floor(n/4)} C(n-2*k,2*k) * 3^k.
@@ -1782,6 +2110,8 @@ A098586 a(n) = (1/2) * (5*P(n+1) + P(n) - 1), where P(k) are the Pell numbers A0
 A098588 a(n) = 2^n for n = 0..4; for n > 4, a(n) = 2*a(n-1) + a(n-5).
 A098589 a(n) = 3*a(n-1) + 2*a(n-3), with a(0)=1, a(1)=3.
 A098590 a(n) = 4^n for n = 0..3; for n > 3, a(n) = 4*a(n-1) + a(n-4).
+A098593 A triangle of Krawtchouk coefficients.
+A098599 Riordan array ((1+2*x)/(1+x), (1+x)).
 A098600 a(n) = Fibonacci(n-1) + Fibonacci(n+1) - (-1)^n.
 A098601 Expansion of (1+2*x)/((1+x)*(1-x^2-x^3)).
 A098602 a(n) = A001652(n) * A046090(n).
@@ -1810,9 +2140,11 @@ A098665 a(n) = Sum_{k = 0..n} binomial(n,k) * binomial(n+1,k+1) * 4^k.
 A098686 Decimal expansion of Sum_{n >= 1} n/(n^n).
 A098688 Decimal expansion of Sum_{n>0} Fibonacci(n)/(n^n).
 A098689 Decimal expansion of Sum_{n>=0} Fibonacci(n)/n!.
+A098691 Array T(q,n) by antidiagonals: number of self-reciprocal polynomials of degree 2*n over GF(q) (for q >= 2 and n >= 1).
 A098693 G.f.: q*Product_{k>0} (1-q^(12k))(1+q^(12k-1))(1+q^(12k-11))/(1-q^k).
 A098694 Double-superfactorials: a(n) = Product_{k=1..n} (2k)!.
 A098695 a(n) = 2^(n(n-1)/2) * Product_{k=1..n} k!.
+A098697 Euler-Seidel matrix T(k,n) with start sequence A000248, read by antidiagonals.
 A098703 a(n) = (3^n + phi^(n-1) + (-phi)^(1-n)) / 5, where phi denotes the golden ratio A001622.
 A098704 Decimal form of the binary numbers 10, 100010, 1000100010, 10001000100010, 100010001000100010,...
 A098706 a(n) = 2*A076218(n).
@@ -1824,7 +2156,9 @@ A098722 a(n) = C(n, 3)^(n-4).
 A098723 a(n) = C(n, 4)^(n-5).
 A098724 a(n) = C(n, 5)^(n-6).
 A098730 Sum[i=0..n, Sum[j=0..n, C(n-i,i+j) * C(n-j,i+j) ]].
+A098737 Triangle read by rows: number of triangles formed by lines from two vertices of a triangle to the opposite side that segment the opposite sides into m and n segments. Since f(m,n) = f(n,m), it suffices to give the results in a triangular table.
 A098739 This sequence is constructed using only the four single-digit primes 2,3,5,7 in that order.
+A098747 Triangle read by rows: T(n,k) is the number of Dyck paths of semilength n having exactly k UDU's at low level.
 A098748 a(n) = floor((n^4-n^3-1)/(n^2-n-1)).
 A098764 a(n) = 3p - q where p and q are consecutive primes.
 A098772 a(n) = Sum_{k=0..n} binomial(2*n,2*k)^2.
@@ -1832,13 +2166,17 @@ A098777 Pseudo-factorials: a(0)=1, a(n+1) = (-1)^(n+1) * Sum_{k=0..n} binomial(n
 A098790 a(n) = 2*a(n-1) + a(n-2) + 1, a(0) = 1, a(1) = 2.
 A098798 a(n) = Sum_{1<k<n and k not dividing n} floor(n/k).
 A098801 Decimal expansion of Pi + 1/Pi.
+A098802 Greatest prime factors in Pascal's triangle (read by rows).
 A098803 a(n) = n^7 * 7^n.
+A098805 Array read by antidiagonals: Numerical sequences of Fibonacci-like polynomials produced by m-ary Huffman trees of maximum height for absolutely ordered sequences.
 A098808 a(n) = 2^(n + 11) - 11.
 A098809 a(n) = 2^(n+23) - 23.
 A098816 a(1)=0, a(2)=1, a(n) = ceiling((3/2) * |a(n-1) - a(n-2)|).
 A098821 a(n) = (n-2) * 2^(n-1) + 5.
 A098823 a(n) = 16*(8*prime(n) + 7).
+A098825 Triangle read by rows: T(n,k) = number of partial derangements, that is, the number of permutations of n distinct, ordered items in which exactly k of the items are in their natural ordered positions, for n >= 0, k = n, n-1, ..., 1, 0.
 A098829 Decimal expansion of the infinite sum: each n-th prime number A000040(n) divided by each n-th Fibonacci number A000045(n), from n=1.
+A098832 Square array read by antidiagonals: even-numbered rows of the table are of the form n*(n+m) and odd-numbered rows are of the form n*(n+m)/2.
 A098844 a(1)=1, a(n) = n*a(floor(n/2)).
 A098847 a(n) = n*(n + 12).
 A098848 a(n) = n*(n + 14).
@@ -1852,6 +2190,7 @@ A098880 a(n) = 11^n * n^11.
 A098882 Decimal expansion of the Sum_{n>0} (A000040(n+1)-A000040(n))/(2^n), where A000040(k) gives the k-th prime number.
 A098890 a(n) = A001652(n)*A046090(n)+1 = A098602(n)+1.
 A098907 Decimal expansion of 1/gamma, where gamma is Euler-Mascheroni constant.
+A098909 Triangle T(n,k) of numbers of connected (unicyclic) graphs with unique cycle of length k (3<=k<=n), on n labeled nodes.
 A098916 Permanent of the n X n (0,1)-matrices with ij-th entry equal to zero iff (i=1,j=1),(i=1,j=n),(i=n,j=1) and (i=n,j=n).
 A098921 Let [n] = {1,2,...,n}. Let G_n be the union of all closed line segments joining any two elements of [n] X [n] along a vertical or horizontal line, or along a line with slope +-1. Then a(n) = combined total of the number of (nondegenerate) triangles and rectangles for which all edges are subsets of G_n.
 A098923 33-gonal numbers: n(31n-29)/2.
@@ -1861,6 +2200,8 @@ A098939 a(n) = (2^n - 1)^11 - 2.
 A098940 a(n) = (2^n - 1)^7 - 2.
 A098971 a(0)=1; for n > 0, a(n)=a(floor(n/2))+2*a(floor(n/4)).
 A098972 a(0) = 1; for n > 0, a(n) = 2*a(floor(n/2)) + 3*a(floor(n/3)).
+A098978 Triangle read by rows: T(n,k) is number of Dyck n-paths with k UUDDs, 0 <= k <= n/2.
+A098979 Triangle read by rows: counts Motzkin paths by length of final descent.
 A098987 Numerators in series expansion of log(Product_{m>=0} (1+q^m)).
 A098988 Denominators in series expansion of log(Product_{m>=1} (1+q^m)).
 A098989 Decimal expansion of gamma + 1/gamma, where gamma is Euler-Mascheroni constant.
@@ -1875,16 +2216,27 @@ A099013 a(n) = Sum_{k=0..n} 3^(k-1)*Fibonacci(k).
 A099014 a(n) = Fibonacci(n)*(Fibonacci(n-1)^2 + Fibonacci(n+1)^2).
 A099015 a(n) = Fib(n+1)*(2*Fib(n)^2 + Fib(n)*Fib(n-1) + Fib(n-1)^2).
 A099016 a(n) = 3*L(2*n)/5 - (-1)^n/5, where L = A000032.
+A099020 Euler-Seidel matrix T(k,n) with start sequence A001147, read by antidiagonals.
 A099025 Expansion of 1 / ((1+x) * (1-5*x+x^2)).
 A099035 a(n) = (n+1)*2^(n-1) - 1.
 A099036 a(n) = 2^n - Fibonacci(n).
+A099037 Triangle of diagonals of symmetric Krawtchouk matrices.
+A099039 Riordan array (1,c(-x)), where c(x) = g.f. of Catalan numbers.
+A099040 Riordan array (1, 2+2x).
 A099041 Number of 3 X n 0-1 matrices avoiding simultaneously the right angled numbered polyomino patterns (ranpp) (00;1), (10;0) and (10;1).
 A099044 a(n) = (2*0^n + 3^n*binomial(2*n,n))/3.
 A099045 a(n) = (3*0^n + 4^n*binomial(2*n,n))/4.
 A099046 a(n) = (4*0^n + 5^n*binomial(2*n,n))/5.
 A099048 Number of 5 X n 0-1 matrices avoiding simultaneously the right angled numbered polyomino patterns (ranpp) (00;1), (01;0), (10;0) and (11;0).
 A099087 Expansion of 1/(1 - 2*x + 2*x^2).
+A099089 Riordan array (1, 2+x).
+A099091 Riordan array (1, 2+3x).
+A099092 Riordan array (1,2+4x).
+A099093 Riordan array (1, 3+3*x).
 A099094 a(n) = 3*a(n-2) + 3*a(n-3), a(0)=1, a(1)=0, a(2)=3.
+A099095 Riordan array (1,3+2x).
+A099096 Riordan array (1,2-x).
+A099097 Riordan array (1, 3+x).
 A099098 Quadrisection of a Padovan sequence.
 A099099 Quadrisection of a generalized Padovan sequence.
 A099100 a(n) = Fibonacci(5*n+1).
@@ -1914,6 +2266,9 @@ A099166 G.f.: (1+x^2)/((1-2x)(1-x-x^2)); a(n)=3a(n-1)-a(n-2)-2a(n-3); a(n)=5*2^n
 A099167 G.f.: (1+x^2)/((1-3x)(1-x-x^2)).
 A099168 a(n) = 3^n * 5^binomial(n,2).
 A099169 a(n) = (1/n) * Sum_{k=0..n-1} C(n,k) * C(n,k+1) * (n-1)^k.
+A099172 Array T(m, n) read by antidiagonals: number of binary strings with m 1's and n 0's without zigzags.
+A099173 Array, A(k,n), read by diagonals: g.f. of k-th row x/(1-2*x-(k-1)*x^2).
+A099174 Triangle read by rows: coefficients of modified Hermite polynomials.
 A099175 a(1) = 1, a(2) = 8; for n > 2: a(n) = a(n-1)*(3*a(n-1)-2).
 A099176 a(n) = 2*a(n-1) + 4*a(n-2) - 4*a(n-3) - 4*a(n-4).
 A099177 a(n) = 2*a(n-1) + 4*a(n-2) - 4*a(n-3) - 4*a(n-4).
@@ -1939,8 +2294,10 @@ A099222 Decimal expansion of Li_8(1/2).
 A099223 Decimal expansion of Li_9(1/2).
 A099224 Decimal expansion of Li_{10}(1/2).
 A099232 a(n) = 2*a(n-1) + 2*a(n-2) - 3*a(n-3), with a(0) = 0, a(1) = 1, a(2) = 2.
+A099233 Square array read by antidiagonals associated to sections of 1/(1-x-x^k).
 A099234 A trisection of 1/(1-x-x^4).
 A099235 A quadrisection of 1/(1-x-x^5).
+A099238 Square array read by antidiagonals with rows generated by 1/(1-x-x^(k+1)).
 A099242 (6n+5)-th terms of expansion of 1/(1 - x - x^6).
 A099253 (7*n+6)-th terms of expansion of 1/(1-x-x^7).
 A099254 Self-convolution of A010892. The g.f. is 1/(Alexander polynomial of granny knot).
@@ -1968,7 +2325,9 @@ A099286 Decimal expansion of the error function at 1.
 A099287 Decimal expansion of the complementary error function at 1.
 A099288 Decimal expansion of the imaginary error function at 1.
 A099290 Decimal expansion of the Fresnel cosine integral function at 1.
+A099301 Arithmetic derivative of d(n), the number of divisors of n.
 A099306 n''', the third arithmetic derivative of n.
+A099310 Arithmetic derivative of Euler's totient function phi(n).
 A099322 An inverse Catalan transform of J(3n)/J(3).
 A099323 Expansion of (sqrt(1+3*x) + sqrt(1-x))/(2*sqrt(1-x)).
 A099324 Expansion of (1 + sqrt(1 + 4x))/(2(1 + x)).
@@ -1988,9 +2347,11 @@ A099371 Expansion of g.f.: x/(1 - 9*x - x^2).
 A099372 a(n) = A099371(n)^2.
 A099373 Twice Chebyshev polynomials of the first kind, T(n,x), evaluated at 83/2.
 A099374 a(n) = A041041(n-1)^2, n >= 1.
+A099375 Sequence matrix for odd numbers.
 A099391 Expansion of e.g.f. 1/(2 - exp(exp(exp(x) - 1) - 1)).
 A099392 a(n) = floor((n^2 - 2*n + 3)/2).
 A099393 a(n) = 4^n + 2^n - 1.
+A099394 Triangle T(k,n) by rows: n! * A075499(k,n).
 A099397 Chebyshev polynomial of the first kind, T(n,x), evaluated at x=51.
 A099425 Expansion of (1+x^2)/(1-2*x-x^2).
 A099429 A Jacobsthal-Lucas convolution.
@@ -2040,6 +2401,7 @@ A099504 Expansion of 1/(1-5*x+x^3).
 A099505 A transform of the Fibonacci numbers.
 A099506 a(1)=1; for n > 1, a(n)=smallest m>0 that has not appeared so far in the sequence such that m+a(n-1) is a multiple of n.
 A099508 A transform of the Jacobsthal numbers.
+A099510 Triangle, read by rows, of trinomial coefficients arranged so that there are n+1 terms in row n by setting T(n,k) equal to the coefficient of z^k in (1 + 2*z + z^2)^(n-[k/2]), for n>=k>=0, where [k/2] is the integer floor of k/2.
 A099511 Row sums of triangle A099510, so that a(n) = Sum_{k=0..n} coefficient of z^k in (1 + 2*z + z^2)^(n-[k/2]), where [k/2] is the integer floor of k/2.
 A099513 Row sums of triangle A099512, so that a(n) = Sum_{k=0..n} coefficient of z^k in (1 + 3*z + z^2)^(n-[k/2]), where [k/2] is the integer floor of k/2.
 A099515 Row sums of triangle A099514, so that a(n) = Sum_{k=0..n} coefficient of z^k in (1 + z + 2*z^2)^(n-[k/2]), where [k/2] is the integer floor of k/2.
@@ -2054,14 +2416,19 @@ A099529 Expansion of (1+x)^2/((1+x)^2+x^3).
 A099530 Expansion of 1/(1 - x + x^4).
 A099531 Expansion of (1+x)^3/((1+x)^3+x^4).
 A099554 Decimal expansion of the constant x that satisfies x = exp(1/sqrt(x)).
+A099557 Slanted Pascal's triangle, read by rows, such that T(n,k) = binomial(n-[k/2],k) for [n*2/3]>=k>=0, where [x]=floor(x).
 A099559 a(n) = Sum_{k=0..floor(n/5)} C(n-4k,k+1).
 A099560 a(n) = Sum_{k=0..floor(n/3)} C(n-2k,k-1).
 A099561 Sum C(n-3k,k-1), k=0..floor(n/4).
 A099562 Sum C(n-4k,k-1), k=0..floor(n/5).
+A099567 Riordan array (1/(1-x-x^3), 1/(1-x)).
 A099568 Expansion of (1-x)/((1-2*x)*(1-x-x^3)).
+A099569 Riordan array (((1+x)^2 - x^3)/(1+x)^3, 1/(1+x)).
 A099570 Expansion of ((1+x)^2 - x^3)/(1+x)^2.
 A099571 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k+3, k).
 A099572 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k+4, k).
+A099573 Reverse of number triangle A054450.
+A099575 Number triangle T(n,k) = binomial(n + floor(k/2) + 1, n + 1), 0 <= k <= n.
 A099578 a(n) = binomial(floor((3n+2)/2), floor(n/2)).
 A099579 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k, k-1) * 3^(k-1).
 A099580 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k, k-1) * 4^(k-1).
@@ -2072,17 +2439,26 @@ A099586 Constant term in (1+x)^n mod (1+x^4).
 A099587 a(n) = coefficient of x in (1+x)^n mod (1+x^4).
 A099588 Coefficient of x^2 in (1+x)^n mod 1+x^4.
 A099589 Expansion of x^3 / (1 - 4*x + 6*x^2 - 4*x^3 + 2*x^4).
+A099594 Array read by antidiagonals: poly-Bernoulli numbers B(-k,n).
+A099597 Array T(n,k) read by antidiagonals: expansion of exp(x+y)/(1-xy).
+A099599 Triangle T read by rows: coefficients of polynomials generating array A099597.
 A099601 Quotient of de Bruijn sums S(4,n)/S(2,n).
 A099603 Row sums of triangle A099602, in which row n equals the inverse binomial transform of column n of the triangle of trinomial coefficients (A027907).
 A099604 Antidiagonal sums of triangle A099602, in which row n equals the inverse binomial transform of column n of the triangle of trinomial coefficients (A027907).
 A099606 Row sums of triangle A099605, in which row n equals the inverse Binomial transform of column n of the triangle A034870 of even-indexed rows of Pascal's triangle.
 A099607 Antidiagonal sums of triangle A099605, in which row n equals the inverse binomial transform of column n of the triangle A034870 of even-indexed rows of Pascal's triangle.
+A099608 Table of crystal ball sequences for A_n lattices read by antidiagonals.
+A099613 Numerator of (1+1/n)^k - (1+k/n), 2<=k<=n, triangle read by rows.
+A099614 Numerator of (1-1/n)^k - (1-k/n), 2<=k<=n, triangle read by rows.
+A099615 Triangle read by rows, 2<=k<=n: T(n,k) = denominator of (1+1/n)^k-(1+k/n) and of (1-1/n)^k-(1-k/n).
 A099621 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k,k+1) * 3^(n-k-1)*(4/3)^k.
 A099622 a(n) = Sum_{k=0..floor(n/2)} binomial(n-k, k-1)*4^(n-k-1)*(5/4)^k.
 A099623 a(n) = Sum_{k=0..floor(n/2)} C(n-k,k+2)*2^(n-k-2)*(3/2)^k.
 A099624 a(n) = Sum_{k=0..floor(n/2)} C(n-k,k+2)*3^(n-k-2)*(4/3)^k.
 A099625 a(n) = Sum_{k=0..floor(n/2)} C(n-k,k+2)*2^(n-k-2)*(1/2)^k.
 A099626 A transform of the Pell numbers.
+A099627 Triangle read by rows: T(n,k) = 2^n + 2^k - 1 with n >= k >= 0.
+A099628 Numbers m where m-th Catalan number A000108(m) = binomial(2m,m)/(m+1) is divisible by 2 but not by 4, i.e., where A048881(m) = 1.
 A099638 a(n) = A098210(n)/15.
 A099643 Continued fraction for Pi + 1/Pi.
 A099669 Partial sums of repdigits of A002276.
@@ -2097,15 +2473,20 @@ A099721 a(n) = n^2*(2*n+1).
 A099724 Decimal expansion of Sum_{k>0} (A000040(k+1)-A000040(k))/exp(k), where A000040(k) gives the k-th prime number and exp(k) is the natural exponential of k.
 A099725 a(n) is the number of 1's in the period of the continued fraction of the square root of the n-th nonsquare integer.
 A099729 a(n) = a(n-1)^2 + a(floor(n/2))^2; a(0) = 1.
+A099730 Square array with T(n,0) = least odd number not in earlier rows, T(n,k+1) = 4*T(n,k)+1 (all having the same odd successor under 3x+1 iterations); n, k >= 0; read by falling antidiagonals.
 A099735 a(2n) = a(2n-1) / a(2n-2); a(2n+1) = a(2n) + a(2n-1); a(0) = 1; a(1) = 1.
 A099736 Decimal expansion of (log_10 Pi) / Pi.
 A099737 Decimal expansion of sqrt(log_10 Pi).
 A099738 a(n) = 2*Sum_{k=1..n} (n+1-k) (Sum_{j|k} 1/floor(n/j)).
+A099739 a(n) = Sum_{k=1..n} k!*mu(k), where mu() is the Moebius function.
+A099740 a(n) = Sum_{k|n} k!*mu(k), where mu() is the Moebius function.
 A099743 Number of permutations with exactly 1 valley which avoid the pattern 1324.
 A099745 Number of permutations of [n] with exactly 2 valleys which avoid the permutation 1324.
 A099751 Number of ways to write n as differences of (-4)-gonal numbers. If pe(n):=1/2*n*((e-2)*n+(4-e)) is the n-th e-gonal number, then a(n) = |{(m,k) of Z X Z; pe(-1)(m+k)-pe(m-1)=n}| for e=-4.
 A099753 a(n) = (2*n+1)^(n+2).
 A099754 a(n) = (3^n +1)/2 + 2^n.
+A099755 Triangle read by rows: T(n,0)=1, T(n,n)=(2*n-1)!!+1, T(n,k) = 2*(n-k) * T(n-1,k-1) + 2*(k+1)*T(n-1,k).
+A099759 Triangle read by rows: T(n,0)=1, T(n,n)=1, T(n, k) = 2*(n-k)*T(n-1, k-1) + 2*k*T(n-1, k).
 A099760 a(n+1) = 2*n*a(n) + 2 with a(0)=1.
 A099761 a(n) = ( n*(n+2) )^2.
 A099762 a(n) = n^2 * (n+1)^3.
@@ -2113,6 +2494,7 @@ A099764 a(n) = n^2 * (n+1)^2 * (n+2)^2 = 36*A001249(n-1).
 A099769 Decimal expansion of Sum_{n >= 2} (-1)^n/log(n).
 A099770 Expansion of 1/((1-x)*(1-x^2)*(1-x^4)*(1-x^6)).
 A099776 Length of the hypotenuse of an integer right triangle with the hypotenuse being one more than the longer side. The shorter sides are just consecutive odd numbers 3, 5, 7, ...
+A099777 Number of divisors of 2n.
 A099779 a(n) = ceiling( 1/2 + (Sum_{i=0..n-1}C(n,i)*C(n,i+1))/2^(n+1) ).
 A099780 a(n) = Sum_{k=0..floor(n/3)} C(n-k, 2*k) * 2^k*3^(n-3*k).
 A099781 a(n) = Sum_{k=0..floor(n/3)} C(n-k,2*k) * 4^(n-3*k).
@@ -2125,6 +2507,7 @@ A099787 a(n) = Sum_{k=0..floor(n/4)} C(n-k,3*k) * 2^k * 3^(n-4*k).
 A099788 a(n) = Product_{i=1..2n} prime(i).
 A099810 a(n) = a(n-1) XOR (a(n-1) + a(n-2)), with a(1)=1, a(2)=3, where XOR is the binary exclusive OR operation.
 A099811 a(n) = a(n-1) XOR Sum_{k=1..n-1} a(k), with a(1)=1, a(2)=3, where XOR is the binary exclusive OR operation.
+A099812 Number of distinct primes dividing 2n (i.e., omega(2n)).
 A099814 Bisection of A002275.
 A099827 Generalized harmonic number H(n,5) = Sum_{k=1..n} 1/k^5 multiplied by (n!)^5.
 A099837 Expansion of (1 - x^2) / (1 + x + x^2) in powers of x.
@@ -2145,6 +2528,7 @@ A099858 A Chebyshev transform of (1+3x)/(1-3x).
 A099860 A Chebyshev transform related to the knot 7_1.
 A099867 a(n) = 5*a(n-1) - a(n-2) for n>1, a(0)=1, a(1)=9.
 A099868 a(n) = 5*a(n-1) - a(n-2), a(0) = 3, a(1) = 25.
+A099884 XOR difference triangle of the powers of 2, read by rows; Square array A(row,col): A(0,col) = 2^col, A(row,col) = A048724(A(row-1, col)) for row > 0, read by descending antidiagonals.
 A099892 XOR BINOMIAL transform of A003188 (Gray code numbers); also the main diagonal of the XOR difference triangle A099891.
 A099893 XOR BINOMIAL transform of A006068 (inverse Gray code).
 A099903 Sum of all matrix elements of n X n matrix M(i,j) = i^3+j^3, (i,j = 1..n). a(n) = n^3*(n+1)^2/2.
@@ -2175,3 +2559,7 @@ A099942 Start with 1, then alternately double or add 2.
 A099943 Number of 5 X n binary matrices avoiding simultaneously the right angled numbered polyomino patterns (ranpp) (00;1), (01,1) and (11;0).
 A099944 Number of 3 X n binary matrices avoiding simultaneously the right angled numbered polyomino patterns (ranpp) (00;1) and (11;0).
 A099945 Number of 4 X n binary matrices avoiding simultaneously the right angled numbered polyomino patterns (ranpp) (00;1) and (11;0).
+A099946 a(n) = lcm{1, 2, ..., n}/(n*(n-1)), n >= 2.
+A099957 a(n) = Sum_{k=0..n-1} phi(2k+1).
+A099990 a(n) = Moebius(2n+1).
+A099991 a(n) = Moebius(2n).

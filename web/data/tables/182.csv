@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A182000,0,series,,0 1 0 50000,,"solve(A=(1+x^2)/(1-x)^2*A(x^2),1)"
+A182001,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),3,T(n-1,k)+T(n-1,k-1)+T(n-2,k)))"
 A182004,0,series,,0 1 0 50000,,(eta(x^4)*eta(x^25)+x^3*eta(x)*eta(x^100))^2/(eta(x^2)*eta(x^50))
 A182007,1,constant,,,,2*sin(pi/5)
 A182008,1,formula,,,,ceiling(sqrt(2*n*log(2)))
@@ -18,15 +19,20 @@ A182036,0,series,,0 1 0 20000,,"theta(x,x^3)*theta(-x^6,-(-x^6)^2)^2/theta(-x^9,
 A182037,0,series,,1 1 0 2000,,1-(1-2*x-x^2)^(1/2)
 A182038,1,series,,0 1 0 20000,,x*eta(x)*eta(x^36)/(eta(x^4)*eta(x^9))
 A182041,0,recurrence,proven,4 27 10 -30 -7 8 -1,11 1 81 391 3561 25531 199821,
+A182042,0,triangle,,rows 0 0 n 1000000000000,,"if(k=0,0^n,binomial(n,k)*3^k)"
 A182052,0,recurrence,proven,4 84 89 -575 -360 1301 115 -1032 295 119 -36 -4 1,18 1 199 1300 18995 199821 2406862 27285777 317960739 3658040968 42338077399 488631332773 5646974285234,
 A182053,0,series,,0 1 0 1000,,"solve(A=(1+x*A)*(1+x^2*A)*(1+x^3*A),1)"
 A182054,0,recurrence,proven,3 15 3 -13 4,8 3 39 171 1055 5828,
 A182056,0,series,,0 1 0 10000,,"theta(x,x^3)*theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2)*theta(-x^16,-(-x^16)^2)*theta(-x^24,-x^24)/theta(-x^24,-(-x^24)^2)/theta(-x^12,-x^12)^2"
 A182057,0,series,,0 1 0 20000,,"theta(x,x^3)*theta(x^4,-(x^4)^2)/(theta(x^3,(x^3)^3)*theta(x^6,-(x^6)^2)*theta(-x^24,-x^24)/theta(-x^24,-(-x^24)^2))"
+A182059,0,triangle,,rows 0 0 n 70000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),0,if(and(n=2,k=0),0,if(and(n=2,k=1),T(2,2),2*T(n-1,k)+2*T(n-1,k-1)-T(n-2,k)-2*T(n-2,k-1)))))"
+A182062,0,triangle,,rows 0 0 n 20000000000,,"binomial(n+1-k,k)*k!*(n-k)!"
 A182064,0,constant,,,,1/exp((1+8^(1/(e-1)))^(1/pi))
 A182067,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1,0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 0 0 1 0 1 0 0 0 1 0 0 0 0 0 1,
+A182073,0,triangle,,down 0 0 10000000000,,n!*k!/(floor(n/2)!*floor(k/2)!*floor((n+k)/2)!)
 A182077,0,recurrence,proven,3 15 3 -13 4,13 76 435 2461 13971,
 A182079,0,recurrence,proven,1 1 -1 0 0 1 -1 -1 1,0 0 0 1 1 3 4 7 8,
+A182082,1,formula,,50000,,"sum(k=1,n,(A000005(k^2)+1)/2)"
 A182084,2,formula,,,,3*n-A032742(n)
 A182089,1,recurrence,proven,5 -10 10 -5 1,63973 461574735553 7103999557333 35498632881313 111463190499493,
 A182097,0,recurrence,proven,0 1 1,1 0 1,
@@ -55,6 +61,7 @@ A182197,0,formula,,300000,,round(exp(n+1)/(exp(2)+1))
 A182200,1,formula,,100000000000,,A001248(n)-3
 A182201,0,formula,,7000,0 1,"a(n-1)+xor(a(n-1),a(n-2))"
 A182202,0,recurrence,proven,1 3 -1 0 -2 -4,0 1 2 5 12 25 54 117,
+A182210,1,triangle,,rows 0 1 n,,floor(k*(n+1)/(k+1))
 A182212,1,formula,,200000,,floor(n!/F(n))
 A182213,1,formula,,200000,,n!%F(n)
 A182224,0,series,,0 1 0 100,,"solve(A=1+x*A*A(A-1),1+x)"
@@ -98,8 +105,11 @@ A182386,0,formula,,30000,,(-1)^n*A000166(n)
 A182388,0,formula,,30000000,1,"xor(a(n-1),n)+n"
 A182389,0,formula,,30000000,1,"xor(a(n-1)+n,n)"
 A182390,0,formula,,2000,0,"xor(a(n-1)*n,n)"
+A182394,2,formula,,,,sign(A000005(n)-A000005(n-1))
 A182400,0,formula,,300000,,"binomial(8*n,5*n)*binomial(2*n,n)/binomial(4*n,n)"
 A182409,0,recurrence,proven,3 -3 1,-1583 -1567 -1543,
+A182411,0,triangle,,rows 0 0 n 1000000000,,(2*k)!*(2*n)!/(k!*n!*(k+n)!)
+A182412,0,triangle,,rows 0 0 n 70000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),1,T(n-1,k)+2*T(n-1,k-1)+2*T(n-2,k)+3*T(n-2,k-1)+T(n-2,k-2)))"
 A182415,0,recurrence,proven,2 0 -1,1 2 7,
 A182417,0,formula,,15000000,0,"xor(a(n-1),floor(a(n-1)/4))+1"
 A182418,0,formula,,15000000,0,"xor(a(n-1),floor(a(n-1)/6))+1"
@@ -110,7 +120,9 @@ A182422,0,formula,,7000,,"sum(k=0,n,binomial(n,k)^8)"
 A182428,0,recurrence,proven,3 -3 1,0 36 68,
 A182432,0,recurrence,proven,9 -9 1,1 4 28,
 A182435,0,recurrence,proven,7 -7 1,0 1 4,
+A182436,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),1,if(and(n=1,k=0),2,2*T(n-1,k-1)+2*T(n-2,k)+T(n-2,k-1))))"
 A182437,0,formula,,2000,0,"xor(a(n-1),n)*(n+1)"
+A182439,0,triangle,,down 0 0 100000,,"if(k=0,A003056(14*n),if(k=1,n,if(k=2,14,6*T(n,k-1)-T(n,k-2)+28+2*n-2-4*T(n,0))))"
 A182442,0,formula,,70000,0 1,a(n-1)*2+floor(a(n-2)/n)
 A182443,0,formula,,100000,0 1,floor(a(n-1)/n)+a(n-2)*2
 A182444,0,formula,,20000000,0 1,a(n-1)+a(n-2)%n
@@ -137,6 +149,7 @@ A182484,1,formula,,70,,"product(k=1,A000040(n)-1,k^(2*k-A000040(n)-1))"
 A182486,0,series,,0 1 0 10000,,(4-x+x*sqrt(1-4*x))/(2*(2-2*x+x^2))
 A182488,0,series,,0 1 0 100,,"solve(A=1+x*A*A(x^2*A^2),1+x)"
 A182489,0,series,,0 1 0 100,,"sum(n=0,x^n/product(k=1,n,1-k*2^k*x))"
+A182491,1,triangle,,rows 0 1 n,,n*k+n*(n-1)+k*(k-1)
 A182492,0,series,,0 1 0 20000,,1-x-(1-sqrt(1+4*x^4))/(2*x)
 A182494,0,recurrence,proven,1 0 0 0 0 -1 1,9 1 8 1 9 0 0,
 A182495,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,4 5 4 5 5 7 6 7 5 4 5 6,
@@ -164,6 +177,7 @@ A182525,0,formula,,3000,,"n!*sum(k=0,n,binomial(2*n,2*k)/binomial(n,k))"
 A182526,1,constant,,,,-1/log(gamma)
 A182527,0,constant,,,,-log(phi)/log(gamma)
 A182528,1,constant,,,,-pi/(2*log(gamma))
+A182533,1,triangle,,rows 0 0 n 2000000000000,,"if(and(n=1,k=0),1,if(and(n=1,k=1),1,2*binomial(n-2,k-1)-binomial(n-2,k)-binomial(n-2,k-2)))"
 A182536,0,formula,,20000000,0 1,"xor(a(n-1),a(n-2))+n"
 A182537,0,formula,,10000,0 1,"a(n-1)+xor(a(n-2),n)"
 A182538,0,formula,,20000000,0 1,"bitand(a(n-1),a(n-2))+n"
@@ -183,11 +197,16 @@ A182558,0,formula,,100000,0 1,a(n-1)*2-floor(sqrt(a(n-2)))
 A182559,0,formula,,150000,0 1,a(n-2)*2+floor(sqrt(a(n-1)))
 A182560,0,formula,,20000000,0 1,"xor(bitand(a(n-1),a(n-2)),n)"
 A182568,0,recurrence,proven,2 -1 0 1 -2 1,0 0 0 0 0 2,
+A182579,0,triangle,,rows 0 0 n 150000,,"if(k=0,1,if(and(k=n,n>0),2,if(k%2=1,T(n-1,k-1),if(k%2=0,T(n-1,k-1)+T(n-1,k),0))))"
 A182587,1,constant,,,,"solve(x^(4/x^2)-(x-1),2.7)"
 A182626,0,formula,,15000,1,"(-1)^n*sum(k=0,n-1,binomial(n,k+1)*binomial(n+k,k))"
+A182630,0,triangle,,up 0 0,,A002024(k+1)*n+A002262(k)
 A182640,0,formula,,20000,0 1,n+floor(((1+sqrt(5))/2)*a(n-1))
 A182661,3,series,,1 1 0 5000,,x^3*exp(-x)/(3*(1-x))
 A182666,0,series,,1 1 0 444,,"product(n=1,sum(k=0,(x^k/k!)^n))"
+A182700,0,triangle,,rows 0 0 n 1500000000,,n*A000041(n-k)
+A182701,1,triangle,,rows 1 1 n 1500000000,,(n*A000041(n-k))
+A182720,1,triangle,,rows 0 1 n 1500000000,,"(if(n%k=0,1,0))*A000041(k)"
 A182751,1,recurrence,proven,0 3,1 3 6,
 A182752,1,recurrence,proven,0 14,1 6,
 A182753,1,recurrence,proven,0 35,1 14,
@@ -212,17 +231,25 @@ A182778,1,formula,,,,floor(n*(3+sqrt(3)))
 A182780,0,recurrence,proven,3 -1 -1,2 4 8,
 A182788,0,recurrence,proven,7 -21 35 -35 21 -7 1,0 0 0 6 192 1620 7680,
 A182789,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 0 0 6 2112 98820 1574400 13676250 80631936 363204072 1342218240,
+A182810,0,triangle,,up 0 0 1500000,,A000041((A002024(k+1)*n+A002262(k)))
 A182818,0,series,,0 1 0 10000,,"exp(sum(n=1,A000203(2*n)*x^n/n))"
 A182819,0,series,,0 1 0 5000,,"product(n=1,1-(x^3)^n)/product(n=1,1-x^n)^4"
 A182820,0,series,,0 1 0 5000,,"exp(sum(n=1,A000203(4*n)*x^n/n))"
 A182821,0,series,,0 1 0 5000,,"product(n=1,1-(x^5)^n)/product(n=1,1-x^n)^6"
+A182822,0,triangle,,rows 0 0 n 70000,,"if(and(n=0,k=0),1,T(n-1,k-1)+(k+1)*T(n-1,k)+(k+1)^2*T(n-1,k+1))"
 A182825,0,series,,1 1 0 500,,1/(cos(sqrt(3)*x)-sin(sqrt(3)*x)/sqrt(3))
 A182827,0,series,,1 1 0 1000,,1/sqrt(1+2*x+4*x^2)
+A182828,1,triangle,,down 0 0 3000000000000,,(3*n+1)*3^k
+A182830,1,triangle,,down 0 0 3000000000000,,(3*n+2)*3^k
 A182866,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 56 810 4992 20000 61560 158466,
 A182868,0,recurrence,proven,3 -3 1,-1 4 17,
+A182878,0,triangle,,down 0 0 2000000000000,,"binomial(n,n-k)^2"
 A182890,0,recurrence,proven,2 1 2 -1,0 1 2 5,
 A182895,0,recurrence,proven,2 1 2 -1,0 1 3 7,
+A182906,0,triangle,,rows 0 0 floor(n/2) 30000000,,"(k+1)*sum(j=0,n-k+1,binomial(j+1,n+1-j)*binomial(j+1,-j+n-k)/(j+1))"
+A182930,1,triangle,,rows 1 1 n 150000,,"if(n=1,1,if(n=k,T(n-1,1)-T(n-1,n-1),T(n-1,k)+T(n,k+1)))"
 A182938,1,multiplicative,,,,"binomial(p,e)"
+A182944,1,triangle,,down 1 1 20000000000,,A000040(n)^k
 A182953,0,series,,0 1 0 100,,"solve(A=1+x*A*A(x*A)^3,1+x)"
 A182955,0,series,,0 1 0 100,,"solve(A=1+x*A*A(x*A)^5,1+x)"
 A182957,0,series,,0 1 0 500,,"x/reverse(x*sum(n=0,n^n*x^n))"

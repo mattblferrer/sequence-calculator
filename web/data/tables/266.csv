@@ -4,6 +4,9 @@ A266068,0,recurrence,proven,0 10011 0 -110010 0 100000,1 100 10 1111001 100 1111
 A266069,0,recurrence,proven,0 19 0 -50 0 32,1 4 2 121 4 2035,
 A266070,0,recurrence,proven,0 1,1 0 0 1,
 A266071,0,recurrence,proven,10 1 -10,1 10 100 1001,
+A266072,0,automaton,,1d 3 on,,
+A266073,0,automaton,,1d 3 off,,
+A266074,0,automaton,,1d 3 sum_off,,
 A266083,0,formula,,30000,1,"n*a(n-1)+binomial(n,2)"
 A266084,0,recurrence,proven,1 0 0 0 1 -1,5 4 3 2 1 10,
 A266085,0,recurrence,proven,-2 0 2 1,0 -1 6 -12,
@@ -15,25 +18,51 @@ A266091,0,formula,,300,,"product(k=0,n,(3*k)!/(n+k)!)"
 A266092,0,constant,,,,"2*solve(x*exp(x)-log(3)/2,0.376839)/log(3)"
 A266137,0,series,,0 1 0 9850,,"product(n=1,1/(1-n*x^(2*n-1)))"
 A266138,0,series,,0 1 0 10000,,"product(n=1,1/(1-n*x^(2*n+1)))"
+A266155,0,automaton,,1d 19 triangle,,
+A266174,0,automaton,,1d 5 triangle,,
 A266175,0,recurrence,proven,0 10101 0 -1010100 0 1000000,1 10 100 1101011 10000 11110101111,
 A266176,0,recurrence,proven,0 21 0 -84 0 64,1 2 4 107 16 1967,
+A266178,0,automaton,,1d 6 triangle,,
 A266179,0,recurrence,proven,0 10000,1 110,
 A266180,0,recurrence,proven,0 16,1 6,
+A266206,0,automaton,,2d 315 on,,
 A266211,1,series,,1 1 0 2000,,"sum(n=1,x^(n^2)*exp(n*x^n)/n!)"
+A266213,0,triangle,,up 0 0 50000000,,"if(k=0,1,sum(j=0,min(n,k),binomial(k-1,j-1)*binomial(n,j)*2^j))"
+A266216,0,automaton,,1d 7 triangle,,
 A266217,0,recurrence,proven,0 10001 0 -10000,1 110 0 1111111 0 11111111111,
 A266218,0,recurrence,proven,0 17 0 -16,1 6 0 127 0 2047,
+A266219,0,automaton,,1d 7 mid_bin,,
+A266220,0,automaton,,1d 7 on,,
+A266221,0,automaton,,1d 7 sum_on,,
+A266222,0,automaton,,1d 7 off,,
+A266223,0,automaton,,1d 7 sum_off,,
 A266226,1,formula,,,,"floor(sumdiv(k,n,1/A000005(k)))"
+A266227,1,formula,,,,"floor(sumdiv(k,n,1/A000203(k)))"
 A266229,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 1 2731 398581 13421773 203450521 1865813431 12111126301 61083979321 254186582833 909090909091 2876892678661 8230246567621,
 A266238,1,recurrence,proven,0 15 0 16,1 1 9 23,
+A266243,0,automaton,,1d 9 triangle,,
+A266244,0,automaton,,1d 9 row_bin,,
 A266245,0,recurrence,proven,0 17 0 -16,1 0 5 96 29 1952 29 32672,
+A266246,0,automaton,,1d 9 mid,,
 A266247,0,recurrence,proven,10 1 -10,1 10 101 1010 10101 101011 1010110,
 A266248,0,recurrence,proven,2 1 -2,1 2 5 10 21 43 86,
+A266249,0,automaton,,1d 9 on,,
+A266250,0,automaton,,1d 9 sum_on,,
+A266251,0,automaton,,1d 9 off,,
+A266252,0,automaton,,1d 9 sum_off,,
+A266253,0,automaton,,1d 11 triangle,,
 A266254,0,recurrence,proven,0 10001 0 -10000,1 100 11 1111100 11,
+A266255,0,automaton,,1d 11 row_dec,,
+A266256,0,automaton,,1d 11 on,,
+A266257,0,automaton,,1d 11 sum_on,,
+A266258,0,automaton,,1d 11 off,,
+A266259,0,automaton,,1d 11 sum_off,,
 A266260,0,constant,,,,"zeta(-9,1,1)"
 A266261,0,constant,,,,"-zeta(-10,1,1)"
 A266262,0,constant,,,,"-zeta(-11,1,1)"
 A266263,0,constant,,,,"zeta(-12,1,1)"
 A266264,0,constant,,,,"-zeta(-14,1,1)"
+A266265,1,formula,,30000000000000000,,"proddiv(k,n,k^A000005(n/k))"
 A266270,0,constant,,,,"-zeta(-15,1,1)"
 A266271,1,constant,,,,"zeta(-16,1,1)"
 A266272,1,constant,,,,"zeta(-17,1,1)"
@@ -41,16 +70,26 @@ A266273,2,constant,,,,"-zeta(-18,1,1)"
 A266274,2,constant,,,,"-zeta(-19,1,1)"
 A266275,3,constant,,,,"zeta(-20,1,1)"
 A266278,1,recurrence,proven,10 -16 31 -13 20 2 -1,5 57 489 4125 35117 299681 2557605,
+A266282,0,automaton,,1d 13 triangle,,
 A266283,0,recurrence,proven,0 10101 0 -1010100 0 1000000,1 10 101 1101010 10101 11110101010,
 A266284,0,recurrence,proven,0 21 0 -84 0 64,1 2 5 106 21 1962,
+A266285,0,automaton,,1d 13 on,,
+A266286,0,automaton,,1d 13 off,,
+A266287,0,automaton,,1d 13 sum_off,,
 A266288,1,multiplicative,,,,"(p^(4*e+4)-kronecker(-3,p)^(e+1))/(p^4-kronecker(-3,p))"
 A266297,1,recurrence,proven,1 0 0 1 -1,0 1 4 9 10,
+A266298,0,automaton,,1d 14 triangle,,
 A266299,0,recurrence,proven,100,1 110,
+A266300,0,automaton,,1d 15 triangle,,
 A266301,0,recurrence,proven,0 10001 0 -10000,1 110 1 1111110,
 A266302,0,recurrence,proven,0 17 0 -16,1 6 1 126,
+A266303,0,automaton,,1d 15 on,,
+A266304,0,automaton,,1d 15 sum_off,,
 A266313,0,recurrence,proven,1 0 0 -1 1,0 1 2 3 4,
 A266323,0,recurrence,proven,0 10001 0 -10000,1 101 0 1111111 0 11111111111,
 A266324,0,recurrence,proven,0 17 0 -16,1 5 0 127 0 2047,
+A266326,0,automaton,,1d 20 triangle,,
+A266327,0,automaton,,1d 20 row_bin,,
 A266328,0,series,,1 1 0 500,,exp(reverse(integral(1/(exp(x)-x))))
 A266329,0,series,,1 1 0 500,,exp(reverse(integral(1/(exp(x)+x))))
 A266333,0,recurrence,proven,1 0 1 0 1 -1 0 -1,1 4 9 17 29 47 74 113 170 253,
@@ -72,22 +111,47 @@ A266373,0,recurrence,proven,2 0 0 0 0 0 0 0 0 0 -1,1 4 10 22 46 95 193 388 778 1
 A266374,0,recurrence,proven,2 0 0 0 2 -3,1 4 10 22 46 96 198,
 A266375,0,recurrence,proven,2 0 -1 1 0 -1,1 4 10 22 44 84 157 289,
 A266376,0,recurrence,proven,2 0 0 0 0 0 -1,1 4 10 23 49 100 202 404,
+A266377,0,automaton,,1d 21 triangle,,
 A266379,0,recurrence,proven,0 10001 0 -10000,1 11 0 1111111 0 11111111111,
 A266380,0,recurrence,proven,0 17 0 -16,1 3 0 127 0 2047,
+A266381,0,automaton,,1d 22 row_bin,,
+A266382,0,automaton,,1d 22 row_dec,,
+A266383,0,automaton,,1d 22 sum_on,,
+A266384,0,automaton,,1d 22 sum_off,,
 A266387,1,recurrence,proven,6 -15 20 -15 6 -1,0 0 0 0 0 7,
 A266395,1,recurrence,proven,5 -10 10 -5 1,0 0 0 0 15,
 A266396,1,recurrence,proven,5 -10 10 -5 1,0 0 0 10 41,
 A266397,1,recurrence,proven,4 -6 4 -1,0 0 9 31,
 A266398,1,recurrence,proven,4 -6 4 -1,0 0 12 37,
+A266434,0,automaton,,1d 23 triangle,,
+A266435,0,automaton,,1d 23 row_bin,,
 A266436,0,recurrence,proven,0 17 0 -16,1 7 0 127 0,
+A266437,0,automaton,,1d 23 on,,
+A266438,0,automaton,,1d 23 sum_on,,
+A266439,0,automaton,,1d 23 off,,
+A266440,0,automaton,,1d 23 sum_off,,
+A266441,0,automaton,,1d 25 triangle,,
 A266442,0,recurrence,proven,0 10011 0 -110010 0 100000,1 1 1010 1000011 1110100 11010000111 11101000 111110100001111 111010000 1111111101000011111,
 A266443,0,recurrence,proven,0 19 0 -50 0 32,1 1 10 67 116 1671 232 32015 464 522783,
+A266444,0,automaton,,1d 25 mid,,
+A266445,0,automaton,,1d 25 mid_bin,,
+A266446,0,automaton,,1d 25 mid_dec,,
+A266447,0,automaton,,1d 25 on,,
+A266448,0,automaton,,1d 25 sum_on,,
+A266449,0,automaton,,1d 25 off,,
+A266450,0,automaton,,1d 25 sum_off,,
+A266459,0,automaton,,1d 27 triangle,,
+A266460,0,automaton,,1d 27 row_bin,,
+A266461,0,automaton,,1d 27 row_dec,,
 A266490,0,series,,1 1 0 200,,exp(reverse(integral(1/(exp(x)+2*x))))
+A266502,0,automaton,,1d 28 triangle,,
 A266504,0,recurrence,proven,0 2 0 1,2 2 1 3,
 A266505,0,recurrence,proven,0 2 0 1,-1 1 3 5,
 A266506,0,recurrence,proven,0 0 0 2 0 0 0 1,2 -1 2 1 1 3 3 5,
 A266507,0,recurrence,proven,6 -1,2 8,
 A266508,0,recurrence,proven,10 1 -10,1 11 101,
+A266514,0,automaton,,1d 29 triangle,,
+A266515,0,automaton,,1d 29 row_bin,,
 A266516,0,recurrence,unproven,0 21 0 -84 0 64,1 3 4 111 16 1983,
 A266519,1,series,,1 1 0 500,,"log(sum(n=0,n^(2*n)*x^n/n!))"
 A266520,1,series,,1 1 0 500,,"log(sum(n=0,(n+1)^(2*n)*x^n/n!))"
@@ -109,14 +173,63 @@ A266566,-28,constant,,,,"exp(-174611/330/20*(gamma+log(2*pi)-zeta(20,1,1)/zeta(2
 A266567,-58,constant,,,,"exp(-zeta(-20,1,1))/10"
 A266575,1,series,,0 1 0 50000,,"x*theta(-x^4,-(-x^4)^2)^6/theta(-x,-x)"
 A266576,1,constant,,,,"pi^2/12+log(2)^2+sum(1/(k^2*2^(2*k+1)),1)"
+A266577,1,triangle,,down 1 1 5000000,,((2^(n+1)+1)^(k-1)+1)/2
 A266581,0,series,,0 1 0 500,,"numerator(sum(n=1,n^2*x^n)/sum(n=1,n^(-2)*x^n))"
+A266588,0,automaton,,1d 37 triangle,,
+A266589,0,automaton,,1d 37 row_bin,,
+A266590,0,automaton,,1d 37 row_dec,,
 A266591,0,recurrence,proven,0 1,1 1 1 0,
+A266592,0,automaton,,1d 37 mid_bin,,
+A266593,0,automaton,,1d 37 on,,
+A266594,0,automaton,,1d 37 sum_on,,
+A266595,0,automaton,,1d 37 off,,
+A266596,0,automaton,,1d 37 sum_off,,
+A266605,0,automaton,,1d 39 triangle,,
+A266606,0,automaton,,1d 39 row_bin,,
+A266607,0,automaton,,1d 39 row_dec,,
+A266608,0,automaton,,1d 41 triangle,,
+A266609,0,automaton,,1d 41 row_bin,,
+A266610,0,automaton,,1d 41 row_dec,,
+A266611,0,automaton,,1d 41 mid,,
+A266612,0,automaton,,1d 41 mid_bin,,
+A266613,0,automaton,,1d 41 mid_dec,,
+A266614,0,automaton,,1d 41 on,,
+A266615,0,automaton,,1d 41 sum_on,,
+A266616,0,automaton,,1d 41 off,,
+A266617,0,automaton,,1d 41 sum_off,,
+A266619,0,automaton,,1d 45 triangle,,
+A266621,0,automaton,,1d 45 row_bin,,
+A266622,0,automaton,,1d 45 row_dec,,
+A266623,0,automaton,,1d 45 mid,,
+A266624,0,automaton,,1d 45 mid_bin,,
+A266625,0,automaton,,1d 45 mid_dec,,
+A266626,0,automaton,,1d 45 on,,
+A266627,0,automaton,,1d 45 sum_on,,
+A266628,0,automaton,,1d 45 off,,
+A266629,0,automaton,,1d 45 sum_off,,
 A266647,0,series,,0 1 0 5000,,"product(n=1,(1+x^n+x^(3*n))/(1-x^n))"
 A266648,0,series,,0 1 0 10000,,"product(n=1,(1+x^(3*n))/(1-x^n))"
 A266649,0,series,,0 1 0 10000,,"product(n=1,(1-x^n-x^(3*n))/(1-x^n))"
 A266650,0,series,,0 1 0 5000,,"product(n=1,(1+x^n-x^(3*n))/(1-x^n))"
+A266659,0,automaton,,1d 47 triangle,,
+A266660,0,automaton,,1d 47 row_bin,,
+A266661,0,automaton,,1d 47 row_dec,,
+A266662,0,automaton,,1d 47 on,,
+A266663,0,automaton,,1d 47 sum_on,,
+A266664,0,automaton,,1d 47 off,,
+A266665,0,automaton,,1d 47 sum_off,,
+A266666,0,automaton,,1d 51 triangle,,
+A266667,0,automaton,,1d 51 row_bin,,
+A266668,0,automaton,,1d 51 row_dec,,
+A266669,0,automaton,,1d 53 triangle,,
+A266670,0,automaton,,1d 53 row_bin,,
+A266671,0,automaton,,1d 53 row_dec,,
+A266672,0,automaton,,1d 57 triangle,,
+A266673,0,automaton,,1d 57 row_bin,,
+A266674,0,automaton,,1d 57 row_dec,,
 A266677,0,recurrence,proven,-3 -2 2 3 1,0 -1 6 -16 34,
 A266678,0,recurrence,proven,1,1 1 0 1,
+A266680,0,automaton,,1d 175 mid_bin,,
 A266684,0,series,,0 1 0 50000,,"theta(-x,-(-x)^2)*theta(-x^2,-(-x^2)^2)^4/theta(x^3,(x^3)^3)"
 A266686,0,series,,0 1 0 10000,,"product(n=1,1+x^n-x^(3*n))"
 A266698,1,recurrence,proven,16 -1,3 45,
@@ -135,10 +248,16 @@ A266710,0,recurrence,proven,5 15 -15 -5 1,-1 1 -9 31 311 1889 13599 91519,
 A266711,0,recurrence,proven,5 15 -15 -5 1,-6 2 18 -102 -714 -4826 -33222 -227298,
 A266712,0,recurrence,proven,5 15 -15 -5 1,-5 -7 -7 115 607 4615 30427 211687,
 A266713,0,recurrence,proven,5 15 -15 -5 1,2 2 -2 -54 -226 -1958 -12382 -87618,
+A266716,0,automaton,,1d 59 triangle,,
+A266717,0,automaton,,1d 59 row_bin,,
+A266718,0,automaton,,1d 59 row_dec,,
 A266719,0,recurrence,proven,0 1,1 0 1 1 0,
 A266720,0,recurrence,proven,10 1 -10,1 10 101 1011 10110,
 A266721,0,recurrence,proven,2 1 -2,1 2 5 11 22,
 A266722,0,recurrence,proven,0 2 0 -1,1 2 2 6 2,
+A266723,0,automaton,,1d 59 sum_on,,
+A266724,0,automaton,,1d 59 off,,
+A266725,0,automaton,,1d 59 sum_off,,
 A266732,0,recurrence,proven,6 -15 20 -15 6 -1,0 10 60 210 560 1260,
 A266733,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,0 21 168 756 2520 6930 16632 36036,
 A266744,0,series,,0 1 0 1000000,,1/((1-x^4)*(1-x)*(1-x^3)*(1-x^5)*(1-x^7))
@@ -149,6 +268,9 @@ A266748,0,series,,0 1 0 100000,,1/((1-x^8)*(1-x)*(1-x^3)*(1-x^5)*(1-x^7)*(1-x^9)
 A266749,0,series,,0 1 0 100000,,1/((1-x^9)^2*(1-x)*(1-x^3)*(1-x^5)*(1-x^7)*(1-x^11)*(1-x^13)*(1-x^15)*(1-x^17))
 A266750,0,series,,0 1 0 100000,,1/((1-x^10)*(1-x)*(1-x^3)*(1-x^5)*(1-x^7)*(1-x^9)*(1-x^11)*(1-x^13)*(1-x^15)*(1-x^17)*(1-x^19))
 A266751,0,series,,0 1 0 50000,,1/((1-x^11)^2*(1-x)*(1-x^3)*(1-x^5)*(1-x^7)*(1-x^9)*(1-x^13)*(1-x^15)*(1-x^17)*(1-x^19)*(1-x^21))
+A266752,0,automaton,,1d 163 row_bin,,
+A266753,0,automaton,,1d 163 row_dec,,
+A266754,0,automaton,,1d 165 triangle,,
 A266755,0,recurrence,proven,0 1 1 1 -1 -1 -1 0 1,1 0 1 1 2 1 3 2 4,
 A266758,0,series,,1 1 0 2000,,x*(1+x-(x^2-6*x+1)^(1/2))/8+x^2/2
 A266759,0,recurrence,proven,2 -1 1 -2 2 -2 1 -1 2 -1,1 5 14 32 63 110 179 274 398 557 754,
@@ -171,6 +293,16 @@ A266780,0,series,,0 1 0 100000,,1/((1-x^2)*(1-x^3)*(1-x^4)*(1-x^5)*(1-x^6)*(1-x^
 A266781,0,series,,0 1 0 50000,,1/((1-x^2)*(1-x^3)*(1-x^4)*(1-x^5)*(1-x^6)*(1-x^7)*(1-x^8)*(1-x^9)*(1-x^10)*(1-x^11)*(1-x^12)*(1-x^13))
 A266782,0,recurrence,proven,3 -3 0 3 -3 0 3 -3 1,1 4 9 16 25 37 52 69 88 110,
 A266784,0,recurrence,proven,1 0 0 0 1 -1 1 -1 0 0 1 -2 1 0 0 -1 1 -1 1 0 0 0 1 -1,1 5 14 30 55 92 144 214 305 419 559 729 933 1173 1451 1771 2137 2552 3018 3537 4111 4744 5441 6205 7037,
+A266786,0,automaton,,1d 61 triangle,,
+A266787,0,automaton,,1d 61 row_bin,,
+A266788,0,automaton,,1d 61 row_dec,,
+A266789,0,automaton,,1d 61 mid,,
+A266790,0,automaton,,1d 61 mid_bin,,
+A266791,0,automaton,,1d 61 mid_dec,,
+A266792,0,automaton,,1d 61 on,,
+A266793,0,automaton,,1d 61 sum_on,,
+A266794,0,automaton,,1d 61 off,,
+A266795,0,automaton,,1d 61 sum_off,,
 A266797,1,recurrence,proven,12 -44 48,2 8 38,
 A266799,0,recurrence,proven,5 15 -15 -5 1,1 1 49 229 1861,
 A266800,0,recurrence,proven,5 15 -15 -5 1,-8 -12 -98 -636 -4424,
@@ -182,6 +314,8 @@ A266805,0,recurrence,proven,5 15 -15 -5 1,-14 -90 -722 -4830 -33554,
 A266806,0,recurrence,proven,5 15 -15 -5 1,-13 143 527 4859 30119,
 A266807,0,recurrence,proven,5 15 -15 -5 1,2 -90 -166 -2166 -12010,
 A266808,0,recurrence,proven,34 714 -4641 -12376 12376 4641 -714 -34 1,-168 -560 -101124 -3288624 -180132168 -7998247028 -384048485640 -17892957477264 -843263161727364,
+A266809,0,automaton,,1d 62 row_bin,,
+A266810,0,automaton,,1d 62 row_dec,,
 A266811,0,recurrence,proven,1 0 1 0 -1 0 -1 1,1 4 7 13 18 26 35 45,
 A266813,0,recurrence,proven,1 0 1 0 -1 0 -1 1,0 0 2 3 7 10 14 19,
 A266814,0,constant,,,,-sqrt(2)*arctan(sqrt(2)/5)+pi*sqrt(2)/4
@@ -189,9 +323,33 @@ A266819,0,series,,0 1 0 5000,,"product(n=1,(1+x^n)*(1+2*x^n))"
 A266820,0,series,,0 1 0 5000,,"product(n=1,(1+2*x^n)*(1+3*x^n))"
 A266821,0,series,,0 1 0 10000,,"product(n=1,(1+3*x^n)/(1-x^n))"
 A266822,0,series,,0 1 0 5000,,"product(n=1,(1+x^n)*(1+3*x^n))"
+A266837,0,automaton,,1d 67 triangle,,
+A266838,0,automaton,,1d 67 row_bin,,
+A266839,0,automaton,,1d 67 row_dec,,
+A266840,0,automaton,,1d 69 triangle,,
+A266841,0,automaton,,1d 69 row_bin,,
+A266842,0,automaton,,1d 69 row_dec,,
+A266843,0,automaton,,1d 70 triangle,,
+A266844,0,automaton,,1d 70 row_bin,,
+A266846,0,automaton,,1d 70 row_dec,,
+A266848,0,automaton,,1d 71 triangle,,
+A266849,0,automaton,,1d 71 row_bin,,
+A266850,0,automaton,,1d 71 row_dec,,
 A266857,0,series,,0 1 0 5000,,"product(n=1,(1+3*x^n)^n)"
+A266872,0,automaton,,1d 77 row_bin,,
+A266873,0,automaton,,1d 77 row_dec,,
 A266883,0,recurrence,proven,1 2 -2 -1 1,1 4 6 15 19,
 A266891,0,series,,0 1 0 10000,,"product(n=1,(1+n*x^n)^n)"
+A266892,0,automaton,,1d 75 triangle,,
+A266893,0,automaton,,1d 75 row_bin,,
+A266894,0,automaton,,1d 75 row_dec,,
+A266895,0,automaton,,1d 75 mid,,
+A266896,0,automaton,,1d 75 mid_bin,,
+A266897,0,automaton,,1d 75 mid_dec,,
+A266898,0,automaton,,1d 75 on,,
+A266899,0,automaton,,1d 75 sum_on,,
+A266900,0,automaton,,1d 75 off,,
+A266901,0,automaton,,1d 75 sum_off,,
 A266926,0,formula,,20,0 1 10,110*(10^(3*2^(n-3))-1)/999
 A266941,0,series,,0 1 0 6086,,"product(n=1,1/(1-n*x^n)^n)"
 A266942,0,series,,0 1 0 2000,,"product(n=1,((1+n*x^n)/(1-n*x^n))^n)"
@@ -205,4 +363,14 @@ A266959,1,recurrence,proven,12 -21 10,1 12 103 1004,
 A266964,0,series,,0 1 0 10000,,"product(n=1,(1-n*x^n)^n)"
 A266971,0,series,,0 1 0 6224,,"product(n=1,1/(1+n*x^n)^n)"
 A266973,0,recurrence,proven,0 0 0 1,1 4 16 13,
+A266974,0,automaton,,1d 78 triangle,,
+A266975,0,automaton,,1d 78 row_bin,,
+A266976,0,automaton,,1d 78 row_dec,,
 A266977,0,recurrence,proven,1 1 -1,1 2 3 3,
+A266978,0,automaton,,1d 79 triangle,,
+A266979,0,automaton,,1d 79 row_bin,,
+A266980,0,automaton,,1d 79 row_dec,,
+A266981,0,automaton,,1d 79 on,,
+A266982,0,automaton,,1d 81 triangle,,
+A266983,0,automaton,,1d 81 row_bin,,
+A266984,0,automaton,,1d 81 row_dec,,

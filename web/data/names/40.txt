@@ -21,7 +21,11 @@ A400144 The sum of divisors d of n such that gcid(d, n/d) is a square, where gci
 A400145 The sum of divisors d of n such that gcid(d, n/d) is odd, where gcid is the greatest common infinitary divisor.
 A400146 The sum of divisors d of n such that gcid(d, n/d) is a power of 2, where gcid is the greatest common infinitary divisor.
 A400150 a(n) = |2*a(n-1) - a(n-2) - 2|, with a(0) = 0 and a(1) = 1.
+A400173 Dirichlet convolution of the arithmetic derivative with Liouville's lambda.
+A400175 Array read by ascending antidiagonals: A(n,k) = n! * [x^n] ((1 + k*x)/(1 - k*x))^(1/k), with 1 <= k <= n.
 A400197 The union of the squares (A000290) and the integer 2.
+A400210 a(n) = sigma(n) - tau(m) where m is the largest odd divisor of positive integer n, sigma = A000203 and tau = A000005.
+A400215 Triangular array read by rows: Coefficients of x^(2*k) in polynomials J(n,x) = 2*(-1)^(n+1) + 2 + Sum_{k=1..n} binomial(k+n-1,2*k-1)*(n/k)*x^(2*k).
 A400221 Number of divisors of 3360^n.
 A400223 Decimal expansion of -Sum_{k>=1} (-1)^k / ((2*k-1)!)^2.
 A400226 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n-k,k) * a(n-k).
@@ -52,6 +56,8 @@ A400315 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)) / (1 - x)^2, with A(0) = 1.
 A400316 G.f. A(x) satisfies A(x) = (1 + x)^2 * A(x^4 * (1 + x)), with A(0) = 1.
 A400318 G.f. A(x) satisfies A(x) = (1 + x)^3 * A(x^4 * (1 + x)), with A(0) = 1.
 A400319 G.f. A(x) satisfies A(x) = (1 + x)^4 * A(x^4 * (1 + x)), with A(0) = 1.
+A400322 Square array A(n,k), n >= 0, k >= 1, read by antidiagonals: A(n,k) is the number of nonnegative integer solutions to x + y + kz + kw = n.
+A400324 Irregular triangle read by rows, where row n gives the lengths of consecutive same species move blocks in the solution of the Frogs and Toads interchange puzzle with n frogs and n toads.
 A400328 Decimal expansion of the log-sine integral S_3.
 A400334 Decimal expansion of (3/2)*exp(-6^(1/3)).
 A400337 G.f.: 1/G(-x), where G(x) is g.f. for A225543.
@@ -64,6 +70,7 @@ A400358 Decimal expansion of (3 - sqrt(6))/2.
 A400359 Decimal expansion of 9 - 5*sqrt(3) - 7*sqrt(6)/2 + 6*sqrt(2).
 A400360 Expansion of Product_{k>=1} (1+x^k) * (1+x^(2*k)) / (1-x^(2*k))^3.
 A400372 Expansion of Product_{k>=0} (1 + Sum_{j>=0} x^(3^(k+j))).
+A400373 Number of numbers k < n not dividing n such that gcd(n,k) is divisible by a square > 1.
 A400376 Expansion of e.g.f. 1/(1 + log(1 - x) * sin(x)).
 A400377 Expansion of e.g.f. 1/(1 + log(1 - x) * cos(x)).
 A400392 a(n) = Sum_{d|n} gcud(d, n/d), where gcud is the greatest common unitary divisor.
@@ -96,9 +103,13 @@ A400495 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^2))^2.
 A400496 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^3))^2.
 A400497 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^4))^2.
 A400498 G.f. A(x) satisfies A(x) = 1/(1 - x * A(x^5))^2.
+A400505 Array A(n,k), n >= 2, k >= 2, read by antidiagonals: number of unit squares in the k^n cubic grid.
+A400507 Square array A(n,k) = k*(k+2)^(n-1), n >= 1, k >= 1, read by antidiagonals.
 A400508 Decimal expansion of 7*zeta(3) - Pi^2*log(2).
 A400512 Expansion of g.f. x*(1-x)/((1-4*x)*(1-5*x-5*x^2)).
 A400515 a(n) = (16^n + 3*4^n - 4*7^n)/12.
+A400524 The exponent of the highest power of 2 dividing the number following the n-th squarefree number.
+A400525 The exponent of the highest power of 2 dividing the number preceding the n-th squarefree number.
 A400527 E.g.f. A(x) satisfies A(x) = exp(x*A(x^2)^2).
 A400528 E.g.f. A(x) satisfies A(x) = exp(x*A(x^3)^2).
 A400529 E.g.f. A(x) satisfies A(x) = exp(2*x*A(x^2)).
@@ -118,9 +129,11 @@ A400555 E.g.f. A(x) satisfies A(x) = 1/( 1 - x^3*exp( x*( exp(A(x)-1)-1 ) ) ).
 A400556 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x^2*( exp(A(x)-1)-1 ) ) ).
 A400557 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x^3*( exp(A(x)-1)-1 ) ) ).
 A400561 a(n) is the maximum numbers of regions (both closed or open) outside a strictly convex n-polygon, delimited by the n edges and the n*(n-3)/2 diagonals of the polygon itself, where all these elements (edges and diagonals) are extended to infinity as straight lines.
+A400571 Array A(n,k) read by antidiagonals, where A(n,k) is the surface area of an n-dimensional hyperrectangle obtained from the unit n-cube by adding k unit layers, one dimension at a time, maximizing the surface area at each step.
 A400575 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n,n-k-1) * n^k.
 A400576 a(n) = (1/n) * Sum_{k=0..n-1} binomial(n+k-1,k) * binomial(n^2,n-k-1).
 A400577 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n-1,k) * k! * a(k).
+A400584 Irregular triangle read by rows: T(n,k) is the number of labelings of the internal vertices of the complete plane binary tree of depth n by + or min, with every leaf equal to 1, that evaluate to k at the root (n >= 1, 1 <= k <= 2^n).
 A400589 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x*A(x))).
 A400590 E.g.f. A(x) satisfies A(x) = 1/(1 - x*A(x)^(x*A(x)^2)).
 A400591 E.g.f. A(x) satisfies A(x) = 1/( 1 - x*exp( x*A(x)*( exp(A(x)-1)-1 ) ) ).
@@ -141,6 +154,10 @@ A400652 a(0) = 1; a(n) = a(n-1)*a(floor(n/2)) + n for n >= 1.
 A400661 a(0) = 1; a(n) = Sum_{k=1..n} (-1)^(k+1) * binomial(3*n-2*k,k) * (n-k+1)^k * a(n-k).
 A400662 a(0) = 1; a(n) = Sum_{k=1..n} (-1)^(k+1) * binomial(4*n-3*k,k) * (n-k+1)^k * a(n-k).
 A400664 Expansion of g.f. ((3 - z)/(z^2 - 6*z + 1)^(3/2) - 1/(z - 1)^2) / 2.
+A400671 Triangle read by rows: T(n, k) = n + binomial(k, 2).
+A400694 a(n) = mu(n^2 + 2).
+A400695 a(n) = mu(n^2 + 3).
+A400698 a(n) = Sum_{k=0..n} mu(k^2 + 1).
 A400699 Start with a set of three adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
 A400700 Start with a set of four adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
 A400701 Start with a set of five adjacent collinear points in a hexagonal lattice. Every iteration, add to the set the points in the lattice which are adjacent to at least two points already in the set. This sequence gives the number of points in the set after n iterations.
@@ -154,8 +171,11 @@ A400750 G.f. A(x) satisfies: A(x) = 1 + x * A(x/(1 - x)) / (1 - 2*x)^2.
 A400751 G.f. A(x) satisfies: A(x) = 1 + x * A(x/(1 - x)^2) / (1 - 2*x)^2.
 A400753 Row sums of the Riordan array (1/(1-3*x), x/(1-3*x)^3).
 A400754 Row sums of the Riordan array (1/(1-3*x)^2, x/(1-3*x)^3).
+A400755 Triangle read by rows: T(n,k) = denominator(n/(n + k)), with 1 <= k <= n.
 A400759 Hexadecimal expansion of the square root of 3.
 A400762 Sum of 3^min(L,R) over all ternary words of length n, where L and R are the lengths of the initial and terminal maximal runs of equal symbols.
+A400769 a(n) = mu(n^2 + n + 1).
+A400770 a(n) = Sum_{k=0..n} mu(k^2 + k + 1).
 A400796 a(n) = (n^2 + 4*Legendre(n,5))/5.
 A400797 a(n) = A400796(n) mod 5.
 A400810 Size of Type C megastars of star triples in the Spectre aperiodic monotile tiling.
@@ -169,16 +189,27 @@ A400871 The number of ordered pairs of exponential divisors (d_1, d_2) of n^2 su
 A400872 The total number of exponential divisors of the exponential divisors of n.
 A400873 The total sum of exponential divisors of the exponential divisors of n.
 A400874 The total sum of infinitary divisors of the infinitary divisors of n.
+A400875 Array read by ascending antidiagonals: A(n,k) = numerator((n^2 - 2*n*k - k^2)/(n^2 + k^2)), with k > 0.
+A400876 Array read by ascending antidiagonals: A(n,k) = denominator((n^2 - 2*n*k - k^2)/(n^2 + k^2)), with k > 0.
+A400885 Table read by descending antidiagonals: T(n, k) = (tau(n)-k)/gcd(tau(n)-k, k*n-sigma(n)), n>=2, k>=0.
+A400886 Table read by descending antidiagonals: T(n, k) = (k*n-sigma(n))/gcd(tau(n)-k, k*n-sigma(n)), n>=2, k>=0.
+A400916 Array A(n,k) read by antidiagonals: number of unit n-cubes added in the k-th shell by expanding an n-cube by one unit in every coordinate direction per step.
+A400928 Array read by ascending antidiagonals: A(n,k) = Sum_{m=0..n} binomial(n,m)^k, with k >= 0.
 A400936 Product of the distinct entries in the central row and column of the (2*n + 1) X (2*n + 1) square spiral.
 A400937 Squares visited by knight moves on a diagonally numbered Q1 board and always taking the available unvisited square with the shortest distance to the bisecting line of Q1. In the case of a tie, first squares with the larger row index are preferred, second the square with larger column index is preferred. Starting square is labeled 1.
+A400954 Triangle read by rows: T(n,k) is the number of distinct ways to get the minimum runtime for k threads to complete n tasks, where time(n_i) = 2^(i-1), with 1 <= i <= n.
+A400955 Triangle read by rows: T(n,k) is the minimum runtime for k threads to complete n tasks, where time(n_i) = 2^(i-1), with 1 <= i <= n.
 A400963 Decimal expansion of the real solution to x^5 - 5*x^4 - 10*x^3 - 10*x^2 - 5*x - 1 = 0.
 A400967 a(n) is the number of boundary lattice points minus the number of interior lattice points of the regular tetrahedron with vertices (0,0,0), (n,n,0), (n,0,n) and (0,n,n).
 A400968 a(n) is the number of boundary lattice points minus the number of interior lattice points of the octahedron |x| + |y| + |z| <= n.
+A400987 Triangle read by rows: T(n,k) = Sum_{j=0..k} C(k,j)*(-1)^(k-j)*Stirling2(n+j,j) for n >= 0, 0 <= k <= 2*n.
+A400988 Triangle read by rows: T(n, k) = n! * [x^(n-k)] Laguerre(n, -x, -x).
 A400991 G.f. A(x) satisfies: A(x) = 1 + x * A(3*x/(1 + x)) / (1 + x).
 A400992 G.f. A(x) satisfies: A(x) = 1 + x * A(4*x/(1 + x)) / (1 + x).
 A400996 Number of fixed point free involutions in S_{2n} (or perfect matchings on [2n]) which avoid the patterns {123, 231, 321}.
 A401016 Period 4: repeat [1, 3, 2, 4].
 A401027 Decimal expansion of 3*Pi^2/(16*G), where G = A006752.
+A401030 Triangle read by rows: T(n,0) = T(n,n) = 1, and T(n,k) = NAND(T(n-1,k-1), T(n-1,k)) for 0 < k < n, where NAND is the Boolean logic gate.
 A401038 a(1)=2, a(n)=(a(n-1)+prime(n))*prime(n) for n > 1.
 A401048 a(n) = 1 + Sum_{k=1..n} k! * a(n-k).
 A401049 Period 4: repeat [1, 4, 3, 2].
@@ -190,7 +221,9 @@ A401086 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of 
 A401087 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of n such that d_1 * d_2 is a multiple of n.
 A401088 The number of exponentially odd divisors d of n such that n/d is a square.
 A401100 a(0) = 1, thereafter a(n+1) = ceiling(5*a(n)/2).
+A401120 Array A(n,k), n >= 1, k >= 2, read by antidiagonals: number of edges in the k^n cubic grid.
 A401132 Decimal expansion of Gamma(1/4)/Gamma(3/4).
+A401136 Square array read by antidiagonals downwards: T(n,k) = (Product_{j=1..n-1} prime(j))*prime(n)^k - 1 for n, k >= 1.
 A401139 Period 6: repeat [1, 6, 5, 4, 3, 2].
 A401142 The number of ordered pairs of exponentially odd divisors (d_1, d_2) of n such that n is an exponentially odd divisor of d_1 * d_2.
 A401151 Decimal expansion of Sum_{p prime} log(p) / (p^2 + 1).
@@ -204,6 +237,7 @@ A401286 Number of nonempty convex vertex sets in the n X n white bishop graph.
 A401287 Number of nonempty convex vertex sets in the n-antiprism graph.
 A401294 Hexadecimal expansion of the tribonacci constant A058265.
 A401302 Completely multiplicative with a(p) = Phi_p(p) = (p^p-1)/(p-1) for prime p.
+A401307 Triangle read by rows: T(n, k) = (2*n - k)! * [x^(n-k)] Laguerre(2*n - k, -x, -x).
 A401313 Generalized hyperdodecahedral numbers: k*(261*k^3 - 504*k^2 + 283*k - 38)/2, k = 0, +-1, +-2, +-3, ...
 A401319 Number of fixed point free involutions in S_{2n} (or perfect matchings on [2n]) which avoid the patterns {123, 132, 213, 321}.
 A401322 a(0) = 1; a(n) = Sum_{k=1..n} k^4 * a(n-k).
@@ -220,6 +254,8 @@ A401346 Decimal expansion of (Pi^5/32)*Product_{j=1..4} csc(Pi*exp(j*i*Pi/5)/2),
 A401347 Decimal expansion of Product_{k>0} 1/(1 - (2*k)^(-12)).
 A401353 Period 6: repeat [1, 5, 3, 6, 2, 4].
 A401355 Denominators of convergents to log_2(9).
+A401367 Array A(n,k), n >= 1, k >= 2, read by descending antidiagonals: number of pairs of adjacent edges in the k^n cubic grid.
+A401397 Triangle read by rows: T(n,k) is the number of decimal strings of length n with k indispensable digits, with 0 <= k <= n.
 A401407 a(n) = lambda(n)*chi_{-4}(n) = A008836(n)*A101455(n).
 A401421 The sum of coreful divisors of n (A284318) that are cubefree (A004709).
 A401422 The number of terms in A138302 that divide the smallest coreful infinitary divisor of n.
@@ -228,11 +264,18 @@ A401424 The sum of coreful divisors of the smallest coreful infinitary divisor o
 A401425 The largest infinitary divisor of n whose number of divisors is a power of 2.
 A401426 The sum of infinitary divisors of n that are numbers whose number of divisors is a power of 2.
 A401430 Expansion of g.f. Phi^8, where Phi = g.f. for A028930.
+A401436 Square array A(n,k), n >= 0, k >= 1, read by descending antidiagonals: A(n,k) is the number of nonnegative integer solutions to x + y + k*z = n.
+A401440 Square array A(n,k) = n + 1 + k*binomial(n+1,3), n >= 0, k >= 0, read by antidiagonals: A(n,k) is the sum of row n of the generalized Rascal triangle with entries 1 + k*m*(n-m).
 A401474 Expansion of g.f. Phi^7*F, where Phi = g.f. for A028930 and F = g.f. for A028959.
+A401501 Triangle read by rows: T(n, k) is the number of partitions of the set {1, 2,..., 2*n-k} into n-k nonempty lists, such that the smallest element of each list is not in the initial position. The lists themselves are unordered.
+A401502 Triangle read by rows: T(n, k) is the number of partitions of the set {1, 2, ..., n+k} into k nonempty lists, such that the smallest element of each list is not in the initial position. The lists themselves are unordered.
+A401503 Triangle of coefficients of the Genocchi-Seidel polynomials, read by rows.
+A401504 Triangle of coefficients of the companion Genocchi-Seidel polynomials, read by rows.
 A401519 Expansion of g.f. Phi^4*F^4, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A401523 The first positive real value of sqrt(j^2 + k^2 - 2*j*k*cos(j-k)) - sqrt(2*k*(k+1)*(1-cos(1)) + 1) - sqrt(2*j*(j+1)*(1-cos(1)) + 1), where j, k are nonnegative integers with k as small as possible and j < k.
 A401537 Number of spanning trees of the 3 X n Klein bottle grid graph using exactly 1 twist edge.
 A401544 Numbers k such that the alternating group A_k does not contain an element of order k.
+A401545 Square array A(n,k), n >= 1, k >= 0, read by antidiagonals downwards: A(n,k) = n + Sum_{j=0..k-1} tau(A(n,j)).
 A401561 G.f. A(x) satisfies: A(x) = x + x * A(A(x)) / (1 - x).
 A401562 G.f. A(x) satisfies: A(x) = x + A(A(x^2)) + A(A(x^3)) + A(A(x^4)) + ...
 A401563 E.g.f. A(x) satisfies: A(x) = x * exp( A(x) + A(x^2)/2! + A(x^3)/3! + A(x^4)/4! + ... ).
@@ -266,6 +309,7 @@ A401660 a(0) = 1; a(n) = Sum_{k=1..n} binomial(4*n+k-1,k) * a(n-k).
 A401661 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n+k-1,k)^2 * a(k).
 A401662 a(0) = 1; a(n) = Sum_{k=0..n-1} binomial(n+k-1,k) * a(k).
 A401664 Numerators of convergents to log_2(9).
+A401672 Triangle read by rows: T(n,k) = n^2 + k^2 + n*k + n + k, 1 <= k <= n.
 A401677 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(n+k,k) * a(n-k).
 A401678 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(2*n+k,k) * a(n-k).
 A401679 a(0) = 1; a(n) = Sum_{k=1..n} 2^(k-1) * binomial(3*n+k,k) * a(n-k).
@@ -273,18 +317,25 @@ A401681 a(0) = 1; a(n) = Sum_{k=1..n} binomial(2*n,k) * a(n-k).
 A401682 a(0) = 1; a(n) = Sum_{k=1..n} binomial(3*n,k) * a(n-k).
 A401683 a(0) = 1; a(n) = Sum_{k=1..n} binomial(4*n,k) * a(n-k).
 A401684 Number of lattice points on the complete edge skeleton of a stella octangula.
+A401685 Triangle read by rows: T(n, k) = (n + 1)*2^k, with k = 0..n.
 A401689 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)^2) / (1 - x), with A(0) = 1.
 A401690 G.f. A(x) satisfies A(x) = A(x^4/(1 - x)^3) / (1 - x), with A(0) = 1.
 A401696 Number of unordered factorizations of n into its distinct and pairwise infinitarily coprime infinitary prime power divisors.
 A401699 Number of unordered factorizations of n into its distinct infinitary prime power divisors.
 A401723 Multiplicative with a(p^e) = (e*p)^e.
+A401760 Array A(n,k), n >= 3, k >= 2, read by antidiagonals: number of unit cubes in the k^n cubic grid.
 A401764 Decimal expansion of the positive real root of x^(x+1) = x^2 + 1.
+A401792 Array read by antidiagonals: T(m,n) is the number of nonempty convex vertex sets in the m X n king graph.
 A401793 Number of nonempty convex vertex sets in the n X n king graph.
 A401794 Number of nonempty convex vertex sets in the n X n queen graph.
+A401798 Triangle read by rows: T(n,k) is the number of nonempty convex vertex sets in the Johnson graph J(n, k).
 A401799 Number of nonempty convex vertex sets in the n-tetrahedral (Johnson) graph.
 A401809 Records of A401756.
 A401810 Indices of records of A401756.
+A401811 Array read by ascending antidiagonals: T(n, k) is the coefficient of x^n in (1 - ((1 - (2^k + 1)*x) / (1 + (2^k - 1)*x))^(2^(-k))) / (2*x) for n >= 0, k >= 1.
 A401816 Expansion of T_8(q)/(q;q)_inf = 105*E_2(q)^4 - 420*E_2(q)^2*E_4(q) + 448*E_2(q)*E_6(q) - 132*E_4(q)^2, where T_8(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^8*q^(k*(3*k+1)/2).
+A401822 Triangle read by rows: T(n,k) is the number of parking permutations avoiding the pattern 321 with lucky set {1,2,...,k}.
+A401823 Triangle read by rows: T(n,k) is the number of parking permutations avoiding the pattern 312 with lucky set {1,2,...,k}.
 A401835 Number of different amounts that can be paid with exactly n euro coins (1, 2, 5, 10, 20, 50 cents, 1 and 2 euros).
 A401843 Number of integers k where n^2 < k < (n+1)^2 such that the period of the continued fraction of the square root of k is an odd number.
 A401844 Number of integers k where n^2 < k < (n+1)^2 such that the period of the continued fraction of the square root of k is an even number.
@@ -292,6 +343,9 @@ A401853 E.g.f.: BesselI(0, x*(2-x)/(1-x)).
 A401865 a(n) = Sum_{d|n} floor(sqrt(d-1)).
 A401866 a(n) = Sum_{d|n} d * floor(sqrt(d-1)).
 A401867 Number of minimum independent dominating sets in the n-prism graph.
+A401869 Array read by antidiagonals: A(n,r) = Sum_{j=0..n} binomial(n,j)^r*binomial(n+j,j)^r.
+A401870 Triangle read by rows: T(n,k) is the number of maximal cliques in the Johnson graph J(n,k).
+A401871 Triangle read by rows: T(n,k) is the number of cliques in the Johnson graph J(n,k).
 A401876 Number of induced cubes in the Kneser graph KG(n,2).
 A401882 Rational part of x(n), where x(1) = 1, x(2) = 2 and x(n) = x(n-1) + sqrt(6)*x(n-2).
 A401883 Coefficient of sqrt(6) in x(n), where x(1) = 1, x(2) = 2 and x(n) = x(n-1) + sqrt(6)*x(n-2).
@@ -299,12 +353,14 @@ A401885 Decimal expansion of the area of the pentagon egg constructed from a reg
 A401890 Decimal expansion of 5/4 + A065442/2.
 A401891 Decimal expansion of Sum_{k>=0} 1/(2^k + 2).
 A401892 Decimal expansion of 5/4 + A065442/2 + Sum_{k>=1} 1/(2^k + 1).
+A401919 a(n) = A276085(n) mod A007947(n), where A276085 is fully additive with a(p) = p#/p, and A007947 is squarefree kernel (rad).
 A401939 Decimal expansion of the fixed point of the cosine function when the angle is measured in gradians.
 A401941 Largest m such that one defective in an m-item set and one in a disjoint 7-item set can always be identified in at most n adaptive tests, each returning the number of defectives in a selected subset (0 if no positive m is feasible).
 A401942 Largest m such that one defective in an m-item set and one in a disjoint 8-item set can always be identified in at most n adaptive tests, each returning the number of defectives in a selected subset (0 if no positive m is feasible).
 A401953 Number of words of length 4*n over the alphabet [4] such that c(2) = c(3) = c(4), any prefix satisfies c(1) >= c(2), c(1) >= c(3), c(2) >= c(4), c(3) >= c(4), and (c(1) - c(4)) <= 2. Here c(i) is the number of occurrences of the letter i.
 A401964 a(n) with a(1) = 1, a(2*n) = a(2*n-1) + (2*n+1) and a(2*n+1) = a(2*n) - (n+1).
 A401976 Decimal expansion of (4/3)*(L(2) + L'(2)) + L'(1/2)/24, where L(s) = xi'(s)/xi(s) and xi is the Riemann xi function.
+A401977 Triangle read by rows: T(0,0) = 2; for n >= 1, T(n,0) = 1, T(n,n) = (-1)^n*prime(n+1), and T(n,k) = T(n-1,k-1) + T(n-1,k) for 0 < k < n.
 A401989 Number of spanning trees of the 3 X n Klein bottle grid graph using exactly 2 twist edges.
 A402011 Decimal expansion of log(2*Pi) + gamma, where gamma = A001620.
 A402012 Decimal expansion of L'(1,chi_{-3})/L(1,chi_{-3}), where chi_{-3} is the Dirichlet character kronecker(-3,.).
@@ -343,10 +399,15 @@ A402092 Decimal expansion of tan(3), negated.
 A402093 Decimal expansion of tan(4).
 A402094 Decimal expansion of tan(5), negated.
 A402095 Decimal expansion of tan(6), negated.
+A402113 Array A(n,k), n >= 1, k >= 1, read by antidiagonals: number of distinct intersection points formed by n longitudinal great circles and k latitudinal circles on a sphere.
 A402119 Decimal expansion of Sum_{k >= 1} coth(Pi*k)/k^11 = (1453/425675250)*Pi^11.
 A402154 Decimal expansion of sqrt((17 - sqrt(145))/3).
 A402156 Decimal expansion of 1/(2*(1 - arccos((1 - r)/2)/Pi)), where r = A357471.
+A402180 a(n) = binomial(bigomega(n) + omega(n), omega(n)) - tau(n), where bigomega = A001222, omega = A001221, and tau = A000005.
+A402184 a(n) = Sum_{d|n} d^(1 - mu(d)^2).
+A402207 a(n) = 4*sigma(n) - n*tau(n).
 A402225 Generalized polyoctahedral numbers: k^2*(3*k^2 - 4*k + 2), k = 0, +-1, +-2, +-3, ...
+A402233 Triangle T(n,k) read by rows: Weighted count of pairs of binary necklaces of length n, one containing k black beads and the other n-k black beads, with relatively prime repetition counts. Each pair contributes the reciprocal of the product of its repetition counts.
 A402239 Number of divisors d of n such that gcd(d, n/d) is a cube.
 A402243 Sum of divisors of n that are terms in A252895.
 A402244 Largest divisor of n that is a term in A252895.
@@ -363,6 +424,11 @@ A402260 a(n) = 1 + Sum_{k=1..n} binomial(n+k,k) * a(n-k).
 A402261 a(n) = 1 + Sum_{k=1..n} binomial(n+k-1,k) * a(n-k).
 A402270 Decimal expansion of Sum_{p prime} log(p) / (p^3 + 1).
 A402271 Decimal expansion of Sum_{p prime} log(p) / (p^4 + 1).
+A402279 Triangle read by rows: T(n,k) is the number of ways to hang out n pairs of socks on a washing line with exactly k pairs matching (the two socks of the same pair are side by side).
+A402280 Irregular triangle read by rows: T(n,k) = k!*Sum_{j=0..k}(-1)^j*binomial(n,j)*A354794(n-j+1, k-j+1), for 0 <= k <= floor(n/2).
+A402283 a(n) is the number of positive integers m, such that n == sigma(n) (mod m).
+A402331 A(n,k) is the total number of k-tuples of Dyck paths of semilength n summed over all sets of paths that touch the x-axis at the same points; square array A(n,k), n>=0, k>=0, read by antidiagonals.
+A402332 Triangle read by rows: T(n,k) = number of standard shifted Young tableaux with k rows containing n, n-1, ..., n-k+1 entries.
 A402333 a(n) = 1 + Sum_{k=1..n} binomial(n+3,k) * a(n-k).
 A402334 a(n) = 1 + Sum_{k=1..n} binomial(n+4,k) * a(n-k).
 A402342 Decimal expansion of Sum_{k>=0} 1/(2^(2^(2*k+1)) - 1).
@@ -370,6 +436,7 @@ A402343 Decimal expansion of Sum_{k>=0} 1/(2^(2^(2*k)) - 1).
 A402344 Numbers k such that 10*k+6 or 10*k+4 is the square of a number ending in 4 or 8, respectively.
 A402346 a(1) = 1; for n > 1: if a(n-1) is even, a(n) = a(n-1)/2 else a(n) = a(n-1) + prime(n).
 A402350 The minimum number of trapezoids into which a regular n-gon can be divided.
+A402379 a(n) = Sum_{d|n} d^(1 - mu(n/d)^2).
 A402380 a(n) = 1 + Sum_{k=1..n} binomial(k+2,k) * a(n-k).
 A402381 a(n) = 1 + Sum_{k=1..n} binomial(k+3,k) * a(n-k).
 A402382 a(n) = 1 + Sum_{k=1..n} binomial(k+4,k) * a(n-k).
@@ -398,9 +465,11 @@ A402480 G.f.: Sum_{k>=1} x^(k*(k+1)) * Product_{j=1..3*k} (1 + x^j).
 A402481 G.f.: Sum_{k>=1} x^(k*(k+1)) * Product_{j=1..2*k} (1 + x^j).
 A402482 G.f.: Sum_{k>=1} x^(k*(k+1)) / Product_{j=1..4*k} (1 - x^j).
 A402483 G.f.: Sum_{k>=1} x^(k*(k+1)) / Product_{j=1..3*k} (1 - x^j).
+A402520 Array read by antidiagonals: T(m,n) is the number of minimal hull sets in the grid graph P_m X P_n.
 A402521 Number of minimal hull sets in the n X n grid graph.
 A402532 Decimal expansion of 1 + sqrt(2) + sqrt(2 + 2*sqrt(2)).
 A402535 Decimal expansion of (1/3) * Product_{p prime >= 5} (1 - 2/p^2 + 1/p^3).
+A402536 Array A(n,k), n >= 2, k >= 2, read by antidiagonals: number of unit (n-1)-cubes in the k^n cubic grid.
 A402537 Numerators of coefficients of expansion of (1 - x)^(-1/(1 + log(1 - x))).
 A402538 Denominators of coefficients of expansion of (1 - x)^(-1/(1 + log(1 - x))).
 A402543 Decimal expansion of Sum_{k>=1} O(k-1)/(k+1)^2, where O(k) = A350669(k)/A350670(k) is the k-th odd harmonic number (or harmonic number of the second kind).
@@ -414,6 +483,8 @@ A402604 Number of distinct sums payable with exactly n Euro banknotes (5, 10, 20
 A402648 Decimal expansion of the optimal slope Λ in the spinless modular bootstrap bound Δ_1 <= c/Λ + o(c) on the lightest non-vacuum primary of a unitary, compact 2D CFT with no extra conserved currents.
 A402662 Decimal expansion of zeta'(0)/zeta(0) + gamma*(1 - gamma) - 2.
 A402663 a(n) = (n + 2) * Sum_{k=0..n} binomial(n, 2*k) * CatalanNumber(k).
+A402704 Number of numbers k < n not dividing n such that gcd(k,n) is squarefree.
+A402706 Sum of the numbers k < n not dividing n such that gcd(k,n) is squarefree.
 A402708 a(n) = 4*a(n-1) + 3*a(n-2) - 2*a(n-3) for n >= 3, starting with a(0) = 1, a(1) = 1, and a(2) = 7.
 A402729 Expansion of g.f. Phi^6*F^2, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A402730 Expansion of g.f. Phi^5*F^3, where Phi = g.f. for A028930 and F = g.f. for A028959.
@@ -424,6 +495,7 @@ A402755 Continued fraction expansion of Sum_{k>=0} 1/2^Fibonacci(2*k) (A403130).
 A402756 Expansion of g.f. Phi^2*F^6, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A402757 Expansion of g.f. Phi*F^7, where Phi = g.f. for A028930 and F = g.f. for A028959.
 A402758 Expansion of g.f. F^8, where F = g.f. for A028959.
+A402768 Sum of the numbers k in [1..n] such that gcd(n,k) is divisible by a square > 1.
 A402782 Decimal expansion of Sum_{k>=1} exp(-k) * sigma(k)/k, where sigma(k) = A000203(k) is the sum of divisors of k.
 A402847 Sum of the greatest common divisor of k and n that is a square for integers k from 1 to n.
 A402848 Sum of the greatest common divisor of k and n that is a cube for integers k from 1 to n.
@@ -434,6 +506,10 @@ A402852 Sum of the greatest common divisor of k and n that is cubefree for integ
 A402853 Sum of the greatest common divisor of k and n that is 3-smooth for integers k from 1 to n.
 A402854 Sum of the greatest common divisor of k and n that is 5-rough for integers k from 1 to n.
 A402868 Decimal expansion of the least x > 0 satisfying 6*sec(x) = x.
+A402916 a(n) = Sum_{d|n} d * (phi(d)-1).
+A402920 Square array read by descending antidiagonals: T(n,k) = (n^2 + 4*n + 4*k^2 + 4*k)/4 + n*k + ((-1)^n-1)/8.
+A402955 Number of numbers k < n not dividing n such that n/gcd(n,k) is squarefree.
+A402957 Number of numbers k < n not dividing n such that n/gcd(n,k) is divisible by a square > 1.
 A402958 Sum of the greatest square divisor of k that is a unitary divisor of n for integers k from 1 to n.
 A402959 Sum of the greatest cube divisor of k that is a unitary divisor of n for integers k from 1 to n.
 A402960 Sum of the greatest squarefree divisor of k that is a unitary divisor of n for integers k from 1 to n.
@@ -446,8 +522,12 @@ A402966 Sum of the greatest 5-rough divisor of k that is a unitary divisor of n 
 A402967 Sum of the greatest 3-smooth divisor of k that is a unitary divisor of n for integers k from 1 to n.
 A402978 Coefficients in the q-expansion of Product_{k>=1} (1 - q^k)^168.
 A402990 Number of distinct endpoints of the walks on the cubic lattice encoded by the n-digit base-4 numbers, where the digits 0, 1, 2, 3 mean turn left, right, up, down respectively.
+A402997 Sum of the numbers k in [1..n] such that n/gcd(n,k) is squarefree.
 A403003 Decimal expansion of 2/(3*(2^(1/3) - 1)).
+A403054 Number of numbers k < n not dividing n such that n/gcd(n,k) is prime.
+A403055 Sum of the numbers k in [1..n] such that n/gcd(n,k) is prime.
 A403063 Decimal expansion of Product_{p prime, p == 3 (mod 4)} p*(p-2)/((p-1)^2+1).
+A403065 Square array A(n,k) = binomial(n+1,2) + k*binomial(n+3,4), n >= 1, k >= 0, read by antidiagonals: A(n,k) is the sum of the internal entries in rows 2 through n+1 of the generalized Rascal triangle with entries 1 + k*m*(r-m).
 A403084 Expansion of Product_{k>=1} (1 - q^(11*k))/((1 - q^(11*k-10))*(1 - q^(11*k-1))).
 A403085 Expansion of Product_{k>=1} (1 - q^(11*k))/((1 - q^(11*k-9))*(1 - q^(11*k-2))).
 A403094 Expansion of Product_{k>=1} (1 - x^(2*k))*(1 - x^(3*k))/(1 - x^(6*k)).
@@ -458,6 +538,7 @@ A403129 Expansion of T_4(q)/(q;q)_inf = 3*E_2(q)^2 - 2*E_4(q), where T_4(q) = Su
 A403130 Decimal expansion of Sum_{k>=0} 1/2^Fibonacci(2*k).
 A403197 Expansion of T_6(q)/(q;q)_inf = 15*E_2(q)^3 - 30*E_2(q)*E_4(q) + 16*E_6(q), where T_6(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^6*q^(k*(3*k+1)/2).
 A403207 Expansion of Sum_{n>=0} q^(4*(2*n+1)) * Product_{j>=1} ((1 - q^(2*n+2*j))*(1 - q^(2*n+2*j+2)) / (1 - q^(2*n+2*j-1))^2).
+A403243 Square array A(n,q), n >= 1, q >= 1, read by antidiagonals n + q = s with n increasing (q decreasing): A(n,q) = Product_{i=1..n} (q^i + 1).
 A403250 a(0) = 0, a(1) = 1; for n >= 2, if n mod 4 = 0 then a(n) = a(n/4), and if n mod 4 != 0 then a(n) = a(floor(n/4)) + a(floor(n/4) + 1).
 A403251 a(0) = 0, a(1) = 1; for n >= 2, if n mod 5 = 0 then a(n) = a(n/5), and if n mod 5 != 0 then a(n) = a(floor(n/5)) + a(floor(n/5) + 1).
 A403284 Number of minimum resolving sets in the wheel graph with n spoke vertices.
@@ -465,6 +546,7 @@ A403299 Number of unordered pairs of distinct triples (a,b,c) in {0,...,n}^3 hav
 A403333 Sum over all spanning trees of the n-ladder graph P_n X K_2 of the total number of edges of the n tree paths joining the two ends of each rung.
 A403337 Expansion of T_10(q)/(q;q)_inf = 945*E_2(q)^5 - 6300*E_2(q)^3*E_4(q) + 10080*E_2(q)^2*E_6(q) - 5940*E_2(q)*E_4(q)^2 + 1216*E_4(q)*E_6(q), where T_10(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^10*q^(k*(3*k+1)/2).
 A403338 Expansion of T_12(q)/(q;q)_inf = 10395*E_2(q)^6 - 103950*E_2(q)^4*E_4(q) + 221760*E_2(q)^3*E_6(q) - 196020*E_2(q)^2*E_4(q)^2 + 80256*E_2(q)*E_4(q)*E_6(q) - 2712*E_4(q)^3 - 9728*E_6(q)^2, where T_12(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^12*q^(k*(3*k+1)/2).
+A403348 Triangle read by rows: T(n,k) = [x^n*y^k] x*y*c(x)*c(x*y*c(x)), 1 <= k <= n, where c(x) is the g.f. of the Catalan numbers A000108.
 A403352 Decimal expansion of Sum_{k>=2} floor(k/2) * zeta(k) / (k * 2^k).
 A403353 Decimal expansion of Sum_{k>=2} floor(k/2) * (-1)^k * zeta(k) / 2^k.
 A403354 Decimal expansion of Sum_{k>=2} floor(k/2) * zeta(k) / (k*2^(2*k)).
@@ -479,6 +561,7 @@ A403384 Expansion of U_10(q) = (385*E_2(q)^5 - 1540*E_2(q)^3*E_4(q) - 660*E_2(q)
 A403385 Expansion of U_12(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^13*q^(j*(j-1)/2))/(q;q)_inf^3.
 A403394 Expansion of U_14(q) = (Sum_{j>=1} (-1)^(j-1)*(2*j-1)^15*q^(j*(j-1)/2))/(q;q)_inf^3.
 A403396 Expansion of T_14(q)/(q;q)_inf, where T_14(q) = Sum_{k=-oo..oo} (-1)^k*(6*k+1)^14*q^(k*(3*k+1)/2).
+A403398 Triangle read by rows: T(n,k) is the coefficient of x^k in (2+x)^ceiling(n/2) * (1+2x)^floor(n/2) for 0 <= k <= n.
 A403415 Expansion of 1/B(q)^2, where B(q) = 2*E_2(q^2) - E_2(q) = 1 + 24*Sum_{k>=1} k*q^k/(1 + q^k).
 A403416 Expansion of E_2(q)/E_6(q).
 A403417 Expansion of E_2(q)^2/E_6(q).
@@ -525,6 +608,7 @@ A403474 Expansion of (Sum_{k>=0} binomial(5*k,k)^2 * x^k)^(1/5).
 A403475 Expansion of (Sum_{k>=0} binomial(2*k,k)^4 * x^k)^(1/8).
 A403481 a(n) = (2^n - 2)*(2^n - 1) + 1.
 A403490 Exponent of the highest power of 2 dividing the n-th Lucas number A000032(n).
+A403544 Triangle read by rows: T(n,k) = Sum_{j=0..min(k,n-k)} binomial(n,j), 0 <= k <= n; row sums give A323988.
 A403545 Expansion of (Sum_{k>=0} binomial(2*k,k)^5 * x^k)^(1/2).
 A403546 Expansion of (Sum_{k>=0} binomial(2*k,k)^6 * x^k)^(1/2).
 A403547 Expansion of (Sum_{k>=0} binomial(2*k,k)^7 * x^k)^(1/2).
@@ -545,6 +629,7 @@ A403668 Decimal expansion of 1/8 + A403667/4.
 A403716 Expansion of Product_{k>=1} 1/(((1 - x^(5*k-4))*(1 - x^(5*k-1)))^11*(1 - x^(5*k-3))*(1 - x^(5*k-2))).
 A403717 Expansion of Product_{k>=1} 1/(((1 - x^(5*k-3))*(1 - x^(5*k-2)))^11*(1 - x^(5*k-4))*(1 - x^(5*k-1))).
 A403718 Expansion of Product_{k>=1} (1 - x^(5*k))*(1 - x^(5*k-4))*(1 - x^(5*k-1))/((1 - x^(5*k-3))*(1 - x^(5*k-2)))^2.
+A403756 a(n) = phi(2*n+1)/2^omega(2*n+1).
 A403758 Decimal expansion of the probability that the conic through five points chosen independently and uniformly at random in the unit square is an ellipse.
 A403793 Decimal expansion of perimeter variance of uniform random triangles in a unit disk.
 A403816 Decimal expansion of 1/(4*sqrt(e)).

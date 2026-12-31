@@ -8,6 +8,7 @@ A388047,0,formula,,10000,,"sum(k=0,n,3^k*binomial(n,k)*binomial(n+1,k))"
 A388048,0,formula,,10000,,"sum(k=0,n,3^k*binomial(n,k)*binomial(2*n+1,k))"
 A388049,0,formula,,10000,,"sum(k=0,n,3^k*binomial(n,k)*binomial(3*n+1,k))"
 A388050,0,formula,,10000,,"sum(k=0,n,3^k*binomial(n,k)*binomial(4*n+1,k))"
+A388052,0,triangle,,down 0 0 7000000,,"sum(j=0,n,binomial(n,j)*binomial(k*n+j+1,n))"
 A388053,0,formula,,7000,,"sum(k=0,n,2^k*binomial(n,k)*binomial(n^2+1,k))"
 A388058,0,formula,,20000,1,256*(2*n+3)*(2*n+1)^3*(6*n^6+30*n^5+55*n^4+58*n^3+47*n^2+26*n+3)*((2*n-1)!)^4/((n+3)^2*(n+2)^4*(n+1)^4*n^4*((n-1)!)^8)
 A388060,0,formula,,10000,,"sum(k=0,n,4^k*binomial(n,k)*binomial(n+1,k))"
@@ -74,6 +75,7 @@ A388133,0,formula,,10000,,"sum(k=0,n,3^(n-k)*binomial(n,k)*binomial(2*n+1,k))"
 A388134,0,formula,,10000,,"sum(k=0,n,3^(n-k)*binomial(n,k)*binomial(3*n+1,k))"
 A388135,0,formula,,10000,,"sum(k=0,n,3^(n-k)*binomial(n,k)*binomial(4*n+1,k))"
 A388140,1,recurrence,proven,14 -56 64,6 108 1176,
+A388146,0,triangle,,down 0 1,,"sum(j=0,floor((n+1)/(k+1)),binomial(n+1-(k-1)*j,2*j))"
 A388147,1,constant,,,,(gamma+log(2*pi))/2
 A388148,1,constant,,,,cbrt((sqrt(2913)+54)/9)+cbrt((162-3*sqrt(2913))/27)-1
 A388150,0,constant,,,,Gamma(3/4)^14/sqrt(pi)^7
@@ -184,6 +186,7 @@ A388255,1,constant,,,,"1/4*exp(13*pi/24)*root(2,8)^3"
 A388256,1,constant,,,,"1/4*exp(7*pi/12)*root(2,4)"
 A388257,1,constant,,,,"1/4*exp(5*pi/8)*root(2,8)"
 A388259,1,constant,,,,-gamma^2/2-1/6*pi^2/4+log(2*pi)^2/2-stieltjes(1)
+A388270,1,formula,,,,A000005(n)*A009194(n)
 A388307,1,constant,,,,1/4*exp(2*pi/3)
 A388308,1,constant,,,,"1/8*exp(17*pi/24)*root(2,8)^7"
 A388309,1,constant,,,,"1/8*exp(3*pi/4)*root(2,4)^3"
@@ -319,6 +322,7 @@ A388452,1,constant,,,,"exp(-pi/8)*root(2,16)^7/root(2-sqrt(2),4)"
 A388453,1,constant,,,,exp(-pi/12)*sqrt(2)
 A388454,0,constant,,,,"1/4*exp(pi/4)*root(2,4)^3"
 A388455,1,constant,,,,sqrt(4-2*sqrt(2))
+A388456,0,triangle,,rows 0 0 n 7000,,"sum(j=0,n,binomial(n,j)*sum(m=0,n-j,(stirling1((n-j+1),(m+1)))*((-1)^(j-(k-m))*stirling1(j,(k-m)))))"
 A388457,0,constant,,,,"1/2*exp(pi/24)*root(pi,4)^3*root(2,8)/Gamma(3/4)^3"
 A388458,1,constant,,,,"root(pi,4)^3/(root(2,8)*Gamma(3/4)^3)"
 A388459,1,constant,,,,"1/4*exp(pi/4)*root(pi,4)^3*root(2,8)^5/Gamma(3/4)^3"
@@ -408,6 +412,7 @@ A388543,0,constant,,,,1/e^9
 A388544,0,constant,,,,1/e^10
 A388545,0,constant,,,,1/pi^9
 A388546,0,constant,,,,1/pi^10
+A388547,1,triangle,,rows 0 1 n,,"sum(j=1,floor((n+1)/(k+1)),binomial(n+1-(k-1)*j,2*j))"
 A388550,1,constant,,,,"1/4*exp(pi/3)*root(pi,4)^3*root(2,4)/Gamma(3/4)^3"
 A388551,1,constant,,,,sqrt(2*(2+sqrt(5))/5)*exp(-pi/12)
 A388552,1,constant,,,,"2*root(2,8)^3*sqrt((2+sqrt(2))/pi)*exp(pi/8)*(1/4*Gamma(1/4))^2/pi"
@@ -559,6 +564,8 @@ A388706,1,constant,,,,sqrt(-1/2+1/sqrt(2))*exp(pi/2)/2
 A388707,1,constant,,,,"exp(pi/12)*root(2,4)^3"
 A388708,1,constant,,,,-32*sqrt((4+2*sqrt(5)+sqrt(3*(9+4*sqrt(5))))/5)*Gamma(7/12)*Gamma(2/3)/(-4*Gamma(3/4))^3
 A388709,0,constant,,,,"1/16*exp(5*pi/8)*root(2,8)^7"
+A388717,1,triangle,,rows 0 1 n,,"sum(j=1,floor((n+1)/(k+1)),j*binomial(n+1-(k-1)*j,2*j))"
+A388718,1,triangle,,rows 0 1 n,,"sum(j=0,floor((n+1)/(k+1)),binomial(n+1-(k-1)*j,2*j)-binomial(n+1-k*j,2*j))"
 A388725,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(2*n+3*k,k))"
 A388726,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(3*n+3*k,k))"
 A388727,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(2*n+4*k,k))"
@@ -567,6 +574,7 @@ A388729,0,formula,,10000,,"sum(k=0,n,binomial(n,k)*binomial(4*n+4*k,k))"
 A388730,0,series,,0 1 1 500,,reverse(x/((1+x)^3*(x+(1+x)^3)))
 A388731,0,series,,0 1 1 500,,reverse(x/((1+x)^2*(x+(1+x)^4)))
 A388732,0,series,,0 1 1 500,,reverse(x/((1+x)^4*(x+(1+x)^4)))
+A388733,1,triangle,,rows 1 1 n 3000000,,"n!*sum(j=k,n,1/j)"
 A388734,0,series,,0 1 0 1000,,"solve(A=1+x*A^2+x^2*(1-x)*A^3,1)"
 A388738,1,constant,,,,"sqrt(pi)^5*exp(pi/2)/(root(3,4)*Gamma(7/12)^5*Gamma(11/12)^5)"
 A388739,1,constant,,,,9/4*sqrt(pi)^5/Gamma(3/4)^10
@@ -618,6 +626,7 @@ A388784,0,constant,,,,exp(2*pi)/1024
 A388785,1,constant,,,,3/32*exp(pi/2)*pi^3*sqrt(2)/Gamma(3/4)^12
 A388786,1,constant,,,,27/1024*exp(pi)*pi^7/Gamma(3/4)^28
 A388787,0,constant,,,,1/64*exp(pi)*pi*Gamma(11/12)^9*Gamma(7/12)^9/Gamma(3/4)^22
+A388788,1,triangle,,down 1 1 700000,,"sum(j=0,k,binomial(k-1,j-1)*abs(stirling1(n,j)))"
 A388790,1,constant,,,,pi*Gamma(3/4)^2/Gamma(11/12)^3/Gamma(7/12)^3
 A388791,0,constant,,,,"2*root(2,4)*sqrt((2+sqrt(2))/pi)*exp(pi/8)*(1/4*Gamma(1/4))^2/pi"
 A388792,0,constant,,,,sqrt(2*(-1+sqrt(2)))*exp(5*pi/8)*(1/4*Gamma(1/4))^2/sqrt(pi)^3
@@ -778,4 +787,7 @@ A388963,0,constant,,,,"root(9512+6726*sqrt(2),4)*exp(-pi/8)*Gamma(1/4)^4*sin(pi/
 A388964,0,constant,,,,"32*root(2,4)*(1+sqrt(2))*exp(-pi/4)*(1/4*Gamma(1/4))^4/pi^3"
 A388965,1,constant,,,,32*(2+sqrt(2))*exp(-pi/4)*(1/4*Gamma(1/4))^4/pi^3
 A388966,1,constant,,,,3/16*sqrt(3)*Gamma(2/3)^2*Gamma(11/12)^3*Gamma(7/12)^5*(2+sqrt(3))*exp(-pi/6)/Gamma(3/4)^12
+A388975,1,formula,,150000000000000,,A003961(2*n)-A000203(A003961(n))
+A388978,1,formula,,150000000000000,,(n-A007913(n))*(A000203(A003961(n))-A007913(A003961(n))-A003961(n))
+A388994,1,formula,,,,2*A048250(n)-A000203(n)
 A388998,1,recurrence,proven,4 -4 -4 10 -4 -4 4 -1,0 1 18 68 204 501 1106 2208,

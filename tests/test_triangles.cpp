@@ -835,6 +835,16 @@ void test_kinds_of_formulas() {
     first_of("rows 0 0 n 100", "[x^n]x^N/(1-x)^(N+1)", {}, pascal);
     first_of("up 0 0 100", "[x^n]1/(1-x)^(N+1)", {}, pascal);
     first_of("rows 0 0 n 100", "n![x^n]exp(x)*x^N/N!", {}, pascal);
+    // other exponents and lines
+    first_of("rows 0 0 n 100", "[x^(n-k),N=n](1+x)^N", {}, pascal);
+    first_of("rows 0 0 n 100", "[x^(2*k),N=n+1](1+x^2)^(N-1)", {}, pascal);
+    first_of("rows 0 0 n 100", "(n-k)![x^(n-k),N=k]exp((N+1)*x)/(1+0*x)", {}, {1, 1, 1, 1, 2, 1, 1, 4, 3, 1, 1, 8, 9, 4, 1});
+    // dividing by x^N loses N coefficients
+    first_of("rows 20 0 2 100", "[x^k]x^N*exp(x)/(x^N*(1-x))-(exp(x)-1)/(1-x)", {}, {1, 1, 1, 1, 1, 1});
+    // more than one series: Pascal's triangle with 0, 1, 3, 9, ... or 0^n in front of each row
+    first_of("rows 0 0 n 100", "if(k=0,[x^n,N=0]x/(1-3*x),[x^(n-1),N=k-1]x^N/(1-x)^(N+1))", {},
+             {0, 1, 1, 3, 1, 1, 9, 1, 2, 1, 27, 1, 3, 3, 1});
+    first_of("rows 0 0 n 100", "if(k=0,if(n=0,1,0),[x^n]x^N/(1-x)^(N+1))", {}, {1, 0, 1, 0, 2, 1, 0, 3, 3, 1, 0, 4, 6, 4, 1});
     // the entry to the right first, or a row that is far back
     first_of("rows 1 1 n 100", "if(k=n,1,2*T(n,k+1))", {}, {1, 2, 1, 4, 2, 1, 8, 4, 2, 1});
     first_of("rows 0 0 1 100", "T(floor(n/2),k)+1", {5, 7}, {5, 7, 6, 8, 7, 9, 7, 9, 8, 10});
@@ -859,7 +869,8 @@ void test_kinds_of_formulas() {
     for (const char *layout : {"", "rows", "rows 1 0", "rows 1 0 n 5 6", "up 0", "sideways 0 0", "rows x 0 n", "rows 1 0 3-n",
                                "rows 1 0 n+", "rows 1 1 0"})
         CHECK(fails([&] { triangle_sequence(layout, "n", 0); }));
-    for (const char *formula : {"", "T(n)", "n+", "[x^n]", "[x^m]x", "q"})
+    for (const char *formula : {"", "T(n)", "n+", "[x^n]", "[x^m]x", "q", "[x^(2*k)]x", "[x^(n-k),N=]x", "[x^(n-k,N=n]x",
+                                "if(k=0,1,[x^n]x", "if(k=0,1)[x^n]x", "[x^n]x+[x^k]x"})
         CHECK(fails([&] { triangle_sequence("rows 0 0 n", formula, 0); }));
     const auto term_fails = [&](const string &layout, const string &formula) {
         return fails([&] { compute_native(triangle_sequence(layout, formula, 0), 7, no_limits); });

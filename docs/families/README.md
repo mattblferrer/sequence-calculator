@@ -4,7 +4,7 @@
 
 Every OEIS sequence is in one family, by **how a term is computed**. One family is one code file in `src/native/`, one table of parameters and one set of tests.
 
-**86,606 of 365,000 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
+**100,840 of 365,000 sequences are native.** Each family is split into batches of 100, in A-number order: LR-12 is batch 12 of the family LR. A batch is the unit of work. It is marked [x] when all of its sequences have passed the checks of `check_native`. To see the sequences of a batch, with their names, run `python scripts/families.py list LR-12`. They are also in `docs/ledger/ledger.csv`.
 
 | ID | Family | Native | Sequences | Batches |
 |---|---|---|---|---|
@@ -13,21 +13,21 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [FM](03-formulas.md) | Formulas | 9,149 | 18,654 | 188 |
 | [SR](04-series.md) | Power series | 18,676 | 24,042 | 255 |
 | [MU](05-multiplicative.md) | Multiplicative functions | 3,009 | 3,009 | 32 |
-| [FF](06-factor-functions.md) | Divisors and factors | 200 | 12,401 | 126 |
-| [DF](07-digit-functions.md) | Digit functions | 590 | 15,681 | 158 |
-| [PS](08-prime-search.md) | Primes with a property | 14 | 16,370 | 164 |
+| [FF](06-factor-functions.md) | Divisors and factors | 2,134 | 12,401 | 126 |
+| [DF](07-digit-functions.md) | Digit functions | 1,351 | 15,681 | 158 |
+| [PS](08-prime-search.md) | Primes with a property | 98 | 16,370 | 164 |
 | [NS](09-number-search.md) | Numbers with a property | 17 | 35,182 | 353 |
 | [VS](10-value-search.md) | Least and largest | 3 | 17,212 | 173 |
 | [GR](11-greedy.md) | Greedy and self-describing | 5 | 2,328 | 25 |
 | [IT](12-iterations.md) | Iterations | 2 | 2,735 | 28 |
-| [TF](13-transforms.md) | Transforms of other sequences | 5 | 29,794 | 298 |
-| [TR](14-triangles.md) | Triangles and arrays | 27 | 26,763 | 269 |
-| [PT](15-partitions.md) | Partitions and compositions | 15 | 11,433 | 115 |
+| [TF](13-transforms.md) | Transforms of other sequences | 101 | 29,794 | 298 |
+| [TR](14-triangles.md) | Triangles and arrays | 7,746 | 26,763 | 269 |
+| [PT](15-partitions.md) | Partitions and compositions | 90 | 11,433 | 115 |
 | [PW](16-permutations-words.md) | Permutations and words | 3 | 5,385 | 54 |
 | [GT](17-grid-counting.md) | Grids and tilings | 1 | 36,893 | 369 |
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
-| [CT](19-counting.md) | Graphs, trees and other counts | 23 | 19,122 | 193 |
-| [CA](20-cellular-automata.md) | Cellular automata | 92 | 4,033 | 41 |
+| [CT](19-counting.md) | Graphs, trees and other counts | 24 | 19,122 | 193 |
+| [CA](20-cellular-automata.md) | Cellular automata | 3,656 | 4,033 | 41 |
 | [CD](21-constant-digits.md) | Digits of constants | 11,835 | 11,959 | 150 |
 | [CF](22-continued-fractions.md) | Continued fractions | 1,632 | 1,664 | 27 |
 | [UN](23-unsorted.md) | Unsorted | 7 | 14,169 | 142 |

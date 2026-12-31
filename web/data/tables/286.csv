@@ -1,23 +1,102 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A286002,1,formula,,,,2*n-A000005(n)
+A286018,0,automaton,,2d 133 d_in_bin,,
+A286019,0,automaton,,2d 133 d_out_bin,,
+A286020,0,automaton,,2d 133 d_in_dec,,
+A286021,0,automaton,,2d 133 d_out_dec,,
+A286022,0,automaton,,2d 139 d_in_bin,,
+A286023,0,automaton,,2d 139 d_out_bin,,
+A286024,0,automaton,,2d 139 d_in_dec,,
+A286025,0,automaton,,2d 139 d_out_dec,,
+A286026,0,automaton,,2d 141 d_in_bin,,
+A286027,0,automaton,,2d 141 d_out_bin,,
+A286028,0,automaton,,2d 141 d_in_dec,,
+A286029,0,automaton,,2d 141 d_out_dec,,
 A286032,0,formula,,50000,1 1,a(n-1)-n*a(n-2)
 A286033,1,formula,,1500000,,"binomial(2*n-2,n-1)+(-1)^n"
 A286040,1,recurrence,unproven,2 0 -2 1,0 0 0 0 4 12 24 28 33 40 49 60 77 98 112 124 136 156 176 200 220 242 264,
 A286062,0,recurrence,proven,2 1 -1,2 3 6,
 A286069,1,recurrence,proven,2 0 -2 1,1 4 9 16 21 24 25 36 48 60 72 84 92 98 113 132 153 168 185 200 221 242 265,
+A286078,0,automaton,,2d 147 d_in_bin,,
+A286079,0,automaton,,2d 147 d_out_bin,,
+A286080,0,automaton,,2d 147 d_in_dec,,
+A286081,0,automaton,,2d 147 d_out_dec,,
+A286082,0,automaton,,2d 149 d_in_bin,,
+A286083,0,automaton,,2d 149 d_out_bin,,
+A286084,0,automaton,,2d 149 d_in_dec,,
+A286085,0,automaton,,2d 149 d_out_dec,,
+A286086,0,automaton,,2d 150 d_in_bin,,
+A286087,0,automaton,,2d 150 d_out_bin,,
+A286088,0,automaton,,2d 150 d_in_dec,,
+A286089,0,automaton,,2d 150 d_out_dec,,
+A286096,0,triangle,,rows 0 0 n 300000,1 0 1 1 0 1 0 3,"if(k=1,2*T(n-1,0)+T(n-1,2),T(n-1,k-1)+T(n-1,k+1))"
+A286098,0,triangle,,down 0 0,,"(((bitand(n,k)+bitor(n,k))^2+3*bitand(n,k)+bitor(n,k))/2)"
+A286099,0,triangle,,down 0 0,,"(((bitor(n,k)+bitand(n,k))^2+3*bitor(n,k)+bitand(n,k))/2)"
+A286108,0,triangle,,down 0 0,,"((((2*bitand(n,k))+xor(n,k))^2+3*(2*bitand(n,k))+xor(n,k))/2)"
+A286109,0,triangle,,down 0 0,,"(((xor(n,k)+(2*bitand(n,k)))^2+3*xor(n,k)+(2*bitand(n,k)))/2)"
+A286112,0,automaton,,2d 155 d_in_bin,,
+A286113,0,automaton,,2d 155 d_out_bin,,
+A286114,0,automaton,,2d 155 d_in_dec,,
+A286115,0,automaton,,2d 155 d_out_dec,,
+A286116,0,automaton,,2d 157 d_in_bin,,
+A286117,0,automaton,,2d 157 d_out_bin,,
+A286118,0,automaton,,2d 157 d_in_dec,,
+A286119,0,automaton,,2d 157 d_out_dec,,
+A286120,0,automaton,,2d 158 d_in_bin,,
+A286121,0,automaton,,2d 158 d_out_bin,,
+A286122,0,automaton,,2d 158 d_in_dec,,
+A286123,0,automaton,,2d 158 d_out_dec,,
 A286128,0,series,,0 1 0 200000,,x^2*eta(x)*eta(x^12)*eta(x^15)*eta(x^20)
 A286129,0,series,,0 1 0 200000,,x^3*eta(x^3)*eta(x^4)*eta(x^5)*eta(x^60)
 A286131,0,series,,0 1 0 200000,,x^4*eta(x)*eta(x^30)*eta(x^35)*eta(x^42)
 A286132,0,series,,0 1 0 200000,,x^5*eta(x^3)*eta(x^10)*eta(x^14)*eta(x^105)
 A286133,0,series,,0 1 0 200000,,x^4*eta(x^2)*eta(x^15)*eta(x^21)*eta(x^70)
 A286134,0,series,,0 1 0 200000,,x^9*eta(x^5)*eta(x^6)*eta(x^7)*eta(x^210)
+A286136,0,automaton,,2d 161 d_in_bin,,
 A286137,0,series,,0 1 0 200000,,x^2*eta(x)*eta(x^2)*eta(x^15)*eta(x^30)
+A286140,0,automaton,,2d 161 d_out_bin,,
+A286145,0,triangle,,down 0 0,,"(((xor(n,k)+k)^2+3*xor(n,k)+k)/2)"
+A286146,1,triangle,,rows 1 1 n,,"1/2*(2+(gcd(n,k)+(n*k/gcd(n,k)))^2-gcd(n,k)-3*(n*k/gcd(n,k)))"
+A286147,0,triangle,,up 0 0,,"(((xor(n,k)+k)^2+3*xor(n,k)+k)/2)"
+A286150,0,triangle,,down 0 0,,"(((xor(n,k)+min(n,k))^2+3*xor(n,k)+min(n,k))/2)"
+A286151,0,triangle,,down 0 0,,"if(n>k,(((xor(n,k)+k)^2+3*xor(n,k)+k)/2),(((n+xor(n,k))^2+3*n+xor(n,k))/2))"
+A286152,1,formula,,,,1/2*(2+(A051953(n)+A046523(n))^2-A051953(n)-3*A046523(n))
+A286153,1,triangle,,down 1 1,,"if(n>k,(((xor(n,k)+k)^2+3*xor(n,k)+k)/2),(((n+xor(n,k))^2+3*n+xor(n,k))/2))"
+A286160,1,formula,,,,1/2*(2+(A000010(n)+A046523(n))^2-A000010(n)-3*A046523(n))
+A286161,1,formula,,,,1/2*(2+(A001511(n)+A046523(n))^2-A001511(n)-3*A046523(n))
+A286165,0,automaton,,2d 161 d_in_dec,,
+A286166,0,automaton,,2d 161 d_out_dec,,
+A286167,0,automaton,,2d 165 d_in_bin,,
+A286168,0,automaton,,2d 165 d_out_bin,,
+A286169,0,automaton,,2d 165 d_in_dec,,
+A286170,0,automaton,,2d 165 d_out_dec,,
+A286171,0,automaton,,2d 169 d_in_bin,,
+A286172,0,automaton,,2d 169 d_out_bin,,
+A286173,0,automaton,,2d 169 d_in_dec,,
+A286174,0,automaton,,2d 169 d_out_dec,,
 A286182,1,recurrence,unproven,6 -11 4 5 -2 -1,3 13 51 167 503 1441,
 A286184,1,recurrence,proven,9 -31 51 -40 12,6 19 56 157 430,
 A286186,1,recurrence,proven,6 -9 4,7 22 73,
 A286188,1,recurrence,proven,6 -10 4 3 -2,6 26 76 218 664,
 A286191,1,recurrence,proven,8 -21 22 -8,3 13 55 233,
 A286193,0,constant,,,,"sum(1/(k^k+k),1)"
+A286196,0,automaton,,2d 173 d_in_bin,,
+A286197,0,automaton,,2d 173 d_out_bin,,
+A286198,0,automaton,,2d 173 d_in_dec,,
+A286199,0,automaton,,2d 173 d_out_dec,,
+A286200,0,automaton,,2d 177 d_in_bin,,
+A286201,0,automaton,,2d 177 d_out_bin,,
+A286202,0,automaton,,2d 177 d_in_dec,,
+A286203,0,automaton,,2d 177 d_out_dec,,
+A286204,0,automaton,,2d 179 d_in_bin,,
+A286205,0,automaton,,2d 179 d_out_bin,,
+A286206,0,automaton,,2d 179 d_in_dec,,
+A286207,0,automaton,,2d 179 d_out_dec,,
 A286229,0,constant,,,,"sum(1/(prime(k)^3-1),1)"
+A286235,1,triangle,,rows 1 1 n,,1/2*(2+(A000010(k)+floor(n/k))^2-A000010(k)-3*floor(n/k))
+A286237,1,triangle,,rows 1 1 n,,"if(n%k<>0,0,(((A000010(k)+(n/k))^2-A000010(k)-3*(n/k)+2)/2))"
+A286245,1,triangle,,rows 1 1 n,,1/2*(2+(A046523(k)+floor(n/k))^2-A046523(k)-3*floor(n/k))
+A286247,1,triangle,,rows 1 1 n,,"(if(n%k=0,1,0))*(1/2*(2+(A046523(k)+floor(n/k))^2-A046523(k)-3*floor(n/k)))"
 A286264,1,recurrence,proven,2 0 -2 1,3 5 11 17,
 A286283,0,recurrence,proven,2 -2 2 -1 0 1 -2 2 -2 1 0 -1 2 -2 2 -1 0 1 -2 2 -2 1,0 0 0 1 2 3 5 7 9 11 14 17 21 24 28 32 37 42 47 52 58 64,
 A286286,0,formula,,30000,0,(2*n-1)*a(n-1)+1
@@ -25,9 +104,25 @@ A286311,0,recurrence,proven,2 -1 0 1,0 1 1 3,
 A286324,1,multiplicative,,,,e+(e%2)
 A286346,0,series,,0 1 0 20000,,eta(x)^24/eta(x^2)^12
 A286350,0,recurrence,proven,2 -1 0 1,0 2 2 3,
+A286357,1,formula,,,,A001511(A000203(n))
+A286359,1,formula,,,,1/2*(2+(A000203(n)+A000203(2*n))^2-A000203(n)-3*A000203(2*n))
+A286360,1,formula,,,,1/2*(2+(A046523(n)+A000203(n))^2-A046523(n)-3*A000203(n))
+A286388,1,formula,,,0,1/2*(2+(A032742(n)+A001511(1+n))^2-A032742(n)-3*A001511(1+n))
 A286389,0,formula,,20000000,0,n-a(floor(a(n-1)/2))
 A286390,0,recurrence,proven,0 1 -2 1,0 2 -1 3,
 A286399,0,series,,0 1 0 20000,,x^2*eta(x^2)^12*eta(x^4)^8/eta(x)^8
+A286403,0,automaton,,2d 181 d_in_bin,,
+A286404,0,automaton,,2d 181 d_out_bin,,
+A286405,0,automaton,,2d 181 d_in_dec,,
+A286406,0,automaton,,2d 181 d_out_dec,,
+A286407,0,automaton,,2d 182 d_in_bin,,
+A286408,0,automaton,,2d 182 d_out_bin,,
+A286409,0,automaton,,2d 182 d_in_dec,,
+A286410,0,automaton,,2d 182 d_out_dec,,
+A286411,0,automaton,,2d 185 d_in_bin,,
+A286412,0,automaton,,2d 185 d_out_bin,,
+A286413,0,automaton,,2d 185 d_in_dec,,
+A286414,0,automaton,,2d 185 d_out_dec,,
 A286437,3,recurrence,proven,5 -10 10 -5 1,0 9 48 153 372,
 A286438,3,recurrence,proven,7 -21 35 -35 21 -7 1,0 4 63 494 2247 7396 19739 45518,
 A286439,3,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 1 25 747 7459 42983 176373 575775 1595487 3908979 8701313,
@@ -36,35 +131,157 @@ A286441,5,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -1
 A286444,3,recurrence,proven,3 -1 -5 5 1 -3 1,0 3 10 32 70 143 252,
 A286445,3,recurrence,proven,3 0 -7 3 6 0 -6 -3 7 0 -3 1,0 2 14 97 398 1290 3366 7731 15888 30248 53850 91147 147496,
 A286446,3,recurrence,proven,2 3 -5 -8 3 19 4 -24 -15 15 24 -4 -19 -3 8 5 -3 -2 1,0 1 6 142 1280 7301 29603 96485 266636 652908 1452054 2992513 5789499 10629381 18660890 31530854 51525116 81772345 126449707 191075297 282794784,
+A286452,1,formula,,10000000000000,,1/2*(2+(A061395(n)+A046523(2*n-1))^2-A061395(n)-3*A046523(2*n-1))
+A286460,1,formula,,,,1/2*(2+(A001511(n)+A000203(n))^2-A001511(n)-3*A000203(n))
+A286498,0,automaton,,2d 187 d_in_bin,,
+A286500,0,automaton,,2d 187 d_out_bin,,
+A286501,0,automaton,,2d 187 d_in_dec,,
+A286502,0,automaton,,2d 187 d_out_dec,,
+A286503,0,automaton,,2d 189 d_in_bin,,
+A286504,0,automaton,,2d 189 d_out_bin,,
+A286505,0,automaton,,2d 189 d_in_dec,,
+A286506,0,automaton,,2d 189 d_out_dec,,
 A286507,0,recurrence,proven,0 10,1 1,
+A286508,0,automaton,,2d 190 d_out_bin,,
+A286519,0,automaton,,2d 659 d_out_bin,,
+A286521,0,automaton,,2d 659 d_out_dec,,
+A286529,1,formula,,,,A000005(n+A000005(n))
+A286530,1,formula,,,,A000005(n+A000005(n))-A000005(n)
+A286570,1,formula,,,,1/2*(2+(A046523(n)+A009194(n))^2-A046523(n)-3*A009194(n))
+A286571,1,formula,,,,1/2*(2+(A046523(n)+A017666(n))^2-A046523(n)-3*A017666(n))
+A286618,0,automaton,,2d 662 d_in_bin,,
+A286620,0,automaton,,2d 662 d_out_bin,,
 A286624,1,formula,,30000000000,,A000040(1+n)*A000040(n)+A000040(n)+1
+A286638,0,automaton,,2d 193 d_in_bin,,
+A286639,0,automaton,,2d 193 d_out_bin,,
+A286640,0,automaton,,2d 193 d_in_dec,,
+A286641,0,automaton,,2d 193 d_out_dec,,
+A286642,0,automaton,,2d 195 d_in_bin,,
+A286643,0,automaton,,2d 195 d_out_bin,,
+A286644,0,automaton,,2d 195 d_in_dec,,
+A286645,0,automaton,,2d 195 d_out_dec,,
+A286646,0,automaton,,2d 197 d_in_bin,,
+A286647,0,automaton,,2d 197 d_out_bin,,
+A286648,0,automaton,,2d 197 d_in_dec,,
+A286649,0,automaton,,2d 197 d_out_dec,,
 A286651,0,constant,,,,1/824633702441
 A286654,1,formula,,,,1-floor((n+1)*(1-1/sqrt(7)))+floor(n*(1-1/sqrt(7)))
 A286655,1,formula,,,,1-floor((n+1)*(1-1/sqrt(8)))+floor(n*(1-1/sqrt(8)))
+A286668,0,automaton,,2d 201 d_in_bin,,
+A286669,0,automaton,,2d 201 d_out_bin,,
+A286670,0,automaton,,2d 201 d_in_dec,,
+A286671,0,automaton,,2d 201 d_out_dec,,
+A286672,0,automaton,,2d 203 d_in_bin,,
+A286673,0,automaton,,2d 203 d_out_bin,,
+A286674,0,automaton,,2d 203 d_in_dec,,
+A286675,0,automaton,,2d 203 d_out_dec,,
 A286679,3,formula,,100000000000,,(2*A000040(n)^2+1)/3
+A286694,0,automaton,,2d 205 d_in_bin,,
+A286695,0,automaton,,2d 205 d_out_bin,,
+A286696,0,automaton,,2d 205 d_in_dec,,
+A286697,0,automaton,,2d 205 d_out_dec,,
+A286698,0,automaton,,2d 209 d_in_bin,,
+A286699,0,automaton,,2d 209 d_out_bin,,
+A286700,0,automaton,,2d 209 d_in_dec,,
+A286701,0,automaton,,2d 209 d_out_dec,,
+A286702,0,automaton,,2d 211 d_in_bin,,
+A286703,0,automaton,,2d 211 d_out_bin,,
+A286704,0,automaton,,2d 211 d_in_dec,,
+A286705,0,automaton,,2d 211 d_out_dec,,
 A286716,0,recurrence,proven,0 1 0 0 1 0 -1,0 0 1 1 1 1 2,
 A286717,0,recurrence,proven,1 0 0 0 1 -1,0 1 2 3 2 3,
+A286718,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,T(n-1,k-1)+(3*n-2)*T(n-1,k))"
 A286719,0,recurrence,proven,25 -230 950 -1689 945,1 25 395 5075 58086,
+A286724,0,triangle,,rows 0 0 n 20000000000,,"2^(n-k)*(n-k)!*binomial(n,n-k)^2"
+A286730,0,automaton,,2d 213 d_in_bin,,
+A286731,0,automaton,,2d 213 d_out_bin,,
+A286732,0,automaton,,2d 213 d_in_dec,,
+A286733,0,automaton,,2d 213 d_out_dec,,
+A286734,0,automaton,,2d 214 d_in_bin,,
+A286735,0,automaton,,2d 214 d_out_bin,,
+A286736,0,automaton,,2d 214 d_in_dec,,
+A286737,0,automaton,,2d 214 d_out_dec,,
+A286738,0,automaton,,2d 217 d_in_bin,,
+A286739,0,automaton,,2d 217 d_out_bin,,
+A286740,0,automaton,,2d 217 d_in_dec,,
+A286741,0,automaton,,2d 217 d_out_dec,,
 A286747,1,formula,,,,1-floor((n+1)*(1-1/sqrt(10)))+floor(n*(1-1/sqrt(10)))
 A286748,1,formula,,,,1-floor((n+1)*(1-1/sqrt(12)))+floor(n*(1-1/sqrt(12)))
+A286759,0,automaton,,2d 662 d_in_dec,,
+A286766,0,automaton,,2d 219 d_in_bin,,
+A286767,0,automaton,,2d 219 d_out_bin,,
+A286768,0,automaton,,2d 219 d_in_dec,,
+A286769,0,automaton,,2d 219 d_out_dec,,
+A286770,0,automaton,,2d 221 d_in_bin,,
+A286771,0,automaton,,2d 221 d_out_bin,,
+A286772,0,automaton,,2d 221 d_in_dec,,
+A286773,0,automaton,,2d 221 d_out_dec,,
+A286774,0,automaton,,2d 222 d_in_bin,,
+A286775,0,automaton,,2d 222 d_out_bin,,
+A286776,0,automaton,,2d 222 d_in_dec,,
+A286777,0,automaton,,2d 222 d_out_dec,,
 A286778,0,recurrence,proven,9 -28 36 -16,0 2 22 142,
 A286779,1,multiplicative,,,,2*e^2+2
+A286780,0,automaton,,2d 662 d_out_dec,,
+A286784,0,triangle,,rows 0 0 n 700000000000,,"binomial(2*n,n+k)*binomial(n+1,k)/(n+1)"
 A286810,0,recurrence,proven,8 -8 1,1 9 49 324,
+A286811,0,automaton,,2d 251 d_in_bin,,
 A286812,0,recurrence,proven,3 -2,104 103,
 A286814,0,recurrence,proven,4 -2 -4 -1,2 3 10 29,
+A286815,0,triangle,,down 0 0 30000,,"if(n=0,1,if(or(n<0,k<1),0,T(n,k-1)+2*sum(j=1,floor(sqrt(n)),T(n-j^2,k-1))))"
+A286818,0,automaton,,2d 307 d_in_bin,,
+A286819,0,automaton,,2d 307 d_out_bin,,
+A286821,0,automaton,,2d 670 d_in_bin,,
+A286822,0,automaton,,2d 670 d_out_bin,,
+A286823,0,automaton,,2d 801 d_in_bin,,
+A286824,0,automaton,,2d 801 d_out_bin,,
+A286825,0,automaton,,2d 801 d_in_dec,,
+A286826,0,automaton,,2d 801 d_out_dec,,
+A286827,0,automaton,,2d 805 d_in_bin,,
+A286828,0,automaton,,2d 805 d_out_bin,,
+A286829,0,automaton,,2d 805 d_in_dec,,
+A286830,0,automaton,,2d 805 d_out_dec,,
+A286831,0,automaton,,2d 806 d_in_bin,,
+A286832,0,automaton,,2d 806 d_out_bin,,
+A286833,0,automaton,,2d 806 d_in_dec,,
+A286834,0,automaton,,2d 806 d_out_dec,,
 A286850,0,recurrence,proven,0 2 2 4 0 -8,1 2 4 6 16 20,
+A286855,0,automaton,,2d 809 d_in_bin,,
+A286856,0,automaton,,2d 809 d_out_bin,,
+A286857,0,automaton,,2d 809 d_in_dec,,
+A286858,0,automaton,,2d 809 d_out_dec,,
+A286859,0,automaton,,2d 813 d_in_bin,,
+A286860,0,automaton,,2d 813 d_out_bin,,
+A286861,0,automaton,,2d 813 d_in_dec,,
+A286862,0,automaton,,2d 813 d_out_dec,,
+A286863,0,automaton,,2d 814 d_in_bin,,
+A286864,0,automaton,,2d 814 d_out_bin,,
+A286865,0,automaton,,2d 814 d_in_dec,,
+A286866,0,automaton,,2d 814 d_out_dec,,
 A286879,1,recurrence,proven,6 -15 20 -15 6 -1,2 5 28 66 140 272 489 828 1339,
 A286887,1,recurrence,proven,1 1 0 1 0 -1,2 3 5 9 15 26,
 A286888,2,formula,,100000000000,,floor((A000040(n)-2)/(n-1))
+A286899,1,triangle,,down 1 1 3000000,,"1/2^n*sum(j=0,n,binomial(n,j)*(n-2*j)^(2*k))"
 A286902,1,recurrence,proven,1 2 3 4 5,1 2 3 4 5,
 A286910,0,recurrence,proven,1 2 1,3 1 5,
 A286911,0,recurrence,proven,6 3 -2,1 1 7,
 A286930,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 72 4608 52488 294912 1125000 3359232,
+A286943,0,automaton,,2d 233 d_out_bin,,
 A286945,1,recurrence,proven,2 0 0 1 1,1 2 5 11 24,
 A286946,1,formula,,500,1,"sum(k=1,n-1,a(n-1)/gcd(a(k),a(n-1)))"
 A286952,0,series,,0 1 0 10000,,"product(n=1,(1-x^n)/(1-x^(3*n))^3)"
 A286953,0,series,,0 1 0 10000,,"product(n=1,(1-x^n)/(1-x^(4*n))^4)"
 A286954,1,recurrence,proven,0 1 1 1 1 0 -1 -2 -1 2 1 0 0 -1,0 2 3 6 10 11 14 14 30 62 66 99 143 212,
+A286960,0,automaton,,2d 225 d_in_bin,,
+A286961,0,automaton,,2d 225 d_out_bin,,
+A286962,0,automaton,,2d 225 d_in_dec,,
+A286963,0,automaton,,2d 225 d_out_dec,,
+A286964,0,automaton,,2d 229 d_out_bin,,
+A286965,0,automaton,,2d 229 d_in_dec,,
+A286966,0,automaton,,2d 229 d_out_dec,,
+A286967,0,automaton,,2d 233 d_in_bin,,
+A286968,0,automaton,,2d 233 d_in_dec,,
+A286969,0,automaton,,2d 233 d_out_dec,,
 A286983,1,recurrence,proven,3 1 -5 -1 1,1 2 4 9 20,
 A286984,1,constant,,,,(2+sqrt(5)+sqrt(15-6*sqrt(5)))/2
 A286985,1,recurrence,proven,6 -11 4 5 -2 -1,7 7 39 115 343 967,

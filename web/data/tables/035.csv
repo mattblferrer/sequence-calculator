@@ -1,4 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A035002,1,triangle,,down 0 0 100000,1 1 1 2 2,"2*T((n-1)+1,(k-1))+2*T((n-1),(k-1)+1)-3*T((n-1),(k-1))"
+A035004,1,formula,,100000000000,,A000005(A018252(n))
 A035005,1,recurrence,proven,4 -6 4 -1,0 12 56 152,
 A035006,1,recurrence,proven,4 -6 4 -1,0 8 36 96,
 A035008,0,recurrence,proven,3 -3 1,0 16 48,
@@ -11,6 +13,8 @@ A035039,0,recurrence,proven,9 -35 77 -105 91 -49 15 -2,0 0 0 0 0 0 0 1,
 A035040,0,recurrence,proven,10 -44 112 -182 196 -140 64 -17 2,0 0 0 0 0 0 0 0 1,
 A035041,0,recurrence,proven,11 -54 156 -294 378 -336 204 -81 19 -2,0 0 0 0 0 0 0 0 0 1,
 A035042,0,recurrence,proven,12 -65 210 -450 672 -714 540 -285 100 -21 2,0 0 0 0 0 0 0 0 0 0 1,
+A035043,0,digit,,map n swap 10 1 2,,
+A035103,1,digit,,map prime count 2 0,,
 A035104,0,recurrence,proven,2 0 -2 1,1 4 9 13,
 A035106,1,recurrence,proven,2 0 -2 1,1 2 3 6 8,
 A035107,0,recurrence,proven,3 -2 -2 3 -1,3 9 17 29 44,
@@ -111,10 +115,17 @@ A035301,0,series,,0 1 0 200,,"sum(n=0,x^n/product(k=1,n+5,1-x^k))"
 A035302,0,recurrence,proven,2 -4 4,0 1 -2,
 A035308,0,series,,0 1 0 5000,,(1-100*x)^(-1/10)
 A035316,1,multiplicative,,,,(p^(e+2)-1)/(p^2-1) if e%2=0; (p^(e+1)-1)/(p^2-1) if e%2=1
+A035317,0,triangle,,rows 0 0 n 700000000,,"sum(j=0,floor(n/2),binomial(n-2*j,k-2*j))"
+A035324,1,triangle,,rows 1 1 n 15000000,,"sum(j=k,n,j*binomial(j-1,j-k)*2^(j-k)*binomial(2*n-j-1,n-j)/n)"
 A035328,0,recurrence,proven,4 -6 4 -1,0 3 30 105,
 A035329,0,recurrence,proven,4 -6 4 -1,0 63 198 429,
 A035331,0,constant,,1000,,pi/1000
+A035342,1,triangle,,rows 1 1 n 20000000,,"2^(n+k)*n!/(4^n*n*k!)*sum(j=0,n-k,(j+k)*2^j*binomial(j+k-1,k-1)*binomial(2*n-j-k-1,n-1))"
+A035343,0,triangle,,rows 0 0 4*n 70000000,1,"sum(j=0,floor(k/5),(-1)^j*binomial(n,j)*binomial(n+k-1-5*j,n-1))"
 A035344,0,recurrence,proven,5 -6 2,1 5 19,
+A035347,1,triangle,,rows 1 1 n 200000,,"(if(k=n,sum(j=1,n,stirling2(n,j)),binomial(n,k)*sum(j=1,k,stirling2(k,j)*(2^j-j-1)^(n-k))))"
+A035348,1,triangle,,rows 1 1 n 150000,,"sum(j=k,min(n,2^k-1),binomial(2^k-k-1,j-k)*j!*stirling2(n,j))/k!"
+A035469,1,triangle,,rows 1 1 n 100000,,"if(and(n=1,k=1),1,(3*(n-1)+k)*T((n-1),k)+T((n-1),k-1))"
 A035471,0,recurrence,proven,4 -6 4 -1,1 8 48 152 352,
 A035472,0,recurrence,proven,6 -15 20 -15 6 -1,1 12 72 356 1296 3708 8920,
 A035473,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 16 128 688 3072 11472 36224 99184 241664,
@@ -123,6 +134,10 @@ A035475,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,1 24
 A035476,0,recurrence,proven,14 -91 364 -1001 2002 -3003 3432 -3003 2002 -1001 364 -91 14 -1,1 28 392 3668 25872 147084 703640 2936004 10975776 37424380 117743528 344562484 943845168 2433633132 5936978616,
 A035477,0,recurrence,proven,16 -120 560 -1820 4368 -8008 11440 -12870 11440 -8008 4368 -1820 560 -120 16 -1,1 32 512 5472 44032 285088 1549824 7288544 30382080 114509600 396241408 1273082976 3829072896 10848180384 29093973504 74178420192 180482027520,
 A035508,0,recurrence,proven,4 -4 1,0 2 7,
+A035513,1,triangle,,down 1 1 20000000000000,,floor((n+floor(sqrt(5*n^2)))/2)*F(k+1)+(n-1)*F(k)
+A035523,0,digit,,iter 1 rev_add 3 0,,
+A035524,0,digit,,iter 1 rev_add 4 0,,
+A035529,1,triangle,,rows 1 1 n 100000,,"if(k=n,1,k*T(n-1,k-1)/n+3*(k+3*(n-1))*T(n-1,k)/n)"
 A035597,0,recurrence,proven,4 -6 4 -1,0 2 12 38,
 A035598,0,recurrence,proven,5 -10 10 -5 1,0 2 16 66 192,
 A035599,0,recurrence,proven,6 -15 20 -15 6 -1,0 2 20 102 360 1002,
@@ -133,6 +148,7 @@ A035603,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 2 36 326 19
 A035604,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 2 40 402 2720 14002 58728 209762 658048 1854882 4780008,
 A035605,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,0 2 44 486 3608 20330 93060 361550 1229360 3742290 10377180 26572086,
 A035606,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 2 48 578 4672 28610 142000 596610 2187520 7159170 21278640 58227906 148321344,
+A035607,0,triangle,,rows 1 0 n-1 50000000,1,"if(and(k=0,n>1),1,sum(j=0,k-1,binomial(n-k,j+1)*binomial(k-1,j)*2^(j+1)))"
 A035608,0,recurrence,proven,2 0 -2 1,0 1 5 10,
 A035610,0,series,,0 1 0 2000,,3/(1+2*sqrt(1-12*x))
 A035613,1,recurrence,proven,1,1111111 111 21 13 12 11 10 7,

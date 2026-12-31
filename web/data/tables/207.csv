@@ -15,24 +15,36 @@ A207138,1,series,,0 1 0 16,,"x*derivative(sum(n=1,x^n/n*sum(k=0,n,binomial(n^2,k
 A207139,0,series,,0 1 0 12,,"exp(sum(n=1,x^n/n*sum(k=0,n,binomial(n,k)*binomial(n^2,k^2))))"
 A207140,0,formula,,500,,"sum(k=0,n,binomial(n,k)*binomial(n^2,k^2))"
 A207214,0,series,,1 1 0 180,,"sum(n=0,exp(n*x)*product(k=1,n,exp(k*x)-1))"
+A207260,0,triangle,,rows 0 0 n,,k^2+(1-(-1)^(n-k))/2
 A207262,1,recurrence,proven,17 -16,5 65,
 A207326,1,series,,1 1 0 200,,"solve(2*A-exp(A)+1=sin(x),0)"
+A207327,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),0,T(n-1,k)+T(n-1,k-1)+2*T(n-2,k-1)+T(n-3,k-1)))"
 A207332,1,formula,,30000,,A006882(A000040(n)-2)
 A207361,0,recurrence,proven,6 -15 20 -15 6 -1,0 1 11 53 173 448,
+A207409,2,triangle,,rows 2 1 n-1,,A000040(n)%A000040(k)
 A207434,1,series,,0 1 0 250,,"x*derivative(log(sum(n=0,product(k=1,n,(1+x)^k-1))))"
 A207480,2,formula,,30000000000,,3/2*(1+A000040(n))-A000040(n+1)
 A207528,0,constant,,,,(e^4-4*e^2-25)/8
+A207536,1,triangle,,rows 1 0 floor(n/2) 1500000000000,,"binomial(n,2*k)*2^k"
+A207537,1,triangle,,rows 1 0 floor(n/2) 200000,1 2 1,"2*T(n-1,k)+T(n-2,k-1)"
+A207538,1,triangle,,rows 0 0 floor(n/2) 5000000000,,2^(n-2*k)*(n-k)!/((n-2*k)!*k!)
 A207539,0,recurrence,proven,1 1 1 1 1 1 1 1 1 1 1 1,1 1 1 1 1 1 1 1 1 1 1 1,
 A207541,0,series,,0 1 0 200000,,"theta(x,x)^3*theta(-x,-x)"
+A207543,0,triangle,,rows 0 0 n 200000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),3,2*T(n-1,k-1)+T(n-2,k-1)-T(n-2,k-2)))"
 A207556,0,series,,0 1 0 170,,"sum(n=0,(1+x)^n*product(k=1,n,(1+x)^k-1))"
 A207557,0,series,,0 1 0 135,,"sum(n=0,1/(1+x)^(n^2-n)*product(k=1,n,(1+x)^(2*k-1)-1))"
 A207569,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(2*k-1)-1))"
 A207570,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(3*k-2)-1))"
 A207571,0,series,,0 1 0 200,,"sum(n=0,product(k=1,n,(1+x)^(3*k-1)-1))"
+A207607,1,triangle,,rows 0 0 n 2000000000000,1,"binomial(n+k-1,2*k)+2*binomial(n+k-1,2*k-1)"
+A207609,1,triangle,,rows 1 1 n 100000,1 1 3,"2*T(n-1,k)+T(n-1,k-1)+T(n-2,k-1)-T(n-2,k)"
+A207628,1,triangle,,rows 0 0 n 150000,,"if(and(n=0,k=0),1,if(and(n=1,k=1),4,2*T(n-1,k-1)+T(n-1,k)))"
+A207636,1,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),3,if(and(n=1,k=1),2,2*T(n-1,k)+T(n-1,k-1))))"
 A207641,0,series,,0 1 0 20000,,"1/((1+x)*theta(-x,-x))"
 A207642,0,series,,0 1 0 10000,,"sum(n=0,x^(n*(3*n+1)/2)/product(k=0,n,1-x^(n+k+1)))"
 A207643,0,formula,,150000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-j)/j)))"
 A207644,0,formula,,10000,,"1+sum(k=1,floor(n/2),product(j=1,k,floor((n-k-j+1)/j)))"
+A207645,0,triangle,,rows 0 0 floor(n/2) 3000000000,,"product(j=1,k,floor(n/j-1))"
 A207646,0,formula,,100000,,"product(k=1,n,floor(2*n/k-1))"
 A207647,0,formula,,100000,,"product(k=1,n,floor((2*n+1)/k-1))"
 A207649,0,series,,1 1 0 300,,"sum(n=0,1/n!*product(k=1,n,(1+x)^k-1))"
@@ -44,6 +56,9 @@ A207710,0,series,,0 1 0 2000000,,"theta(-x^7,x^8)+x*theta(x^2,-x^13)"
 A207724,1,recurrence,proven,3 -2 3 -6 0 0 3 1 0 -1,6 36 78 189 490 1113 2449 5474 12036 26100,
 A207735,0,series,,0 1 0 2000000,,"theta(x^7,-x^8)-x*theta(-x^2,x^13)"
 A207809,1,recurrence,proven,2 13 4 -12 1 1,10 100 370 1970 9040 43990,
+A207815,0,triangle,,rows 0 0 n 150000,1,"(-3)*T(n-1,k)+T(n-1,k-1)-T(n-2,k)"
+A207823,0,triangle,,rows 0 1 n 150000,,"if(k=n,1,4*T(n-1,k)+T(n-1,k-1)-T(n-2,k))"
+A207824,0,triangle,,rows 0 1 n 150000,1,"5*T(n-1,k)+T(n-1,k-1)-T(n-2,k)"
 A207832,0,recurrence,proven,18 -1,0 2,
 A207836,2,recurrence,proven,8 -18 8 -1,0 3 16 75,
 A207944,0,series,,0 1 0 10000,,"product(n=1,(1+x^(2*n+1))/(1-x^(2*n+1)))"
@@ -51,5 +66,6 @@ A207969,0,series,,0 1 0 1000,,"exp(sum(n=1,5*F(n)^4*x^n/n))"
 A207970,0,series,,0 1 0 1000,,"exp(sum(n=1,5*F(n)^6*x^n/n))"
 A207971,0,series,,0 1 0 100,,"exp(sum(n=1,5*F(n)^(2*n)*x^n/n))"
 A207972,0,series,,0 1 0 14,,"exp(sum(n=1,5*F(n^2)*x^n/n))"
+A207974,0,triangle,,rows 0 0 n 200000,,"if(k=0,1,T(n-1,k-1)-(-1)^k*T(n-1,k))"
 A207994,1,recurrence,proven,16 -65 92 -48 8,8 81 853 9075 96831,
 A207995,1,recurrence,proven,30 -291 1278 -2901 3519 -2152 516,16 243 3891 63267 1034073 16932816 277458045,

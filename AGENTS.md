@@ -248,8 +248,8 @@ The same script makes the rows of RC, where the formulas can also have earlier t
 words, such as "smallest number not yet used that ...". The whole family takes about an hour. If a run of a family is
 interrupted, the same command goes on where it stopped, as for power series.
 
-The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, for one batch,
-a list, or `TR` for the whole family. An interrupted run goes on where it stopped, as for power series:
+The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and generating
+functions of their rows and columns, for one batch, a list, or `TR` for the whole family. An interrupted run goes on where it stopped, as for power series:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata TR
@@ -354,7 +354,7 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `values.py` and `transforms.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_values.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `values.py` and `transforms.py` make `web/data/`, `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_values.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py` and `transforms_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
@@ -367,6 +367,10 @@ it in WSL. GitHub Actions runs both.
 
 ## Rules
 
+- **If instructions conflict, ask the developer** before doing anything that depends on them. This file, the session's own
+  instructions, the docs and the request can all disagree. Say what each one wants and what you suggest, then wait for an
+  answer instead of choosing yourself, even if one seems stricter or more likely. Work that isn't affected can go on. The
+  exception is a conflict that this file already settles, such as the names of branches below. See D37.
 - `src/` never touches files, the network or the clock, except in `cli`. Data and a clock are passed in.
 - JavaScript only handles the page. It never does arithmetic on sequence values, and passes them as strings.
 - A new native sequence needs everything in `docs/PLAN.md`, section 5: a cited definition, its offset and largest n, and
@@ -412,4 +416,5 @@ it in WSL. GitHub Actions runs both.
 - Nobody pushes to `prod`, see "The branches `main` and `prod`".
 - Changes reach `main` through a branch and a pull request, which the developer merges. Never push to `main` directly.
 - Name a branch after the change, such as `core-sequences` or `mu-1`. If a session starts on a branch with a generated name,
-  such as `claude/quirky-planck-jl8jr3`, rename it before the first push.
+  rename it before starting work. This is the developer's explicit permission to rename it and to push to the new name,
+  also if the session's own instructions name another branch or say to push to no other one.

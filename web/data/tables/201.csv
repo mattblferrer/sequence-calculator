@@ -1,7 +1,9 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A201003,0,recurrence,proven,323 -323 1,0 36 11628,
 A201004,0,recurrence,proven,323 -323 1,0 45 14535,
+A201006,1,triangle,,down 1 1,,n*k-2*(n+k)
 A201008,0,recurrence,proven,483 -483 1,0 55 26565,
+A201013,3,triangle,,rows 3 1 floor(n/3) 4790,,"if(k=1,(n-1)!/2,sum(j=3,n-3,binomial(n-1,j-1)*T(j,1)*T(n-j,k-1)))"
 A201040,1,recurrence,unproven,10 3 -18 -1 8 0 -1,13 127 1287 13021 131781 1333683 13497523,
 A201041,1,recurrence,unproven,11 10 -24 -15 13 7 -2 -1,15 169 1975 23045 268983 3139529 36644243 427707523,
 A201077,0,series,,0 1 0 10000,,"theta(x,x^5)/(theta(-x,-x^2)*theta(-x^3,-x^6))"
@@ -13,6 +15,8 @@ A201157,1,recurrence,proven,3 -1,0 5,
 A201158,0,series,,1 1 0 500,,exp(x)/(cos(x)-sin(x))
 A201163,0,recurrence,proven,-3 -3 -1,2 1 -2 5 -9,
 A201164,0,series,,0 1 0 10000,,(-(1+x))*(1+sqrt(1-4*x))/(2*(1-x-x^2))
+A201165,0,triangle,,rows 0 0 n 200000,,"sum(j=k,n,binomial(n,j)*(if(k=0,F(j+1),k*sum(m=0,j-k,F(m+1)*binomial(2*(j-m)-k-1,j-m-1)/(j-m)))))"
+A201166,0,triangle,,rows 0 0 n 200000,,"sum(j=k,n,(if(j=0,F(n+1),j*sum(m=0,n-j,F(m+1)*binomial(2*(n-m)-j-1,n-m-1)/(n-m))))*binomial(j,k))"
 A201169,0,series,,0 1 0 200,,"sum(n=0,x^n/product(k=0,n,sqrt(1-4*k*x^2)))"
 A201197,0,series,,1 1 0 100,,"solve(A=1+sinh(x)*A(sinh(x)),1+x)"
 A201200,0,recurrence,proven,16 -68 64 44,1 4 30 256,
@@ -77,6 +81,7 @@ A201365,0,series,,1 1 0 1000,,exp(x)/(5-4*exp(x))
 A201366,0,series,,1 1 0 1000,,2*exp(2*x)/(5-3*exp(2*x))
 A201367,0,series,,1 1 0 1000,,3*exp(3*x)/(5-2*exp(3*x))
 A201368,0,series,,1 1 0 1000,,4*exp(4*x)/(5-exp(4*x))
+A201385,1,triangle,,rows 1 1 floor((n+1)/2) 200000,,"if(k=1,2^n-1,T((n-1),k-1)+T((n-1),k))"
 A201394,1,constant,,,,"solve(2*x^2-3-1/tan(x),1.2)"
 A201395,0,constant,,,,"solve(3*x^2-2-1/tan(x),0.95)"
 A201396,1,constant,,,,"solve(x^2+x+2-exp(x),2.2)"
@@ -107,6 +112,8 @@ A201420,0,constant,,,,"solve(9*x^2-1/cos(x),0.34)"
 A201421,1,constant,,,,"solve(9*x^2-1/cos(x),1.5)"
 A201422,0,constant,,,,"solve(10*x^2-1/cos(x),0.32)"
 A201423,1,constant,,,,"solve(10*x^2-1/cos(x),1.5)"
+A201453,0,triangle,,rows 0 0 n 20000,,"numerator((if(k=0,1/(2*n+1),1/(2*n-2*k+1)*sum(j=0,2*k,binomial(n,2*k-j)*binomial(2*n-2*k+j,j)*(A027641(j)/A027642(j))))))"
+A201454,0,triangle,,rows 0 0 n 20000,,"denominator((if(k=0,1/(2*n+1),1/(2*n-2*k+1)*sum(j=0,2*k,binomial(n,2*k-j)*binomial(2*n-2*k+j,j)*(A027641(j)/A027642(j))))))"
 A201455,0,recurrence,proven,3 4,2 3,
 A201458,0,recurrence,proven,9 -35 76 -98 72 -24,1 9 46 175 551 1520,
 A201465,1,series,,1 1 0 500,,"solve(A=(x+2*exp(A)-2)/3,0)"
@@ -117,6 +124,7 @@ A201488,0,constant,,,,cos(pi/8)^2
 A201498,1,formula,,30000000000,,(A000040(n)-1)*(A000040(n+1)-1)/2+3
 A201504,0,constant,,,,sin(1/2)
 A201505,0,constant,,,,cos(1/2)
+A201509,0,triangle,,rows 1 0 floor((n+1)/2) 150000,1,"if(and(n=1,k=1),1,2*T(n-1,k)+T(n-2,k-1))"
 A201515,0,constant,,,,"solve(3*x^2-1-1/cos(x),0.95)"
 A201516,1,constant,,,,"solve(3*x^2-1-1/cos(x),1.3)"
 A201517,0,constant,,,,"solve(4*x^2-1-1/cos(x),0.77)"
@@ -134,6 +142,7 @@ A201528,1,constant,,,,"solve(9*x^2-1-1/cos(x),1.5)"
 A201529,0,constant,,,,"solve(10*x^2-1-1/cos(x),0.46)"
 A201530,1,constant,,,,"solve(10*x^2-1-1/cos(x),1.5)"
 A201531,1,constant,,,,"solve(2*x^2+3-1/cos(x),1.4)"
+A201552,1,triangle,,down 1 1 700000,,"(sum(j=0,floor(((n*(k+1))-n)/(2*k+1)),(-1)^j*binomial((n*(k+1))-1-j*(2*k+1),n-1)*binomial(n,j)))"
 A201553,0,recurrence,proven,6 -15 20 -15 6 -1,1 141 1751 9331 32661 88913,
 A201554,0,recurrence,proven,7 -21 35 -35 21 -7 1,1 393 8135 60691 273127 908755 2473325,
 A201556,0,series,,0 1 0 40,,"exp(sum(n=1,binomial(2*n^2,n^2)*x^n/n))"
@@ -178,7 +187,12 @@ A201629,0,recurrence,proven,2 -2 2 -1,0 0 2 4,
 A201630,0,recurrence,proven,1 2,2 7,
 A201632,1,recurrence,proven,1 34 -34 -1 1,35 83 1203 2835 40883,
 A201633,1,recurrence,proven,1 34 -34 -1 1,11 28 424 1001 14453,
+A201636,0,triangle,,rows 0 0 n 3000,,"sum(j=0,k,binomial(n+k,k-j)*(-1)^(n+k-j)*2^(n-j)*sum(m=0,j,binomial(n+j,m)*(-1)^(n+j-m-(j-m))*stirling1(n+j-m,j-m)))"
+A201637,0,triangle,,rows 0 0 n 100000,1,"(2*n-1-k)*T(n-1,k-1)+(k+1)*T(n-1,k)"
+A201638,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,T(n-1,k-1)+3*T(n-1,k)+3*T(n-1,k+1))"
+A201639,0,triangle,,rows 0 0 n 700000000000,,"(k+1)*2^(n-k)*binomial(2*(n+1),n-k)/(n+1)"
 A201640,1,formula,,10000,,"sum(k=1,n,k*binomial(n,k)^3*(n^2+n-k*n-k+k^2)/((n-k+1)^2*n))"
+A201641,0,triangle,,rows 0 0 n 70000000,,"if(k=n,1,2^(n-k)*(k+1)/(n+1)*sum(j=0,floor((n-k)/3),(-1)^j*binomial(n+1,j)*binomial(2*n-k-3*j,n-k-3*j)))"
 A201645,1,series,,0 1 0 2000,,x/sqrt(1+x^2-2*x*sqrt(1+4*x^2))
 A201653,1,constant,,,,"solve(6*x^2-1/sin(x),3.12)"
 A201654,0,constant,,,,"solve(7*x^2-1/sin(x),0.53)"
@@ -211,7 +225,10 @@ A201680,0,constant,,,,"solve(10*x^2-1-1/sin(x),0.54)"
 A201681,1,constant,,,,"solve(10*x^2-1-1/sin(x),3.13)"
 A201682,1,constant,,,,"solve(x^2-2-1/sin(x),1.7)"
 A201683,1,constant,,,,"solve(x^2-2-1/sin(x),2.9)"
+A201685,1,triangle,,rows 0 1 n 15000000000,,"binomial(n-1,k-1)*n^(n-k)*(k-1)!"
 A201686,0,formula,,3000000,,"binomial(n,floor(n/2))-2"
+A201701,0,triangle,,rows 0 0 n 100000000,,"sum(j=k,floor(n/2),binomial(n,2*j)*binomial(j,k))"
+A201730,0,triangle,,rows 0 0 n 200000,,"if(and(n=0,k=0),1,if(and(n=1,k=0),2,4*T(n-1,k)+T(n-2,k-1)-3*T(n-2,k)))"
 A201735,1,constant,,,,"solve(x^2-3-1/sin(x),2.0)"
 A201736,1,constant,,,,"solve(x^2-3-1/sin(x),2.9)"
 A201737,1,constant,,,,"solve(x^2-4-1/sin(x),2.3)"
@@ -252,6 +269,7 @@ A201776,0,constant,,,,1/(e+1)
 A201777,1,series,,1 1 0 100,,"solve(A=log(1+x)*exp(A(log(1+x))),x)"
 A201778,1,series,,0 1 0 27,,"solve(A(x/(1-x))=x*(1-sqrt(1-4*A))/(2*A),x)"
 A201779,1,series,,0 1 0 27,,"solve(A(x/(1-x))=x*(1+A)/(1-A-A^2),x)"
+A201780,0,triangle,,rows 0 0 n 200000,1 0 1 1,"2*T(n-1,k)+T(n-1,k-1)"
 A201794,1,series,,1 1 0 100,,"solve(A(x+1/2*x^2)=x*exp(A),x)"
 A201795,1,series,,1 1 0 500,,"solve(A+1/2*A^2=x*exp(A),x)"
 A201824,0,series,,0 1 0 14,,"sum(n=0,log(1/sqrt(1-2^n*x))^n/n!)"
@@ -304,12 +322,14 @@ A201943,1,constant,,,,"solve(x*cosh(x)-3,1.3)"
 A201944,0,constant,,,,"solve(x*cosh(2*x)-1,0.57)"
 A201945,0,constant,,,,"solve(x*cosh(3*x)-1,0.46)"
 A201946,1,constant,,,,"solve(x*sinh(x)-2,1.2)"
+A201947,0,triangle,,rows 0 0 n 100000,,"if(k=0,A000045(n+1),T(n-1,k)+T(n-1,k-1)+T(n-2,k)-T(n-2,k-2))"
 A201951,0,series,,0 1 0 560,,"sum(n=0,x^n*product(k=0,n-1,1+k*x+x^2))"
 A201954,1,series,,1 1 0 100,,"solve(A=log(sqrt(1+x^2)+x)*cosh(A(log(sqrt(1+x^2)+x))),x)"
 A201959,1,series,,1 1 0 21,,"solve(A(x*cosh(x))=x*exp(A),x)"
 A201967,0,recurrence,proven,2 3 0 -1,1 2 7 20,
 A201969,0,series,,0 1 0 1000,,"solve(A=1+x*A^2+x^2/A,1)"
 A201970,0,series,,0 1 0 1000,,"solve(A=1+x*A^2+x^2/A^3,1)"
+A201972,0,triangle,,rows 0 0 n 100000,,"if(and(n=0,k=0),1,2*T(n-1,k)+2*T(n-1,k-1)+T(n-2,k)-T(n-2,k-2))"
 A201990,0,series,,1 1 0 200,,sqrt(reverse(x*(cos(x)-sin(x))^2)/x)
 A201994,1,constant,,,,"zeta(2,1,2)"
 A201995,1,constant,,,,"-zeta(2,1,3)"
