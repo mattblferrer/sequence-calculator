@@ -9,12 +9,14 @@ A190050,0,recurrence,proven,6 -12 8,1 2 6 17,
 A190051,0,recurrence,proven,10 -40 80 -80 32,1 3 12 44 150 482,
 A190062,0,recurrence,proven,3 -1 -3 1 1,0 1 1 4 8,
 A190081,1,formula,,,,n+floor(n*cos(pi/5))+floor(n*cos(pi/5)^2)
+A190088,0,triangle,,rows 0 0 n 700000000000,,"binomial(3*n-k+1,3*n-3*k+1)"
 A190089,0,recurrence,proven,5 2 1,1 4 21,
 A190090,0,recurrence,proven,2 2 6 -3 0 1,1 1 4 16 42 137,
 A190123,0,series,,1 1 0 500,,1/(1-tan(sin(x)))
 A190125,1,multiplicative,,,,(p^e)^(p^e)
 A190139,0,recurrence,proven,2 1 1 1,1 1 3 8,
 A190140,0,recurrence,proven,2 1 3,1 2 5,
+A190152,0,triangle,,rows 0 0 n 700000000000,,"binomial(3*n-k,3*n-3*k)"
 A190153,0,recurrence,proven,5 2 1,1 2 12,
 A190156,0,series,,0 1 0 10000,,(1-x-3*x^2-sqrt(1-2*x-5*x^2+2*x^3+x^4))/(2*x^3*(1+2*x))
 A190157,1,constant,,,,(1+sqrt(-1+2*sqrt(5)))/2
@@ -37,6 +39,7 @@ A190204,1,formula,,,,floor(n*sqrt(6)+n*(1/sqrt(6)))-floor(n*sqrt(6))-floor(n*(1/
 A190207,1,formula,,,,floor(n*sqrt(7)+n*(1/sqrt(7)))-floor(n*sqrt(7))-floor(n*(1/sqrt(7)))
 A190210,1,formula,,,,floor(n*sqrt(8)+n*(1/sqrt(8)))-floor(n*sqrt(8))-floor(n*(1/sqrt(8)))
 A190214,0,recurrence,proven,2 2 3 4 3 1,1 1 4 13 41 127,
+A190215,0,triangle,,rows 0 0 n 70000,1 1 1 2,"2*T((n-3)+2,(k-1)+1)+T((n-3)+2,(k-1))+T((n-3)+1,(k-1)+1)-T((n-3)+1,(k-1))-T((n-3),(k-1))"
 A190227,1,formula,,,,floor(n*sin(pi/5)+n*cos(pi/5))-floor(n*sin(pi/5))-floor(n*cos(pi/5))
 A190230,1,formula,,,,floor(n*sin(2*pi/5)+n*cos(2*pi/5))-floor(n*sin(2*pi/5))-floor(n*cos(2*pi/5))
 A190233,1,formula,,,,floor(n*sin(pi/8)+n*cos(pi/8))-floor(n*sin(pi/8))-floor(n*cos(pi/8))
@@ -45,6 +48,7 @@ A190239,1,formula,,,,floor(n*exp(pi/2)+n*(1/exp(pi/2)))-floor(n*exp(pi/2))-floor
 A190242,1,formula,,,,floor(n*sqrt(2)+n*sqrt(3))-floor(n*sqrt(2))-floor(n*sqrt(3))
 A190245,1,formula,,,,floor(n*sqrt(2)+n*(2*sqrt(2)))-floor(n*sqrt(2))-floor(n*(2*sqrt(2)))
 A190248,1,formula,,,,floor(n*((1+sqrt(5))/2)+n*(((1+sqrt(5))/2)^2)+n*(((1+sqrt(5))/2)^3))-floor(n*((1+sqrt(5))/2))-floor(n*(((1+sqrt(5))/2)^2))-floor(n*(((1+sqrt(5))/2)^3))
+A190252,0,triangle,,rows 0 0 n 100000,1,"T((n-2)+1,(k-1))+T((n-2)+1,(k-1)+1)+T((n-2)+1,(k-1)+2)+T((n-2),(k-1)+2)"
 A190256,1,constant,,,,sqrt((3+sqrt(6)+sqrt(9+6*sqrt(6)))/2)
 A190257,0,fraction,,terms 0,,sqrt((3+sqrt(6)+sqrt(9+6*sqrt(6)))/2)
 A190258,1,constant,,,,(sqrt(2)+sqrt(2+4*sqrt(2)))/2
@@ -128,6 +132,7 @@ A190732,1,constant,,,,2/sqrt(pi)
 A190733,0,series,,0 1 0 2000,,(4*x+2)/(1+sqrt(1-4*x-4*x^2))
 A190759,0,recurrence,proven,0 13 2 -57 -12 190 -10 -453 396 -2 -88 308 -160 -80,1 0 4 0 16 0 136 0 1128 384 8120 6912 60904 75136,
 A190780,0,formula,,,,2*(n^8+224*n^4+256)^2
+A190782,0,triangle,,rows 0 0 n 300000,,"sum(j=0,n-k,(-1)^(j+k-k)*stirling1(j+k,k)*n!/(j+k)!)"
 A190783,0,formula,,60,1 1 1 1 1 1 1 1 1,(a(n-1)*a(n-4)+a(n-5)*a(n-8))/a(n-9)
 A190785,1,recurrence,proven,1 0 0 0 0 0 1 -1,0 2 3 5 7 9 11 12,
 A190787,1,recurrence,proven,0 4,2 8 18,
@@ -154,8 +159,11 @@ A190875,0,series,,1 1 0 5000,,exp(x+x^4)
 A190876,1,recurrence,proven,2 -1,1 2 3 4 5 6 7 8 9 19,
 A190877,0,series,,1 1 0 5000,,exp(x+x^5)
 A190878,0,series,,1 1 0 1000,,exp(x/(1-x-x^4))
+A190902,1,formula,,,,"proddiv(k,n,k*A008683(n/k))"
 A190904,0,formula,,700,1,"sum(k=0,floor((n-1)/2),(-1)^k*binomial(n-1,2*k)*a(2*k)*a(n-1-2*k))"
 A190905,0,series,,0 1 0 2000,,"euler(A056040-compose(A056040,0*x))"
+A190907,0,triangle,,rows 0 0 n 15000000000,,"binomial(n+k,n-k)*k!/(floor(k/2)!*floor((k+2)/2)!)"
+A190909,0,triangle,,rows 0 0 n 20000000000,,"binomial(n+k,n-k)*k!/(floor(k/2)!)^2"
 A190912,1,recurrence,proven,2 0 0 0 0 -1,1 2 3 4 5 10,
 A190913,0,recurrence,proven,0 1 3 0 -1,5 0 2 9 2,
 A190914,0,recurrence,proven,0 3 1 0 -1,5 0 6 3 18,

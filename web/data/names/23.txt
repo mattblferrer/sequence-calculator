@@ -1,5 +1,6 @@
 A230008 E.g.f. A(x) satisfies: A'(x) = -1 + A(x) + A(x)^2.
 A230018 a(n) = (9*n^3 + 5*n)/2.
+A230049 Triangle such that the g.f. of column k equals 1/(1-x)^(k^3) for k>=0, as read by rows.
 A230050 G.f.: Sum_{n>=0} x^n / (1-x)^(n^3).
 A230056 G.f.: Sum_{n>=0} (n+3)^n * x^n / (1 + (n+3)*x)^n.
 A230057 Expansion of (3 * phi(q^3)^4 - phi(q)^4) / 2 in powers of q where phi () is a Ramanujan theta function.
@@ -62,11 +63,17 @@ A230366 a(n) = Sum_{k=1..floor(n/2)} (k^2 mod n).
 A230368 A strong divisibility sequence associated with the algebraic integer 1 + i.
 A230388 a(n) = binomial(11*n+1,n)/(11*n+1).
 A230390 a(n) = 5*binomial(8*n+10,n)/(4*n+5).
+A230435 Triangle by rows, A001047 convolved with A000079.
 A230437 Decimal expansion of (2/(3 - 2^(1/2)))^(1/4).
 A230442 Expansion of q^(-1/6) * eta(q)^2 * eta(q^2) in powers of q.
+A230445 Triangle read by rows: T(n,m) = 3^m*2^(n-m)-1, the number of neighbors in an n-dimensional cubic array.
 A230446 Expansion of q^(-1) * f(q) * f(q^7) / (f(-q^4) * f(-q^28)) in powers of q where f() is a Ramanujan theta function.
+A230447 T(n, k) = T(n-1, k) + T(n-1, k-1) + A230135(n, k) with T(n, 0) = A008619(n) and T(n, n) = A080239(n+1), n >= 0 and 0 <= k <= n.
+A230449 T(n, k) = T(n-1, k-1) + T(n-1, k) with T(n, 0) = 1 and T(n, n) = A052952(n), n >= 0 and 0 <= k <= n.
 A230462 Numbers congruent to {1, 11, 13, 17, 19, or 29} mod 30.
+A230476 a(n) = Sum_{i=1..n} d(8*i+1) - Sum_{i=1..n} d(2*i+1), where d(n) = A000005(n) is the number of divisors of n.
 A230480 Decimal expansion of Pi^2+6*Pi+1.
+A230501 Floor(Sum(d(k), k=1..n)/n), where d(k) is the number of divisors of k.
 A230534 Expansion of phi(x) / phi(x^2) * f(-x, -x^7) / f(-x^3, -x^5) in powers of x where phi(), f() are Ramanujan theta functions.
 A230535 Expansion of q * (f(-q, -q^7) / f(-q^3, -q^5))^2 in powers of q where f(,) is Ramanujan's two-variable theta function.
 A230536 Expansion of q^(-1) * f(-q^5, -q^7) / f(-q, -q^11) in powers of q where f(,) is Ramanujan's two-variable theta function.
@@ -86,6 +93,8 @@ A230629 a(0) = 0; thereafter a(n) = (1 + a(floor(n/2))) mod 3.
 A230630 a(1)=0; thereafter a(n) = (1 + a(floor(n/2))) mod 3.
 A230664 a(n) = floor(3^n/n^2).
 A230682 O.g.f.: Sum_{n>=0} x^n * Product_{k=1..n} (k^2 + x)/(1 + k^2*x).
+A230696 Triangle read by rows related to double factorial of odd numbers (A001147).
+A230698 Triangle read by rows: T(n,k) = T(n-1,k-1) + n*T(n-2,k); T(0,0) = T(1,0) = T(1,1) = 1, T(n,k) = 0 if k>n or if k<0.
 A230723 Number of non-equivalent ways to choose three points in an equilateral triangle grid of side n.
 A230740 O.g.f.: Sum_{n>=0} x^n * Product_{k=1..n} (k*(k+1)/2 + x) / (1 + k*(k+1)/2*x).
 A230741 O.g.f.: Sum_{n>=0} x^n * (n + x)^n / (1 + n*x)^n.
@@ -113,6 +122,7 @@ A231185 Coefficients of the nonnegative powers of rho(11) = 2*cos(Pi/11) when wr
 A231186 Decimal expansion of the ratio (longest diagonal)/side in a regular 11-gon (or hendecagon).
 A231187 Decimal expansion of the length ratio (largest diagonal)/side in the regular 7-gon (or heptagon).
 A231229 G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (2*k - x) / (1 - 2*k*x).
+A231233 Triangle T(n,k) = greatest prime factor of n*k+1.
 A231237 Number of years after which it is either not possible to have a date falling on same day of the week, or the entire year can have the same calendar, in the Julian calendar.
 A231274 G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (k + x) / (1 - k*x - x^2).
 A231277 G.f.: sqrt( Sum_{n>=0} x^n * Product_{k=1..n} (2*k - x) / (1 - 2*k*x) ).
@@ -126,20 +136,26 @@ A231308 Recurrence a(n) = a(n-2) + n^M for M=9, starting with a(0)=0, a(1)=1.
 A231309 Recurrence a(n) = a(n-2) + n^M for M=10, starting with a(0)=0, a(1)=1.
 A231352 G.f.: Sum_{n>=0} x^n * Product_{k=1..n} (k - x) / (1 - k*x + x^2).
 A231373 G.f. A(x) satisfies: A(x-x^2-x^3) = 1/sqrt(1-2*x-3*x^2), which is the g.f. the central trinomial coefficients (A002426).
+A231425 The Schramm triangle: T(n,k) = f(gcd(n,k)), where f = Dirichlet inverse of Euler totient.
 A231430 Number of ternary sequences which contain 000.
+A231473 Number T(n,k) of equivalence classes of ways of placing k 3 X 3 tiles in an n X 5 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=3, 0<=k<=floor(n/3), read by rows.
 A231485 Number of perfect matchings in the graph C_5 X C_{2n}.
 A231535 Decimal expansion of Pi^4/15.
+A231536 Triangular array read by rows. T(n,k) is the number of functions f:{1,2,...,n}->{1,2,...,n} whose functional digraph has exactly k nodes such that no nonrecurrent element is mapped into it. n >= 1, 1 <= k <= n.
 A231552 G.f. A(x) satisfies A(x) = (1 + x*A(x))^2 * (1 + 2*A(x)) / 3.
 A231553 G.f. A(x) satisfies A(x) = (1 + x*A(x))^2 * (1 + 3*A(x)) / 4.
 A231554 G.f. satisfies: A(x) = (1 + 2*x*A(x))^2 * (2 + A(x)) / 3.
 A231556 G.f. satisfies: A(x) = (1 - x*A(x))^2 * (2*A(x) - 1).
 A231559 a(n) = floor( A000326(n)/2 ).
 A231560 Floor(sum_{i=2..n} 1/(i*log(i))).
+A231568 Number T(n,k) of equivalence classes of ways of placing k 4 X 4 tiles in an n X 5 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=4, 0<=k<=floor(n/4), read by rows.
+A231599 T(n,k) is the coefficient of x^k in Product_{i=1..n} (1-x^i); triangle T(n,k), n >= 0, 0 <= k <= A000217(n), read by rows.
 A231615 G.f. satisfies: A(x) = (1 - 2*x*A(x))^2 * (3*A(x) - 2).
 A231616 G.f. satisfies: A(x) = (1 - 3*x*A(x))^2 * (4*A(x) - 3).
 A231617 G.f. satisfies: A(x) = (1 - 3*x*A(x)^2) * sqrt(4*A(x)^2 - 3).
 A231618 G.f. satisfies: A(x) = (1 + 3*x*A(x))^2 * (3 + A(x)) / 4.
 A231619 E.g.f. A(x) satisfies: A'(x) = A(x*A'(x)) with A(0)=1.
+A231642 Triangle read by rows, t(n,k) = binomial(n,k) mod n, k <= n.
 A231643 a(n) = 5*2^n + 5.
 A231653 Number of non-equivalent ways to choose 4 points in an equilateral triangle grid of side n.
 A231654 Number of non-equivalent ways to choose 5 points in an equilateral triangle grid of side n.
@@ -147,6 +163,7 @@ A231712 a(n) = n^n + n - 1.
 A231736 Decimal expansion of the natural logarithm of Pi^Pi.
 A231737 Decimal expansion of the natural logarithm of Pi^(1/Pi).
 A231738 Decimal expansion of (1/Pi)^(1/e).
+A231821 a(n) = mu(n) + 3, where mu is the Mobius function (A008683).
 A231830 a(0) = 1; for n > 0, a(n) = 1 + 4*Product_{i=1..n-1} a(i)^2.
 A231831 a(0) = 1; for n > 0, a(n) = -1 + 4*Product_{i=0..n-1} a(i)^2.
 A231863 Decimal expansion of 1/sqrt(2*Pi).
@@ -167,8 +184,11 @@ A231984 Decimal expansion of the solid angle (in deg^2) of a spherical square ha
 A231985 Decimal expansion of the side length (in degrees) of the spherical square whose solid angle is exactly one deg^2.
 A231986 Decimal expansion of the solid angle (in steradians) subtended by a spherical square of one radian side.
 A231987 Decimal expansion of the side length (in radians) of the spherical square whose solid angle is exactly one steradian.
+A232006 Triangular array read by rows: T(n, k) is the number of simple labeled graphs on vertex set {1,2,...,n} with exactly k components (all of which are trees) such that the labels {1,2,...,k} are all in distinct components (trees), n >= 0, 0 <= k <= n.
 A232007 Maximum number of moves needed by a knight to reach every square from a fixed position on an n X n chessboard, or -1 if it is not possible to reach every square.
 A232015 Expansion of (1-2*x)/((1+2*x)*(1-3*x)).
+A232055 Triangular array read by rows: T(n,k) is the number of forests of rooted labeled trees such that the vertex labeled with 1 is in a component (rooted tree) of size k, n>=1, 1<=k<=n.
+A232089 Table read by rows, which consist of 1 followed by 2^k, 0 <= k < n ; n = 0,1,2,3,...
 A232162 Number of Weyl group elements, not containing an s_r factor, which contribute nonzero terms to Kostant's weight multiplicity formula when computing the multiplicity of the zero-weight in the adjoint representation for the Lie algebra of type B and rank n.
 A232163 Cardinality of the Weyl alternation set corresponding to the zero-weight in the adjoint representation of the Lie algebra so(2n+1).
 A232164 Number of Weyl group elements, not containing an s_r factor, which contribute nonzero terms to Kostant's weight multiplicity formula when computing the multiplicity of the zero-weight in the adjoint representation for the Lie algebra of type C and rank n.
@@ -190,6 +210,7 @@ A232395 (ceiling(sqrt(n^3 + n^2 + n + 1)))^2 - (n^3 + n^2 + n + 1).
 A232397 a(n) = ceiling(sqrt(n^4 + n^3 + n^2 + n + 1))^2 - (n^4 + n^3 + n^2 + n + 1).
 A232423 a(n) = ceiling(sqrt(n^4 - n^3 - n^2 + n + 1))^2 - (n^4 - n^3 - n^2 + n + 1).
 A232424 Floor of the half derivative of x^2 at n.
+A232440 Number T(n,k) of equivalence classes of ways of placing k 5 X 5 tiles in an n X 5 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=5, 0<=k<=floor(n/5), read by rows.
 A232449 The palindromic Belphegor numbers: (10^(n+3)+666)*10^(n+1)+1.
 A232460 a(n) = 2^(2^n) - 5.
 A232485 a(1) = 3; thereafter a(n+1) = a(n) + product of digits of a(n).
@@ -202,11 +223,13 @@ A232494 If n mod 2 = 0 then 2^(n-1)*(3^n+3*3^(n/2)-2) otherwise 2^(n-1)*(3^n+5*3
 A232495 a(n) = 9*n^3/2 - 21*n^2/2 + 8*n - 4.
 A232497 Number of tilings of a 4 X n rectangle using L and Z tetrominoes.
 A232506 Expansion of (eta(q) * eta(q^23))^2 in powers of q.
+A232535 Triangle T(n,k), 0 <= k <= n, read by rows defined by: T(n,k) = (binomial(2*n,2*k) + binomial(2*n+1,2*k))/2.
 A232546 Expansion of (1 - 12*x)^(3/2) in powers of x.
 A232553 Maximal values of permanent on (0,1) square matrices of order n with row and column sums 3.
 A232567 Number of non-equivalent binary n X n matrices with two nonadjacent 1's.
 A232568 Number of non-equivalent binary n X n matrices with three pairwise nonadjacent 1's.
 A232580 Number of binary sequences of length n that contain at least one contiguous subsequence 011.
+A232598 T(n,k) = Stirling2(n,k) * OrderedBell(k).
 A232599 Alternating sum of cubes, i.e., Sum_{k=0..n} k^p*q^k for p=3, q=-1.
 A232600 a(n) = Sum_{k=0..n} k^p*q^k, where p=1, q=-2.
 A232601 a(n) = Sum_{k=0..n} k^p*q^k for p = 2 and q = -2.
@@ -288,6 +311,7 @@ A233231 a(n) = 10*a(n-3) - a(n-6) + 4 for n>5, a(0)=2, a(1)=3, a(2)=5, a(3)=12, 
 A233247 Expansion of ( 1-x^3-x^2 ) / ( (x^3-x^2-1)*(x^3+2*x^2+x-1) ).
 A233266 Number of tilings of a 4 X n rectangle using tetrominoes of shapes L, T, Z.
 A233289 Number of tilings of a 3 X 3 X n box using 3n bricks of shape 3 X 1 X 1.
+A233295 Riordan array ((1+x)/(1-x)^3, 2*x/(1-x)).
 A233319 E.g.f. A(x) satisfies: A'(x) = A(x*A'(x))^3.
 A233325 a(n) = (2*6^(n+1) - 7) / 5.
 A233326 a(n) = (7^(n+1) - 4) / 3.
@@ -306,6 +330,7 @@ A233398 n^n mod 3^n.
 A233411 The number of length n binary words with some prefix which contains two more 1's than 0's or two more 0's than 1's.
 A233423 Values of n at which the period of the continued fraction for sqrt(n) is nondecreasing.
 A233431 Expansion of q * f(-q^7)^3 * f(-q^2, -q^5) / f(-x^3, -q^4)^2 in powers of q where f() is a Ramanujan theta function.
+A233440 Triangle read by rows: T(n, k) = n*binomial(n, k)*A000757(k), 0 <= k <= n.
 A233441 a(n) = floor(2^n / n^3).
 A233442 a(n) = 2^n mod n^3.
 A233449 a(n) = Sum_{k=0..n} k! * 2^(n-k).
@@ -319,6 +344,9 @@ A233527 Decimal expansion of arctan( 1/(2*Pi) ): opposite angle for a right tria
 A233528 Decimal expansion of arctan(2*Pi): adjacent angle for a right triangle of equal area to a disk.
 A233536 E.g.f. satisfies: A(x) = exp( Integral (1 + x*A(x) + x^2*A(x)^2)/A(x) dx ).
 A233537 E.g.f. satisfies: A'(x) = (1 + x*A(x))*(1 + 2*x*A(x)).
+A233541 a(n) = sigma(n) + phi(n) + d(n).
+A233543 Triangle read by rows: T(n,k) = k!.
+A233558 Triangle read by rows: T(n,k) = real part mod n of (n + ki)^2, where k=1..n-1 and i is the imaginary unit.
 A233581 a(n) = 2*a(n-1) - 3*a(n-2) + a(n-3), a(0) = 1, a(1) = 0, a(2) = -1.
 A233656 a(n) = 3*a(n-1) - 2*(n-1), with a(0) = 1.
 A233657 a(n) = 10 * binomial(3*n+10,n)/(3*n+10).
@@ -339,6 +367,7 @@ A233736 a(n) = 8*binomial(5*n + 8, n)/(5*n + 8).
 A233737 a(n) = 9*binomial(5*n+9, n)/(5*n+9).
 A233738 a(n) = 2*binomial(5*n+10, n)/(n+2).
 A233743 a(n) = 7*binomial(6*n + 7, n)/(6*n + 7).
+A233757 Triangle read by rows: T(n,k) = (2^n-1)*2^(k-1), for n >= 1 and 1<=k<=n.
 A233778 Decimal expansion of 6^5/(Pi^2).
 A233820 Period 4: repeat [20, 5, 15, 10].
 A233825 Decimal expansion of Nicolas's constant in his condition for the Riemann Hypothesis (RH).
@@ -396,6 +425,7 @@ A234313 E.g.f. satisfies: A'(x) = A(x)^5 * A(-x) with A(0) = 1.
 A234319 Smallest sum of n-th powers of k+1 consecutive positive integers that equals the sum of n-th powers of the next k consecutive integers, or -n if none.
 A234355 Decimal expansion of B(16) = -3617/510, the 16th Bernoulli number.
 A234356 Decimal expansion of B(18) = 43867/798, the 18th Bernoulli number.
+A234357 Array A(n,k) by ascending antidiagonals: A(n,k) = n^k * Fibonacci(k + 1) for n, k >= 1.
 A234430 Decimal expansion of 36/Pi.
 A234461 a(n) = binomial(8*n+2,n)/(4*n+1).
 A234462 a(n) = 3*binomial(8*n+3,n)/(8*n+3).
@@ -423,6 +453,7 @@ A234529 a(n) = 3*binomial(10*n+6,n)/(5*n+3).
 A234570 a(n) = 7*binomial(10*n+7,n)/(10*n+7).
 A234571 a(n) = 4*binomial(10*n+8,n)/(5*n+4).
 A234573 a(n) = 9*binomial(10*n+9,n)/(10*n+9).
+A234575 Triangle T(n, k) read by rows: T(n, k) = floor(n/k) + n mod k.
 A234576 Number of Weyl group elements, not containing s_1 or s_2, which contribute nonzero terms to Kostant's weight multiplicity formula when computing the multiplicity of the zero-weight in the adjoint representation for the Lie algebra of type D and rank n.
 A234589 Expansion of g.f.: (1+x^6+x^7)/(1-2*x+x^6-x^7-x^8).
 A234590 Number of binary words of length n which have no 0^b 1 1 0^a 1 0 1 0^b - matches, where a=0, b=2.
@@ -431,6 +462,7 @@ A234592 Number of binary words of length n which have no 0^b 1 1 0^a 1 0 1 0^b -
 A234597 Number of Weyl group elements, not containing an s_1 factor, which contribute nonzero terms to Kostant's weight multiplicity formula when computing the multiplicity of the zero-weight in the adjoint representation for the Lie algebra of type D and rank n.
 A234598 Cardinality of the Weyl alternation set corresponding to the zero-weight in the adjoint representation of the Lie algebra of so(2n).
 A234617 Numbers of undirected cycles in the 2n-crossed prism graph.
+A234713 Triangle, read by rows, based on the Fibonacci numbers.
 A234717 a(n) = floor(n/(exp(1/(2*n))-1)).
 A234740 Sum of the eleventh powers of the first n primes.
 A234743 Multiplicative permutation of integers: a(n) = A235199(A234840(n)).
@@ -454,6 +486,7 @@ A234904 a(n)*Pi is the total length of irregular spiral (center points: 2, 1, 3)
 A234930 Decimal expansion of sqrt(9.87654321).
 A234933 The number of binary sequences that contain at least two consecutive 1's and contain at least two consecutive 0's.
 A234938 Coefficients of Hilbert series for the suboperad of bicolored noncrossing configurations generated by a fully colored triangle and a fully uncolored triangle.
+A234950 Borel's triangle read by rows: T(n,k) = Sum_{s=k..n} binomial(s,k)*C(n,s), where C(n,s) is an entry in Catalan's triangle A009766.
 A234957 Highest power of 4 dividing n.
 A234971 a(n) = Sum_{k=0..n} n^k * binomial(n,k)^4.
 A235027 Reverse the bits of prime divisors of n (with 2 -> 2), and multiply together: a(0)=0, a(1)=1, a(2)=2, a(p) = revbits(p) for odd primes p, a(u*v) = a(u) * a(v) for composites.
@@ -468,6 +501,7 @@ A235132 E.g.f. 1/(1 - tan(3*x))^(1/3).
 A235134 Expansion of e.g.f. 1/(1 - sinh(2*x))^(1/2).
 A235135 Expansion of e.g.f. 1/(1 - sinh(3*x))^(1/3).
 A235136 a(n) = (2*n - 1) * a(n-2) for n>1, a(0) = a(1) = 1.
+A235137 a(n) = Sum_{k = 1..n} k^phi(n), where phi(n) = A000010(n).
 A235162 Decimal expansion of (sqrt(33) + 1) / 2.
 A235163 Number of positive integers with n digits in which adjacent digits differ by at most 1.
 A235166 E.g.f. satisfies: A'(x) = A(x)^2/A(-x)^2, with A(0)=1.
@@ -478,6 +512,7 @@ A235214 Decimal expansion of exp(exp(1) + 1).
 A235269 a(n) = floor(s*t/(s+t)), where s(n) are the squares, t(n) the triangular numbers.
 A235321 E.g.f. satisfies: A'(x) = A(x)^4 * A(-x)^2 with A(0) = 1.
 A235322 E.g.f. satisfies: A'(x) = A(x)^4 * A(-x) with A(0) = 1.
+A235323 Squared sum of the distinct prime factors of n, i.e., sopf(n)^2.
 A235329 E.g.f. satisfies: A'(x) = A(x)^3 / A(-x) with A(0) = 1.
 A235332 a(n) = n*(9*n + 25)/2 + 6.
 A235338 a(n) = 8*binomial(11*n+8,n)/(11*n+8).
@@ -522,9 +557,13 @@ A235699 a(n+1) = a(n) + (a(n) mod 10) + 1, a(0) = 0.
 A235700 a(n+1) = a(n) + (a(n) mod 5), a(1)=1.
 A235701 Number of n step walks (each step +- 1 starting from 0) which are never more than 6 or less than -6.
 A235702 Fixed points of A001175 (Pisano periods).
+A235706 (I + A132440)^3: Coefficients for normalized generalized Laguerre polynomials n!*Lag(n, 3-n, -x).
 A235707 a(n) = floor(n^2 * log(n)).
 A235776 E.g.f.: exp( Sum_{n>=1} x^(2*n) * Sum_{k=1..n} 1/k^2 ).
 A235789 Expansion of x * (1 - 2*x + 8*x^5 - 8*x^6) / (1 - 4*x^4)^2.
+A235791 Irregular triangle read by rows: T(n,k), n >= 1, k >= 1, in which column k lists k copies of every positive integer in nondecreasing order, and the first element of column k is in row k(k+1)/2.
+A235796 2*n - 1 - sigma(n).
+A235799 a(n) = n^2 - sigma(n).
 A235800 Length of n-th vertical line segment from left to right in a diagram of a two-dimensional version of the 3x+1 (or Collatz) problem.
 A235802 Expansion of e.g.f.: 1/(1 - x)^(2/(2-x)).
 A235861 Regular continued fraction expansion of square root of 4729494.
@@ -539,8 +578,10 @@ A235988 Sum of the partition parts of 3n into 3 parts.
 A235996 Number of length n binary words that contain at least one pair of consecutive 0's followed by (at some point in the word) at least one pair of consecutive 1's.
 A236023 Decimal expansion of log_2 (5) - log_3 (7).
 A236027 Decimal expansion of 5^(1/2) - 7^(1/3).
+A236076 A skewed version of triangular array A122075.
 A236098 Decimal expansion of the real part of -Pi^(i*Pi).
 A236101 Decimal expansion of the imaginary part of Pi^(i/Pi).
+A236104 Triangle read by rows: T(n,k), n >= 1, k >= 1, in which column k lists k copies of the positive squares in nondecreasing order, and the first element of column k is in row k(k+1)/2.
 A236144 a(n) = F(floor( (n+3)/2 )) * L(floor( (n+2)/2 )) where F=Fibonacci and L=Lucas numbers.
 A236165 a(n) = a(n-1) + a(n-2) + a(n-3), with a(0) = a(1) = 1, a(2) = 0.
 A236172 a(n) = ( a(n-2)*(3*a(n-3) + a(n-2)) + a(n-1)*(a(n-1) + 2*a(n-2) + a(n-3)) ) / ( 2*a(n-3) - a(n-2) - 3*a(n-1) ), with a(0)=-3, a(1)=1, a(2)=-2, a(3)=2.
@@ -573,10 +614,16 @@ A236257 a(n) = 2*n^2 - 7*n + 9.
 A236258 Decimal expansion of 2 + 21/4*(4/11)^(4/3).
 A236267 a(n) = 8*n^2 + 3*n + 1.
 A236283 The number of orbits of triples of {1,2,...,n} under the action of the dihedral group of order 2n.
+A236284 a(n) = tau(n)^n, where tau(n) = A000005(n) = the number of divisors of n.
+A236285 a(n) = tau(n)^sigma(n), where tau(n) = A000005(n) = the number of divisors of n and sigma(n) = A000203(n) = the sum of divisors of n.
+A236286 a(n) = tau(n)^sigma(n) / tau(n)^n, where tau(n) = A000005(n) = the number of divisors of n and sigma(n) = A000203(n) = the sum of divisors of n.
+A236287 a(n) = sigma(n)^tau(n), where tau(n) = A000005(n) = the number of divisors of n and sigma(n) = A000203(n) = the sum of divisors of n.
+A236288 a(n) = sigma(n)^n / sigma(n)^tau(n), where tau(n) = A000005(n) = the number of divisors of n and sigma(n) = A000203(n) = the sum of divisors of n.
 A236289 Decimal expansion of e^2 / (e - 1).
 A236290 Decimal expansion of (sqrt(33) - 1) / 2.
 A236291 Number of length n binary words that contain an even number of 0's or exactly two 1's.
 A236294 a(n) = max( a(n-1) + a(n-3), 2*a(n-2) ) - a(n-4), with a(0)=1, a(1)=1, a(2)=2, a(3)=3.
+A236311 Riordan array ((1-x)/(1-3*x+3*x^2), x/(1-3*x+3*x^2)).
 A236312 a(n) = floor((n + e)^2), where e is the natural logarithm base.
 A236313 Recurrence: a(2n) = 3a(n)-1, a(2n+1) = 1.
 A236326 a(n)*Pi is the total length of irregular spiral (center points: 1, 2, 3, 4, 5; pattern 1) after n rotations.
@@ -593,16 +640,22 @@ A236367 Dihedral angle in a regular icosahedron (radians).
 A236368 a(n) = 4^(n!) - 3^(n!).
 A236369 4^n! - 3^n! + 2^n! - 1.
 A236370 Sum of the largest parts in the partitions of 3n into 3 parts.
+A236376 Riordan array ((1-x+x^2)/(1-x)^2, x/(1-x)^2).
 A236377 Real part of Sum_{k=0..n} (k + i^k)^2, where i=sqrt(-1).
 A236392 Expansion of g.f. (x+x^3+x^4)/(1-x-x^3-2*x^4).
 A236398 Period 4: repeat 1,1,2,1.
 A236399 Left factorial !p, where p = prime(n).
 A236407 a(n) = 2*Sum_{k=0..n-1} C(n-1,k)*C(n+k,k) + n.
+A236420 Riordan array (1/(1-3*x), (1-3*x-sqrt(1-6*x+5*x^2))/(2*x)).
 A236428 a(n) = F(n+1)^2 + F(n+1)*F(n) - F(n)^2, where F = A000045.
 A236432 a(n) = (2*n-1)*210; numbers which are 210 times an odd number.
 A236438 a(n) = n*a(n-1) + (-1)^n for n>0, a(0)=2.
 A236453 Number of length n strings on the alphabet {0,1,2} of the form 0^i 1^j 2^k such that i,j,k>=0 and if i=1 then j=k.
+A236463 Irregular triangle read by rows: T(n,k) = Sum_{i=0..k} (-1)^i * binomial(4*n+1,i) * binomial(k+4-i,4)^n, 0 <= k <= 4*(n-1).
 A236466 E.g.f. A(x) satisfies A(x) = x*(2*exp(A(x)) + exp(2*A(x))).
+A236471 Riordan array ((1-x)/(1-2*x), x(1-x)/(1-2*x)^2).
+A236532 Triangle T(n,k) read by rows: T(n,k) = floor(n*k/(n+k)), with 1 <= k <= n.
+A236538 Triangle read by rows: T(n,k) = (n+1)*2^(n-2)+(k-1)*2^(n-1) for 1 <= k <= n.
 A236549 The number of matchings in the n-flower graph.
 A236550 The number of maximal independent sets in L(J_n), the line graph of the flower snark graph J_n.
 A236553 Number of involutions in the quaternion ring over Z/nZ with i^2=j^2=1.
@@ -617,6 +670,7 @@ A236580 The number of tilings of a 6 X (4n) floor with 1 X 4 tetrominoes.
 A236581 The number of tilings of a 7 X (4n) floor with 1 X 4 tetrominoes.
 A236583 The number of tilings of an 8 X (3n) floor with 2 X 3 hexominoes.
 A236584 The number of tilings of a 9 X (2n) floor with 2 X 3 hexominoes.
+A236632 Sum of all divisors of all positive integers <= n minus the total number of divisors of all positive integers <= n.
 A236652 Positive integers n such that n^2 divided by the digital root of n is a square.
 A236653 Positive integers n such that n^3 divided by the digital root of n is a cube.
 A236680 Dimension of the space of spinors in n-dimensional real space.
@@ -625,7 +679,10 @@ A236771 a(n) = n + floor(n/2 + n^2/3).
 A236772 a(n) = floor( Sum_{i=1..n} n^i/i ).
 A236773 a(n) = n + floor( n^2/2 + n^3/3 ).
 A236799 Decimal expansion of 1/9998.
+A236830 Riordan array (1/(1-x*C(x)^3), x*C(x)), C(x) the g.f. of A000108.
+A236843 Triangle read by rows related to the Catalan transform of the Fibonacci numbers.
 A236916 The first "octad" is 0, 1, 2, 2, 2, 2, 3, 3; thereafter add 4 to get the next octad.
+A236935 The infinite Seidel matrix H read by antidiagonals upwards; H = (H(n,k): n,k >= 0).
 A236953 E.g.f. satisfies: A'(x) = A(x)^7 / A(-x) with A(0) = 1.
 A236954 E.g.f. satisfies: A'(x) = A(x)^7 * A(-x) with A(0) = 1.
 A236955 E.g.f. satisfies: A'(x) = A(x)^7 * A(-x)^2 with A(0) = 1.
@@ -636,6 +693,7 @@ A236967 Expansion of g.f. (1+3*x)^2/(1-3*x)^2.
 A237054 a(1)=1, a(n) = (a(n-1) + n) XOR n.
 A237057 a(n) = smallest prime > a(n-1) such that a(n)+4n is also prime.
 A237109 a(n) is the numerator of 2*n / ((n+2) * (n+3)).
+A237124 Triangle of numbers related to Catalan numbers (A000108).
 A237128 Angles n expressed in degrees such that 2*cos(n) = phi where phi is the golden ratio (A001622).
 A237132 Values of x in the solutions to x^2 - 3xy + y^2 + 11 = 0, where 0 < x < y.
 A237133 Values of x in the solutions to x^2 - 3xy + y^2 + 19 = 0, where 0 < x < y.
@@ -647,7 +705,9 @@ A237197 Decimal expansion of e + phi.
 A237198 Decimal expansion of Pi + phi.
 A237199 Decimal expansion of e - phi.
 A237200 Decimal expansion of Pi - phi.
+A237202 Irregular triangle read by rows: T(n,k) = Sum_{i=0..k} (-1)^i * binomial(5*n+1,i) * binomial(k+5-i,5)^n, 0 <= k <= 5*(n-1).
 A237250 Values of x in the solutions to x^2 - 4xy + y^2 + 11 = 0, where 0 < x < y.
+A237252 Irregular triangle read by rows: T(n,k) = Sum_{i=0..k} (-1)^i * binomial(6*n+1,i) * binomial(k+6-i,6)^n, 0 <= k <= 6*(n-1).
 A237254 Values of x in the solutions to x^2 - 5xy + y^2 + 5 = 0, where 0 < x < y.
 A237255 Values of x in the solutions to x^2 - 5xy + y^2 + 17 = 0, where 0 < x < y.
 A237262 Values of x in the solutions to x^2 - 8*x*y + y^2 + 11 = 0, where 0 < x < y.
@@ -666,17 +726,25 @@ A237416 Smallest multiple of 5 beginning with n.
 A237419 a(n) = 4^(n+1)^2 - 3.
 A237420 If n is odd, then a(n) = 0; otherwise, a(n) = n.
 A237421 Decimal expansion of the root of the equation (1-r)^(2*r) = r^(2*r+1).
+A237447 Infinite square array: row 1 is the positive integers 1, 2, 3, ..., and on any subsequent row n, n is moved to the front: n, 1, ..., n-1, n+1, n+2, ...
+A237498 Riordan array (1/(1-x-x^2), x/(1+2*x)).
 A237516 Pyramidal centered square numbers.
+A237520 Irregular triangular array read by rows: T(n,k) is the number of n-step walks (steps +1,-1) on the x-axis beginning at the origin that are on the origin for the last time on step 2k, n>=0, 0<=k<=floor(n/2).
 A237526 a(n) = number of unit squares in the first quadrant of a disk of radius sqrt(n) centered at the origin of a square lattice.
 A237529 Number of ways to choose 4 points in an n X n X n triangular grid so that no 3 of them form a 2 X 2 X 2 subtriangle.
 A237530 Number of non-equivalent (mod D_3) ways to choose three points in an n X n X n triangular grid so that they do not form a 2 X 2 X 2 subtriangle.
 A237558 Decimal expansion of (1/Pi)*arccos(1/sqrt(3)).
 A237580 a(n) = (2n)! - n! + 1.
+A237587 Triangle read by rows in which row n lists the first n odd squares in decreasing order.
+A237588 a(n) = sigma(n) - 2n + 1.
 A237589 Sum of first n odd noncomposite numbers.
+A237591 Irregular triangle read by rows: T(n,k) is the difference between the total number of partitions of all positive integers <= n into exactly k consecutive parts, and the total number of partitions of all positive integers <= n into exactly k+1 consecutive parts (n>=1, 1<=k<=A003056(n)).
 A237603 Decimal expansion of the inscribed sphere radius in a regular dodecahedron with unit edge.
 A237616 a(n) = n*(n + 1)*(5*n - 4)/2.
 A237617 a(n) = n*(n + 1)*(17*n - 14)/6.
 A237618 a(n) = n*(n + 1)*(19*n - 16)/6.
+A237619 Riordan array (1/(1+x*c(x)), x*c(x)) where c(x) is the g.f. of Catalan numbers (A000108).
+A237621 Riordan array (1+x, x*(1-x)); inverse of Riordan array A237619.
 A237645 G.f. satisfies: A(x) = G(x*A(x)) where G(x) = -1+x + A(x) + 1/A(x).
 A237646 G.f.: exp( Sum_{n>=1} A163659(n^3)*x^n/n ), where x*exp(Sum_{n>=1} A163659(n)*x^n/n) = S(x) is the g.f. of Stern's diatomic series (A002487).
 A237647 G.f. satisfies: A(x) = (1 + x + x^2)^7 * A(x^2)^4.
@@ -689,9 +757,11 @@ A237653 O.g.f.: Sum_{n>=0} x^n*Product_{k=1..n} (k + x).
 A237654 G.f.: exp( Sum_{n>=1} 5*Fibonacci(n-1)*Fibonacci(n+1) * x^n/n ).
 A237655 G.f.: exp( Sum_{n>=1} 5*Fibonacci(n-2)*Fibonacci(n+2) * x^n/n ).
 A237664 Interpolation polynomial through n+1 points (0,1), (1,1), ..., (n-1,1) and (n,n) evaluated at 2n.
+A237670 Inverse Moebius transform of Catalan numbers.
 A237714 Expansion of (1 + x)/(1 - x^2 - 2*x^5).
 A237716 7-distance Pell sequence.
 A237718 9-distance Pell numbers.
+A237765 Triangular array read by rows: T(n,k) = binomial(n,2)*binomial(n,k), n>=0, 0<=k<=n.
 A237841 Decimal expansion of Ramanujan's AGM Continued Fraction R(2) = R_1(2,2).
 A237884 a(n) = (n!*m)/(m!*(m+1)!) where m = floor(n/2).
 A237930 a(n) = 3^(n+1) + (3^n-1)/2.
@@ -699,13 +769,16 @@ A237988 a(n) = 3*a(n-3) + 3*a(n-6) + a(n-9) for n>8, a(0)=0, a(1)=a(2)=1, a(3)=a
 A237991 a(n) = 991*n^2 + 1.
 A237993 a(n) = |Stirling1(3*n,n)|.
 A237997 Number of ordered ways to achieve a score of n in American football taking into account different scoring methods.
+A238009 Number T(n,k) of equivalence classes of ways of placing k 2 X 2 tiles in an n X 3 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=2, 0<=k<=floor(n/2), read by rows.
 A238055 a(n) = (13*3^n - 1)/2.
 A238085 Expansion of e.g.f.: -LambertW(-sinh(x)).
 A238108 a(n) = (n - 1)*(n - 2)*(5*n^4 + 3*n^3 + 34*n^2 - 264*n + 180)/360.
 A238112 Expansion of g.f.: (1-5*x+2*x^2+(2*x-1)*sqrt(x^2-6*x+1))/(4*x).
 A238113 Expansion of (3 - 5*x - 3*sqrt(x^2-6*x+1))/(4*x).
 A238135 Decimal expansion of Euler's Multi-Zeta Sum S(2,3) = Sum_{n >= 1} (Sum_{k=1..n}((-1)^(k + 1)/k)^2/(n + 1)^3).
+A238156 Triangle T(n,k), 0<=k<=n, read by rows, given by (0, 1, 0, 0, 0, 0, 0, 0, 0, ...) DELTA (2, -1/2, 1/2, 0, 0, 0, 0, 0, 0, 0, ...) where DELTA is the operator defined in A084938.
 A238159 Number of compositions of n with exactly one part equal to 1 or exactly one part equal to 2.
+A238160 A skewed version of triangular array A029653.
 A238166 Decimal expansion of Sum_{n>=1} H(n,2)/n^4 where H(n,2) = A007406(n)/A007407(n) is the n-th generalized harmonic number of order 2.
 A238167 Decimal expansion of Sum_{n>=1} H(n,2)/n^5 where H(n,2) = A007406(n)/A007407(n) is the n-th generalized harmonic number of order 2.
 A238168 Decimal expansion of Sum_{n>=1} H(n)^2/n^5 where H(n) is the n-th harmonic number.
@@ -715,9 +788,13 @@ A238182 Decimal expansion of Sum_{n>=1} H(n)^2/n^4 where H(n) is the n-th harmon
 A238183 Decimal expansion of Sum_{n>=1} H(n)^2/n^7 where H(n) is the n-th harmonic number (Quadratic Euler Sum S(2,7)).
 A238187 Gaussian norm of 1+(1+i)^n.
 A238188 a(n) = 4*a(n-4) + 6*a(n-8) + 4*a(n-12) + a(n-16) for n>15, with the sixteen initial values as shown.
+A238190 Number T(n,k) of equivalence classes of ways of placing k 3 X 3 tiles in an n X 4 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=3, 0<=k<=floor(n/3), read by rows.
+A238206 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where T(0,k) is A007494(k) and T(n,k) = 3*T(n-1,k) + 1 for n>0.
+A238207 Square array T(n,k), n>=0, k>=0, read by antidiagonals, where T(0,k) is A032766(k) and T(n,k) = 3*T(n-1,k) + 2 for n>0.
 A238236 Expansion of (1-x-x^2)/((x-1)*(x^3+3*x^2+2*x-1)).
 A238238 Decimal expansion of the polar angle, in radians, of a cone which makes a golden-ratio cut of the full solid angle.
 A238239 Decimal expansion of the polar angle, in degrees, of a cone which makes a golden-ratio cut of the full solid angle.
+A238241 Riordan array (1/(1-x-x^2)^2, x/(1-x-x^2)^2).
 A238243 A recursive sequence: a(n) = Fibonacci(n)*a(n-1) + 2.
 A238244 A recursive sequence: a(n) = Fibonacci(n)*a(n-1) + 3.
 A238258 Decimal expansion of a constant related to A002465.
@@ -735,19 +812,24 @@ A238315 An oscillating sequence: a(n) = n^2 + 2^(n-1) - 2*a(n-1), n>0, with a(1)
 A238324 a(1) = 1 and a(n+1) = if a(n) > 2*n+1 then a(n)-2*n-1 else a(n)+2*n+1.
 A238327 Recursively defined by a(0) = 1, a(n + 1) = p + 2, where p is the least prime greater than a(n).
 A238328 Sum of all the parts in the partitions of 4n into 4 parts.
+A238339 Square number array read by ascending antidiagonals: T(1,k) = 2*k + 1, and T(n,k) = (2*n^(k+1)-n-1)/(n-1) otherwise.
 A238340 Number of partitions of 4n into 4 parts.
 A238361 Number of length n binary words that contain 111 but do not contain 000 (as contiguous subwords).
+A238363 Coefficients for the commutator for the logarithm of the derivative operator [log(D),x^n D^n]=d[(xD)!/(xD-n)!]/d(xD) expanded in the operators :xD:^k.
 A238366 a(n) = 5*a(n-2) + 2, a(0) = 1, a(1) = 2.
 A238374 Row sums of triangle in A204026.
 A238375 Row sums of triangle in A152719.
 A238377 Row sums of triangle in A204028.
 A238379 Expansion of (1 - x)/(1 - 36*x + x^2).
 A238383 Row sums of triangle in A139040.
+A238385 Triangle read by rows: shifted lower triangular matrix A238363 with an added main diagonal of ones.
 A238387 Decimal expansion of (1 + 4*e^(-3/2))/(3*sqrt(2*Pi)).
 A238388 Decimal expansion of x^(1/3) * y^(2/3), where x is the constant in A103647 and y is the constant in A238387.
 A238389 Expansion of (1+x)/(1-x^2-3*x^3).
 A238390 E.g.f.: x / BesselJ(1, 2*x) (even powers only).
 A238391 Expansion of (1+x)/(1-x^2-3*x^5).
+A238392 Triangle read by rows: each row is an initial segment of the terms of A000123 followed by its reflection.
+A238396 Triangle T(n,k) read by rows: T(n,k) is the number of rooted genus-k maps with n edges, n>=0, 0<=k<=n.
 A238410 a(n) = floor((3(n-1)^2 + 1)/2).
 A238411 a(n) = 2*n*floor(n/2).
 A238419 a(n) = the Wiener index of the Fibonacci cube G_n.
@@ -755,6 +837,7 @@ A238420 a(n) is the Wiener index of the Lucas cube L_n.
 A238438 Expansion of 1/G(0) where G(k) = 1 - q/(1 - q - q^3 / G(k+1) ).
 A238440 Expansion of 1/E(q/E(q)) where E(q) = Product_{n>=1} (1 - q^n).
 A238441 Expansion of 1/Product_{n>=1} (1 - (q + q^2)^n).
+A238453 Triangle read by rows: T(n,k) = A001088(n)/(A001088(k)*A001088(n-k)).
 A238468 Period 7: repeat [0, 0, -1, 1, -1, 1, 0].
 A238469 Period 7: repeat [0, 1, 0, 0, 0, 0, -1].
 A238470 Period 7: repeat [0, 0, 1, 0, 0, -1, 0].
@@ -763,6 +846,8 @@ A238472 a(n) = binomial(5*n+7, 4)/5 for n >= 0.
 A238473 a(n) = binomial(5*n+8, 4)/5 for n >= 0.
 A238474 a(n) = (-1)^n*(n+3)!/(2*(n+1)) for n >= 0.
 A238477 a(n) = 32*n - 27 for n >= 1. Second column of triangle A238475.
+A238496 Number of prime factors in A052129(n).
+A238525 a(n) = n mod sopfr(n), where sopfr(n) is the sum of the prime factors of n, with multiplicity.
 A238531 Expansion of (1 - x + x^2)^2 / (1 - x)^3 in powers of x.
 A238533 Number of solutions to gcd(x^2 + y^2 + z^2 + t^2 + h^2, n) = 1 with x,y,z,t,h in [0,n-1].
 A238534 Number of solutions to gcd(u^2 + v^2 + w^2 + x^2 + y^2 + z^2, n) = 1 with u, v, w, x, y, z in [0,n-1].
@@ -773,6 +858,7 @@ A238539 A fourth-order linear divisibility sequence: a(n) = (1/9)*(2^n + (-1)^n)
 A238540 A fourth-order linear divisibility sequence: a(n) := (3^n + 1)*(3^(3*n) - 1)/( (3 + 1)*(3^3 - 1)).
 A238541 A fourth-order linear divisibility sequence: a(n) := A(n)/A(1) where A(n) := ( (3^n + 2^n)*(3^(3*n) - 2^(3*n)) ).
 A238549 a(n) is one fourth of the total number of free ends of 4 line segments expansion at n iterations (see Comments lines for definition).
+A238552 Number T(n,k) of equivalence classes of ways of placing k 4 X 4 tiles in an n X 6 rectangle under all symmetry operations of the rectangle; irregular triangle T(n,k), n>=4, 0<=k<=floor(n/4), read by rows.
 A238578 Expansion of -(-4*x^4 + sqrt(-4*x^2-4*x+1) * (2*x^3+x^2-2*x) -12*x^3-7*x^2+2*x) / (sqrt(-4*x^2-4*x+1) * (4*x^3+8*x^2+3*x-1) - 4*x^3-8*x^2-3*x+1).
 A238600 A sixth-order linear divisibility sequence related to the Fibonacci numbers: a(n) := (1/6)*Fibonacci(3*n)*Fibonacci(4*n)/Fibonacci(n).
 A238601 A sixth-order linear divisibility sequence related to the Fibonacci numbers: a(n) := (1/10)*Fibonacci(3*n)*Fibonacci(5*n)/Fibonacci(n).
@@ -788,10 +874,15 @@ A238696 a(n) = Sum_{k=0..floor(n/2)} binomial(n*(n-k), n*k).
 A238702 Sum of the smallest parts of the partitions of 4n into 4 parts.
 A238705 Number of partitions of 4n into 4 parts with smallest part = 1.
 A238706 Sum of the smallest parts of the partitions of 4n into 4 parts with smallest part greater than 1.
+A238731 Riordan array ((1-2*x)/(1-3*x+x^2), x/(1-3*x+x^2)).
 A238734 Log of twice the twin prime constant, C_2, log(2*A005597).
 A238738 Expansion of (1 + 2*x + 2*x^2)/(1 - x - 2*x^3 + 2*x^4 + x^6 - x^7).
+A238761 Subtriangle of the generalized ballot numbers, T(n,k) = A238762(2*k-1,2*n-1), 1<=k<=n, read by rows.
+A238762 Triangle read by rows, generalized ballot numbers, 0<=k<=n.
+A238763 A Motzkin triangle read by rows, 0<=k<=n.
 A238777 a(n) = floor((5^n+1)/(2*3^n)).
 A238799 a(0) = 1, a(n+1) = 2*a(n)^3 + 3*a(n).
+A238801 Triangle T(n,k), read by rows, given by T(n,k) = C(n+1, k+1)*(1-(k mod 2)).
 A238823 a(n) = 3*a(n-1)-4*a(n-3)+a(n-4)+a(n-5)+3*a(n-6)-a(n-7) for n >= 8, with initial values as shown.
 A238824 a(1)=0, a(2)=1; thereafter a(n) = A238823(n-1)-2*a(n-1)-a(n-2).
 A238825 a(1)..a(4) = 0,0,0,1; thereafter a(n) = a(n-2)+a(n-3)+2*(d(n-3)+d(n-4)) where d(n) = A238824(n).
@@ -807,12 +898,18 @@ A238846 Expansion of (1-2*x)/(1-3*x+x^2)^2.
 A238913 Number of self-inverse permutations p on [n] where the maximal displacement of an element equals 2.
 A238914 Number of self-inverse permutations p on [n] where the maximal displacement of an element equals 3.
 A238915 Number of self-inverse permutations p on [n] where the maximal displacement of an element equals 4.
+A238941 Triangle T(n,k), read by rows given by (1, 1, 1, 0, 0, 0, 0, 0, 0, 0, ...) DELTA (1, 0, -1, 0, 0, 0, 0, 0, 0, 0, ...) where DELTA is the operator defined in A084938.
+A238952 The size (the number of arcs) in the transitive closure of divisor lattice D(n).
 A238976 a(n) = ((3^(n-1) - 1)^2)/4.
+A238988 Triangle T(n,k), read by rows, given by (1, -1, 1, 0, 0, 0, 0, 0, 0, 0, ...) DELTA (1, 0, -1, 0, 0, 0, 0, 0, 0, 0, ...) where DELTA is the operator defined in A084938.
 A239022 Decimal expansion of the volume of a rhombic dodecahedron with edges of unit length.
 A239035 Product of 8 consecutive integers. a(n) = RisingFactorial(n, 8).
 A239040 Number of n X 1 0..3 arrays with no element equal to one plus the sum of elements to its left or one plus the sum of elements above it, modulo 4.
 A239049 Decimal expansion of Pi*(2/3)^(1/2).
+A239050 a(n) = 4*sigma(n).
 A239051 Expansion of (f(-q^2, -q^3)^5 - 3 * q * f(-q, -q^4)^5) / f(-q)^3 in powers of q where f() is a Ramanujan theta function.
+A239052 Sum of divisors of 4*n-2.
+A239053 Sum of divisors of 4*n-1.
 A239056 Sum of the parts in the partitions of 4n into 4 parts with smallest part = 1.
 A239057 Sum of the parts in the partitions of 4n into 4 parts with smallest part equal to 1 minus the number of these partitions.
 A239059 Sum of the two smallest parts from the partitions of 4n into 4 parts with smallest part = 1.
@@ -823,12 +920,15 @@ A239094 a(n) = (5*n^9 - 30*n^7 + 63*n^5 - 50*n^3 + 12*n)/360.
 A239095 a(n) = (n^7 - 21*n^3 + 20*n)/210.
 A239096 a(n) = (n^9 + 21*n^5 - 190*n^3 + 168*n)/1260.
 A239097 Decimal expansion of -(gamma-log(2))/2.
+A239098 Triangle read by rows: T(0,0)=1; T(m,0)=0; otherwise T(m,n) = (m-1)*T(m-1,n)+(m-1+n)*T(m-1,n-1).
 A239100 Solution to the problem of finding the number of comparisons needed for optimal merging of 3 elements with n elements.
 A239112 Nonzero coefficients of g.f. A(x) = 1 + 4*x^2 + 36*x^4 + 396*x^6 + ... satisfying (A-1)*(1+3/A)^3 = 256*x^2.
 A239120 Decimal expansion of 1/2 - Pi/8.
 A239123 a(n) = 128*n - 107 for n >= 1. Third column of triangle A238475.
 A239124 a(n) = 64*n - 11 for n >= 1. Third column of triangle A238476.
 A239125 Smallest positive integer solution x of (3^3)*x - 2^n*y = 1 for n >= 0.
+A239126 Rectangular array showing the starting values M(n, k), k >= 1, for the Collatz operation (ud)^n, n >= 1, ending in an odd number, read by antidiagonals.
+A239127 Rectangular companion array to M(n,k), given in A239126, showing the end numbers N(n, k), k >= 1, for the Collatz operation (ud)^n, n >= 1, ending in an odd number, read by antidiagonals.
 A239128 a(n) = 32*n - 1, n >= 1. Fourth column of triangle A239126, related to the Collatz problem.
 A239129 a(n) = 18*n - 1, n >= 1, the second column of triangle A239127 related to the Collatz problem.
 A239140 Number of strict partitions of n having standard deviation σ < 1.
@@ -846,6 +946,7 @@ A239266 Number of domicule tilings of a 4 X n grid.
 A239284 a(n) = (15^n - (-1)^n)/16.
 A239285 a(n) = (15^n - (-2)^n)/17.
 A239286 Expansion of (x + 1)*(3*x^2 + 2*x + 1)/(x^2 + x + 1)^2.
+A239287 Triangle T(n,k), 0 <= k <= n, read by rows: T(n,k) = floor(n/2) - min(k,n-k).
 A239288 Maximal sum of x0 + x0*x1 + ... + x0*x1*...*xk over all compositions x0 + ... + xk = n.
 A239294 a(n) = (15^n - (-3)^n)/18.
 A239297 Floor of first differences of Pi*10^n.
@@ -876,6 +977,7 @@ A239444 a(n) = Sum_{0 < k,t <= n} gcd(k^2 + t^2, n) * cos(2*Pi*(k^2 + t^2)/n).
 A239449 a(n) = 7*n^2 - 5*n + 1.
 A239450 Numbers m such that T(m)^2 + T(m^2) is a perfect square, where T = A000217.
 A239466 Expansion of (1 - x + x^2 + sqrt(1 + 2*x + 3*x^2 - 2*x^3 + x^4)) / 2 in powers of x.
+A239473 Triangle read by rows: signed version of A059260: coefficients for expansion of partial sums of sequences a(n,x) in terms of their binomial transforms (1+a(.,x))^n ; Laguerre polynomial expansion of the truncated exponential.
 A239488 Expansion of 1/x-4/(-sqrt(x^2-10*x+1)-x+1)-3.
 A239489 Decimal expansion of sqrt(2)/log(2).
 A239492 The fifth bicycle lock sequence: a(n) is the maximum value of min{x*y, (5-x)*(n-y)} over 0 <= x <= 5, 0 <= y <= n for integers x, y.
@@ -903,9 +1005,12 @@ A239614 a(n) = A239611(n) / A079458(n).
 A239615 a(n) = n * A239612(n) / A053191(n).
 A239632 Number of parts in all palindromic compositions of n.
 A239667 Sum of the largest parts of the partitions of 4n into 4 parts.
+A239668 Sum of the composite divisors of n^2.
 A239670 Expansion of 1/((1-x)*(1-81*x)).
 A239678 Least numbers k such that k*2^n+1 is a square.
 A239679 Least number k > 0 such that k*2^n+1 is a cube.
+A239683 Number of digits in decimal expansion of n^5.
+A239684 Number of digits in the decimal expansion of n^4.
 A239739 a(n) = n*4^(2*n+1).
 A239745 a(n) = (3*2^(n+2) + n*(n+5))/2 - 6.
 A239767 Degrees of polynomial on the fermionic side of the finite generalization of identity 46 from Slater's List.

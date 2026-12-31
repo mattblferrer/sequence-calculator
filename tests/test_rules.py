@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import formulas  # noqa: E402
-from formulas import rows_for  # noqa: E402
+from formulas import rows_for, rules  # noqa: E402
 from oeis_rules import suggestions  # noqa: E402
 from recurrences import write_table  # noqa: E402
 
@@ -119,7 +119,7 @@ def test_script():
         999993: ("a(1) = 1; a(n) = smallest number not already used which is coprime to a(n-1).", 1, coprime),
     }
     entries = [(id, entry(name, offset, ",".join(map(str, terms[:40])))) for id, (name, offset, terms) in samples.items()]
-    lines, left_out = rows_for(sys.argv[1], entries, recurrences=True)
+    lines, left_out = rows_for(sys.argv[1], entries, rules)
     assert [id for id, _ in lines] == list(samples) and not left_out, left_out
     with tempfile.TemporaryDirectory() as name:
         write_table(Path(name) / "tables", lines, stays=lambda row: True)

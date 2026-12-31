@@ -6,7 +6,12 @@ A162155,4,recurrence,proven,1 -1 1 2 -2 2 -2 -1 1 -1 1,2 11 10 5 2 83 82 13 2 21
 A162161,0,series,,1 1 0 500,,(-lambertw((-exp(x*(1+x)))*x^3))/x^3
 A162162,0,series,,0 1 0 1000,,"solve(A=1+(x+x^2)*A^2+x^3*A^3,1)"
 A162167,0,series,,1 1 0 200,,"solve(A=exp(x*exp(2*x*exp(3*x*A))),1)"
+A162169,1,triangle,,rows 1 1 n 700000000,,"if(k%2,binomial(n-1,k-1)*(-1)^floor((n+k-1)/2),if(n=k,1,0))"
 A162185,0,formula,,3,3,2^a(n-1)
+A162194,1,formula,,100000000000,,A000203(A018252(n))
+A162195,1,formula,,100000000000,,A001065(A018252(n))
+A162245,1,triangle,,rows 1 1 n,,6*k*n+3*k+3*n+1
+A162246,0,triangle,,rows 0 0 2*n 20000000000,,n!/((n-ceiling(k/2))!*floor(k/2)!)
 A162254,1,recurrence,proven,4 -6 4 -1,4 19 51 106,
 A162255,1,recurrence,proven,0 2,3 2,
 A162256,1,recurrence,proven,4 -6 4 -1,2 15 45 98,
@@ -32,10 +37,13 @@ A162275,0,recurrence,proven,10 -22,2 13,
 A162285,0,recurrence,proven,0 0 0 -1,1 -1 -1 1,
 A162286,0,series,,0 1 0 18,,"solve(A=exp(sum(n=1,sum(d|n,A(n*x/d)^d/d)*x^n)),1+x)"
 A162289,1,multiplicative,,,,0^e if p=2; 0^e if p=3; 0^e if p=5; 1 if p>5
+A162312,0,triangle,,rows 0 0 n 300000,,"(-1)^(n+k)*binomial(n,k)*A000629(n-k)"
+A162315,0,triangle,,rows 0 0 n 5000000000000,,"(2-(-1)^(n-k))*binomial(n,k)"
 A162316,0,recurrence,proven,3 -3 1,1 26 61,
 A162326,0,formula,,10000,1,"sum(k=0,n-1,2^k*binomial(n-1,k)*A000108(k))"
 A162330,1,recurrence,proven,1 0 0 1 -1,2 1 2 3 4,
 A162356,0,recurrence,proven,8 -14,2 9,
+A162382,1,triangle,,up 1 1 7000000000,,"1/n*binomial((k+1)*n-2,n-1)"
 A162395,1,recurrence,proven,-3 -3 -1,1 -4 9,
 A162396,1,recurrence,proven,0 2,5 2,
 A162397,1,multiplicative,,,,0^e if p=3; p^e if p%3=1; (-p)^e if p%3=2
@@ -44,6 +52,7 @@ A162415,1,series,,0 1 0 20000,,"x*derivative(log(sum(n=0,x^(2^n-1))))"
 A162419,1,multiplicative,,,,(2^(e+1)-1)*(2^(e+1)-3) if p=2; ((p^(e+1)-1)/(p-1))^2 if p>2
 A162436,1,recurrence,proven,0 3,1 3,
 A162460,1,recurrence,proven,3 1 -5 -1 1,0 2 2 7 14,
+A162462,1,formula,,100000000,,"sum(k=n,A000203(n),k)"
 A162466,1,recurrence,proven,0 12,1 8,
 A162475,0,series,,0 1 0 500,,"compose(solve(A=1+x*A^2,1),x/(1-x)^4)"
 A162476,0,series,,0 1 0 500,,"1/(1-x)*compose(solve(A=1+x*A^2,1),x/(1-x)^4)"
@@ -55,6 +64,7 @@ A162481,0,series,,0 1 0 1000,,(1-sqrt(1-4*x/(1-x)^3))/(2*x)
 A162483,0,recurrence,proven,4 -4 1,3 6 13,
 A162484,1,recurrence,proven,2 2 -2 -1,2 8 14 36,
 A162485,1,recurrence,proven,2 2 -2 -1,4 6 16 34,
+A162508,1,triangle,,rows 1 1 n 500000,,"(-1)^k*k!*(stirling2(n+1,k+1)-stirling2(n,k+1))"
 A162510,1,multiplicative,,,,2^(e-1)
 A162511,1,multiplicative,,,,(-1)^(e-1)
 A162512,1,multiplicative,,,,-(-2)^(e-1)
@@ -76,10 +86,21 @@ A162584,0,series,,0 1 0 10000,,"exp(2*sum(n=1,A000203(n)*A006519(n)*x^n/n))"
 A162585,0,series,,0 1 0 2000,,"exp(sum(n=1,binomial(2*n,n)*A006519(n)*x^n/n))"
 A162588,0,series,,0 1 0 2000,,"exp(2*sum(n=1,2^n/A006519(n)*x^n/n))"
 A162589,0,series,,0 1 0 2000,,"exp(sum(n=1,2^n*A006519(n)*x^n/n))"
+A162593,0,triangle,,rows 0 0 n 1500000,,"if(k=n,n^2,T(n,k+1)-T(n-1,k))"
+A162594,0,triangle,,rows 0 0 n 1500000,,"if(k=n,n^3,T(n,k+1)-T(n-1,k))"
 A162595,0,series,,0 1 0 1000000,,(1-x^3)*(1-x^6)*(1-x^9)*(1-x^12)*(1-x^15)*(1-x^18)*(1-x^21)/(1-x)^7
 A162596,0,series,,0 1 0 1000000,,(1-x^3)*(1-x^6)*(1-x^9)*(1-x^12)*(1-x^15)*(1-x^18)*(1-x^21)*(1-x^24)/(1-x)^8
 A162602,0,series,,0 1 0 1000000,,(1-x^3)*(1-x^6)*(1-x^9)*(1-x^12)*(1-x^15)*(1-x^18)*(1-x^21)*(1-x^24)*(1-x^27)/(1-x)^9
 A162607,0,recurrence,proven,4 -6 4 -1,0 1 1 3,
+A162608,0,triangle,,rows 0 1 n+1 20000000000,,n!*k
+A162609,1,triangle,,rows 0 1 n,,1+(n-2)*(k-1)
+A162610,1,triangle,,rows 0 1 n,,n+k*n-k
+A162612,1,triangle,,rows 0 1 n,,n+k*(n^2-1)
+A162614,0,triangle,,rows 0 0 n,,n+k*(n^3-1)
+A162615,1,triangle,,rows 0 1 n,,n+(k-1)*(n^3-1)
+A162616,1,triangle,,rows 0 1 n,,n^3+n-1+(k-1)*(n^3-1)
+A162622,0,triangle,,rows 0 0 n,,n+k*(n^4-1)
+A162623,1,triangle,,rows 0 0 n-1,,n+k*(n^4-1)
 A162626,0,formula,,,0 2 8 20,n*(n^2+5)/3
 A162628,0,series,,0 1 0 1000000,,(1-x^3)*(1-x^6)*(1-x^9)*(1-x^12)*(1-x^15)*(1-x^18)*(1-x^21)*(1-x^24)*(1-x^27)*(1-x^30)*(1-x^33)/(1-x)^11
 A162629,0,series,,0 1 0 1000000,,(1-x^3)*(1-x^6)*(1-x^9)*(1-x^12)*(1-x^15)*(1-x^18)*(1-x^21)*(1-x^24)*(1-x^27)*(1-x^30)*(1-x^33)*(1-x^36)/(1-x)^12
@@ -91,6 +112,7 @@ A162637,0,series,,0 1 0 500000,,"product(k=1,17,1-x^(3*k))/(1-x)^17"
 A162638,0,series,,0 1 0 500000,,"product(k=1,18,1-x^(3*k))/(1-x)^18"
 A162639,0,series,,0 1 0 500000,,"product(k=1,19,1-x^(3*k))/(1-x)^19"
 A162640,0,series,,0 1 0 500000,,"product(k=1,20,1-x^(3*k))/(1-x)^20"
+A162642,1,formula,,,,A001221(A007913(n))
 A162646,0,series,,0 1 0 500000,,"product(k=1,21,1-x^(3*k))/(1-x)^21"
 A162649,0,series,,1 1 0 300,,"solve(A=exp(x*cosh(x*A)),1)"
 A162650,0,series,,1 1 0 370,,"solve(A=exp(sinh(x*A)),1)"
@@ -100,6 +122,7 @@ A162655,0,series,,1 1 0 359,,"solve(A=(1+x*A)^A,1+x)"
 A162656,0,series,,1 1 0 337,,"solve(A=(1+x*A)^(A^2),1)"
 A162659,0,series,,1 1 0 18,,"solve(A=exp(x*A(x*A)),1+x)"
 A162661,0,series,,0 1 0 100,,"solve(A=1+x*A*A(x*A^2),1+x)"
+A162664,1,formula,,,,A000203(n)+A000005(n)^2
 A162666,0,recurrence,proven,20 -98,1 10,
 A162667,0,recurrence,proven,20 -97,1 10,
 A162668,0,recurrence,proven,5 -10 10 -5 1,0 8 40 120 280,
@@ -129,9 +152,11 @@ A162736,0,series,,0 1 0 500000,,"product(k=1,30,1-x^(3*k))/(1-x)^30"
 A162737,0,series,,0 1 0 500000,,"product(k=1,31,1-x^(3*k))/(1-x)^31"
 A162739,0,series,,0 1 0 500000,,"product(k=1,32,1-x^(3*k))/(1-x)^32"
 A162740,0,recurrence,proven,2 2 -3,1 4 12 30,
+A162741,1,triangle,,rows 1 1 2*n-1 150000,,"if(k=1,1,if(or(k=2*n-2,k=2*n-1),1,T(n-1,k-1)+T(n-1,k)))"
 A162742,1,multiplicative,,,,"sum(j,0,log(p,2),2^(log(p,2)-j)*(floor(p/2^j)%2))^e"
 A162743,0,recurrence,proven,4 4 -10,1 6 30 135,
 A162744,0,recurrence,proven,5 5 -15,1 7 42 231,
+A162745,0,triangle,,rows 0 0 n 30000000,,"sum(j=0,n,binomial(n,j)*binomial(n-j,2*(k-j))*F(k-j+1))"
 A162746,0,recurrence,proven,8 -23 28 -11,1 2 5 14,
 A162754,0,recurrence,proven,6 6 -21,1 8 56 364,
 A162755,0,recurrence,proven,7 7 -28,1 9 72 540,
@@ -209,5 +234,8 @@ A162959,1,recurrence,proven,0 4 0 -1,0 2 2 8,
 A162960,0,recurrence,proven,7 7 7 -28,1 9 72 576 4572,
 A162962,1,recurrence,proven,0 5,1 5,
 A162963,1,recurrence,proven,0 5,2 5,
+A162964,1,formula,,70000000000000000,,A000203(A000203(A000203(A000203(A000203(n)))))
 A162983,0,recurrence,proven,8 8 8 -36,1 10 90 810 7245,
 A162987,0,recurrence,proven,9 9 9 -45,1 11 110 1100 10945,
+A162990,1,triangle,,rows 1 1 n 5000000000,,((n+1)!/k)^2
+A162995,1,triangle,,rows 1 1 n 10000000000,,(n+1)!/(k+1)!

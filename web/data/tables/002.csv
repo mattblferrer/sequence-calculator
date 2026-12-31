@@ -10,6 +10,8 @@ A002019,0,formula,,30000,1 1,a(n-1)-(n-1)*(n-2)*a(n-2)
 A002020,0,formula,,30000,1 1 1 1,a(n-1)-(n-1)*(n-1-1)*a(n-2)
 A002021,1,formula,,150000,,1-n-(-n)^n+(1+(-1)^n)*n^(n+1)/2
 A002023,0,recurrence,proven,4,6,
+A002036,1,prime,,,,primes; give round(p/log(p))
+A002039,0,transform,,7000,,inverse_convolution(A143348)
 A002041,1,recurrence,proven,6 -1 -24 20,1 6 35 180,
 A002042,0,recurrence,proven,4,7,
 A002054,1,formula,,1500000,,"binomial(2*n+1,n-1)"
@@ -32,15 +34,23 @@ A002103,0,series,,0 4 1 800,,"reverse((theta(x,x)-theta(-x,-x))/(4*theta(x^4,x^4
 A002104,0,series,,1 1 0 2000,,(-log(1-x))*exp(x)
 A002107,0,series,,0 1 0 500000,,eta(x)^2
 A002119,0,formula,,7000,,"sum(k=0,n,(-1)^k*binomial(n,k)*binomial(n+k,k)*k!)"
+A002122,0,transform,,3000,,"convolution(A002121,A002121)"
+A002125,0,transform,,3000,,"convolution(inverse_convolution(terms(0,if(n=0,1,-and(n>2,isprime(n))))),inverse_convolution(terms(0,if(n=0,1,-and(n>2,isprime(n))))))"
 A002135,0,formula,,20000,1 1 2,n*a(n-1)-(n-1)*(n-2)*a(n-3)/2
+A002145,1,prime,,,,primes; mod 4 3
 A002160,0,formula,,500000,,round(pi^n)
 A002186,0,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,0 1 2 3 1 4 3 2 1 4 2 6 4 1 2 7 1 4 3 2 1 4 6 7 4 1 2 8 5 4 7 2 1 8 6 7 4 1 2 3 1 4 7 2 1 8 2 7 4 1 2 8 1 4 7 2 1 4 2 7 4 1 2 8 1 4 7 2 1 8 6 7 4 1 2 8 1 4 7 2 1 8 2,
 A002203,0,recurrence,proven,2 1,2 2,
+A002206,-1,transform,,1500,,"numerator(sum(k=0,n+1,(-1)^(n+1-k)*stirling1(n+1,k)/(k+1))/(n+1)!)"
+A002207,-1,transform,,1500,,"denominator(sum(k=0,n+1,(-1)^(n+1-k)*stirling1(n+1,k)/(k+1))/(n+1)!)"
+A002208,0,transform,,1500,,"numerator(sum(k=0,n,(-1)^k*stirling1(n+1,k+1)/(k+1))/n!)"
+A002209,0,transform,,1500,,"denominator(sum(k=0,n,(-1)^k*stirling1(n+1,k+1)/(k+1))/n!)"
 A002211,0,fraction,,terms 0,,khinchin
 A002212,0,series,,0 1 0 10000,,(1-x-sqrt(1-6*x+5*x^2))/(2*x)
 A002248,1,recurrence,proven,4 -7 8 -4,2 8 14 16,
 A002249,0,recurrence,proven,1 -2,2 1,
 A002250,0,recurrence,proven,7 -12,-1 -2,
+A002251,0,transform,,,0,"if(floor(floor((n+1)*(sqrt(5)-1)/2)*(1+sqrt(5))/2)=n,n+floor((n+1)*(sqrt(5)-1)/2),n-floor((n+1)*(3-sqrt(5))/2))"
 A002264,0,recurrence,proven,1 0 1 -1,0 0 0 1,
 A002265,0,recurrence,proven,1 0 0 1 -1,0 0 0 0 1,
 A002266,0,recurrence,proven,1 0 0 0 1 -1,0 0 0 0 0 1,
@@ -63,11 +73,13 @@ A002299,0,recurrence,proven,6 -15 20 -15 6 -1,1 21 126 462 1287 3003,
 A002300,0,series,,0 1 0 100000,,eta(x)^2*eta(x^7)^3
 A002309,1,recurrence,proven,6 -15 20 -15 6 -1,1 82 707 3108 9669 24310,
 A002310,0,recurrence,proven,5 -1,1 2,
+A002313,1,prime,,,,primes; mod 4 1 2
 A002315,0,recurrence,proven,6 -1,1 7,
 A002316,0,recurrence,proven,6 -11 -6 -1,1 5 26 97,
 A002317,0,recurrence,proven,6 -11 -6 -1,2 5 7 -26,
 A002318,1,series,,0 1 0 10000,,"(1/theta(-x,-x)^2-1)/4"
 A002320,0,recurrence,proven,5 -1,1 3,
+A002327,1,prime,,,,values 3 k^2-k-1
 A002351,0,fraction,,denominators 0,,cbrt(2)
 A002352,0,fraction,,numerators 0,,cbrt(2)
 A002353,0,fraction,,denominators 0,,cbrt(3)
@@ -86,6 +98,9 @@ A002370,0,formula,,20000,1 1,"(2*n-1)^2*a(n-1)-3*binomial(2*n-1,3)*a(n-2)"
 A002378,0,recurrence,proven,3 -3 1,0 2 6,
 A002379,0,formula,,2000000,,floor(3^n/2^n)
 A002380,0,formula,,2000000,,3^n%2^n
+A002383,1,prime,,,,values 1 k^2+k+1
+A002385,1,prime,,,,terms A002113
+A002407,1,prime,,,,values 1 3*k^2+3*k+1
 A002409,0,recurrence,proven,14 -84 280 -560 672 -448 128,1 14 112 672 3360 14784 59136,
 A002411,0,recurrence,proven,4 -6 4 -1,0 1 6 18,
 A002412,0,recurrence,proven,4 -6 4 -1,0 1 7 22,
@@ -113,6 +128,7 @@ A002457,0,formula,,1500000,,(2*n+1)*A000984(n)
 A002458,0,formula,,700000,,A001700(2*n)
 A002459,0,formula,,700000,,round(cosh(n))
 A002466,1,recurrence,proven,0 0 0 0 15 0 0 0 0 2,1 1 2 4 7 13 17 30 60 107,
+A002476,1,prime,,,,primes; mod 6 1
 A002477,1,recurrence,proven,111 -1110 1000,1 121 12321,
 A002478,0,recurrence,proven,1 2 1,1 1 3,
 A002483,0,series,,0 1 0 50000,,"2*x*product(n=1,(1-x^(8*n))^3)"
@@ -121,6 +137,7 @@ A002486,0,fraction,,denominators -2,,pi
 A002488,-1,formula,,4,,n^(n^n)
 A002489,0,formula,,500,,n^(n^2)
 A002492,0,recurrence,proven,4 -6 4 -1,0 4 20 56,
+A002496,1,prime,,,,values 1 k^2+1
 A002501,1,recurrence,proven,14 -61 84,1 19 205,
 A002502,1,recurrence,proven,38 -539 3622 -11640 14400,1 65 1795 36317 636331,
 A002507,-3,series,,0 1 3 10000,,euler((2*x^1-8*x^2-12*x^3-8*x^4+2*x^5)/(1-x^6))
@@ -129,6 +146,7 @@ A002509,4,series,,0 1 -4 10000,,euler((-1*x^1+4*x^2-1*x^3+4*x^4-1*x^5+4*x^6+6*x^
 A002510,6,series,,0 1 0 5000,,x^6*eta(x^15)^13/(eta(x)*eta(x^3)^5*eta(x^5)^7)
 A002511,6,series,,0 1 0 5000,,x^6*eta(x^21)^9/(eta(x)*eta(x^3)^3*eta(x^7)^5)
 A002512,0,series,,0 1 0 10000,,1/(eta(x)*eta(x^4))^2
+A002515,1,prime,,,,primes; mod 4 3; prime 2*p+1
 A002522,0,recurrence,proven,3 -3 1,1 2 5,
 A002523,0,recurrence,proven,5 -10 10 -5 1,1 2 17 82 257,
 A002524,0,recurrence,proven,2 0 2 0 -1,1 1 2 6 14,
@@ -168,6 +186,11 @@ A002624,0,recurrence,proven,3 -1 -5 5 1 -3 1,1 3 8 16 30 50 80,
 A002625,0,recurrence,proven,3 -1 -4 2 2 2 -4 -1 3 -1,1 3 8 17 33 58 97 153 233 342,
 A002626,0,recurrence,proven,3 -1 -4 3 -1 3 0 -3 1 -3 4 1 -3 1,1 3 8 17 34 61 105 170 267 403 594 851 1197 1648,
 A002627,0,formula,,200000,,A000522(n)-n!
+A002645,1,prime,,,,form nonneg 1 1 0 0 0 1
+A002646,1,prime,,,,form pos 2 1 0 0 0 1
+A002647,1,prime,,,,form pos 1 1 0 -1 0 1
+A002649,1,prime,,,,form pos 1 1 1 1 1 1
+A002650,1,prime,,,,form pos 1 1 -1 1 -1 1
 A002652,0,series,,0 1 0 200000,,"theta(x,x)*theta(x^7,x^7)+4*x^2*theta(x^2,(x^2)^3)*theta(x^14,(x^14)^3)"
 A002653,0,series,,0 1 0 100000,,"(theta(x,x)*theta(x^7,x^7)+x^2*2*theta(x^2,x^6)*2*theta((x^7)^2,(x^7)^6))^3"
 A002655,0,series,,0 1 0 500000,,eta(x)*eta(x^7)

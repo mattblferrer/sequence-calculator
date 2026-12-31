@@ -134,7 +134,7 @@ scripts/        import_oeis.py, pack_site.py, fetch_bfiles.py, recurrences.py, o
                 formula_trees.py, series_writer.py, multiplicative.py, oeis_multiplicative.py, multiplicative_by_hand.py,
                 constants.py, oeis_constants.py, continued_fractions.py, triangles.py, oeis_triangles.py, oeis_triangle_series.py, families.py, finish.py, full_check.py, ready.py, prod.py
 reference/      names and terms of all OEIS sequences to test against, not in Git
-tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp, fit_triangle.cpp
+tools/          check_native.cpp, fit_series.cpp, fit_multiplicative.cpp, fit_constants.cpp, fit_triangle.cpp, fit_search.cpp
 docs/           this plan, decisions, checklist
 docs/families/  what each family is, and its checklist
 docs/ledger/    ledger.csv: the family, batch, status and speed of every sequence

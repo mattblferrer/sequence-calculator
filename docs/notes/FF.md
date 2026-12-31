@@ -99,3 +99,42 @@
   rho steps brought those sums to realistic bounds and kept all worker threads balanced.
 - **Left out:** 5,895 suggested formulas didn't match the terms, 4,297 entries had no readable formula for `a(n)`, 141
   took too much work, 22 matched only the first terms, and 1 had too few terms to compare with.
+
+## PARI programs, and sums over the prime factors (P9.5.5)
+
+- **About 5,160 of the 12,201 to do in FF** now have a formula, instead of 1,845. 1,453 of them are about the prime factors of n
+  and their exponents, which P9.5.5 is for. The others are mostly about divisors, gcds and phi, so P9.5.6, P9.5.7 and P9.5.14
+  have less left to do: look at the sequences that are still open first.
+- **Four functions in the formula language:** `sumprimes(x,y)`, `prodprimes(x,y)`, `maxprimes(x,y)` and `minprimes(x,y)`
+  go through the primes in x. In y, `p` is the prime, `e` its exponent, and `r` its rank, from 1 for the smallest. So
+  `sumprimes(n,p*e)` is the sum of the prime factors with multiplicity. The primes in a product, a factorial, a binomial
+  coefficient or a primorial come from those of its parts, so `sumprimes(n!,e)` never factors n!.
+- **Searches remember:** `nth(k=1,n,...)`, the nth k with a condition, goes on from the one found for n - 1.
+- **`scripts/oeis_pari.py` reads PARI programs,** because an entry often only has words and a program, such as
+  `a(n) = my(f=factor(n)); sum(i=1, #f~, f[i,1]*f[i,2])`. It parses the program and writes it as a formula, and never runs
+  it. It knows loops that add up, multiply, count or search, flags with `break`, lists of terms, `sumdiv`, `vecmax`,
+  `select` and `apply`, and helper functions, whose definitions it puts in. Everything else is an error, so it gives no
+  formula instead of a wrong one.
+- **What it got wrong at first,** found by reading a sample of the results: `k <= sqrt(n)` with rounding, the gcd of no
+  exponents for n = 1, and variables that keep their value from the round before. The tests in `tests/test_pari.py` have
+  these now.
+- **Only compiled-in sequences can be in a formula,** because those in the tables may be made after it. For the others, it
+  uses the definition in the program.
+- **Many terms matter:** of the formulas that the reader from before gives, 10 fit the first 1,500 terms, but not the whole
+  b-file or not with a reasonable amount of work. One is A339815.
+- **Two runs can differ in a few rows.** Factoring large numbers uses random numbers that go on from one sequence to the
+  next, so the measured work depends on the order. For 7 sequences, that changed the largest n or which of two correct
+  formulas was taken.
+- **Time:** the run takes a bit over an hour on a cloud machine with 4 cores, fitting two groups of sequences at once.
+  `check_native` needs up to 25 seconds for a sequence with earlier terms, such as A130700. Don't run it next to other work:
+  the time limit is on the clock, so these fail then.
+- **Left out:**
+
+  | How many | Why |
+  |---|---|
+  | About 3,700 | The formulas that can be read don't give the terms. Many are for another sequence in the same entry, or are read without a condition |
+  | 2,887 | Nothing that can be read: only words or Mathematica, or programs with `while`, helpers that call themselves, `Mod`, `znorder`, `polcyclo`, `istotient` or `invphi` |
+  | About 400 | Too much work, such as the factors of 2^n - 1 and of Fibonacci numbers, or searches that go far |
+  | 35 | Only right for the first terms |
+  | 3 | A063667, A120610 and A398751 fit, but `check_native` takes about a minute or more for a part of their b-files, which is its limit |
+  | 2 | A082734 needs too many given terms, and A094505 has too few to compare with |

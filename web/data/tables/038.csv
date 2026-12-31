@@ -1,6 +1,7 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A038039,1,formula,,2000000,,"sumdiv(k,n,2^k*3^(n/k))"
 A038040,1,multiplicative,,,,(e+1)*p^e
+A038048,1,formula,,200000,,(n-1)!*A000203(n)
 A038051,1,series,,0 1 0 500,,"compose(A000169,x/(1-x))"
 A038121,0,series,,1 1 0 1000,,(1+15*x+45/2*x^2+5/2*x^3)/(1-2*x)^(13/2)
 A038122,1,recurrence,proven,0 0 1 0 0 -1 0 0 1,1 3 0 16 15 63 8 0 3 1 0 0 1 3 0 4,
@@ -8,6 +9,7 @@ A038125,0,formula,,7000,,"sum(k=0,n,(k-n)^k)"
 A038126,0,formula,,,0,floor(sqrt(2*pi)*n)
 A038129,0,formula,,,0,"floor(n*root(2,3))"
 A038130,0,formula,,,0,floor(2*pi*n)
+A038137,0,triangle,,rows 0 0 n 150000,,"if(and(n=0,k=0),1,T(n-1,k)+T(n-1,k-1)+T(n-2,k-2))"
 A038138,0,recurrence,proven,0 0 0 0 0 0 1,0 1 3 6 3 6 2,
 A038148,1,multiplicative,,,,"product(k,0,log(e,3),((floor(e/3^k)%3)+1))"
 A038152,1,formula,,,,floor(n*exp(pi))
@@ -23,16 +25,139 @@ A038165,0,recurrence,proven,5 -5 -15 35 1 -65 45 45 -65 1 35 -15 -5 5 -1,1 5 20 
 A038166,0,recurrence,proven,6 -9 -16 60 -24 -116 144 66 -220 66 144 -116 -24 60 -16 -9 6 -1,1 6 27 92 273 714 1715 3816 8007 15938 30381 55692 98735 169806 284349 464672 742950 1164228,
 A038167,0,recurrence,proven,0 2 0 -1 1 0 -2 0 1,0 1 3 3 6 5 10 10 15,
 A038179,1,recurrence,proven,1 1 -1,2 3 5 7 11,
+A038195,2,triangle,,rows 2 0 n 700000000000,,"2^(2*n-k-2)*(binomial(n-1,k-1)+binomial(n-2,k)/4)"
 A038196,0,recurrence,proven,0 2 0 1 0 -1,1 1 1 2 3 5,
 A038197,0,recurrence,proven,1 -1 3 -3 3 0 0 0 -1 1 -1,1 1 1 1 2 3 4 7 9 10 19,
+A038199,1,formula,,3000000,,"sumdiv(k,n,A008683(n/k)*(2^k-1))"
 A038201,0,recurrence,proven,0 0 0 3 0 0 0 3 0 0 0 -4 0 0 0 -1 0 0 0 1,1 1 1 1 1 2 3 4 5 9 12 14 15 29 41 50 55 105 146 175,
+A038207,0,triangle,,rows 0 0 n 2000000000000,,"binomial(n,k)*2^(n-k)"
+A038208,0,triangle,,rows 0 0 n 1000000000000,,"binomial(n,k)*2^n"
+A038210,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*2^(n-k)*4^k"
+A038212,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*2^(n-k)*6^k"
 A038213,0,recurrence,proven,6 -5 1,1 3 14,
+A038214,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*2^(n-k)*8^k"
+A038215,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*2^(n-k)*9^k"
+A038216,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*2^(n-k)*10^k"
+A038217,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*2^(n-k)*11^k"
+A038218,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*2^(n-k)*12^k"
+A038220,0,triangle,,rows 0 0 n 1000000000000,,"binomial(n,k)*3^(n-k)*2^k"
+A038221,0,triangle,,rows 0 0 n 700000000000,,"3^n*binomial(n,k)"
+A038222,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*3^(n-k)*4^k"
 A038223,0,recurrence,proven,6 -5 1,1 6 31,
+A038224,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*3^(n-k)*6^k"
 A038225,0,recurrence,proven,10 -15 7 -1,1 4 30 246,
+A038226,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*3^(n-k)*8^k"
+A038227,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*3^(n-k)*9^k"
+A038228,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*3^(n-k)*10^k"
+A038229,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*3^(n-k)*11^k"
+A038230,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*3^(n-k)*12^k"
+A038231,0,triangle,,rows 0 0 n 1000000000000,,"binomial(n,k)*4^(n-k)"
+A038232,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*4^(n-k)*2^k"
+A038233,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*4^(n-k)*3^k"
+A038234,0,triangle,,rows 0 0 n 150000,,"if(and(n=0,k=0),1,4*(T(n-1,k-1)+T(n-1,k)))"
 A038235,0,recurrence,proven,10 -15 7 -1,1 10 85 707,
+A038236,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*4^(n-k)*6^k"
 A038237,0,recurrence,proven,0 10 0 -15 0 7 0 -1,1 3 7 26 56 216 462 1791,
+A038238,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*4^(n-k)*8^k"
+A038239,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*4^(n-k)*9^k"
+A038240,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*4^(n-k)*10^k"
+A038241,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*4^(n-k)*11^k"
+A038242,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*4^(n-k)*12^k"
+A038243,0,triangle,,rows 0 0 n 700000000000,,"5^(n-k)*binomial(n,k)"
+A038244,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*5^(n-k)*2^k"
+A038245,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*5^(n-k)*3^k"
+A038246,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*5^(n-k)*4^k"
+A038247,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*5^(n-k)*5^k"
+A038248,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*6^k"
 A038249,0,recurrence,proven,0 10 0 -15 0 7 0 -1,1 2 9 19 75 160 622 1329,
+A038250,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*8^k"
+A038251,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*9^k"
+A038252,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*10^k"
+A038253,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*11^k"
+A038254,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*5^(n-k)*12^k"
+A038255,0,triangle,,rows 0 0 n 700000000000,,"binomial(n,k)*6^(n-k)"
+A038256,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*6^(n-k)*2^k"
+A038257,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*6^(n-k)*3^k"
+A038258,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*6^(n-k)*4^k"
+A038259,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*5^k"
+A038260,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*6^k"
 A038261,0,recurrence,proven,15 -35 28 -9 1,1 5 55 671 8272,
+A038262,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*8^k"
+A038263,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*9^k"
+A038264,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*10^k"
+A038265,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*11^k"
+A038266,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*6^(n-k)*12^k"
+A038268,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*7^(n-k)*2^k"
+A038269,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*7^(n-k)*3^k"
+A038270,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*4^k"
+A038271,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*5^k"
+A038272,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*6^k"
+A038273,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*7^k"
+A038274,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*8^k"
+A038275,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*9^k"
+A038276,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*10^k"
+A038277,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*11^k"
+A038278,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*7^(n-k)*12^k"
+A038279,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*8^(n-k)*1^k"
+A038280,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*8^(n-k)*2^k"
+A038281,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*3^k"
+A038282,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*4^k"
+A038283,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*5^k"
+A038284,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*6^k"
+A038285,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*7^k"
+A038286,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*8^k"
+A038287,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*9^k"
+A038288,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*10^k"
+A038289,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*8^(n-k)*11^k"
+A038290,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*8^(n-k)*12^k"
+A038291,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*9^(n-k)*1^k"
+A038292,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*2^k"
+A038293,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*3^k"
+A038294,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*4^k"
+A038295,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*5^k"
+A038296,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*6^k"
+A038297,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*7^k"
+A038298,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*8^k"
+A038299,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*9^k"
+A038300,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*9^(n-k)*10^k"
+A038301,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*9^(n-k)*11^k"
+A038302,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*9^(n-k)*12^k"
+A038303,0,triangle,,rows 0 0 n 500000000000,,"binomial(n,k)*10^(n-k)*1^k"
+A038304,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*2^k"
+A038305,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*3^k"
+A038306,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*4^k"
+A038307,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*5^k"
+A038308,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*6^k"
+A038309,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*7^k"
+A038310,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*8^k"
+A038311,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*10^(n-k)*9^k"
+A038312,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*10^(n-k)*10^k"
+A038313,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*10^(n-k)*11^k"
+A038314,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*10^(n-k)*12^k"
+A038315,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*1^k"
+A038316,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*2^k"
+A038317,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*3^k"
+A038318,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*4^k"
+A038319,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*5^k"
+A038320,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*6^k"
+A038321,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*7^k"
+A038322,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*11^(n-k)*8^k"
+A038323,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*11^(n-k)*9^k"
+A038324,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*11^(n-k)*10^k"
+A038325,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*11^(n-k)*11^k"
+A038326,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*11^(n-k)*12^k"
+A038327,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*1^k"
+A038328,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*2^k"
+A038329,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*3^k"
+A038330,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*4^k"
+A038331,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*5^k"
+A038332,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*6^k"
+A038333,0,triangle,,rows 0 0 n 300000000000,,"binomial(n,k)*12^(n-k)*7^k"
+A038334,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*12^(n-k)*8^k"
+A038335,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*12^(n-k)*9^k"
+A038336,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*12^(n-k)*10^k"
+A038337,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*12^(n-k)*11^k"
+A038338,0,triangle,,rows 0 0 n 200000000000,,"binomial(n,k)*12^(n-k)*12^k"
 A038339,0,recurrence,proven,15 -35 28 -9 1,1 15 190 2353 29056,
 A038340,0,recurrence,proven,0 15 0 -35 0 28 0 -9 0 1,1 4 9 50 105 616 1287 7601 15873 93819,
 A038342,0,recurrence,proven,3 3 -4 -1 1,1 3 12 41 146,
@@ -42,6 +167,7 @@ A038387,1,multiplicative,,,,p if e%2=1; 4 if p=2 and e%2=0; 1 if p>2 and e%2=0
 A038388,1,multiplicative,,,,p^((e+1)/2) if e%2=1; 2^(e/2+1) if p=2 and e%2=0; p^(e/2) if p>2 and e%2=0
 A038390,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 2 5 11 17 27 42 57,
 A038391,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 4 7 13 23 33 48 69,
+A038455,1,triangle,,rows 1 1 n 200000,,"(n-1)!*sum(j=k,n,(-1)^(j-k)*stirling1(j,k)*binomial(2*n,n-j)/(j-1)!)"
 A038458,0,constant,,,,"solve(127^x-113^x-1,0.56)"
 A038500,1,multiplicative,,,,p^e if p=3; 1
 A038502,1,multiplicative,,,,1 if p=3; p^e
@@ -61,6 +187,7 @@ A038540,1,multiplicative,derived,,,"coeff(1/product(k,1,e,(1-x^k)*(1-kronecker(4
 A038541,1,multiplicative,derived,,,"coeff(1/product(k,1,e,(1-x^k)*(1-kronecker(-20,p)*x^k)))"
 A038544,0,recurrence,proven,11100 -11100000 1000000000,1 3025 25502500,
 A038545,0,formula,,70000,,1/11*(10^n+1)^11-1/2*(10^n+1)^10+5/6*(10^n+1)^9-(10^n+1)^7+(10^n+1)^5-1/2*(10^n+1)^3+5/66*10^n+5/66
+A038548,1,formula,,,,ceiling(A000005(n)/2)
 A038577,0,recurrence,proven,1 3 -2 -3 1 1,1 3 6 12 20 36 58 100,
 A038578,0,recurrence,proven,2 1 0 -3 -2 -1,1 8 16 40 88 184 388,
 A038579,0,recurrence,proven,2 1 0 -3 -2 -1,1 4 10 28 64 140 304,
@@ -69,7 +196,9 @@ A038608,0,recurrence,proven,-2 -1,0 -1,
 A038619,1,recurrence,proven,1 0 0 0 0 0 10 -10,1 2 6 8 10 18 20 28 68 88 108 188 200 208,
 A038620,0,recurrence,proven,1 0 2 -2 0 -1 1,1 3 6 12 24 35 48 69 86 108,
 A038621,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 4 10 22 46 81 129 198 284 392,
+A038622,0,triangle,,rows 0 0 n 30000000,,"sum(j=k,n,binomial(n,j)*binomial(j,floor((j-k)/2)))"
 A038631,0,fraction,,terms 0,,"sum(1*(2^k+1)/((2^k-1)*2^(k^2)),1)"
+A038675,1,triangle,,rows 0 1 n 2000000,,"(sum(j=0,k,(-1)^j*(k-j)^n*binomial(n+1,j)))*binomial(n+k-1,n)"
 A038702,2,formula,,30000000000,,A000040(n)^2%A000040(n-1)
 A038707,0,recurrence,proven,2 -1 0 1 -2 1,0 0 2 5 9 13,
 A038709,0,recurrence,proven,2 -1 0 0 0 0 0 1 -2 1,0 0 1 2 4 6 9 13 17 21,
@@ -78,11 +207,15 @@ A038713,1,multiplicative,,,,(10^(e+1)-1)/9 if p=2; 1 if p%2=1
 A038714,0,recurrence,proven,1 0 0 2 -2 0 0 -1 1,0 0 0 0 2 2 2 2 6,
 A038715,0,recurrence,proven,2 -2 2 0 -2 2 -2 1,0 0 0 0 2 2 2 3,
 A038716,0,recurrence,proven,1 1 -1 1 -1 -1 1,0 0 0 0 2 2 3,
+A038717,0,triangle,,rows 0 0 3*n 200000,1,"T(n-1,k)+T(n-1,k-1)+T(n-1,k-3)"
 A038718,1,recurrence,proven,2 -1 1 -1,1 1 2 4,
+A038719,0,triangle,,rows 0 0 n 500000,,"k!*(stirling2(n+2,k+2)-stirling2(n+1,k+2))"
 A038720,1,formula,,200000,,(n+3)*n!/2
 A038721,1,recurrence,proven,9 -26 24,2 18 110,
+A038722,1,triangle,,rows 1 0 n*(n+1)/2-floor(n*(n-1)/2+1) 500000000000,,(n*(n+1)/2-k)
 A038723,0,recurrence,proven,6 -1,1 4,
 A038725,0,recurrence,proven,6 -1,1 2,
+A038730,1,triangle,,rows 1 1 n 200000000,,"sum(j=0,k-1,binomial(2*n-j-2,j))"
 A038731,0,recurrence,proven,6 -11 6 -1,1 3 10 32,
 A038737,2,recurrence,proven,6 -13 13 -6 1,1 6 23 73 211,
 A038740,3,recurrence,proven,9 -34 71 -90 71 -34 9 -1,1 9 47 188 643 1993 5798 16193,
@@ -92,8 +225,10 @@ A038759,0,formula,,,,ceiling(sqrt(n))*floor(sqrt(n))
 A038760,0,formula,,,,n-floor(sqrt(n))*ceiling(sqrt(n))
 A038761,0,recurrence,proven,6 -1,1 9,
 A038762,0,recurrence,proven,6 -1,3 13,
+A038763,0,triangle,,rows 0 0 n 1000000000000,,"if(n=0,1,3^(k-1)*(3*n-2*k)*binomial(n,k)/n)"
 A038764,0,recurrence,proven,3 -3 1,1 7 22,
 A038765,0,recurrence,proven,6 -9,1 2 7,
+A038792,1,triangle,,down 1 1 700000000,,"(if(and((n+k-1)>=1,and(0<=min(n-1,k-1),min(n-1,k-1)<=floor(((n+k-1)-1)/2))),sum(j=0,min(n-1,k-1),binomial((n+k-1)-1-j,j)),0))"
 A038795,5,recurrence,proven,6 -15 20 -15 6 -1,1 6 17 33 55 89 144 232 370 581,
 A038797,0,recurrence,proven,6 -13 13 -6 1,1 6 23 73 211,
 A038802,1,formula,,15000000000000,,A049084(A020639(2*n+1))-1

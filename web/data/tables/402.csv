@@ -36,10 +36,15 @@ A402092,0,constant,,,,-tan(3)
 A402093,1,constant,,,,tan(4)
 A402094,1,constant,,,,-tan(5)
 A402095,0,constant,,,,-tan(6)
+A402113,1,triangle,,down 1 1,,"if(n=1,2*k,2*n*k+2)"
 A402119,1,constant,,,,1453/425675250*pi^11
 A402154,1,constant,,,,sqrt((17-sqrt(145))/3)
 A402156,0,constant,,,,1/(2*(1-arccos((1-(2+cbrt(4*(11+3*sqrt(69)))-20*1/cbrt(4*(11+3*sqrt(69))))/6)/2)/pi))
+A402180,1,formula,,,,"binomial(A001222(n)+A001221(n),A001221(n))-A000005(n)"
+A402184,1,formula,,,,A000203(n)-A000203(A007947(n))+A000005(A007947(n))
+A402207,1,formula,,,,4*A000203(n)-n*A000005(n)
 A402225,0,recurrence,proven,1 4 -4 -6 6 4 -4 -1 1,0 1 9 24 88 153 369 544 1056,
+A402233,2,triangle,,rows 2 1 n-1 1000000000000,,"sumdiv(j,gcd(n,k),A008683(j)*binomial(n/j,k/j)^2)/n^2"
 A402239,1,multiplicative,,,,coeff((1-x^2)/((1-x)^2*(1-x^6)))
 A402243,1,multiplicative,,,,coeff((1-p^2*x^2)/((1-p*x)*(1-x)*(1-p^4*x^4)))
 A402244,1,multiplicative,,,,coeff((1+p*x+p*x^2+p*x^3)/(1-p^4*x^4))
@@ -56,6 +61,11 @@ A402260,0,formula,,700,,"1+sum(k=1,n,binomial(n+k,k)*a(n-k))"
 A402261,0,formula,,700,,"1+sum(k=1,n,binomial(n+k-1,k)*a(n-k))"
 A402270,0,constant,,,,"2*zeta(6,1,1)/(1/945*pi^6)-zeta(3,1,1)/zeta3"
 A402271,0,constant,,,,"2*zeta(8,1,1)/(1/9450*pi^8)-zeta(4,1,1)/(1/90*pi^4)"
+A402279,0,triangle,,rows 0 0 n 2000000,,"binomial(n,k)*sum(j=k,n,(-1)^(j-k)*binomial(n-k,j-k)*(2*n-j)!/2^(n-j))"
+A402280,0,triangle,,rows 0 0 floor(n/2) 20000,,"k!*sum(j=0,k,(-1)^j*binomial(n,j)*(if((n-j+1)=(k-j+1),1,sum(m=0,(k-j+1)-1,(-1)^m*((n-j+1)-m-1)^((n-j+1)-1)/(m!*((k-j+1)-1-m)!)))))"
+A402283,1,formula,,,1,A000005(A000203(n)-n)
+A402331,0,triangle,,down 0 0 3915,,"if(n=0,1,sum(j=1,n,(binomial(2*(j-1),(j-1))/((j-1)+1))^k*T(n-j,k)))"
+A402332,1,triangle,,rows 0 1 n 30000,,"((n+1)*n/2-(n-k+1)*(n-k)/2)!/product(j=0,k-1,(n-j)!)*product(j=1,k-1,(k-j)!*(2*n-k-j+1)!/(2*n-2*j+1)!)"
 A402333,0,formula,,700,,"A000670(n+3)-(n+3)*A000670(n+2)-binomial(n+3,2)*A000670(n+1)"
 A402334,0,formula,,700,,"A000670(n+4)-(n+4)*A000670(n+3)-binomial(n+4,2)*A000670(n+2)-binomial(n+4,3)*A000670(n+1)"
 A402342,0,constant,,,,"sum(1/(2^(2^(2*k+1))-1),0)"
@@ -63,6 +73,7 @@ A402343,1,constant,,,,"sum(1/(2^(2^(2*k))-1),0)"
 A402344,1,recurrence,proven,1 2 -2 -1 1,1 6 19 32 57,
 A402346,1,formula,,1000000,1,"if(a(n-1)%2=0,a(n-1)/2,a(n-1)+A000040(n))"
 A402350,3,recurrence,proven,1 0 0 1 -1,3 2 4 2 5,
+A402379,1,formula,,,,"sumdiv(k,n,k^(1-A008683(n/k)^2))"
 A402380,0,recurrence,proven,6 -6 2,1 4 19,
 A402381,0,recurrence,proven,8 -12 8 -2,1 5 31 195,
 A402382,0,recurrence,proven,10 -20 20 -10 2,1 6 46 356 2751,
@@ -91,9 +102,11 @@ A402480,0,series,,0 1 0 10000,,"sum(n=1,x^(n*(n+1))*product(k=1,3*n,1+x^k))"
 A402481,0,series,,0 1 0 10000,,"sum(n=1,x^(n*(n+1))*product(k=1,2*n,1+x^k))"
 A402482,0,series,,0 1 0 10000,,"sum(n=1,product(k=1,n,x^(2*k)/((1-x^(4*k))*(1-x^(4*k-1))*(1-x^(4*k-2))*(1-x^(4*k-3)))))"
 A402483,0,series,,0 1 0 10000,,"sum(n=1,product(k=1,n,x^(2*k)/((1-x^(3*k))*(1-x^(3*k-1))*(1-x^(3*k-2)))))"
+A402520,1,triangle,,down 1 1,,"if(or(n=1,k=1),1,2+2*(n+k-4)+4*(n-2)*(k-2)+(n-2)^2*(k-2)^2)"
 A402521,1,recurrence,proven,5 -10 10 -5 1,1 2 11 42 131 338,
 A402532,1,constant,,,,1+sqrt(2)+sqrt(2+2*sqrt(2))
 A402535,0,constant,,,,"1/3*product(1-2/prime(k)^2+1/prime(k)^3,3)"
+A402536,2,triangle,,down 2 2 30000000000,,n*k*(k-1)^(n-1)
 A402537,0,series,,0 1 0 500,,numerator((1-x)^((-1)/(1+log(1-x))))
 A402538,0,series,,0 1 0 500,,denominator((1-x)^((-1)/(1+log(1-x))))
 A402543,0,constant,,,,1/6*pi^2-4*log(2)+7*zeta3/4
@@ -107,6 +120,8 @@ A402604,0,recurrence,proven,2 -1,1 7 28 76 155 251 350,
 A402648,1,constant,,,,12/(1+4*arcsinh(1)^2/pi^2)
 A402662,-1,constant,,,,-log(2*pi)/2/(-1/2)+gamma*(1-gamma)-2
 A402663,0,formula,,50000,,(A002426(n+1)+3*A002426(n))/2
+A402704,1,formula,,,,"sumdiv(k,n,(A000010(k)-1)*A008683(n/k)^2)"
+A402706,1,formula,,,,"sumdiv(k,n,(A000010(k)*(n+A008683(n)^2)/2-n/k)*A008683(n/k)^2)"
 A402708,0,recurrence,proven,4 3 -2,1 1 7,
 A402729,0,series,,0 1 0 50000,,"(theta(x^2,x^2)*theta(x^46,x^46)+2*x^3*theta(x,x^3)*theta(x^23,(x^23)^3)+4*x^12*theta(x^4,(x^4)^3)*theta(x^92,(x^92)^3))^6*(theta(x,x)*theta(x^23,x^23)+4*x^6*theta(x^2,(x^2)^3)*theta(x^46,(x^46)^3))^2"
 A402730,0,series,,0 1 0 50000,,"(theta(x^2,x^2)*theta(x^46,x^46)+2*x^3*theta(x,x^3)*theta(x^23,(x^23)^3)+4*x^12*theta(x^4,(x^4)^3)*theta(x^92,(x^92)^3))^5*(theta(x,x)*theta(x^23,x^23)+4*x^6*theta(x^2,(x^2)^3)*theta(x^46,(x^46)^3))^3"
@@ -117,6 +132,7 @@ A402755,0,fraction,,terms 0,,"sum(1/2^Fibonacci(2*k),0)"
 A402756,0,series,,0 1 0 50000,,"(theta(x^2,x^2)*theta(x^46,x^46)+2*x^3*theta(x,x^3)*theta(x^23,(x^23)^3)+4*x^12*theta(x^4,(x^4)^3)*theta(x^92,(x^92)^3))^2*(theta(x,x)*theta(x^23,x^23)+4*x^6*theta(x^2,(x^2)^3)*theta(x^46,(x^46)^3))^6"
 A402757,0,series,,0 1 0 50000,,"(theta(x^2,x^2)*theta(x^46,x^46)+2*x^3*theta(x,x^3)*theta(x^23,(x^23)^3)+4*x^12*theta(x^4,(x^4)^3)*theta(x^92,(x^92)^3))*(theta(x,x)*theta(x^23,x^23)+4*x^6*theta(x^2,(x^2)^3)*theta(x^46,(x^46)^3))^7"
 A402758,0,series,,0 1 0 50000,,"(theta(x,x)*theta(x^23,x^23)+4*x^6*theta(x^2,(x^2)^3)*theta(x^46,(x^46)^3))^8"
+A402768,1,formula,,,,"1/2*sumdiv(k,n,A000010(k)*(n+1-(n+A008683(n)^2)*A008683(n/k)^2))"
 A402782,0,constant,,,,"sum(exp(-k)*sigma(k)/k,1)"
 A402847,1,multiplicative,,,,p^e+floor(e/2)*p^(e-2)*(p^2-1)
 A402848,1,multiplicative,,,,p^e+floor(e/3)*p^(e-3)*(p^3-1)
@@ -127,6 +143,10 @@ A402852,1,multiplicative,,,,2*p-1 if e=1; 3*p^e-2*p^(e-1) if e>=2
 A402853,1,multiplicative,,,,(e+2)*2^(e-1) if p=2; (2*e+3)*3^(e-1) if p=3; p^e if p>=5
 A402854,1,multiplicative,,,,p^e if p<=3; p^e+e*(p-1)*p^(e-1) if p>=5
 A402868,1,constant,,,,"solve(6*1/cos(x)-x,6.1)"
+A402916,1,formula,,,,"sumdiv(k,n,k*(A000010(k)-1))"
+A402920,0,triangle,,down 0 0,,k*(k+n+1)+(2*n*(n+4)+(-1)^n-1)/8
+A402955,1,formula,,,,A007947(n)-2^A001221(n)
+A402957,1,formula,,,,n-A007947(n)-A000005(n)+2^A001221(n)
 A402958,1,multiplicative,,,,p^e if e%2=1; 2*p^e-1 if e%2=0
 A402959,1,multiplicative,,,,2*p^e-1 if e%3=0; p^e
 A402960,1,multiplicative,,,,2*p-1 if e=1; p^e if e>=2
@@ -139,3 +159,4 @@ A402966,1,multiplicative,,,,"(p^e)*(sum(k,0,e,A000010(p^k)*A034444(p^k)))/(2*p^e
 A402967,1,multiplicative,,,,2*p^e-1 if p<=3; p^e if p>=5
 A402978,0,series,,0 1 0 5000,,"product(n=1,(1-x^n)^168)"
 A402990,1,recurrence,proven,2 1 -4 1 2 -1,3 10 26 53 89 145 212 307,
+A402997,1,formula,,,,(A007947(n)+1)*n/2

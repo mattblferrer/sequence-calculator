@@ -8,10 +8,12 @@
 #include "native/native.hpp"
 
 // The names that whole numbers can have: n, and those of the sums and products in a formula. A formula in n only has k and
-// j for them, a series all, and N for the n of the term a(n) that is wanted
-inline const string INDEX_NAMES = "nkmjidN";
-static constexpr ll TERM_INDEX = 6;  // the place of N
-using Indices = array<Num, 7>;       // what each of them is
+// j for them, a series all, and N for the n of the term a(n) that is wanted. In sumprimes and the like, p is the prime, e its
+// exponent, and r its rank: 1 for the smallest one
+inline const string INDEX_NAMES = "nkmjidNper";
+static constexpr ll TERM_INDEX = 6;   // the place of N
+static constexpr ll PRIME_INDEX = 7;  // the place of p, before e and r
+using Indices = array<Num, 10>;       // what each of them is
 
 struct Node {
     // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, 'a' a term of a sequence, the kind of a
@@ -24,6 +26,8 @@ struct Node {
     //   ']' '['  the largest and smallest value over an index, as for 'u'
     //   'W' 'w'  the least or greatest index from parts[0] on for which parts[1] isn't 0
     //   'k'      the one of rank parts[1] of the indices from parts[0] on for which parts[2] isn't 0
+    //   '4' '5'  a sum or product of parts[1] over the primes that divide parts[0]
+    //   '6' '7'  the largest and smallest value of parts[1] over these
     //   'o'      in how many ways parts[1] is parts[0]. After these come its indices, each 'v' and with all but the
     //            first the relation to the one before: a part '<' or '~' for <=, or none
     // A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of something else, and

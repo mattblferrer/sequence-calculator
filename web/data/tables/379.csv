@@ -25,6 +25,7 @@ A379088,0,series,,0 1 0 500,,"solve(A=(1+x*A^3)*(1+x^2*A^7),1)"
 A379089,0,series,,0 1 0 500,,"solve(A=(1+x*A^2)*(1+x^3*A^7),1)"
 A379090,0,series,,0 1 0 500,,"solve(A=(1+x*A^3)*(1+x^3*A^10),1)"
 A379092,1,constant,,,,sqrt(3)*sqrt(Gamma(1/3))^3/(2*pi)
+A379100,0,triangle,,rows 0 0 n 300000000000,,"binomial(2*k,k)*binomial(2*n,n)/(n+1)"
 A379101,0,constant,,,,log(2)/4
 A379103,0,series,,0 1 0 5000,,(1-3*x-sqrt(9*x^2-14*x+1))/4
 A379108,1,multiplicative,,,,"sum(k,0,e,A000203(p^k)*(1 if e-k=0; -1 if p=2 and (e-k)=1; 0 if p=2 and (e-k)>1 and p>2; (-((p)+1=2^valuation((p)+1,2)))^(e-k)))"
@@ -40,6 +41,7 @@ A379136,1,constant,,,,arccos(-(80+9*sqrt(5))/109)
 A379139,0,series,,0 1 0 200,,"solve(A=((1+x*A^(1/3))*(1+x*A^(2/3)))^3,1)"
 A379159,0,series,,0 1 0 1000,,"solve(A=(1+x^3)*(1+x*A^3),1)"
 A379160,0,series,,0 1 0 1000,,"solve(A=(1+x^4)*(1+x*A^3),1)"
+A379168,0,triangle,,down 0 0 5000,,"if(k=0,0^n,k*sum(j=0,n,(n+k)^(j-1)*binomial(n,j)*T(n-j,j)))"
 A379171,0,series,,0 1 0 500,,"solve(A=(1+x)/(1-x*A)^3,1+4*x)"
 A379172,0,series,,0 1 0 500,,"solve(A=(1+x*A^3)/(1-x*A)^3,1+4*x)"
 A379173,0,series,,0 1 0 500,,"solve(A=(1+x)/(1-x*A)^2,1+3*x)"
@@ -65,6 +67,8 @@ A379214,0,constant,,,,(sqrt(3)+sqrt(5)+2*sqrt(6))/(8*sqrt(2))
 A379215,1,recurrence,proven,8 -21 22 -8,1 6 24 106 460,
 A379218,1,multiplicative,,,,"sum(k,0,e,(p^k)*(1 if e-k=0; -1 if p=2 and (e-k)=1; 0 if p=2 and (e-k)>1 and p>2; (-((p)+1=2^valuation((p)+1,2)))^(e-k)))"
 A379219,1,multiplicative,,,,"-1 if p=2; (1-p if e=1; -p if e=2; 0) if (p+1)=2^valuation((p+1),2); -p if e=1; 0"
+A379220,1,triangle,,down 1 1,,A000203((2*n-1)^2)*A000203((2*k-1)^2)
+A379223,1,formula,,1500000000,,A000203((2*n-1)^2)
 A379244,0,series,,0 1 0 734,,"solve(A=((1+x*A^3)/(1-x*A))^2,1+4*x)"
 A379245,0,series,,0 1 0 715,,"solve(A=((1+x*A^2)/(1-x*A))^3,1+6*x)"
 A379246,0,series,,0 1 0 647,,"solve(A=((1+x*A^3)/(1-x*A))^3,1+6*x)"
@@ -99,6 +103,8 @@ A379331,0,series,,0 1 0 200,,"solve(A=1/sqrt((1-2*x*A^3)*(1-2*x*A)),1)"
 A379334,1,constant,,,,"(pi+2*sqrt(1+solve(2*1/(2*sqrt(1+x^2))*2*x*1/(1+pi/2+x)-(pi+2*sqrt(1+x^2))/(1+pi/2+x)^2,1.48)^2))/(1+pi/2+solve(2*1/(2*sqrt(1+x^2))*2*x*1/(1+pi/2+x)-(pi+2*sqrt(1+x^2))/(1+pi/2+x)^2,1.48))"
 A379338,0,constant,,,,2*(2-sqrt(3))
 A379339,0,constant,,,,pi/8+sqrt(3)/4
+A379342,1,triangle,,rows 1 1 4*n-3,,"(if(k%2=1,max(k,4*n-3-k),min(k-1,4*n-2-k)))+(n-1)*(2*n-3)"
+A379343,1,triangle,,up 1 1,,(2*(k+n-1)^2+2*k-2*n+3+((-2)*k-2*n+3)*(-1)^n-(-1)^k+((-2)*k-2*n+1)*(-1)^(k+n))/4
 A379356,0,constant,,,,log(cosh(1))
 A379382,0,series,,0 1 0 982,,"solve(A=sqrt((1+2*x*A)/(1-2*x*A^2)),1)"
 A379383,0,series,,0 1 0 870,,"solve(A=sqrt((1+2*x*A)/(1-2*x*A^3)),1)"
@@ -126,6 +132,9 @@ A379422,1,formula,,,,"n+floor(n/root(5,4))+floor(n/root(5,4)^2)"
 A379425,0,constant,,,,gamma/3-log(2*pi)/2-2*(1/12-log(glaisher))+2/3
 A379456,0,series,,1 1 0 200,,reverse(x*exp(-x)/(1+x*exp(x)))/x
 A379457,1,multiplicative,,,,"root(p,e)"
+A379458,0,triangle,,down 0 0 3000,,"if(n=0,1,T(n-1,k+1)+2*(k+1)!*sum(j=0,k,T(n-1,j)/j!))"
+A379459,0,triangle,,down 0 0 7000,,"if(n=0,2*(k+1)!,T(n-1,k+1)+2*(k+1)!*sum(j=0,k,T(n-1,j)/j!))"
+A379460,0,triangle,,down 0 0 100000,,"if(n=0,1,T(n,k-1)+(k+1)*(T(n-1,k)+T(n-1,k+1)))"
 A379467,0,constant,,,,(1+sqrt(3))/3
 A379468,0,constant,,,,sqrt(3)/(4-sqrt(2))
 A379469,0,constant,,,,(1+sqrt(6))/(3*sqrt(2))
@@ -151,10 +160,15 @@ A379550,1,recurrence,proven,13 -72 229 -489 797 -1075 1219 -1188 1028 -772 519 -
 A379556,2,constant,,,,sqrt(5312)
 A379565,0,constant,,,,"2/3*solve(x^2+2*sqrt(1-x^2)-2*x*(x+arccos(x)),0.64)"
 A379577,0,formula,,500,,(n!)^n+n^n
+A379587,0,triangle,,up 0 2 10000000000,,(k^n-1)^2/(k-1)
+A379598,0,triangle,,down 0 0 7000,,"if(k=0,0^n,k*sum(j=0,n,binomial(n+k,j)/(n+k)*T(n-j,j)))"
+A379599,0,triangle,,down 0 0 5000,,"if(k=0,0^n,k*sum(j=0,n,binomial(n+j+k,j)/(n+j+k)*T(n-j,j)))"
 A379601,2,constant,,,,(120*e^6-600*e^5+960*e^4-540*e^3+80*e^2-e)/120
 A379610,0,formula,,700,,"sum(k=0,n,binomial(2*k,k)^4*binomial(n,k)^2*sum(j=0,n,binomial(j+k,j-k)^2*binomial(2*k,n-j)*binomial(2*k,j-k)))"
+A379611,0,triangle,,rows 0 0 n 15000000000,,"if(and(n=1,k=0),1,(n+1)^(n-2)*(n-k+2))"
 A379612,0,formula,,150000,2 1,(n+2)*(n+1)^(n-2)
 A379613,0,formula,,150000,0,n^(n-1)-2*(n+1)^(n-2)
+A379635,1,triangle,,rows 1 1 n,,A000203(k)*A000203(n-k+1)
 A379659,0,series,,1 1 0 200,,reverse(x*(exp(-x)-2*x))/x
 A379660,0,series,,1 1 0 200,,reverse(x*(exp(-x)-3*x))/x
 A379661,0,series,,1 1 0 200,,reverse(x*(exp((-2)*x)-x))/x
@@ -179,6 +193,9 @@ A379708,2,constant,,,,sqrt(22626/5+9738/sqrt(5))
 A379709,2,constant,,,,sqrt(88590+39612*sqrt(5))/5
 A379710,1,constant,,,,sqrt(3477/964+7707/(964*sqrt(5)))
 A379711,1,constant,,,,arccos((-179-24*sqrt(5))/241)
+A379715,1,formula,,1000000000000000,,A007434(A005117(n))
+A379716,1,formula,,1000000000,,A007434(A001694(n))
+A379717,1,formula,,,,A007434(A004709(n))
 A379732,0,recurrence,proven,1 0 -1 1,9 9 5 1 9 2 3 0,
 A379741,1,recurrence,proven,27 -271 1197 -1960,0 0 0 3,
 A379745,1,recurrence,proven,10 -38 68 -57 18,0 0 3 20 95,
@@ -192,10 +209,14 @@ A379809,1,series,,0 1 0 1000,,(3-sqrt(5+4*sqrt(1-36*x)))/12
 A379812,1,multiplicative,,,,(p^(e+1)-1)*(p^(2*e+2)-1)/((p-1)*(p^2-1))
 A379813,1,multiplicative,,,,(p^(e+1)-1)*(p^(3*e+3)-1)/((p-1)*(p^3-1))
 A379814,1,multiplicative,,,,(p^(2*e+2)-1)*(p^(3*e+3)-1)/((p^2-1)*(p^3-1))
+A379820,0,triangle,,up 0 0 30000,,"(-1)^(n+k)*sum(j=0,k,j!*(-1)^(n-j)*stirling1(n,j)*(-1)^(k-j)*stirling1(k,j))"
+A379821,0,triangle,,up 0 0 30000,,"sum(j=0,min(n,k),(j!)^2*abs((-1)^(n-j)*stirling1(n,j)*(-1)^(k-j)*stirling1(k,j)))"
+A379822,0,triangle,,rows 0 0 n 1500000000000,,"binomial(2*n,n-k)+binomial(2*n,k-1)"
 A379824,0,series,,0 1 0 2000,,2/(1+x*(2*x+3)+sqrt((x+1)*(1-3*x)))
 A379825,0,recurrence,proven,6 -12,0 1,
 A379826,0,constant,,,,-(pi^2*log(2)/4-13*zeta3/8)
 A379827,-1,constant,,,,"-19*pi^6/42120-pi^4*log(2)^2/156+pi^2*log(2)^4/208-log(2)^6/208+sum((-1)^k*(1/8)^k/k^6,1)/39-81*sum((1/4)^k/k^6,1)/208+36*sum((1/2)^k/k^6,1)/13-3*zeta3^2/8"
+A379832,1,formula,,100000000,,A007434(A268335(n))
 A379833,1,multiplicative,,,,(p^2-1)*p^(4*e-2)
 A379846,0,series,,1 1 0 200,,reverse(x*exp(-x)/(1+x*exp(2*x)))/x
 A379847,0,series,,1 1 0 200,,reverse(x*exp(-x)/(1+x*exp(3*x)))/x
@@ -228,6 +249,7 @@ A379890,1,constant,,,,"solve(856064*x^12-11107328*x^10+7691264*x^8-698816*x^6+88
 A379891,1,constant,,,,"solve(4096*x^12-58368*x^10+70656*x^8-17728*x^6+1392*x^4-120*x^2+1,3.5)"
 A379892,1,constant,,,,"arccos(solve(209*x^6-94*x^5-137*x^4+100*x^3-9*x^2-6*x+1,-0.89))"
 A379897,0,series,,1 1 0 319,,"solve(A=1/(exp((-x)*A^3)-x),1)"
+A379907,0,triangle,,rows 0 0 n 30000000,,"sum(j=0,n-k,(-1)^(n-k-j)*binomial(n-k,j)*binomial(k+2*j,j)*(k+1)/(k+1+j))"
 A379909,0,series,,1 1 0 200,,"solve(A=exp((-x)*A^2)+x*A,1)"
 A379910,0,series,,1 1 0 200,,"solve(A=exp((-x)*A^3)+x*A,1)"
 A379911,0,series,,1 1 0 200,,"solve(A=exp((-x)*A^3)+x*A^2,1)"
@@ -242,6 +264,8 @@ A379939,0,series,,1 1 0 200,,"solve(A=(exp((-x)*A^(2/3))+x*A)^3,1)"
 A379940,0,series,,1 1 0 200,,"solve(A=1/(exp((-x)*A^(2/3))-x*A^(1/3))^3,1+6*x)"
 A379942,0,series,,1 1 0 1000,,1/(exp(-x)-x)^3
 A379943,0,series,,1 1 0 1000,,1/(exp(-x)-x)^4
+A379967,1,formula,,,,A003415(A003557(n))
+A379971,1,formula,,3000000000,0,A008966(n^2-1)
 A379990,0,series,,1 1 0 1000,,exp((-2)*x)/(exp(-x)-x)^3
 A379991,0,series,,1 1 0 1000,,exp(-x)/(exp(-x)-x)^3
 A379992,0,series,,1 1 0 1000,,exp((-3)*x)/(exp(-x)-x)^2

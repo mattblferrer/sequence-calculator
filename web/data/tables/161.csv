@@ -1,5 +1,6 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A161007,0,recurrence,proven,2 16,0 1,
+A161009,0,triangle,,rows 0 0 n 70000,,"if(or(k<0,k>n),0,if(n=k,1,T(n-1,k-1)+T(n-1,k+1)+T(n-1,k)+T(n-2,k)+T(n-3,k)))"
 A161010,1,multiplicative,,,,p^(12*e-12)*(p^13-1)/(p-1)
 A161011,0,constant,,,,tan(1/2)
 A161012,0,constant,,,,tan(1/3)
@@ -11,7 +12,15 @@ A161017,0,constant,,,,tan(1/8)
 A161018,0,constant,,,,tan(1/9)
 A161019,0,constant,,,,tan(1/10)
 A161025,1,multiplicative,,,,p^(13*e-13)*(p^14-1)/(p-1)
+A161121,0,triangle,,rows 0 0 2*floor(n/2) 3000000,,"if(k%2=0,(n-k)!*binomial(n,k)^2*product(j=0,floor(((k-1)-1)/2),(k-1)-2*j)^2,0)"
+A161126,1,triangle,,rows 1 0 n-1 30000,,"if(k<0,0,if(n<=k,0,if(and(n=1,k=0),1,if(and(n=2,k=0),1,if(and(n=2,k=1),1,((k+1)*T(n-1,k)+(n-k)*T(n-1,k-1)+((k+1)^2+n-2)*T(n-2,k)+(2*k*(n-k-1)-n+3)*T(n-2,k-1)+((n-k)^2+n-2)*T(n-2,k-2))/n)))))"
+A161127,1,triangle,,rows 1 1 2*n-1 30000,,"if(or(k<=0,n<=0),0,if(and(n=1,k=1),1,if(2*n<=k,0,(1/2*(k*(k+1)+2*n-2)*T(n-1,k)+1/2*(2*(k-1)*(2*n-k-1)+2)*T(n-1,k-1)+1/2*((2*n-k)*(2*n-k+1)+2*n-2)*T(n-1,k-2))/n)))"
+A161129,1,triangle,,rows 1 0 n-1 300000,,"if(k=0,n*(A000166((n-1))),(n-k)*sum(j=0,k-1,(A000166((n-2-j)))*binomial(k-1,j)))"
+A161133,0,triangle,,rows 0 0 ceiling(n/2) 10000000,,"binomial(ceiling(n/2),k)*sum(j=0,ceiling(n/2)-k,(-1)^j*(n-k-j)!*binomial(ceiling(n/2)-k,j))"
+A161134,0,triangle,,rows 0 0 floor(n/2) 10000000,,"binomial(floor(n/2),k)*sum(j=0,floor(n/2)-k,(-1)^j*(n-k-j)!*binomial(floor(n/2)-k,j))"
 A161139,1,multiplicative,,,,p^(14*e-14)*(p^15-1)/(p-1)
+A161150,1,formula,,,,A000265(n)*A006519(n+1)
+A161151,1,formula,,,,A000265(n+1)*A006519(n)
 A161158,0,recurrence,proven,14 -34 14 -1,1 14 161 1792,
 A161159,1,recurrence,proven,40 -248 430 -248 40 -1,9 245 7776 254035 8336079 273725760,
 A161166,0,constant,,,,"sum((2*prime(k)+1)*log(prime(k))/((prime(k)+1)*(prime(k)^2+prime(k)-1)),1)"
@@ -19,12 +28,17 @@ A161167,1,multiplicative,,,,p^(15*e-15)*(p^16-1)/(p-1)
 A161168,0,recurrence,proven,6 -8,2 6,
 A161174,1,constant,,,,log(63/8)
 A161176,0,recurrence,proven,3 -3 1,107 101 103,
+A161198,0,triangle,,rows 0 0 n 100000,,"if(or(k>n,k<0),0,if(and(n=0,k=0),1,2*T(n-1,k-1)+(2*n-1)*T(n-1,k)))"
 A161199,0,series,,0 1 0 5000,,numerator((1-x)^(-5/2))
 A161200,0,series,,0 1 0 5000,,numerator((1-x)^(3/2))
 A161201,0,series,,0 1 0 5000,,numerator((1-x)^(-7/2))
 A161202,0,series,,0 1 0 5000,,numerator((1-x)^(5/2))
+A161203,1,formula,,1000000000000000,,n^2+A005117(n)
 A161204,0,recurrence,proven,1 1 1 2,2 -1 -1 1,
+A161205,1,triangle,,rows 1 1 2*n+1,,"if(k=1,2*n-1,2*n)"
 A161213,1,multiplicative,,,,p^(16*e-16)*(p^17-1)/(p-1)
+A161217,0,formula,,3000000,0,"sumdiv(k,n,A000010(n/k)^2*2^(k+1))"
+A161219,1,formula,,3000000,,2*A000031(n)
 A161320,1,formula,,700,,"floor(sum(k=1,n,sum(j=1,k,2*cosh(pi*j/(2*k))-1)))"
 A161321,0,constant,,,,(sqrt(35)-5)/10
 A161365,1,recurrence,proven,1 1 -1,9 9 19,
@@ -32,6 +46,8 @@ A161368,1,fraction,,Engel 0,,sqrt(7)
 A161372,1,recurrence,proven,1 2 -2 -1 1,107 101 121 103 143,
 A161374,1,recurrence,proven,0 0 6 0 0 -8,0 1 2 4 8 10 16 22 32 36 64 128 136 256,
 A161376,1,recurrence,proven,0 0 0 0 0 0 0 0 0 0 0 1,5 7 5 5 4 5 5 6 10 7 9 9,
+A161380,0,triangle,,rows 0 0 n 150000,,"2*k*T(n-1,n-1)+1"
+A161381,0,triangle,,rows 0 0 n 10000000000,,n!*2^k/(n-k)!
 A161434,0,recurrence,proven,12 -30 40 -30 12 -2,1 6 57 524 4803 44022 403495,
 A161462,1,recurrence,proven,0 0 0 0 1 0 0 0 0 -1 0 0 0 0 1,1 5 2 2 5 1 0 2 7 5 6 0 7 7 0,
 A161474,0,formula,,100000,1 1 1,n*a(n-3)
@@ -49,6 +65,7 @@ A161498,1,recurrence,proven,13 -36 13 -1,1 13 132 1261,
 A161532,0,recurrence,proven,3 -3 1,1 11 25,
 A161537,1,formula,,100000000000,,A002808(n)+n
 A161549,0,recurrence,proven,3 -3 1,1 17 37,
+A161552,0,triangle,,rows 0 0 n 15000000000,,"binomial(n,k)*(n-k+1)^(k-1)*k^(n-k)"
 A161559,1,fraction,,Engel 0,,tan(1/2)
 A161565,0,series,,1 1 0 367,,"solve(A=exp(x*exp(2*x*A)),1)"
 A161566,0,series,,1 1 0 367,,"solve(A=exp(2*x*exp(x*A)),1)"
@@ -72,6 +89,7 @@ A161605,0,series,,1 1 0 355,,"solve(A=exp(x*exp(x*A^3)),1)"
 A161617,0,recurrence,proven,3 -3 1,1 29 73,
 A161618,1,fraction,,Engel 0,,pi^pi
 A161624,1,formula,,10000000,,"sum(k=n,A000040(n),k)"
+A161628,0,triangle,,rows 0 0 n 15000000000,,"(-1)^k*binomial(n,k)*(k+1)^(k-1)*k^(n-k)"
 A161629,0,series,,1 1 0 200,,"exp(solve(A=x+A^2*exp(A),0))"
 A161630,0,series,,1 1 0 373,,"solve(A=exp(x/(1-x*A)),1)"
 A161631,0,series,,1 1 0 500,,"1+sum(n=1,x^(2*n-1)*n^(n-1)*exp(n*x)/n!)"
@@ -80,6 +98,8 @@ A161633,0,series,,1 1 0 500,,"solve(A=1+x*A*exp(x*A),1)"
 A161634,0,series,,0 1 0 1000,,"solve(A=1+x*A*(1+x*A)^2,1)"
 A161635,0,series,,1 1 0 360,,"solve(A=exp(x/(1-x*A)^2),1)"
 A161637,0,series,,0 1 0 200,,"exp(sum(n=1,x^n/(1-2^(n^2)*x^n)/n))"
+A161642,0,triangle,,rows 0 0 n 5000000000000,,"binomial(n,k)/gcd(n-k+1,k+1)"
+A161664,1,formula,,500000,,"sum(k=1,n,k-A000005(k))"
 A161680,0,recurrence,proven,3 -3 1,0 0 1,
 A161683,0,fraction,,terms 0,,(pi+e)^pi
 A161684,0,fraction,,terms 0,,pi/(2*sqrt(2))
@@ -104,6 +124,7 @@ A161714,0,recurrence,proven,2 -1,1 29,
 A161715,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 2 3 5 6 10 15 30,
 A161718,0,recurrence,proven,-2 -1,1 -2 6,
 A161720,3,formula,,100000000000,,(A000040(n)-7)/2
+A161722,0,formula,,500,0,(-1)^(n+1)*2*n*A000464(n-1)
 A161726,0,recurrence,proven,3 -3 1,9479 8563 7649,
 A161727,0,recurrence,proven,8 -13,1 6,
 A161728,0,recurrence,proven,8 -13,1 7,
@@ -123,11 +144,13 @@ A161799,0,series,,0 1 0 1000,,"solve(A=1/(1-x/(1-x*A)^2)^3,1+3*x)"
 A161800,0,series,,0 1 0 10000,,"exp(sum(n=1,A002129(n)*2*A006519(n)*x^n/n))"
 A161809,0,series,,0 1 0 200000,,"solve(A=A(x^3)*(1+x+x^2)/(1-x)^2,1)"
 A161826,1,recurrence,proven,0 1,1 1 3 2 6 1 6 1 5 1 4,
+A161840,1,formula,,,,A000005(n)+A010052(n)-2
 A161852,1,recurrence,proven,0 16 0 -1,1 5 11 79,
 A161888,1,formula,,1000000,,"least(k=1,and(not(n%k=0),gcd(sum(j=1,n-1,a(j))+k,n)=1))"
 A161889,1,formula,,2000000,2,"least(k=a(n-1)+1,and(gcd(k,n)=1,not(n%(k-a(n-1))=0)))"
 A161905,1,recurrence,proven,13 -65 156 -182 91 -13,2 4 13 52 221 949,
 A161909,0,recurrence,proven,-3 -2 2 4,0 0 1 -3,
+A161911,1,formula,,100000000000,,A001223(n)-A000005(n)
 A161934,7,constant,,,,pi^(pi^2+pi)
 A161935,0,recurrence,proven,3 -3 1,0 1 28,
 A161938,0,recurrence,proven,4 -2,3 8,

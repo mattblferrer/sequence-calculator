@@ -1,5 +1,5 @@
-"""Makes the lines of web/data/tables for the families FM and RC, from the formulas for a(n) in the OEIS entries. For RC,
-these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words.
+"""Makes the lines of web/data/tables for the families FM, RC and FF, from the formulas for a(n) in the OEIS entries. For RC
+and FF, these can also be recurrences, such as a(n) = n*a(n-1) + 1, and rules in words, and for FF, PARI programs.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
@@ -7,7 +7,8 @@ usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [out
        python scripts/formulas.py --largest path/to/fit_formula [output folder]     only raises the largest n
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
-state as a fact, and for RC oeis_rules.py also rules in words, such as "smallest number that ...". The program
+state as a fact, and for RC and FF oeis_rules.py also rules in words, such as "smallest number that ...". For FF,
+oeis_pari.py reads the PARI programs too, which say what an entry means by its prime factors and divisors. The program
 fit_formula (made by the native build) keeps the one that gives every known term with the least work. Those are the terms
 in the entry and in the b-file, so run fetch_bfiles.py for the batch first. A sequence without such a formula is left out,
 and the script says why. Lines of other sequences stay as they are.
@@ -30,20 +31,24 @@ import csv
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import families
 import oeis_closed_forms
+import oeis_pari
 import oeis_rules
 from import_oeis import entries_at_head, read_entry
 from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, longer_list, write_better, write_table
 
 MOST_TERMS = 100000  # of a b-file. check_native compares all of them
-FAMILIES = {  # can a formula have earlier terms?
-    "formulas": False, "recurrences": True, "factor-functions": False, "partitions": True}
 TOO_MUCH = "too much work"  # as fit_formula says it
-GROUP = 400  # sequences for one run of fit_formula: it shows how far it is, but has to wait for the slowest of them
+# The formulas for these give every known term, but check_native takes about a minute or more for a part of them, which is
+# its time limit. They are left out after the fit, so that the kept answers of fit_formula stay the same.
+TOO_SLOW_TO_CHECK = {63667, 120610, 398751}
+GROUP = 400  # sequences for one run of fit_formula, which shows how far it is
+AT_ONCE = 2  # runs at the same time, because each has to wait for the slowest of its sequences
 
 
 def known_terms(id, text):
@@ -60,28 +65,53 @@ def fit(tool, questions, reuse=False):
     return [line.split("\t")[1:] for line in run_or_reuse([str(Path(tool).resolve())], lines, reuse).splitlines()]
 
 
-def rows_for(tool, entries, recurrences=False):
+def closed_forms(text, id, native):
+    return oeis_closed_forms.suggestions(text)
+
+
+def rules(text, id, native):
+    return oeis_rules.suggestions(text)
+
+
+def all_kinds(text, id, native):
+    return list(dict.fromkeys(oeis_closed_forms.suggestions(text) + oeis_pari.suggestions(text, id, native) + oeis_rules.suggestions(text)))
+
+
+# What reads the formulas from an entry. native says if a formula can have the terms of a sequence, given its number
+FAMILIES = {"formulas": closed_forms, "recurrences": rules, "factor-functions": all_kinds, "partitions": rules}
+
+
+def rows_for(tool, entries, read=closed_forms, native=lambda id: False):
     """(the lines for the table, {A-number: why it was left out}). entries: [(A-number, the entry in the OEIS format)]"""
     lines, left_out, questions = [], {}, []
     for id, text in entries:
         offset, terms = known_terms(id, text)
-        found = oeis_rules.suggestions(text) if recurrences else oeis_closed_forms.suggestions(text)
+        found = read(text, id, native)
         if found:
             questions.append((id, offset, terms, found))
         else:
             left_out[id] = "no formula for a(n) that can be read"
-    for start in range(0, len(questions), GROUP):
-        group = questions[start:start + GROUP]
-        for (id, offset, terms, _), answer in zip(group, fit(tool, group, len(questions) > GROUP), strict=True):
-            if answer[0] == "fits":
-                _, _, before, largest, formula = answer
-                first = " ".join(map(str, terms[:int(before)]))
-                lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
-            else:
-                left_out[id] = TOO_MUCH if TOO_MUCH in answer else answer[1]  # the others are about wrong readings
-        if len(questions) > GROUP:
-            print(f"{min(start + GROUP, len(questions))} of {len(questions)} sequences fitted", flush=True)
+    groups = [questions[start:start + GROUP] for start in range(0, len(questions), GROUP)]
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        answers = pool.map(lambda group: fit(tool, group, len(groups) > 1), groups)
+        for done, (group, answered) in enumerate(zip(groups, answers, strict=True), 1):
+            add_rows(group, answered, lines, left_out)
+            if len(groups) > 1:
+                print(f"{min(done * GROUP, len(questions))} of {len(questions)} sequences fitted", flush=True)
     return lines, left_out
+
+
+def add_rows(group, answers, lines, left_out):
+    """Adds the lines for the sequences with a formula, and says why the others have none"""
+    for (id, offset, terms, _), answer in zip(group, answers, strict=True):
+        if answer[0] == "fits" and id in TOO_SLOW_TO_CHECK:
+            left_out[id] = "takes too long to check"
+        elif answer[0] == "fits":
+            _, _, before, largest, formula = answer
+            first = " ".join(map(str, terms[:int(before)]))
+            lines.append((id, csv_line([f"A{id:06}", offset, "formula", "", largest, first, formula])))
+        else:
+            left_out[id] = TOO_MUCH if TOO_MUCH in answer else answer[1]  # the others are about wrong readings
 
 
 def raise_largest(tool, output):
@@ -125,7 +155,7 @@ def main():
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
-    lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family])
+    lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family], compiled_in.__contains__)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
     if family == "partitions":
