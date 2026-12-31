@@ -2,9 +2,10 @@
 
 ## Commands
 
-`formulas.py` makes the rows of FF as for FM, but also from the PARI programs in the entries. `scripts/oeis_pari.py`
-translates these into formulas, such as `sumprimes(n,p*e)` for the sum of the prime factors of n, and never runs them.
-The whole family takes a bit over an hour, and an interrupted run goes on where it stopped:
+`formulas.py` makes the rows of FF as for FM, but also from the PARI and Mathematica programs in the entries.
+`scripts/oeis_pari.py` and `scripts/oeis_mathematica.py` translate these into formulas, such as `sumprimes(n,p*e)` for
+the sum of the prime factors of n, and never run them. The whole family takes about an hour and a half, and an
+interrupted run goes on where it stopped:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata FF
@@ -151,3 +152,34 @@ python scripts/formulas.py path\to\oeisdata build\native\fit_formula FF
   | 35 | Only right for the first terms |
   | 3 | A063667, A120610 and A398751 fit, but `check_native` takes about a minute or more for a part of their b-files, which is its limit |
   | 2 | A082734 needs too many given terms, and A094505 has too few to compare with |
+
+## Totients, orders, gcds and lcms, and Mathematica programs (P9.5.6)
+
+- **About 6,010 of the 12,201 to do in FF** now have a formula, instead of 5,160. Of the about 3,660 that mention a totient, an
+  order, a gcd or an lcm, 1,950 have one. The others are mostly searches and sums over divisors, so P9.5.7 and P9.5.14 have less
+  left to do: look at the sequences that are still open first.
+- **New functions in the formula language:**
+  - `gcdof(k=1,n,y)` and `lcmof(k=1,n,y)` go over a range, `gcddiv`, `lcmdiv`, `maxdiv` and `mindiv` over the divisors of n, and
+    `gcdprimes` and `lcmprimes` over its primes, with `p`, `e` and `r` as in `sumprimes`.
+  - `sumtotient(k,x,y)`, `maxtotient` and `mintotient` go over the k with phi(k) = x.
+  - `order(x,m)` is the multiplicative order of x modulo m.
+  - `x^y%m` never calculates the power, so y can be large.
+  - `isprime` also takes numbers above 64 bits. If such a number is only probably prime, that is an error, not an answer.
+- **`scripts/oeis_mathematica.py` reads Mathematica programs,** like `oeis_pari.py` does for PARI: it parses them, never runs
+  them, and gives no formula for anything that it doesn't know. Lists that grow, with `AppendTo`, `Nest` or `NestList`, become
+  recurrences.
+- **`oeis_pari.py` now also reads** `znorder`, `Mod`, `invphi`, `istotient` and more kinds of searches. The other readers know
+  sums and products over the primes in n, such as `Sum_{p|n, p prime}`.
+- **What it got wrong at first:** a program that makes a list of lists, A038456, stopped the reader. Such lists are left out now.
+- **Fits on the terms in the entries are too optimistic:** they gave 6,606 formulas, and the b-files left 6,007 of these. Two
+  thirds of the others need too much work for the later terms.
+- **Left out:**
+
+  | How many | Why |
+  |---|---|
+  | 3,202 | The formulas that can be read don't give the terms |
+  | 2,276 | Nothing that can be read |
+  | 673 | Too much work |
+  | 36 | Only right for the first terms |
+  | 3 | They fit, but `check_native` takes too long: the same as in P9.5.5 |
+  | 3 | A082734 needs too many given terms, and A094505 and A116048 have too few to compare with |
