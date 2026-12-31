@@ -33,6 +33,7 @@ struct Node {
     //   '{' '}'  these two over an index, as for 'u'
     //   '(' ')' '>' '?'      these two, and the largest and smallest value, over the divisors of parts[0]
     //   '_' '"' '\''         a sum, the largest and the smallest value over the numbers k with phi(k) = parts[0]
+    //   ','      the entry in row parts[0] and column parts[1] of a sequence that is a triangle or an array
     //   'o'      in how many ways parts[1] is parts[0]. After these come its indices, each 'v' and with all but the
     //            first the relation to the one before: a part '<' or '~' for <=, or none
     // A series also has 'x', 'A' a sequence, 'Y' the unknown A(x) of an equation, '@' A of something else, and
@@ -40,7 +41,7 @@ struct Node {
     //   'X'      a product over an index that starts at parts[0], for a Dirichlet series
     //   'z'      the coefficient of x^parts[0] of A
     char kind;
-    Num number;  // for '0', 'A' and 'a'. For an index, and for sums and products, the place in INDEX_NAMES
+    Num number;  // for '0', 'A', 'a' and ','. For an index, and for sums and products, the place in INDEX_NAMES
     vector<Node> parts;
     bool has_x = false;  // is it a series in x? If not, it is a number that depends on the indices at most
 };

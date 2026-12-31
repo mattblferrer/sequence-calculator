@@ -502,6 +502,8 @@ class Writer(oeis_closed_forms.Writer):
     def call(self, name, arguments):
         if name == self.own and len(arguments) == 2:
             return f"T({','.join(map(self.plain, arguments))})"
+        if len(arguments) == 2 and self.functions.get(name) == []:  # another triangle that has no formula, see known_triangles
+            return f"{name}({','.join(map(self.plain, arguments))})"
         if name in self.functions and any(len(clause.args) == len(arguments) for clause in self.functions[name]):
             return self.inlined(name, arguments)
         if name in ("and", "or") and len(arguments) == 2 or name in MORE and len(arguments) >= 2:
@@ -627,7 +629,8 @@ def joined(conditions):
 
 
 def known_triangles(formulas):
-    """{"A007318": [its clause]} for {7318: "binomial(n,k)"}, so that others can use A007318(n,k)"""
+    """{"A007318": [its clause]} for {7318: "binomial(n,k)"}, so that others can use A007318(n,k). Those with []
+    in place of clauses are native without such a formula, and stay A007318(n,k) in the formulas of others."""
     known = {}
     for id, formula in formulas.items():
         try:
