@@ -945,6 +945,126 @@ void test_networks() {
     check_modulo(7803, FAR, [&](ll n) { return up_to[n][n] * 2 - 1; });
 }
 
+// ---- walks that are counted one by one ----
+
+// Goes through all walks with up to n steps, where next(walk) lists the points that can come next
+void all_paths(ll n, const Point &start, const function<vector<Point>(const vector<Point> &walk)> &next,
+               const function<void(const vector<Point> &walk)> &visit) {
+    vector<Point> walk{start};
+    function<void()> go = [&] {
+        visit(walk);
+        if ((ll)walk.size() > n) return;
+        for (const Point &p : next(walk)) {
+            walk.push_back(p);
+            go();
+            walk.pop_back();
+        }
+    };
+    go();
+}
+
+Point plus(const Point &a, const Point &b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2]}; }
+const vector<Point> HEXAGONAL{{1, 0, 0}, {0, 1, 0}, {-1, 1, 0}, {-1, 0, 0}, {0, -1, 0}, {1, -1, 0}};  // by their angle
+const vector<Point> SQUARE{{1, 0, 0}, {0, 1, 0}, {-1, 0, 0}, {0, -1, 0}};
+
+bool visited(const vector<Point> &walk, const Point &p) { return find(walk.begin(), walk.end(), p) != walk.end(); }
+
+vector<Num> count_by_steps(ll n, const function<vector<Point>(const vector<Point> &walk)> &next, ll from, ll divisor) {
+    vector<ll> counts(n + 1);
+    all_paths(n, {}, next, [&](const vector<Point> &walk) { counts[walk.size() - 1]++; });
+    vector<Num> result;
+    for (ll i = from; i <= n; i++) result.push_back(Num(counts[i] / divisor));
+    return result;
+}
+
+void test_repeated_visits() {
+    for (const auto &[id, most] : vector<pair<int, int>>{{7274, 2}, {7275, 3}})
+        check_terms(id, count_by_steps(7, [most = most](const vector<Point> &walk) {
+            vector<Point> next;
+            for (const Point &by : HEXAGONAL)
+                if (const Point p = plus(walk.back(), by); count(walk.begin(), walk.end(), p) < most) next.push_back(p);
+            return next;
+        }, 0, 1));
+}
+
+void test_trails() {
+    check_terms(6819, count_by_steps(7, [](const vector<Point> &walk) {
+        vector<Point> next;
+        for (const Step &step : unit_steps(3)) {
+            const Point p = walk.back(), q = plus(p, step.by);
+            bool used = false;
+            for (size_t i = 0; i + 1 < walk.size(); i++)
+                used |= (walk[i] == p && walk[i + 1] == q) || (walk[i] == q && walk[i + 1] == p);
+            if (!used) next.push_back(q);
+        }
+        return next;
+    }, 0, 1));
+}
+
+void test_spirals() {  // A000511
+    check_terms(511, count_by_steps(40, [](const vector<Point> &walk) {
+        if (walk.size() == 1) return vector<Point>{HEXAGONAL[0]};
+        const Point a = walk[walk.size() - 2], b = walk.back(), by{b[0] - a[0], b[1] - a[1], 0};
+        const auto direction = find(HEXAGONAL.begin(), HEXAGONAL.end(), by) - HEXAGONAL.begin();
+        vector<Point> next;
+        for (int turn : {0, 2})
+            if (const Point p = plus(b, HEXAGONAL[(direction + turn) % 6]); !visited(walk, p)) next.push_back(p);
+        return next;
+    }, 0, 1));
+}
+
+void test_manhattan_walks() {  // A006745
+    constexpr int LAST = 16;
+    auto streets = [](const Point &p) {
+        return vector<Point>{plus(p, {p[1] % 2 ? -1 : 1, 0, 0}), plus(p, {0, p[0] % 2 ? -1 : 1, 0})};
+    };
+    check_terms(6745, count_by_steps(LAST, [&](const vector<Point> &walk) {
+        vector<Point> next;
+        for (const Point &p : streets(walk.back())) {
+            if (visited(walk, p)) continue;
+            vector<Point> open{p};  // all points that can be reached from p. More than those near the walk: it can go on
+            set<Point> reached{p};
+            bool free = false;
+            for (size_t i = 0; i < open.size() && !free; i++) {
+                free = abs(open[i][0]) > LAST + 1 || abs(open[i][1]) > LAST + 1;
+                for (const Point &q : streets(open[i]))
+                    if (!visited(walk, q) && reached.insert(q).second) open.push_back(q);
+            }
+            if (free) next.push_back(p);
+        }
+        return next;
+    }, 1, 2));
+}
+
+void test_linked_walks() {  // A006816 and A006814
+    constexpr int LAST = 9;
+    vector<ll> links(LAST + 1), needed(LAST + 1);
+    auto next = [](const vector<Point> &walk) {
+        vector<Point> next;
+        for (const Point &by : SQUARE)
+            if (const Point p = plus(walk.back(), by); !visited(walk, p)) next.push_back(p);
+        return next;
+    };
+    all_paths(LAST, {}, next, [&](const vector<Point> &walk) {
+        const int points = (int)walk.size();
+        vector<pair<int, int>> joined;
+        for (int i = 0; i < points; i++)
+            for (int j = i + 1; j < points; j++)
+                if (abs(walk[i][0] - walk[j][0]) + abs(walk[i][1] - walk[j][1]) == 1) joined.push_back({i, j});
+        links[points - 1] += (ll)joined.size();
+        for (const auto &without : joined) {  // can the last point still be reached?
+            vector<char> reached(points);
+            reached[0] = 1;
+            for (int round = 0; round < points; round++)
+                for (const auto &link : joined)
+                    if (link != without && (reached[link.first] || reached[link.second])) reached[link.first] = reached[link.second] = 1;
+            needed[points - 1] += !reached[points - 1];
+        }
+    });
+    check_function(6816, LAST, [&](ll n) { return Num(links[n] / 4); });
+    check_function(6814, LAST, [&](ll n) { return Num(needed[n] / 4); });
+}
+
 // ---- rules that aren't rows ----
 
 void check_rule(const string &rule, ll offset, const vector<Num> &expected) {
@@ -1078,6 +1198,11 @@ int main(int argc, char **argv) {
                                    test_walks_in_a_strip,
                                    test_cycles_without_a_path,
                                    test_networks,
+                                   test_repeated_visits,
+                                   test_trails,
+                                   test_spirals,
+                                   test_manhattan_walks,
+                                   test_linked_walks,
                                    test_rules,
                                    test_errors,
                                    test_table_rows};

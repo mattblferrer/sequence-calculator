@@ -1,7 +1,7 @@
 // The sequences of WL-1: walks and paths, https://oeis.org/A... Most are rows of a table for a
 // method from another file: the walks of walks.cpp, the paths in strips of strip_paths.cpp, formulas, generating functions
 // and linear recurrences. A formula is used where it gets further than the walks themselves. tests/test_walks.cpp compares
-// all of them with walks that are counted directly.
+// all of them with walks that are counted directly. The walks that visit no point twice are in self_avoiding_walks.cpp.
 
 #include <cmath>
 
@@ -301,7 +301,7 @@ vector<NativeSequence> walk_table() {
     for (const GeneratingFunction &row : SERIES) all.push_back(from_generating_function(row));
     for (const GeneratingFunction &row : knight_paths()) all.push_back(from_generating_function(row));
     for (const auto &[id, offset, largest, rule] : WALKS) all.push_back(walk_sequence(id, offset, largest, rule));
-    for (auto more : {independent_sets, paths_in_strips})
+    for (auto more : {independent_sets, paths_in_strips, self_avoiding_walks})
         for (NativeSequence &sequence : more()) all.push_back(std::move(sequence));
     all.push_back(from_list(6184, 0, 500, cycles_without_path,
                             "Counts the cycles in the complete graph by inclusion and exclusion over the edges of the path."));

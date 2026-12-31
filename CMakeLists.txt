@@ -67,6 +67,7 @@ add_library(engine STATIC
   src/native/partition_sequences.cpp
   src/native/walks.cpp
   src/native/strip_paths.cpp
+  src/native/self_avoiding_walks.cpp
   src/native/walk_sequences.cpp
   src/native/simple_formulas.cpp
   src/native/digits.cpp

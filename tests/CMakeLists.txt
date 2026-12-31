@@ -45,7 +45,7 @@ add_test_in_parts(number_sequences 16)
 add_test_in_parts(prime_sequences 17)
 add_test_in_parts(triangles 18)
 add_test_in_parts(partitions 16)
-add_test_in_parts(walks 28)
+add_test_in_parts(walks 33)
 
 add_executable(test_series test_series.cpp)  # also in parts
 target_link_libraries(test_series engine)

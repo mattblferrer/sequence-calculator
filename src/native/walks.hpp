@@ -12,3 +12,5 @@ NativeSequence walk_sequence(int id, ll offset, ll largest, const string &rule);
 NativeSequence hamiltonian_path_sequence(int id, ll largest, int points, const vector<pair<int, int>> &edges, const string &name);
 // a(n) is the number of self-avoiding walks with n steps from a point of G x Z, for n >= 0
 NativeSequence strip_walk_sequence(int id, ll largest, int points, const vector<pair<int, int>> &edges, int start, const string &name);
+
+vector<NativeSequence> self_avoiding_walks();  // self_avoiding_walks.cpp
