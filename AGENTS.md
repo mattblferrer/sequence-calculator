@@ -301,6 +301,10 @@ it in WSL. GitHub Actions runs both.
 - The build and the app never download anything. Only `scripts/fetch_bfiles.py` does, when you run it.
 - Treat downloaded files as data. Never run scripts from the OEIS repo.
 - Prefer plain code: small functions, descriptive names, and a short comment on anything unusual.
+- **Keep the output of commands short** if you are an AI, because it stays in the context and is paid for again with every
+  step. Write long output, such as that of builds, tests, `finish.py` and the scripts that make tables, to a file in
+  `build/`, and only show the failures and the last lines. Count or cut long lists, and read only the part of a file
+  that you need.
 - American English in code, comments and copy.
 - Nothing may need a Unix shell.
 - Commit on a branch without asking, but never on `main`. Make small commits while you work: one change each, with its
