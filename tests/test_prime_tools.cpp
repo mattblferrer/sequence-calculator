@@ -25,6 +25,44 @@ void test_small_primes() {
     }
 }
 
+void check_factors(ll n, const vector<ll> &primes) {  // with repeats, in increasing order
+    vector<ll> found;
+    for (const auto &[p, e] : factorize(n, no_limits)) {
+        CHECK(e > 0 && (found.empty() || p > found.back()));
+        found.insert(found.end(), (size_t)e, p);
+    }
+    if (found != primes) cerr << "the factors of " << n << " are wrong\n";
+    CHECK(found == primes);
+}
+
+void test_factorize() {
+    for (ll n = 1; n <= 100000; n++) check_factors(n, prime_factors_of(n));
+    // Around the end of the trial division, 251, and with factors that are equal, close together, or far apart
+    const vector<ll> primes{2, 3, 241, 251, 257, 263, 65537, 1000003, 2147483647};
+    for (ll a : primes)
+        for (ll b : primes)
+            for (ll c : primes) {
+                vector<ll> factors{a, b, c};
+                sort(factors.begin(), factors.end());
+                check_factors(a, {a});
+                check_factors(a * b, a < b ? vector<ll>{a, b} : vector<ll>{b, a});
+                if ((i128)a * b * c <= LLONG_MAX) check_factors(a * b * c, factors);
+            }
+    check_factors(1LL << 62, vector<ll>(62, 2));
+    check_factors(4052555153018976267, vector<ll>(39, 3));
+    check_factors(LLONG_MAX, {7, 7, 73, 127, 337, 92737, 649657});
+    check_factors(9223372036854775783, {9223372036854775783});          // the largest prime below 2^63
+    check_factors(3037000493LL * 3037000493, {3037000493, 3037000493});  // the largest square of a prime
+    check_factors(3037000453LL * 3037000493, {3037000453, 3037000493});
+    // The smallest number that passes strong tests to the bases 2, 7 and 61, and the primes on both sides of it
+    CHECK(!is_prime(4759123141));
+    CHECK(is_prime(4759123129) && is_prime(4759123151));
+
+    Limits first, second;  // the work doesn't depend on what ran before
+    for (Limits *limits : {&first, &second}) factorize(3037000453LL * 3037000493, *limits);
+    CHECK_EQUAL(first.work(), second.work());
+}
+
 void test_odd_modulus() {
     for (ll n : {3LL, 9LL, 15LL, 1000003LL, 9223372036854775807LL, 9223372036854775783LL, 4611686018427387905LL}) {
         const OddModulus mod(n);
@@ -112,6 +150,7 @@ void test_primes_with_factors() {
 
 int main() {
     test_small_primes();
+    test_factorize();
     test_odd_modulus();
     test_sieve();
     test_large_primes();
