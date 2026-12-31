@@ -51,6 +51,8 @@ add_library(engine STATIC
   src/native/prime_sequences.cpp
   src/native/number_sequences.cpp
   src/native/square_sums.cpp
+  src/native/value_table.cpp
+  src/native/value_sequences.cpp
   src/native/multiplicative.cpp
   src/native/multiplicative_formulas.cpp
   src/native/tables.cpp
