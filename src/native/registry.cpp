@@ -26,7 +26,7 @@ static vector<NativeSequence> single_sequences() {
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
     for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table,
-                       factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, prime_sequences, greedy_sequences, power_series, structure_counts, triangles, triangle_table, triangle_functions,
+                       factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, prime_sequences, number_sequences, square_sums, greedy_sequences, power_series, structure_counts, triangles, triangle_table, triangle_functions,
                        constant_digits, formula_table, formula_functions, digit_functions, digit_sequences, digit_searches, digit_patterns, digit_powers, digit_bases, digit_maps, other_recurrences, products_and_permutations,
                        square_roots, rational_fractions, elementary_automata, automaton_cycles, plane_automata, polynomial_automata,
                        automaton_sums, plane_growth, automaton_steps, automaton_rows, toothpick_automata,
@@ -51,6 +51,12 @@ NativeSequence from_list(int id, ll offset, ll largest, ComputeAll list, const s
     auto last = [list](const Num &n, Limits &limits) { return list(n.small(), limits).back(); };
     return {.id = id, .offset = offset, .largest = largest, .compute = last, .method = method, .list = list,
             .slow_alone = true};
+}
+
+NativeSequence listed(int id, ll offset, ll largest, ComputeAll list, const string &method) {
+    NativeSequence sequence = from_list(id, offset, largest, std::move(list), method);
+    sequence.slow_alone = true;
+    return sequence;
 }
 
 static void check_largest(const NativeSequence &sequence, const Num &n) {

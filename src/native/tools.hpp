@@ -66,22 +66,52 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
 vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
-// Factors the numbers in [low, high) with a sieve: visit(i, p, e) for each prime power p^e that exactly divides low + i.
+ll inverse_mod(ll a, ll m);  // the x in [0, m) with a x = 1 mod m, if they have no common factor
+
+// Factors start, start + step, ..., "count" numbers from 1 to 10^18, with a sieve: visit(i, p, e) for each prime power p^e
+// that exactly divides start + i step. The primes of each number come in increasing order.
 template <class Visit>
-void factor_block(ll low, ll high, Visit visit, Limits &limits) {
-    vector<ll> rest(high - low);
-    for (ll i = 0; i < high - low; i++) rest[i] = low + i;
-    for (ll p : primes_up_to(isqrt(high - 1), limits)) {
-        limits.tick(1 + (high - low) / p);
-        for (ll m = (low + p - 1) / p * p; m < high; m += p) {
-            int e = 0;
-            for (; rest[m - low] % p == 0; e++) rest[m - low] /= p;
-            visit(m - low, p, e);
+void factor_progression(ll start, ll step, ll count, Visit visit, Limits &limits) {
+    if (count <= 0) return;
+    vector<ull> rest((size_t)count);
+    for (ll i = 0; i < count; i++) rest[(size_t)i] = (ull)(start + i * step);
+    for (ll p : primes_up_to(isqrt(start + (count - 1) * step), limits)) {
+        ll i = 0, next = 1;  // the first multiple of p, and how far the others are apart
+        if (step % p) i = (p - start % p) % p, next = p;
+        else if (start % p) continue;
+        if (next == p && step != 1) i = (ll)((i128)i * inverse_mod(step % p, p) % p);
+        limits.tick(1 + count / next);
+        if (p == 2) {
+            for (; i < count; i += next) {
+                const int e = __builtin_ctzll(rest[(size_t)i]);
+                rest[(size_t)i] >>= e;
+                visit(i, p, e);
+            }
+            continue;
+        }
+        // x is divisible by p if x times the inverse of p mod 2^64 is at most (2^64 - 1) / p, and then that is x / p
+        ull inverse = (ull)p;
+        for (int j = 0; j < 5; j++) inverse *= 2 - (ull)p * inverse;
+        const ull most = ULLONG_MAX / (ull)p;
+        for (; i < count; i += next) {
+            ull left = rest[(size_t)i] * inverse;
+            int e = 1;
+            for (ull quotient = left * inverse; quotient <= most; quotient *= inverse) left = quotient, e++;
+            rest[(size_t)i] = left;
+            visit(i, p, e);
         }
     }
-    for (ll i = 0; i < high - low; i++)
-        if (rest[i] > 1) visit(i, rest[i], 1);  // a prime above sqrt(high)
+    for (ll i = 0; i < count; i++)
+        if (rest[(size_t)i] > 1) visit(i, (ll)rest[(size_t)i], 1);  // a prime above the square root
 }
+
+// The same for the numbers low + i in [low, high)
+template <class Visit>
+void factor_block(ll low, ll high, Visit visit, Limits &limits) {
+    factor_progression(low, 1, high - low, visit, limits);
+}
+
+ll class_number(ll d, Limits &limits);  // factor_sequences.cpp: of the discriminant -d < 0, which has to be fundamental
 
 Num to_num(i128 value);
 
