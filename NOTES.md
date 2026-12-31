@@ -185,7 +185,8 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
 - **Formulas (`formula`, 15,135 sequences, plus 5,160 new FF formulas) take 14.3% of `check_native` time**, with median
   100 ms reach `n = 9,997` and P10 `n = 97`. Within `formula`, `sum`/`product` (3,620 sequences) take 37% of the time,
   `recurrence a(...)` (3,921) 32%, and other closed forms (4,696) 20%. Rational sums in `src/native/formulas.cpp` do a
-  `make_fraction` (`BigInt::divmod` / GCD) on every term instead of binary splitting (P11.19).
+  `make_fraction` (`BigInt::divmod` / GCD) on every term instead of binary splitting (P11.19). P11.19 changed this, see
+  "Sums and products in formulas".
 - **Constants (`constant`, 11,629 sequences, 13.6%) and continued fractions (`fraction`, 1,519 sequences, 2.6%) take
   16.2% combined**, with median 100 ms reach `n = 9,997` and P10 `n = 997`. `zeta`/`L`-functions (360 sequences) take
   43.9 s per 100 sequences (10x slower per sequence, due to `O(D^2)` Borwein loops in `constants.cpp` and `std::map`
@@ -252,6 +253,35 @@ P11.18 changed how `generating_functions.cpp` solves equations and adds up long 
 - **The largest n in the tables didn't change.** Most equations stop at n = 100 to 300, and could go further now.
 - **What is still slow:** sums of products that are different for each n, such as A194017, and rows with an `N`, which need
   another series for each term, such as A322233.
+
+## Sums and products in formulas
+
+P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` and the other ranges.
+
+- **Many values at once** (`formula_blocks.cpp`): as long as all numbers fit in 64 bits, it goes through the formula once
+  for up to 256 values of k, and not once for each. If one doesn't fit, it calculates the next ones alone and then tries
+  again, because often only the first values are too large, as in `floor(n/k)^6`. This also works for a sum inside a sum.
+- **Sums of fractions** (`fractions.cpp`) are added up in halves, and stay in lowest terms with common divisors of the
+  denominators only. Before, each term needed a common divisor of the whole total.
+- **Products** multiply the numerators and the denominators in halves, and only cancel at the end. If one of them gets
+  longer than the limit on the way, it cancels earlier.
+- **Sums without their terms** (`ratio_sums.cpp`): in `sum(k=0,n,(2*k+1)*binomial(n,k)^2*3^k)`, the ratio of two terms is a
+  short fraction, 3 (n-k)^2 / (k+1)^2, apart from the factor 2k + 1. With binary splitting, n terms of n digits take about
+  n log(n)^3 steps instead of n^2. The other factor can be anything that fits in 64 bits, such as `A000040(k)` or 1/k.
+  Below 40 terms, or if a rough count of the steps says so, the terms are still added one by one.
+- **Terms of other sequences** that have no list of all terms are kept in an array if they are close to each other. The
+  map before took more time than most formulas.
+- **Every value is the same,** and where a formula fails, so is the error.
+- **Measured** on 2026-12-31, on 4 cores with AVX2, as the time of all cores together:
+
+  | Sample | Before | After |
+  |---|---|---|
+  | all 4,600 formulas with a sum or product, for every n in their b-files | 430 s | 60 s |
+  | 240 of them, only at their largest n | 254 s | 140 s |
+  | 160 of those with fractions in the terms, only at their largest n | 143 s | 29 s |
+
+- **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
+  earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
 
 ## Zeta and Gamma
 
