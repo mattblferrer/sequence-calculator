@@ -153,6 +153,9 @@ NativeSequence triangle_sequence(const string &layout, const string &formula, ll
 NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
 NativeSequence read_partition(const TableRow &row);
 
+// walks.cpp, the family WL: walks on a lattice with a given set of steps, such as "steps=1 0 -1;region=x>=0;end=x=0"
+NativeSequence read_walk(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
@@ -187,6 +190,7 @@ vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
 vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
+vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();
