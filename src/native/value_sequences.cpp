@@ -350,7 +350,7 @@ vector<Num> problimes(ll n, Limits &limits) {
 // A003102, the largest number divisible by all numbers below its n-th root: https://oeis.org/A003102
 // If r^n < N <= (r + 1)^n, these are 1 to r, so N is a multiple of L = lcm(1, ..., r). The largest such N is the largest
 // multiple of L up to (r + 1)^n, if it is above r^n. L is at least 2^(r - 1) for r >= 7 (Nair, Amer. Math. Monthly 89,
-// 1982), so for larger r there is none once that is above (r + 1)^n.
+// 1982), so for larger r there is none once that is above (r + 1)^n. The b-file is wrong for n = 41 and 48, see D39.
 Num divisible_below_root(const Num &n, Limits &limits) {
     const ll e = n.small();
     BigInt best = 1, lcm_so_far = 1;

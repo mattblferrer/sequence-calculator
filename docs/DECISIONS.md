@@ -43,6 +43,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D35 | What if a term in the entries of A138276, A178699 and A254731 is wrong? | **Use the definitions**, chosen by the developer, as in D33. The entries have a(12) = 7110 instead of 7710, a(5) = 8 instead of 16, and a(99) = 9144 instead of 9148. For the first two, a second program gives the same terms as the calculator. For the third, the program in the entry cuts off its grid at the last stage, and with that cut it is 9144. All other terms match. `tools/wrong_terms.csv` lists the three. |
 | D36 | How are finished checklist tasks marked? | **With the pull requests that did the work**, chosen by the developer. An open subtask keeps its effort level (D34). A finished one drops it and lists its pull requests, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull requests of its work the same way. See [CHECKLIST.md](CHECKLIST.md), and PLAN.md, section 8. |
 | D37 | What does an AI session do if its instructions conflict? | **It asks**, chosen by the developer. It says what each one wants and waits, instead of choosing itself, unless `AGENTS.md` already settles it. That settles the names of branches: a session that starts on a branch with a generated name renames it before starting work, even if its own instructions say to push to no other one. Before, sessions decided that differently, and the costs in [AI_USE.md](AI_USE.md) are counted by the name of the branch. |
+| D39 | What if the b-file of A003102 is wrong? | **Use the definition**, chosen by the developer, as in D24. a(n) is the largest number divisible by all numbers below its n-th root. For n = 41 and 48, the calculator has larger numbers than the b-file that are also divisible by all of those. Another program, which goes through every possible root, gives the same terms as the calculator for all 50 n. The other 48 terms of the b-file match, and so do all in the entry. |
 
 ## Changes
 
@@ -72,3 +73,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-30, D35:** added.
 - **2026-12-30, D36:** added. Finished subtasks and steps in [CHECKLIST.md](CHECKLIST.md) list their pull requests instead of an effort level; the pull requests were filled in from the history of `main`.
 - **2026-12-30, D37:** added.
+- **2026-12-31, D39:** added.

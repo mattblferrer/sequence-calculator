@@ -1,9 +1,8 @@
 # Least and largest (VS)
 
-- **VS-1: 55 of the 99 are native, if the developer agrees about A003102 (see below).** A003418 was already there. Of the
-  54 new ones, 34 are a line of text in the table (`kind = "value"`, 3.1 KB), and 20 have an algorithm of their own in
-  `value_sequences.cpp`. All their published terms match. The 21st there, A003102, differs from its b-file at n = 41
-  and 48.
+- **VS-1: 56 of the 99 are native.** A003418 was already there. Of the 55 new ones, 34 are a line of text in the table
+  (3.1 KB), and 21 have an algorithm of their own in `value_sequences.cpp`. All published terms match, except for two in the
+  b-file of A003102, which are wrong (D39).
 - **A search says where k goes, the conditions on k, and sometimes a formula for the term,** such as
   `least prime k >= 3; prime 2*n-k` for A002373. The top of `src/native/value_table.cpp` has the whole language:
 
@@ -25,7 +24,7 @@
   130 a search over primes and 72 another `least`. P9.11.2 and later need more kinds of names.
 - **A002123: its name and its terms have different signs.** The terms are a(n) = n [n is prime] - sum a(n - p) over the
   odd primes p < n, as in its program, and that is what the row has.
-- **The 20 in C++,** each with the source of its method:
+- **The 21 in C++,** each with the source of its method:
 
   | Sequence | Method |
   |---|---|
@@ -46,11 +45,10 @@
   | A003066 problimes | the product as an exact fraction |
   | A003102 the largest number divisible by all numbers below its n-th root | for each r, the largest multiple of lcm(1, ..., r) up to (r + 1)^n, and Nair's bound lcm(1, ..., r) >= 2^r to stop |
 
-- **A003102 differs from its b-file at n = 41 and 48,** and that needs the developer's decision for
-  `tools/wrong_bfiles.csv`. For n = 41, both our value and the b-file's are multiples of lcm(1, ..., 226) between 226^41 and
-  227^41, so both are divisible by all numbers below their 41st root. Ours is larger, 3951798133603564202990... against
-  3602643278425739253328..., so the b-file's isn't the largest. n = 48 is the same with r = 268 for ours and 267 for the
-  b-file's. Checked with Python's integers.
+- **The b-file of A003102 is wrong at n = 41 and 48 (D39),** so it is in `tools/wrong_bfiles.csv`. For n = 41, both our
+  value and the b-file's are multiples of lcm(1, ..., 226) between 226^41 and 227^41, so both are divisible by all numbers
+  below their 41st root. Ours is larger, 3951798133603564202990... against 3602643278425739253328... n = 48 is similar, with
+  r = 268 for ours and 267 for the b-file's. A separate Python program that tries every r up to 1,499 gives our terms.
 - **Second methods** in `tests/test_value_sequences.cpp`, further than the published terms where they can be: counts of
   the ways one by one up to 10^13 for A000446 and A000448, Kummer's criterion (p divides h- exactly when p is irregular)
   up to prime(125) = 691 for A000927, complex characters for small p, the theorems of Wieferich, Kempner and
@@ -61,10 +59,10 @@
 
   | Sequence | Why |
   |---|---|
-  | A000173, A003416 | searches for sociable numbers and their cycles, too slow for the b-files |
+  | A000173, A003416 | searches for cycles of sociable and unitary sociable numbers, too slow for the b-files |
   | A000229, A001986, A001992, A002223, A002224 | pseudosquares and the like: the b-files go to 10^13 and further |
   | A001988, A001990 | no b-file. A sweep to 10^10 might give the entries, later |
-  | A000954 | only a conjecture says that the list is complete |
+  | A000954 | only a conjecture says that these are the largest |
   | A001166, A001167, A001502, A001503, A002810 | about English names of numbers |
   | A001578, A002184, A002185, A002582 to A002592, A003020, A003021, A003060, A003260 | need the factors of huge numbers |
   | A001632 | the b-file goes to gaps near 8 * 10^16 |
@@ -72,4 +70,4 @@
   | A002964 | Roman numerals: the b-file goes past 3999, with symbols that aren't standard |
   | A002998 | a search that is too slow for the b-file |
   | A003032, A003033 | Størmer's problem |
-  | A003321 | pandigital numbers with up to 105 digits |
+  | A003321 | perfect digital invariants with up to 105 digits |
