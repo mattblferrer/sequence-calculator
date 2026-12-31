@@ -127,6 +127,12 @@ private:
         if (!series && accept("sumtotient(")) return over_divisors('_');
         if (!series && accept("maxtotient(")) return over_divisors('"');
         if (!series && accept("mintotient(")) return over_divisors('\'');
+        if (!series && accept("factorizations(")) return over_divisors(ANY_FACTORS);
+        if (!series && accept("strictfactorizations(")) return over_divisors(STRICT_FACTORS);
+        if (!series && accept("orderedfactorizations(")) return over_divisors(ORDERED_FACTORS);
+        if (!series && accept("fittingfactorizations(")) return fitting_factorizations();
+        if (!series && accept("divisorsets(")) return divisor_sets();
+        if (!series && accept("divisorsums(")) return over_divisors(DIVISOR_SUMS);
         if (!series && accept("sumdigits(")) return over_digits(';');
         if (!series && accept("proddigits(")) return over_digits('.');
         if (!series && accept("least(")) return search('W');
@@ -200,6 +206,31 @@ private:
         parts.push_back(value());
         expect(")");
         return {kind, which, std::move(parts)};
+    }
+    // after "divisorsets(": k,n,m,y counts the sets of divisors k of n whose values y add up to m
+    Node divisor_sets() {
+        const ll which = own_index();
+        expect(",");
+        vector<Node> parts{sum()};
+        for (int i = 0; i < 2; i++) {
+            expect(",");
+            parts.push_back(value());
+        }
+        expect(")");
+        return {DIVISOR_SETS, which, std::move(parts)};
+    }
+    // after "fittingfactorizations(": j,k,n,c counts the factorizations of n where c is true for each two factors j <= k
+    Node fitting_factorizations() {
+        const ll first = own_index();
+        expect(",");
+        const ll second = own_index();
+        if (first == second) fail();
+        expect(",");
+        vector<Node> parts{sum(), {'0', first, {}}};
+        expect(",");
+        parts.push_back(value());
+        expect(")");
+        return {FITTING_FACTORS, second, std::move(parts)};
     }
     // after "sumprimes(" and the like: n,y is y for each prime p that divides n, which has p^e in it and is the r-th one
     Node over_primes(char kind) {

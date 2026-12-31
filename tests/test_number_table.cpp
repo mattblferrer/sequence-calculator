@@ -235,10 +235,42 @@ void test_other_forms_of_definitions() {
     check("numbers 1; if prodprimes(k,p%4<>1); give k^2", squares);
 }
 
+void test_records() {
+    // a value as a fraction, so that nothing is rounded
+    const auto check_records = [](const string &text, bool low, ll bound, const function<bool(ll k)> &fits, const function<pair<ll, ll>(ll k)> &value) {
+        vector<Num> expected;
+        pair<ll, ll> best;
+        for (ll k = 1; k <= bound; k++) {
+            if (!fits(k)) continue;
+            const auto [top, bottom] = value(k);
+            if (!expected.empty() && (low ? top * best.second >= best.first * bottom : top * best.second <= best.first * bottom)) continue;
+            best = {top, bottom};
+            expected.push_back(k);
+        }
+        check(text, expected);
+    };
+    const auto divisors = [](ll k, int power) {
+        ll sum = 0;
+        for (ll d = 1; d <= k; d++)
+            if (k % d == 0) sum += power ? d : 1;
+        return sum;
+    };
+    const auto any = [](ll) { return true; };
+    check_records("numbers 1; record A000005(k)", false, 5100, any, [&](ll k) { return pair{divisors(k, 0), 1LL}; });
+    check_records("numbers 1; record A000203(k)/k", false, 2600, any, [&](ll k) { return pair{divisors(k, 1), k}; });
+    check_records("numbers 1; if k%2=1; record A000203(k)", false, 500, [](ll k) { return k % 2 == 1; }, [&](ll k) { return pair{divisors(k, 1), 1LL}; });
+    check_records("numbers 1; lowrecord A000010(k)/k", true, 2400, any, [](ll k) { return pair{phi(k), k}; });
+    // a condition that is only tested for one number at a time, and a value without a column
+    check_records("numbers 1; if sumdiv(j,k,1)%4=0; record sumdiv(j,k,j)", false, 700, [&](ll k) { return divisors(k, 0) % 4 == 0; },
+                  [&](ll k) { return pair{divisors(k, 1), 1LL}; });
+    const NativeSequence values = search("numbers 1; record A000005(k); give A000005(k)");
+    CHECK(values.list(8, no_limits) == (vector<Num>{1, 2, 3, 4, 6, 8, 9, 10}));
+}
+
 void test_mistakes() {
     for (const char *text : {"numbers", "numbers -1", "number 1", "numbers 1; if", "numbers 1; unknown 5", "digits 10", "digits 10 0", "digits 10 10",
                              "digits 1 0", "values n^2", "sums 1 any 1 - 0 n^2", "sums 2 some 1 - 0 n^2", "sums 2 any 0 - 0 n^2", "sums 2 any 3 2 0 n^2",
-                             "sums 2 any 1000 - 0 n^2", "numbers 1; give k; if k", "numbers 1; last 0", "numbers 1; spelled ends y"})
+                             "sums 2 any 1000 - 0 n^2", "numbers 1; give k; if k", "numbers 1; last 0", "numbers 1; spelled ends y", "numbers 1; record", "numbers 1; record k; if k"})
         check_error([&] { search(text); }, "");
     check_error([&] { search("numbers 1", "conjecture"); }, "");
     check_error([&] { search("values 1 10-n").list(3, no_limits); }, "");  // it doesn't increase
@@ -251,6 +283,6 @@ void test_mistakes() {
 
 int main(int argc, char **argv) {
     return run_part({test_formulas, test_places, test_primes, test_digits, test_large_places, test_sums, test_sums_among_other_numbers, test_names,
-                     test_other_forms_of_definitions, test_mistakes},
+                     test_other_forms_of_definitions, test_records, test_mistakes},
                     argc, argv);
 }

@@ -36,6 +36,10 @@
 //   dirichlet_root(b)               the numerators of the c with c(1) = 1 for which dirichlet(c,c) is b. This needs b(1) = 1
 //   dirichlet_root_denominators(b)  and its denominators
 //   moebius_transform(b)            the sum of moebius(n/d) b(d)
+// This one isn't made from a sequence, but can be in a transform, such as skip(multiplicative_records(k+1),1):
+//   multiplicative_records(y)       the numbers where a multiplicative function is larger than for all smaller ones. y is its value
+//                                   at n^k, for a prime n, so multiplicative_records(k+1) are the highly composite numbers. See
+//                                   multiplicative_records.hpp for the conditions on y, and for a second and a third formula
 // The first term of a row is always the first of the transform. Only the positions depend on the offset of b.
 //
 // The other sequences can be in a table too, so a row only looks for them when it calculates something.
@@ -48,6 +52,7 @@
 #include <unordered_set>
 
 #include "native/formula_memory.hpp"
+#include "native/multiplicative_records.hpp"
 #include "num/big_math.hpp"
 
 namespace {
@@ -435,6 +440,8 @@ const vector<Transform> TRANSFORMS{
 
 // ---- reading them ----
 
+const string RECORDS = "multiplicative_records";
+
 struct Source {
     int id = 0;                       // a sequence, or
     optional<NativeSequence> values = {};  // a formula, or
@@ -511,6 +518,7 @@ Source read_source(const string &text, const FindSequence &find) {
         if (values.list) throw runtime_error("terms() can't have a recurrence");
         return {.values = std::move(values), .text = text};
     }
+    if (name == RECORDS) return {.values = multiplicative_records(split_arguments(inside), 1), .text = text};
     Source source{.transform = find_transform(name), .text = text};
     if (!source.transform) throw runtime_error("there is no transform " + name);
     for (const string &part : split_arguments(inside)) {
@@ -526,6 +534,7 @@ Source read_source(const string &text, const FindSequence &find) {
 }
 
 string describe(const Source &source) {
+    if (source.values && source.values->list) return source.values->method;
     if (source.values) {
         const size_t comma = source.text.find(',');
         const string first = source.text.substr(6, comma - 6), formula = source.text.substr(comma + 1);
@@ -635,6 +644,7 @@ vector<Num> first_terms(const Source &source, size_t count, OtherTerms &others, 
 }
 
 bool is_direct(const Source &source) {
+    if (source.values && source.values->list) return false;
     return !source.transform || (source.transform->direct && is_direct(source.sources[0]));
 }
 
@@ -665,7 +675,7 @@ constexpr ll LARGEST_PLACE = 1000000000000000;  // so that places times the k of
 
 bool is_transform(const string &text) {
     const string name = name_before_brackets(text);
-    return is_sequence(text) || name == "terms" || find_transform(name);
+    return is_sequence(text) || name == "terms" || name == RECORDS || find_transform(name);
 }
 
 NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find) {

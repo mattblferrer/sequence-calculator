@@ -11,6 +11,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            A001494,1,number,,,,numbers 1; if A000010(k)=A000010(k+2)
 """
 
+import factors_by_hand
 import oeis_numbers
 import search_tables
 
@@ -44,4 +45,4 @@ BY_HAND = {
 
 
 if __name__ == "__main__":
-    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND, oeis_numbers.searches))
+    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND | factors_by_hand.SEARCHES, oeis_numbers.searches))
