@@ -975,11 +975,171 @@ static void test_memory_of_searches() {
     });
 }
 
+// ---- totients, orders, gcds and lcms ----
+
+static BigInt lcm_slow(const vector<BigInt> &values) {  // 1 for no values
+    BigInt result = 1;
+    for (const BigInt &value : values) {
+        BigInt a = result, b = value;
+        while (b != BigInt(0)) {
+            const BigInt rest = a % b;
+            a = b;
+            b = rest;
+        }
+        result = result / a * value;
+    }
+    return result;
+}
+
+static ll phi_slow(ll n) {
+    ll count = 0;
+    for (ll k = 1; k <= n; k++) count += gcd(k, n) == 1;
+    return count;
+}
+
+static vector<ll> divisors_slow(ll n) {
+    vector<ll> found;
+    for (ll d = 1; d <= n; d++)
+        if (n % d == 0) found.push_back(d);
+    return found;
+}
+
+static void test_common_divisors() {
+    const ll LAST = 120;
+    check_memory("gcdof(k=1,n+1,binomial(n+2,k))", LAST, [](ll n) {  // p if n + 2 is a power of p, otherwise 1
+        const auto primes = primes_in(n + 2);
+        return primes.size() == 1 ? primes[0].prime : 1;
+    });
+    check_memory("lcmof(k=1,n,k^2+1)", 60, [](ll n) {
+        vector<BigInt> values;
+        for (ll k = 1; k <= n; k++) values.push_back(k * k + 1);
+        return lcm_slow(values);
+    });
+    check_memory("sum(j=0,n,lcmof(k=j,n,k+1)+gcdof(k=j,n,12*k))", 30, [](ll n) {  // the first k also changes
+        BigInt total = 0;
+        for (ll j = 0; j <= n; j++) {
+            vector<BigInt> values;
+            ll common = 0;
+            for (ll k = j; k <= n; k++) values.push_back(k + 1), common = gcd(common, 12 * k);
+            total += lcm_slow(values) + BigInt(common);
+        }
+        return total;
+    });
+    check_memory("gcddiv(k,n+1,k+(n+1)/k)", LAST, [](ll n) {
+        ll common = 0;
+        for (ll d : divisors_slow(n + 1)) common = gcd(common, d + (n + 1) / d);
+        return common;
+    });
+    check_memory("lcmdiv(k,n+1,k+1)", LAST, [](ll n) {
+        vector<BigInt> values;
+        for (ll d : divisors_slow(n + 1)) values.push_back(d + 1);
+        return lcm_slow(values);
+    });
+    check_memory("1000*gcdprimes(n+1,e)+lcmprimes(n+1,p-1)", LAST, [](ll n) {
+        ll common = 0;
+        vector<BigInt> values;
+        for (auto &f : primes_in(n + 1)) common = gcd(common, f.exponent), values.push_back(f.prime - 1);
+        return BigInt(1000 * common) + lcm_slow(values);
+    });
+    check_memory("maxdiv(k,n+1,k%7)*100+mindiv(k,n+1,(-1)^k*k)", LAST, [](ll n) {
+        ll largest = 0, smallest = n + 2;
+        for (ll d : divisors_slow(n + 1)) largest = max(largest, d % 7), smallest = min(smallest, d % 2 ? -d : d);
+        return largest * 100 + smallest;
+    });
+    // nothing to take the gcd or lcm of, a zero, and signs
+    for (const auto &[formula, value] : vector<pair<string, string>>{{"gcdof(k=1,0,k)", "0"}, {"lcmof(k=1,0,k)", "1"},
+             {"gcdof(k=0,2,-6*k)", "6"}, {"lcmof(k=0,2,k)", "0"}, {"lcmof(k=1,3,-k)", "6"}, {"gcdprimes(1,e)", "0"},
+             {"lcmprimes(1,e)", "1"}, {"gcdof(k=1,3,10^30*k)", "1" + string(30, '0')}})
+        CHECK_EQUAL(formula_sequence(formula, 0).compute(0, no_limits).to_string(), value);
+}
+
+static void test_totients_and_orders() {
+    const ll LAST = 100;
+    // phi(k) >= sqrt(k/2), so no k above 2 n^2 has phi(k) = n
+    vector<vector<ll>> with_totient(LAST + 1);
+    for (ll k = 1; k <= 2 * LAST * LAST; k++) {
+        ll phi = k;
+        for (ll p = 2, left = k; left > 1; p++) {
+            if (p * p > left) p = left;
+            if (left % p) continue;
+            phi -= phi / p;
+            while (left % p == 0) left /= p;
+        }
+        if (phi <= LAST) with_totient[phi].push_back(k);
+    }
+    check_memory("sumtotient(k,n,1)", LAST, [&](ll n) { return (ll)with_totient[n].size(); });
+    check_memory("sumtotient(k,n,k^2-n)", LAST, [&](ll n) {
+        BigInt total = 0;
+        for (ll k : with_totient[n]) total += k * k - n;
+        return total;
+    });
+    check_memory("maxtotient(k,n,k)*1000+mintotient(k,n,k)", LAST, [&](ll n) {
+        return with_totient[n].empty() ? 0 : with_totient[n].back() * 1000 + with_totient[n][0];
+    });
+    check_memory("sum(j=1,n,maxtotient(k,j,k%(j+1)))", LAST, [&](ll n) {
+        ll total = 0;
+        for (ll j = 1; j <= n; j++) {
+            ll largest = 0;
+            for (ll k : with_totient[j]) largest = max(largest, k % (j + 1));
+            total += largest;
+        }
+        return total;
+    });
+    check_memory("sum(k=0,n,if(gcd(k,n+1)=1,order(k,n+1),0))", LAST, [](ll n) {
+        ll total = 0;
+        for (ll k = 0; k <= n; k++) {
+            if (gcd(k, n + 1) != 1) continue;
+            ll order = 1;
+            for (ll power = k % (n + 1); power != 1 % (n + 1); order++) power = power * k % (n + 1);
+            total += order;
+        }
+        return total;
+    });
+    CHECK_EQUAL(formula_sequence("order(10^30+1,7)", 0).compute(0, no_limits).to_string(), "3");  // 10^30 + 1 = 2 (mod 7)
+    CHECK_EQUAL(formula_sequence("order(-2,7)", 0).compute(0, no_limits).to_string(), "6");       // -2 = 5 (mod 7)
+    // powers with a remainder don't need the powers. The base can be negative, and the modulus 1
+    check_memory("(3-n)^n%(n+1)", LAST, [](ll n) {
+        ll result = 1 % (n + 1);
+        for (ll i = 0; i < n; i++) result = (result * (3 - n) % (n + 1) + n + 1) % (n + 1);
+        return result;
+    });
+    CHECK_EQUAL(formula_sequence("2^(10^18)%(10^9+7)", 0).compute(0, no_limits).to_string(), "719476260");
+    // the test for primes works for numbers above 2^64, and says so if it can't be certain
+    const set<ll> mersenne{2, 3, 5, 7, 13, 17, 19, 31, 61};
+    check_memory("isprime(2^n-1)", 80, [&](ll n) { return (ll)mersenne.count(n); });
+    CHECK_EQUAL(formula_sequence("isprime(n/2)+isprime(-7)+isprime(-10^30)", 0).compute(7, no_limits).to_string(), "0");
+    for (const string wrong : {"order(2,2*n)", "order(2,0)", "order(2,-n)", "gcddiv(k,0,k)", "maxdiv(k,-1,k)", "isprime(2^89-1)",
+                               "gcdof(k=1,n,k/2)", "lcmprimes(0,p)", "sumtotient(k,10^30,k)"}) {
+        bool failed = false;
+        try {
+            formula_sequence(wrong, 0).compute(3, no_limits);
+        }
+        catch (const EvalError &) {
+            failed = true;
+        }
+        if (!failed) cerr << wrong << "\n";
+        CHECK(failed);
+    }
+    for (const string wrong : {"gcdof(k,1,n,k)", "lcmof(k=1,n)", "gcddiv(k=1,n,k)", "maxdiv(n,n,1)", "sumtotient(k,n)",
+                               "gcdprimes(n)", "lcmprimes(n,p)+p", "order(2)", "mintotient(n,k,1)"}) {
+        bool failed = false;
+        try {
+            formula_sequence(wrong, 0);
+        }
+        catch (const runtime_error &) {
+            failed = true;
+        }
+        if (!failed) cerr << wrong << "\n";
+        CHECK(failed);
+    }
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
                                    test_memory,    test_memory_after_errors,  test_exactly_whole, test_primes,
-                                   test_primes_of_products, test_memory_of_searches};
+                                   test_primes_of_products, test_memory_of_searches, test_common_divisors,
+                                   test_totients_and_orders};
     return run_part(tests, argc, argv);
 }
