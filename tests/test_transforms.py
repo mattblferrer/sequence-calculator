@@ -58,7 +58,8 @@ READ = {
     "Dirichlet inverse of Mertens function (A002321).": ["inverse_dirichlet(A002321)"],
     "Sum of A063994 and its Dirichlet inverse, where A063994 is a product.": ["plus(A063994,inverse_dirichlet(A063994))"],
     "Parity of A358777, where A358777 is an inverse.": ["modulo(A358777,2)"],
-    "M\u00f6bius transform of A000040.": ["moebius_transform(A000040)"],
+    "M\u00f6bius transform of A000040.": ["moebius_transform(A000040)", "moebius_transform(terms(1,A000040(n-1)))"],
+    "Moebius transform of A000031 (starting at term 0).": ["moebius_transform(A000031)", "moebius_transform(terms(1,A000031(n-1)))"],
     "Inverse Moebius transform of A000040.": ["dirichlet(A000040,terms(1,1))"],
     "Denominators of rational valued sequence whose Dirichlet convolution with itself yields Euler's phi (A000010).":
         ["dirichlet_root_denominators(A000010)"],

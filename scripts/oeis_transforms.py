@@ -92,7 +92,9 @@ PATTERNS = [(re.compile(pattern, re.IGNORECASE), meaning) for pattern, meaning i
     (rf"Dirichlet inverse of {NAMED}", lambda m: [f"inverse_dirichlet({m[1]})"]),
     (rf"sum of {NAMED}(?:\(n\))? and its Dirichlet inverse", lambda m: [f"plus({m[1]},inverse_dirichlet({m[1]}))"]),
     (rf"parity{OF}(?:the )?{B}", lambda m: [f"modulo({factor(m[1])},2)"]),
-    (rf"{MOEBIUS} transform{OF}{A}", lambda m: [f"moebius_transform({m[1]})"]),
+    (rf"{MOEBIUS} transform{OF}{A}",
+     # if the other one has a term 0, it can also be the one that counts as the first
+     lambda m: [f"moebius_transform({m[1]})", f"moebius_transform(terms(1,{m[1]}(n-1)))"]),
     (rf"inverse {MOEBIUS} transform{OF}{A}", lambda m: [f"dirichlet({m[1]},terms(1,1))"]),
     (rf"difference between {A} and its {MOEBIUS} transform", lambda m: [f"minus({m[1]},moebius_transform({m[1]}))"]),
     (rf"(numerator|denominator)s of (?:the |a )?(?:rational[- ]valued )?sequence whose Dirichlet convolution with itself "

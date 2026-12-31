@@ -33,7 +33,7 @@ from pathlib import Path
 
 import families
 import oeis_transforms
-from formulas import GROUP, TOO_MUCH, known_terms
+from formulas import GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
 from import_oeis import entries_at_head
 from power_series import run_or_reuse
 from recurrences import OUTPUT, csv_line, write_table
@@ -126,7 +126,7 @@ def main():
             compiled_in = {id for id, row in ledger.items() if row.status == "native" and id not in kinds}
             have_row |= compiled_in
             native = (compiled_in | set(kinds)).__contains__
-        entries = [(id, text) for id, text in entries if id not in have_row]
+        entries = [(id, text) for id, text in entries if id not in have_row | TOO_SLOW_TO_CHECK]
     lines, left_out = rows_for(sys.argv[2], output, entries, native)
     print(f"{len(lines)} of {len(entries)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in sorted(lines)))
