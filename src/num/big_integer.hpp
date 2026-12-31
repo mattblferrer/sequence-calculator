@@ -15,6 +15,8 @@
 //   - its tables are built once and shared by all threads, so the checks can run on all cores
 //   - += adds in place when the signs agree
 //   - is_odd(), fits_ll() and to_ll() are new
+//   - long divisions leave out what they don't need: half of the length of most transforms, the limbs of a divisor that
+//     can't matter, and the remainder if nobody asks for it
 //   - Limbs stores up to 8 limbs inline without heap allocation, -= / /= / mod_small avoid copies, and short products
 //     below the NTT cutoff accumulate in columns with a dedicated squaring path
 // Larger additions (pow, gcd, roots, bitwise, digits) are in big_math.hpp.
@@ -574,12 +576,22 @@ struct BigIntBase {
     // changed: with the faster NTT above. It keeps one array of residues for each prime, and only uses 64-bit numbers.
     // coefficients are < min(n, m) * BASE^2 < M1 * M2 * M3 (~7.9e25) for up to ~7e7 limbs.
     // Kept out-of-line so GCC doesn't inline it into cold functions (like main in benchmarks) and turn / BASE into divq.
+    static constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
     [[gnu::noinline]] static Limbs mul_ntt(const int *x, size_t nx, const int *y, size_t ny) {
-        constexpr unsigned M1 = 998244353, M2 = 167772161, M3 = 469762049;
+        ull carry;
+        Limbs res = from_residues(fast_convolve<M1>(x, nx, y, ny), fast_convolve<M2>(x, nx, y, ny),
+                                  fast_convolve<M3>(x, nx, y, ny), carry);
+        for (; carry > 0; carry /= BASE) res.push_back((int)(carry % BASE));
+        while (!res.empty() && res.back() == 0) res.pop_back();
+        return res;
+    }
+    static Limbs mul_ntt(const Limbs &x, const Limbs &y) { return mul_ntt(x.data(), x.size(), y.data(), y.size()); }
+
+    // the number with these coefficients mod M1, M2 and M3, one limb for each, and what is carried out of the last one
+    [[gnu::noinline]] static Limbs from_residues(const vector<unsigned> &r1, const vector<unsigned> &r2,
+                                                 const vector<unsigned> &r3, ull &carry) {
         using Mod2 = Montgomery<M2>;
         using Mod3 = Montgomery<M3>;
-        const vector<unsigned> r1 = fast_convolve<M1>(x, nx, y, ny), r2 = fast_convolve<M2>(x, nx, y, ny),
-                               r3 = fast_convolve<M3>(x, nx, y, ny);
         constexpr unsigned M1_MOD_M3 = Mod3::from(M1), INV1 = Mod2::inverse(Mod2::from(M1)),
                            INV12 = Mod3::inverse(Mod3::multiply(M1_MOD_M3, Mod3::from(M2)));
 
@@ -590,7 +602,7 @@ struct BigIntBase {
         res.reserve(r1.size() + 3);
         res.resize_uninit(r1.size());
         int *rp = res.data();
-        ull carry = 0;
+        carry = 0;
         for (size_t i = 0; i < r1.size(); i++) {
             // the multiples of M2 and M3 keep the differences positive, and all of them are below 2^32
             const unsigned t2 = Mod2::reduce_once(Mod2::multiply(r2[i] + 6 * M2 - r1[i], INV1));
@@ -600,14 +612,12 @@ struct BigIntBase {
             rp[i] = (int)(low % BASE);
             carry = low / BASE + HIGH * t3;
         }
-        for (; carry > 0; carry /= BASE) res.push_back((int)(carry % BASE));
-        while (!res.empty() && res.back() == 0) res.pop_back();
         return res;
     }
-    static Limbs mul_ntt(const Limbs &x, const Limbs &y) { return mul_ntt(x.data(), x.size(), y.data(), y.size()); }
 
+    static constexpr size_t SHORT_FACTOR = 100;  // schoolbook multiplication is faster up to here
     static Limbs mul_vec(const Limbs &x, const Limbs &y) {  // schoolbook if small, else NTT
-        if (min(x.size(), y.size()) <= 100) return mul_simple(x, y);
+        if (min(x.size(), y.size()) <= SHORT_FACTOR) return mul_simple(x, y);
         return mul_ntt(x, y);
     }
 
@@ -740,42 +750,166 @@ struct BigIntBase {
         while (!r.empty() && r.back() == 0) r.pop_back();
     }
 
-    static BigIntBase inverse(const BigIntBase &d) {  // floor(BASE^(2p) / d) for d > 0 with p limbs, Newton
-        int p = (int)d.a.size();
-        if (p <= 32) {
-            Limbs num((size_t)(2 * p + 1), 0);
-            num.back() = 1;
-            BigIntBase q, r;
-            divmod_simple(num, d.a, q.a, r.a);
-            return q;
+    // changed: from here to operator%. The steps of Newton's division multiply numbers so that nearly everything
+    // cancels, such as x - q d. So it is enough to know the product mod BASE^n - 1, for an n that is just long enough
+    // for what is left: then the transforms are only half as long, and what is above limb n is added at the bottom again.
+
+    // A number >= 0 that is multiplied mod BASE^n - 1, maybe several times. It keeps its transforms.
+    struct Factor {
+        BigIntBase number;
+        size_t n;  // a power of 2, at least 16
+        vector<unsigned> r1, r2, r3;
+
+        Factor(BigIntBase number, size_t n): number(std::move(number)), n(n) {}
+        void transform() {
+            if (!r1.empty()) return;
+            const Limbs &a = number.a;
+            r1 = fast_transformed<M1>(a.data(), a.size(), n);
+            r2 = fast_transformed<M2>(a.data(), a.size(), n);
+            r3 = fast_transformed<M3>(a.data(), a.size(), n);
         }
-        // y = floor(BASE^(2h) / top h limbs of d) ~ BASE^(p+h) / d, then one Newton step
-        int h = p / 2 + 3;
-        BigIntBase y = inverse(d.shift(h - p));
-        BigIntBase e = BigIntBase(1).shift(p + h) - d * y;
-        BigIntBase x = y.shift(p - h) + (y * e).shift(-2 * h);
-        BigIntBase r = BigIntBase(1).shift(2 * p) - d * x;  // fix the last few units exactly
-        while (r.sign < 0) { x -= 1; r += d; }
-        while (r >= d) { x += 1; r -= d; }
+    };
+    static size_t transform_length(int limbs) {
+        size_t n = 16;
+        while (n < (size_t)limbs) n *= 2;
+        return n;
+    }
+
+    // the same mod BASE^n - 1, with at most n limbs
+    static BigIntBase wrapped(BigIntBase x, size_t n) {
+        while (x.a.size() > n) {
+            BigIntBase low;
+            low.a.assign(x.a.data(), x.a.data() + n);
+            low.sign = x.sign;
+            low.trim();
+            x = x.shift(-(int)n) + low;
+        }
         return x;
     }
 
-    // x = q y + r with 0 <= r < y for x >= y > 0, O(M(n))
-    static void divmod_newton(const BigIntBase &x, const BigIntBase &y, BigIntBase &q, BigIntBase &r) {
-        int n = (int)x.a.size(), m = (int)y.a.size(), p = n - m + 2;
-        BigIntBase inv = inverse(y.shift(p - m));  // ~ BASE^(p+m) / y with p limbs of precision
-        q = (x * inv).shift(-(p + m));
-        r = x - q * y;
-        while (r.sign < 0) { q -= 1; r += y; }
-        while (r >= y) { q += 1; r -= y; }
+    // x y, or something in 0..BASE^n - 1 that is the same mod BASE^n - 1. Afterwards, x can't be used again.
+    static BigIntBase wrapped_product(Factor &&x, Factor &y) {
+        BigIntBase res;
+        if (min(x.number.a.size(), y.number.a.size()) <= SHORT_FACTOR) {
+            res.a = mul_simple(x.number.a, y.number.a);
+            return res;
+        }
+        x.transform();
+        y.transform();
+        fast_multiply_back<M1>(x.r1, y.r1);
+        fast_multiply_back<M2>(x.r2, y.r2);
+        fast_multiply_back<M3>(x.r3, y.r3);
+        ull carry;
+        res.a = from_residues(x.r1, x.r2, x.r3, carry);
+        for (size_t i = 0; carry > 0; i = i + 1 < x.n ? i + 1 : 0) {
+            carry += (ull)res.a[i];
+            res.a[i] = (int)(carry % BASE);
+            carry /= BASE;
+        }
+        res.trim();
+        return res;
     }
 
-    // q = a1 / b1 (truncated), r = a1 % b1 (sign of a1), b1 != 0: Knuth D or Newton, whichever is faster for these lengths
+    // x - q d, if that is less than BASE^n / 2 in absolute value; d >= 0
+    static BigIntBase wrapped_rest(const BigIntBase &x, const BigIntBase &q, Factor &d) {
+        const size_t n = d.n;
+        const BigIntBase product = wrapped_product(Factor(wrapped(q.abs_val(), n), n), d);
+        const BigIntBase rest = wrapped(q.sign < 0 ? x + product : x - product, n);
+        if (rest.a.size() < n || rest.a.back() < BASE / 2) return rest;
+        BigIntBase modulus;  // BASE^n - 1
+        modulus.a.assign(n, BASE - 1);
+        return rest.sign < 0 ? rest + modulus : rest - modulus;
+    }
+
+    // BASE^(2p) / d, off by at most 2, for d with p limbs, of which the highest is at least BASE / 2. Newton's method:
+    // if y is close to 1 / d, then y + y (1 - d y) has twice as many right digits.
+    static BigIntBase inverse(const BigIntBase &d) {
+        const int p = (int)d.a.size();
+        if (p <= 16) {
+            BigIntBase q, r;
+            divmod_simple(BigIntBase(1).shift(2 * p).a, d.a, q.a, r.a);
+            return q;
+        }
+        const int h = p / 2 + 1;
+        const size_t n = transform_length(2 * h + 1);
+        Factor y(inverse(d.shift(h - p)), n);  // off by less than 5 with h limbs, so nearly right after the step
+        Factor whole(d, n);
+        const BigIntBase error = wrapped_rest(BigIntBase(1).shift(p + h), y.number, whole).shift(h - p);
+        BigIntBase change = wrapped_product(Factor(error.abs_val(), n), y).shift(p - 3 * h);
+        change.sign = change.a.empty() ? 1 : error.sign;
+        return y.number.shift(p - h) + change;
+    }
+
+    // How many blocks of the quotient to calculate at a time. The inverse only has to be as long as one block, but each
+    // block needs two products. This counts n log(n) for each transform of length n.
+    static int blocks_for(int length, int m) {
+        auto cost = [](size_t n) { return (double)n * __builtin_ctzll(n); };
+        const double rest = cost(transform_length(m + 1));
+        int best = 1;
+        double least = 1e300;
+        for (size_t n = transform_length(2 * length + 2); n >= 16; n /= 2) {
+            const int limbs = (int)n / 2 - 1, blocks = (length + limbs - 1) / limbs;
+            const double total = (6 + 2.0 * blocks) * cost(n) + (blocks > 1 ? 2.0 * blocks - 1 : 0) * rest;
+            if (total < least) least = total, best = blocks;
+        }
+        return best;
+    }
+
+    // x / d < BASE^length, off by at most 4, for d with a highest limb of at least BASE / 2, and x >= 0
+    static BigIntBase near_quotient(const BigIntBase &x, const BigIntBase &d, int length) {
+        const int m = (int)d.a.size(), blocks = blocks_for(length, m), size = (length + blocks - 1) / blocks;
+        Factor inv(inverse(d.shift(size + 1 - m)), transform_length(2 * size + 2));
+        Factor divisor(d, transform_length(m + 1));
+        BigIntBase q, rest = x.shift(-blocks * size);
+        for (int block = blocks - 1; ; block--) {
+            // like long division, with BASE^size instead of 10. The rest can be negative, but is always below 4 d.
+            const size_t from = min(x.a.size(), (size_t)(block * size)), to = min(x.a.size(), from + (size_t)size);
+            BigIntBase next;
+            next.a.assign(x.a.data() + from, x.a.data() + to);
+            next.trim();
+            rest = rest.shift(size) + next;
+            const BigIntBase top = rest.shift(-m);
+            BigIntBase digit = wrapped_product(Factor(top.abs_val(), inv.n), inv).shift(-size - 1);
+            digit.sign = digit.a.empty() ? 1 : top.sign;
+            q = q.shift(size) + digit;
+            if (block == 0) return q;
+            rest = wrapped_rest(rest, digit, divisor);
+        }
+    }
+
+    // x = q y + r with 0 <= r < y for x >= y > 0, O(M(n)). Without r, it only calculates that if it isn't sure of q.
+    // q or r can be the same object as x or y.
+    static void divmod_newton(const BigIntBase &x, const BigIntBase &y, BigIntBase &q, BigIntBase *r) {
+        // One more limb than the quotient has, to see if that is right. Only the highest limbs of y matter for it.
+        const int length = (int)x.a.size() - (int)y.a.size() + 2, unused = max(0, (int)y.a.size() - length - 1);
+        const ll norm = BASE / (y.a.back() + 1);
+        const BigIntBase top_x = x.shift(1 - unused) * norm, top_y = y.shift(-unused) * norm;
+        BigIntBase near, ignored;
+        if (is_short_division(length - 1, (int)top_y.a.size())) divmod_simple(top_x.a, top_y.a, near.a, ignored.a);
+        else near = near_quotient(top_x, top_y, length);
+        const int below = near.a[0];  // off by at most 5
+        near = near.shift(-1);
+        if (r || below < 10 || below >= BASE - 10) {  // such as a division without a rest
+            Factor divisor(y, transform_length((int)y.a.size() + 1));
+            BigIntBase rest = wrapped_rest(x, near, divisor);
+            if (rest.sign < 0) near -= 1, rest += y;
+            else if (rest >= y) near += 1, rest -= y;
+            if (r) *r = std::move(rest);
+        }
+        q = std::move(near);
+    }
+
+    // Whether Knuth's algorithm is faster, for a quotient with this many limbs and a divisor with m
+    static bool is_short_division(int length, int m) { return min(length, m) <= 32; }
+
+    // q = a1 / b1 (truncated), r = a1 % b1 (sign of a1), b1 != 0: Knuth D or Newton, whichever is faster for these
+    // lengths. If the divisor is much longer than the quotient, most of its limbs don't matter for that, so
+    // divmod_newton is also faster if both are short.
     static void divmod(const BigIntBase &a1, const BigIntBase &b1, BigIntBase &q, BigIntBase &r) {
-        if (abs_less(a1, b1)) { q = BigIntBase(); r = a1; return; }
+        if (abs_less(a1, b1)) { r = a1; q = BigIntBase(); return; }
         const int a_sign = a1.sign, b_sign = b1.sign;
-        const int n = (int)a1.a.size(), m = (int)b1.a.size();
-        if (m <= 500 || n - m + 1 <= 150) {
+        const int m = (int)b1.a.size(), length = (int)a1.a.size() - m + 1;
+        if (is_short_division(length, m) && m < length + 20) {
             if (&q == &a1 || &q == &b1 || &r == &a1 || &r == &b1) {
                 BigIntBase x = a1, y = b1;
                 divmod_simple(x.a, y.a, q.a, r.a);
@@ -783,14 +917,23 @@ struct BigIntBase {
                 divmod_simple(a1.a, b1.a, q.a, r.a);
             }
         }
-        else divmod_newton(a1.abs_val(), b1.abs_val(), q, r);
+        else divmod_newton(a1.abs_val(), b1.abs_val(), q, &r);
         q.sign = a_sign * b_sign;
         r.sign = a_sign;
         q.trim();
         r.trim();
     }
 
-    BigIntBase operator/(const BigIntBase &v) const { BigIntBase q, r; divmod(*this, v, q, r); return q; }
+    BigIntBase operator/(const BigIntBase &v) const {
+        BigIntBase q, r;
+        const int m = (int)v.a.size(), length = (int)a.size() - m + 1;
+        if (abs_less(*this, v)) return q;
+        if (is_short_division(length, m) && m < length + 10) divmod_simple(a, v.a, q.a, r.a);
+        else divmod_newton(abs_val(), v.abs_val(), q, nullptr);
+        q.sign = sign * v.sign;
+        q.trim();
+        return q;
+    }
     BigIntBase operator%(const BigIntBase &v) const { BigIntBase q, r; divmod(*this, v, q, r); return r; }
     BigIntBase &operator/=(const BigIntBase &v) { return *this = *this / v; }
     BigIntBase &operator%=(const BigIntBase &v) { return *this = *this % v; }
