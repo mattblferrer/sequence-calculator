@@ -59,14 +59,14 @@ def fit(tool, questions, quick=False, folder=None):
     """[(layout, how many terms come first, formula), or why there is none] for [(A-number, offset, terms, layouts, formulas)].
     folder: where "tables" with the other sequences in the formulas is"""
     command, answers = [str(Path(tool).resolve())] + ["--quick"] * quick, []
-    state = b""
+    state, compared = b"", [*command[1:], *["--tables"] * bool(folder)]  # what is in the folder counts, not where it is
     if folder:
         command += ["--tables", str(folder)]
         state = hashlib.sha256(b"".join(path.read_bytes() for path in sorted((folder / "tables").glob("*.csv")))).digest()
     for start in range(0, len(questions), GROUP):
         lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), ";".join(layouts), *found]) + "\n"
                  for id, offset, terms, layouts, found in questions[start:start + GROUP]]
-        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, state=state).splitlines():
+        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, compared, state).splitlines():
             _, fits, *answer = line.split("\t")
             answers.append(tuple(answer) if fits == "fits" else answer[0])
         if len(questions) > GROUP:
