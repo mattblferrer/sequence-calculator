@@ -584,17 +584,38 @@ Num partitions_into_powers(ll b, Num m, Limits &limits) {
     return Num(c[0]);
 }
 
+// The coefficient of x^m in top / bottom, where bottom starts with 1, for the binary digits of m from the last one on. With
+// bottom(-x) above and below, only even powers are left below, so the odd or even ones above are enough for m / 2
+// (Bostan and Mori, https://arxiv.org/abs/2008.08822).
+Residue far_coefficient(const Field &f, Series top, Series bottom, const vector<char> &digits) {
+    const size_t size = bottom.size();
+    for (const char digit : digits) {
+        top.resize(2 * size);  // for all of the products
+        bottom.resize(2 * size);
+        Series other = bottom;
+        for (size_t i = 1; i < size; i += 2) other[i] = f.negative(other[i]);
+        const Series above = multiply(f, top, other), below = multiply(f, bottom, other);
+        top.assign(size, 0);
+        bottom.assign(size, 0);
+        for (size_t i = 0; i < size; i++) {
+            top[i] = above[2 * i + digit];
+            bottom[i] = below[2 * i];
+        }
+    }
+    return top[0];
+}
+
 constexpr ll FAR_FOR_POWERS = 1000, FAR_FOR_BOUNDS = 300000;  // from here on, the series takes longer
 
-// The term n if the number to partition is so far away that it is quicker without the ones before: with powers as above, and
-// with a linear recurrence if n says how large the parts can be, as in "parts=if k<=n;of=10^n"
+// The term n if the number to partition is so far away that it is quicker without the ones before: if the parts are powers, or
+// if n says how large they can be, as in "parts=if k<=n;of=10^n"
 optional<Num> far_term(const PartRule &rule, const FindSequence &find, ll n, const Num &number, Limits &limits) {
     if (number > Num(FAR_FOR_POWERS))
         if (const auto base = base_of_powers(rule, n)) return partitions_into_powers(*base, number, limits);
     if (!(number > Num(FAR_FOR_BOUNDS)) || !only_product(rule) || !rule.times.empty()) return nullopt;
     const auto bound = rule.bound();
     if (!bound) return nullopt;
-    static constexpr ll MOST_PARTS = 1000, MOST_ORDER = 20000;
+    static constexpr ll MOST_PARTS = 2000, MOST_ORDER = 20000;
     const auto most = largest_parts(*bound, n, n, MOST_PARTS, limits);
     if (!most || (*most)[0] == MOST_PARTS) return nullopt;
     const vector<ll> kinds = bound->base.kinds_up_to(n, (*most)[0], find, limits)[0];
@@ -604,9 +625,19 @@ optional<Num> far_term(const PartRule &rule, const FindSequence &find, ll n, con
         if (kinds[k] > MOST_ORDER || (order += kinds[k] * (ll)k) > MOST_ORDER) return nullopt;
         parts.insert(parts.end(), kinds[k], (ll)k);
     }
-    if (parts.empty()) return Num(0);
-    const Recurrence recurrence = recurrence_of(rule, parts);
-    return linear_recurrence_term(recurrence.coefficients, recurrence.first, number, limits);
+    if (rule.each) return number > Num(rule.each) * Num(order) ? optional(Num(0)) : nullopt;
+    vector<char> digits;
+    for (Num m = number; !m.is_zero(); m = m / Num(2)) digits.push_back(!(m % Num(2)).is_zero());
+    const auto remainders = [&](const Field &f) {
+        Series top{f.one()}, bottom(order + 1);
+        bottom[0] = f.one();
+        for (ll k : parts)
+            for (ll i = order; i >= k; i--) bottom[i] = f.sub(bottom[i], bottom[i - k]);
+        f.limits.tick(order * (ll)parts.size());
+        return Series{far_coefficient(f, top, bottom, digits)};
+    };
+    const ll longest = 2 * (order + 1);  // the products in far_coefficient
+    return Num(whole_numbers(1, longest, remainders, limits)[0]);
 }
 
 // The first terms of these series modulo many primes, as the terms for the numbers in "wanted"

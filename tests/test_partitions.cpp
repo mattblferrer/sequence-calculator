@@ -1006,6 +1006,7 @@ void test_far_numbers() {
     compare("parts=n^k;of=7^n", "parts=all;count=j=0;empty=1;of=0", {0, 1});
     compare("parts=if k<=n;of=10^n", "parts=1,2,3,4,5,6,7;of=10^7", {7});
     compare("parts=primes where k<n;of=10^n;each=2", "parts=2,3,5,7;of=10^8;each=2", {8});
+    compare("parts=if (k>1)*(k<=n);of=10^n", "parts=2,3,4,5,6,7,8,9;of=10^9", {9});
     compare("parts=if k<=n;of=700000+n", "parts=1,2,3,4,5,6;of=700006", {6});
     // in a list, the near ones come from the series and the others don't
     for (const string rule : {"parts=2^k;of=n^3", "parts=n^k;of=n^3", "parts=if k<=n;of=3^n"}) {
