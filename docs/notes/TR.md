@@ -4,7 +4,8 @@
 
 The table of triangles and arrays, with formulas and recurrences for T(n,k) such as `k*T(n-1,k)+T(n-1,k-1)`, and
 generating functions, in one variable for their rows and columns or in two for all of T(n,k), and entries of other
-triangles such as `sum(m=k,n,A007318(n,m)*A008277(m,k))`, for one batch, a list, or `TR` for the whole family. That takes about an hour. An interrupted run goes on where it stopped, as for power series:
+triangles such as `sum(m=k,n,A007318(n,m)*A008277(m,k))`, and programs with helper functions, for one batch, a list, or `TR`
+for the whole family. That takes about two hours. An interrupted run goes on where it stopped, as for power series:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata TR
@@ -140,3 +141,30 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | About 70 | Numbers that are too large, too much work, too few terms, or recurrences that need a later entry |
   | Of these, about 50 | Kimberling's fusions and fissions of polynomial sequences, which need the rows of both as polynomials |
   | Of these, a few | Matrix logarithms, triangles with their zeros removed, and transforms of a triangle read as one sequence |
+
+- **The pass for programs (P9.8.6): 1,689 of the other 15,977.** `scripts/triangles.py` tries them last. 1,611 are programs,
+  and 78 are made from those. In about 970 of them a helper function calls itself, such as `b(n,i)` for the partitions of n into
+  parts up to i, 440 use polynomials, and 375 make a whole row as a list, such as divisors or sorted products.
+  - **The language** is explained in `src/native/programs.hpp`. A program has a `;` between its definitions, and T(n,k) comes
+    last: `b(n,i)=if(n=0,1,if(i<1,0,sum(j=0,n/i,x^j*b(n-i*j,i-1))));coef(b(n,n),k)`. Values are exact numbers, polynomials and
+    lists. Every function remembers its values. The ends of the rows can be programs too, such as the degree of a polynomial.
+  - **How they are read:** `scripts/program_trees.py` makes trees of the Maple and Mathematica lines, and
+    `scripts/oeis_programs.py` writes those in our language. Nothing from the OEIS is run. The last line of a program says
+    which layout is meant. `fit_triangle` compares every suggestion with all known terms, as for the other passes.
+  - **Programs with a limit are left out,** such as `nmax = 20` or a sum up to 40. They can give every published term and still
+    be wrong later. A number is only allowed if it is below 5 or the name of the entry has it too.
+  - **Checked further out:** for 240 of them, another program in the entry gives the terms too. 82,261 terms after the
+    published ones are the same in both.
+  - **They are slower than formulas.** So `fit_triangle` allows them less work, both for the known terms and at the largest n.
+    `check_native` still takes up to 20 minutes for them, and 50 of them take most of that. It calculates the
+    terms in 41 pieces, and each one starts from nothing. A321296 and A261781 are the slowest, with over 2 minutes of work.
+- **Left out by this pass:**
+
+  | How many | Why |
+  |---|---|
+  | About 9,000 | Nothing that can be read: no program, or one with something from the rows below |
+  | About 4,500 | What can be read doesn't give the terms. Many programs are for something else, such as the row sums |
+  | About 600 | Too much work, often because of a long b-file |
+  | About 130 | Numbers that are too large, too few terms, a function that the calculator doesn't have, or only right for the first terms |
+  | Of these, many | Loops with a running total, functions that return functions, such as `etr` for Euler transforms, power series, polynomials in two variables, and matrices |
+  | Of these, about 140 | Dispersions and interspersions of sequences by Kimberling. One algorithm could do most of them, see P9.8.8 |

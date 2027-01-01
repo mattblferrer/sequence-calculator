@@ -136,9 +136,11 @@ If a rule is broken and a script could have noticed, add it to `ready.py` instea
 ### Files that only the full check writes
 
 `docs/ledger/`, `docs/families/` and `web/data/` are made by scripts, and all pull requests would conflict in them. So
-leave them alone. What has to run, such as a script that makes tables, goes into a file with the name of the branch, such
-as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and checking don't have to be
-in there. If the branch completes a step in `docs/CHECKLIST.md`, tick it and move it to `docs/CHECKLIST_DONE.md`.
+leave them alone. What has to run, such as a script that makes tables, goes into a file with the name of the branch,
+such as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format, and saves the rows that these scripts make
+next to it, such as in `docs/to_finish/mu-2.csv` (D42). Don't edit those by hand. Packing the site data and checking
+don't have to be in there. If the branch completes a step in `docs/CHECKLIST.md`, tick it and move it to
+`docs/CHECKLIST_DONE.md`.
 
 **So `docs/families/` and the ledger only show what the last full check found.** Before choosing a batch, look at what was
 merged since: the files in `docs/to_finish/` say how many new sequences each branch has in each family, and `families.py
@@ -154,11 +156,12 @@ python scripts/finish.py path\to\oeisdata     # /opt/oeisdata in a cloud session
 git push
 ```
 
-It merges `main`, runs the tests, tries the steps, checks the sequences of the branch and the sample, and records that in
-`docs/to_finish/` (including the IDs of any new compiled-in sequences, so later branches before the next full check sample
-them when code changes instead of re-checking all of them). What the steps wrote is undone, because the full check runs
-them again. It takes 10 to 20 minutes, and longer for thousands of sequences. Push only if it says "Finished". If there
-are conflicts, it says so: resolve them, `git add` the files, and run it again.
+It merges `main`, runs the tests, tries the steps, checks the sequences of the branch and the sample, and records that
+in `docs/to_finish/` (including the IDs of any new compiled-in sequences, so later branches before the next full check
+sample them when code changes instead of re-checking all of them). What the steps wrote is undone, but the rows of the
+tables that they changed are saved in `docs/to_finish/`, and the full check puts them in. It takes 10 to 20 minutes, and
+longer for thousands of sequences. Push only if it says "Finished". If there are conflicts, it says so: resolve them,
+`git add` the files, and run it again.
 
 ### The full check
 
@@ -169,13 +172,20 @@ python scripts/full_check.py path\to\oeisdata
 git push -u origin HEAD
 ```
 
-It makes the branch `full-check-...` from `main`, runs the steps of everything that was merged, gets the b-files, packs the
-site data, runs the tests, checks all native sequences, updates the ledger, and commits. In a cloud session, it takes
-about an hour, and longer the first time, to download 5 GB of b-files. There, run it in the background, and push only if
-it says "Finished". Its pull request has the title `finish: Record the full check`. You can merge others while it runs or
-waits. The next one covers them.
+It makes the branch `full-check-...` from `main`, puts in the saved rows of everything that was merged, gets the
+b-files, packs the site data, runs the tests, checks all native sequences, updates the ledger, and commits. In a cloud
+session, it takes about an hour, and longer the first time, to download 5 GB of b-files. There, run it in the
+background, and push only if it says "Finished". Its pull request has the title `finish: Record the full check`. You can
+merge others while it runs or waits. The next one covers them.
 
 If it fails, find the pull request that caused it among those that it lists, fix that in a new one, and run it again.
+
+Branches without saved rows, such as those merged before D42, get their steps run again, which can take hours. To do that
+before, name them on a new branch, those with the same steps together:
+
+```powershell
+python scripts/finish.py path\to\oeisdata ff-totients,restricted-growth
+```
 
 `python scripts/ready.py` says what is left without changing anything.
 
@@ -257,10 +267,10 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `digit_lists.py`, `primes.py`, `number_searches.py`, `values.py`, `walks.py`, `words.py`, `partition_rules.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_triangle_relations.py`, `oeis_rules.py`, `oeis_primes.py`, `prime_forms.py`, `prime_programs.py`, `oeis_numbers.py`, `oeis_conditions.py`, `oeis_values.py`, `oeis_partitions.py`, `oeis_pari.py`, `oeis_pari_lists.py`, `oeis_mathematica.py`, `oeis_transforms.py` and `oeis_triangle_parts.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `list_programs.py`, `list_trees.py` and `digit_names.py` read programs with lists and names about digits for `digit_lists.py`, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py`, `transforms_by_hand.py` and `factors_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `digit_lists.py`, `primes.py`, `number_searches.py`, `values.py`, `walks.py`, `words.py`, `partition_rules.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_triangle_relations.py`, `oeis_programs.py`, `oeis_rules.py`, `oeis_primes.py`, `prime_forms.py`, `prime_programs.py`, `oeis_numbers.py`, `oeis_conditions.py`, `oeis_values.py`, `oeis_partitions.py`, `oeis_pari.py`, `oeis_pari_lists.py`, `oeis_mathematica.py`, `oeis_transforms.py` and `oeis_triangle_parts.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `program_trees.py` whole programs in Maple and Mathematica, `formula_trees.py` and `series_writer.py` translate the latter, `list_programs.py`, `list_trees.py` and `digit_names.py` read programs with lists and names about digits for `digit_lists.py`, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py`, `transforms_by_hand.py` and `factors_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `fit_search` finds the search for primes or other numbers, for `primes.py` and `number_searches.py`, and tries the expressions of `digit_lists.py`. `bench_bigint` is the program that `benchmark.py` runs |
-| `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
+| `docs/to_finish/` | steps for the next full check, the rows that they made, and the records of quick checks. The full check empties it |
 | `docs/AI_USE.md` | which AI tool and model made which pull requests, and what that cost, see "Rules" |
 | `docs/ai_use/` | new rows for it. The full check moves them there and updates the total |
 | `docs/families/` | what each family is, and its checklist. Made by `families.py`, so don't edit it by hand |
