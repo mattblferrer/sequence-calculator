@@ -297,6 +297,7 @@ static ll ticks_for_short(size_t size) { return (ll)(size * (size / 8 + 10)); }
 // less, because it is only multiplied by the few terms that aren't above the last power then.
 static optional<vector<size_t>> few_terms(const Series &a, size_t most) {
     vector<size_t> found;
+    found.reserve(min(most, a.size()) + 1);
     size_t rest = most * a.size();
     for (size_t i = 0; i < a.size(); i++) {
         if (a[i] == 0) continue;
@@ -337,11 +338,7 @@ static Series multiply_few(const Field &f, const Series &a, const Series &b, con
     Series result(min(a.size(), b.size()));
     for (size_t shift : terms) {
         if (shift >= result.size()) break;
-        const Residue factor = b[shift];
-        if (factor == f.one())
-            for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], a[i - shift]);
-        else
-            for (size_t i = shift; i < result.size(); i++) result[i] = f.add(result[i], f.mul(a[i - shift], factor));
+        f.add_multiple(&result[shift], a.data(), result.size() - shift, b[shift]);
         f.limits.tick((ll)(result.size() - shift));
     }
     return result;
@@ -585,10 +582,8 @@ Series reverse(const Field &f, const Series &a) {
     Series large = one;  // step^j
     for (size_t n = 1; n < a.size(); n++) {
         if (n % s == 0) large = multiply(f, large, step);
-        Residue sum = 0;
-        for (size_t k = 0; k < n; k++) sum = f.add(sum, f.mul(large[k], small[n % s][n - 1 - k]));
+        result[n] = f.mul(f.reversed_products(large.data(), small[n % s].data(), n), f.inverse((ll)n));
         f.limits.tick((ll)n);
-        result[n] = f.mul(sum, f.inverse((ll)n));
     }
     return result;
 }
@@ -624,7 +619,7 @@ Series compose(const Field &f, const Series &a, const Series &b) {
         for (size_t i = 0; i < s && block * s + i < size; i++) {
             const Residue factor = a[block * s + i];
             if (factor == 0) continue;
-            for (size_t j = i; j < size; j++) result[j] = f.add(result[j], f.mul(small[i][j], factor));
+            f.add_multiple(&result[i], &small[i][i], size - i, factor);  // small[i] starts with i zeros
             f.limits.tick((ll)size);
         }
     }

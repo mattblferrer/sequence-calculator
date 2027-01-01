@@ -693,6 +693,59 @@ static void test_reversed_products() {
     }
 }
 
+// Multiples of a list added to another one, with SIMD, without it, and one number after the other.
+static void test_multiples() {
+    unsigned rng = 1;
+    for (ll below : {1LL << 30, 800000000LL, (1LL << 29) + 1000000LL}) {
+        Limits no_limits;
+        const Field f(Field::prime_for(100, below), 100, no_limits);
+        auto next = [&] { return (rng = rng * 1103515245u + 12345u) % f.p; };
+        for (size_t count : {0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 17, 100, 1003}) {
+            for (Residue factor : {0u, 1u, f.one(), f.negative(f.one()), f.p - 1, next(), next()}) {
+                for (bool largest : {false, true}) {
+                    Series from(count), to(count + 1);  // the last one must stay as it is
+                    for (Residue &x : from) x = largest ? f.p - 1 : next();
+                    for (Residue &x : to) x = largest ? f.p - 1 : next();
+                    Series expected = to, fast = to, slow = to;
+                    for (size_t i = 0; i < count; i++)
+                        expected[i] = (Residue)(((ull)from[i] * f.remainder(factor) + to[i]) % f.p);
+                    f.add_multiple(fast.data(), from.data(), count, factor);
+                    const unsigned plain = f.remainder(factor), quotient = (unsigned)(((ull)plain << 32) / f.p);
+                    add_multiple_without_simd(slow.data(), from.data(), count, plain, quotient, f.p);
+                    CHECK(fast == expected && slow == expected);
+                }
+            }
+        }
+    }
+}
+
+// Reversed series put into the original, and a(b(x)) against the sum of a[k] b^k, one product after the other.
+static void test_reverse_and_compose() {
+    Limits limits;
+    unsigned rng = 1;
+    for (size_t size : {1, 2, 3, 8, 9, 17, 90, 91, 150, 400}) {
+        const Field f(Field::prime_for((ll)size), (ll)size, limits);
+        for (size_t gap : {1, 7}) {  // between terms that aren't 0
+            Series a(size), b(size), x(size);
+            for (size_t i = 0; i < size; i++) a[i] = f.from(rng = rng * 1103515245u + 12345u);
+            for (size_t i = 1; i < size; i += gap) b[i] = f.from(rng = rng * 1103515245u + 12345u);
+            if (size > 1) x[1] = f.one();
+            const Series reversed = reverse(f, b);
+            CHECK(compose(f, b, reversed) == x && compose(f, reversed, b) == x);
+            Series sum(size), power(size);
+            power[0] = f.one();
+            for (size_t k = 0; k < size; k++) {
+                for (size_t i = k; i < size; i++) sum[i] = f.add(sum[i], f.mul(a[k], power[i]));
+                Series next(size);
+                for (size_t i = k; i < size; i++)
+                    for (size_t j = 1; i + j < size; j += gap) next[i + j] = f.add(next[i + j], f.mul(power[i], b[j]));
+                power = std::move(next);
+            }
+            CHECK(compose(f, a, b) == sum);
+        }
+    }
+}
+
 // Products, divisions, exp and log around the lengths where another method starts, with many terms and with few.
 static void test_short_series() {
     Limits limits;
@@ -775,6 +828,8 @@ static void test_method() {
     test_column_sums();
     test_sums_of_rows();
     test_reversed_products();
+    test_multiples();
+    test_reverse_and_compose();
     test_short_series();
     test_numbers_from_remainders();
     auto ordinary = [](const string &text, ll n) { return row_value({.id = 1, .offset = 0, .largest = 9999, .text = text}, n); };

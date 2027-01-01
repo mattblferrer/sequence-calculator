@@ -68,6 +68,10 @@ public:
         const SplitSum sum = ::reversed_products(a, b, count);
         return reduce_sum(sum.low, sum.high);
     }
+    // to[i] = to[i] + from[i] * factor for the first "count" numbers of two different lists
+    void add_multiple(Residue *to, const Residue *from, size_t count, Residue factor) const {
+        ::add_multiple(to, from, count, reduce(factor), factor * minus_inverse, p);  // the quotient is as in FieldTables
+    }
 
     Residue one() const { return unit; }
     Residue inverse(ll n) const { return tables->inverses[n]; }    // 1 / n for 0 < n < size
