@@ -149,7 +149,6 @@ and "What takes the time of the full check".
 
 - [ ] **P11.3** Copy the new NTT to the competitive programming library, and submit it to Yosupo — **Standard**
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
-- [ ] **P11.27** Multiplicative functions: remember primes and terms of other sequences — **Standard**
 - [ ] **P11.28** Constants: Bernoulli numbers from one reciprocal of a power series — **Deep**
 - [ ] **P11.29** Power series: 8 primes at once with AVX2, and 4 with SIMD128 — **Deep**
 - [ ] **P11.30** Full check: save the rows that `finish.py` finds, instead of running the steps again — **Standard**

@@ -6,6 +6,8 @@
 #include "native/native.hpp"
 
 using PrimePowerFunction = function<Num(ll p, int e, Limits &limits)>;
+// Makes the function for one calculation, which can remember what the next value can use
+using StartPrimePowers = function<PrimePowerFunction()>;
 
 struct PrimePowers {
     vector<ll> primes;  // up to the last number
@@ -52,5 +54,5 @@ ComputeAll list_from_prime_powers(Value value, Combine combine, const Num &one) 
 // For a sequence a(n) = f(factor n + shift), where f is multiplicative with these values f(p^e). It starts with the terms
 // "first", before factor n + shift >= 1. This adds the list of all terms, and what several terms can remember. If a value
 // at a prime takes long, a list would calculate many that nobody asked for, so then it only remembers them.
-void add_shared_prime_powers(NativeSequence &sequence, PrimePowerFunction value, ll factor, ll shift, vector<Num> first,
+void add_shared_prime_powers(NativeSequence &sequence, StartPrimePowers start, ll factor, ll shift, vector<Num> first,
                              bool slow);
