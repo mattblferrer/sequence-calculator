@@ -17,6 +17,7 @@ Output, split by thousands of A-numbers. src/native/tables.cpp reads it:
 """
 
 import csv
+import hashlib
 import io
 import sys
 from collections import defaultdict
@@ -113,6 +114,12 @@ def longer_list(id, offset, terms, most=MOST_TERMS):
     longer = [value for n, value in numbered if n >= offset]
     in_order = [n for n, _ in numbered if n >= offset] == list(range(offset, offset + len(longer)))
     return longer if in_order and len(longer) > len(terms) and longer[:len(terms)] == terms else None
+
+
+def checksum(folder):
+    """Changes with every file in the folder"""
+    files = sorted(folder.glob("*.csv"))
+    return hashlib.sha256(b"\0".join(part for file in files for part in (file.name.encode(), file.read_bytes()))).hexdigest()
 
 
 def write_table(folder, lines, stays):

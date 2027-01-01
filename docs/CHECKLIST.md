@@ -59,12 +59,12 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.6.18** `NS`: class numbers, periods of continued fractions and elliptic curves (650) — **Deep**
   - [ ] **P9.6.19** `NS`: cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
-  - [ ] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (5,300) — **Standard**
   - [ ] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) — **Standard**
   - [ ] **P9.7.5** `TF`: Hermite, Euler, Bernoulli and Laguerre polynomials at a fraction, as numerators and denominators (2,800) — **Standard**
   - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2), and terms of others at an n above 2^63 — **Standard**
-  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (7,538) — **Light**
+  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (10,805) — **Light**
   - [ ] **P9.7.8** `TF`: cutoff — **Standard**
+  - [ ] **P9.7.9** `TF`: larger limits for triangles whose sums and columns have long b-files (up to 325) — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [ ] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica — **Deep**
   - [ ] **P9.8.7** Hand-coded: what is left of `TR-2` to `TR-6` — **Standard**
