@@ -67,6 +67,8 @@ MATHEMATICA = {
     "Flatten": "flat({0})", "Plus": "sum(d_:[{*}],d_)", "Times": "product(d_:[{*}],d_)", "Divide": "{a}/{b}", "Subtract": "{a}-{b}",
 }
 WRAPPERS = {"Flatten", "print", "TableForm", "MatrixForm", "Column", "Grid", "Print", "ColumnForm", "op", "Short", "Evaluate", "lprint", "Catenate"}
+# They work on each item of a list
+EACH_ITEM = {"CoefficientList", "Expand", "ExpandAll", "Factor", "Simplify", "FullSimplify", "Together", "Numerator", "Denominator", "Abs"}
 ROWS = {"seq", "Table", "CoefficientList", "Join", "Reverse", "Rest", "Most", "Drop", "Take", "op", "sort", "Sort", "Union", "Append", "Prepend",
         "DeleteCases", "Select", "IntegerDigits", "Differences", "Accumulate", "ConstantArray", "Complement", "Intersection", "Array", "Range", "DeleteDuplicates", "Flatten", "FoldList", "Divisors", "divisors", "map", "Map"}
 # Functions that neither language of ours has. They are added to a program that needs them
@@ -224,8 +226,8 @@ def iterator(tree):
 
 
 class Translator:
-    def __init__(self, statements, language):
-        self.language = language
+    def __init__(self, statements, language, title=""):
+        self.language, self.title = language, title
         self.functions, self.constants = {}, {}  # {(name, how many arguments): Function}, {name: tree}
         self.written, self.names = {}, {}        # {name in the language: definition}, {(name, arguments): name in the language}
         self.symbol = None                       # the x of the polynomials, as the program calls it
@@ -496,7 +498,8 @@ class Translator:
             value = self.constants[name]
             if name in names_of(value):
                 raise Unreadable("a name that is its own value")
-            if value[0] == "number" and value[1] >= SMALLEST_LIMIT:  # nmax = 20 may only be enough for the published terms
+            # nmax = 20 may only be enough for the published terms, unless the title says it too
+            if value[0] == "number" and value[1] >= SMALLEST_LIMIT and not re.search(rf"\b{re.escape(name)} *= *{value[1]}\b", self.title):
                 raise Unreadable("a limit")
             return self.text(value, {}, ATOM)
         if self.is_symbol(name, environment):
@@ -1176,6 +1179,8 @@ class Translator:
             return self.is_row(tree[-1], seen)
         if tree[0] == "if":
             return any(self.is_row(value, seen) for _, value in tree[1])
+        if tree[0] in ("+", "-", "*", "/"):  # of each item
+            return self.is_row(tree[1], seen) or self.is_row(tree[2], seen)
         if tree[0] != "call":
             return False
         if tree[1][0] == "function" or head(tree[1]) == "Function":
@@ -1207,10 +1212,27 @@ class Translator:
                 return f"{way} {n} {k}", ("call", entry[1], [("name", "@n"), ("name", "@k")])
         return None
 
+    def as_table(self, tree):
+        """Table[f[g[n]], {n,0,9}] for f /@ Table[g[n], {n,0,9}], and for f[t] with t = Table[g[n], {n,0,9}] if f works on the items of
+        lists. Anything else stays as it is"""
+        name = head(tree)
+        if tree[0] == "name" and head(self.constants.get(tree[1], tree)) in {"Table", *EACH_ITEM}:
+            return self.as_table(self.constants[tree[1]])
+        if name in ("Map", "map") and len(tree[2]) == 2:
+            inside, each = self.as_table(without_wrappers(tree[2][1])), lambda item: ("call", tree[2][0], [item])
+        elif name in EACH_ITEM and tree[2]:
+            inside, each = self.as_table(without_wrappers(tree[2][0])), lambda item: ("call", tree[1], [item, *tree[2][1:]])
+        else:
+            return tree
+        if head(inside) not in ("Table", "seq") or len(inside[2]) < 2:
+            return tree
+        body, index, *inner = inside[2]
+        return "call", inside[1], [each(("call", ("name", "Table"), [body, *inner]) if inner else body), index]
+
     def suggestion(self, output):
         """layout|program for the last line of a program"""
         self.written, self.names, self.symbol, self.count = {}, {}, None, 0
-        tree = without_wrappers(output)
+        tree = self.as_table(without_wrappers(output))
         if tree[0] == "for":
             _, letter, first, _, step, condition, body = tree
             if step != ("number", 1) or condition or body[0] == "block":
@@ -1219,12 +1241,6 @@ class Translator:
         elif head(tree) in ("seq", "Table") and len(tree[2]) >= 2:
             (letter, first, last), inner = iterator(tree[2][1]), tree[2][2:]
             entry = ("call", ("name", "Table"), [tree[2][0], *inner]) if inner else tree[2][0]
-            if last is None:
-                raise Unreadable("a table of a list")
-        elif head(tree) in ("Map", "map") and len(tree[2]) == 2 and head(inside := without_wrappers(tree[2][1])) in ("seq", "Table") and len(inside[2]) in (2, 3):
-            body, index, *inner = inside[2]  # Reverse /@ Table[...]
-            entry = "call", tree[2][0], [("call", ("name", "Table"), [body, *inner]) if inner else body]
-            letter, first, last = iterator(index)
             if last is None:
                 raise Unreadable("a table of a list")
         elif head(tree) == "Array" and len(tree[2]) in (2, 3) and tree[2][1][0] != "list":
@@ -1330,6 +1346,7 @@ def without_wrappers(tree):
             return tree
 
 
+CLEAR = re.compile(r"\bClear(?:All)?\[[^]]*\]\s*;?")  # often without a ; after it
 SIGNED_LINE = re.compile(r"_[A-Z][^_\n]*_|^\s*#.*\b(?:[Aa]lternative|[Pp]rogram)|\(\*[^*]*(?:[Aa]lternative|[Pp]rogram)[^*]*\*\)")
 
 
@@ -1348,13 +1365,14 @@ def programs_of(text):
 
 
 def translators(text):
+    title = next((line for line in text.splitlines() if line.startswith("%N")), "")
     for language, program in programs_of(text):
         try:
-            reader = Maple(program) if language == "Maple" else Mathematica(COMMENT.sub(" ", program))
+            reader = Maple(program) if language == "Maple" else Mathematica(CLEAR.sub("\n", COMMENT.sub(" ", program)))
             statements = reader.program()
         except ERRORS:
             continue
-        yield Translator(statements, language)
+        yield Translator(statements, language, title)
 
 
 def fraction_part(made, part):
