@@ -13,6 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import oeis_primes  # noqa: E402
+import prime_forms  # noqa: E402
+import prime_programs  # noqa: E402
 import search_tables  # noqa: E402
 from oeis_primes import searches  # noqa: E402
 from recurrences import write_table  # noqa: E402
@@ -57,6 +59,57 @@ def test_names():
         "Primes p == 7, 19, 23 (mod 40) such that (p-1)/2 is also prime.": "primes; mod 40 7 19 23; prime (p-1)/2",
     }.items():
         assert first(name) == search, (name, searches(name))
+
+
+def test_forms():
+    for name, search in {
+        "Primes of the form k!!! + 1.": "values 1 product(j=0,floor((k-1)/3),k-3*j)+1",
+        "Primes of the form k!4+8, where k!4 is the quadruple factorial number (A007662).":
+            "values 1 product(j=0,floor((k-1)/4),k-4*j)+8",
+        "Primes of the form 20*R_k + 1, where R_k is the repunit (A002275) of length k.": "values 1 20*((10^k-1)/9)+1",
+        "Primes of the form prime(k)*k! + 1.": "values 1 A000040(k)*k!+1",
+        "Primes of the form F(k)+k where F(k) is the k-th Fibonacci number.": "values 1 A000045(k)+k",
+        "Primes of the form floor((7/6)^k).": "different 1 floor((7/6)^k)",
+        "Primes of the form floor(k^Pi).": "different 1 floor(exp(pi*log(k)))",
+        "Primes of the form p*q*r - 1, where p, q and r are primes (not necessarily distinct).":
+            "grid p:prime q:prime r:prime p*q*r-1",
+        "Primes of the form 2^i + q^j where i >= 0, j >= 1, q = odd prime.": "grid i:0 j:1 q:oddprime 2^i+q^j",
+        "Primes of the form 2^i + 2^j + 1, i > j > 0.": "grid j:1 i:0>j 2^i+2^j+1",
+        "Primes of the form F(i)^2 + F(j)^3, where F() are Fibonacci numbers.": "grid i:A000045@1 j:A000045@1 i^2+j^3",
+        "Primes of form p^2+q^3 where p and q are primes.": "values 1 if(k=1,17,A000040(k)^3+4)",
+        "Primes of the form p*q+4 where p and q are consecutive primes.": "values 1 A000040(k)*A000040(k+1)+4",
+        "Primes of the form p*q + 2 where p and q are twin primes.": "primes; prime p+2; prime p*(p+2)+2; give p*(p+2)+2",
+        "Primes not of the form p + 2^k, p prime and k >= 0.": "primes; nogrid k:0 p:prime p+2^k",
+        "Primes of the form -x^2 + 3*x*y + 3*y^2 (as well as of the form 5*x^2 + 9*x*y + 3*y^2).": "primes; represented -1 3 3",
+        "Primes of the form x^2 + 5x*y + y^2 for x and y nonnegative.": "form nonneg 1 1 5 1",
+        "Primes formed by concatenating k with k-1.": "values 1 concat(k,k-1)",
+        "Primes formed by reverse concatenation of 3 consecutive triangular numbers.":
+            "values 1 concat(concat((k+2)*((k+2)+1)/2,(k+1)*((k+1)+1)/2),k*(k+1)/2)",
+        "Prime sums of 3 distinct positive 5th powers.": "grid a:1 b:1>a c:1>b a^5+b^5+c^5",
+        "Primes that are the sum of 401 consecutive primes.": "values 1 A007504(k+400)-if(k=1,0,A007504(k-1))",
+        "Primes that are the sum of the cubes of four primes, not necessarily distinct.":
+            "grid a:prime b:prime>=a c:prime>=b d:prime>=c a^3+b^3+c^3+d^3",
+        "Primes that are sums of eighth powers of two distinct primes.": "grid a:prime b:prime>a a^8+b^8",
+        "Primes that are the sum of 3 consecutive squares.": "values 1 (k+0)^2+(k+1)^2+(k+2)^2",
+    }.items():
+        found = prime_forms.searches(name)
+        assert search in found, (name, found)
+    for name in ("Primes.", "Number of primes of the form 4*k+1 below n.", "Primes of the form k^2 + 1 whose digits are odd.",
+                 "Primes of the form g(k) + 1.", "Semiprimes of the form 2^k - 1.", "Primes of the form x + y with x*y squarefree."):
+        assert prime_forms.searches(name) == [], (name, prime_forms.searches(name))
+
+
+def test_programs():
+    def found(*lines):
+        entry = "\n".join(["%I A000353", "%S A000353 7,23", "%N A000353 Some primes.", *lines, "%O A000353 1,1"])
+        return prime_programs.searches(entry, 353, lambda id: id == 40)
+    assert found("%t A000353 Select[Table[k! + k + 1, {k, 1, 99}], PrimeQ]") == ["values 1 k!+k+1"]
+    assert found("%t A000353 Select[Prime[Range[100]], PrimeQ[2 # + 1] &]")[0] == "primes; prime 2*p+1"
+    assert found("%o A000353 (PARI) forprime(p=2, 999, if(isprime(2*p+1), print1(p, \", \")))")[0] == "primes; prime 2*p+1"
+    assert found("%o A000353 (PARI) for(k=1, 999, if(isprime(k^2+1), print1(k, \", \")))")[0] == "numbers 1; prime k^2+1"
+    # one that reads files, and one with a sequence that isn't native
+    assert found("%o A000353 (PARI) for(k=1, 999, if(isprime(k), print1(read(k), \", \")))") == []
+    assert found("%t A000353 Select[Range[100], PrimeQ[#] && PrimePi[#] > 5 &]") == []
 
 
 def test_names_that_say_something_else():
