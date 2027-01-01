@@ -189,7 +189,7 @@ python scripts/digit_lists.py path\to\oeisdata build\native\seqcalc build\native
   - **`comp` (12):** compositions `A1(A2(n))` of compiled-in native sequences.
 - **Direct calculations** for the table evaluator are in `tests/test_digit_table.cpp` (698 checks), and parser tests are
   in `tests/test_digits.py`.
-- **Expressions with lists (P9.5.9): 4,086 sequences (`kind = "list"`, 480 KB).** Of the 14,330 to do in the family, 7,005
+- **Expressions with lists (P9.5.9): 4,094 sequences (`kind = "list"`, 483 KB).** Of the 14,330 to do in the family, 7,005
   have a name or a program that the scripts can read.
   - **The language** is in `src/native/digit_lists.cpp`, which lists its functions at the top. `count(x->x>6,digits(n,10))`
     is a function of n, and `filter(...,from(1))` a list without an end.
