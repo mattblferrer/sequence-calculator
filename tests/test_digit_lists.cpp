@@ -213,6 +213,14 @@ void test_limits() {
         }
         report(stopped, expression + " is stopped", __FILE__, __LINE__);
     }
+    // and lists that would take too much memory
+    bool too_large = false;
+    try {
+        compute_native(make_row("len(tuples([0,1,2],n))"), 18, no_limits);
+    } catch (const EvalError &error) {
+        too_large = error.kind == Failure::TooLarge;
+    }
+    CHECK(too_large);
     // What can't be read, or has no value
     for (const string expression : {"count(n", "nothing(n)", "x+n", "n+", "sum(n,", "[n"}) {
         bool refused = false;

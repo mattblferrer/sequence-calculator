@@ -68,6 +68,13 @@ public:
     virtual bool next(Value &item) = 0;  // false at the end
 };
 
+// Lists can take up the memory long before the work is too much, such as those of all subsets of subsets. So it counts the values
+// that exist, where a number with many digits is as many as its size. One value takes 56 bytes.
+constexpr ll MOST_VALUES = 5000000;
+thread_local ll values_now = 0;
+
+shared_ptr<const Items> keep(Items &&list);
+
 struct Value {
     Num number;
     shared_ptr<const Items> items;  // for a list
@@ -75,12 +82,30 @@ struct Value {
 
     Value(Num number = 0): number(std::move(number)) {}
     Value(ll number): number(number) {}
-    Value(Items list): items(make_shared<const Items>(std::move(list))) {}
+    Value(Items list): items(keep(std::move(list))) {}
     Value(shared_ptr<Stream> stream): stream(std::move(stream)) {}
     bool is_number() const { return !items && !stream; }
 };
 
 [[noreturn]] void fail(const string &what) { throw EvalError(Failure::NotAvailable, what); }
+
+ll size_of(const Num &number) { return 1 + number.limbs() / 7; }
+
+void check_memory(ll values) {
+    if (values > MOST_VALUES) throw EvalError(Failure::TooLarge, "the lists for this take too much memory");
+}
+
+shared_ptr<const Items> keep(Items &&list) {
+    ll size = 1;
+    for (const Value &value : list) size += size_of(value.number);
+    check_memory(values_now + size);
+    shared_ptr<const Items> kept(new Items(std::move(list)), [size](const Items *items) {
+        delete items;
+        values_now -= size;
+    });
+    values_now += size;
+    return kept;
+}
 
 int compare(const Num &x, const Num &y) { return x < y ? -1 : y < x ? 1 : 0; }
 
@@ -712,6 +737,7 @@ Value Evaluator::on_stream(const Node &node, shared_ptr<Stream> source) {
             for (Value item; (ll)found.size() < count && source->next(item);) {
                 limits->tick();
                 found.push_back(std::move(item));
+                check_memory((ll)found.size());
             }
             return found;
         }
@@ -1293,6 +1319,17 @@ Num term_of(const Value &value) {
     return value.number;
 }
 
+struct Terms {
+    vector<Num> list;
+    ll size = 0;
+    Terms(const vector<Num> &first, ll count): list(first.begin(), first.begin() + min((ll)first.size(), count)) {}
+    void add(const Value &value) {
+        list.push_back(term_of(value));
+        size += size_of(list.back());
+        check_memory(size);
+    }
+};
+
 }  // namespace
 
 NativeSequence read_digit_list(const TableRow &row, const FindSequence &find) {
@@ -1323,9 +1360,9 @@ NativeSequence read_digit_list(const TableRow &row, const FindSequence &find) {
         // The terms of other sequences are remembered from one term to the next, but not the limits
         sequence.list = [=](ll last, Limits &limits) {
             Evaluator evaluator(*program, offset, find, limits);
-            vector<Num> terms(first.begin(), first.begin() + min((ll)first.size(), last - offset + 1));
-            for (ll n = offset + (ll)terms.size(); n <= last; n++) terms.push_back(term_of(evaluator.value_for(program->root, n)));
-            return terms;
+            Terms terms(first, last - offset + 1);
+            for (ll n = offset + (ll)terms.list.size(); n <= last; n++) terms.add(evaluator.value_for(program->root, n));
+            return terms.list;
         };
         sequence.list_up_to = 1000000;
     }
@@ -1333,17 +1370,17 @@ NativeSequence read_digit_list(const TableRow &row, const FindSequence &find) {
         sequence = from_list(0, offset, largest, [=](ll last, Limits &limits) {
             Evaluator evaluator(*program, offset, find, limits);
             const ll count = last - offset + 1;
-            vector<Num> terms(first.begin(), first.begin() + min((ll)first.size(), count));
+            Terms terms(first, count);
             if (program->has_n) {
-                for (ll n = offset + (ll)terms.size(); n <= last; n++) terms.push_back(term_of(evaluator.value_for(program->root, n, &terms)));
-                return terms;
+                for (ll n = offset + (ll)terms.list.size(); n <= last; n++) terms.add(evaluator.value_for(program->root, n, &terms.list));
+                return terms.list;
             }
             const shared_ptr<Stream> all = as_stream(evaluator.value_for(program->root, 0));
-            for (Value item; (ll)terms.size() < count;) {
+            for (Value item; (ll)terms.list.size() < count;) {
                 if (!all->next(item)) fail("the sequence ends before this term");
-                terms.push_back(term_of(item));
+                terms.add(item);
             }
-            return terms;
+            return terms.list;
         }, method);
     }
     sequence.sources = program->sequences;
