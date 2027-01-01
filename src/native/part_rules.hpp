@@ -69,9 +69,20 @@ struct PartRule {
     bool each_term_alone() const;       // does the rule depend on n, other than in "of"?
     optional<vector<ll>> listed() const;  // the parts, if they are only a list
     bool is_fraction() const;           // is the generating function a fraction of two polynomials? See partitions.cpp
+    // Rules such as "parts=primes where k^2<=n", where n only says how large the parts can be
+    struct Bound;
+    optional<Bound> bound() const;
+
     bool is_plain() const;              // are these all partitions, of n or of the number that "of" says?
     vector<int> sources() const;        // the other sequences in "parts"
 
     // How many kinds of each part k from 0 to last there are for the term n, for each part of an "and"
     vector<vector<ll>> kinds_up_to(ll n, ll last, const FindSequence &find, Limits &limits) const;
+};
+
+// The parts are those of the base with left <= right, or < if it is strict, such as k^2 <= n. Left only has k, and right only n
+struct PartRule::Bound {
+    PartRule base;
+    string left, right;
+    bool strict;
 };

@@ -264,6 +264,29 @@ bool PartRule::is_fraction() const {
            !coprime && !common_factor && !(composition && each) && !empty;
 }
 
+optional<PartRule::Bound> PartRule::bound() const {
+    if (groups.size() != 1 || groups[0].size() != 1 || groups[0][0].negated) return nullopt;
+    Bound result{*this, "", "", false};
+    Atom &atom = result.base.groups[0][0];
+    const bool is_if = atom.where.empty() && atom.text.starts_with("if ");
+    string formula = is_if ? atom.text.substr(3) : atom.where, rest;
+    static const regex BOUND("([^<>=]*\\bk\\b[^<>=]*)<(=?)([^<>=]*\\bn\\b[^<>=]*)"),
+        K("\\bk\\b");
+    smatch match;
+    if (const auto at = formula.rfind(")*("); at != string::npos && formula.back() == ')') {  // (k>1)*(k^2<=n)
+        rest = formula.substr(0, at + 1);
+        formula = formula.substr(at + 3, formula.size() - at - 4);
+    }
+    if (!regex_match(formula, match, BOUND) || has_n(match[1]) || regex_search(match[3].first, match[3].second, K) || has_n(rest))
+        return nullopt;
+    result.left = match[1];
+    result.right = match[3];
+    result.strict = match[2].length() == 0;
+    if (is_if) atom.text = rest.empty() ? "all" : "if " + rest;
+    else atom.where = rest;
+    return result.base.each_term_alone() ? nullopt : optional(result);
+}
+
 bool PartRule::is_plain() const {
     return groups.size() == 1 && groups[0].size() == 1 && groups[0][0].text == "all" && !groups[0][0].negated &&
            groups[0][0].where.empty() && kinds.empty() && kinds_formula.empty() && !each && times.empty() &&

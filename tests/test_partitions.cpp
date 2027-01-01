@@ -974,6 +974,26 @@ void test_positions() {
     }
 }
 
+// A list calculates these in one pass over the parts, and a single term only for its own parts
+void test_bounds() {
+    for (const string rule : {"parts=if k<=n;of=n^2", "parts=if k^2<=n", "parts=if k<n;of=n^2", "parts=primes where k^2<=n;each=2",
+                              "parts=if (k>1)*(2*k<=n)", "parts=if k<=A000010(n+1);each=1", "parts=if 2^k<=n;kinds=2;empty=0",
+                              "parts=if 1-k<=n", "parts=if k<=n-k", "parts=1,2,3 where k<=n;of=2*n",
+                              "parts=if k<=n;times=if(k=2,m<=1,1)", "parts=if k*k<=n;count=even", "parts=if k<=n;order=composition"}) {
+        const NativeSequence sequence = partition_sequence(0, 0, 100, rule, find_for_test);
+        const vector<Num> terms = first_terms(sequence, 40);
+        for (ll n = 0; n <= 40; n++) CHECK_EQUAL(terms[n].to_string(), sequence.compute(n, no_limits).to_string());
+    }
+    // parts up to n in a partition of n^2: as many as with at most n parts
+    const NativeSequence bounded = partition_sequence(0, 0, 100, "parts=if k<=n;of=n^2");
+    for (ll n = 0; n <= 6; n++) {
+        ll expected = 0;
+        Chosen chosen;
+        visit_partitions(n * n, n * n, chosen, [&] { expected += number_of_parts(chosen) <= n; });
+        CHECK_EQUAL(bounded.compute(n, no_limits).to_string(), std::to_string(expected));
+    }
+}
+
 void test_errors() {
     for (const string rule :
          {"parts", "parts=0,1", "parts=1,2;kinds=2", "gcd=2", "count<=0", "zeros=1;order=composition;each=1;count=2",
@@ -1050,7 +1070,7 @@ int main(int argc, char **argv) {
                                    test_counts,
                                    test_required_parts,
                                    test_common_factors,
-                                   test_positions,
+                                   test_positions, test_bounds,
                                    test_errors,
                                    test_table_rows};
     return run_part(tests, argc, argv);

@@ -19,8 +19,11 @@
 //     for each j, and compositions are powers of the series of the parts.
 //   - Parts that have to be there: all partitions, minus those without this part (inclusion and exclusion).
 //   - A rule for the least part: go from the largest part to the smallest, and add up those that end at the right ones.
+//   - If n only says how large the parts can be, as in "parts=primes where k^2<=n", a list of terms adds one part after the
+//     other and takes each term when its last part is there, instead of starting again for each n.
 //   - Parts without a common factor: Moebius inversion over the common factor.
 
+#include <numeric>
 #include <regex>
 
 #include "native/generating_functions.hpp"
@@ -154,6 +157,24 @@ public:
         if (!rule.coprime && !rule.common_factor) return found;
         Series coprime = without_common_factor(found);
         return rule.coprime ? coprime : subtract(f, found, coprime);
+    }
+
+    // For each i, the partitions of wanted[i] into parts up to most[i]: one part after the other, and each i is read off when
+    // its last part is there
+    Series with_bounds(ll size, const vector<ll> &wanted, const vector<ll> &most) const {
+        vector<size_t> order(wanted.size());
+        iota(order.begin(), order.end(), 0);
+        sort(order.begin(), order.end(), [&](size_t i, size_t j) { return most[i] < most[j]; });
+        const Kinds &kinds = all.groups[0];
+        Series found(wanted.size()), ways(size);
+        ways[0] = f.one();
+        ll k = 1;
+        for (size_t i : order) {
+            for (; k <= most[i]; k++)
+                for (ll kind = 0; kind < kinds[k]; kind++) use_part(ways, k, false);
+            found[i] = ways[wanted[i]];
+        }
+        return found;
     }
 
 private:
@@ -465,8 +486,8 @@ private:
 // ---- the terms ----
 
 // For the number whose partitions are counted, if it isn't a linear recurrence. With "of", one term can need a number far
-// above the last one, such as 2^n, so these stop where a term takes about 10 seconds.
-constexpr ll MOST = 10000000, MOST_AT_POSITIONS = 200000;
+// above the last one, such as 2^n, so these stop earlier. A few parts, such as squares, go that far in seconds.
+constexpr ll MOST = 10000000, MOST_AT_POSITIONS = 2000000;
 
 Num partitioned(const PartRule &rule, const Num &n, Limits &limits) {
     if (rule.of.empty()) return n;
@@ -475,20 +496,83 @@ Num partitioned(const PartRule &rule, const Num &n, Limits &limits) {
     return *value;
 }
 
+// The largest part k up to "last" with left(k) <= right(n), or < if that is the rule, for each n. Nothing if left doesn't go up with k
+optional<vector<ll>> largest_parts(const PartRule::Bound &bound, ll first_n, ll last_n, ll last, Limits &limits) {
+    const FormulaValue left_of = formula_in_n_and_k(bound.left)(limits), right_of = formula_in_n_and_k(bound.right)(limits);
+    vector<Num> lefts{0}, rights;
+    for (ll n = first_n; n <= last_n; n++) {
+        limits.tick(20);
+        const optional<Num> value = right_of(n, 0);
+        if (!value) return nullopt;
+        rights.push_back(*value);
+    }
+    const Num most = *max_element(rights.begin(), rights.end());
+    for (ll k = 1; k <= last; k++) {
+        limits.tick(20);
+        const optional<Num> value = left_of(0, k);
+        if (!value || (k > 1 && *value < lefts.back())) return nullopt;
+        if (*value > most) break;
+        lefts.push_back(*value);
+    }
+    vector<ll> result;
+    for (const Num &right : rights) {
+        const auto above = bound.strict ? lower_bound(lefts.begin() + 1, lefts.end(), right)
+                                        : upper_bound(lefts.begin() + 1, lefts.end(), right);
+        result.push_back(above - lefts.begin() - 1);
+    }
+    return result;
+}
+
+vector<ll> numbers_to_partition(const PartRule &rule, ll first, ll last, Limits &limits) {
+    vector<ll> wanted;
+    for (ll n = first; n <= last; n++) {
+        const Num value = partitioned(rule, n, limits);
+        if (value > Num(rule.of.empty() ? MOST : MOST_AT_POSITIONS))
+            throw EvalError(Failure::TooLarge, "the number to partition is too large");
+        wanted.push_back(value.small());
+    }
+    return wanted;
+}
+
+// The first terms of these series modulo many primes, as the terms for the numbers in "wanted"
+vector<Num> terms_from(const PartRule &rule, const vector<ll> &wanted, ll size, const function<Series(const Field &)> &remainders,
+                       Limits &limits) {
+    static constexpr ll SPARE = 8;  // for the Field: dividing by numbers a little above the size has to work
+    const vector<BigInt> values = whole_numbers(wanted.size(), size + SPARE, remainders, limits);
+    vector<Num> terms(values.begin(), values.end());
+    if (rule.empty)
+        for (size_t i = 0; i < wanted.size(); i++)
+            if (wanted[i] == 0) terms[i] = *rule.empty;
+    return terms;
+}
+
+// All terms at once if n only says how large the parts can be, see PartRule::bound
+optional<vector<Num>> terms_with_bound(const PartRule &rule, const FindSequence &find, ll first, ll last, Limits &limits) {
+    if (rule.composition || rule.count_rule != Count::Any || !rule.with.empty() || !rule.least.empty() ||
+        !rule.greatest.empty() || rule.coprime || rule.common_factor)
+        return nullopt;
+    const auto bound = rule.bound();
+    if (!bound) return nullopt;
+    const vector<ll> wanted = numbers_to_partition(rule, first, last, limits);
+    const ll size = *max_element(wanted.begin(), wanted.end()) + 1;
+    const auto most = largest_parts(*bound, first, last, size - 1, limits);
+    if (!most) return nullopt;
+    const Calculation calculation(bound->base, first, size - 1, find, limits);
+    if (calculation.impossible) return nullopt;
+    return terms_from(rule, wanted, size,
+                      [&](const Field &f) { return Ways(f, calculation).with_bounds(size, wanted, *most); }, limits);
+}
+
 // The terms from first to last
 vector<Num> terms_by_rule(const PartRule &rule, const FindSequence &find, ll first, ll last, Limits &limits) {
     if (last < first) return {};
     if (rule.each_term_alone() && first < last) {
+        if (const auto terms = terms_with_bound(rule, find, first, last, limits)) return *terms;
         vector<Num> terms;
         for (ll n = first; n <= last; n++) terms.push_back(terms_by_rule(rule, find, n, n, limits)[0]);
         return terms;
     }
-    vector<ll> wanted;
-    for (ll n = first; n <= last; n++) {
-        const Num value = partitioned(rule, n, limits);
-        if (value > Num(rule.of.empty() ? MOST : MOST_AT_POSITIONS)) throw EvalError(Failure::TooLarge, "the number to partition is too large");
-        wanted.push_back(value.small());
-    }
+    const vector<ll> wanted = numbers_to_partition(rule, first, last, limits);
     const ll size = *max_element(wanted.begin(), wanted.end()) + 1;
     if (rule.is_plain()) {  // quicker with Euler's recurrence
         const vector<Num> all = all_partitions(size - 1, limits);
@@ -497,19 +581,13 @@ vector<Num> terms_by_rule(const PartRule &rule, const FindSequence &find, ll fir
         return terms;
     }
     const Calculation calculation(rule, first, size - 1, find, limits);
-    static constexpr ll SPARE = 8;  // for the Field: dividing by numbers a little above the size has to work
     const auto remainders = [&](const Field &f) {
         const Series all = Ways(f, calculation).result(size);
         Series found;
         for (ll m : wanted) found.push_back(all.at(m));
         return found;
     };
-    const vector<BigInt> values = whole_numbers(wanted.size(), size + SPARE, remainders, limits);
-    vector<Num> terms(values.begin(), values.end());
-    if (rule.empty)
-        for (size_t i = 0; i < wanted.size(); i++)
-            if (wanted[i] == 0) terms[i] = *rule.empty;
-    return terms;
+    return terms_from(rule, wanted, size, remainders, limits);
 }
 
 string describe(const PartRule &rule, const string &text) {
@@ -565,7 +643,7 @@ NativeSequence partition_sequence(int id, ll offset, ll largest, const string &t
     sequence.largest = largest;
     sequence.compute = [=](const Num &n, Limits &limits) { return terms_by_rule(*rule, find, n.small(), n.small(), limits)[0]; };
     sequence.list = [=](ll n, Limits &limits) { return terms_by_rule(*rule, find, offset, n, limits); };
-    sequence.slow_alone = !rule->each_term_alone() && rule->of.empty();
+    sequence.slow_alone = !rule->each_term_alone() || rule->bound();  // one pass gives all terms of a list
     return sequence;
 }
 
