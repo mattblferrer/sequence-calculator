@@ -86,6 +86,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) (#84)
   - [x] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k, and others that names and programs give (7,866) (#95)
   - [x] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (APR-CL), and run `primes.py PS` again: A004051 and 304 of the 412 searches with the status `unproven` became Native. The other 108 need too much work for a proof, and stay Unproven (#103)
+  - [x] **P9.6.6** `PS`: forms that `primes.py` couldn't read, such as those with multifactorials, and the programs of entries (2,617) (#112)
 - **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
   - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows) (#97)
@@ -144,4 +145,5 @@ A step with open subtasks is here without a box.
 - [x] **P11.22** Fast paths for `digit` `map` (64-bit operations without allocations, and the last digit of n! without n!, in `src/native/digit_table.cpp`), conversions between bases in blocks, and SIMD-NTT for convolutions, their inverse, and the binomial and boustrophedon transforms in `src/native/transforms.cpp` (#107)
 - [x] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse` and `compose`, in `src/native/modular_series.cpp`, and a faster search for the terms that aren't 0 (#109)
 - [x] **P11.24** Lists for compiled-in sequences that have none, starting with the 73 slowest (#116)
+- [x] **P11.25** One table of primes for all calculations, in `src/native/primes.cpp` (#117)
 - [x] **P11.26** Terms of other sequences in formulas: a list as soon as it is clearly quicker than the terms alone, in `src/native/formula_memory.cpp` (#119)

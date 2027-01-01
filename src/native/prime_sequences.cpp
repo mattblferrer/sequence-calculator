@@ -45,7 +45,7 @@ Num primes_below_square(const Num &n, Limits &limits) {
 }
 
 vector<Num> all_primes_below_squares(ll n, Limits &limits) {
-    vector<ll> squares = first_primes(n, limits);
+    vector<ll> squares(first_primes(n, limits));
     for (ll &p : squares) p *= p;
     const vector<ll> counts = PrimeSieve(0, limits).counts(squares);
     return {counts.begin(), counts.end()};
@@ -119,7 +119,7 @@ vector<Num> kummer_primes(ll n, Limits &limits) {
 // norm at most sqrt(p) (Minkowski). It is 1 exactly when for each prime q < sqrt(p) that isn't inert, x^2 - p y^2 = q or -q
 // has a solution. As q < sqrt(p), x/y is then a convergent of sqrt(p) (Lagrange), and q is one of the Q in its continued
 // fraction (P + sqrt(p)) / Q, which are x^2 - p y^2 for the convergents up to the sign.
-bool has_class_number_1(ll p, const vector<ll> &primes, Limits &limits) {
+bool has_class_number_1(ll p, const Primes &primes, Limits &limits) {
     const ll root = isqrt(p);
     vector<char> is_norm((size_t)(2 * root + 2));
     ll big_p = 0, q = 1;
@@ -142,7 +142,7 @@ bool has_class_number_1(ll p, const vector<ll> &primes, Limits &limits) {
 // factorization, so p = 3 mod 4 and Q(sqrt p) has class number 1.
 vector<Num> primes_with_class_number_1(ll n, Limits &limits) {
     vector<Num> found;
-    const vector<ll> primes = primes_up_to(100000, limits);  // p stays far below 10^10
+    const Primes primes = primes_up_to(100000, limits);  // p stays far below 10^10
     PrimeSieve(3, limits).visit([&](ll p) {
         if (p % 4 == 3 && has_class_number_1(p, primes, limits)) found.push_back(p);
         return (ll)found.size() < n;

@@ -45,7 +45,6 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.5.14** `FF`: a table for sums, counts and products over the divisors of n, also with a condition (3,500) — **Standard**
   - [ ] **P9.5.15** `FF`: lexicographically earliest sequences and others where each term depends on gcds or prime factors of the ones before (500) — **Standard**
 - [ ] **P9.6** Primes with a property (PS), then numbers with a property (NS)
-  - [ ] **P9.6.6** `PS`: forms that `primes.py` can't read yet, such as those with multifactorials (3,500 names have a form, with those of P9.6.2) — **Standard**
   - [ ] **P9.6.7** `PS`: primes with a condition on their digits, such as emirps and truncated primes (3,200) — **Standard**
   - [ ] **P9.6.8** `PS`: twin primes, gaps and neighbors, and primes p where another formula in p is prime too (2,800) — **Standard**
   - [ ] **P9.6.9** `PS`: orders and primitive roots, and how a polynomial or a number field splits modulo p (800) — **Deep**
@@ -152,7 +151,6 @@ and "What takes the time of the full check".
 
 - [ ] **P11.3** Copy the new NTT to the competitive programming library, and submit it to Yosupo — **Standard**
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
-- [ ] **P11.25** One table of primes for all calculations — **Standard**
 - [ ] **P11.27** Multiplicative functions: remember primes and terms of other sequences — **Standard**
 - [ ] **P11.28** Constants: Bernoulli numbers from one reciprocal of a power series — **Deep**
 - [ ] **P11.29** Power series: 8 primes at once with AVX2, and 4 with SIMD128 — **Deep**

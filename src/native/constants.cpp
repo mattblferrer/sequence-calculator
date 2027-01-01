@@ -1005,7 +1005,7 @@ struct Memory {
     map<size_t, pair<size_t, Real>> without_k;  // {where a function starts: (where it ends, its value)}
     map<size_t, pair<ll, BigInt>> factorials;    // the last n and n!, for each place in the expression
     map<size_t, pair<ll, Real>> harmonic;        // the same for harmonic(n,s)
-    vector<ll> primes;
+    Primes primes{nullptr, 0};
 
     ll prime(ll n, Limits &limits) {
         if ((ll)primes.size() < n) primes = first_primes(2 * n + 10, limits);

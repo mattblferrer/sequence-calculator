@@ -3,6 +3,8 @@
 // What several families need: primes, factoring, and searching for the n-th number with a property. Only for use in
 // src/native. The code is in divisors.cpp (factoring), primes.cpp (primes) and number_searches.cpp (searching).
 
+#include <memory>
+
 #include "native/native.hpp"
 
 using i128 = __int128;
@@ -42,10 +44,31 @@ ll pow_mod(ll base, ll exponent, ll modulus);  // base^exponent mod m in [0, m),
 // the multiplicative order of the base mod m, if they are coprime: the least k >= 1 with base^k = 1 (mod m)
 ll order_of(ll base, ll m, Limits &limits);
 
-vector<ll> primes_up_to(ll n, Limits &limits);
+// Some primes in increasing order. They are usually part of a table that all calculations share, so copies are cheap.
+class Primes {
+public:
+    Primes(const ll *first, size_t count): first(first), count(count) {}  // of an array that always stays there
+    Primes(vector<ll> primes): own(make_shared<const vector<ll>>(std::move(primes))), first(own->data()), count(own->size()) {}
+    explicit operator vector<ll>() const { return vector<ll>(begin(), end()); }  // a copy, to change them
+
+    const ll *begin() const { return first; }
+    const ll *end() const { return first + count; }
+    size_t size() const { return count; }
+    bool empty() const { return count == 0; }
+    ll operator[](size_t i) const { return first[i]; }
+    ll back() const { return first[count - 1]; }
+    void keep_first(size_t most) { count = min(count, most); }
+
+private:
+    shared_ptr<const vector<ll>> own;  // empty if they are in the table
+    const ll *first;
+    size_t count;
+};
+
+Primes primes_up_to(ll n, Limits &limits);
 vector<ll> primes_between(ll low, ll high, Limits &limits);  // in [low, high]
 ll count_primes(ll n, Limits &limits);                       // pi(n)
-vector<ll> first_primes(ll count, Limits &limits);
+Primes first_primes(ll count, Limits &limits);
 
 // The sum of f(p) over the primes p up to n, where f(a b) = f(a) f(b) for all a and b, and total(v) = f(2) + ... + f(v).
 i128 prime_sum(ll n, i128 (*f)(ll p), i128 (*total)(ll v), Limits &limits);
@@ -101,6 +124,7 @@ NativeSequence with_steps(NativeSequence sequence, function<State(ll n, Limits &
     return sequence;
 }
 
+ll sqrt_mod(ll a, ll p);  // in multiplicative.cpp: an x with x^2 = a mod an odd prime p, if there is one
 ll inverse_mod(ll a, ll m);  // the x in [0, m) with a x = 1 mod m, if they have no common factor
 
 // Factors start, start + step, ..., "count" numbers from 1 to 10^18, with a sieve: visit(i, p, e) for each prime power p^e
