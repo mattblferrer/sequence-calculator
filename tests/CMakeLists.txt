@@ -132,6 +132,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
+add_test(NAME digit_lists_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digit_lists.py)
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)

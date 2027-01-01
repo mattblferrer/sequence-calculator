@@ -1,0 +1,138 @@
+"""Makes the lines of web/data/tables for the family DF that are expressions with lists, such as the digits of n.
+
+usage: python scripts/digit_lists.py path/to/oeisdata path/to/seqcalc path/to/check_native DF [output folder]
+       A list, such as A102677,A037371, in place of DF does only these sequences
+
+It reads the entries from the current commit of a local clone, except those of sequences that are in the C++ code or have a row
+of another kind, such as those from digits.py, so run that one first. digit_names.py turns names such as "Number of digits >= 7 in
+decimal representation of n" into an expression in the language of src/native/digit_lists.cpp, and list_programs.py does so with
+the Mathematica and PARI programs of an entry. The program fit_search (made by the native build) keeps the first expression that
+gives every known term, and says up to which n it is practical. Those are the terms in the entry and in the b-file, so run
+fetch_bfiles.py for the family first. check_native then checks the rows again. Other sequences in an expression have to be native,
+and those that get a row in one round can be used in the next one.
+
+With another output folder, it is a trial: the tables are copied there first if it is empty.
+
+Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
+  102.csv  sequence,offset,kind,status,coefficients,first_terms,formula
+           A102677,0,list,,1000000000000000,,"count(x->x>6,digits(n,10))"
+           the largest n, the terms before the expression holds, and the expression
+"""
+
+import csv
+import re
+import shutil
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import digit_names
+import families
+import list_programs
+from digits import compiled_native
+from formulas import known_terms
+from import_oeis import entries_at_head, read_entry
+from power_series import run_or_reuse
+from recurrences import OUTPUT, csv_line, write_table
+from search_tables import check
+
+AT_ONCE = 400       # sequences for one call of fit_search
+MOST_WAYS = 6       # expressions that are tried for one sequence
+LONG_LIST = 12000   # terms of a b-file that fit_search looks at. check_native looks at all
+ROUNDS = 3
+SEQUENCE = re.compile(r"\bA(\d{6})\(")
+
+# What the OEIS only conjectures, or says that it isn't sure of. An expression that searches for the terms isn't about that, but
+# one that takes a formula from there would be, so these are left out.
+UNSURE = re.compile(r"\b(?:conjectured|apparently|it appears|probably|presumably)\b", re.I)
+
+
+def has_other_rows(folder):
+    """The sequences with a row of another kind"""
+    found = set()
+    for path in sorted(folder.glob("*.csv")):
+        with path.open(encoding="utf-8", newline="") as file:
+            found.update(int(row["sequence"][1:]) for row in csv.DictReader(file) if row["kind"] != "list")
+    return found
+
+
+def ways(id, text):
+    """The expressions for an entry, as first terms and text"""
+    entry = read_entry(text)
+    if UNSURE.search(entry["name"]):
+        return []
+    start = int(entry["terms"].split(",")[0])
+    found = digit_names.suggestions(entry["name"], entry["offset"], start)
+    for first, expression in list_programs.suggestions(text, entry["offset"], start):
+        found.append((first, expression))
+    texts = [f"{' '.join(map(str, first))}|{expression}" for first, expression in found]
+    return [text for text in dict.fromkeys(texts) if f"A{id:06}(" not in text][:MOST_WAYS]
+
+
+def fit(tool, folder, questions):
+    """{id: (largest n, first terms, expression)}, and {id: why there is none}"""
+    found, reasons = {}, {}
+    # What is kept for the next run doesn't know if the tables have changed
+    for has_sequences in (False, True):
+        group = [question for question in questions if any(SEQUENCE.search(way) for way in question[3]) == has_sequences]
+        for start in range(0, len(group), AT_ONCE):
+            lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms[:LONG_LIST])), *texts]) + "\n"
+                            for id, offset, terms, texts in group[start:start + AT_ONCE])
+            for line in run_or_reuse([str(tool), str(folder), "list"], lines, not has_sequences and len(group) > AT_ONCE).splitlines():
+                name, result, *answer = line.split("\t")
+                if result == "fits":
+                    found[int(name[1:])] = (answer[1], *answer[2].split("|"))
+                else:
+                    reasons[int(name[1:])] = answer
+            print(f"{min(start + AT_ONCE, len(group)):,} of {len(group):,} tried, {len(found):,} fit", flush=True)
+    return found, reasons
+
+
+def main():
+    if len(sys.argv) not in (5, 6):
+        sys.exit(__doc__)
+    sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
+    sys.setrecursionlimit(5000)
+    oeisdata, seqcalc, check_native = Path(sys.argv[1]), *(Path(name).resolve() for name in sys.argv[2:4])
+    output = Path(sys.argv[5]) if len(sys.argv) == 6 else OUTPUT
+    if output != OUTPUT and not any(output.glob("tables/*.csv")):
+        shutil.copytree(OUTPUT, output / "tables", dirs_exist_ok=True)
+    tables = output if output == OUTPUT else output / "tables"
+    chosen = {id for id, row in families.read_ledger().items() if row.family == "digit-functions"}
+    if sys.argv[4] != "DF":
+        chosen &= {int(name[1:]) for name in sys.argv[4].split(",")}
+    chosen -= compiled_native(seqcalc) | has_other_rows(tables)
+
+    entries = entries_at_head(oeisdata, sorted({f"seq/A{id // 1000:03}" for id in chosen}))
+    questions = [(id, *known_terms(id, text), texts) for id, text in sorted(entries)
+                 if id in chosen and "terms" in read_entry(text) and (texts := ways(id, text))]
+    offsets = {id: offset for id, offset, _, _ in questions}
+    published = {id: offset + len(terms) - 1 for id, offset, terms, _ in questions}  # the last n
+    print(f"{len(questions):,} of {len(chosen):,} sequences have an expression", flush=True)
+    rows, reasons = {}, {}
+    write_table(tables, [], stays=lambda row: int(row["sequence"][1:]) not in chosen)
+    for _ in range(ROUNDS):
+        asked = [question for question in questions if question[0] not in rows
+                 and (question[0] not in reasons or any(reason.startswith("needs A") for reason in reasons[question[0]]))]
+        found, why = fit(seqcalc.with_name("fit_search" + seqcalc.suffix), tables.parent, asked)
+        reasons.update(why)
+        new = {id: csv_line([f"A{id:06}", offsets[id], "list", "", max(int(largest), published[id]), first, text]) for id, (largest, first, text) in found.items()}
+        write_table(tables, sorted({**rows, **new}.items()), stays=lambda row: int(row["sequence"][1:]) not in chosen)
+        passed, wrong = check(str(check_native), tables.parent, sorted(new), seconds=20)
+        reasons.update({id: ["check_native: " + wrong.get(id, "no result")] for id in new.keys() - passed})
+        rows.update({id: line for id, line in new.items() if id in passed})
+        write_table(tables, sorted(rows.items()), stays=lambda row: int(row["sequence"][1:]) not in chosen)
+        print(f"{len(rows):,} rows", flush=True)
+        if not passed:
+            break
+    print(f"{len(rows):,} sequences, {sum(map(len, rows.values())):,} bytes")
+    by_reason = defaultdict(list)
+    for id in sorted(reasons.keys() - rows.keys()):
+        reason = reasons[id][0] if reasons[id] else "no answer"
+        by_reason[re.sub(r"at n = -?\d+", "", reason)[:80]].append(f"A{id:06}")
+    for reason, names in sorted(by_reason.items(), key=lambda item: -len(item[1]))[:60]:
+        print(f"  {reason}: {len(names)}, such as {' '.join(names[:8])}")
+
+
+if __name__ == "__main__":
+    main()
