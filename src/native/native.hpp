@@ -156,9 +156,11 @@ NativeSequence read_triangle(const TableRow &row, const FindSequence &find = fin
 NativeSequence triangle_sequence(const string &layout, const string &formula, ll offset, const vector<Num> &first = {},
                                  const FindSequence &find = find_native);
 
-// partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3"
-NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule);
-NativeSequence read_partition(const TableRow &row);
+// partitions.cpp, the family PT: partitions and compositions with a rule for their parts, such as "parts=k^2;count<=3".
+// part_rules.hpp has the language. find: for the sequences whose terms are the parts, as in "parts=A000045"
+NativeSequence partition_sequence(int id, ll offset, ll largest, const string &rule,
+                                  const FindSequence &find = find_native);
+NativeSequence read_partition(const TableRow &row, const FindSequence &find = find_native);
 
 // walks.cpp, the family WL: walks on a lattice with a given set of steps, such as "steps=1 0 -1;region=x>=0;end=x=0"
 NativeSequence read_walk(const TableRow &row);

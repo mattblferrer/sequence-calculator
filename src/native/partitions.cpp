@@ -5,141 +5,30 @@
 //     parts=1 mod 2;each=1                partitions into distinct odd parts
 //     parts=all;kinds=2,2,1               two kinds of 1 and of 2, one kind of the other parts
 //     order=composition;count=3;gcd=1     compositions into 3 parts without a common factor
+//     parts=A000045;times=m<>1            partitions into Fibonacci numbers, each used 0, 2, 3, 4, ... times
 //
-// and the rows of PT-1 are rules for it, in partition_table() below. The same rules can be rows of web/data/tables, with
-// the kind "partition": see read_partition. What each part of a rule means:
-//
-//     parts=    all; primes; k^E (the E-th powers of k >= 1); B^k (1, B, B^2, ...); "r1,r2 mod m" (the parts that leave
-//               these remainders); or a list of numbers. A number that is twice in the list comes in two kinds
-//     kinds=    how many kinds of the parts 1, 2, 3, ... there are; the last number holds for all larger parts
-//     each=     how often a part, of one kind, can be used: 1 for distinct parts. Without it, as often as it fits
-//     count=    exactly this many parts, or count<= at most this many
-//     order=    partition (the default), or composition, where the order of the parts matters
-//     gcd=1     only those whose parts have no common factor, from the others by Moebius inversion. Only for all parts
+// and the rows of PT-1 are rules for it, in partition_table() in partition_sequences.cpp. Those that partition_rules.py
+// reads from names in the OEIS are rows of web/data/tables, with the kind "partition". The language is in part_rules.hpp.
 //
 // How it calculates:
 //   - A finite set of parts without a count has a fraction of two polynomials as its generating function, such as
 //     1/((1-x)(1-x^5)...). So its terms follow a linear recurrence, and a term far away needs no others.
-//   - Everything else is a power series modulo many primes. Without a count, the product over the parts is exp of a sum,
-//     as in the Euler transform; with one, there is a table of the number of ways with j parts, for each j.
+//   - Everything else is a power series modulo many primes. Without a count, it is the product over the parts: exp of a sum
+//     as in the Euler transform, or one part after the other if there are few. An even or odd number of parts comes from
+//     that product with a factor -1 for each part. For other counts, there is a table of the number of ways with j parts,
+//     for each j, and compositions are powers of the series of the parts.
+//   - Parts that have to be there: all partitions, minus those without this part (inclusion and exclusion).
+//   - A rule for the least part: go from the largest part to the smallest, and add up those that end at the right ones.
+//   - Parts without a common factor: Moebius inversion over the common factor.
 
-#include <sstream>
+#include <regex>
 
 #include "native/generating_functions.hpp"
-#include "native/tools.hpp"
+#include "native/part_rules.hpp"
 
 namespace {
 
-struct PartRule {
-    string parts = "all";
-    vector<ll> kinds;           // of the parts 1, 2, 3, ...; empty for one kind each
-    ll each = 0;                // 0 for any number
-    ll count = 0;               // 0 for no rule about the number of parts
-    bool at_most = false;       // count is the most, not the exact number
-    bool composition = false;
-    bool coprime = false;       // gcd=1
-
-    // a list of numbers, so a finite set
-    optional<vector<ll>> listed() const {
-        if (parts.find_first_not_of("0123456789,") != string::npos) return nullopt;
-        vector<ll> list;
-        istringstream items(parts);
-        for (string item; getline(items, item, ',');) list.push_back(stoll(item));
-        return list;
-    }
-};
-
-ll read_number(const string &text) {
-    size_t used = 0;
-    const ll value = text.empty() ? -1 : stoll(text, &used);
-    if (used != text.size() || value < 0) throw runtime_error("not a number: " + text);
-    return value;
-}
-
-PartRule read_rule(const string &text) {
-    PartRule rule;
-    istringstream items(text);
-    for (string item; getline(items, item, ';');) {
-        const size_t sign = item.find_first_of("=<");
-        if (sign == string::npos) throw runtime_error("no = in " + item);
-        const string key = item.substr(0, sign);
-        const bool at_most = item.compare(sign, 2, "<=") == 0;
-        const string value = item.substr(sign + (at_most ? 2 : 1));
-        if (at_most && key != "count") throw runtime_error("only count can have <=");
-        if (key == "parts") rule.parts = value;
-        else if (key == "kinds") {
-            istringstream numbers(value);
-            for (string number; getline(numbers, number, ',');) rule.kinds.push_back(read_number(number));
-        }
-        else if (key == "each") rule.each = read_number(value);
-        else if (key == "count") rule.count = read_number(value), rule.at_most = at_most;
-        else if (key == "order") {
-            if (value != "partition" && value != "composition") throw runtime_error("unknown order " + value);
-            rule.composition = value == "composition";
-        }
-        else if (key == "gcd") {
-            if (value != "1") throw runtime_error("gcd can only be 1");
-            rule.coprime = true;
-        }
-        else throw runtime_error("unknown part of a rule: " + key);
-    }
-    if (rule.count == 0 && rule.at_most) throw runtime_error("count<=0 leaves only the empty partition");
-    if (rule.coprime && (rule.parts != "all" || !rule.kinds.empty() || rule.each))
-        throw runtime_error("gcd=1 needs all parts, of one kind each");
-    if (rule.composition && rule.each) throw runtime_error("compositions can't limit how often a part is used");
-    if (rule.listed() && !rule.kinds.empty()) throw runtime_error("a list of parts has its kinds in the list");
-    return rule;
-}
-
-// For each part k from 1 to last: how many kinds of it there are, or 0 if it isn't a part.
-vector<ll> kinds_up_to(const PartRule &rule, ll last, Limits &limits) {
-    vector<ll> kinds(last + 1);
-    const string &parts = rule.parts;
-    if (const auto list = rule.listed()) {
-        for (ll k : *list) {
-            if (k == 0) throw runtime_error("a part can't be 0");
-            if (k <= last) kinds[k]++;
-        }
-        return kinds;
-    }
-    if (parts == "all") fill(kinds.begin() + 1, kinds.end(), 1);
-    else if (parts == "primes") {
-        for (ll p : primes_up_to(last, limits)) kinds[p] = 1;
-    }
-    else if (parts.rfind("k^", 0) == 0) {
-        const ll e = read_number(parts.substr(2));
-        if (e < 1) throw runtime_error("k^0 isn't a set of parts");
-        for (ll k = 1;; k++) {
-            i128 value = 1;
-            for (ll i = 0; i < e && value <= last; i++) value *= k;
-            if (value > last) break;
-            kinds[(ll)value] = 1;
-        }
-    }
-    else if (parts.size() > 2 && parts.compare(parts.size() - 2, 2, "^k") == 0) {
-        const ll base = read_number(parts.substr(0, parts.size() - 2));
-        if (base < 2) throw runtime_error("the base of B^k has to be at least 2");
-        for (ll value = 1; value <= last; value *= base) {
-            kinds[value] = 1;
-            if (value > last / base) break;
-        }
-    }
-    else if (const size_t mod = parts.find(" mod "); mod != string::npos) {
-        const ll m = read_number(parts.substr(mod + 5));
-        if (m < 1) throw runtime_error("mod 0");
-        istringstream remainders(parts.substr(0, mod));
-        for (string item; getline(remainders, item, ',');) {
-            const ll r = read_number(item);
-            if (r >= m) throw runtime_error("a remainder has to be below the modulus");
-            for (ll k = r ? r : m; k <= last; k += m) kinds[k] = 1;
-        }
-    }
-    else throw runtime_error("unknown set of parts: " + parts);
-    if (!rule.kinds.empty())
-        for (ll k = 1; k <= last; k++)
-            if (kinds[k]) kinds[k] = rule.kinds[min(k, (ll)rule.kinds.size()) - 1];
-    return kinds;
-}
+using Count = PartRule::Count;
 
 // ---- a finite set of parts, as a linear recurrence ----
 
@@ -191,120 +80,449 @@ Recurrence recurrence_of(const PartRule &rule, const vector<ll> &parts) {
 
 // ---- everything else, as power series modulo a prime ----
 
-// The product over the parts k of (1 + x^k + x^(2k) + ... + x^(each k))^kinds(k): log of it is the sum over k and j of
-// kinds(k) (x^(kj) - x^(k (each + 1) j)) / j.
-Series product_over_parts(const Field &f, const vector<ll> &kinds, ll each, ll size) {
-    Series sum(size);
-    for (ll k = 1; k < size; k++) {
-        if (!kinds[k]) continue;
-        const Residue c = f.from(kinds[k]);
-        for (ll j = 1; k * j < size; j++) sum[k * j] = f.add(sum[k * j], f.mul(c, f.inverse(j)));
-        if (each)
-            for (ll j = 1; k * (each + 1) * j < size; j++)
-                sum[k * (each + 1) * j] = f.sub(sum[k * (each + 1) * j], f.mul(c, f.inverse(j)));
-        f.limits.tick(size / k + 1);
-    }
-    return exp(f, sum);
-}
+// What doesn't depend on the prime, for the partitions of up to last
+struct Calculation {
+    const PartRule &rule;
+    ll n;     // the term, if the rule depends on it
+    ll last;
+    Limits &limits;
+    vector<vector<ll>> groups;  // the kinds of each part, for each set that has to have a part in the partition
+    vector<vector<ll>> times;   // times[k][m]: in how many ways the part k can be there m times. times[0] is for all k if
+                                // it doesn't depend on k
+    vector<char> by_count;      // is this number of parts allowed? Only if there is a formula for it
+    vector<char> by_end;        // can this be the least or the greatest part?
+    bool impossible = false;    // does a part above last have to be there?
 
-// ways[j][m] for partitions of m into j parts, for j up to the count
-Series with_count(const Field &f, const PartRule &rule, const vector<ll> &kinds, ll size) {
-    const ll most = rule.count;
-    vector<Series> ways(most + 1, Series(size));
-    ways[0][0] = f.one();
-    for (ll k = 1; k < size; k++)
-        for (ll kind = 0; kind < kinds[k]; kind++) {
-            f.limits.tick(most * size);
-            if (!rule.each) {  // any number: add one more k to any partition, also one that has k already
-                for (ll j = 1; j <= most; j++)
-                    for (ll m = k; m < size; m++) ways[j][m] = f.add(ways[j][m], ways[j - 1][m - k]);
-                continue;
+    Calculation(const PartRule &rule, ll n, ll last, const FindSequence &find, Limits &limits)
+        : rule(rule), n(n), last(last), limits(limits), groups(rule.kinds_up_to(n, last, find, limits)) {
+        if (!rule.times.empty()) {
+            const FormulaValue value_of = formula_in_n_and_k(rule.times)(limits);
+            static const regex K("\\bk\\b");
+            const bool each_part = regex_search(rule.times, K);
+            for (ll k = 0; k <= (each_part ? last : 0); k++) {
+                times.emplace_back();
+                if (each_part && (k == 0 || all_of(groups.begin(), groups.end(), [&](const auto &g) { return !g[k]; }))) continue;
+                for (ll m = 0; m * max(k, 1LL) <= last; m++) {
+                    limits.tick(20);
+                    const optional<Num> value = value_of(m, k);
+                    if (!value || !value->is_small()) throw EvalError(Failure::Internal, "times isn't a small whole number");
+                    times.back().push_back(value->small());
+                }
             }
-            const vector<Series> before = ways;  // t more of the part k, for t from 1 to each
-            for (ll j = 1; j <= most; j++)
-                for (ll t = 1; t <= min(rule.each, j) && t * k < size; t++)
-                    for (ll m = t * k; m < size; m++) ways[j][m] = f.add(ways[j][m], before[j - t][m - t * k]);
+            check_required(value_of);
         }
-    Series result = ways[most];
-    if (rule.at_most)
-        for (ll j = 0; j < most; j++) result = add(f, result, ways[j]);
-    return result;
-}
-
-Series compositions(const Field &f, const PartRule &rule, const vector<ll> &kinds, ll size) {
-    Series parts(size);  // the sum of kinds(k) x^k
-    for (ll k = 1; k < size; k++) parts[k] = f.from(kinds[k]);
-    Series one(size);
-    one[0] = f.one();
-    if (!rule.count) return divide(f, one, subtract(f, one, parts));
-    Series result = rule.at_most ? one : Series(size), power = one;
-    for (ll j = 1; j <= rule.count; j++) {
-        power = multiply(f, power, parts);
-        if (rule.at_most || j == rule.count) result = add(f, result, power);
+        if (rule.count_rule == Count::Formula) by_count = values_from(rule.count_formula, 0);
+        if (!rule.least.empty() || !rule.greatest.empty()) by_end = values_from(rule.least + rule.greatest, 1);
     }
-    return result;
-}
 
-// Moebius inversion: a(n) is the sum of mu(d) b(n / d) over the divisors d of n, because those with all parts multiples
-// of d are those of n / d, times d.
-Series without_common_factor(const Field &f, const Series &all) {
-    const ll size = (ll)all.size();
-    vector<int> mu(size, 1);
-    vector<char> composite(size);
-    for (ll p = 2; p < size; p++) {
-        if (composite[p]) continue;
-        for (ll m = p; m < size; m += p) {
-            if (m > p) composite[m] = 1;
-            mu[m] = -mu[m];
+    // A part that can't be left out, or can be in several ways, has to be in a list: among all numbers, there would be
+    // others above last
+    void check_required(const FormulaValue &value_of) {
+        static constexpr ll ENOUGH = 200;  // the numbers of a rule for one part, such as if(k=3,m>=2,1), are small
+        const auto list = rule.listed();
+        if (list) {
+            for (ll k : *list) impossible |= k > last && value_of(0, k) == Num(0);
+            return;
         }
-        for (ll m = p * p; m < size; m += p * p) mu[m] = 0;
+        for (ll k = 1; k <= max(last, ENOUGH); k++) {
+            limits.tick(20);
+            if (value_of(0, k) != Num(1)) throw EvalError(Failure::Internal, "only parts of a list can have times=0 for m=0");
+        }
     }
-    Series result(size);
-    result[0] = all[0];
-    for (ll d = 1; d < size; d++) {
-        if (!mu[d]) continue;
-        for (ll m = d, q = 1; m < size; m += d, q++)
-            result[m] = mu[d] > 0 ? f.add(result[m], all[q]) : f.sub(result[m], all[q]);
-        f.limits.tick(size / d + 1);
+
+    vector<char> values_from(const string &formula, ll first) const {
+        const FormulaValue value_of = formula_in_n_and_k(formula)(limits);
+        vector<char> result(last + 1);
+        for (ll k = first; k <= last; k++) {
+            limits.tick(20);
+            const optional<Num> value = value_of(n, k);
+            result[k] = !value || !value->is_zero();
+        }
+        return result;
     }
-    return result;
+};
+
+// Partitions and compositions modulo one prime, where "kinds" says how many kinds of each part there are
+class Ways {
+public:
+    // With a scale d, a part k here stands for the part d k, see without_common_factor
+    Ways(const Field &f, const Calculation &all, ll scale = 1): f(f), all(all), rule(all.rule), d(scale) {}
+
+    Series result(ll size) const {
+        if (all.impossible) return Series(size);
+        Series found = with_parts_there(all.groups, size);
+        if (!rule.coprime && !rule.common_factor) return found;
+        Series coprime = without_common_factor(found);
+        return rule.coprime ? coprime : subtract(f, found, coprime);
+    }
+
+private:
+    const Field &f;
+    const Calculation &all;
+    const PartRule &rule;
+    const ll d;
+    using Kinds = vector<ll>;
+
+    // Each of these sets has to have a part in the partition, and so do the parts in "with". So for each choice of them,
+    // count those without these parts, with the sign of inclusion and exclusion.
+    Series with_parts_there(const vector<Kinds> &groups, ll size) const {
+        const size_t sets = groups.size() > 1 ? groups.size() : 0, conditions = sets + rule.with.size();
+        Series sum(size);
+        if (any_of(rule.with.begin(), rule.with.end(), [&](ll k) { return k % d != 0; })) return sum;
+        for (size_t left_out = 0; left_out < (size_t)1 << conditions; left_out++) {
+            Kinds kinds(size);
+            for (size_t i = 0; i < groups.size(); i++)
+                if (!sets || !(left_out >> i & 1))
+                    for (ll k = 1; k < size; k++) kinds[k] = max(kinds[k], groups[i][k]);
+            bool odd = false;
+            for (size_t i = 0; i < conditions; i++) {
+                if (!(left_out >> i & 1)) continue;
+                odd = !odd;
+                if (i >= sets && rule.with[i - sets] / d < size) kinds[rule.with[i - sets] / d] = 0;
+            }
+            f.limits.tick(size);
+            const Series found = with_counts(kinds, size);
+            sum = odd ? subtract(f, sum, found) : add(f, sum, found);
+        }
+        return sum;
+    }
+
+    Series with_counts(const Kinds &kinds, ll size) const {
+        switch (rule.count_rule) {
+            case Count::Any: return any_count(kinds, size, false);
+            case Count::Even:
+            case Count::Odd: {
+                const Series plus = any_count(kinds, size, false), minus = any_count(kinds, size, true);
+                const Series sum = rule.count_rule == Count::Even ? add(f, plus, minus) : subtract(f, plus, minus);
+                return scale(f, sum, f.invert(f.from(2)));
+            }
+            case Count::AtLeast:
+                return subtract(f, any_count(kinds, size, false),
+                                up_to_count(kinds, size, rule.count - 1, [&](ll j) { return j < rule.count; }));
+            case Count::Exactly: return up_to_count(kinds, size, rule.count, [&](ll j) { return j == rule.count; });
+            case Count::AtMost: return up_to_count(kinds, size, rule.count, [](ll) { return true; });
+            case Count::Formula: return up_to_count(kinds, size, size - 1, [&](ll j) { return all.by_count[j] != 0; });
+        }
+        return {};
+    }
+
+    // ---- any number of parts. If signs is true, each part has a factor -1 ----
+
+    Series any_count(const Kinds &kinds, ll size, bool signs) const {
+        if (!rule.composition) return rule.least.empty() && rule.greatest.empty() ? product(kinds, size, signs)
+                                                                                  : by_end(kinds, size, signs);
+        if (rule.each) {
+            Series sum(size);
+            const vector<Series> ways = table(kinds, size, size - 1);
+            for (ll j = 0; j < (ll)ways.size(); j++) add_orders(sum, ways[j], j, signs && j % 2);
+            return sum;
+        }
+        Series one(size), parts(size);
+        one[0] = f.one();
+        for (ll k = 1; k < size; k++) parts[k] = f.from(kinds[k]);
+        return divide(f, one, signs ? add(f, one, parts) : subtract(f, one, parts));
+    }
+
+    // The ways to use one kind of the part k: weight(m) for m times, and 0 for none that are allowed
+    bool has_times() const { return !rule.times.empty(); }
+    const vector<ll> &times_of(ll k) const { return all.times[all.times.size() > 1 ? d * k : 0]; }
+
+    Residue signed_weight(ll weight, ll m, bool signs) const { return f.from(signs && m % 2 ? -weight : weight); }
+
+    // Multiplies by the series of one kind of the part k. "from" is the first place above 0 that isn't 0, or lower
+    void use_part(Series &a, ll k, bool signs) const {
+        const ll size = (ll)a.size();
+        f.limits.tick(size);
+        if (!has_times()) {
+            if (rule.each) {  // times 1 - y^(each + 1), then divided by 1 - y, for y = x^k or -x^k
+                const ll step = k * (rule.each + 1);
+                const bool plus = signs && rule.each % 2 == 0;
+                for (ll i = size - 1; i >= step; i--) a[i] = plus ? f.add(a[i], a[i - step]) : f.sub(a[i], a[i - step]);
+            }
+            for (ll i = k; i < size; i++) a[i] = signs ? f.sub(a[i], a[i - k]) : f.add(a[i], a[i - k]);
+            return;
+        }
+        const vector<ll> &times = times_of(k);
+        vector<pair<ll, Residue>> weights;
+        for (ll m = 1; m * k < size; m++)
+            if (times[m]) weights.emplace_back(m * k, signed_weight(times[m], m, signs));
+        const Residue none = f.from(times[0]);
+        f.limits.tick(size * (ll)weights.size());
+        for (ll i = size - 1; i >= 0; i--) {
+            Residue sum = f.mul(a[i], none);
+            for (const auto &[step, weight] : weights) {
+                if (step > i) break;
+                if (a[i - step]) sum = f.add(sum, f.mul(a[i - step], weight));
+            }
+            a[i] = sum;
+        }
+    }
+
+    // log of the series of one kind of the part k, as a series in x^k
+    Series log_of_part(ll k, ll length, bool signs) const {
+        Series result(length);
+        if (has_times()) {
+            for (ll m = 0; m < length; m++) result[m] = signed_weight(times_of(k)[m], m, signs);
+            return log(f, result);
+        }
+        for (ll j = 1; j < length; j++) result[j] = signs && j % 2 ? f.negative(f.inverse(j)) : f.inverse(j);
+        if (rule.each)
+            for (ll j = 1, m = rule.each + 1; j * m < length; j++) {
+                const Residue part = f.inverse(j);
+                result[j * m] = signs && j * m % 2 ? f.add(result[j * m], part) : f.sub(result[j * m], part);
+            }
+        return result;
+    }
+
+    // The product over the parts k of (1 + x^k + x^(2k) + ...)^kinds(k), or of another series for how often k is there
+    Series product(const Kinds &kinds, ll size, bool signs) const {
+        static constexpr ll FEW = 30;
+        Series result(size);
+        result[0] = f.one();
+        vector<ll> parts, required;
+        ll uses = 0;
+        for (ll k = 1; k < size; k++) {
+            if (!kinds[k]) continue;
+            const bool optional = !has_times() || times_of(k)[0] == 1;
+            (optional ? parts : required).push_back(k);
+            if (optional) uses = min(uses + kinds[k], FEW + 1);
+        }
+        if (uses <= FEW) {
+            for (ll k : parts)
+                for (ll i = 0; i < kinds[k]; i++) use_part(result, k, signs);
+        }
+        else {
+            const bool same = !has_times() || all.times.size() == 1;
+            const Series shared = same ? log_of_part(1, size, signs) : Series();
+            Series sum(size);
+            for (ll k : parts) {
+                const Residue c = f.from(kinds[k]);
+                const Series own = same ? Series() : log_of_part(k, (size - 1) / k + 1, signs);
+                const Series &part = same ? shared : own;
+                for (ll j = 1; k * j < size; j++) sum[k * j] = f.add(sum[k * j], f.mul(c, part[j]));
+                f.limits.tick(size / k + 1);
+            }
+            result = exp(f, sum);
+        }
+        ll least = 0;  // the sum of the parts that have to be there
+        for (ll k : required) {
+            if (times_of(k)[0] == 0) least += k;
+            if (least >= size) return Series(size);
+            for (ll i = 0; i < kinds[k]; i++) use_part(result, k, signs);
+        }
+        return result;
+    }
+
+    // Goes from the largest part to the smallest one. After each part that can be the least, it adds those that have it.
+    Series by_end(const Kinds &kinds, ll size, bool signs) const {
+        Series sum(size), now(size);
+        now[0] = sum[0] = f.one();  // the partition of 0 has no least part, see "empty"
+        const bool least = !rule.least.empty();
+        for (ll i = 1; i < size; i++) {
+            const ll k = least ? size - i : i;
+            if (!kinds[k]) continue;
+            const Series before = all.by_end[d * k] ? now : Series();
+            for (ll kind = 0; kind < kinds[k]; kind++) use_part(now, k, signs);
+            if (!all.by_end[d * k]) continue;
+            for (ll m = k; m < size; m++) sum[m] = f.add(sum[m], f.sub(now[m], before[m]));
+        }
+        return sum;
+    }
+
+    // ---- with a rule for the number of parts ----
+
+    // ways[j][m] for the partitions of m into j parts, for j up to "most", or fewer if more can't fit
+    vector<Series> table(const Kinds &kinds, ll size, ll most) const {
+        ll count = 0, left = size - 1;  // the most parts that fit
+        for (ll k = 1; k <= left && count < most; k++) {
+            if (!kinds[k]) continue;
+            const ll limit = rule.each ? min(left / k, f_min(kinds[k], rule.each)) : left / k;
+            count += limit;
+            left -= limit * k;
+        }
+        most = min(most, count);
+        vector<Series> ways(most + 1, Series(size));
+        ways[0][0] = f.one();
+        for (ll k = size - 1; k >= 1; k--) {  // j parts of at least k are at least j k
+            if (!kinds[k]) continue;
+            const ll highest = min(most, (size - 1) / k);
+            for (ll kind = 0; kind < kinds[k]; kind++) {
+                f.limits.tick(highest * size + 1);
+                if (!rule.each && !has_times()) {  // add one more k to any partition, also one that has k already
+                    for (ll j = 1; j <= highest; j++)
+                        for (ll m = j * k; m < size; m++) ways[j][m] = f.add(ways[j][m], ways[j - 1][m - k]);
+                    continue;
+                }
+                // t more of the part k. From the highest j down, so that those with fewer parts don't have any yet
+                for (ll j = highest; j >= 0; j--) {
+                    if (has_times() && times_of(k)[0] != 1) ways[j] = ::scale(f, ways[j], f.from(times_of(k)[0]));
+                    for (ll t = 1; t <= (rule.each ? min(rule.each, j) : j); t++) {
+                        const ll weight = has_times() ? times_of(k)[t] : 1;
+                        if (!weight) continue;
+                        const Residue factor = f.from(weight);
+                        for (ll m = j * k; m < size; m++) {
+                            const Residue more = ways[j - t][m - t * k];
+                            ways[j][m] = f.add(ways[j][m], weight == 1 ? more : f.mul(more, factor));
+                        }
+                    }
+                }
+            }
+        }
+        return ways;
+    }
+
+    static ll f_min(ll kinds, ll each) { return kinds > LLONG_MAX / each ? LLONG_MAX : kinds * each; }
+
+    // j different parts can be in j! orders
+    void add_orders(Series &sum, const Series &ways, ll j, bool minus) const {
+        const Residue orders = minus ? f.negative(f.factorial(j)) : f.factorial(j);
+        for (size_t m = 0; m < sum.size(); m++) sum[m] = f.add(sum[m], f.mul(ways[m], orders));
+    }
+
+    Series up_to_count(const Kinds &kinds, ll size, ll most, const function<bool(ll j)> &wanted) const {
+        Series sum(size);
+        if (!rule.composition || rule.each) {
+            const vector<Series> ways = table(kinds, size, most);
+            for (ll j = 0; j < (ll)ways.size(); j++) {
+                if (!wanted(j)) continue;
+                if (rule.composition) add_orders(sum, ways[j], j, false);
+                else sum = add(f, sum, ways[j]);
+            }
+            return sum;
+        }
+        Series parts(size), power(size);  // the sum of kinds(k) x^k, and its powers
+        for (ll k = 1; k < size; k++) parts[k] = f.from(kinds[k]);
+        if (rule.zeros) parts[0] = f.one();
+        power[0] = f.one();
+        if (rule.count_rule == Count::Exactly) {  // by squaring
+            for (ll left = most; left; left /= 2) {
+                if (left % 2) power = multiply(f, power, parts);
+                if (left > 1) parts = multiply(f, parts, parts);
+            }
+            return power;
+        }
+        for (ll j = 0; j <= most; j++) {
+            if (wanted(j)) sum = add(f, sum, power);
+            power = multiply(f, power, parts);
+            if (all_of(power.begin(), power.end(), [](Residue x) { return x == 0; })) break;
+        }
+        return sum;
+    }
+
+    // ---- without a common factor ----
+
+    // Those whose parts are all multiples of a number g are those of m / g with the parts k for which g k is a part, times
+    // g. So this is the sum of mu(g) times these.
+    Series without_common_factor(const Series &found) const {
+        const ll size = (ll)found.size();
+        const bool any_parts = all.groups.size() == 1 && all_of(all.groups[0].begin() + min(size, 1LL), all.groups[0].end(),
+                                                               [](ll kinds) { return kinds == 1; });
+        const bool same = any_parts && (rule.times.empty() || all.times.size() == 1) && rule.with.empty() &&
+                          rule.least.empty() && rule.greatest.empty();
+        Series sum(size);
+        sum[0] = found[0];
+        for (ll factor = 1; factor < size; factor++) {
+            ll mu = 1, rest = factor;
+            for (ll p = 2; p * p <= rest && mu; p++)
+                if (rest % p == 0) {
+                    rest /= p;
+                    mu = rest % p ? -mu : 0;
+                }
+            if (rest > 1) mu = -mu;
+            f.limits.tick(size / factor + 10);
+            if (!mu) continue;
+            const ll length = (size - 1) / factor + 1;
+            Series own;
+            if (!same && factor > 1) {
+                vector<Kinds> groups;
+                for (const Kinds &group : all.groups) {
+                    groups.emplace_back(length);
+                    for (ll k = 1; k < length; k++) groups.back()[k] = group[factor * k];
+                }
+                own = Ways(f, all, factor).with_parts_there(groups, length);
+            }
+            const Series &smaller = same || factor == 1 ? found : own;
+            for (ll q = 1; q < length; q++)
+                sum[q * factor] = mu > 0 ? f.add(sum[q * factor], smaller[q]) : f.sub(sum[q * factor], smaller[q]);
+        }
+        return sum;
+    }
+};
+
+// ---- the terms ----
+
+constexpr ll MOST = 10000000;  // for the number whose partitions are counted, if it isn't a linear recurrence
+
+Num partitioned(const PartRule &rule, const Num &n, Limits &limits) {
+    if (rule.of.empty()) return n;
+    const optional<Num> value = formula_in_n_and_k(rule.of)(limits)(n, 0);
+    if (!value || *value < Num(0)) throw EvalError(Failure::Internal, "the number to partition isn't a whole number from 0 on");
+    return *value;
 }
 
-Series rule_series(const Field &f, const PartRule &rule, ll size) {
-    const vector<ll> kinds = kinds_up_to(rule, size - 1, f.limits);
-    Series result = rule.composition ? compositions(f, rule, kinds, size)
-                    : rule.count     ? with_count(f, rule, kinds, size)
-                                     : product_over_parts(f, kinds, rule.each, size);
-    return rule.coprime ? without_common_factor(f, result) : result;
+// The terms from first to last
+vector<Num> terms_by_rule(const PartRule &rule, const FindSequence &find, ll first, ll last, Limits &limits) {
+    if (last < first) return {};
+    if (rule.each_term_alone() && first < last) {
+        vector<Num> terms;
+        for (ll n = first; n <= last; n++) terms.push_back(terms_by_rule(rule, find, n, n, limits)[0]);
+        return terms;
+    }
+    vector<ll> wanted;
+    for (ll n = first; n <= last; n++) {
+        const Num value = partitioned(rule, n, limits);
+        if (value > Num(MOST)) throw EvalError(Failure::TooLarge, "the number to partition is too large");
+        wanted.push_back(value.small());
+    }
+    const ll size = *max_element(wanted.begin(), wanted.end()) + 1;
+    const Calculation calculation(rule, first, size - 1, find, limits);
+    static constexpr ll SPARE = 8;  // for the Field: dividing by numbers a little above the size has to work
+    const auto remainders = [&](const Field &f) {
+        const Series all = Ways(f, calculation).result(size);
+        Series found;
+        for (ll m : wanted) found.push_back(all.at(m));
+        return found;
+    };
+    const vector<BigInt> values = whole_numbers(wanted.size(), size + SPARE, remainders, limits);
+    vector<Num> terms(values.begin(), values.end());
+    if (rule.empty)
+        for (size_t i = 0; i < wanted.size(); i++)
+            if (wanted[i] == 0) terms[i] = *rule.empty;
+    return terms;
 }
 
 string describe(const PartRule &rule, const string &text) {
-    const string what = rule.composition ? "compositions" : "partitions";
-    if (const auto list = rule.listed(); list && !rule.count && !rule.coprime)
-        return "Counts the " + what + " with the rule " + text +
-               ". Their generating function is a fraction of two polynomials, so the terms follow a linear recurrence "
-               "of order " + std::to_string(recurrence_of(rule, *list).coefficients.size()) +
+    const string start = string("Counts the ") + (rule.composition ? "compositions" : "partitions") + " with the rule " + text;
+    if (rule.is_fraction())
+        return start + ". Their generating function is a fraction of two polynomials, so the terms follow a linear recurrence "
+                       "of order " + std::to_string(recurrence_of(rule, *rule.listed()).coefficients.size()) +
                ", which reaches a term far away without the ones before.";
-    return "Counts the " + what + " with the rule " + text + " as a power series modulo many primes" +
-           (rule.count ? ", with a table of the number of ways for each number of parts" : ", as exp of a sum") +
-           (rule.coprime ? ", then by Moebius inversion over the divisors" : "") +
+    const bool parity = rule.count_rule == Count::Even || rule.count_rule == Count::Odd;
+    return start + " as a power series modulo many primes" +
+           (rule.count_rule == Count::Any ? rule.composition ? "" : ", the product over the parts"
+            : parity                      ? ", with and without a factor -1 for each part"
+                                          : ", with the number of ways for each number of parts") +
+           (rule.groups.size() > 1 || !rule.with.empty() ? ", by inclusion and exclusion for the parts that have to be there" : "") +
+           (rule.coprime || rule.common_factor ? ", then by Moebius inversion over the divisors" : "") +
            ", and puts the whole numbers back together.";
 }
 
 }  // namespace
 
-NativeSequence partition_sequence(int id, ll offset, ll largest, const string &text) {
-    const PartRule rule = read_rule(text);
-    Limits limits;
-    kinds_up_to(rule, 1, limits);  // refuses an unknown set of parts, or a part 0, now and not at the first term
+NativeSequence partition_sequence(int id, ll offset, ll largest, const string &text, const FindSequence &find) {
+    const auto rule = make_shared<const PartRule>(text);
+    if (const auto list = rule->listed(); list && count(list->begin(), list->end(), 0)) throw runtime_error("a part can't be 0");
     NativeSequence sequence;
-    if (const auto list = rule.listed(); list && !rule.count && !rule.coprime) {
-        const Recurrence recurrence = recurrence_of(rule, *list);
-        sequence.id = id;
-        sequence.offset = offset;
-        sequence.compute = [recurrence](const Num &n, Limits &limits) {
-            return linear_recurrence_term(recurrence.coefficients, recurrence.first, n, limits);
+    sequence.id = id;
+    sequence.offset = offset;
+    sequence.method = describe(*rule, text);
+    sequence.sources = rule->sources();
+    if (rule->is_fraction()) {
+        const Recurrence recurrence = recurrence_of(*rule, *rule->listed());
+        sequence.compute = [recurrence, rule](const Num &n, Limits &limits) {
+            return linear_recurrence_term(recurrence.coefficients, recurrence.first, partitioned(*rule, n, limits), limits);
         };
+        if (!rule->of.empty()) return sequence;
         sequence.list = [recurrence, offset](ll n, Limits &limits) {  // one term after the other
             vector<Num> all = recurrence.first;
             const size_t k = recurrence.coefficients.size();
@@ -321,22 +539,21 @@ NativeSequence partition_sequence(int id, ll offset, ll largest, const string &t
             return vector<Num>(all.begin() + offset, all.end());
         };
         sequence.list_up_to = 1000000;
+        return sequence;
     }
-    else {
-        sequence = from_generating_function(
-            {.id = id, .offset = offset, .largest = largest, .text = text,
-             .maker = [rule](const Field &f, ll size) { return rule_series(f, rule, size); }});
-    }
-    sequence.method = describe(rule, text);
+    sequence.largest = largest;
+    sequence.compute = [=](const Num &n, Limits &limits) { return terms_by_rule(*rule, find, n.small(), n.small(), limits)[0]; };
+    sequence.list = [=](ll n, Limits &limits) { return terms_by_rule(*rule, find, offset, n, limits); };
+    sequence.slow_alone = !rule->each_term_alone() && rule->of.empty();
     return sequence;
 }
 
 // A row such as A001300,0,partition,,1000000,,"parts=1,5,10,25,50": the largest n, and the rule
-NativeSequence read_partition(const TableRow &row) {
+NativeSequence read_partition(const TableRow &row, const FindSequence &find) {
     if (!row.status.empty() || !row.first_terms.empty())
         throw runtime_error("a partition rule has no status and no first terms");
     const vector<Num> numbers = read_numbers(row.coefficients);
     if (numbers.size() != 1 || !numbers[0].is_small() || numbers[0] < Num(row.offset))
         throw runtime_error("a partition rule needs its largest n");
-    return partition_sequence(0, row.offset, numbers[0].small(), row.formula);  // a recurrence needs no largest n
+    return partition_sequence(0, row.offset, numbers[0].small(), row.formula, find);  // a recurrence needs no largest n
 }
