@@ -144,6 +144,10 @@ static bool is_known(const Check &check, size_t i, const Num &computed) {
 
 static void run(const Piece &piece, mutex &lock) {
     Check &check = *piece.check;
+    {
+        lock_guard<mutex> guard(lock);
+        if (check.problem.starts_with("stopped")) return;  // it has failed already, and the other pieces can be slow too
+    }
     try {
         Limits limits(now_ms, 60000, 1000000);
         vector<Num> all;
