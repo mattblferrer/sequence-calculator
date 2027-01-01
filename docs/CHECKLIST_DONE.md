@@ -151,4 +151,5 @@ A step with open subtasks is here without a box.
 - [x] **P11.24** Lists for compiled-in sequences that have none, starting with the 73 slowest (#116)
 - [x] **P11.25** One table of primes for all calculations, in `src/native/primes.cpp` (#117)
 - [x] **P11.26** Terms of other sequences in formulas: a list as soon as it is clearly quicker than the terms alone, in `src/native/formula_memory.cpp` (#119)
+- [x] **P11.30** Full check: puts in the rows that `finish.py` saved, instead of running the steps again (D42)
 - [x] **P11.27** Multiplicative functions: remember primes and terms of other sequences, in `src/native/multiplicative_formulas.cpp` (#120)
