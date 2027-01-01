@@ -56,6 +56,9 @@ BY_HAND = {
     286330: "parts=if A008683(k)<>0;count=if(j=0,0,A008683(j)<>0)",
 }
 
+# The time limit here. check_native allows 60, but close to that, a row would pass or fail by how busy the computer is
+SECONDS = 20
+
 # The end of the b-file takes too long, and the check would wait a minute for each of these. For most, the number that is
 # partitioned grows too fast: the engine goes up to 2,000,000, and p(n) alone is quick up to about 300,000.
 TOO_SLOW = {
@@ -169,8 +172,8 @@ def main():
                      for id, rule in trial.items()}
             write_table(tables, sorted(lines.items()), stays=lambda row: int(row["sequence"][1:]) not in ids)
             lines, refused = readable(check_native, tables, lines)
-            fits, wrong = check(check_native, folder, sorted(lines), entries_only)
-            passed, wrong_later = check(check_native, folder, sorted(fits))
+            fits, wrong = check(check_native, folder, sorted(lines), entries_only, SECONDS)
+            passed, wrong_later = check(check_native, folder, sorted(fits), seconds=SECONDS)
             wrong |= refused | wrong_later
         found |= {id: lines[id] for id in passed}
         print(f"{len(passed):,} of {len(trial):,} rules give all terms, {len(fits):,} those in the entry", flush=True)
