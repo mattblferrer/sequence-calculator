@@ -70,6 +70,7 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
 vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
+ll sqrt_mod(ll a, ll p);  // in multiplicative.cpp: an x with x^2 = a mod an odd prime p, if there is one
 ll inverse_mod(ll a, ll m);  // the x in [0, m) with a x = 1 mod m, if they have no common factor
 
 // Factors start, start + step, ..., "count" numbers from 1 to 10^18, with a sieve: visit(i, p, e) for each prime power p^e
