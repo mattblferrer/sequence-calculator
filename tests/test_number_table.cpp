@@ -111,9 +111,12 @@ void test_primes() {
     // above 64 bits: exponents of Mersenne primes
     const vector<Num> exponents{2, 3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127, 521, 607};
     check("numbers 1; prime 2^k-1", exponents, "unproven");
-    const vector<Num> proven(exponents.begin(), exponents.begin() + 9);
-    check("numbers 1; prime 2^k-1", proven);
-    check_error([&] { search("numbers 1; prime 2^k-1").list(10, no_limits); }, "");  // 2^89 - 1 is above the proven range
+    check("numbers 1; prime 2^k-1", exponents);
+    // proofs wait until all conditions fit: 2^521 - 1 is prime, but 525 isn't
+    const vector<Num> before_primes{3, 7, 13, 19, 127};
+    CHECK(search("numbers 1; prime 2^k-1; prime k+4").list(5, no_limits) == before_primes);
+    // the other k up to 300, where a proof has to say that 2^89 - 1, 2^107 - 1 and 2^127 - 1 are prime
+    check_numbers("numbers 2; composite 2^k-1", 2, 300, [&](ll k) { return !count(exponents.begin(), exponents.end(), Num(k)); });
 }
 
 void test_digits() {
