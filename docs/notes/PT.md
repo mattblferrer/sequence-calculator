@@ -78,3 +78,26 @@ python scripts/partition_rules.py path\to\oeisdata build\native\seqcalc build\na
   | about 870 | only a formula with a sequence that isn't native, such as A000041(n) - A240218(n). They get easier with each pass: run the steps again |
   | about 200 | too much work to reach the end of the b-file: several nested sums, or coefficients of x^(n^2) in products that depend on n |
   | 39 | positions such as 5^n, where the engine would have to jump with a linear recurrence |
+- **Rules for the parts (P9.9.7): 1,748 are in the table,** from `partition_rules.py`, if it runs on the tables without the
+  rows of P9.9.2. At most 1,085 of them have no row from that pass, and the next full check keeps its rows for the others.
+  All of their about 7.4 million published terms match.
+  - **`oeis_partitions.py` reads names,** such as "Number of partitions of n into at most 5 distinct squarefree parts". All
+    words have to be read, because one that is left over could be a condition. About 1,870 of the 11,343 names can be.
+  - **A name can mean several rules:** whether a square can be 0, or the partition of 0 counts. The script tries these in
+    turn, first on the terms in the entry, which takes seconds, and then on the b-file. It allows 20 s instead of the 60 of
+    `check_native`, because rows close to the limit pass or fail by how busy the computer is, such as A333048.
+  - **New in the engine:** sets joined by `or`, `not`, `where` and `and`; formulas for the parts, their kinds, how often each
+    is used and how many there are; parts that are the terms of another sequence; the least or greatest part; positions such
+    as `of=n^2`; and compositions where a part can be used only some number of times.
+  - **If n only says how large the parts can be,** such as the partitions of n^2 into parts up to n, one pass over the parts
+    gives all terms of a list, because each term is ready when its last part is there.
+  - **Far numbers such as 10^n:** the partitions into powers of b take about log n steps, which also works for
+    2^(2^n). Parts up to n use the method of Bostan and Mori modulo many primes, which halves the number each time.
+- **Left out of that pass:**
+
+  | How many | What |
+  |---|---|
+  | 24 | the end of the b-file takes too long, see `TOO_SLOW` in the script. Most are partitions of n^2, 2^n or similar numbers. The formula of Hardy, Ramanujan and Rademacher would give p(n) for those |
+  | 110 | have a rule, but not all published terms. The script lists them with the reason: for most, parts that aren't native yet, such as the brilliant numbers (A114325), or a number that is too large |
+  | 13 of these | A161268 to A161280, Lucas numbers where each part is there at least m times: the published terms are 0 for n from m to 2m - 1, although n ones are such a partition, such as 1 + 1 for n = 2 in A161268. Probably mistakes in the OEIS |
+  | the other names | conditions on the whole partition (P9.9.8), set partitions (P9.9.9), sums of different kinds of numbers and totals (P9.9.10) |
