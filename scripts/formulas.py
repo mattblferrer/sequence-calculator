@@ -4,7 +4,8 @@ Mathematica programs.
 
 usage: python scripts/formulas.py path/to/oeisdata path/to/fit_formula FM-2 [output folder]
        python scripts/formulas.py path/to/oeisdata path/to/fit_formula RC [output folder]     all batches of RC
-       PT in place of RC does the partitions, after power_series.py: the row with the larger n is kept
+       PT or PW in place of RC does the partitions, or the permutations and words, after power_series.py: the row with the
+       larger n is kept
        python scripts/formulas.py --largest path/to/fit_formula [output folder]     only raises the largest n
 
 It reads the entries from the current commit of a local clone. oeis_closed_forms.py translates the formulas that they
@@ -36,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import families
+from digits import beside, compiled_native
 import oeis_closed_forms
 import oeis_mathematica
 import oeis_pari
@@ -81,7 +83,9 @@ def all_kinds(text, id, native):
 
 
 # What reads the formulas from an entry. native says if a formula can have the terms of a sequence, given its number
-FAMILIES = {"formulas": closed_forms, "recurrences": rules, "factor-functions": all_kinds, "partitions": rules}
+FAMILIES = {"formulas": closed_forms, "recurrences": rules, "factor-functions": all_kinds, "partitions": rules,
+            "permutations-words": all_kinds}
+SHARED = ("partitions", "permutations-words")  # power_series.py makes rows for these families too
 
 
 def rows_for(tool, entries, read=closed_forms, native=lambda id: False):
@@ -147,12 +151,14 @@ def main():
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
     if family not in FAMILIES:
-        sys.exit("only FM, RC, FF and PT are supported by formulas.py")
+        sys.exit("only FM, RC, FF, PT and PW are supported by formulas.py")
     ledger = families.read_ledger()
     in_tables = {int(row["sequence"][1:]) for path in sorted(OUTPUT.glob("*.csv"))
                  for row in csv.DictReader(path.open(encoding="utf-8"))}
     # Keep compiled-in sequences (native in the ledger and not in web/data/tables/) out of the tables
     compiled_in = {id for id, row in ledger.items() if row.status == "native" and id not in in_tables}
+    if family == "permutations-words":  # the ledger doesn't have those yet that no full check has seen
+        compiled_in |= compiled_native(beside(sys.argv[2], "seqcalc"))
     wanted = lambda row: row.family == family and batch in (None, row.batch)
     ids = {id for id, row in ledger.items() if wanted(row) and id not in compiled_in}
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
@@ -161,7 +167,7 @@ def main():
     lines, left_out = rows_for(sys.argv[2], entries, FAMILIES[family], compiled_in.__contains__)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
-    if family == "partitions":
+    if family in SHARED:
         written = set(write_better(output, lines, ids, "formula"))
         print(f"{len(lines) - len(written)} more get further with another row")
         lines = [(id, line) for id, line in lines if id in written]

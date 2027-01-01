@@ -1,5 +1,49 @@
 # Permutations and words (PW)
 
+## Commands
+
+For the whole family at once, in this order. `formulas.py` takes 20 minutes, and the others less than 10:
+
+```powershell
+python scripts/fetch_bfiles.py path\to\oeisdata PW
+python scripts/power_series.py path\to\oeisdata build\native\fit_series PW
+python scripts/formulas.py path\to\oeisdata build\native\fit_formula PW
+python scripts/words.py path\to\oeisdata build\native\seqcalc build\native\check_native
+python scripts/transforms.py path\to\oeisdata build\native\fit_formula PW
+```
+
+## Notes
+
+- **P9.10.2: 1,865 more are native,** as rows of the tables. All their published terms match, in the entries and b-files. About
+  1,300 of them count or list words and strings. The others count permutations (430) and subsets (130), which the scripts could
+  read as well, so P9.10.5 to P9.10.7 have less left.
+  - **1,000 have a rule from their name,** with `scripts/words.py`. The comment at the top of each file explains its rules:
+    - `words.cpp`, 170: how often blocks are in a word, such as "equal numbers of 000 and 001 substrings".
+    - `substitutions.cpp`, 250: infinite words that come from replacing letters or blocks. Some block rules have several
+      limits by turns, so their rules say with more letters which one is meant.
+    - `number_strings.cpp`, 410: strings with a given sum such as i^2 x(i), trace and subtrace, restricted growth, inversion
+      sequences without some consecutive patterns, and ascent sequences.
+    - `word_collections.cpp`, 170: sets and multisets of words, and words where the letters have to come in an order.
+  - **The others** have a generating function, a formula or a transform in their entry, which the scripts of the other
+    families can read.
+  - Sequences that are in the C++ code stay out of the tables. The scripts ask `seqcalc` for them, because the ledger doesn't
+    have PW-1 before the next full check.
+- **What some names mean.** The published terms and the examples confirm these:
+  - A184442 to A184447 say "sum i*x(i)^2 equal to n*9" (or 16 and so on, the square of the length). They count those where the sum
+    is 3 n^2, the length times n^2.
+  - A240608 to A240617: the condition on a new letter is about the word before it, without that letter.
+- **Left out of P9.10.2:**
+
+  | Sequences | Why |
+  |---|---|
+  | 40 in `TOO_SLOW` in `scripts/words.py`, such as A164147 and A213291 | the rule is right as far as it gets, but the b-file goes too far for it: to n = 3,327 for A164147 |
+  | A106702 and A131803 | the words of the rule in the name aren't the published ones |
+  | A317198 | has -1 as a letter |
+  | A264916 | n-ascent sequences need another calculation for each n |
+  | 1,060 other names, such as squarefree words, tag systems, lists of words, ballot sequences by a statistic, and strings of primes or digits | less than about 10 have the same pattern, or only searches are known. They are for P9.10.8 |
+
+- **Direct calculations:** `tests/test_word_strings.cpp` (13 parts) compares the rules in the three new files with all strings, words
+  and collections, and long ballot sequences with the hook length formula.
 - **PW-1: 89 of the 100 are native,** 88 of them new. All published terms of the 88 match, in their entries and b-files. Where
   they are:
   - **Permutations with a given number of hits, `permutation_counts.cpp`, 19:** neighbors that differ by 1 (A000130, A000349,
@@ -20,8 +64,8 @@
   - **A002809,** with Landau's function in `partition_counts.cpp`.
 - **The engine for the other batches, `words.cpp`.** A rule such as `letters=0..1;length=n;where=count(001)=count(010)`,
   `steps=n;where=count(uuu)+count(ddd)=0` or `moves=-2..1;length=n` says which words or permutations to count. The comment
-  at the top of the file explains all parts. The same rules can be rows of `web/data/tables` with the kind `word`, but none
-  are yet.
+  at the top of the file explains all parts. The same rules can be rows of `web/data/tables` with the kind `word`, and since
+  P9.10.2 about 1,000 are.
   - It adds one letter at a time. A state is the end of the word, as far as it can begin a block, and the difference of both
     sides of each comparison. If that only grows, everything above 0 is one state.
   - Permutations by their steps also need the rank of the last number, and those by displacement which numbers near i are taken.

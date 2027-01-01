@@ -1,13 +1,64 @@
 // Tests for what several files in src/native/ use for primes: is_prime, the products without divisions, the sieve, and the
 // tests for large primes.
 
+#include <atomic>
 #include <set>
+#include <thread>
 
 #include "native/prime_sieve.hpp"
 #include "native/tools.hpp"
 #include "native_checks.hpp"
 
 namespace {
+
+vector<ll> separate_sieve(ll n, Limits &limits) {  // with the cost that primes_up_to has to count
+    vector<char> composite((size_t)n + 1);
+    vector<ll> primes;
+    for (ll i = 2; i <= n; i++) {
+        if (composite[(size_t)i]) continue;
+        primes.push_back(i);
+        if (i * i > n) continue;
+        limits.tick(n / i);
+        for (ll j = i * i; j <= n; j += i) composite[(size_t)j] = 1;
+    }
+    return primes;
+}
+
+bool equal_primes(const Primes &found, const vector<ll> &primes) {
+    return equal(found.begin(), found.end(), primes.begin(), primes.end());
+}
+
+// This has to run before the other tests, because they fill the table of primes.
+void test_prime_table() {
+    const ll largest = 1 << 24;  // of the table
+    const vector<ll> all = separate_sieve(largest + 1000, no_limits);
+    auto up_to = [&](ll n) { return vector<ll>(all.begin(), upper_bound(all.begin(), all.end(), n)); };
+    const Primes early = primes_up_to(6000, no_limits);
+#ifndef __EMSCRIPTEN__  // the web build has no threads
+    atomic<int> wrong = 0;
+    vector<thread> threads;
+    for (int t = 0; t < 8; t++)
+        threads.emplace_back([&, t] {
+            Limits limits;
+            for (ll n = 3000 + 777 * t; n < 3000000; n += n / 5 + t) wrong += !equal_primes(primes_up_to(n, limits), up_to(n));
+        });
+    for (thread &t : threads) t.join();
+    CHECK_EQUAL(wrong.load(), 0);
+#endif
+    for (ll n : {0LL, 1LL, 2LL, 3LL, 4LL, 8LL, 9LL, 4096LL, 4999LL, 5000LL, 5003LL, 131072LL, 1000003LL, largest - 3, largest,
+                 largest + 1, largest + 1000, 100LL}) {
+        Limits expected, first, second;  // the work doesn't depend on what ran before
+        const vector<ll> primes = separate_sieve(n, expected);
+        CHECK(equal_primes(primes_up_to(n, first), primes) && equal_primes(primes_up_to(n, second), primes));
+        CHECK_EQUAL(first.work(), expected.work());
+        CHECK_EQUAL(second.work(), expected.work());
+    }
+    CHECK(equal_primes(early, up_to(6000)));  // what was given out before the table grew stays right
+    for (ll count : {0LL, 1LL, 2LL, 6LL, 1000LL, 1000000LL})
+        CHECK(equal_primes(first_primes(count, no_limits), vector<ll>(all.begin(), all.begin() + count)));
+    const Primes large = primes_up_to(largest + 1, no_limits);  // not from the table, so it has to own them
+    CHECK(equal_primes(Primes(large), up_to(largest + 1)));
+}
 
 void test_small_primes() {
     for (ll n = 0; n <= 200000; n++)
@@ -149,6 +200,7 @@ void test_primes_with_factors() {
 }  // namespace
 
 int main() {
+    test_prime_table();
     test_small_primes();
     test_factorize();
     test_odd_modulus();

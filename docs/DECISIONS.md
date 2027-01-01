@@ -46,6 +46,7 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 | D38 | How are the rules in `AGENTS.md` enforced? | **By scripts where they can be**, chosen by the developer, because an AI tool can weigh them against its other instructions. `scripts/ready.py` keeps a pull request a draft if its branch has a generated name, if its text or commits say that an AI tool made it, or if its row in `docs/ai_use/` is missing. #75 is the last one that may have any branch name. |
 | D39 | What if the b-file of A003102 is wrong? | **Use the definition**, chosen by the developer, as in D24. a(n) is the largest number divisible by all numbers below its n-th root. For n = 41 and 48, the calculator has larger numbers than the b-file that are also divisible by all of those. Another program, which goes through every possible root, gives the same terms as the calculator for all 50 n. The other 48 terms of the b-file match, and so do all in the entry. |
 | D40 | What if the b-files of A318749 and A319786 are wrong? | **Use the names**, chosen by the developer for now, as in D24. They count the factorizations of n where no two factors are coprime. The b-files, and the PARI programs that made them, only count those where all factors have a common divisor. So they miss some such as 900 = 6 * 10 * 15, and 21 of 10,000 terms and 25 of 11,520 are too small, from n = 900 on. The Mathematica programs in the entries follow the names. Another program gives the same terms as the calculator, and those in the entries are right. |
+| D41 | What if the b-files of A087870, A144255, A225625 and A225626 are wrong? | **Use the names**, chosen by the developer, as in D24. The b-file of A087870 misses 855821 = 925^2 + 14^2 and many later primes, so 1,563 of its 10,000 terms are wrong, from n = 8438 on. That of A144255 misses 1181709377 = 27073 * 43649 and 9 later semiprimes, so 1,333 of 10,000 are, from n = 8668 on. Those of A225625 and A225626 take floor(log(p)) as 16 for some primes p just below e^16, where it is 15, so 1,794 of 5,000 are in both, from n = 3207 on. Another program gives the same terms as the calculator, and those in the entries are right. |
 
 ## Changes
 
@@ -79,3 +80,4 @@ The design they lead to is in [PLAN.md](PLAN.md). Smaller decisions made while b
 - **2026-12-31, D39:** added.
 - **2027-01-01, D40:** added.
 - **2027-01-01, D36:** finished items moved to [CHECKLIST_DONE.md](CHECKLIST_DONE.md), and open ones are one short line, because the checklist was hard to read and took many tokens.
+- **2027-01-01, D41:** added.
