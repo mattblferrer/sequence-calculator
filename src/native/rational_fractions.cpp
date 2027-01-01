@@ -8,6 +8,7 @@
 #include <numeric>
 #include <set>
 
+#include "native/bernoulli_numbers.hpp"
 #include "native/constants.hpp"
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
@@ -148,24 +149,15 @@ static Ratio mean_of_divisors(ll n, Limits &limits) {  // n tau(n) / sigma(n)
     return {(divisor_count(n, limits) * n).to_big(), divisor_sum(n, limits).to_big()};
 }
 
-// The absolute values of the Bernoulli numbers B(0), B(step), B(2 step), ... from the tangent numbers T(k):
-// |B(2k)| = 2k T(k) / (4^k (4^k - 1)). See Brent and Harvey, "Fast computation of Bernoulli, tangent and secant numbers", 2011.
+// The absolute values of the Bernoulli numbers B(0), B(step), B(2 step), ...
 static MakeSource bernoulli(ll step) {
     return [=](ll last, Limits &limits) {
-        const ll count = last * step / 2;
-        vector<BigInt> tangent(count + 1, 1);
-        for (ll k = 2; k <= count; k++) tangent[k] = tangent[k - 1] * (k - 1);
-        for (ll k = 2; k <= count; k++)
-            for (ll j = k; j <= count; j++) {
-                limits.tick(2 * (ll)tangent[j].a.size());
-                tangent[j] = tangent[j - 1] * (j - k) + tangent[j] * (j - k + 2);
-            }
+        const EvenBernoulliNumbers even = even_bernoulli_numbers(last * step / 2, limits);
         return [=](ll n, Limits &limits) -> Ratio {
-            const ll index = n * step, k = index / 2;
-            if (index < 2) return {1, index + 1};
+            const ll index = n * step;
+            if (index == 1) return {1, 2};
             if (index % 2) return {0};
-            const BigInt power = big_pow(4, k, limits);
-            return {tangent[k] * index, big_mul(power, power - BigInt(1), limits)};
+            return {even.numerators[index / 2].abs_val(), product_of(even.denominators[index / 2], limits)};
         };
     };
 }
