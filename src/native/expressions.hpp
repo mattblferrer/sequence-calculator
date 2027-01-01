@@ -18,6 +18,7 @@ using Indices = array<Num, 11>;       // what each of them is
 
 // The printable characters are all taken
 static constexpr char ANY_FACTORS = 1, STRICT_FACTORS = 2, ORDERED_FACTORS = 3, FITTING_FACTORS = 4, DIVISOR_SETS = 5, DIVISOR_SUMS = 6;
+static constexpr char PROGRAM = 7;  // for an EntryFormula that isn't a formula but a program
 
 struct Node {
     // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, 'a' a term of a sequence, the kind of a
