@@ -181,7 +181,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.9.20** `GT`: tilings, and ways to place pieces on a board (600) — **Deep**
   - [ ] **P9.9.21** `GT`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
-  - [ ] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) (#110)
   - [ ] **P9.10.2** `PW`: words and strings with a condition on their letters or substrings (2,000) — **Standard**
   - [ ] **P9.10.3** `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.10.4** `CT`: what the scripts for power series and formulas can read (9,400 entries state a generating function or a formula) — **Standard**
