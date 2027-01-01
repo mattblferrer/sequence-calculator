@@ -202,6 +202,68 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
   functions".
 
+Measured again for P11.24 to P11.29 on 2027-01-01, on `main` with P11.22 and P11.23 (#107 and #109), on 4 cores with AVX2.
+The sample has 2,000 formulas, and up to 400 sequences of every other kind: 5,741 in total. The prototypes of P11.25 to
+P11.27 ran on the same sample, and every term still matched.
+
+- **A few sequences take most of the time.** The slowest 1% take about 70% of the processor time of `check_native`, and the
+  slowest 5% about 91%. The median is 0.1 to 5 ms for every kind. So the shares are rough: power series 31%, formulas 29%
+  (give or take half of that), constants 20%, compiled-in sequences 7%, and everything else less than 5% each.
+- **Compiled-in sequences without a list** (P11.24): 1,243 have none, so a range calculates each term alone. Estimated from
+  five terms of each, 0..1000, or up to the largest n if that is smaller, takes more than 10 seconds for 41 of them, and 1
+  to 10 seconds for 32. The engine for power series already gives the same terms: 0..1000 takes 0.04 instead of 15.1
+  seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
+  A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
+  seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+- **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
+  sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
+  WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
+  `limits.work()` must still count as if the table was new, because it must not depend on what ran before.
+- **Terms of other sequences in formulas** (P11.26): `OtherTerms` makes a list after more than 8 terms, but only if it was
+  asked for at least 1/32 of the index, or after more than 2 if `slow_alone` is set. That isn't set for 48 compiled-in
+  sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
+  took a certain amount of work, and allows it twice that work. Checking A064741, which needs the EKG sequence A064413, took
+  0.3 instead of 76 seconds. But A250474 from 5000 to 5200 took 6.6 instead of 4.6, because it tried lists in vain.
+- **Multiplicative functions** (P11.27): `primes_with` goes through all primes again for each one, and `term` calculates
+  each term of another sequence alone. With both remembered, checking A389081 takes 0.03 instead of 5.6 seconds, and
+  A387133 0.09 instead of 6.0.
+- **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
+  and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
+  products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
+- **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
+  9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
+- **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
+
+## What takes the time of the full check
+
+Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't the slowest part anymore.
+
+| Part | Time |
+|---|---|
+| The steps of the branches merged until then, which make rows of the tables | at least 11 hours: almost 6 for NS, 2 for TF, 1.5 for FF, over 1 for PT, and about half an hour each for PS and TR, as their pull requests say |
+| Timing up to 40,000 new sequences for the ledger | about 1 hour |
+| `check_native` | about 22 minutes for 100,840 sequences, estimated from 1,788 of them, and more for the new ones |
+| Checksums of the b-files | a few minutes |
+| The other tests | 2 minutes |
+
+- **The steps only repeat what `finish.py` did** (P11.30). It makes the rows of a branch, checks them, and undoes them. Saved
+  rows can go straight into the tables: as a test, 40,000 rows were taken out and put back in 0.7 seconds, and all files
+  were the same as before. These rows have 2.7 MB, or 0.8 MB compressed.
+- **Timing four sequences at once** (P11.31) takes 11 instead of 31 seconds for 300 of them. 298 get the same n, and in the
+  median, the times are 1% longer, with 80% of them between 1% shorter and 6% longer. That was different in the
+  measurements for P11.9, where two at once made most times 1.5 times as long, so compare them again on the computer that
+  times all of them. No script calculates with these times.
+- **Checksums** (P11.32): `fetch_bfiles.py` reads every b-file of a family again each time. That takes 42 seconds for SR and
+  67 for LR if the files aren't in memory yet, and 6 for SR if they are.
+- **The memory allocator** (P11.33): with jemalloc or mimalloc in place of the one of the system, `check_native` takes 5 to 6%
+  less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
+  new build.
+- **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
+  tables, and the full check starts many of them.
+- **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
+- **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
+  D26 say that all are checked.
+
 ## Power series modulo primes
 
 P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole

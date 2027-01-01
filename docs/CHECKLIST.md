@@ -141,12 +141,12 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.6.19** `NS`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
-  - [ ] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (about 3,600 rows expected) — **Standard**
+  - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows) (#97)
   - [ ] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (5,300) — **Standard**
   - [ ] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) — **Standard**
   - [ ] **P9.7.5** `TF`: Hermite, Euler, Bernoulli and Laguerre polynomials at a fraction, as numerators and denominators (2,800) — **Standard**
-  - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2) — **Standard**
-  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (29 percent in a trial) — **Light**
+  - [ ] **P9.7.6** `TF`: formulas with terms of other sequences that P9.7.2 couldn't read (11,700, with those of P9.7.2), and terms of others at an n above 2^63 — **Standard**
+  - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (7,538) — **Light**
   - [ ] **P9.7.8** `TF`: the last groups that share an algorithm, then the cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) (#67)
@@ -165,7 +165,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) (#98)
   - [x] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) (#100)
   - [ ] **P9.9.6** `GT`: n X k arrays with a condition on neighboring elements (15,000) — **Standard**
-  - [ ] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) — **Standard**
+  - [x] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) (#111)
   - [ ] **P9.9.8** `PT`: partitions with a condition on the whole partition, such as its mean, median or multiplicities (3,400) — **Standard**
   - [ ] **P9.9.9** `PT`: set partitions and multiset partitions (1,000) — **Standard**
   - [ ] **P9.9.10** `PT`: ways to write n as a sum of squares, primes or other numbers, and totals over all partitions (1,400) — **Standard**
@@ -292,6 +292,22 @@ Measured again after P11.13 on 100,840 native sequences (including power series 
 - [x] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions (#104)
 - [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
 - [x] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse` and `compose`, in `src/native/modular_series.cpp`, and a faster search for the terms that aren't 0 (#109)
+
+Measured again after P11.23 on a random sample of 5,741 native sequences. Most of the time now goes into work that is done again and again. The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next":
+
+- [ ] **P11.24** Lists for compiled-in sequences that have none, so that a range doesn't start again for every term, from the engine for power series where there is a generating function. Start with the 73 where 0..1000 takes more than a second, such as the Bell, Fubini and Bernoulli numbers — **Standard**
+- [ ] **P11.25** One table of primes for all calculations, in `src/native/primes.cpp`. Reading the rows of constants makes a new one for each, which is most of the time of loading the tables — **Standard**
+- [ ] **P11.26** Terms of other sequences in formulas: make a list as soon as the single terms took as long as one, in `src/native/formula_memory.cpp`, instead of after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower — **Standard**
+- [ ] **P11.27** Multiplicative functions: remember the primes of each residue class and the terms of other sequences from one prime to the next, in `src/native/multiplicative_formulas.cpp` — **Standard**
+- [ ] **P11.28** Constants with `zeta`, `L` and `stieltjes`: the Bernoulli numbers from one reciprocal of a power series, instead of the quadratic loop of `tangent_numbers` in `src/native/constants.cpp` — **Deep**
+- [ ] **P11.29** Power series: calculate modulo 8 primes at once with AVX2, and 4 with SIMD128, for the loops that still take one number at a time in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp` — **Deep**
+
+The full check. Making the rows of the tables again takes most of its time now, at least 11 hours for what was merged until 2027-01-01. The measurements are in [NOTES.md](../NOTES.md), under "What takes the time of the full check":
+
+- [ ] **P11.30** Keep the rows of the tables that a branch found: `finish.py` saves them in a file for the branch in `docs/to_finish/`, and `full_check.py` puts them into the tables, instead of running the steps again. `check_native` still compares every term. The steps that were merged without rows have to run once more, and several sessions can each do some of them. This changes how the full check works, so record it in [DECISIONS.md](DECISIONS.md) — **Standard**
+- [ ] **P11.31** Time new sequences for the ledger on all cores, in `families.py`. Do it before P11.14, which times all of them — **Light**
+- [ ] **P11.32** `fetch_bfiles.py`: remember the size and date of every b-file with the right checksum, and only read those again where one of them changed — **Light**
+- [ ] **P11.33** A faster memory allocator for `check_native`, such as jemalloc or mimalloc, if the computer has one. The build must not download it, and it must still work without one, also on Windows — **Standard**
 
 ## Later
 

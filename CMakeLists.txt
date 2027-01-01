@@ -73,6 +73,7 @@ add_library(engine STATIC
   src/native/recurrences.cpp
   src/native/combinatorics.cpp
   src/native/partitions.cpp
+  src/native/part_rules.cpp
   src/native/partition_sequences.cpp
   src/native/walks.cpp
   src/native/strip_paths.cpp
