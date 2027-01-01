@@ -10,6 +10,13 @@ python scripts/fetch_bfiles.py path\to\oeisdata DF
 python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\check_native    # writes web/data/tables/. A folder at the end makes it a trial
 ```
 
+The table of expressions with lists (`list`) comes after that. It takes about 40 minutes for the whole family, and reads the
+names, and the Mathematica and PARI programs:
+
+```powershell
+python scripts/digit_lists.py path\to\oeisdata build\native\seqcalc build\native\check_native DF    # also a list, such as A102677,A037371. A folder at the end makes it a trial
+```
+
 ## Notes
 
 - **DF-1: 93 of the 98 to do are native,** so 95 of the 100 in the batch. All 423,336 published terms match, 418,939 of
@@ -182,3 +189,24 @@ python scripts/digits.py path\to\oeisdata build\native\seqcalc build\native\chec
   - **`comp` (12):** compositions `A1(A2(n))` of compiled-in native sequences.
 - **Direct calculations** for the table evaluator are in `tests/test_digit_table.cpp` (698 checks), and parser tests are
   in `tests/test_digits.py`.
+- **Expressions with lists (P9.5.9): 4,086 sequences (`kind = "list"`, 480 KB).** Of the 14,330 to do in the family, 7,005
+  have a name or a program that the scripts can read.
+  - **The language** is in `src/native/digit_lists.cpp`, which lists its functions at the top. `count(x->x>6,digits(n,10))`
+    is a function of n, and `filter(...,from(1))` a list without an end.
+  - **`digit_names.py`** has rules for names, such as "Number of i such that d(i) < d(i-1)". **`list_programs.py`**
+    translates programs without running them, also those with loops. `fit_search` keeps the first expression that gives
+    all known terms.
+  - **Also some of P9.5.10 to P9.5.12:** the scripts read all of `DF`, so there are also digit functions of other
+    sequences, concatenations and the like among the rows. Count what is left before starting those.
+  - **The largest n** is 10^15 if a few numbers of that size take little work, and otherwise what is practical. If a
+    program only looks up to a fixed number, such as `range(1,1000)`, the row ends at the last published term.
+  - **Left out on purpose:** names that say "conjectured" or "apparently", and loops that give up after a fixed number of
+    steps, such as in A061563 (Reverse and Add), because that doesn't prove that there is no palindrome.
+  - **Memory:** lists can be too large long before the work is, so all lists together can have 5,000,000 values, and
+    lists in lists can be 1,000 deep.
+- **Why the others have no row:** about 7,300 have no readable name or program. Of those with an expression, about 900
+  take too much work, 800 give wrong terms (often a helper function instead of the sequence), and 250 need a sequence that
+  isn't native yet. The next pass over the family picks up the last group by itself.
+- **Direct calculations** for the language are in `tests/test_digit_lists.cpp`, and tests of the scripts in
+  `tests/test_digit_lists.py`. About 27,000 random expressions, made of parts of real ones, ran without a crash, 4,200 of them with
+  the sanitizers.

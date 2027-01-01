@@ -6,13 +6,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import digit_names  # noqa: E402
-from digit_lists import stops  # noqa: E402
+from digit_lists import gives_up, stops  # noqa: E402
 import list_programs  # noqa: E402
 
 
 def read(program, offset=0, language="o"):
     """The expressions for an entry with one program, which starts with 0 or 1, like its offset"""
-    entry = f"%I A999999\n%S A999999 {offset},1,2\n%N A999999 A test.\n%{language} A999999 {program}\n%O A999999 {offset},3\n"
+    lines = "".join(f"%{language} A999999 {line}\n" for line in program.split("\n"))
+    entry = f"%I A999999\n%S A999999 {offset},1,2\n%N A999999 A test.\n{lines}%O A999999 {offset},3\n"
     return [text for _, text in list_programs.suggestions(entry, offset, offset)]
 
 
@@ -38,8 +39,17 @@ def test_pari():
          "let(x,bits(n,10),fold((y,z)->if(at(x,z)%2,y+at(x,z),y),0,range(1,len(x))))"),
         ("(PARI) a(n) = {my(c=0); while(n>9, n=vecprod(digits(n)); c++); c}", 0,
          "at(while(x->at(x,1)>9,y->[product(bits(at(y,1),10)),at(y,2)+1],[n,0]),2)"),
+        ("(PARI) for(n=0,99,d=digits(n);p=prod(i=1,#d,d[i]);if(p>5,print1(n,\", \")))", 0, None),
+        ("(PARI) a(n) = if(n%2, 1, n%3, 2, 5);", 0, "if(n%2,1,if(n%3,2,5))"),
+        ("(PARI) A003415(n) = my(f=factor(n)); n*sum(i=1, #f~, f[i, 2]/f[i, 1]);", 1,
+         "let(x,factors(n),sum(map(y->n*at(at(x,y),2)/at(at(x,y),1),range(1,len(x)))))"),
+        ("(PARI) memo = Map();\na(n) = if(n<2,n,my(v); if(mapisdefined(memo,n,&v), v, v = a(n-1)+hammingweight(n); mapput(memo,n,v); (v)));", 0,
+         "if(n<2,n,a(n-1)+sum(bits(n,2)))"),
+        # the last function is the one for the sequence
+        ("(PARI) b(n) = sumdigits(n);\na(n) = b(n)^2;", 0, "sum(bits(n,10))^2"),
     ]:
-        assert read(program, offset)[0] == expected, program
+        found = read(program, offset)
+        assert found if expected is None else found[0] == expected, (program, found)
 
 
 def test_unreadable():
@@ -76,6 +86,8 @@ def test_stops():
         ("take(digits(n,2),-20)", False),
     ]:
         assert stops(text) == expected, text
+    assert gives_up("at(while(x->and(at(x,1)<>1,at(x,2)<1000),y->[at(y,1)/2,at(y,2)+1],[n,0]),1)")
+    assert not gives_up("while(x->x>999,x->sum(digits(x,10)),n)")
 
 
 if __name__ == "__main__":

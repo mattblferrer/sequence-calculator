@@ -37,7 +37,7 @@ from recurrences import OUTPUT, csv_line, write_table
 from search_tables import check
 
 AT_ONCE = 400       # sequences for one call of fit_search
-MOST_WAYS = 6       # expressions that are tried for one sequence
+MOST_WAYS = 8       # expressions that are tried for one sequence
 LONG_LIST = 12000   # terms of a b-file that fit_search looks at. check_native looks at all
 ROUNDS = 3
 SEQUENCE = re.compile(r"\bA(\d{6})\(")
@@ -80,6 +80,11 @@ def stops(text):
     return False
 
 
+def gives_up(text):
+    """Whether it stops a loop after 100 steps or more without an answer, which doesn't prove that there is none"""
+    return any(re.search(r"<=?\d{3}", arguments(text, loop.end())[0]) for loop in re.finditer(r"\bwhile\(", text))
+
+
 def has_other_rows(folder):
     """The sequences with a row of another kind"""
     found = set()
@@ -98,7 +103,7 @@ def ways(id, text):
     found = digit_names.suggestions(entry["name"], entry["offset"], start)
     for first, expression in list_programs.suggestions(text, entry["offset"], start):
         found.append((first, expression))
-    texts = [f"{' '.join(map(str, first))}|{expression}" for first, expression in found]
+    texts = [f"{' '.join(map(str, first))}|{expression}" for first, expression in found if not gives_up(expression)]
     return [text for text in dict.fromkeys(texts) if f"A{id:06}(" not in text][:MOST_WAYS]
 
 

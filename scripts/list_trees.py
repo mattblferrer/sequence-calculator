@@ -49,6 +49,12 @@ def binary(sign, a, b):
         return binary("+", a[2], num(total)) if total >= 0 else binary("-", a[2], num(-total))
     if sign == "+" and b[0] == "num" and b[1] < 0:
         return binary("-", a, num(-b[1]))
+    if sign == "*":  # n*sum(p/q) as sum(n*p/q), because there are no fractions
+        for x, total in ((a, b), (b, a)):
+            if x[0] in ("num", "var") and total[:2] == ("call", "sum") and total[2][0][:2] == ("call", "map") and len(total[2][0][2]) == 2:
+                f, source = total[2][0][2]
+                if f[0] == "fn" and f[2][:2] == ("bin", "/"):
+                    return call("sum", call("map", ("fn", f[1], binary("/", binary("*", x, f[2][2]), f[2][3])), source))
     return "bin", sign, a, b
 
 

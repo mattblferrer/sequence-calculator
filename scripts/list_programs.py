@@ -30,6 +30,8 @@ OUT = "name", "$out"    # what one step of a loop adds to the list of terms
 LARGEST_PROGRAM = 2500  # characters
 MOST_STEPS = 20000      # for one program
 DONE, RESULT, LEFT = "$done", "$result", "$left"  # the names for what Return and Break do
+# A PARI function that keeps its values: if(mapisdefined(memo, n, &v), v, v = ...; mapput(memo, n, v); (v)). Only the ... matters
+REMEMBERED = re.compile(r"if\(mapisdefined\((\w+), *(\w+), *&(?:\w+)\), *(\w+), *\3 *= *(.*?); *mapput\(\1, *\2, *\3\); *\(?\3\)?\)", re.S)
 ADDING = ("AppendTo", "Print", "print1", "print", "Sow", "listput", "Append")
 SIGNS = {"Plus": "+", "Times": "*", "Subtract": "-", "Divide": "/", "Power": "^", "Mod": "%"}
 COMPARED = {"<": "<", "<=": "<=", ">": ">", ">=": ">=", "Less": "<", "LessEqual": "<=", "Greater": ">", "GreaterEqual": ">="}
@@ -104,7 +106,7 @@ def names_set(tree, found=None):
             for one in target[2] if head_of(target) == "List" else [target]:
                 if one[0] == "name" and one[1] not in found:
                     found.append(one[1])
-        for part in arguments:
+        for part in arguments[1:] if head in ("sum", "prod") else arguments:  # without i in sum(i = 1, ...)
             names_set(part, found)
         if tree[1][0] == "of":
             names_set(tree[1], found)
@@ -208,6 +210,10 @@ class Reader:
         self.recursive.append(name)
         try:
             return self.bound([name for name, _ in given], arguments, body, env, defaults)
+        except Unreadable:
+            if re.fullmatch(r"A\d{6}", name) and len(arguments) == 1:
+                return "term", int(name[1:]), arguments[0]
+            raise
         finally:
             self.recursive.pop()
 
@@ -299,7 +305,7 @@ class Reader:
             if not isinstance(part, tuple) or part[0] != "of":
                 return part
             head = head_of(part)
-            if head in ("Function", "Table", "Module", "Block", "With", "Sum", "Product", "Select", "my", "While", "Do", "For", "sum", "CompoundExpression", "If", "if"):
+            if head in ("Function", "Table", "Module", "Block", "With", "Sum", "Product", "Select", "my", "While", "Do", "For", "sum", "prod", "for", "forprime", "while", "CompoundExpression", "If", "if"):
                 return part
             if head == "Set" and part[2][0][0] == "name":
                 found.append(part)
@@ -562,7 +568,9 @@ class Reader:
         return self.with_sets(condition, env, lambda condition, env: self.condition(
             self.ev(condition, env), lambda: self.value_of(yes, env), lambda: self.value_of(no, env) if no else ("list", [])))
 
-    def read_if(self, env, condition, yes=None, no=None):
+    def read_if(self, env, condition, yes=None, no=None, *more):
+        if more:  # if(c, x, d, y, z) is if(c, x, if(d, y, z))
+            no = of("if", no, *more)
         value = lambda part: self.value_of(part, env) if part not in (None, of("CompoundExpression")) else num(0)
         return self.with_sets(condition, env, lambda condition, _: self.condition(self.ev(condition, _), lambda: self.value_of(yes, _) if yes else num(0), lambda: self.value_of(no, _) if no else num(0))) \
             if names_set(condition) else self.condition(self.ev(condition, env), lambda: value(yes), lambda: value(no))
@@ -1272,6 +1280,11 @@ class Reader:
     of_ispower = lambda self, x, k: self.fail("a power")
     of_concat = lambda self, x, y=None: self.concatenated(x, y)
     of_List_ = lambda self, x: x
+    def of_factorback(self, x):
+        if not trees.has_lists(x):
+            return call("product", x)
+        return call("product", call("map", function(lambda p: binary("^", call("at", p, num(1)), call("at", p, num(2))), (True,)), x))
+
     of_nextprime = lambda self, x: call("least", function(lambda k: call("isprime", k)), x)
     of_precprime = lambda self, x: negative(call("least", function(lambda k: call("isprime", negative(k))), negative(x)))
     of_range = lambda self, x, y: call("range", x, y)
@@ -1797,14 +1810,13 @@ def definitions(reader, name, env, start):
 
 
 def suggestions(text, offset, start, errors=None):
-    """[(first terms, expression)] for an entry in the OEIS format. start: its first term. errors: gets why programs fail"""
-    found = []
+    """[(first terms, expression)] for an entry in the OEIS format. start: its first term. errors: gets why programs fail.
+    For each program, those of its last line come first, because the ones before are often only functions that it needs"""
+    found, groups = [], []
 
     def keep(make):
         try:
-            for one in make():
-                if one not in found:
-                    found.append(one)
+            groups.append(list(make()))
         except (Unreadable, RecursionError, IndexError, KeyError, ValueError, TypeError, AttributeError) as error:
             if errors is not None:
                 errors.append(f"{type(error).__name__}: {error}" if not isinstance(error, Unreadable) else str(error))
@@ -1814,12 +1826,13 @@ def suggestions(text, offset, start, errors=None):
             continue
         is_mathematica = translate is mathematica
         env = {}
+        groups.clear()
         reader = Reader(offset)
         def loops(statement, env):
             if head_of(statement) in ("Do", "for", "forprime", "For", "While", "while"):
                 keep(lambda: texts(reader, reader.remembering_loop(statement, env)))
 
-        for line in (mathematica_lines if is_mathematica else pari_lines)(program):
+        for line in (mathematica_lines if is_mathematica else pari_lines)(program if is_mathematica else REMEMBERED.sub(r"(\4)", program)):
             try:
                 if is_mathematica:
                     tree = MathematicaParser(line).program()
@@ -1848,4 +1861,5 @@ def suggestions(text, offset, start, errors=None):
                 elif head_of(statement) in ("for", "forprime", "forstep", "vector", "select", "apply", "set", "concat", "Evaluate", "while", "While"):
                     keep(lambda: texts(reader, reader.top(statement, before)))
                     loops(statement, before)
-    return found
+        found += [one for group in reversed(groups) for one in group]
+    return list(map(lambda one: (list(one[0]), one[1]), dict.fromkeys((tuple(first), text) for first, text in found)))
