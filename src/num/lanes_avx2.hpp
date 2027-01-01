@@ -1,6 +1,7 @@
 #pragma once
 
-// The SIMD instructions that ntt_simd.hpp needs, for Intel and AMD processors with AVX2: eight numbers at a time
+// The SIMD instructions that ntt_simd.hpp and several_primes.hpp need, for Intel and AMD processors with AVX2: eight
+// numbers at a time
 
 #include <immintrin.h>
 
@@ -55,6 +56,17 @@ struct Lanes {
         _mm256_storeu_si256((__m256i *)(to + 4), _mm256_permute2x128_si256(left, right, 0x31));
     }
 
+    // (s + q p) / 2^32 for each sum s, with the q for which that is whole (Montgomery reduction). For s below 2^63 and p
+    // below 2^30, that is at most s / 2^32 + p.
+    static Numbers reduce(const Sums &sums, Numbers p, Numbers minus_inverse) {
+        const Numbers odd_p = _mm256_srli_epi64(p, 32), odd_inverse = _mm256_srli_epi64(minus_inverse, 32);
+        const Numbers even = _mm256_mul_epu32(_mm256_mul_epu32(sums.even, minus_inverse), p);
+        const Numbers odd = _mm256_mul_epu32(_mm256_mul_epu32(sums.odd, odd_inverse), odd_p);
+        return _mm256_blend_epi32(_mm256_srli_epi64(_mm256_add_epi64(sums.even, even), 32),
+                                  _mm256_add_epi64(sums.odd, odd), 0b10101010);
+    }
+    static bool all_zero(Numbers x) { return _mm256_testz_si256(x, x); }
+
     // Of the 16 numbers in x and y, the first K go to x, the next K to y, the next K to x, and so on. For K = 2 and 1,
     // they aren't in order there, because most instructions work on each half of x and y alone. But the order is the
     // same in x and y, and sort_back undoes it.
@@ -82,5 +94,38 @@ struct Lanes {
         } else {
             sort<K>(x, y);
         }
+    }
+};
+
+// Four numbers at a time, for several_primes.hpp. These instructions are in AVX2 too, and there are no others for processors
+// with less than that.
+struct HalfLanes {
+    using Numbers = __m128i;
+
+    static Numbers load(const unsigned *from) { return _mm_loadu_si128((const __m128i *)from); }
+    static void store(unsigned *to, Numbers x) { _mm_storeu_si128((__m128i *)to, x); }
+    static Numbers add(Numbers x, Numbers y) { return _mm_add_epi32(x, y); }
+    static Numbers subtract(Numbers x, Numbers y) { return _mm_sub_epi32(x, y); }
+    static Numbers smaller(Numbers x, Numbers y) { return _mm_min_epu32(x, y); }
+    static bool all_zero(Numbers x) { return _mm_testz_si128(x, x); }
+
+    struct Sums { __m128i even, odd; };
+    static Sums zero() { return {_mm_setzero_si128(), _mm_setzero_si128()}; }
+    static void add_products(Sums &sums, Numbers x, Numbers y) {
+        sums.even = _mm_add_epi64(sums.even, _mm_mul_epu32(x, y));
+        sums.odd = _mm_add_epi64(sums.odd, _mm_mul_epu32(_mm_srli_epi64(x, 32), _mm_srli_epi64(y, 32)));
+    }
+    static void add_halves(Sums &low, Sums &high, const Sums &sums) {
+        const __m128i mask = _mm_set1_epi64x(0xffffffff);
+        low.even = _mm_add_epi64(low.even, _mm_and_si128(sums.even, mask));
+        low.odd = _mm_add_epi64(low.odd, _mm_and_si128(sums.odd, mask));
+        high.even = _mm_add_epi64(high.even, _mm_srli_epi64(sums.even, 32));
+        high.odd = _mm_add_epi64(high.odd, _mm_srli_epi64(sums.odd, 32));
+    }
+    static Numbers reduce(const Sums &sums, Numbers p, Numbers minus_inverse) {
+        const Numbers odd_p = _mm_srli_epi64(p, 32), odd_inverse = _mm_srli_epi64(minus_inverse, 32);
+        const Numbers even = _mm_mul_epu32(_mm_mul_epu32(sums.even, minus_inverse), p);
+        const Numbers odd = _mm_mul_epu32(_mm_mul_epu32(sums.odd, odd_inverse), odd_p);
+        return _mm_blend_epi32(_mm_srli_epi64(_mm_add_epi64(sums.even, even), 32), _mm_add_epi64(sums.odd, odd), 0b1010);
     }
 };
