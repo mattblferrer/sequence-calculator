@@ -156,8 +156,8 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   - **Checked further out:** for 240 of them, another program in the entry gives the terms too. 82,261 terms after the
     published ones are the same in both.
   - **They are slower than formulas.** So `fit_triangle` allows them less work, both for the known terms and at the largest n.
-    `check_native` still takes about 10 minutes for the 1,649, and 50 of them take most of that. It calculates the
-    terms in 41 pieces, and each one starts from nothing. A213280 and A210725 are the slowest, with almost 2 minutes of work.
+    `check_native` still takes up to 20 minutes for them, and 50 of them take most of that. It calculates the
+    terms in 41 pieces, and each one starts from nothing. A321296 and A261781 are the slowest, with over 2 minutes of work.
 - **Left out by this pass:**
 
   | How many | Why |
