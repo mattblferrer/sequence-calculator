@@ -47,6 +47,7 @@ add_test_in_parts(number_sequences 16)
 add_test_in_parts(prime_sequences 17)
 add_test_in_parts(value_sequences 15)
 add_test_in_parts(triangles 20)
+add_test_in_parts(programs 3)
 add_test_in_parts(partitions 22)
 add_test_in_parts(walks 34)
 add_test_in_parts(grids 26)
@@ -61,7 +62,7 @@ target_link_libraries(test_series engine)
 if(EMSCRIPTEN)
   target_link_options(test_series PRIVATE -sNODERAWFS -sEXIT_RUNTIME)
 endif()
-foreach(part RANGE 10)
+foreach(part RANGE 11)
   add_test(NAME series_${part} COMMAND test_series ${part})
 endforeach()
 
@@ -123,6 +124,8 @@ add_test(NAME oeis_triangle_series COMMAND Python3::Interpreter ${CMAKE_CURRENT_
 add_test(NAME oeis_triangle_relations COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_relations.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 add_test(NAME oeis_triangle_pairs COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_triangle_pairs.py
+         $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
+add_test(NAME oeis_programs COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_oeis_programs.py
          $<TARGET_FILE:fit_triangle> $<TARGET_FILE:seqcalc>)
 
 add_test(NAME rules COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_rules.py

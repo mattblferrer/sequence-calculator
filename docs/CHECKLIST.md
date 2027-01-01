@@ -66,7 +66,6 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.8** `TF`: cutoff — **Standard**
   - [ ] **P9.7.9** `TF`: larger limits for triangles whose sums and columns have long b-files (up to 325) — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
-  - [ ] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica — **Deep**
   - [ ] **P9.8.7** Hand-coded: what is left of `TR-2` to `TR-6` — **Standard**
   - [ ] **P9.8.8** Hand-coded: the largest groups of entries that share one algorithm in the rest of `TR`, up to about 500 sequences (**Gate**: more groups as new subtasks, or the cutoff) — **Standard**
   - [ ] **P9.8.9** Cutoff for `TR`, as in D30: move what is left to `UN` or mark it `hard` — **Light**
@@ -149,11 +148,12 @@ and "What takes the time of the full check".
 
 - [ ] **P11.3** Copy the new NTT to the competitive programming library, and submit it to Yosupo — **Standard**
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
-- [ ] **P11.28** Constants: Bernoulli numbers from one reciprocal of a power series — **Deep**
-- [ ] **P11.30** Full check: save the rows that `finish.py` finds, instead of running the steps again — **Standard**
 - [ ] **P11.31** Time new sequences for the ledger on all cores — **Light**
 - [ ] **P11.32** `fetch_bfiles.py`: only read b-files again that changed — **Light**
 - [ ] **P11.33** A faster memory allocator for `check_native`, if the computer has one — **Standard**
+- [ ] **P11.34** Save the rows of the merged steps of `FF`, `PS` and `TR`, and then of `TF` — **Light**
+- [ ] **P11.35** Save the rows of the merged steps of `NS` — **Light**
+- [ ] **P11.36** Save the rows of the other merged steps: `PT`, `PW`, `WL` and `VS` — **Light**
 
 ## Later
 

@@ -25,13 +25,16 @@
 //   n![x^n*y^k]exp(y*(exp(x)-1))   the coefficient of x^n y^k in a power series in x and y, see two_variables.hpp. Before it can
 //                                be factorials to multiply and divide by, such as n!*k!/(n-k)!. The exponents can be any
 //                                formulas, as in [x^(n+k)*y^k]
+//   b(n,i)=if(n=0,1,if(i<1,0,b(n,i-1)+b(n-i,i)));b(n,k)
+//                                a program with helper functions, which remember their values. See programs.hpp
 //   if(k=0,1,[x^n](1+x)^N)       another value under a condition, which can also be a power series or a formula in n and k
 
 #include "native/expressions.hpp"
+#include "native/programs.hpp"
 #include "native/two_variables.hpp"
 
 // A formula in n and k. It remembers what the next entries can use, so each thread needs its own. A copy shares the formula,
-// but not what the other one remembers.
+// but not what the other one remembers. It can also be a program, which has no tree.
 class EntryFormula {
 public:
     using Earlier = function<Num(ll n, ll k)>;  // gives T(n, k)
@@ -42,6 +45,7 @@ public:
 
     Num at(ll n, ll k, Limits &limits, const Earlier *earlier = nullptr) const;
     const Node &tree() const { return *formula; }
+    bool is_program() const { return program.has_value(); }
     bool has_real_numbers() const;
 
 private:
@@ -50,6 +54,7 @@ private:
     shared_ptr<const Node> formula;
     FindSequence find;
     shared_ptr<Remembered> remembered;
+    optional<Program> program;
 };
 
 // Which n and k the terms have. "Row" is a row or an antidiagonal here, and they count from 0.

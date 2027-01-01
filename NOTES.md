@@ -233,6 +233,7 @@ P11.27 ran on the same sample, and every term still matched.
 - **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
   and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
   products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
+  This is done in another way, see "Bernoulli numbers".
 - **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
   This is done, see "Power series modulo several primes at a time".
@@ -244,8 +245,6 @@ Where to make each of these changes, and what it must keep:
   take more than a second for 0..1000.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
   `src/native/multiplicative_formulas.cpp`.
-- **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
-  `src/native/constants.cpp`.
 
 ## What takes the time of the full check
 
@@ -279,15 +278,30 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
 
 What each of these changes has to do:
 
-- **P11.30:** `finish.py` saves the rows of a branch in a file for it in `docs/to_finish/`, and `full_check.py` puts them
-  into the tables. `check_native` still compares every term. The steps that were merged without rows have to run once more,
-  and several sessions can each do some of them. This changes how the full check works, so record it in
-  [DECISIONS.md](docs/DECISIONS.md).
+- **P11.34 to P11.36:** the steps that were merged before P11.30 have no saved rows, so they have to run once more, with
+  `finish.py` and the names of their files. Several sessions can each do some of them. See "Saved rows" below.
 - **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
 - **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
   them changed.
 - **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
   Windows.
+
+### Saved rows
+
+P11.30 is done, see D42. `finish.py` saves the rows that the steps of a branch changed in a file such as
+`docs/to_finish/mu-2.csv`, and `full_check.py` puts them into the tables.
+
+- **Tried with the steps of NS-1 and VS-1:** the saved rows give exactly the same files as running the steps again.
+- **The order is that of the merges.** Before, it was that of the names of the files. Some steps need others before them,
+  such as those of TF, which use the terms of other families. A branch can only know what was merged before it.
+- **`finish.py` first puts in the rows of what was merged before.** So the steps of a branch see the same tables as in the
+  full check, and can use the sequences that are new there. It warns about branches without saved rows.
+- **`families.py` still runs,** because all branches would conflict in the ledger. If steps change anything else, such as
+  the published terms, no rows are saved, and the full check runs all of them.
+- **A branch stays unchecked if its saved rows change** after the quick check, just like for the code.
+- **Steps that are merged already:** the same step, such as `formulas.py ... FF`, is in several files. In one run of
+  `finish.py`, it only runs once, so name these files together. TF needs the rows of FF, PS and TR, so save those first or
+  name all of them at once.
 
 ## Power series modulo primes
 
@@ -534,6 +548,36 @@ P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` ca
   Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
 - **What is still slow:** L(d, s) and zeta(s, a) with s = 1/4 and similar, because every prime needs a root, and what uses
   Glaisher's constant, a derivative of zeta.
+
+## Bernoulli numbers
+
+P11.28 put Bernoulli, tangent and secant numbers into `bernoulli_numbers.cpp`, instead of three copies of the same quadratic
+loop in `constants.cpp`, `power_series.cpp` and `rational_fractions.cpp`. Each list is one quotient of two power series
+modulo many primes, such as x cosh(x) / sinh(x), from the engine for power series.
+
+- **Not as one long number:** for that, every coefficient needs twice as many places as the constant, so each product would
+  have 3.3 million limbs for 1,500 numbers of 10,000 places. Modulo primes, the numbers are exact, and only as long as they
+  have to be.
+- **The numerators come directly,** because the denominators are known (von Staudt and Clausen). So nothing has to be
+  divided by 4^i (4^i - 1) anymore.
+- **The tests** still have the quadratic loop, as a second method.
+- **The number of terms in the Euler-Maclaurin formula stays,** and so does `FEW` in `zeta_functions.cpp`, where the direct
+  sum for zeta(2i) takes over. With faster Bernoulli numbers, other values for 3,000 places weren't clearly better.
+- **Measured** on 2027-01-01, on 4 cores with AVX2, as processor time. All digits and terms are the same. The constants are
+  all at 10,000 places. In a random sample of 300 constants with sums, zeta and similar functions, at the last n of their
+  b-files, `tangent_numbers` was 22% of the time. Checking them takes 132 instead of 152 s.
+
+  | | Before | After |
+  |---|---|---|
+  | 1,000 tangent numbers | 932 ms | 113 ms |
+  | 1,500 tangent numbers | 3.0 s | 0.33 s |
+  | A000111 up to 3000 | 6.4 s | 0.7 s |
+  | A027641 up to 3000 | 4.1 s | 0.3 s |
+  | `zeta(3/2)` | 5.3 s | 1.6 s |
+  | `zeta(3,1/3)` | 3.2 s | 1.0 s |
+  | `stieltjes(1)` | 5.2 s | 2.9 s |
+  | `L(-4,1/2)` | 6.5 s | 3.3 s |
+- **For few places,** it makes little difference: `zeta(3,1/3)` with 1,000 takes 5 instead of 6 ms.
 
 ## Factoring and multiplicative functions
 

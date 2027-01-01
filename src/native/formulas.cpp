@@ -1762,21 +1762,25 @@ struct EntryFormula::Remembered {
     Memory memory;
 };
 
-EntryFormula::EntryFormula(const string &text, const FindSequence &find)
-    : formula(make_shared<const Node>(read_expression(text, entry_functions()))), find(find),
-      remembered(make_shared<Remembered>(find)) {}
+EntryFormula::EntryFormula(const string &text, const FindSequence &find): find(find) {
+    if (Program::is_one(text)) program.emplace(text, find);
+    formula = make_shared<const Node>(program ? Node{PROGRAM, 0, {}} : read_expression(text, entry_functions()));
+    if (!program) remembered = make_shared<Remembered>(find);
+}
 
 EntryFormula::EntryFormula(const EntryFormula &other)
-    : formula(other.formula), find(other.find), remembered(make_shared<Remembered>(other.find)) {}
+    : formula(other.formula), find(other.find), remembered(make_shared<Remembered>(other.find)), program(other.program) {}
 
 EntryFormula &EntryFormula::operator=(const EntryFormula &other) {
     formula = other.formula;
     find = other.find;
     remembered = make_shared<Remembered>(find);
+    program = other.program;
     return *this;
 }
 
 Num EntryFormula::at(ll n, ll k, Limits &limits, const Earlier *earlier) const {
+    if (program) return program->at(n, k, limits);
     Evaluation evaluation{{n, k}, limits, remembered->memory};
     evaluation.entry = earlier;
     bool all_small = true;
