@@ -23,7 +23,7 @@ static vector<Num> to_nums(const vector<BigInt> &values) { return {values.begin(
 
 // A000041: https://oeis.org/A000041
 // Euler: p(n) = p(n - 1) + p(n - 2) - p(n - 5) - p(n - 7) + ... About n^1.5 additions.
-static vector<Num> all_partitions(ll n, Limits &limits) {
+vector<Num> all_partitions(ll n, Limits &limits) {
     // log10 p(n) is a little below pi sqrt(2n/3) / log(10), by the formula of Hardy and Ramanujan
     limits.check_digits(1.1 * sqrt((double)n) - 10 - log10((double)n + 1));
     vector<BigInt> p{1};

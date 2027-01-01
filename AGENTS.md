@@ -5,7 +5,8 @@ Every answer comes from our own algorithms.
 
 - `docs/PLAN.md`: the design
 - `docs/DECISIONS.md`: what was decided, and why
-- `docs/CHECKLIST.md`: every phase in order, with what is done ticked off. The next step is the first open box
+- `docs/CHECKLIST.md`: what is left to do, in order. The next step is the first open box
+- `docs/CHECKLIST_DONE.md`: what is finished, with its pull requests
 - `NOTES.md`: smaller decisions and problems. Those about one family of sequences are in `docs/notes/`, such as
   `docs/notes/LR.md`, so read and change only the file of your family
 
@@ -137,7 +138,7 @@ If a rule is broken and a script could have noticed, add it to `ready.py` instea
 `docs/ledger/`, `docs/families/` and `web/data/` are made by scripts, and all pull requests would conflict in them. So
 leave them alone. What has to run, such as a script that makes tables, goes into a file with the name of the branch, such
 as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and checking don't have to be
-in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off in it.
+in there. If the branch completes a step in `docs/CHECKLIST.md`, tick it and move it to `docs/CHECKLIST_DONE.md`.
 
 **So `docs/families/` and the ledger only show what the last full check found.** Before choosing a batch, look at what was
 merged since: the files in `docs/to_finish/` say how many new sequences each branch has in each family, and `families.py
@@ -256,7 +257,7 @@ it in WSL. GitHub Actions runs both.
 | `web/` | the page: `app.js` for the inputs and results, `worker.js` to run the calculator in the background, `sw.js` for use without a connection, `fonts/` with their license |
 | `web/data/` | names and published terms of the native sequences, tables of recurrences and formulas, and their license |
 | `reference/` | not in Git: the names and terms of all OEIS sequences, to test against |
-| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `number_searches.py`, `values.py`, `walks.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_triangle_relations.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_numbers.py`, `oeis_conditions.py`, `oeis_values.py`, `oeis_pari.py`, `oeis_pari_lists.py`, `oeis_mathematica.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py`, `transforms_by_hand.py` and `factors_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
+| `scripts/` | `import_oeis.py` makes `reference/`, `pack_site.py`, `recurrences.py`, `multiplicative.py`, `power_series.py`, `constants.py`, `continued_fractions.py`, `formulas.py`, `triangles.py`, `automata.py`, `digits.py`, `primes.py`, `number_searches.py`, `values.py`, `walks.py`, `partition_rules.py` and `transforms.py` make `web/data/` (`search_tables.py` has what the searches share), `oeis_formulas.py`, `oeis_multiplicative.py`, `oeis_series.py`, `oeis_constants.py`, `oeis_closed_forms.py`, `oeis_triangles.py`, `oeis_triangle_series.py`, `oeis_triangle_pairs.py`, `oeis_triangle_relations.py`, `oeis_rules.py`, `oeis_primes.py`, `oeis_numbers.py`, `oeis_conditions.py`, `oeis_values.py`, `oeis_partitions.py`, `oeis_pari.py`, `oeis_pari_lists.py`, `oeis_mathematica.py` and `oeis_transforms.py` read formulas, generating functions, and rules, searches and transforms in words from OEIS entries (`oeis_code.py` reads their Mathematica and PARI lines, `formula_trees.py` and `series_writer.py` translate the latter, `special_functions.py` and `calculus.py` help with constants, and `lattices.py` knows the theta series of lattices), `multiplicative_by_hand.py`, `transforms_by_hand.py` and `factors_by_hand.py` have the formulas that can't be read, `fetch_bfiles.py` gets the long lists of terms, `families.py` keeps the ledger, `finish.py` and `ready.py` get a pull request ready to merge, `full_check.py` checks everything that was merged, `prod.py` moves the branch `prod`, `ai_use.py` writes the rows of `docs/AI_USE.md`, and `benchmark.py` times `BigInt` |
 | `docs/ledger/` | `ledger.csv`: family, batch, status and speed of every OEIS sequence. Only change it with `families.py` |
 | `tools/` | `check_native` checks `src/native/` against the published terms, and times it. `fit_series` finds the generating function that gives a sequence, for `power_series.py`, `fit_multiplicative` the formula of a multiplicative function, for `multiplicative.py`, `fit_constants` the expression for a constant, for `constants.py` and `continued_fractions.py`, `fit_triangle` the layout and the formula for T(n,k), for `triangles.py`, and `fit_formula` the formula for a(n), for `formulas.py`, or the transform of other sequences, for `transforms.py`. `fit_search` finds the search for primes or other numbers, for `primes.py` and `number_searches.py`. `bench_bigint` is the program that `benchmark.py` runs |
 | `docs/to_finish/` | steps for the next full check, and the records of quick checks. The full check empties it |
@@ -286,14 +287,17 @@ it in WSL. GitHub Actions runs both.
 - Refer to things by ID: P7.4 is a step in the checklist, P9.11.1 a subtask, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
 - Every open subtask in `docs/CHECKLIST.md` has its own ID (such as `P9.11.1`), is scoped to **one pull request**, and is
   tagged with **one effort level** (`Light`, `Standard`, or `Deep`), mapped there to recommended OpenAI, Anthropic, and
-  Google models (D34). A finished subtask has no effort level: it lists the number of the pull request that did the work
-  instead, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull
-  requests of its work the same way (D36). When a pull request ticks off a subtask, it adds its own number once the
-  pull request is open. Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
+  Google models (D34). A finished subtask has no effort level: it moves to `docs/CHECKLIST_DONE.md` and lists the number of the
+  pull request that did the work instead, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests
+  existed. A step lists the pull requests of its work the same way (D36). When a pull request ticks off a subtask, it adds
+  its own number once the pull request is open. Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
   steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each. After batch 1 of a family,
   prefer whole-family table/pattern passes (one PR per major pattern class or engine extension), then multi-batch PRs
   (3 to 5 batches, ~300 to 500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a
   D30-style cutoff once diminishing-return one-offs remain.
+- **Don't read the whole checklist** if you are an AI. Search it for the next open boxes (`grep -m5 -F -e '- [ ]'
+  docs/CHECKLIST.md`) or for an ID, such as `P9.5.9`. Only open `docs/CHECKLIST_DONE.md` to search it, such as for the
+  last number of a step. Keep an item one short line: details go to `NOTES.md` or `docs/notes/`.
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.

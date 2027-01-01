@@ -4,7 +4,8 @@
 
 The table of sequences made from others (TF), such as `sums(A000203)` for the partial sums of A000203, one batch at a
 time or with `TF` for all of them. The others have to be native already, so do this after the tables of the other
-families. TF-1 takes a minute:
+families. TF-1 takes a minute, and the whole family 2 hours. If that is interrupted, the same command goes on where it
+stopped, unless the tables have changed since:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata TF-1
@@ -55,8 +56,30 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    #
 
   A000092 (FM), the radii for A000413, is also left out: its b-file goes to 79,858,350, and this algorithm to about
   1.5 million in the time.
-- **What to expect from the whole family:** `transforms.py` on a random 500 of the 29,794 sequences, with the terms of their
-  entries only, gave 61 rows in a minute. So a pass over all of TF would give about 3,600 rows (3,000 to 4,500) with 200 KB
-  in one to three hours, minus what the b-files refuse. Of the others, 144 (29 %) say how they are made, but from a sequence
-  that isn't native yet, so another pass after more of PS, NS and FF helps. For 273 (55 %), the script reads nothing: rows,
-  columns and diagonals of triangles are the largest group without a transform yet.
+
+## The whole family (P9.7.2)
+
+- **3,979 of the 29,794 sequences have a row,** 3,902 of them new, with 235 KB in total. 3,424 are
+  formulas, and 555 are transforms: 132 positions, 128 sums, 91 differences, 59 sections, 27 binomial transforms, and the
+  rest. 1,257 rows don't need another sequence, because the entry also has a formula without one.
+  `transforms.py` takes 2 hours for them on 4 cores, and the b-files are another 14,970 downloads.
+- **Three mistakes in `transforms.py` are fixed.** A sequence that had to wait for more than one round, because what it needs
+  was itself waiting, was forgotten: 9 were lost that way. And the answers that are kept for an interrupted run didn't
+  depend on the tables, so the full check would have used answers from before other sequences became native. And a largest n
+  could be before the end of a very long b-file, as for A165582 and A165587.
+- **Left out:**
+
+  | How many | Why |
+  |---|---|
+  | 17,008 | nothing that the script can read. 13,708 of them have another sequence in their name, see P9.7.3 to P9.7.6 |
+  | 7,538 | need a sequence that isn't native yet, and 6,623 of them only one. See P9.7.7 |
+  | 1,125 | what was read doesn't give the terms: often a part of a longer definition, or a fraction of which the entry only has the numerator |
+  | 84 | too much work |
+  | 60 | other reasons, such as 35 that give the first 60 terms but not all |
+
+- **The sequences they wait for** are mostly in TF itself (1,916 of the 7,538), then in VS (768), FM (594), UN (573), NS
+  (560) and FF (539). No single one holds up many: A000668, the Mersenne primes, is first with 23.
+- **The 35 that only give the first terms** are no mistakes in the OEIS as far as checked. In 21 of the 26 looked at, a
+  sequence is asked for its term at a very large n, such as A007814(A000041(n)), the exponent of 2 in a partition number.
+  The sequence could give it, but the language of formulas only allows an n below 2^63 there. Allowing larger ones is a
+  small change for P9.7.6. In 2, the other sequence ends too early, and 3 were too slow to tell.
