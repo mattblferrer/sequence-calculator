@@ -32,10 +32,16 @@
 //   ordinal(b)                      how many of the terms up to b(n) are b(n)
 // These start at n = 1, also if b starts earlier, and d goes through the divisors of n:
 //   dirichlet(b,c)                  the sum of b(d) c(n/d)
+//   shifted_by_dirichlet(p,x,y,...) the sequence that starts with x, y, ... and then goes on with its own p-th Dirichlet power,
+//                                   so dirichlet(a,a) for p = 2. It is from n = 1 on
 //   inverse_dirichlet(b)            the c for which dirichlet(b,c) is 1, 0, 0, 0, ... This needs b(1) = 1 or -1
 //   dirichlet_root(b)               the numerators of the c with c(1) = 1 for which dirichlet(c,c) is b. This needs b(1) = 1
 //   dirichlet_root_denominators(b)  and its denominators
 //   moebius_transform(b)            the sum of moebius(n/d) b(d)
+// This one isn't made from a sequence, but can be in a transform, such as skip(multiplicative_records(k+1),1):
+//   multiplicative_records(y)       the numbers where a multiplicative function is larger than for all smaller ones. y is its value
+//                                   at n^k, for a prime n, so multiplicative_records(k+1) are the highly composite numbers. See
+//                                   multiplicative_records.hpp for the conditions on y, and for a second and a third formula
 // The first term of a row is always the first of the transform. Only the positions depend on the offset of b.
 //
 // The other sequences can be in a table too, so a row only looks for them when it calculates something.
@@ -48,6 +54,7 @@
 #include <unordered_set>
 
 #include "native/formula_memory.hpp"
+#include "native/multiplicative_records.hpp"
 #include "num/big_math.hpp"
 
 namespace {
@@ -335,6 +342,38 @@ vector<Num> inverse_dirichlet(const Input &in, size_t count, Limits &limits) {
     return checked(std::move(c), limits);
 }
 
+// The n-th term of a Dirichlet power only needs the first n terms, so the powers grow together with the sequence. It takes each
+// power that is needed for the p-th from two smaller ones: e = e/2 + e/2, or (e - 1) + 1.
+vector<Num> shifted_by_dirichlet(const Input &in, size_t count, Limits &limits) {
+    const ll wanted = in.numbers[0];
+    if (wanted < 2 || wanted > 1000000 || in.numbers.size() < 2)
+        throw EvalError(Failure::Internal, "shifted_by_dirichlet needs a power of at least 2, and the first terms");
+    map<ll, vector<Num>> powers{{1, {}}};  // in order, so the smaller ones come first
+    for (ll e = wanted; e > 1; e = e % 2 ? e - 1 : e / 2) powers[e];
+    List list(limits);
+    for (size_t i = 1; i < in.numbers.size(); i++) list.add(in.numbers[i]);
+    for (size_t n = 1; list.terms.size() < count; n++) {
+        for (auto &[e, terms] : powers) {
+            if (e == 1) {
+                terms.push_back(list.terms[n - 1]);
+                continue;
+            }
+            const vector<Num> &a = powers[e % 2 ? e - 1 : e / 2], &b = powers[e % 2 ? 1 : e / 2];
+            Num sum = 0;
+            for (size_t d = 1; d * d <= n; d++) {
+                limits.tick(1);
+                if (n % d != 0) continue;
+                add_product(sum, a[d - 1], b[n / d - 1], limits);
+                if (d * d != n) add_product(sum, a[n / d - 1], b[d - 1], limits);
+            }
+            terms.push_back(sum);
+        }
+        list.add(powers[wanted].back());
+    }
+    list.terms.resize(count);
+    return list.terms;
+}
+
 vector<Num> moebius_transform(const Input &in, size_t count, Limits &limits) {
     vector<Num> ones(count, 1);
     const Input all{{std::move(ones)}, {}, 1};
@@ -425,6 +464,8 @@ const vector<Transform> TRANSFORMS{
      "a number for each n that is the same as for an earlier n if these are the same: &. New numbers are 1, 2, 3, ... in order"},
     {"ordinal", 1, 0, as_many, ordinal, "how many terms so far are the same, for #"},
     {"dirichlet", 2, 0, as_many, dirichlet, "the Dirichlet convolution of # and $", false, true},
+    {"shifted_by_dirichlet", 0, -1, as_many, shifted_by_dirichlet,
+     "the sequence that goes on with a Dirichlet power of itself. The power and the first terms are @"},
     {"inverse_dirichlet", 1, 0, as_many, inverse_dirichlet, "the Dirichlet inverse of #", false, true},
     {"dirichlet_root", 1, 0, as_many, dirichlet_root<false>,
      "the numerators of the sequence whose Dirichlet convolution with itself is #", false, true},
@@ -434,6 +475,8 @@ const vector<Transform> TRANSFORMS{
 };
 
 // ---- reading them ----
+
+const string RECORDS = "multiplicative_records";
 
 struct Source {
     int id = 0;                       // a sequence, or
@@ -511,6 +554,7 @@ Source read_source(const string &text, const FindSequence &find) {
         if (values.list) throw runtime_error("terms() can't have a recurrence");
         return {.values = std::move(values), .text = text};
     }
+    if (name == RECORDS) return {.values = multiplicative_records(split_arguments(inside), 1), .text = text};
     Source source{.transform = find_transform(name), .text = text};
     if (!source.transform) throw runtime_error("there is no transform " + name);
     for (const string &part : split_arguments(inside)) {
@@ -526,6 +570,7 @@ Source read_source(const string &text, const FindSequence &find) {
 }
 
 string describe(const Source &source) {
+    if (source.values && source.values->list) return source.values->method;
     if (source.values) {
         const size_t comma = source.text.find(',');
         const string first = source.text.substr(6, comma - 6), formula = source.text.substr(comma + 1);
@@ -635,6 +680,7 @@ vector<Num> first_terms(const Source &source, size_t count, OtherTerms &others, 
 }
 
 bool is_direct(const Source &source) {
+    if (source.values && source.values->list) return false;
     return !source.transform || (source.transform->direct && is_direct(source.sources[0]));
 }
 
@@ -665,7 +711,7 @@ constexpr ll LARGEST_PLACE = 1000000000000000;  // so that places times the k of
 
 bool is_transform(const string &text) {
     const string name = name_before_brackets(text);
-    return is_sequence(text) || name == "terms" || find_transform(name);
+    return is_sequence(text) || name == "terms" || name == RECORDS || find_transform(name);
 }
 
 NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find) {

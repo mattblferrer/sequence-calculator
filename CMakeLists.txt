@@ -110,6 +110,8 @@ add_library(engine STATIC
   src/native/automaton_steps.cpp
   src/native/automaton_rows.cpp
   src/native/toothpick_automata.cpp
+  src/native/divisor_sets.cpp
+  src/native/multiplicative_records.cpp
   src/native/transforms.cpp
   src/native/transform_functions.cpp
   src/native/modular_series.cpp
