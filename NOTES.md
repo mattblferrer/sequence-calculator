@@ -225,6 +225,7 @@ P11.27 ran on the same sample, and every term still matched.
   sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
   took a certain amount of work, and allows it twice that work. Checking A064741, which needs the EKG sequence A064413, took
   0.3 instead of 76 seconds. But A250474 from 5000 to 5200 took 6.6 instead of 4.6, because it tried lists in vain.
+  This is done, see "Lists for terms of other sequences in formulas".
 - **Multiplicative functions** (P11.27): `primes_with` goes through all primes again for each one, and `term` calculates
   each term of another sequence alone. With both remembered, checking A389081 takes 0.03 instead of 5.6 seconds, and
   A387133 0.09 instead of 6.0.
@@ -240,8 +241,6 @@ Where to make each of these changes, and what it must keep:
 - **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
   take more than a second for 0..1000.
 - **P11.25:** the table goes in `src/native/primes.cpp`.
-- **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
-  after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
   `src/native/multiplicative_formulas.cpp`.
 - **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
@@ -426,6 +425,34 @@ The times before are estimates from five terms of each, and the single terms of 
   A000347, A000397), the matrices counted with Burnside's lemma (A002724, A002725, A002728, A006383), the Cotesian numbers
   A002176 to A002179, where the weights of each rule take most of the time, the cellular automata on rings (A180001, A334506,
   A367054), tournaments (A002638), the class numbers A000927, and the continued fractions A091941 to A091944.
+
+## Lists for terms of other sequences in formulas
+
+A formula such as `A061395(A064413(n))` asks `OtherTerms` for single terms of A064413. It still makes a list right away
+if it was asked for many of them, or for three if `slow_alone` is set. For all others, P11.26 compares the work:
+
+- **When:** each time that the work of the single terms has doubled, it estimates that of a list. It makes the list if that
+  is at most 1/4 of the work so far. A list that takes as long as the terms so far only pays off if as many follow.
+- **The estimate** comes from two lists that are 16 and 8 times shorter, and from how the work grows between them. With
+  32 and 16 times shorter ones, A250474 from 5000 to 5200 still took 27% more work, because the list of A000879 grows
+  unevenly: its work is multiplied by 3.5 to 5 when the length doubles.
+- **If the estimate is wrong,** `WorkLimit` in `src/num/limits.hpp` stops the list once it has used what was allowed.
+- **The old rule stays.** With the same estimate for "many of them" too, all ranges together take only 1% less work, but
+  more of them get slower, such as the first 125 terms of A250474.
+- **Not for more than 2^20 terms,** because some lists reserve the memory for all of them before they count any work.
+
+Measured on up to three ranges of each of the 4,841 formulas, transforms and triangles with other sequences, 11,162 in total,
+like those of `check_native`. All values are the same. 636 ranges take at least 20% less work, and 14 seconds less together.
+Only one takes over 3% and 300,000 units more: A011756 from 951 to 1000, with 5% more work.
+
+| Terms | Before | After |
+|---|---|---|
+| A064741 from 60000 to 60300, with the EKG sequence | 0.85 s | 0.03 s |
+| A072123 from 30000 to 31000 | 1.09 s | 0.12 s |
+| A109722 from 20000 to 20100 | 0.14 s | 0.01 s |
+| A250474 from 5000 to 5200 | 2.79 billion units of work | 2.84 billion |
+
+What is still slow there are mostly single terms with a large index, such as prime(n^4), where no list helps.
 
 ## Zeta and Gamma
 
