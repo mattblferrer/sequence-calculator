@@ -2,14 +2,16 @@
 
 ## Commands
 
-Partitions (PT) with a generating function or a formula come from three scripts, for the whole family at once and in
-this order. The first two keep the row with the larger n, and the last only does the sequences without a row:
+Partitions (PT) with a generating function or a formula come from three scripts, and those with a rule for their parts
+from a fourth, for the whole family at once and in this order. The first two keep the row with the larger n, and the last
+two only do the sequences without a row:
 
 ```powershell
 python scripts/fetch_bfiles.py path\to\oeisdata PT
 python scripts/power_series.py path\to\oeisdata build\native\fit_series PT
 python scripts/formulas.py path\to\oeisdata build\native\fit_formula PT
 python scripts/transforms.py path\to\oeisdata build\native\fit_formula PT
+python scripts/partition_rules.py path\to\oeisdata build\native\seqcalc build\native\check_native
 ```
 
 ## Notes
@@ -22,7 +24,7 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula PT
     of the coins is a linear recurrence, which goes to n = 10^21 in under 2 seconds (A001300 to 10^100). Everything else is a power series modulo
     many primes, as in `generating_functions.cpp`: exp of a sum without a count, a table by the number of parts with one,
     1/(1 - Y) for compositions, and Moebius inversion for `gcd=1`. The same rules can be rows of `web/data/tables` with
-    the kind `partition`, but none are yet.
+    the kind `partition` (P9.9.7).
   - **Generating functions, 15:** theta(x)^k for 5 to 24 squares, half the partitions that aren't self-conjugate
     (A000701), the stacks of Auluck (A001522, A001523), two
     exponential ones (A000296, A000629), a reversion (A001005), and the bipartite partitions A000291, A000412, A000465
