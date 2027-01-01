@@ -893,7 +893,7 @@ static string solved(const string &text, ll n, int factorials = 0) {
 // Each kind of series that is calculated one coefficient after the other, against the same with all coefficients of A at
 // once. For those, A is a random series, and its next coefficient is only told after the one that depends on it.
 static void test_online_series() {
-    using Part = OnlinePart *;
+    using Part = OnlineSeries::Part;
     struct Case {
         size_t start;  // how many coefficients of A it knows at first, of which the ones before the last are 0
         function<Part(OnlineSeries &, Part)> online;
@@ -999,7 +999,7 @@ static void test_online_series() {
             for (size_t n = 0; n < expected.size() && n + c.later < a.size(); n++) {
                 while (all.known() < n + c.later) all.set_next(a[all.known()]);
                 if (keep) part->need(n);
-                const Linear found = part->at(n);
+                const LinearOf<Field> found = part->at(n);
                 const Residue next = all.known() < a.size() ? a[all.known()] : 0;
                 CHECK(f.add(found.value, f.mul(found.slope, next)) == expected[n]);
             }

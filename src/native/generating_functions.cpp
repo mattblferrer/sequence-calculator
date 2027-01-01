@@ -22,14 +22,15 @@ static const vector<FunctionName> SERIES_FUNCTIONS{
 
 // Euler: the product of 1 - y^k is 1 - y - y^2 + y^5 + y^7 - ..., with the exponents k (3k - 1) / 2 for k = 0, 1, -1,
 // and so on
-static Series eta_product(const Field &f, const Series &y) {
+template <class F>
+static SeriesOf<F> eta_product(const F &f, const SeriesOf<F> &y) {
     size_t degree = 0;
     for (size_t i = 0; i < y.size(); i++) {
         if (y[i] == 0) continue;
         if (degree || i == 0) throw EvalError(Failure::Internal, "eta needs a multiple of a power of x");
         degree = i;
     }
-    Series result(y.size());
+    SeriesOf<F> result(y.size());
     if (y.empty()) return result;
     result[0] = f.one();
     if (!degree) return result;
@@ -38,16 +39,17 @@ static Series eta_product(const Field &f, const Series &y) {
         if (low * (ll)degree >= (ll)y.size()) return result;
         for (ll exponent : {low, low + k}) {
             if (exponent * (ll)degree >= (ll)y.size()) continue;
-            const Residue value = f.power(y[degree], exponent);
+            const typename F::Number value = f.power(y[degree], exponent);
             result[exponent * degree] = k % 2 ? f.negative(value) : value;
         }
     }
 }
 
 // Ramanujan's f(a, b), the sum of a^(n (n + 1) / 2) b^(n (n - 1) / 2) over all whole n, for two multiples of powers of x
-static Series theta(const Field &f, const Series &a, const Series &b) {
+template <class F>
+static SeriesOf<F> theta(const F &f, const SeriesOf<F> &a, const SeriesOf<F> &b) {
     const size_t size = min(a.size(), b.size());
-    auto degree = [size](const Series &y) {
+    auto degree = [size](const SeriesOf<F> &y) {
         size_t found = 0;
         for (size_t i = 0; i < y.size(); i++) {
             if (y[i] == 0) continue;
@@ -56,10 +58,10 @@ static Series theta(const Field &f, const Series &a, const Series &b) {
         }
         return found ? (ll)found : (ll)size;  // a power of x beyond the known coefficients
     };
-    Series result(size);
-    if (size <= 1) return Series(size, f.one());
+    SeriesOf<F> result(size);
+    if (size <= 1) return SeriesOf<F>(size, f.one());
     const ll in_a = degree(a), in_b = degree(b);
-    const Residue factor_a = in_a < (ll)size ? a[in_a] : 0, factor_b = in_b < (ll)size ? b[in_b] : 0;
+    const typename F::Number factor_a = in_a < (ll)size ? a[in_a] : 0, factor_b = in_b < (ll)size ? b[in_b] : 0;
     for (ll n = 0;; n++) {
         bool any = false;
         for (ll m : {n, -n}) {
@@ -77,15 +79,16 @@ static Series theta(const Field &f, const Series &a, const Series &b) {
 // a network is any multiset of those: 1 + S is the Euler transform of g. (Riordan and Shannon, 1942.)
 // With s = 1 + S, n s(n) is the sum of c(k) s(n - k) for k = 1 to n, where c(k) is the sum of d g(d) over the divisors d
 // of k. For k = n, that has n g(n) = n s(n) / 2 in it, which goes to the left side.
-static Series networks(const Field &f, ll size) {
-    Series s(size), c(size);
+template <class F>
+static SeriesOf<F> networks(const F &f, ll size) {
+    SeriesOf<F> s((size_t)size), c((size_t)size);
     s[0] = f.one();
     for (ll n = 1; n < size; n++) {
-        Residue sum = c[n];  // so far only from the divisors below n
-        for (ll k = 1; k < n; k++) sum = f.add(sum, f.mul(c[k], s[n - k]));
+        // c[n] is so far only from the divisors below n
+        const typename F::Number sum = f.add(c[n], f.reversed_products(&c[1], &s[1], (size_t)n - 1));
         f.limits.tick(n);
         s[n] = n == 1 ? f.one() : f.mul(f.mul(sum, f.from(2)), f.inverse(n));
-        const Residue part = n == 1 ? f.one() : f.mul(s[n], f.mul(f.from(n), f.inverse(2)));  // n g(n)
+        const typename F::Number part = n == 1 ? f.one() : f.mul(s[n], f.mul(f.from(n), f.inverse(2)));  // n g(n)
         for (ll k = n; k < size; k += n) c[k] = f.add(c[k], part);
     }
     s[0] = 0;
@@ -97,12 +100,6 @@ static Series networks(const Field &f, ll size) {
 static bool is_one_of(char kind, string_view kinds) { return kinds.find(kind) != string_view::npos; }
 
 namespace {
-// A series, and how it changes with the unknown A of the equation around it: replacing A by A + e adds slope * e, for
-// small e. The slope is empty if there is no A in it. This is what Newton's method needs.
-struct Dual {
-    Series value, slope = {};
-};
-
 // The terms of the sequences in the text, at their index: 0 before the offset. They are the same for every prime, so
 // they are kept.
 class OtherSequences {
@@ -110,6 +107,7 @@ public:
     const vector<Num> &first(int id, ll count, Limits &limits) {  // at least so many
         vector<Num> &terms = known[id];
         if ((ll)terms.size() >= count) return terms;
+        const ll before = limits.work();
         const NativeSequence *native = find_native(id);
         if (!native || native->offset < 0) throw EvalError(Failure::Internal, "a sequence in the formula isn't there");
         terms.resize(max((ll)terms.size(), min(count, native->offset)));
@@ -118,6 +116,7 @@ public:
             for (const Num &term : native->list(count - 1, limits)) terms.push_back(term);
         }
         while ((ll)terms.size() < count) terms.push_back(compute_native(*native, (ll)terms.size(), limits));
+        shared_work += limits.work() - before;
         return terms;
     }
     // probable: how many are needed at most, unless the index grows faster than the exponent of x. Some sequences are slow,
@@ -128,6 +127,8 @@ public:
         return first(id, at < count ? count : max(at + 1, min(2 * count, probable)), limits)[at];
     }
 
+    ll shared_work = 0;  // for the terms, which only the first prime needs
+
 private:
     map<int, vector<Num>> known;
 };
@@ -135,8 +136,22 @@ private:
 // thrown where there is no such slope, as for A(A(x)). The equation is then solved one coefficient after the other.
 struct NoSlope {};
 
+// For a Field or a SeveralField
+template <class F>
 struct Evaluator {
-    const Field &f;
+    using Residue = typename F::Number;
+    using Series = SeriesOf<F>;
+    using OnlineSeries = OnlineSeriesOf<F>;
+    using OnlinePart = ::OnlinePart<F>;
+    using Linear = LinearOf<F>;
+
+    // A series, and how it changes with the unknown A of the equation around it: replacing A by A + e adds slope * e, for
+    // small e. The slope is empty if there is no A in it. This is what Newton's method needs.
+    struct Dual {
+        Series value, slope = {};
+    };
+
+    const F &f;
     ll size;
     OtherSequences &sequences;
     const Series *unknown = nullptr;  // A, as far as it is known
@@ -449,7 +464,7 @@ struct Evaluator {
     // knows already, so they count as constants. Anything else has no slope.
     Dual unknown_at(const Series &y) const {
         if (!unknown) throw EvalError(Failure::Internal, "there is an A outside of an equation");
-        const bool one_term = count_if(y.begin(), y.end(), [](Residue c) { return c != 0; }) <= 1;
+        const bool one_term = count_if(y.begin(), y.end(), [](const Residue &c) { return c != 0; }) <= 1;
         const bool is_x = one_term && y.size() > 1 && y[1] == f.one();
         const bool is_higher = one_term && (y.size() < 2 || y[1] == 0);
         if (with_slope && !is_x && !is_higher) throw NoSlope();
@@ -469,7 +484,7 @@ struct Evaluator {
     // ---- sums and products ----
 
     static bool all_zero(const Series &y) {
-        return all_of(y.begin(), y.end(), [](Residue c) { return c == 0; });
+        return all_of(y.begin(), y.end(), [](const Residue &c) { return c == 0; });
     }
 
     // Does it depend on another index than the allowed ones? Those of sums and products in it don't count, and neither does
@@ -666,19 +681,16 @@ struct Evaluator {
         for (const Monomial &term : merged) step = gcd(step, term.degree);
         const size_t count = (size_t)((size - 1) / step + 1);
         Series weighted(count);  // n l[n], in y = x^step
-        for (Monomial &term : merged) {
-            term.degree /= step;
-            weighted[(size_t)term.degree] = f.mul(term.factor, f.from(term.degree));
+        RecurrenceTerms<Residue> others;
+        for (const Monomial &term : merged) {
+            const ll degree = term.degree / step;
+            weighted[(size_t)degree] = f.mul(term.factor, f.from(degree));
+            others.back.push_back((size_t)degree);
+            others.weights.push_back(f.negative(term.factor));
         }
-        for (size_t n = 1; n < count; n++) {
-            for (const auto &[a, degree] : merged) {
-                if (degree >= (ll)n) break;
-                weighted[n] = f.sub(weighted[n], f.mul(a, weighted[n - (size_t)degree]));
-            }
-            if (weighted[n] == 0) continue;
-            Residue &to = total->value[n * (size_t)step];
-            to = f.add(to, f.mul(f.mul(weighted[n], f.inverse((ll)n)), factor));
-        }
+        f.continue_recurrence(weighted.data(), 1, count, others);
+        f.multiply(weighted.data() + 1, weighted.data() + 1, f.inverses() + 1, count - 1);
+        if (count > 1) f.add_multiple(&total->value[(size_t)step], &weighted[1], count - 1, factor, (size_t)step);
         f.limits.tick((ll)(count * (merged.size() + 2)));
         return true;
     }
@@ -701,8 +713,12 @@ struct Evaluator {
         if (!total) return true;
         auto add_series = [&](Series &sum, const Series &more) {
             sum.resize(min(sum.size(), (size_t)power + more.size() * (size_t)step));
-            for (size_t i = 0, at = (size_t)power; at < sum.size(); i++, at += (size_t)step)
-                sum[at] = f.add(sum[at], factor == f.one() ? more[i] : f.mul(more[i], factor));
+            if ((size_t)power < sum.size()) {
+                Residue *to = &sum[(size_t)power];
+                const size_t count = (sum.size() - (size_t)power + (size_t)step - 1) / (size_t)step;
+                if (step == 1 && factor == f.one()) f.add(to, to, more.data(), count);
+                else f.add_multiple(to, more.data(), count, factor, (size_t)step);
+            }
             f.limits.tick((ll)more.size());
         };
         add_series(total->value, y.value);
@@ -1009,7 +1025,7 @@ struct Evaluator {
             case 'Y': {
                 const Series &a = online.all.unknown->known.value;
                 const auto end = a.begin() + (ptrdiff_t)online.all.known();
-                return find_if(a.begin(), end, [](Residue c) { return c != 0; }) - a.begin();
+                return find_if(a.begin(), end, [](const Residue &c) { return c != 0; }) - a.begin();
             }
             case '~': return lowest(0);
             case '+':
@@ -1337,7 +1353,7 @@ static constexpr ll MOST_FOR_TERM = 2000;
             // The gap starts with x^known, so only the first coefficients of the slope matter.
             const Series next = divide(f, Series(gap.value.begin() + known, gap.value.end()), gap.slope);
             a.resize((size_t)known);
-            for (Residue c : next)
+            for (const Residue &c : next)
                 if ((ll)a.size() < goal) a.push_back(f.negative(c));
         }
         return a;
@@ -1568,7 +1584,18 @@ static BigInt modulus_of(const Node &node) {
     return modulus.number.to_big();
 }
 
-SeriesMaker read_series(const string &text, ll term) {
+namespace {
+struct SeriesMakers {  // the same series for each kind of field
+    SeriesMaker one;
+#ifdef HAS_SIMD_NTT
+    function<SeveralSeries<4>(const FourField &f, ll size)> four = {};
+    function<SeveralSeries<8>(const EightField &f, ll size)> eight = {};
+#endif
+    function<ll()> shared_work = [] { return 0; };  // see Remainders
+};
+}  // namespace
+
+static SeriesMakers read_makers(const string &text, ll term) {
     Node node = read_text(text);
     if (has_other_variable(node)) throw runtime_error("cannot read the formula " + text);  // that is for read_series_in_two
     if (is_exact_part(node.kind)) node = Node(node.parts[0]);  // terms() does this part
@@ -1576,19 +1603,29 @@ SeriesMaker read_series(const string &text, ll term) {
     auto sequences = make_shared<OtherSequences>();
     Indices indices = {};
     indices[TERM_INDEX] = term;
-    return [=](const Field &f, ll size) {
-        Evaluator evaluator{f, size, *sequences};
+    const auto maker = [=, whole = make_shared<const Node>(std::move(node))]<class F>(const F &f, ll size) {
+        Evaluator<F> evaluator{f, size, *sequences};
         evaluator.indices = indices;
-        return evaluator.run(node).value;
+        return evaluator.run(*whole).value;
     };
+    return {.one = maker,
+#ifdef HAS_SIMD_NTT
+            .four = maker,
+#endif
+#ifdef HAS_EIGHT_LANES
+            .eight = maker,
+#endif
+            .shared_work = [=] { return sequences->shared_work; }};
 }
+
+SeriesMaker read_series(const string &text, ll term) { return read_makers(text, term).one; }
 
 SeriesInTwoMaker read_series_in_two(const string &text) {
     const Node node = read_text(text);
     if (is_exact_part(node.kind) || node.kind == '>') throw runtime_error("this can't be a power series in x and y: " + text);
     auto sequences = make_shared<OtherSequences>();
     return [=](const Field &f, ll size, Residue y) {
-        Evaluator evaluator{f, size, *sequences};
+        Evaluator<Field> evaluator{f, size, *sequences};
         evaluator.indices[OTHER_VARIABLE] = (ll)f.remainder(y);
         return evaluator.run(node).value;
     };
@@ -1627,7 +1664,8 @@ static vector<ll> positions(const GeneratingFunction &row, const Node &whole, ll
     return result;
 }
 
-static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker, ll first, ll last, Limits &limits, ll spare = SPARE) {
+static vector<Num> terms(const GeneratingFunction &row, const SeriesMakers &makers, ll first, ll last, Limits &limits,
+                         ll spare = SPARE) {
     if (last < first) return {};
     static constexpr ll SPARE_TO_SOLVE = 24;  // and solving an equation, up to three inside each other, needs more
     const Node whole = row.maker ? Node{' ', 0, {}} : read_text(row.text);
@@ -1637,18 +1675,25 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
     if (row.denominator)
         for (ll m : wanted_powers) denominators.push_back(row.denominator(m, limits));
 
-    auto remainders = [&](const Field &f) {
-        const Series c = maker(f, size);
-        Series wanted;
+    auto modulo = [&]<class F>(const F &f, const SeriesOf<F> &c) {
+        SeriesOf<F> wanted;
         for (size_t i = 0; i < wanted_powers.size(); i++) {
             const ll m = wanted_powers[i];
-            Residue value = c.at(m);
+            typename F::Number value = c.at(m);
             for (int j = 0; j < row.factorials; j++) value = f.mul(value, f.factorial(m));
             if (row.denominator) value = f.mul(value, f.from(denominators[i]));
             wanted.push_back(value);
         }
         return wanted;
     };
+    Remainders remainders{[&](const Field &f) { return modulo(f, makers.one(f, size)); }};
+    remainders.shared_work = makers.shared_work;
+#ifdef HAS_SIMD_NTT
+    if (makers.four) remainders.four = [&](const FourField &f) { return modulo(f, makers.four(f, size)); };
+#endif
+#ifdef HAS_EIGHT_LANES
+    if (makers.eight) remainders.eight = [&](const EightField &f) { return modulo(f, makers.eight(f, size)); };
+#endif
     const char part = whole.kind;
     if (part == 'U' || part == 'D') {  // numerators or denominators
         vector<Num> wanted;
@@ -1667,10 +1712,10 @@ static vector<Num> terms(const GeneratingFunction &row, const SeriesMaker &maker
 }
 
 vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &limits) {
-    if (row.maker) return terms(row, row.maker, first, last, limits);
-    if (!uses_term_index(row.text)) return terms(row, read_series(row.text), first, last, limits);
+    if (row.maker) return terms(row, {row.maker}, first, last, limits);
+    if (!uses_term_index(row.text)) return terms(row, read_makers(row.text, 0), first, last, limits);
     vector<Num> result;  // another series for each term
-    for (ll n = first; n <= last; n++) result.push_back(terms(row, read_series(row.text, n), n, n, limits)[0]);
+    for (ll n = first; n <= last; n++) result.push_back(terms(row, read_makers(row.text, n), n, n, limits)[0]);
     return result;
 }
 
@@ -1681,7 +1726,7 @@ ComputeAll list_from_series(const string &text, int factorials, ll offset) {
 
 vector<Num> coefficients_of(const string &text, int factorials, ll term, ll first, ll last, Limits &limits) {
     const GeneratingFunction row{.id = 0, .offset = 0, .largest = last, .text = text, .factorials = factorials};
-    const auto with_spare = [&](ll spare) { return terms(row, read_series(text, term), first, last, limits, spare); };
+    const auto with_spare = [&](ll spare) { return terms(row, read_makers(text, term), first, last, limits, spare); };
     try {
         return with_spare(SPARE);
     }
