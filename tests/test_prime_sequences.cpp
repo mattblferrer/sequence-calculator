@@ -307,7 +307,7 @@ void test_primes_2_and_3() {
                 if (Num(a + b) >= from && passes_fermat(a + b)) found.insert(a + b);
         check_same(between(listed, from, to), {found.begin(), found.end()});
     }
-    CHECK(!find_native(4051)->proven);
+    CHECK(find_native(4051)->proven);
 }
 
 void test_known_primes() {

@@ -734,10 +734,299 @@ void test_rules() {
     CHECK_EQUAL(fibonacci.compute(Num(299), no_limits).to_string(), term(45, 300).to_string());
 }
 
+// Each partition of n, one by one, as (part, how many times), with the largest part first
+void visit_partitions(ll n, ll largest, vector<pair<ll, ll>> &chosen, const function<void()> &visit) {
+    if (n == 0) return visit();
+    for (ll k = min(n, largest); k >= 1; k--)
+        for (ll m = 1; m * k <= n; m++) {
+            chosen.emplace_back(k, m);
+            visit_partitions(n - m * k, k - 1, chosen, visit);
+            chosen.pop_back();
+        }
+}
+
+using Chosen = vector<pair<ll, ll>>;
+
+ll number_of_parts(const Chosen &chosen) {
+    ll count = 0;
+    for (const auto &[k, m] : chosen) count += m;
+    return count;
+}
+
+ll common_factor(const Chosen &chosen) {
+    ll g = 0;
+    for (const auto &[k, m] : chosen) g = gcd(g, k);
+    return g;
+}
+
+bool all_parts(const Chosen &chosen, const function<bool(ll k, ll m)> &fine) {
+    return all_of(chosen.begin(), chosen.end(), [&](const auto &part) { return fine(part.first, part.second); });
+}
+
+bool has_part(const Chosen &chosen, const function<bool(ll k)> &wanted) {
+    return any_of(chosen.begin(), chosen.end(), [&](const auto &part) { return wanted(part.first); });
+}
+
+// A000217 is only in the tables
+const NativeSequence *find_for_test(int id) {
+    static const NativeSequence triangular = from_list(217, 0, 1000, [](ll n, Limits &) {
+        vector<Num> terms;
+        for (ll k = 0; k <= n; k++) terms.push_back(k * (k + 1) / 2);
+        return terms;
+    }, "");
+    return id == 217 ? &triangular : find_native(id);
+}
+
+// Against all partitions of n, each counted this often. The weight can depend on n.
+void check_weights(const string &rule, const function<ll(const Chosen &chosen, ll n)> &weight, ll last = 24) {
+    const NativeSequence sequence = partition_sequence(0, 0, 1000, rule, find_for_test);
+    const vector<Num> terms = first_terms(sequence, last);
+    for (ll n = 0; n <= last; n++) {
+        ll expected = 0;
+        Chosen chosen;
+        visit_partitions(n, n, chosen, [&] { expected += weight(chosen, n); });
+        const string name = rule + " at " + std::to_string(n) + ": ";
+        CHECK_EQUAL(name + terms[n].to_string(), name + std::to_string(expected));
+        CHECK_EQUAL(name + sequence.compute(n, no_limits).to_string(), name + std::to_string(expected));
+    }
+}
+
+ll orders_of(const Chosen &chosen) {
+    ll orders = 1, placed = 0;
+    for (const auto &[k, m] : chosen)
+        for (ll j = 1; j <= m; j++) orders = orders * ++placed / j;
+    return orders;
+}
+
+bool is_triangular(ll k) { return is_square(8 * k + 1); }
+bool is_fibonacci(ll k) { return is_square(5 * k * k + 4) || is_square(5 * k * k - 4); }
+
+void test_sets() {
+    const auto only = [](const function<bool(ll k)> &part) {
+        return [=](const Chosen &c, ll) { return (ll)all_parts(c, [&](ll k, ll) { return part(k); }); };
+    };
+    check_weights("parts=if k%3<>1", only([](ll k) { return k % 3 != 1; }));
+    check_weights("parts=values 0 k*(k+1)/2", only(is_triangular));
+    check_weights("parts=A000217", only(is_triangular));
+    check_weights("parts=not A000217", only([](ll k) { return !is_triangular(k); }));
+    check_weights("parts=A000045", only(is_fibonacci));  // 1 is there twice, but is only one kind of part
+    check_weights("parts=k^2 where k%2=1 or primes", only([](ll k) { return (k % 2 && is_square(k)) || is_prime(k); }));
+    check_weights("parts=1 or primes where k>2", only([](ll k) { return k == 1 || (k > 2 && is_prime(k)); }));
+    check_weights("parts=divisors", [](const Chosen &c, ll n) { return all_parts(c, [&](ll k, ll) { return n % k == 0; }); });
+    check_weights("parts=all where gcd(k,n)=1;each=1", [](const Chosen &c, ll n) {
+        return all_parts(c, [&](ll k, ll m) { return gcd(k, n) == 1 && m == 1; });
+    });
+    check_weights("parts=0 mod 3 and 1 mod 3", [](const Chosen &c, ll) {
+        return all_parts(c, [](ll k, ll) { return k % 3 != 2; }) && has_part(c, [](ll k) { return k % 3 == 0; }) &&
+               has_part(c, [](ll k) { return k % 3 == 1; });
+    });
+    check_weights("parts=primes and 1 and k^2 where k>1;each=1", [](const Chosen &c, ll) {
+        return all_parts(c, [](ll k, ll m) { return m == 1 && (is_prime(k) || is_square(k)); }) &&
+               has_part(c, [](ll k) { return is_prime(k); }) && has_part(c, [](ll k) { return k == 1; }) &&
+               has_part(c, [](ll k) { return k > 1 && is_square(k); });
+    });
+    check_weights("kinds=k*(k+1)/2", [](const Chosen &c, ll) {  // m of c kinds: binomial(c + m - 1, m) ways
+        ll ways = 1;
+        for (const auto &[k, m] : c) {
+            BigInt choose = 1;
+            for (ll i = 1; i <= m; i++) choose = choose * (k * (k + 1) / 2 + i - 1) / i;
+            ways *= choose.to_ll();
+        }
+        return ways;
+    }, 14);
+}
+
+void test_times() {
+    check_weights("times=m<>1", [](const Chosen &c, ll) { return all_parts(c, [](ll, ll m) { return m != 1; }); });
+    check_weights("times=m<=k", [](const Chosen &c, ll) { return all_parts(c, [](ll k, ll m) { return m <= k; }); });
+    check_weights("times=if(m=0,1,m+k)", [](const Chosen &c, ll) {
+        ll ways = 1;
+        for (const auto &[k, m] : c) ways *= m + k;
+        return ways;
+    }, 16);
+    check_weights("parts=1,2,5;times=m>=1", [](const Chosen &c, ll) {
+        return c.size() == 3 && all_parts(c, [](ll k, ll) { return k == 1 || k == 2 || k == 5; });
+    });
+    check_weights("parts=1,3,4;times=if(k=3,m>=2,m<=2)", [](const Chosen &c, ll) {
+        return has_part(c, [](ll k) { return k == 3; }) &&
+               all_parts(c, [](ll k, ll m) { return k == 3 ? m >= 2 : (k == 1 || k == 4) && m <= 2; });
+    });
+    check_weights("times=m<>1;count=5", [](const Chosen &c, ll) {
+        return number_of_parts(c) == 5 && all_parts(c, [](ll, ll m) { return m != 1; });
+    });
+    check_weights("times=(m<3)*(1+m);count=odd", [](const Chosen &c, ll) {
+        ll ways = number_of_parts(c) % 2;
+        for (const auto &[k, m] : c) ways *= m < 3 ? 1 + m : 0;
+        return ways;
+    });
+}
+
+void test_counts() {
+    const auto distinct = [](const Chosen &c) { return all_parts(c, [](ll, ll m) { return m == 1; }); };
+    for (const string each : {"", ";each=1", ";each=2"}) {
+        const ll most = each.empty() ? LLONG_MAX : each[6] - '0';
+        const auto with = [&](const function<bool(ll j, ll n)> &wanted) {
+            return [=](const Chosen &c, ll n) {
+                return (ll)(wanted(number_of_parts(c), n) && all_parts(c, [&](ll, ll m) { return m <= most; }));
+            };
+        };
+        check_weights("count=even" + each, with([](ll j, ll) { return j % 2 == 0; }));
+        check_weights("count=odd" + each, with([](ll j, ll) { return j % 2 == 1; }));
+        check_weights("count>=3" + each, with([](ll j, ll) { return j >= 3; }));
+        check_weights("count<=3" + each, with([](ll j, ll) { return j <= 3; }));
+        check_weights("count=isprime(j)" + each, with([](ll j, ll) { return is_prime(j); }));
+        check_weights("count=j=floor(n/3)" + each, with([](ll j, ll n) { return j == n / 3; }));
+    }
+    check_weights("order=composition;each=1", [&](const Chosen &c, ll) { return distinct(c) ? orders_of(c) : 0; });
+    check_weights("order=composition;each=2", [](const Chosen &c, ll) {
+        return all_parts(c, [](ll, ll m) { return m <= 2; }) ? orders_of(c) : 0;
+    }, 20);
+    check_weights("order=composition;times=m<>1;kinds=2;count=even", [](const Chosen &c, ll) {
+        // two kinds of k: the sum over i and m - i, where neither is 1, of the ways to choose which ones are of the first kind
+        ll ways = number_of_parts(c) % 2 ? 0 : orders_of(c);
+        for (const auto &[k, m] : c) {
+            ll choices = 0;
+            for (ll i = 0, choose = 1; i <= m; choose = choose * (m - i) / (i + 1), i++)
+                if (i != 1 && m - i != 1) choices += choose;
+            ways *= choices;
+        }
+        return ways;
+    }, 14);
+    check_weights("order=composition;each=1;count=odd", [&](const Chosen &c, ll) {
+        return distinct(c) && c.size() % 2 ? orders_of(c) : 0;
+    });
+    check_weights("order=composition;each=1;count>=3;with=2", [&](const Chosen &c, ll) {
+        return distinct(c) && c.size() >= 3 && has_part(c, [](ll k) { return k == 2; }) ? orders_of(c) : 0;
+    });
+    check_weights("order=composition;count=even", [](const Chosen &c, ll) {
+        return number_of_parts(c) % 2 ? 0 : orders_of(c);
+    }, 20);
+    check_weights("order=composition;count=isprime(j);parts=primes", [](const Chosen &c, ll) {
+        return is_prime(number_of_parts(c)) && all_parts(c, [](ll k, ll) { return is_prime(k); }) ? orders_of(c) : 0;
+    });
+    check_weights("order=composition;count>=4;gcd=1", [](const Chosen &c, ll n) {
+        return number_of_parts(c) >= 4 && (n == 0 || common_factor(c) == 1) ? orders_of(c) : 0;
+    }, 20);
+    // with 0 as a part: the zeros go between the others in binomial(4, j) ways
+    check_weights("order=composition;count=4;zeros=1;parts=k^2", [](const Chosen &c, ll) {
+        const ll j = number_of_parts(c);
+        return j <= 4 && all_parts(c, [](ll k, ll) { return is_square(k); }) ? orders_of(c) * vector<ll>{1, 4, 6, 4, 1}[j] : 0;
+    });
+}
+
+void test_required_parts() {
+    check_weights("with=3", [](const Chosen &c, ll) { return has_part(c, [](ll k) { return k == 3; }); });
+    check_weights("with=2,5;count=even;each=1", [](const Chosen &c, ll) {
+        return has_part(c, [](ll k) { return k == 2; }) && has_part(c, [](ll k) { return k == 5; }) &&
+               number_of_parts(c) % 2 == 0 && all_parts(c, [](ll, ll m) { return m == 1; });
+    });
+    check_weights("least=k%2=0;empty=0", [](const Chosen &c, ll) { return !c.empty() && c.back().first % 2 == 0; });
+    check_weights("least=n%k=0;each=1", [](const Chosen &c, ll n) {
+        return all_parts(c, [](ll, ll m) { return m == 1; }) && (c.empty() || n % c.back().first == 0);
+    });
+    check_weights("greatest=isprime(k);count=odd;times=m<>2", [](const Chosen &c, ll) {
+        return !c.empty() && is_prime(c[0].first) && number_of_parts(c) % 2 && all_parts(c, [](ll, ll m) { return m != 2; });
+    });
+    check_weights("greatest=k>=n/2;kinds=2", [](const Chosen &c, ll n) {
+        ll ways = c.empty() || 2 * c[0].first >= n;
+        for (const auto &[k, m] : c) ways *= m + 1;
+        return ways;
+    }, 16);
+}
+
+void test_common_factors() {
+    const auto coprime = [](const Chosen &c, ll n) { return n == 0 || common_factor(c) == 1; };
+    check_weights("gcd=1", coprime);
+    check_weights("gcd=common", [&](const Chosen &c, ll n) { return !coprime(c, n); });
+    check_weights("gcd=1;each=1;count=3", [&](const Chosen &c, ll n) {
+        return c.size() == 3 && number_of_parts(c) == 3 && coprime(c, n);
+    });
+    check_weights("gcd=1;parts=not primes", [&](const Chosen &c, ll n) {
+        return coprime(c, n) && all_parts(c, [](ll k, ll) { return !is_prime(k); });
+    });
+    check_weights("gcd=1;least=k%2=0;times=m<=k", [&](const Chosen &c, ll n) {
+        return coprime(c, n) && (c.empty() || c.back().first % 2 == 0) && all_parts(c, [](ll k, ll m) { return m <= k; });
+    });
+    check_weights("gcd=1;parts=if k>1;with=6", [&](const Chosen &c, ll n) {
+        return coprime(c, n) && has_part(c, [](ll k) { return k == 6; }) && all_parts(c, [](ll k, ll) { return k > 1; });
+    }, 30);
+}
+
+// Partitions of another number than n
+void test_positions() {
+    const NativeSequence all = partition_sequence(0, 0, 100, "parts=all"), squares = partition_sequence(0, 0, 100, "of=n^2");
+    const NativeSequence coins = partition_sequence(0, 0, 100, "parts=1,2,5;of=10^n");
+    const NativeSequence slow_coins = partition_sequence(0, 0, 100000, "parts=1 or 2 or 5;of=10^n");
+    const vector<Num> terms = first_terms(squares, 12);
+    for (ll n = 0; n <= 12; n++) CHECK_EQUAL(terms[n].to_string(), all.compute(n * n, no_limits).to_string());
+    for (ll n = 0; n <= 5; n++)
+        CHECK_EQUAL(coins.compute(n, no_limits).to_string(), slow_coins.compute(n, no_limits).to_string());
+    // round((m + 4)^2 / 20) ways for coins of 1, 2 and 5, and m = 10^50
+    const BigInt m = BigInt(string("1") + string(50, '0'));
+    CHECK_EQUAL(coins.compute(50, no_limits).to_string(), (((m + 4) * (m + 4) + 10) / 20).to_string());
+    // n^2 into n parts of at most n: the parts depend on n, and the number of them too
+    const NativeSequence boxed = partition_sequence(0, 0, 100, "parts=if k<=n;count=j=n;of=n*(n+1)/2");
+    for (ll n = 0; n <= 7; n++) {
+        ll expected = 0;
+        Chosen chosen;
+        visit_partitions(n * (n + 1) / 2, n, chosen, [&] { expected += number_of_parts(chosen) == n; });
+        CHECK_EQUAL(boxed.compute(n, no_limits).to_string(), std::to_string(expected));
+    }
+}
+
+// A list calculates these in one pass over the parts, and a single term only for its own parts
+void test_bounds() {
+    for (const string rule : {"parts=if k<=n;of=n^2", "parts=if k^2<=n", "parts=if k<n;of=n^2", "parts=primes where k^2<=n;each=2",
+                              "parts=if (k>1)*(2*k<=n)", "parts=if k<=A000010(n+1);each=1", "parts=if 2^k<=n;kinds=2;empty=0",
+                              "parts=if 1-k<=n", "parts=if k<=n-k", "parts=1,2,3 where k<=n;of=2*n",
+                              "parts=if k<=n;times=if(k=2,m<=1,1)", "parts=if k*k<=n;count=even", "parts=if k<=n;order=composition"}) {
+        const NativeSequence sequence = partition_sequence(0, 0, 100, rule, find_for_test);
+        const vector<Num> terms = first_terms(sequence, 40);
+        for (ll n = 0; n <= 40; n++) CHECK_EQUAL(terms[n].to_string(), sequence.compute(n, no_limits).to_string());
+    }
+    // parts up to n in a partition of n^2: as many as with at most n parts
+    const NativeSequence bounded = partition_sequence(0, 0, 100, "parts=if k<=n;of=n^2");
+    for (ll n = 0; n <= 6; n++) {
+        ll expected = 0;
+        Chosen chosen;
+        visit_partitions(n * n, n * n, chosen, [&] { expected += number_of_parts(chosen) <= n; });
+        CHECK_EQUAL(bounded.compute(n, no_limits).to_string(), std::to_string(expected));
+    }
+}
+
+// Numbers so far away that their terms come from other methods, against the series and other rules
+void test_far_numbers() {
+    const auto compare = [](const string &rule, const string &other, const vector<ll> &at) {
+        const NativeSequence a = partition_sequence(0, 0, 100000, rule), b = partition_sequence(0, 0, 100000, other);
+        for (ll n : at) CHECK_EQUAL(a.compute(n, no_limits).to_string(), b.compute(n, no_limits).to_string());
+    };
+    for (const string base : {"2", "3", "7", "10"})  // the same parts twice: only one of each counts, but it isn't a power
+        compare("parts=" + base + "^k;of=n^3+n", "parts=" + base + "^k or " + base + "^k;of=n^3+n", {0, 9, 10, 11, 20, 31, 36});
+    compare("parts=n^k;of=n^5", "parts=5^k;of=5^5", {5});
+    compare("parts=n^k;of=7^n", "parts=all;count=j=0;empty=1;of=0", {0, 1});
+    compare("parts=if k<=n;of=10^n", "parts=1,2,3,4,5,6,7;of=10^7", {7});
+    compare("parts=primes where k<n;of=10^n;each=2", "parts=2,3,5,7;of=10^8;each=2", {8});
+    compare("parts=if (k>1)*(k<=n);of=10^n", "parts=2,3,4,5,6,7,8,9;of=10^9", {9});
+    compare("parts=if k<=n;of=700000+n", "parts=1,2,3,4,5,6;of=700006", {6});
+    // in a list, the near ones come from the series and the others don't
+    for (const string rule : {"parts=2^k;of=n^3", "parts=n^k;of=n^3", "parts=if k<=n;of=3^n"}) {
+        const NativeSequence sequence = partition_sequence(0, 0, 100, rule);
+        const vector<Num> terms = first_terms(sequence, 16);
+        for (ll n = 0; n <= 16; n++) CHECK_EQUAL(terms[n].to_string(), sequence.compute(n, no_limits).to_string());
+    }
+    // A002577: partitions of 2^n into powers of 2
+    const vector<string> binary{"1", "2", "4", "10", "36", "202", "1828", "27338", "692004", "30251722", "2320518948", "316359580362"};
+    const NativeSequence powers = partition_sequence(2577, 0, 100, "parts=2^k;of=2^n");
+    for (size_t n = 0; n < binary.size(); n++) CHECK_EQUAL(powers.compute((ll)n, no_limits).to_string(), binary[n]);
+}
+
 void test_errors() {
     for (const string rule :
-         {"parts", "parts=0,1", "parts=1,2;kinds=2", "kinds=2;gcd=1", "parts=primes;gcd=1", "each=1;gcd=1", "gcd=2",
-          "count<=0", "each=1;order=composition", "order=sideways", "each<=2", "size=3", "parts=k^0", "parts=1^k",
+         {"parts", "parts=0,1", "parts=1,2;kinds=2", "gcd=2", "count<=0", "zeros=1;order=composition;each=1;count=2",
+          "times=m<2;each=1", "times=n", "times=m>1", "zeros=1", "zeros=1;order=composition;count=odd",
+          "least=k>2;count=3", "least=k>2;order=composition", "least=k>1;greatest=k>3", "parts<=3", "count>2", "count=k",
+          "parts=if", "parts=if k+", "parts=values k^2", "parts=values 1 5-k", "parts=primes or", "parts=A00045",
+          "parts=all where k<3 where k>1", "of=", "of=n-5", "empty=x", "with=x", "kinds=k-2", "order=sideways", "each<=2", "size=3", "parts=k^0", "parts=1^k",
           "parts=3 mod 3", "parts=1 mod 0", "parts=squares", "count=x", "kinds=-1"}) {
         bool refused = false;
         try {
@@ -802,6 +1091,12 @@ int main(int argc, char **argv) {
                                    test_from_partition_numbers,
                                    test_boustrophedon,
                                    test_rules,
+                                   test_sets,
+                                   test_times,
+                                   test_counts,
+                                   test_required_parts,
+                                   test_common_factors,
+                                   test_positions, test_bounds, test_far_numbers,
                                    test_errors,
                                    test_table_rows};
     return run_part(tests, argc, argv);

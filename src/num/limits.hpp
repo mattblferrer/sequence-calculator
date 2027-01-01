@@ -34,6 +34,7 @@ public:
     // The costs so far. Unlike the time, this is the same on every computer.
     long long work() const { return spent + TICKS_PER_CHECK - budget; }
     double elapsed_ms() const { return clock ? clock() - start : 0; }
+    long long work_of_proofs = 0;  // how much of it was for proofs that large numbers are prime
 
 private:
     static constexpr long long TICKS_PER_CHECK = 5000;

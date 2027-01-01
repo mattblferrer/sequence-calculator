@@ -7,6 +7,8 @@
 //   --reference DIR                       made by scripts/import_oeis.py (default reference). Without it, the exit code
 //                                         is 77, which CTest shows as skipped
 //   --tables DIR                          has tables/ in it (default web/data)
+//   --seconds 20                          the time limit for one calculation (default 60). Scripts that choose what to add
+//                                         use less, so that a slower or busier computer can check it too
 //   --wrong-bfiles FILE                   the b-files that are known to be wrong (default tools/wrong_bfiles.csv)
 //   --wrong-terms FILE                    the same for terms in entries (default tools/wrong_terms.csv)
 
@@ -142,10 +144,16 @@ static bool is_known(const Check &check, size_t i, const Num &computed) {
     });
 }
 
+static double limit_ms = 60000;  // for each piece, see --seconds
+
 static void run(const Piece &piece, mutex &lock) {
     Check &check = *piece.check;
+    {
+        lock_guard<mutex> guard(lock);
+        if (check.problem.starts_with("stopped")) return;  // it has failed already, and the other pieces can be slow too
+    }
     try {
-        Limits limits(now_ms, 60000, 1000000);
+        Limits limits(now_ms, limit_ms, 1000000);
         vector<Num> all;
         if (piece.at_once) {
             Num last = 0;
@@ -365,16 +373,17 @@ static vector<const NativeSequence *> read_list(const Engine &engine, const stri
 }
 
 int main(int argc, char **argv) {
-    map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"},
+    map<string, string> options{{"--only", ""}, {"--time", ""}, {"--reference", "reference"}, {"--tables", "web/data"}, {"--seconds", "60"},
                                 {"--wrong-bfiles", "tools/wrong_bfiles.csv"}, {"--wrong-terms", "tools/wrong_terms.csv"}};
     for (int i = 1; i < argc; i += 2) {
         if (!options.count(argv[i]) || i + 1 == argc) {
-            cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR] "
+            cerr << "usage: check_native [--only LIST | --time LIST] [--reference DIR] [--tables DIR] [--seconds N] "
                     "[--wrong-bfiles FILE] [--wrong-terms FILE]\n";
             return 2;
         }
         options[argv[i]] = argv[i + 1];
     }
+    limit_ms = 1000 * stod(options["--seconds"]);
     Engine engine;  // filled before the threads start
     fs::path reference = options["--reference"], tables = options["--tables"];
     if (fs::exists(tables / "tables"))

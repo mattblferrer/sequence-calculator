@@ -206,7 +206,7 @@ Check each template's stated limits, and whether its result is exact or modulo s
 - One wrong term, a calculation that doesn't finish, or a b-file that wasn't fetched: the sequence is **not verified**, and stays to do.
 - A batch is only done when all of its sequences are. If one fails, nothing in the batch is recorded.
 - Never tick off a sequence or a batch by hand, and never call one checked or implemented before this passed.
-- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 22 with a wrong b-file, it is: see D24, D25, D28, D29, D31 and D39. For a wrong term in the entry of A006447, see D33, and for three more, D35.
+- If the OEIS itself seems to be wrong, the sequence stays to do until that is settled (D9). For 24 with a wrong b-file, it is: see D24, D25, D28, D29, D31, D39 and D40. For a wrong term in the entry of A006447, see D33, and for three more, D35.
 
 ### Each algorithm
 
@@ -255,8 +255,8 @@ An entry has only 20 to 100 terms, and some sequences have no b-file, so matchin
 
 ## 8. Working agreement
 
-- [CHECKLIST.md](CHECKLIST.md) has the phases. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
-- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). A finished subtask lists the pull requests that did its work instead of an effort level (D36). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
+- [CHECKLIST.md](CHECKLIST.md) has the phases that are left. Each ends with a **gate**: run the tests, summarize what changed, then stop and wait for the developer's go-ahead. Don't start the next phase unprompted.
+- Every open subtask in [CHECKLIST.md](CHECKLIST.md) is scoped to one pull request and tagged with one effort level (**Light**, **Standard**, or **Deep**), mapped there to recommended OpenAI, Anthropic, and Google models (D34). A finished one moves to [CHECKLIST_DONE.md](CHECKLIST_DONE.md), and lists the pull requests that did its work instead of an effort level (D36). Larger steps list their PR-sized subtasks underneath (and families after batch 1 are one batch per pull request), so no single subtask mixes effort levels.
 - If something here is ambiguous, use the default in [DECISIONS.md](DECISIONS.md), and say so in the phase summary.
 - Commit on a branch without asking, in small commits that can be reverted alone, but never on `main`. No AI attribution in commits or PRs.
 - American English in code, comments and copy.

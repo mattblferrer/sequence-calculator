@@ -8,9 +8,9 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
-sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
-one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
-fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
+sequences, and transforms_by_hand.py and factors_by_hand.py have what it can't read. The program fit_formula (made by the
+native build) keeps the one that gives every known term with the least work. Those are the terms in the entry and in the
+b-file, so run fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
 
 The other sequences have to be native, either in C++ or in the tables. Those of this family can also need each other, so
 it goes on until a round finds no more. The answers of fit_formula for many sequences are kept in reference/fitted, so if
@@ -31,15 +31,19 @@ import re
 import shutil
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import factors_by_hand
 import families
 import oeis_transforms
-from formulas import GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
+from formulas import AT_ONCE, GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
 from import_oeis import entries_at_head
-from power_series import run_or_reuse
-from recurrences import OUTPUT, csv_line, write_table
-from transforms_by_hand import BY_HAND
+from power_series import end_of_bfile, run_or_reuse
+from recurrences import OUTPUT, csv_line, wrong_bfiles, write_table
+from transforms_by_hand import BY_HAND as TRANSFORMS
+
+BY_HAND = TRANSFORMS | factors_by_hand.FORMULAS
 
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
 
@@ -52,18 +56,29 @@ def suggestions(id, text, native=None):
     return list(dict.fromkeys(found + oeis_transforms.from_programs(text, id, native))) if native else found
 
 
+def checksum(folder):
+    """Changes with every file in the folder"""
+    files = sorted(folder.glob("*.csv"))
+    return hashlib.sha256(b"\0".join(part for file in files for part in (file.name.encode(), file.read_bytes()))).hexdigest()
+
+
 def fit(tool, output, questions):
     """{A-number: the columns of the answer of fit_formula after it}"""
     command, answers = [str(Path(tool).resolve()), "--transforms", str(output.parent)], {}
-    state = hashlib.sha256(b"".join(path.read_bytes() for path in sorted(output.glob("*.csv")))).digest()
-    for start in range(0, len(questions), GROUP):
+    long, tables = len(questions) > GROUP, checksum(output)  # more is native with other tables, so the answers differ
+
+    def fit_group(group):
         lines = "".join("\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), *found]) + "\n"
-                        for id, offset, terms, found in questions[start:start + GROUP])
-        for line in run_or_reuse(command, lines, len(questions) > GROUP, state).splitlines():
-            id, *answer = line.split("\t")
-            answers[int(id[1:])] = answer
-        if len(questions) > GROUP:
-            print(f"{len(answers):,} of {len(questions):,} sequences fitted", flush=True)
+                        for id, offset, terms, found in group)
+        return run_or_reuse(command, lines, long, ["--transforms", tables]).splitlines()
+
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        for lines in pool.map(fit_group, [questions[start:start + GROUP] for start in range(0, len(questions), GROUP)]):
+            for line in lines:
+                id, *answer = line.split("\t")
+                answers[int(id[1:])] = answer
+            if long:
+                print(f"{len(answers):,} of {len(questions):,} sequences fitted", flush=True)
     return answers
 
 
@@ -79,27 +94,30 @@ def why_not(answer):
 
 def line_for(id, offset, terms, answer):
     _, _, before, largest, formula = answer
+    if largest and id not in wrong_bfiles():  # it is empty if there is none
+        # fit_formula doesn't get all terms of a very long b-file, so its n can be before the end. check_native goes there
+        largest = max(int(largest), end_of_bfile(id) or 0)
     first = " ".join(map(str, terms[:int(before)]))
     return id, csv_line([f"A{id:06}", offset, "transform", "", largest, first, formula])
 
 
 def rows_for(tool, output, entries, native=None):
     """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
-    left_out, lines = {}, []
-    questions = [(id, *known_terms(id, text), suggestions(id, text, native)) for id, text in entries]
-    ids = {id for id, _ in entries}
-    write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in ids)
-    while questions:
-        answers = fit(tool, output, questions)
-        new = [line_for(id, offset, terms, answers[id]) for id, offset, terms, _ in questions if answers[id][0] == "fits"]
-        lines += new
-        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
-        found = {id for id, _ in new}
-        left_out.update({id: why_not(answer) for id, answer in answers.items() if id not in found})
-        # another try for those that needed one of these
-        questions = [question for question in questions if question[0] not in found
-                     and any(match and int(match[1]) in found for match in map(NEEDS.match, answers[question[0]]))]
-    return lines, {id: why for id, why in left_out.items() if id not in {id for id, _ in lines}}
+    lines = []
+    questions = {id: (id, *known_terms(id, text), suggestions(id, text, native)) for id, text in entries}
+    answers = {id: ["none"] for id in questions}  # most entries say nothing that can be read, and need no fit
+    write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in questions)
+    found, next_ones = set(), [question for question in questions.values() if question[-1]]
+    while next_ones:
+        answers.update(fit(tool, output, next_ones))
+        new = {id for id, *_ in next_ones if answers[id][0] == "fits"}
+        lines += [line_for(id, *questions[id][1:3], answers[id]) for id in sorted(new)]
+        write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in questions)
+        found |= new
+        # another try for all that need one of these, also if they had to wait for more than one round
+        next_ones = [question for id, question in questions.items() if id not in found
+                     and any(match and int(match[1]) in new for match in map(NEEDS.match, answers[id]))]
+    return lines, {id: why_not(answer) for id, answer in answers.items() if id not in found}
 
 
 def chosen(which, ledger):
