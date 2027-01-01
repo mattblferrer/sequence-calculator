@@ -1,6 +1,7 @@
 // Direct-calculation tests for the table-driven digit functions of src/native/digit_table.cpp.
 
 #include <algorithm>
+#include <functional>
 #include <set>
 #include <stdexcept>
 
@@ -96,6 +97,123 @@ void test_map() {
     CHECK_EQUAL(compute_native(make_row("map n from_base 16", 0), 123, no_limits).to_string(), "291");
     // Source seq: sum of decimal digits of A000045 (Fibonacci).
     check_sequence(make_row("map seq 45 0 sum 10 1", 0), {0, 1, 1, 2, 3, 5, 8, 4, 3, 7});
+}
+
+// The digits by dividing again and again, the most significant first
+vector<ll> plain_digits(BigInt x, ll base) {
+    vector<ll> d;
+    do {
+        d.insert(d.begin(), x.mod_small(base));
+        x /= base;
+    } while (!x.is_zero());
+    return d;
+}
+
+Num plain_number(const vector<ll> &digits, ll base) {
+    BigInt x = 0;
+    for (ll digit : digits) x = x * BigInt(base) + BigInt(digit);
+    return Num(x);
+}
+
+// Every operation, on numbers on both sides of 64 bits and on long ones, compared with its definition
+void test_operations() {
+    vector<BigInt> numbers;
+    for (ll x = 0; x < 130; x++) numbers.push_back(x);
+    for (ll x : {1000000007LL, 999999999999999999LL, 1000000000000000000LL, LLONG_MAX - 1, LLONG_MAX}) numbers.push_back(x);
+    for (int k : {62, 63, 64, 65, 200, 1000, 3000})
+        for (ll add : {-1, 0, 1}) numbers.push_back(big_pow(2, k, no_limits) + BigInt(add));
+    for (int k : {19, 27, 28, 90}) numbers.push_back(big_pow(10, k, no_limits) * BigInt(7));
+    numbers.push_back(BigInt("100200300400500600700800900000000000012"));
+
+    for (ll base : {2LL, 3LL, 7LL, 10LL, 16LL, 1000LL}) {
+        const string b = " " + to_string(base);
+        auto check = [&](const string &op, const function<Num(vector<ll>)> &direct) {
+            const string source = "map n " + op;
+            const NativeSequence sequence = make_row(source);  // its "compute" also takes longer n than the engine would
+            for (const BigInt &x : numbers) {
+                if (x.is_zero()) continue;
+                const string found = sequence.compute(Num(x), no_limits).to_string(), right = direct(plain_digits(x, base)).to_string();
+                if (found != right) cerr << op << " of " << x.to_string() << "\n";
+                CHECK_EQUAL(found, right);
+            }
+        };
+        auto number = [&](const vector<ll> &d) { return plain_number(d, base); };
+        for (ll v : {0LL, 1LL, base - 1}) {
+            const string with = b + " " + to_string(v);
+            check("count" + with, [&](vector<ll> d) { return Num((ll)count(d.begin(), d.end(), v)); });
+            check("omit" + with, [&](vector<ll> d) { erase(d, v); return number(d); });
+            check("replace" + with + " 1", [&](vector<ll> d) { replace(d.begin(), d.end(), v, 1LL); return number(d); });
+            check("swap" + with + " 1", [&](vector<ll> d) { for (ll &x : d) x = x == v ? 1 : x == 1 ? v : x; return number(d); });
+        }
+        for (int power : {0, 1, 2, 9, 10, 25})
+            check("sum" + b + " " + to_string(power), [&](vector<ll> d) {
+                BigInt sum = 0;
+                for (ll x : d) sum += big_pow(x, power, no_limits);
+                return Num(sum);
+            });
+        auto product = [](const vector<ll> &d, bool skip_zeros) {
+            BigInt all = 1;
+            for (ll x : d) if (x || !skip_zeros) all = all * BigInt(x);
+            return Num(all);
+        };
+        check("prod" + b, [&](vector<ll> d) { return product(d, false); });
+        check("prod_nz" + b, [&](vector<ll> d) { return product(d, true); });
+        check("omit_mask" + b + " 5", [&](vector<ll> d) { erase_if(d, [](ll x) { return x == 0 || x == 2; }); return number(d); });
+        check("len" + b, [](vector<ll> d) { return Num((ll)d.size()); });
+        check("first" + b, [](vector<ll> d) { return Num(d[0]); });
+        check("last" + b, [](vector<ll> d) { return Num(d.back()); });
+        check("last_nz" + b, [](vector<ll> d) { while (d.back() == 0) d.pop_back(); return Num(d.back()); });
+        check("max" + b, [](vector<ll> d) { return Num(*max_element(d.begin(), d.end())); });
+        check("min" + b, [](vector<ll> d) { return Num(*min_element(d.begin(), d.end())); });
+        check("distinct" + b, [](vector<ll> d) { return Num((ll)set<ll>(d.begin(), d.end()).size()); });
+        auto runs = [](const vector<ll> &d) {
+            vector<pair<ll, ll>> all;
+            for (ll x : d) {
+                if (all.empty() || all.back().first != x) all.push_back({x, 0});
+                all.back().second++;
+            }
+            return all;
+        };
+        check("runs" + b, [&](vector<ll> d) { return Num((ll)runs(d).size()); });
+        check("druns" + b, [&](vector<ll> d) { auto all = runs(d); return Num((ll)set(all.begin(), all.end()).size()); });
+        check("rev" + b, [&](vector<ll> d) { reverse(d.begin(), d.end()); return number(d); });
+        check("sort_asc" + b, [&](vector<ll> d) { sort(d.begin(), d.end()); return number(d); });
+        check("sort_desc" + b, [&](vector<ll> d) { sort(d.rbegin(), d.rend()); return number(d); });
+        check("from_base" + b, [&](vector<ll> d) { return number(plain_digits(plain_number(d, base).to_big(), 10)); });
+        if (base <= 10) check("repr" + b, [](vector<ll> d) { return plain_number(d, 10); });
+    }
+}
+
+// The last digit of n! that isn't 0, from n! itself
+void test_last_digit_of_factorials() {
+    for (ll base : {2, 3, 4, 6, 7, 8, 10, 12, 15, 60, 64, 360, 997, 1000}) {
+        vector<Num> expected;
+        BigInt factorial = 1;
+        for (ll n = 0; n <= 150; n++) {
+            if (n > 0) factorial = factorial * BigInt(n);
+            BigInt rest = factorial;
+            while (rest.mod_small(base) == 0) rest /= base;
+            expected.push_back(rest.mod_small(base));
+        }
+        check_sequence(make_row("map fact last_nz " + to_string(base)), expected);
+    }
+}
+
+// Long numbers in other bases and back, in blocks of digits
+void test_bases() {
+    for (ll base : {2LL, 3LL, 10LL, 31623LL, 999999999LL, 1000000001LL, 4294967296LL})
+        for (int digits : {1, 9, 18, 19, 271, 300, 3000}) {
+            const BigInt x = big_pow(10, digits, no_limits) - BigInt(7 * digits);
+            vector<ll> found = to_base(x, base, no_limits);
+            CHECK(all_of(found.begin(), found.end(), [&](ll d) { return d >= 0 && d < base; }));
+            CHECK(from_base(found, base, no_limits) == x);
+            found.push_back(0);
+            CHECK(from_base(found, base, no_limits) == x);
+            while (!found.empty() && found.back() == 0) found.pop_back();
+            if (digits <= 300) CHECK(vector<ll>(found.rbegin(), found.rend()) == plain_digits(x, base));
+        }
+    CHECK(from_base({}, 7, no_limits).is_zero());
+    CHECK(from_base({0, 0}, 7, no_limits).is_zero());
 }
 
 void test_iter() {
@@ -209,7 +327,7 @@ void test_frac_base_and_digitwise() {
 }
 
 void test_errors() {
-    for (const char *bad : {"", "unknown 1 2", "circular 1 0", "pal 10 0 0 0", "pow_first 1 2 0", "frac_base 2 3 repr"}) {
+    for (const char *bad : {"", "unknown 1 2", "map n unknown 10", "circular 1 0", "pal 10 0 0 0", "pow_first 1 2 0", "frac_base 2 3 repr"}) {
         bool threw = false;
         try {
             make_row(bad);
@@ -234,6 +352,9 @@ void test_errors() {
 int main() {
     test_circular();
     test_map();
+    test_operations();
+    test_last_digit_of_factorials();
+    test_bases();
     test_iter();
     test_pal();
     test_pow_first();
