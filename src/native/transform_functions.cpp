@@ -233,13 +233,9 @@ static Ratio reduced(const BigInt &top, const BigInt &bottom, Limits &limits) {
 }
 
 // The coefficients of (u - 0^2) (u - 1^2) ... (u - n^2) / u, that of u^0 first
-static vector<BigInt> square_factors(ll n, Limits &limits) {
-    vector<BigInt> p{1};
-    for (ll k = 1; k <= n; k++) {
-        p.insert(p.begin(), BigInt(0));
-        for (size_t i = 0; i + 1 < p.size(); i++) p[i] -= p[i + 1] * (k * k), limits.tick(4 + (ll)p[i].a.size());
-    }
-    return p;
+static void next_square_factor(vector<BigInt> &p, ll n, Limits &limits) {  // from those for n - 1
+    p.insert(p.begin(), BigInt(0));
+    for (size_t i = 0; i + 1 < p.size(); i++) p[i] -= p[i + 1] * (n * n), limits.tick(4 + (ll)p[i].a.size());
 }
 
 static BigInt least_common_multiple(ll n, Limits &limits) {  // of 1, 2, ..., n
@@ -254,8 +250,8 @@ static BigInt least_common_multiple(ll n, Limits &limits) {  // of 1, 2, ..., n
 
 // A002195 / A002196 = 2 / (2n+1)! times the integral of t (t^2 - 1^2) ... (t^2 - n^2) from 0 to 1, the formula of Emeric
 // Deutsch in https://oeis.org/A002195. With u = t^2, 2 t dt is du.
-static Ratio integral_to_1(ll n, Limits &limits) {
-    const vector<BigInt> p = square_factors(n, limits);
+static Ratio integral_to_1(const vector<BigInt> &p, Limits &limits) {
+    const ll n = (ll)p.size() - 1;
     const BigInt multiple = least_common_multiple(n + 1, limits);
     SumOfProducts sum;
     for (ll i = 0; i <= n; i++) sum.add(p[i], multiple / BigInt(i + 1), limits);
@@ -265,8 +261,8 @@ static Ratio integral_to_1(ll n, Limits &limits) {
 // A002197 / A002198 = (-1)^n 2 / (2n+2)! times the integral of t^2 (t^2 - 1^2) ... (t^2 - n^2) from 0 to 1/2:
 // https://oeis.org/A002197. These are the coefficients of Gauss's formula for integrals with central differences, see
 // Salzer, "Coefficients for mid-interval numerical integration with central differences", Phil. Mag. 36 (1945).
-static Ratio integral_to_half(ll n, Limits &limits) {
-    const vector<BigInt> p = square_factors(n, limits);
+static Ratio integral_to_half(const vector<BigInt> &p, Limits &limits) {
+    const ll n = (ll)p.size() - 1;
     const BigInt multiple = least_common_multiple(2 * n + 3, limits);
     SumOfProducts sum;  // t^(2i+2) gives (1/2)^(2i+3) / (2i+3). The sum is times 2^(2n+3).
     BigInt scale = 1;
@@ -276,11 +272,22 @@ static Ratio integral_to_half(ll n, Limits &limits) {
     return reduced(n % 2 ? -sum.value() : sum.value(), bottom, limits);
 }
 
-template <Ratio (*integral)(ll, Limits &)>
-static Num numerator_of(const Num &n, Limits &limits) { return integral(n.small(), limits).top; }
-
-template <Ratio (*integral)(ll, Limits &)>
-static Num denominator_of(const Num &n, Limits &limits) { return integral(n.small(), limits).bottom; }
+// One part of these integrals. The polynomials take most of the time, and each one comes from the one before.
+static NativeSequence integral_sequence(int id, Ratio (*integral)(const vector<BigInt> &p, Limits &), BigInt Ratio::*part) {
+    auto one = [=](const Num &n, Limits &limits) -> Num {
+        vector<BigInt> p{1};
+        for (ll k = 1; k <= n.small(); k++) next_square_factor(p, k, limits);
+        return integral(p, limits).*part;
+    };
+    auto all = [=](ll n, Limits &limits) {
+        vector<BigInt> p{1};
+        vector<Num> terms{integral(p, limits).*part};
+        for (ll k = 1; k <= n; k++) next_square_factor(p, k, limits), terms.push_back(integral(p, limits).*part);
+        return terms;
+    };
+    return {.id = id, .offset = 0, .largest = 700, .compute = one,
+            .method = "Multiplies the polynomial out and integrates it exactly, with big integers.", .list = all};
+}
 
 // ---- divisors of primorials ----
 
@@ -310,7 +317,6 @@ static vector<Num> primorial_divisors(ll n, Limits &limits) {
 
 vector<NativeSequence> transform_functions() {
     const string cuban = "Sieves the primes 1 mod 3, and writes one as x^2 + 3 y^2 with Cornacchia's algorithm.";
-    const string integral = "Multiplies the polynomial out and integrates it exactly, with big integers.";
     vector<NativeSequence> all{
         from_list(413, 0, 99, points_in_record_balls,
                   "Counts the points on each sphere around the origin, and adds them up until the ball differs more from its "
@@ -328,10 +334,10 @@ vector<NativeSequence> transform_functions() {
                   "The recurrence of the polynomials, with exact fractions, from the Bernoulli numbers."),
         from_list(2038, 1, PRIMORIAL_DIVISORS, primorial_divisors,
                   "Lists the divisors of the product of the primes up to 1, 3, 9, 27 and 81, and sorts them."),
-        {2195, 0, 700, numerator_of<integral_to_1>, integral},
-        {2196, 0, 700, denominator_of<integral_to_1>, integral},
-        {2197, 0, 700, numerator_of<integral_to_half>, integral},
-        {2198, 0, 700, denominator_of<integral_to_half>, integral},
+        integral_sequence(2195, integral_to_1, &Ratio::top),
+        integral_sequence(2196, integral_to_1, &Ratio::bottom),
+        integral_sequence(2197, integral_to_half, &Ratio::top),
+        integral_sequence(2198, integral_to_half, &Ratio::bottom),
     };
     for (NativeSequence &sequence : all) {
         sequence.slow_alone = sequence.list && sequence.id != 1479 && sequence.id != 1480;
