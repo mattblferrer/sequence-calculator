@@ -3,8 +3,8 @@
 usage: python scripts/number_searches.py path/to/oeisdata path/to/seqcalc path/to/check_native NS-1 [output folder]
 
 It does the same as primes.py, for a batch of NS, NS for the whole family, or a list such as A000068,A001494. See there.
-oeis_numbers.py turns a name into searches in the language of src/native/number_table.cpp, and BY_HAND has those for names
-that it can't read.
+oeis_numbers.py turns the name and the programs of an entry into searches in the language of src/native/number_table.cpp, and
+BY_HAND has those for entries that it can't read.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given:
   001.csv  sequence,offset,kind,status,coefficients,first_terms,formula
@@ -41,8 +41,10 @@ BY_HAND = {
     1974: "sums 3 distinct 1 - 0 n^2",
     1983: "sums 2 distinct 1 - 0 n^2",
     1995: "sums 5 distinct 1 - 0 n^2",
+    # The programs in the entry also accept the digits 0000, first for k = 5000^2 + 1
+    73585: "numbers 1; if floor(sqrt(k*10^8))%10000>0; if floor(sqrt(k*10^8))%10000%1111=0",
 }
 
 
 if __name__ == "__main__":
-    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND | factors_by_hand.SEARCHES, oeis_numbers.searches))
+    search_tables.main(__doc__, search_tables.Kind("number", "number-search", "NS", BY_HAND | factors_by_hand.SEARCHES, oeis_numbers.searches_in_entry))

@@ -71,6 +71,7 @@ Num moebius(const Num &n, Limits &limits);
 Num distinct_primes(const Num &n, Limits &limits);
 Num prime_factors(const Num &n, Limits &limits);
 Num carmichael_lambda(const Num &n, Limits &limits);
+vector<NativeSequence> divisor_functions();   // these, without those from divisor_power_sums
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
 
 // multiplicative.cpp, the family MU: a(n) is the product of a(p^e) over the prime powers p^e of n

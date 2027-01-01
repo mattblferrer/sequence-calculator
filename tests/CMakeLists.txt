@@ -132,6 +132,8 @@ add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURREN
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
 add_test(NAME walks_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_walks.py)
 
+add_test(NAME conditions COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_conditions.py)
+
 add_test(NAME transforms_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms.py
          $<TARGET_FILE:fit_formula> $<TARGET_FILE:seqcalc>)
 add_test(NAME transforms_by_hand COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_transforms_by_hand.py
