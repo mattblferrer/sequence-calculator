@@ -165,7 +165,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.9.4** `WL`: walks within N^2 and N^3 with a given set of steps (3,500) (#98)
   - [x] **P9.9.5** `GT-1`: transfer-matrix/grid-counting engine and batch 1 (**Gate**) (#100)
   - [ ] **P9.9.6** `GT`: n X k arrays with a condition on neighboring elements (15,000) — **Standard**
-  - [ ] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) — **Standard**
+  - [x] **P9.9.7** `PT`: rules for the parts, as table rows for the engine of P9.9.1 (3,600) (#111)
   - [ ] **P9.9.8** `PT`: partitions with a condition on the whole partition, such as its mean, median or multiplicities (3,400) — **Standard**
   - [ ] **P9.9.9** `PT`: set partitions and multiset partitions (1,000) — **Standard**
   - [ ] **P9.9.10** `PT`: ways to write n as a sum of squares, primes or other numbers, and totals over all partitions (1,400) — **Standard**

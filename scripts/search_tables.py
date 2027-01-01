@@ -77,12 +77,12 @@ def why_not(reasons):
     return "wrong terms" if reasons[0].startswith("wrong at") else reasons[0].rsplit(": ", 1)[-1]
 
 
-def check(check_native, folder, ids):
+def check(check_native, folder, ids, reference=ROOT / "reference", seconds=60):
     """Which of them give every published term, and what check_native says about the others"""
     passed, failed = set(), {}
     for start in range(0, len(ids), AT_ONCE):
         names = ",".join(f"A{id:06}" for id in ids[start:start + AT_ONCE])
-        result = subprocess.run([check_native, "--tables", folder, "--reference", ROOT / "reference",
+        result = subprocess.run([check_native, "--tables", folder, "--reference", reference, "--seconds", str(seconds),
                                  "--wrong-bfiles", ROOT / "tools" / "wrong_bfiles.csv",
                                  "--wrong-terms", ROOT / "tools" / "wrong_terms.csv", "--only", names],
                                 capture_output=True, text=True, encoding="utf-8")
