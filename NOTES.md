@@ -278,15 +278,30 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
 
 What each of these changes has to do:
 
-- **P11.30:** `finish.py` saves the rows of a branch in a file for it in `docs/to_finish/`, and `full_check.py` puts them
-  into the tables. `check_native` still compares every term. The steps that were merged without rows have to run once more,
-  and several sessions can each do some of them. This changes how the full check works, so record it in
-  [DECISIONS.md](docs/DECISIONS.md).
+- **P11.34 to P11.36:** the steps that were merged before P11.30 have no saved rows, so they have to run once more, with
+  `finish.py` and the names of their files. Several sessions can each do some of them. See "Saved rows" below.
 - **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
 - **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
   them changed.
 - **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
   Windows.
+
+### Saved rows
+
+P11.30 is done, see D42. `finish.py` saves the rows that the steps of a branch changed in a file such as
+`docs/to_finish/mu-2.csv`, and `full_check.py` puts them into the tables.
+
+- **Tried with the steps of NS-1 and VS-1:** the saved rows give exactly the same files as running the steps again.
+- **The order is that of the merges.** Before, it was that of the names of the files. Some steps need others before them,
+  such as those of TF, which use the terms of other families. A branch can only know what was merged before it.
+- **`finish.py` first puts in the rows of what was merged before.** So the steps of a branch see the same tables as in the
+  full check, and can use the sequences that are new there. It warns about branches without saved rows.
+- **`families.py` still runs,** because all branches would conflict in the ledger. If steps change anything else, such as
+  the published terms, no rows are saved, and the full check runs all of them.
+- **A branch stays unchecked if its saved rows change** after the quick check, just like for the code.
+- **Steps that are merged already:** the same step, such as `formulas.py ... FF`, is in several files. In one run of
+  `finish.py`, it only runs once, so name these files together. TF needs the rows of FF, PS and TR, so save those first or
+  name all of them at once.
 
 ## Power series modulo primes
 

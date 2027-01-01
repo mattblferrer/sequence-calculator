@@ -70,9 +70,9 @@ def changed_files(paths, head="HEAD", main="origin/main", folder=ROOT):
 
 
 def changes(head="HEAD", main="origin/main", folder=ROOT):
-    """A checksum of what the branch changed in the code and its steps, or "" if nothing. It leaves out line numbers and the
-    lines around a change, so it stays the same when the branch merges main."""
-    paths = ["src", "tools", f":(glob){TO_FINISH}/*.txt"]
+    """A checksum of what the branch changed in the code, its steps and their saved rows, or "" if nothing. It leaves out
+    line numbers and the lines around a change, so it stays the same when the branch merges main."""
+    paths = ["src", "tools", f":(glob){TO_FINISH}/*.txt", f":(glob){TO_FINISH}/*.csv"]
     if changed_files(paths[2:], head, main, folder):
         paths.append("scripts")  # the steps run these
     diff = git("diff", "--unified=0", "--no-renames", "--no-color", "--no-ext-diff", "--diff-algorithm=myers",
