@@ -292,6 +292,7 @@ What each of these changes has to do:
 P11.30 is done, see D42. `finish.py` saves the rows that the steps of a branch changed in a file such as
 `docs/to_finish/mu-2.csv`, and `full_check.py` puts them into the tables.
 
+- **Tried with the steps of NS-1 and VS-1:** the saved rows give exactly the same files as running the steps again.
 - **The order is that of the merges.** Before, it was that of the names of the files. Some steps need others before them,
   such as those of TF, which use the terms of other families. A branch can only know what was merged before it.
 - **`finish.py` first puts in the rows of what was merged before.** So the steps of a branch see the same tables as in the
