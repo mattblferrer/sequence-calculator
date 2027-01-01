@@ -14,7 +14,7 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula PW
 
 ## Notes
 
-- **P9.10.2: 1,850 more are native,** as rows of the tables. All their published terms match, in the entries and b-files. About
+- **P9.10.2: 1,865 more are native,** as rows of the tables. All their published terms match, in the entries and b-files. About
   1,300 of them count or list words and strings. The others count permutations (430) and subsets (130), which the scripts could
   read as well, so P9.10.5 to P9.10.7 have less left.
   - **1,000 have a rule from their name,** with `scripts/words.py`. The comment at the top of each file explains its rules:
