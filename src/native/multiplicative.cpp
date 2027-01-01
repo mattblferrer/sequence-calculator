@@ -115,8 +115,8 @@ int kronecker(ll a, ll n) {
     return result * jacobi(a, n);
 }
 
-// a square root of a modulo an odd prime p, if a is a square there (Tonelli and Shanks)
-static ll sqrt_mod(ll a, ll p) {
+// By Tonelli and Shanks
+ll sqrt_mod(ll a, ll p) {
     a %= p;
     if (a < 0) a += p;
     if (a == 0) return 0;

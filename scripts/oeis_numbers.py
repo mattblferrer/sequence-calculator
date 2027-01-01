@@ -30,9 +30,9 @@ POWERS = {"squares": 2, "cubes": 3, "third powers": 3, "fourth powers": 4, "fift
 POLYGONAL = {"triangular numbers": "n*(n+1)/2", "tetrahedral numbers": "n*(n+1)*(n+2)/6", "pentagonal numbers": "n*(3*n-1)/2"}
 
 
-def formula(text, variable):
+def formula(text, variable, functions=FUNCTIONS, constants={}):
     """The formula in the way that formulas.cpp reads it, with k for the variable and * between all factors, or None if there
-    is anything in it that isn't known here"""
+    is anything in it that isn't known here. constants: what names in capitals stand for"""
     result, at, text = [], 0, text.strip()
     calls, before_is_value = [], False  # which open brackets belong to digitsum10, and whether a factor just ended
     if re.search(r"[-+*/^]\s*[+*/^)]|\+\s*-", text):  # such as +-, which stands for two formulas
@@ -42,12 +42,12 @@ def formula(text, variable):
         if not match:
             return None
         token, at = match[1], match.end()
-        is_call = (token in FUNCTIONS or re.fullmatch(r"A\d{6}", token)) and text[at:at + 1] == "("
+        is_call = (token in functions or re.fullmatch(r"A\d{6}", token)) and text[at:at + 1] == "("
         if (token[0].isalnum() or token == "(") and before_is_value:
             result.append("*")
         if is_call:
             at += 1
-            result.append(FUNCTIONS.get(token, f"{token}(").replace("digitsum10", "digitsum"))
+            result.append(functions.get(token, f"{token}(").replace("digitsum10", "digitsum"))
             calls.append(token == "digsum")
             before_is_value = False
         elif token == "(":
@@ -58,6 +58,9 @@ def formula(text, variable):
             if not calls:
                 return None
             result.append(",10)" if calls.pop() else ")")
+            before_is_value = True
+        elif token in constants:
+            result.append(constants[token])
             before_is_value = True
         elif token[0].isalpha():
             if token != variable:
