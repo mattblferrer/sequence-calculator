@@ -994,6 +994,31 @@ void test_bounds() {
     }
 }
 
+// Numbers so far away that their terms come from other methods, against the series and other rules
+void test_far_numbers() {
+    const auto compare = [](const string &rule, const string &other, const vector<ll> &at) {
+        const NativeSequence a = partition_sequence(0, 0, 100000, rule), b = partition_sequence(0, 0, 100000, other);
+        for (ll n : at) CHECK_EQUAL(a.compute(n, no_limits).to_string(), b.compute(n, no_limits).to_string());
+    };
+    for (const string base : {"2", "3", "7", "10"})  // the same parts twice: only one of each counts, but it isn't a power
+        compare("parts=" + base + "^k;of=n^3+n", "parts=" + base + "^k or " + base + "^k;of=n^3+n", {0, 9, 10, 11, 20, 31, 36});
+    compare("parts=n^k;of=n^5", "parts=5^k;of=5^5", {5});
+    compare("parts=n^k;of=7^n", "parts=all;count=j=0;empty=1;of=0", {0, 1});
+    compare("parts=if k<=n;of=10^n", "parts=1,2,3,4,5,6,7;of=10^7", {7});
+    compare("parts=primes where k<n;of=10^n;each=2", "parts=2,3,5,7;of=10^8;each=2", {8});
+    compare("parts=if k<=n;of=700000+n", "parts=1,2,3,4,5,6;of=700006", {6});
+    // in a list, the near ones come from the series and the others don't
+    for (const string rule : {"parts=2^k;of=n^3", "parts=n^k;of=n^3", "parts=if k<=n;of=3^n"}) {
+        const NativeSequence sequence = partition_sequence(0, 0, 100, rule);
+        const vector<Num> terms = first_terms(sequence, 16);
+        for (ll n = 0; n <= 16; n++) CHECK_EQUAL(terms[n].to_string(), sequence.compute(n, no_limits).to_string());
+    }
+    // A002577: partitions of 2^n into powers of 2
+    const vector<string> binary{"1", "2", "4", "10", "36", "202", "1828", "27338", "692004", "30251722", "2320518948", "316359580362"};
+    const NativeSequence powers = partition_sequence(2577, 0, 100, "parts=2^k;of=2^n");
+    for (size_t n = 0; n < binary.size(); n++) CHECK_EQUAL(powers.compute((ll)n, no_limits).to_string(), binary[n]);
+}
+
 void test_errors() {
     for (const string rule :
          {"parts", "parts=0,1", "parts=1,2;kinds=2", "gcd=2", "count<=0", "zeros=1;order=composition;each=1;count=2",
@@ -1070,7 +1095,7 @@ int main(int argc, char **argv) {
                                    test_counts,
                                    test_required_parts,
                                    test_common_factors,
-                                   test_positions, test_bounds,
+                                   test_positions, test_bounds, test_far_numbers,
                                    test_errors,
                                    test_table_rows};
     return run_part(tests, argc, argv);

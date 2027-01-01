@@ -51,7 +51,7 @@ pair<ll, string> read_values(const string &text) {
 }
 
 bool depends_on_n(const PartRule::Atom &atom) {
-    return atom.text == "divisors" || has_n(atom.where) ||
+    return atom.text == "divisors" || atom.text == "n^k" || has_n(atom.where) ||
            ((starts_with(atom.text, "if ") || starts_with(atom.text, "values ")) && has_n(atom.text));
 }
 
@@ -135,7 +135,12 @@ void visit_parts(const string &parts, ll n, ll last, const FindSequence &find, L
         }
     }
     else if (parts.size() > 2 && parts.compare(parts.size() - 2, 2, "^k") == 0) {
-        const ll base = read_number(parts.substr(0, parts.size() - 2));
+        const bool of_n = parts == "n^k";
+        const ll base = of_n ? n : read_number(parts.substr(0, parts.size() - 2));
+        if (of_n && base < 2) {  // all powers of 1 are 1, and so is the first power of 0
+            if (last >= 1) add(1);
+            return;
+        }
         if (base < 2) throw runtime_error("the base of B^k has to be at least 2");
         for (ll value = 1; value <= last; value *= base) {
             add(value);

@@ -21,6 +21,7 @@
 //   - A rule for the least part: go from the largest part to the smallest, and add up those that end at the right ones.
 //   - If n only says how large the parts can be, as in "parts=primes where k^2<=n", a list of terms adds one part after the
 //     other and takes each term when its last part is there, instead of starting again for each n.
+//   - Powers of b, and parts up to n, of a number such as 10^n: see "numbers far away".
 //   - Parts without a common factor: Moebius inversion over the common factor.
 
 #include <numeric>
@@ -534,6 +535,80 @@ vector<ll> numbers_to_partition(const PartRule &rule, ll first, ll last, Limits 
     return wanted;
 }
 
+// ---- numbers far away, such as 10^n ----
+
+bool only_product(const PartRule &rule) {  // is the generating function a product over the parts, and nothing else?
+    return !rule.composition && rule.count_rule == Count::Any && rule.with.empty() && rule.least.empty() &&
+           rule.greatest.empty() && !rule.coprime && !rule.common_factor;
+}
+
+// The base if the parts are all powers of a number, as in "parts=3^k", or nothing
+optional<ll> base_of_powers(const PartRule &rule, ll n) {
+    if (!only_product(rule) || rule.each || !rule.times.empty() || !rule.kinds.empty() || !rule.kinds_formula.empty() ||
+        rule.groups.size() != 1 || rule.groups[0].size() != 1)
+        return nullopt;
+    const PartRule::Atom &atom = rule.groups[0][0];
+    static const regex POWERS("(\\d{1,5}|n)\\^k");
+    smatch match;
+    if (atom.negated || !atom.where.empty() || !regex_match(atom.text, match, POWERS)) return nullopt;
+    return match[1] == "n" ? n : stoll(match[1]);
+}
+
+// The partitions of m into powers of b, in about log m steps. With F(x) = 1/((1 - x)(1 - x^b)(1 - x^(b^2))...) and y = x^b,
+//     1/(1 - x)^e = (1 + x + ... + x^(b-1))^e / (1 - y)^e    and    F(x) = F(y) / (1 - x).
+// So in C(x) / (1 - x)^(e-1) F(x), only the terms of C(x) (1 + ... + x^(b-1))^e with the remainder m mod b count, and they
+// are a new C for y and m / b, with e one larger. C has about e terms.
+Num partitions_into_powers(ll b, Num m, Limits &limits) {
+    if (b < 2) return 1;  // all parts are 1
+    Polynomial c{1};
+    for (ll e = 1; !m.is_zero(); e++) {
+        for (ll i = 0; i < e; i++) {  // times 1 + ... + x^(b-1), as sums of b numbers
+            const size_t before = c.size();
+            limits.tick((ll)before + b);
+            Polynomial sums(before + b - 1);
+            BigInt sum = 0;
+            for (size_t j = 0; j < sums.size(); j++) {
+                if (j < before) sum += c[j];
+                if (j >= (size_t)b) sum -= c[j - b];
+                sums[j] = sum;
+            }
+            c = sums;
+        }
+        const Num rest = m % Num(b);
+        Polynomial next;
+        for (size_t j = rest.small(); j < c.size(); j += b) next.push_back(c[j]);
+        if (next.empty()) next.push_back(0);
+        c = next;
+        m = (m - rest) / Num(b);
+    }
+    return Num(c[0]);
+}
+
+constexpr ll FAR_FOR_POWERS = 1000, FAR_FOR_BOUNDS = 300000;  // from here on, the series takes longer
+
+// The term n if the number to partition is so far away that it is quicker without the ones before: with powers as above, and
+// with a linear recurrence if n says how large the parts can be, as in "parts=if k<=n;of=10^n"
+optional<Num> far_term(const PartRule &rule, const FindSequence &find, ll n, const Num &number, Limits &limits) {
+    if (number > Num(FAR_FOR_POWERS))
+        if (const auto base = base_of_powers(rule, n)) return partitions_into_powers(*base, number, limits);
+    if (!(number > Num(FAR_FOR_BOUNDS)) || !only_product(rule) || !rule.times.empty()) return nullopt;
+    const auto bound = rule.bound();
+    if (!bound) return nullopt;
+    static constexpr ll MOST_PARTS = 1000, MOST_ORDER = 20000;
+    const auto most = largest_parts(*bound, n, n, MOST_PARTS, limits);
+    if (!most || (*most)[0] == MOST_PARTS) return nullopt;
+    const vector<ll> kinds = bound->base.kinds_up_to(n, (*most)[0], find, limits)[0];
+    vector<ll> parts;
+    ll order = 0;
+    for (size_t k = 1; k < kinds.size(); k++) {
+        if (kinds[k] > MOST_ORDER || (order += kinds[k] * (ll)k) > MOST_ORDER) return nullopt;
+        parts.insert(parts.end(), kinds[k], (ll)k);
+    }
+    if (parts.empty()) return Num(0);
+    const Recurrence recurrence = recurrence_of(rule, parts);
+    return linear_recurrence_term(recurrence.coefficients, recurrence.first, number, limits);
+}
+
 // The first terms of these series modulo many primes, as the terms for the numbers in "wanted"
 vector<Num> terms_from(const PartRule &rule, const vector<ll> &wanted, ll size, const function<Series(const Field &)> &remainders,
                        Limits &limits) {
@@ -548,9 +623,7 @@ vector<Num> terms_from(const PartRule &rule, const vector<ll> &wanted, ll size, 
 
 // All terms at once if n only says how large the parts can be, see PartRule::bound
 optional<vector<Num>> terms_with_bound(const PartRule &rule, const FindSequence &find, ll first, ll last, Limits &limits) {
-    if (rule.composition || rule.count_rule != Count::Any || !rule.with.empty() || !rule.least.empty() ||
-        !rule.greatest.empty() || rule.coprime || rule.common_factor)
-        return nullopt;
+    if (!only_product(rule)) return nullopt;
     const auto bound = rule.bound();
     if (!bound) return nullopt;
     const vector<ll> wanted = numbers_to_partition(rule, first, last, limits);
@@ -566,6 +639,20 @@ optional<vector<Num>> terms_with_bound(const PartRule &rule, const FindSequence 
 // The terms from first to last
 vector<Num> terms_by_rule(const PartRule &rule, const FindSequence &find, ll first, ll last, Limits &limits) {
     if (last < first) return {};
+    if (!rule.of.empty() && (base_of_powers(rule, first) || rule.bound())) {
+        vector<Num> far;  // the last ones, backward
+        ll near = last;
+        for (; near >= first; near--) {
+            const auto term = far_term(rule, find, near, partitioned(rule, near, limits), limits);
+            if (!term) break;
+            far.push_back(*term);
+        }
+        if (!far.empty()) {
+            vector<Num> terms = terms_by_rule(rule, find, first, near, limits);
+            terms.insert(terms.end(), far.rbegin(), far.rend());
+            return terms;
+        }
+    }
     if (rule.each_term_alone() && first < last) {
         if (const auto terms = terms_with_bound(rule, find, first, last, limits)) return *terms;
         vector<Num> terms;
