@@ -78,15 +78,28 @@ static Num bernoulli_denominator(const Num &n, Limits &limits) {
 
 // A027641, their numerators: https://oeis.org/A027641
 // B(2k) = (-1)^(k - 1) 2k T(k) / (4^k (4^k - 1)), and B(1) = -1/2.
+static BigInt bernoulli_from_tangent(const BigInt &tangent, ll k, Limits &limits) {  // the numerator of B(2k)
+    BigInt power = big_pow(4, k, limits);
+    BigInt top = tangent * (2 * k) * bernoulli_denominator(2 * k, limits).to_big();
+    top = top / (power * (power - BigInt(1)));
+    return k % 2 ? top : -top;
+}
+
 static Num bernoulli_numerator(const Num &n, Limits &limits) {
     if (n.is_zero()) return 1;
     if (n == Num(1)) return -1;
     if (n.is_odd()) return 0;
     ll k = n.small() / 2;
-    BigInt power = big_pow(4, k, limits);
-    BigInt top = tangent_numbers(k, limits).back() * (2 * k) * bernoulli_denominator(n, limits).to_big();
-    top = top / (power * (power - BigInt(1)));
-    return k % 2 ? top : -top;
+    return bernoulli_from_tangent(tangent_numbers(k, limits).back(), k, limits);
+}
+
+static vector<Num> bernoulli_numerators(ll n, Limits &limits) {
+    vector<Num> result{1, -1};
+    result.resize((size_t)(n + 1));  // 0 for the other odd n
+    if (n < 2) return result;
+    const vector<BigInt> tangents = tangent_numbers(n / 2, limits);
+    for (ll k = 1; k <= n / 2; k++) result[2 * k] = bernoulli_from_tangent(tangents[k - 1], k, limits);
+    return result;
 }
 
 // ---- modular functions, as series in q ----
@@ -484,11 +497,12 @@ vector<NativeSequence> power_series() {
                  "The method of Brent and Harvey for secant numbers, which only multiplies by small factors."),
         {.id = 111, .offset = 0, .largest = 3000, .compute = up_down,
          .method = "Tangent numbers for odd n and secant numbers for even n, by the method of Brent and Harvey.",
-         .list = up_down_list},
+         .list = up_down_list, .slow_alone = true},
         {27642, 0, ANY_64_BIT, bernoulli_denominator,
          "Von Staudt and Clausen: multiplies the primes p for which p - 1 divides n."},
-        {27641, 0, 3000, bernoulli_numerator,
-         "From the tangent number for n / 2, by the method of Brent and Harvey, and the denominator."},
+        {.id = 27641, .offset = 0, .largest = 3000, .compute = bernoulli_numerator,
+         .method = "From the tangent number for n / 2, by the method of Brent and Harvey, and the denominator.",
+         .list = bernoulli_numerators, .slow_alone = true},
         from_list(521, -1, 20000, j_function,
                  "E4^3 / Delta as power series, dividing by Jacobi's series for the cube of (1 - q)(1 - q^2)... eight "
                  "times."),

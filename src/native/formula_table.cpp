@@ -72,7 +72,9 @@ const vector<FormulaRow> ROWS{
     {399, 3, 30000, "stirling1(n,3)"},
     {454, 4, 30000, "stirling1(n,4)"},
     {482, 5, 30000, "stirling1(n,5)"},
-    {504, 1, 1500, "associated2(2*n+3,n)"},
+    // associated2(2n+3,n), with 2-associated Stirling numbers: n! times that is the coefficient of x^(2n+3) / (2n+3)! in
+    // (exp(x)-1-x)^n = (x^2/2)^n (1 + x/3 + x^2/12 + x^3/60 + ...)^n, and only these terms can give x^3
+    {504, 1, 100000, "(2*n+3)!/(n!*2^n)*(binomial(n,3)/27+n*(n-1)/36+n/60)"},
 
     // lattice points: x^2 + y^2 <= n^2 has floor(sqrt(n^2 - x^2)) + 1 solutions y >= 0
     {328, 0, 5000000, "1+4*sum(k=1,n,floor(sqrt(k*(2*n-k))))"},

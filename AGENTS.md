@@ -5,7 +5,8 @@ Every answer comes from our own algorithms.
 
 - `docs/PLAN.md`: the design
 - `docs/DECISIONS.md`: what was decided, and why
-- `docs/CHECKLIST.md`: every phase in order, with what is done ticked off. The next step is the first open box
+- `docs/CHECKLIST.md`: what is left to do, in order. The next step is the first open box
+- `docs/CHECKLIST_DONE.md`: what is finished, with its pull requests
 - `NOTES.md`: smaller decisions and problems. Those about one family of sequences are in `docs/notes/`, such as
   `docs/notes/LR.md`, so read and change only the file of your family
 
@@ -137,7 +138,7 @@ If a rule is broken and a script could have noticed, add it to `ready.py` instea
 `docs/ledger/`, `docs/families/` and `web/data/` are made by scripts, and all pull requests would conflict in them. So
 leave them alone. What has to run, such as a script that makes tables, goes into a file with the name of the branch, such
 as `docs/to_finish/mu-2.txt`. `scripts/finish.py` explains the format. Packing the site data and checking don't have to be
-in there. If the branch completes a step in `docs/CHECKLIST.md`, tick that off in it.
+in there. If the branch completes a step in `docs/CHECKLIST.md`, tick it and move it to `docs/CHECKLIST_DONE.md`.
 
 **So `docs/families/` and the ledger only show what the last full check found.** Before choosing a batch, look at what was
 merged since: the files in `docs/to_finish/` say how many new sequences each branch has in each family, and `families.py
@@ -286,14 +287,17 @@ it in WSL. GitHub Actions runs both.
 - Refer to things by ID: P7.4 is a step in the checklist, P9.11.1 a subtask, LR-12 a batch, D11 a decision. See `docs/PLAN.md`, "IDs".
 - Every open subtask in `docs/CHECKLIST.md` has its own ID (such as `P9.11.1`), is scoped to **one pull request**, and is
   tagged with **one effort level** (`Light`, `Standard`, or `Deep`), mapped there to recommended OpenAI, Anthropic, and
-  Google models (D34). A finished subtask has no effort level: it lists the number of the pull request that did the work
-  instead, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests existed. A step lists the pull
-  requests of its work the same way (D36). When a pull request ticks off a subtask, it adds its own number once the
-  pull request is open. Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
+  Google models (D34). A finished subtask has no effort level: it moves to `docs/CHECKLIST_DONE.md` and lists the number of the
+  pull request that did the work instead, such as `(#37, #40)`, or `(before PRs)` if it was done before pull requests
+  existed. A step lists the pull requests of its work the same way (D36). When a pull request ticks off a subtask, it adds
+  its own number once the pull request is open. Before starting work, match your model and effort to the subtask's tier; when adding new multi-PR
   steps to `docs/CHECKLIST.md`, split them into single-PR subtasks with one effort level each. After batch 1 of a family,
   prefer whole-family table/pattern passes (one PR per major pattern class or engine extension), then multi-batch PRs
   (3 to 5 batches, ~300 to 500 sequences, or one shared algorithm across batches) for hand-coded work, stopping at a
   D30-style cutoff once diminishing-return one-offs remain.
+- **Don't read the whole checklist** if you are an AI. Search it for the next open boxes (`grep -m5 -F -e '- [ ]'
+  docs/CHECKLIST.md`) or for an ID, such as `P9.5.9`. Only open `docs/CHECKLIST_DONE.md` to search it, such as for the
+  last number of a step. Keep an item one short line: details go to `NOTES.md` or `docs/notes/`.
 - Start a new family with one batch, and stop to look at the results before doing the rest.
 - Don't copy code or data from jOEIS: it has no license.
 - Trust labels are decided in `src/engine/` and nowhere else.

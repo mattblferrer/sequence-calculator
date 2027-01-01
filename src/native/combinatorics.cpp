@@ -129,6 +129,17 @@ static Num alternating_sign_matrices(const Num &n, Limits &limits) {
     return product_of(powers, limits);
 }
 
+// The quotient of two terms that follow each other is binomial(3n - 2, n - 1) / binomial(2n - 2, n - 1).
+struct Matrices {
+    Num value;
+};
+static Matrices sign_matrices_at(ll n, Limits &limits) { return {alternating_sign_matrices(n, limits)}; }
+static void next_sign_matrices(Matrices &last, ll n, Limits &limits) {
+    limits.check_digits(0.1136 * (double)n * (double)n - 10);
+    last.value = Num(big_mul(last.value.to_big(), binomial(3 * n - 2, n - 1, limits), limits)) /
+                 binomial(2 * n - 2, n - 1, limits);
+}
+
 // A000140, Kendall-Mann numbers, the most permutations of n with the same number of inversions: https://oeis.org/A000140
 // The numbers for all counts of inversions are the coefficients of (1 + x)(1 + x + x^2) ... (1 + x + ... + x^(n - 1)).
 // They rise up to the middle and are symmetric, so only the first half is kept.
@@ -166,8 +177,10 @@ vector<NativeSequence> products_and_permutations() {
         {5036, 1, 6666666, quadrilateral_dissections,
          "Adds up binomials for each symmetry of the polygon, from the generating function in the OEIS."},
         {3418, 0, 20000000, lcm_up_to, "Multiplies the largest power up to n of every prime."},
-        {5130, 0, 100000, alternating_sign_matrices,
-         "The product of (3k + 1)! / (n + k)!, from its prime factors, found with Legendre's formula."},
+        with_steps<Matrices>(
+            {5130, 0, 100000, alternating_sign_matrices,
+             "The product of (3k + 1)! / (n + k)!, from its prime factors, found with Legendre's formula."},
+            sign_matrices_at, next_sign_matrices, 1000, 10),
         from_list(140, 1, 450, kendall_mann,
                  "Counts the permutations of 1, 2, ..., n elements by their inversions, and takes the middle one."),
     };

@@ -3,9 +3,12 @@
 // grid_paths.cpp. tests/test_grids.cpp compares all of them with matrices, boards and paths that are counted one by one, or
 // with a second method.
 
+#include <map>
+
 #include "native/generating_functions.hpp"
 #include "native/grids.hpp"
 #include "native/walks.hpp"
+#include "num/big_math.hpp"
 
 namespace {
 
@@ -137,6 +140,39 @@ const vector<FormulaRow> FORMULAS{
     {6676, 3, 700, "sum(k=3,n,(-1)^(k+1)*binomial(k,3)*stirling1(n+1,n+1-k)*n^(n-k))"},
 };
 
+// A000409 from its formula, where unsigned Stirling numbers and binomial(2^k - 1, n) follow from those for n - 1
+vector<Num> all_of_409(ll last, Limits &limits) {
+    vector<BigInt> stirling{0, 1};                    // [n + 1, k] for n = 0
+    vector<BigInt> binomials((size_t)last, BigInt(1));  // for k < last
+    vector<Num> terms;
+    for (ll n = 1; n <= last; n++) {
+        stirling.push_back(0);
+        for (ll k = n + 1; k >= 1; k--) stirling[k] = stirling[k - 1] + stirling[k] * n;
+        BigInt power = 1;  // 2^k
+        for (BigInt &binomial : binomials) {
+            binomial = binomial * (power - BigInt(n)) / BigInt(n);
+            power *= 2;
+            limits.tick(4 * (1 + (ll)binomial.a.size() * (ll)power.a.size()));
+        }
+        BigInt sum = 0;
+        for (ll k = 0; k < n; k++) {
+            const BigInt product = big_mul(stirling[k + 1], binomials[k], limits);
+            if ((n - k) % 2) sum += product;
+            else sum -= product;
+        }
+        if (n >= 2) terms.push_back(sum);
+    }
+    return terms;
+}
+
+// Lists for some of the formulas, where each term alone takes long
+const map<int, ComputeAll> LISTS{
+    {409, all_of_409},
+    // The sum over j in the formula is the coefficient of x^k in ((1+x)/(1-x))^(n-k). So with r = n - k, a(n) is n times the
+    // coefficient of x^n in the sum of (r-1)! (x (1-x)/(1+x))^r. That is -2 for n = 2, where the sequence has 0.
+    {2493, list_from_series("2*x^2+x*derivative(compose(scaled(-log(1-x),n!),x*(1-x)/(1+x)))", 0, 1)},
+};
+
 // Walks of a king or a knight on a chessboard, for the engine in walks.cpp
 struct BoardRow {
     int id;
@@ -163,6 +199,7 @@ vector<NativeSequence> grid_table() {
         NativeSequence sequence = formula_sequence(row.formula, row.offset, row.first);
         sequence.id = row.id;
         sequence.largest = row.largest;
+        if (const auto list = LISTS.find(row.id); list != LISTS.end()) sequence.list = list->second;
         all.push_back(std::move(sequence));
     }
     for (const BoardRow &row : BOARDS) all.push_back(board_walk(row));
