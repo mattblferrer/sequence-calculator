@@ -205,6 +205,7 @@ vector<NativeSequence> partition_table();  // partition_sequences.cpp, the seque
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
 vector<NativeSequence> grid_table();  // grid_sequences.cpp, the sequences of GT-1
+vector<NativeSequence> permutation_table();  // permutation_sequences.cpp, the sequences of PW-1
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();
