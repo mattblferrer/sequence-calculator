@@ -98,6 +98,6 @@ python scripts/partition_rules.py path\to\oeisdata build\native\seqcalc build\na
   | How many | What |
   |---|---|
   | 24 | the end of the b-file takes too long, see `TOO_SLOW` in the script. Most are partitions of n^2, 2^n or similar numbers. The formula of Hardy, Ramanujan and Rademacher would give p(n) for those |
-  | 110 | have a rule, but not all published terms. The script lists them with the reason: for most, parts that aren't native yet, such as the brilliant numbers (A114325), or a number that is too large |
+  | 110 | have a rule, but not all published terms. The script lists them with the reason: about 40 give other terms, so the name means something else or the entry may be wrong, 23 need a sequence that isn't native yet, such as the brilliant numbers (A114325), 20 a number that is too large, 15 more than 20 s, and 10 a rule that the engine can't combine yet, such as compositions by their least part (A103419) |
   | 13 of these | A161268 to A161280, Lucas numbers where each part is there at least m times: the published terms are 0 for n from m to 2m - 1, although n ones are such a partition, such as 1 + 1 for n = 2 in A161268. Probably mistakes in the OEIS |
   | the other names | conditions on the whole partition (P9.9.8), set partitions (P9.9.9), sums of different kinds of numbers and totals (P9.9.10) |
