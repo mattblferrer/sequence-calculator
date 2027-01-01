@@ -11,6 +11,7 @@ Limits::Limits(Clock clock, double max_ms, long long max_digits)
 void Limits::check_time() {
     spent += TICKS_PER_CHECK - budget;
     budget = TICKS_PER_CHECK;
+    if (spent > most_work) throw OutOfWork();
     if (elapsed_ms() <= max_ms) return;
     std::ostringstream text;
     text << "stopped at the time limit of " << max_ms / 1000 << " s";
