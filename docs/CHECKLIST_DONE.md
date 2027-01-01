@@ -144,4 +144,4 @@ A step with open subtasks is here without a box.
 - [x] **P11.22** Fast paths for `digit` `map` (64-bit operations without allocations, and the last digit of n! without n!, in `src/native/digit_table.cpp`), conversions between bases in blocks, and SIMD-NTT for convolutions, their inverse, and the binomial and boustrophedon transforms in `src/native/transforms.cpp` (#107)
 - [x] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse` and `compose`, in `src/native/modular_series.cpp`, and a faster search for the terms that aren't 0 (#109)
 - [x] **P11.24** Lists for compiled-in sequences that have none, starting with the 73 slowest (#116)
-- [x] **P11.26** Terms of other sequences in formulas: a list as soon as it is clearly quicker than the terms alone, in `src/native/formula_memory.cpp`
+- [x] **P11.26** Terms of other sequences in formulas: a list as soon as it is clearly quicker than the terms alone, in `src/native/formula_memory.cpp` (#119)
