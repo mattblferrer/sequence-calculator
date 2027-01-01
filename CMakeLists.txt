@@ -43,6 +43,8 @@ add_library(engine STATIC
   src/native/divisors.cpp
   src/native/prime_sieve.cpp
   src/native/big_primes.cpp
+  src/native/long_modulus.cpp
+  src/native/prime_proofs.cpp
   src/native/prime_table.cpp
   src/native/search_parts.cpp
   src/native/column_formulas.cpp
@@ -110,6 +112,8 @@ add_library(engine STATIC
   src/native/automaton_steps.cpp
   src/native/automaton_rows.cpp
   src/native/toothpick_automata.cpp
+  src/native/divisor_sets.cpp
+  src/native/multiplicative_records.cpp
   src/native/transforms.cpp
   src/native/transform_functions.cpp
   src/native/modular_series.cpp

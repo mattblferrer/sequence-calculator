@@ -16,6 +16,9 @@ static constexpr ll PRIME_INDEX = 7;  // the place of p, before e and r
 static constexpr ll OTHER_VARIABLE = 10;  // the place of y
 using Indices = array<Num, 11>;       // what each of them is
 
+// The printable characters are all taken
+static constexpr char ANY_FACTORS = 1, STRICT_FACTORS = 2, ORDERED_FACTORS = 3, FITTING_FACTORS = 4, DIVISOR_SETS = 5, DIVISOR_SUMS = 6;
+
 struct Node {
     // '0' number, 'v' an index, one of + - * / ^ %, '~' minus sign, '!' factorial, 'a' a term of a sequence, the kind of a
     // function, or
@@ -33,6 +36,12 @@ struct Node {
     //   '{' '}'  these two over an index, as for 'u'
     //   '(' ')' '>' '?'      these two, and the largest and smallest value, over the divisors of parts[0]
     //   '_' '"' '\''         a sum, the largest and the smallest value over the numbers k with phi(k) = parts[0]
+    //   ANY_FACTORS, STRICT_FACTORS, ORDERED_FACTORS       the number of factorizations of parts[0], with parts[1] kinds
+    //            of each factor
+    //   FITTING_FACTORS      in how many factorizations of parts[0] parts[2] isn't 0 for each two factors. The place of the
+    //            first of the two indices is parts[1], a number
+    //   DIVISOR_SETS         how many sets of divisors of parts[0] have values parts[2] that add up to parts[1]
+    //   DIVISOR_SUMS         how many different sums such sets have, with the values parts[1]
     //   ','      the entry in row parts[0] and column parts[1] of a sequence that is a triangle or an array
     //   'o'      in how many ways parts[1] is parts[0]. After these come its indices, each 'v' and with all but the
     //            first the relation to the one before: a part '<' or '~' for <=, or none
