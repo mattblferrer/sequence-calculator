@@ -202,6 +202,38 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
   functions".
 
+Measured again for P11.24 to P11.29 on 2027-01-01, on `main` with P11.22 and P11.23 (#107 and #109), on 4 cores with AVX2.
+The sample has 2,000 formulas, and up to 400 sequences of every other kind: 5,741 in total. The prototypes of P11.25 to
+P11.27 ran on the same sample, and every term still matched.
+
+- **A few sequences take most of the time.** The slowest 1% take about 70% of the processor time of `check_native`, and the
+  slowest 5% about 91%. The median is 0.1 to 5 ms for every kind. So the shares are rough: power series 31%, formulas 29%
+  (give or take half of that), constants 20%, compiled-in sequences 7%, and everything else less than 5% each.
+- **Compiled-in sequences without a list** (P11.24): 1,243 have none, so a range calculates each term alone. Estimated from
+  five terms of each, 0..1000, or up to the largest n if that is smaller, takes more than 10 seconds for 41 of them, and 1
+  to 10 seconds for 32. The engine for power series already gives the same terms: 0..1000 takes 0.04 instead of 15.1
+  seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
+  A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
+  seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+- **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
+  sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
+  WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
+  `limits.work()` must still count as if the table was new, because it must not depend on what ran before.
+- **Terms of other sequences in formulas** (P11.26): `OtherTerms` makes a list after more than 8 terms, but only if it was
+  asked for at least 1/32 of the index, or after more than 2 if `slow_alone` is set. That isn't set for 48 compiled-in
+  sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
+  took a certain amount of work, and allows it twice that work. Checking A064741, which needs the EKG sequence A064413, took
+  0.3 instead of 76 seconds. But A250474 from 5000 to 5200 took 6.6 instead of 4.6, because it tried lists in vain.
+- **Multiplicative functions** (P11.27): `primes_with` goes through all primes again for each one, and `term` calculates
+  each term of another sequence alone. With both remembered, checking A389081 takes 0.03 instead of 5.6 seconds, and
+  A387133 0.09 instead of 6.0.
+- **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
+  and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
+  products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
+- **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
+  9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
+- **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
+
 ## Power series modulo primes
 
 P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole

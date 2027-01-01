@@ -293,6 +293,15 @@ Measured again after P11.13 on 100,840 native sequences (including power series 
 - [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
 - [x] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse` and `compose`, in `src/native/modular_series.cpp`, and a faster search for the terms that aren't 0 (#109)
 
+Measured again after P11.23 on a random sample of 5,741 native sequences. Most of the time now goes into work that is done again and again. The measurements are in [NOTES.md](../NOTES.md), under "What to speed up next":
+
+- [ ] **P11.24** Lists for compiled-in sequences that have none, so that a range doesn't start again for every term, from the engine for power series where there is a generating function. Start with the 73 where 0..1000 takes more than a second, such as the Bell, Fubini and Bernoulli numbers — **Standard**
+- [ ] **P11.25** One table of primes for all calculations, in `src/native/primes.cpp`. Reading the rows of constants makes a new one for each, which is most of the time of loading the tables — **Standard**
+- [ ] **P11.26** Terms of other sequences in formulas: make a list as soon as the single terms took as long as one, in `src/native/formula_memory.cpp`, instead of after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower — **Standard**
+- [ ] **P11.27** Multiplicative functions: remember the primes of each residue class and the terms of other sequences from one prime to the next, in `src/native/multiplicative_formulas.cpp` — **Standard**
+- [ ] **P11.28** Constants with `zeta`, `L` and `stieltjes`: the Bernoulli numbers from one reciprocal of a power series, instead of the quadratic loop of `tangent_numbers` in `src/native/constants.cpp` — **Deep**
+- [ ] **P11.29** Power series: calculate modulo 8 primes at once with AVX2, and 4 with SIMD128, for the loops that still take one number at a time in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp` — **Deep**
+
 ## Later
 
 - [ ] Published terms for sequences that have no algorithm yet — **Standard**
