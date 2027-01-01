@@ -1,7 +1,9 @@
 // Primes, adapted from sieve, segmented_sieve and count_primes in the developer's cpp_templates/math.
-// The only change to the algorithms is that they stop at the time limit.
+// The changes to the algorithms are that they stop at the time limit, and that the primes stay in a table.
 
+#include <atomic>
 #include <cmath>
+#include <mutex>
 
 #include "native/native.hpp"
 #include "native/tools.hpp"
@@ -14,7 +16,7 @@ ll isqrt(ll n) {
     return r;
 }
 
-vector<ll> primes_up_to(ll n, Limits &limits) {  // Sieve of Eratosthenes
+static vector<ll> sieve(ll n, Limits &limits) {  // Sieve of Eratosthenes
     vector<char> composite(n + 1);
     vector<ll> primes;
     for (ll i = 2; i <= n; i++) {
@@ -25,6 +27,70 @@ vector<ll> primes_up_to(ll n, Limits &limits) {  // Sieve of Eratosthenes
         for (ll j = i * i; j <= n; j += i) composite[j] = 1;
     }
     return primes;
+}
+
+namespace {
+
+// The primes that were needed so far, for all calculations and threads. New ones are only added at the end, and the array
+// never moves. So nobody has to wait to read those that are there.
+class PrimeTable {
+public:
+    static constexpr ll LARGEST = 1 << 24;  // enough for the first million. The array has 8.6 MB then
+
+    PrimeTable() {
+        Limits no_limits;
+        for (ll p : sieve(ROOT, no_limits)) primes[count++] = p;
+        known = ROOT;
+    }
+
+    // n <= LARGEST. The cost is that of a new sieve, because it must not depend on what ran before. It is counted before
+    // the table grows, which takes much less than a tenth of a second.
+    Primes up_to(ll n, Limits &limits) {
+        for (size_t i = 0; primes[i] * primes[i] <= n; i++) limits.tick(n / primes[i]);
+        if (n > known.load(memory_order_acquire)) grow(n);
+        const ll *first = primes.get();
+        return {first, (size_t)(upper_bound(first, first + count.load(memory_order_acquire), n) - first)};
+    }
+
+private:
+    static constexpr ll ROOT = 5000;               // above the square root of LARGEST, so that the loops over p^2 end
+    static constexpr size_t CAPACITY = 1077871;  // how many primes there are up to LARGEST
+    static constexpr ll BLOCK = 1 << 17;         // numbers that are sieved at once, so that they fit in the cache
+
+    void grow(ll n) {
+        const lock_guard<mutex> guard(lock);
+        ll done = known;
+        if (n <= done) return;  // another thread did it
+        const ll last = min(max(n, 2 * done), LARGEST);  // at least twice as many, so that this is rare
+        size_t size = count;
+        vector<char> composite;
+        while (done < last) {
+            const ll low = done + 1, high = min(done + BLOCK, last);
+            composite.assign(high - low + 1, 0);
+            for (size_t i = 0; primes[i] * primes[i] <= high; i++) {
+                const ll p = primes[i];
+                for (ll j = max(p * p, (low + p - 1) / p * p); j <= high; j += p) composite[j - low] = 1;
+            }
+            for (ll j = low; j <= high; j++)
+                if (!composite[j - low]) primes[size++] = j;
+            done = high;
+        }
+        count.store(size, memory_order_release);  // before "known", so that a thread that sees that one has the primes
+        known.store(last, memory_order_release);
+    }
+
+    unique_ptr<ll[]> primes = make_unique_for_overwrite<ll[]>(CAPACITY);
+    atomic<size_t> count = 0;
+    atomic<ll> known = 0;  // the table has all primes up to here
+    mutex lock;
+};
+
+}  // namespace
+
+Primes primes_up_to(ll n, Limits &limits) {
+    if (n > PrimeTable::LARGEST) return sieve(n, limits);
+    static PrimeTable table;
+    return table.up_to(n, limits);
 }
 
 // O((high - low) log log high + sqrt(high))
@@ -83,9 +149,9 @@ static ll bound_for_primes(ll count) {  // at least the count-th prime (Rosser)
     return (ll)(k * (log(k) + log(log(k)))) + 1;
 }
 
-vector<ll> first_primes(ll count, Limits &limits) {
-    vector<ll> primes = primes_up_to(bound_for_primes(count), limits);
-    primes.resize(count);
+Primes first_primes(ll count, Limits &limits) {
+    Primes primes = primes_up_to(bound_for_primes(count), limits);
+    primes.keep_first(count);
     return primes;
 }
 
@@ -136,7 +202,7 @@ Num primorial(const Num &n, Limits &limits) {
     if (count == 0) return 1;
     // it is larger than n!, which is larger than (n/e)^n
     limits.check_digits((double)count * log10(max((double)count, 6.0) / exp(1.0)));
-    return product_of(first_primes(count, limits), limits);
+    return product_of(vector<ll>(first_primes(count, limits)), limits);
 }
 
 // ---- functions of the n-th prime ----
@@ -156,7 +222,7 @@ static NativeSequence of_nth_prime(int id, Num (*f)(ll p), const string &method)
 }
 
 static vector<Num> list_of_primes(ll n, Limits &limits) {
-    const vector<ll> primes = first_primes(n, limits);
+    const Primes primes = first_primes(n, limits);
     return {primes.begin(), primes.end()};
 }
 
@@ -164,9 +230,9 @@ static vector<Num> list_of_primes(ll n, Limits &limits) {
 static Num one_or_prime(const Num &n, Limits &limits) { return n == Num(1) ? 1 : nth_prime(n - 1, limits); }
 
 static vector<Num> ones_and_primes(ll n, Limits &limits) {
-    vector<ll> primes = first_primes(n - 1, limits);
-    primes.insert(primes.begin(), 1);
-    return {primes.begin(), primes.end()};
+    vector<Num> terms{1};
+    for (ll p : first_primes(n - 1, limits)) terms.push_back(p);
+    return terms;
 }
 
 // A007504, sum of the first n primes: https://oeis.org/A007504
@@ -205,7 +271,7 @@ static Num index_if_prime(const Num &n, Limits &limits) {
 // A034386, product of the primes up to n: https://oeis.org/A034386
 static Num primorial_up_to(const Num &n, Limits &limits) {
     limits.check_digits(0.3 * (double)n.small() - 10);  // far below its length
-    return product_of(primes_up_to(n.small(), limits), limits);
+    return product_of(vector<ll>(primes_up_to(n.small(), limits)), limits);
 }
 
 vector<NativeSequence> prime_functions() {
