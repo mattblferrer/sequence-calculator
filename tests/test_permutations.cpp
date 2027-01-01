@@ -50,7 +50,8 @@ void check_counted(const vector<Counted> &sequences, int last) {
         Permutation p((size_t)n);
         iota(p.begin(), p.end(), 0);
         do
-            for (size_t i = 0; i < sequences.size(); i++) sums[i][n] += sequences[i].value(p);
+            for (size_t i = 0; i < sequences.size(); i++)
+                if (n >= sequences[i].first) sums[i][n] += sequences[i].value(p);
         while (next_permutation(p.begin(), p.end()));
     }
     for (size_t i = 0; i < sequences.size(); i++) {
@@ -108,7 +109,7 @@ void test_places_one_by_one() {
                            return count == h;
                        }});
     for (const auto &[id, spread] : {pair{4206, 2}, pair{4246, 3}})
-        all.push_back({id, 0, [spread = spread](const Permutation &p) {
+        all.push_back({id, 1, [spread = spread](const Permutation &p) {
                            int sum = 0;
                            for (size_t i = 0; i < p.size(); i++) sum += (int)i * p[i];
                            return sum % (int)p.size() == spread;
