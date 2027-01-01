@@ -86,26 +86,26 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    #
 
 ## Parts of triangles (P9.7.3)
 
-- **1,284 more sequences are native,** so the family now has 5,263 rows. 1,260 of the new ones use entries of a triangle:
-  648 are single entries, such as columns and diagonals, and 612 are sums, such as row sums. The other 24 became possible
-  because more triangles are native since P9.7.2.
+- **1,352 more sequences are native,** so the family now has 5,331 rows. 1,291 of the new ones use entries of a triangle:
+  663 are single entries, such as columns and diagonals, and 628 are sums, such as row sums. The other 61 became possible
+  because more is native since P9.7.2.
 - **`scripts/oeis_triangle_parts.py` reads which part it is** from the name, formulas and comments, such as "Column 3 of
   triangle A060058", "Row sums of A014622" or "T(2n,n-1), T given by A026736", and writes it as `A026736(2*n,n-1)`. The
   entries count rows and columns from 0 or 1 without saying so, so it tries the usual shifts. It only suggests what agrees
   with the published terms of both sequences, and `fit_formula` then compares all of them.
 - **The triangles have to be in the tables first.** The full check runs the files in `docs/to_finish/` in alphabetical order,
   and the same step only once. So `tf-triangles.txt` has the step for TR before the one for TF, and replaces `tf-table.txt`.
-- **Of 5,247 names that could be about a part of a triangle,** 1,525 got a formula, and 1,110 of these are native now.
+- **Of 5,247 names that could be about a part of a triangle,** 1,526 got a formula, and 1,143 of these are native now.
   The others:
 
   | How many | Why |
   |---|---|
-  | 2,690 | need a sequence that isn't native yet, 2,479 of them one in TR. These are 1,283 sequences, and 779 of them hold up only one. See P9.7.7 |
-  | 1,032 | no part that the script can read. In 256 of them, the triangle is native, but no wording is in more than 9 names |
-  | 415 | read, but too much work, or not all terms |
+  | 2,682 | need a sequence that isn't native yet, 2,478 of them one in TR. These are 1,277 sequences, and 774 of them hold up only one. See P9.7.7 |
+  | 1,039 | no part that the script can read. In about 250 of them, the triangle is native, but no wording is in more than 9 names |
+  | 383 | read, but too much work, or not all terms |
 
-- **Triangles end too early for long b-files.** In the whole family, 331 sequences only give their first terms. In all 9
-  looked at, the triangle is the reason: its largest index is 15,000 to 200,000, which is row 170 to 450, but the b-file goes to
+- **Triangles end too early for long b-files.** In the whole family, 325 sequences only give their first terms. In 9
+  looked at before the last run, the triangle is the reason: its largest index is 15,000 to 200,000, which is row 170 to 450, but the b-file goes to
   n = 1000 and needs row 1000 or 2000. See P9.7.9.
 - **A326119, the alternating sums of the perfect powers, took more than half an hour,** and every run of the whole family
   waited for it. A001597 didn't count its work, so the limit didn't stop the sum. Now it does, and this takes 16 seconds.
