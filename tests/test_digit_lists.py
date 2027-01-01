@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import digit_names  # noqa: E402
+from digit_lists import stops  # noqa: E402
 import list_programs  # noqa: E402
 
 
@@ -59,6 +60,22 @@ def test_names():
         ("Number of primes below n with many digits.", []),
     ]:
         assert [text for _, text in digit_names.suggestions(name, 0, 0)] == expected, name
+
+
+def test_stops():
+    """A program that only looks up to a fixed number can't be used further than the published terms"""
+    for text, expected in [
+        ("len(filter(x->sum(digits(2^x,10))=n,range(1,1000)))", True),
+        ("len(range(1,10^6))", True),
+        ("value(fixeddigits(n,2,8),2)", True),
+        ("value(take(range(1,90),n),10)", True),
+        ("count(x->x>4,digits(n,10))", False),
+        ("sum(map(x->count(x,digits(n,13)),range(0,12)))", False),  # all digits of base 13
+        ("sum(range(0,n))", False),
+        ("nest(x->x+1,n,2)", False),
+        ("take(digits(n,2),-20)", False),
+    ]:
+        assert stops(text) == expected, text
 
 
 if __name__ == "__main__":
