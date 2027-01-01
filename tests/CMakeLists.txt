@@ -52,6 +52,7 @@ add_test_in_parts(walks 34)
 add_test_in_parts(grids 26)
 add_test_in_parts(grid_rules 9)
 add_test_in_parts(word_rules 7)
+add_test_in_parts(word_strings 13)
 add_test_in_parts(permutations 16)
 add_test_in_parts(words 10)
 
@@ -135,6 +136,7 @@ add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)
 add_test(NAME walks_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_walks.py)
+add_test(NAME words_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_words.py)
 add_test(NAME partition_rules_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_partition_rules.py)
 
 add_test(NAME conditions COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_conditions.py)

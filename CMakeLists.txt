@@ -86,6 +86,9 @@ add_library(engine STATIC
   src/native/grid_paths.cpp
   src/native/grid_sequences.cpp
   src/native/words.cpp
+  src/native/number_strings.cpp
+  src/native/word_collections.cpp
+  src/native/substitutions.cpp
   src/native/permutation_counts.cpp
   src/native/word_counts.cpp
   src/native/string_states.cpp

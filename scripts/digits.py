@@ -831,6 +831,11 @@ def parse_entry(name, offset, terms, native_ids):
     return candidates
 
 
+def beside(tool, name):
+    """The program with this name in the folder of another one, which ends with .exe on Windows"""
+    return Path(tool).with_name(name + Path(tool).suffix)
+
+
 def compiled_native(seqcalc):
     """The A-numbers implemented directly in C++ (ignoring web/data/tables)."""
     with tempfile.TemporaryDirectory() as empty:
