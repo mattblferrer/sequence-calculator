@@ -56,12 +56,24 @@ def test_names():
         "Numbers that contain a 7.": "anydigit 10 7",
         "Numbers that contain only digits 1, 2 and 5.": "digits 10 1 2 5",
         "Numbers beginning with letter 'o' in English.": "numbers 0; spelled begins o",
+        "Numbers k such that k and the sum of digits of k are prime.": "numbers 1; prime k; prime digitsum(k,10)",
+        "Numbers k such that phi(k) == 2 (mod 6).": "numbers 1; if A000010(k)%6=2",
+        "Composite numbers k such that sigma(k) == 4 (mod k).": "numbers 1; if (A000203(k)-4)%k=0; composite k",
+        "Numbers k such that phi(k)+1 | sigma(k+1).": "numbers 1; if A000203(k+1)%(A000010(k)+1)=0",
+        "Numbers k such that k and k+1 have the same number of divisors.": "numbers 1; if A000005(k)=A000005(k+1)",
+        "Numbers n such that n, n+1 and n+2 are all semiprimes.": "numbers 1; if A001222(k)=2; if A001222(k+1)=2; if A001222(k+2)=2",
+        "Odd abundant numbers k such that k+1 is squarefree.": "numbers 1; if k%2=1; if A000203(k)>2*k; if A008966(k+1)",
+        "Numbers k such that the sum of the divisors of k is a square.": "numbers 1; if A010052(A000203(k))",
+        "Numbers with exactly 3 distinct prime factors.": "numbers 1; if A001221(k)=3",
+        "Products of 4 distinct primes.": "numbers 1; if A008966(k); if A001221(k)=4",
+        "Triangular numbers that are squarefree.": "numbers 1; if A010052(8*k+1); if A008966(k)",
+        "Numbers k such that phi(k) and sigma(k) are relatively prime.": "numbers 1; if gcd(A000010(k),A000203(k))=1",
     }.items():
         assert first(name) == search, (name, searches(name))
 
 
 def test_names_that_say_something_else():
-    for name in ("Numbers that are not the sum of 4 tetrahedral numbers.", "Numbers k such that k and the sum of digits of k are prime.",
+    for name in ("Numbers that are not the sum of 4 tetrahedral numbers.", 
                  "Numbers k such that phi(k) = phi(k+2) for some reason.", "Numbers k such that prime(k)+2 is prime.",
                  "Numbers that are the sum of 2 squares but not sum of 3 nonzero squares.", "Numbers k such that x^2+1 is prime.",
                  "Smallest number that is the sum of 2 squares in exactly n ways.", "Numbers that are the sum of 1 square."):

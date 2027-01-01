@@ -1,6 +1,7 @@
 // Coefficients of modular forms, from the factorization of n: Ramanujan's tau, and the numbers of vectors of each length
 // in the square lattice and D_4. Those that are a plain product over the prime powers of n are in multiplicative.cpp.
 
+#include "native/prime_powers.hpp"
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
 
@@ -120,23 +121,21 @@ static i128 tau_of_prime(ll p, Limits &limits) {
 
 // A000594: https://oeis.org/A000594
 // Mordell: tau is multiplicative, and tau(p^(e + 1)) = tau(p) tau(p^e) - p^11 tau(p^(e - 1)).
-static Num ramanujan_tau(const Num &n, Limits &limits) {
-    Num result = 1;
-    for (auto [p, e] : factorize(n.small(), limits)) {
-        const Num of_prime = to_num(tau_of_prime(p, limits)), p_to_11 = big_pow(p, 11, limits);
-        Num before = 1, value = of_prime;
-        for (int i = 1; i < e; i++) {
-            Num next = of_prime * value - p_to_11 * before;
-            before = value;
-            value = next;
-        }
-        result = result * value;
+static Num tau_at(ll p, int e, Limits &limits) {
+    const Num of_prime = to_num(tau_of_prime(p, limits)), p_to_11 = big_pow(p, 11, limits);
+    Num before = 1, value = of_prime;
+    for (int i = 1; i < e; i++) {
+        Num next = of_prime * value - p_to_11 * before;
+        before = value;
+        value = next;
     }
-    return result;
+    return value;
 }
 
+static Num ramanujan_tau(const Num &n, Limits &limits) { return multiplicative(n.small(), tau_at, limits); }
+
 vector<NativeSequence> modular_forms() {
-    return {
+    vector<NativeSequence> sequences{
         {4011, 0, ANY_64_BIT, d4_theta, "24 times the sum of the odd divisors of n, from its factorization."},
         {4018, 0, ANY_64_BIT, two_squares_ordered,
          "Jacobi's theorem: 4 times the divisors 4k + 1 minus the divisors 4k + 3, from the factorization of n."},
@@ -154,4 +153,6 @@ vector<NativeSequence> modular_forms() {
           "Factors n, finds tau of each prime with Niebur's formula from sums of divisors, and combines them with "
           "Mordell's rules."},
     };
+    add_shared_prime_powers(sequences.back(), tau_at, 1, 0, {}, true);
+    return sequences;
 }

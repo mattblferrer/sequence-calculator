@@ -122,7 +122,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) (#64)
   - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
   - [x] **P9.6.3** `NS-1`: number-search engine/table format and batch 1 (**Gate**) (#84)
-  - [ ] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k (4,600) — **Standard**
+  - [x] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k, and others that names and programs give (7,866) (#95)
   - [x] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (APR-CL), and run `primes.py PS` again: A004051 and 304 of the 412 searches with the status `unproven` became Native. The other 108 need too much work for a proof, and stay Unproven (#103)
   - [ ] **P9.6.6** `PS`: forms that `primes.py` can't read yet, such as those with multifactorials (3,500 names have a form, with those of P9.6.2) — **Standard**
   - [ ] **P9.6.7** `PS`: primes with a condition on their digits, such as emirps and truncated primes (3,200) — **Standard**
@@ -288,7 +288,7 @@ Measured again after P11.13 on 100,840 native sequences (including power series 
 - [x] **P11.18** Power series infinite sums/products and equations: sparse log accumulation in `add_infinite`, fewer redundant zero-checks, and faster `solve` / `zero` in `src/native/generating_functions.cpp` (#94)
 - [x] **P11.19** Formulas: binary splitting for rational `sum(...)` expressions and lower loop overhead in `src/native/formulas.cpp` (#99)
 - [x] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` (#101)
-- [ ] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions — **Standard**
+- [x] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions (#104)
 - [ ] **P11.22** Fast paths for `digit` `map` (allocation-free 64-bit ops in `src/native/digit_table.cpp`) and SIMD-NTT `convolution` / `inverse_convolution` / `binomial_transform` in `src/native/transforms.cpp` — **Standard**
 - [ ] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse`, in `src/native/modular_series.cpp`. They take about 21% of the time of the shorter power series since P11.17 — **Deep**
 

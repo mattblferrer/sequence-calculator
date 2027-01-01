@@ -22,6 +22,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
 
 import oeis_primes
 import search_tables
+from import_oeis import read_entry
 
 # Names that don't say how to search, or not in a way that oeis_primes.py can read. {A-number: search}
 BY_HAND = {
@@ -42,4 +43,5 @@ BY_HAND = {
 
 
 if __name__ == "__main__":
-    search_tables.main(__doc__, search_tables.Kind("prime", "prime-search", "PS", BY_HAND, oeis_primes.searches))
+    search_tables.main(__doc__, search_tables.Kind("prime", "prime-search", "PS", BY_HAND,
+                                          lambda text, id, native: oeis_primes.searches(read_entry(text)["name"])))

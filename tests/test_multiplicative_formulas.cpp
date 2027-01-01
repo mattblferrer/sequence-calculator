@@ -33,12 +33,26 @@ static string error_of(const string &formula) {
     }
 }
 
+// The list of all terms, if there is one, and terms that remember what they share, against each term alone
+static void check_shared(const NativeSequence &sequence, ll last) {
+    Limits limits;
+    const ComputeOne several = sequence.remembering();
+    const vector<Num> listed = sequence.list ? sequence.list(last, limits) : vector<Num>{};
+    if (sequence.list) CHECK_EQUAL((ll)listed.size(), last - sequence.offset + 1);
+    for (ll n = sequence.offset; n <= last; n++) {
+        const string alone = value(sequence, n);
+        CHECK_EQUAL(several(n, limits).to_string(), alone);
+        if (sequence.list) CHECK_EQUAL(listed.at((size_t)(n - sequence.offset)).to_string(), alone);
+    }
+}
+
 static void compare(const string &formula, const function<ll(ll)> &expected, ll count = 300) {
     const NativeSequence sequence = row(formula);
     for (ll n = 1; n <= count; n++) {
         string at = formula + " at " + std::to_string(n) + ": ";  // to say which one failed
         CHECK_EQUAL(at + value(sequence, n), at + std::to_string(expected(n)));
     }
+    check_shared(sequence, count);
 }
 
 static ll sum_over_divisors(ll n, const function<ll(ll)> &f) {
@@ -214,6 +228,30 @@ static void test_rows() {
     CHECK(row("primepi(e)").largest == row("p").largest);
 }
 
+static void test_lists() {
+    // large values, 0 and negative ones, and a condition that holds for only a few primes
+    for (string formula : {"p^(9*e)", "0 if e=2; -p", "e if p<20; 1-p", "(-1)^e*(p+1)/2 if p>2; 3"}) {
+        const NativeSequence sequence = row(formula);
+        CHECK((bool)sequence.list);
+        check_shared(sequence, 5000);
+        for (ll last : {1, 2, 3, 4}) check_shared(sequence, last);
+    }
+    // f(2n-1), where there is no value for p = 2, f(n+1), and first terms, also if the list ends within them
+    const NativeSequence odd = row("p^e if p>2", "2 -1"), after = row("p^e+1", "1 1", "", 0), with_first = row("p+e", "1 0", "7 5", -1);
+    for (const NativeSequence &sequence : {odd, after, with_first}) {
+        CHECK((bool)sequence.list);
+        for (ll last : {sequence.offset, sequence.offset + 1, sequence.offset + 2, 2000LL}) check_shared(sequence, last);
+    }
+    CHECK(!row("p^e", "3 1").list);  // it would ask for the values at primes that no term needs
+    check_shared(row("p^e if p%3!=0", "3 1"), 1000);
+    // where the values at primes take long, a list would calculate many that nobody asked for
+    for (string slow : {"curve(0,0,0,-1,0)", "A000594(p^e)", "primepi(p,1,4)+1", "p^(p*e)"}) CHECK(!row(slow).list);
+    check_shared(row("coeff(1/(1-curve(0,0,0,-1,0)*x+p*x^2)) if p>2; 0"), 500);
+    CHECK_EQUAL(value(row("p^e"), 9223372036854775807), "9223372036854775807");
+    Limits limits;
+    CHECK_EQUAL(row("p^e").remembering()(9223372036854775807, limits).to_string(), "9223372036854775807");
+}
+
 static void test_errors() {
     CHECK_EQUAL(error_of("p^e"), "");
     for (string wrong : {"", "p^", "(p", "p)", "q", "n", "p if", "1 if p=2;", "p^e+x", "coeff(1/(1-x)", "sum(p,1,2,p)",
@@ -241,6 +279,7 @@ int main() {
     test_other_terms();
     test_curves_and_forms();
     test_rows();
+    test_lists();
     test_errors();
     return test_result();
 }
