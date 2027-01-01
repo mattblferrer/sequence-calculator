@@ -204,6 +204,57 @@ static void test_triangles() {
 }
 
 // Applied to the sequence itself, the transform has to give the sequence without its first terms.
+// Long lists, which are calculated modulo primes, compared with the definitions. The terms are short, long with both signs,
+// mostly 0, or growing so fast that it may still add up products.
+static void test_long_lists() {
+    const int count = 260;
+    vector<vector<BigInt>> lists(4);
+    vector<BigInt> powers{1};
+    for (int n = 0; n <= count; n++) powers.push_back(powers.back() * BigInt(-3));
+    for (int n = 0; n < count; n++) {
+        lists[0].push_back(n % 2 ? n + 1 : -n - 1);
+        lists[1].push_back(powers[n] + BigInt(n * n));
+        lists[2].push_back(n % 50 == 0 ? 1 : 0);
+        lists[3].push_back(big_pow(2, n * n / 8, no_limits));
+    }
+    const vector<string> texts{"terms(0,(-1)^(n+1)*(n+1))", "terms(0,(-3)^n+n^2)", "terms(0,n%50=0)", "terms(0,2^floor(n^2/8))"};
+    vector<vector<BigInt>> pascal;
+    for (int n = 0; n < count; n++) pascal.push_back(pascal_row(n));
+    auto compare = [&](const string &text, const vector<BigInt> &expected) {
+        const vector<Num> found = read(text).list(count - 1, no_limits);
+        CHECK_EQUAL(found.size(), expected.size());
+        for (int n = 0; n < count; n++) CHECK(found[n] == Num(expected[n]));
+    };
+    for (size_t i = 0; i < lists.size(); i++) {
+        const vector<BigInt> &b = lists[i];
+        for (size_t j = i; j < lists.size(); j++) {
+            vector<BigInt> products(count, 0);
+            for (int n = 0; n < count; n++)
+                for (int k = 0; k <= n; k++) products[n] += b[k] * lists[j][n - k];
+            compare("convolution(" + texts[i] + "," + texts[j] + ")", products);
+        }
+        vector<BigInt> one(count, 0), binomial(count, 0), inverse(count, 0), boustrophedon, row;
+        one[0] = 1;
+        compare("convolution(" + texts[i] + ",inverse_convolution(" + texts[i] + "))", one);
+        for (int n = 0; n < count; n++) {
+            for (int k = 0; k <= n; k++) {
+                const BigInt part = pascal[n][k] * b[k];
+                binomial[n] += part;
+                inverse[n] += (n - k) % 2 ? -part : part;
+            }
+            vector<BigInt> next{b[n]};  // Seidel's triangle: partial sums of the row above, which is read backward
+            for (int k = n - 1; k >= 0; k--) next.push_back(next.back() + row[k]);
+            row = next;
+            boustrophedon.push_back(row.back());
+        }
+        compare("binomial_transform(" + texts[i] + ")", binomial);
+        compare("inverse_binomial_transform(" + texts[i] + ")", inverse);
+        compare("boustrophedon(" + texts[i] + ")", boustrophedon);
+    }
+    Limits few_digits(nullptr, 0, 50);
+    CHECK(throws<EvalError>([&] { read("binomial_transform(terms(0,2^n))").list(count - 1, few_digits); }));
+}
+
 static void test_shifted() {
     for (const auto &[starts, places] : vector<pair<string, int>>{{"1,0", 2}, {"0,1", 2}, {"1,0,0", 3}, {"3,-1,4,1", 4}, {"1", 1}}) {
         for (const string transform : {"binomial", "boustrophedon"}) {
@@ -593,7 +644,7 @@ static void test_eta_product() {
 }
 
 int main(int argc, char **argv) {
-    return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_shifted, test_searches, test_inverse,
+    return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_long_lists, test_shifted, test_searches, test_inverse,
                      test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_shifted_by_dirichlet, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
                      test_multiplicative_records, test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
                     argc, argv);

@@ -199,8 +199,8 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/digit_table.cpp`; `multiplicative` (2,856 sequences) has no linear-sieve `list` path and `factorize` in
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
-  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
-  functions".
+  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). Both are done, see "Factoring and multiplicative
+  functions" and "Digits and transforms of sequences".
 
 Measured again for P11.24 to P11.29 on 2027-01-01, on `main` with P11.22 and P11.23 (#107 and #109), on 4 cores with AVX2.
 The sample has 2,000 formulas, and up to 400 sequences of every other kind: 5,741 in total. The prototypes of P11.25 to
@@ -237,8 +237,6 @@ P11.27 ran on the same sample, and every term still matched.
 
 Where to make each of these changes, and what it must keep:
 
-- **P11.22:** 64-bit operations without allocations for the `digit` `map` in `src/native/digit_table.cpp`, and an NTT with
-  SIMD for `convolution`, `inverse_convolution` and `binomial_transform` in `src/native/transforms.cpp`.
 - **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
   take more than a second for 0..1000.
 - **P11.25:** the table goes in `src/native/primes.cpp`.
@@ -489,6 +487,36 @@ P11.21 changed `factorize` in `divisors.cpp`, and lists all terms of multiplicat
   | 139 formulas with terms of such functions | 17.6 s | 15.7 s |
 
 - **What is still slow:** the functions without a list. Their values at large primes take as long as before.
+
+## Digits and transforms of sequences
+
+P11.22 changed `digit_table.cpp`, `transforms.cpp`, and the conversion between bases in `big_math.cpp`.
+
+- **The notes above were wrong about digits:** memory for the digits of each term hardly mattered. 91 of 99 seconds went
+  into the last digit of n! that isn't 0, in four bases, because n! was written out in that base.
+- **That digit needs no n!:** it only counts how often the primes of the base divide n!, and keeps the rest modulo the base.
+- **Other bases:** `to_base` and `from_base` take as many digits at a time as fit in 10^9, such as 29 for base 2.
+- **Counts and sums of decimal digits** of long numbers come from a table with all blocks of three digits. The first digit
+  only needs the highest limbs, unless it is too close to call.
+- **Numbers of 64 bits** have their digits in an array, and every operation changes them there. A `map` of n is 2.5 to 5
+  times faster.
+- **Convolutions, their inverse, and the binomial and boustrophedon transforms** are products of power series modulo primes
+  if that is faster (`modular_series.cpp`). `cost_modulo_primes` in `transforms.cpp` estimates this from the number of terms
+  and their length. Most change at 100 to 400 terms, triangles already at about 50. If the terms grow very fast, such as
+  2^(n^2), sums of products can stay faster up to several hundred terms.
+- **Measured** on 2027-01-01, on 4 cores with AVX2. All terms are the same.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | all 310 rows with `map`, for every n in their b-files | 99.3 s | 2.7 s |
+  | `convolution(A000045,A000108)`, 2,000 terms | 808 ms | 56 ms |
+  | `inverse_convolution(A000108)`, 2,000 terms | 3,231 ms | 51 ms |
+  | `binomial_transform(A000045)`, 2,000 terms | 479 ms | 14 ms |
+  | `boustrophedon(A000045)`, 2,000 terms | 1,415 ms | 222 ms |
+
+- **The largest n in the tables didn't change.** The rows with these transforms could go further now.
+- **What is still slow:** `shifted_by_binomial` and `shifted_by_boustrophedon`, where each term needs those before it, so
+  they still use the triangle. And a single term of a transform calculates all terms before it.
 
 ## Larger n
 
