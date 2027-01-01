@@ -29,7 +29,7 @@ class Kind:
     family: str  # in the ledger
     code: str    # of the family, such as PS
     by_hand: dict[int, str]                 # {A-number: search}
-    searches: Callable[[str], list[str]]    # for a name
+    searches: Callable[[str, int, Callable[[int], bool]], list[str]]    # for an entry in the OEIS format, its number, and what says if a sequence is in C++
 
 
 def row(id, kind, offset, search, status=""):
@@ -95,15 +95,15 @@ def check(check_native, folder, ids):
     return passed, failed
 
 
-def find_searches(tool, kind, entries):
+def find_searches(tool, kind, entries, native):
     """({id: (offset, search, status)}, {id: why there is none}) for {id: the entry in the OEIS format}"""
     found, left_out, questions = {}, {}, []
     for id, text in entries.items():
-        searches = [kind.by_hand[id]] if id in kind.by_hand else kind.searches(read_entry(text)["name"])
+        searches = [kind.by_hand[id]] if id in kind.by_hand else kind.searches(text, id, native)
         if searches:
             questions.append((id, *known_terms(id, text), searches))
         else:
-            left_out[id] = "no search for its name"
+            left_out[id] = "nothing that can be read"
     offsets = {id: offset for id, offset, _, _ in questions}
     for id, (result, *answer) in fit(tool, kind, questions).items():
         if result == "fits":
@@ -132,14 +132,15 @@ def main(usage, kind):
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     oeisdata, seqcalc, check_native = sys.argv[1], *(str(Path(name).resolve()) for name in sys.argv[2:4])
     output = Path(sys.argv[5]) if len(sys.argv) == 6 else OUTPUT
-    ids = chosen(sys.argv[4], kind) - compiled_native(seqcalc)
+    compiled = compiled_native(seqcalc)
+    ids = chosen(sys.argv[4], kind) - compiled
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = {}
     for id, text in sorted(entries_at_head(Path(oeisdata), folders)):
         if id in ids and "terms" in read_entry(text):
             entries[id] = text
 
-    found, left_out = find_searches(Path(seqcalc).with_name("fit_search"), kind, entries)
+    found, left_out = find_searches(Path(seqcalc).with_name("fit_search"), kind, entries, compiled.__contains__)
     found, failed = checked(check_native, kind, found)
     left_out.update(failed)
     lines = [(id, row(id, kind, *line)) for id, line in sorted(found.items())]
