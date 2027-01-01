@@ -11,6 +11,7 @@ if(MSVC)
 endif()
 
 option(SANITIZE "Build with the address and undefined-behavior sanitizers (Linux or macOS)" OFF)
+option(FAST_ALLOCATOR "Use mimalloc or jemalloc in check_native, if the computer has one (Linux or macOS)" ON)
 
 add_compile_options(-Wall -Wextra)
 if(SANITIZE)
@@ -165,6 +166,16 @@ else()
   find_package(Threads REQUIRED)
   add_executable(check_native tools/check_native.cpp)
   target_link_libraries(check_native engine Threads::Threads)
+  # Linking one of these replaces malloc and new in the whole program. That doesn't work with the static programs on
+  # Windows, and the sanitizers need their own.
+  if(FAST_ALLOCATOR AND NOT SANITIZE AND NOT WIN32)
+    # the names with a version are there without the package for developers
+    find_library(ALLOCATOR NAMES mimalloc libmimalloc.so.2 jemalloc libjemalloc.so.2)
+    if(ALLOCATOR)
+      message(STATUS "check_native uses ${ALLOCATOR}")
+      target_link_libraries(check_native ${ALLOCATOR})
+    endif()
+  endif()
   add_executable(fit_multiplicative tools/fit_multiplicative.cpp)
   target_link_libraries(fit_multiplicative engine Threads::Threads)
   add_executable(fit_constants tools/fit_constants.cpp)
