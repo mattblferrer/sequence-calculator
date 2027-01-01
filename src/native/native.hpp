@@ -169,7 +169,8 @@ NativeSequence read_walk(const TableRow &row);
 NativeSequence read_grid(const TableRow &row);
 
 // words.cpp, the family PW: words and permutations with a condition, "letters=0..1;length=n;where=count(001)=count(010)"
-NativeSequence read_word(const TableRow &row);
+// find: for words made from another sequence, as in "word=A003849;replace=0->0 1"
+NativeSequence read_word(const TableRow &row, const FindSequence &find = find_native);
 
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);

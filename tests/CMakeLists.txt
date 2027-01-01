@@ -52,6 +52,7 @@ add_test_in_parts(walks 34)
 add_test_in_parts(grids 26)
 add_test_in_parts(grid_rules 9)
 add_test_in_parts(word_rules 7)
+add_test_in_parts(word_strings 13)
 add_test_in_parts(permutations 16)
 add_test_in_parts(words 10)
 

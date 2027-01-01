@@ -73,7 +73,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "partition") sequence = read_partition(row, find);
         else if (kind == "walk") sequence = read_walk(row);
         else if (kind == "grid") sequence = read_grid(row);
-        else if (kind == "word") sequence = read_word(row);
+        else if (kind == "word") sequence = read_word(row, find);
         else if (kind == "value") sequence = read_value_search(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
