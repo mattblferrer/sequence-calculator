@@ -5,6 +5,9 @@
 //
 // KIND is prime or number, for the language of src/native/prime_table.cpp or number_table.cpp.
 //
+// KIND can also be list, for the language of digit_lists.cpp. Then a search is "1 2 3|expression", with the first terms before
+// the expression, and the largest n is always there. For scripts/digit_lists.py.
+//
 // Other sequences that a search needs, such as "terms A002113", can be in DIR/tables. Each line is about one sequence, with
 // tabs in between: its A-number, the offset, the terms with spaces in between, and one or more searches. The first
 // one that gives all terms is taken.
@@ -33,6 +36,7 @@ static constexpr double WORK_TO_MEASURE = 1e8;  // above this, the work for a la
 static constexpr double MOST_MEASURED = 5e8;    // the next n takes more only if the work grows very fast, so it ends there
 static constexpr double SPARE_WORK = 1.2;       // the estimate is multiplied by this
 static constexpr size_t FIRST_TERMS = 12;       // enough to tell quickly that most wrong searches are wrong
+static constexpr double WORK_FOR_ONE = 1e6;     // a term of a function that is quick for every n
 static constexpr ll LARGEST_LIST = 1000000;     // a list of more terms isn't measured
 
 struct Sequence {
@@ -152,6 +156,43 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
     return good;
 }
 
+// The same for a function of n in the language of digit_lists.cpp, which may be practical for any n of some length
+static ll practical_n(const NativeSequence &search, ll known) {
+    for (const ll limit : {1000000000000000LL, 1000000000000LL, 1000000000LL}) {
+        try {
+            // Numbers of several kinds, because the work can depend on the digits and on the factors
+            for (const ll n : {limit, limit - 1, limit / 7 * 6 + 1, limit / 9 * 8 + 5, limit / 11 * 10, limit / 2 + 3, limit / 3}) {
+                limited(WORK_FOR_ONE, [&](Limits &limits) { return search.compute(n, limits); });
+            }
+            return limit;
+        }
+        catch (const EvalError &) {
+        }
+    }
+    const ll count = practical_count(search, known, LARGEST_LIST);
+    return search.offset + count - 1;
+}
+
+static string try_list(const Engine &engine, const Sequence &sequence, const string &text) {
+    const size_t bar = text.find('|');
+    const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
+    const auto read = [&](ll largest) {
+        const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + ",list,," + to_string(largest) + "," + text.substr(0, bar) + ",\"" + text.substr(bar + 1) + "\"";
+        return read_table_row(row, [&](int id) { return engine.sequence(id); });
+    };
+    const NativeSequence search = read(1000000000000000);
+    for (int source : search.sources) {
+        if (!engine.sequence(source)) throw runtime_error("needs " + a_number(source));
+        for (const NativeSequence *needed : engine.calculated_from(source))
+            if (needed->id == sequence.id) throw runtime_error("needs itself");
+    }
+    const ll count = (ll)sequence.terms.size();
+    check_first(search, sequence.terms, min(sequence.terms.size(), FIRST_TERMS), WORK_FOR_FIRST_TERMS / 50);
+    check_first(search, sequence.terms, sequence.terms.size(), WORK_FOR_KNOWN_TERMS / 10);
+    const ll largest = search.slow_alone ? sequence.offset + practical_count(search, count, LARGEST_LIST) - 1 : practical_n(search, count);
+    return "fits\t\t" + to_string(max(last, largest)) + "\t" + text;
+}
+
 static string try_search(const Engine &engine, const string &kind, const Sequence &sequence, const string &text, const string &status) {
     const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + "," + kind + "," + status + ",,,\"" + text + "\"";
     const NativeSequence search = read_table_row(row, [&](int id) { return engine.sequence(id); });
@@ -178,6 +219,7 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
         if (!conditions.empty() && find(too_slow.begin(), too_slow.end(), conditions) != too_slow.end()) continue;
         for (const string status : {"", "unproven"}) {
             try {
+                if (kind == "list") return try_list(engine, sequence, text);
                 return try_search(engine, kind, sequence, text, status);
             }
             catch (const TooManyProofs &) {
@@ -200,8 +242,8 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
 
 int main(int argc, char **argv) {
     const string kind = argc == 3 ? argv[2] : "";
-    if (kind != "prime" && kind != "number") {
-        cerr << "usage: fit_search DIR prime|number < suggestions\n";
+    if (kind != "prime" && kind != "number" && kind != "list") {
+        cerr << "usage: fit_search DIR prime|number|list < suggestions\n";
         return 2;
     }
     ios::sync_with_stdio(false);
