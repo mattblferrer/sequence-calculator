@@ -10,6 +10,9 @@
 //   values <n> <formula>        the values of a formula in n, from this n on. They have to increase
 //   digits <b> <d> ...          the numbers that only have the digits d in base b
 //   anydigit <b> <d> ...        the numbers that have at least one of the digits d in base b
+//   powers <m>                  1 and the numbers r^m, r^(m+1), ... for r > 1
+//   powerful                    the numbers where p^2 divides k if the prime p does, 1 included
+//   smooth <p>                  the numbers that no prime above p divides
 //   sums ...                    see below
 //
 // Then there can be conditions. Formulas have k and n, and all that formulas.cpp knows:
@@ -21,6 +24,9 @@
 //                               do so, where the order doesn't matter, and "most" can be -, for any number of ways
 //   nosums ...                  k isn't one of these
 //   spelled begins <letters>    the name of k in English begins with one of these letters
+//   record <formula>            the value is larger than for all numbers before that have the other conditions. This is the last
+//                               condition. The value can be a fraction, such as in "numbers 1; record A000203(k)/k"
+//   lowrecord <formula>         the same with smaller
 //
 // In the end, there can be
 //   give <formula>              the term, if it isn't k
@@ -68,6 +74,8 @@ struct Search {
     Source source;
     function<ll(ll place, Limits &limits)> direct;  // the number at a place without those before it; or empty
     vector<MakeCondition> conditions;
+    string record;   // the formula whose value has to be larger than all before, or smaller if it is low; empty without that
+    bool low = false;
     string formula;  // for the terms; empty if they are k
     bool unproven = false;
 };
@@ -210,9 +218,104 @@ Source with_digits(const DigitSet &set) {
     };
 }
 
+// Numbers that are listed for one range after the other
+Source in_ranges(const function<vector<ll>(ll low, ll high, Limits &limits)> &between, const function<ll(ll low, ll size)> &end_after) {
+    return [=](Limits &limits) -> NextBlock {
+        return [=, &limits, low = 1LL, n = 0LL](ll size) mutable {
+            Block block;
+            while (block.numbers.empty()) {
+                if (low >= LARGEST_NUMBER) throw too_large();
+                block.low = low, block.high = low = min(LARGEST_NUMBER, end_after(low, size));
+                block.numbers = between(block.low, block.high, limits);
+            }
+            limits.tick(20 * (ll)block.numbers.size());
+            sort(block.numbers.begin(), block.numbers.end());
+            block.numbers.erase(unique(block.numbers.begin(), block.numbers.end()), block.numbers.end());
+            for (size_t i = 0; i < block.numbers.size(); i++) block.places.push_back(++n);
+            return block;
+        };
+    };
+}
+
+Source powers_from(ll least) {
+    if (least < 2 || least > 60) throw runtime_error("the exponent is 2 to 60");
+    // the largest r with r^m < high
+    const auto root_below = [](ll high, ll m) {
+        const auto fits = [=](ll r) {
+            i128 power = 1;
+            for (ll i = 0; i < m && power < high; i++) power *= r;
+            return power < high;
+        };
+        ll r = max(1LL, (ll)pow((double)high, 1.0 / (double)m) - 2);  // not above it
+        while (fits(r + 1)) r++;
+        return r;
+    };
+    const auto between = [=](ll low, ll high, Limits &limits) {
+        vector<ll> numbers;
+        if (low == 1) numbers.push_back(1);
+        for (ll m = least; m <= 62; m++) {
+            limits.tick(200);
+            for (ll r = max(2LL, root_below(low, m) + (low > 1)); r <= root_below(high, m); r++) {
+                ll power = 1;
+                for (ll i = 0; i < m; i++) power *= r;
+                limits.tick(m);
+                numbers.push_back(power);
+            }
+        }
+        return numbers;
+    };
+    // so many more r for the smallest m
+    return in_ranges(between, [=](ll low, ll size) {
+        i128 power = 1;
+        const ll r = root_below(low + 1, least) + size;
+        for (ll i = 0; i < least && power < LARGEST_NUMBER; i++) power *= r;
+        return (ll)min((i128)LARGEST_NUMBER, power);
+    });
+}
+
+// Each is a^2 b^3 for one squarefree b
+Source powerful_numbers() {
+    const auto between = [](ll low, ll high, Limits &limits) {
+        vector<ll> numbers;
+        for (ll b = 1; (i128)b * b * b < high; b++) {
+            limits.tick(60);
+            bool squarefree = true;
+            for (ll d = 2; d * d <= b && squarefree; d++) squarefree = b % (d * d) != 0;
+            if (!squarefree) continue;
+            const ll cube = b * b * b;
+            ll a = max(1LL, (ll)sqrt((double)low / (double)cube) - 1);
+            while ((i128)a * a * cube < low) a++;
+            for (; (i128)a * a * cube < high; a++) limits.tick(2), numbers.push_back(a * a * cube);
+        }
+        return numbers;
+    };
+    return in_ranges(between, [](ll low, ll size) {
+        const i128 a = (i128)sqrt((double)low) + size / 2 + 2;  // there are about 2.17 sqrt(x) up to x
+        return (ll)min((i128)LARGEST_NUMBER, a * a);
+    });
+}
+
+Source smooth_numbers(ll most) {
+    if (most < 2 || most > 100) throw runtime_error("the largest prime is 2 to 100");
+    const auto between = [=](ll low, ll high, Limits &limits) {
+        vector<ll> numbers{1};  // all below high
+        for (ll p = 2; p <= most; p = next_prime(p))
+            for (size_t i = 0; i < numbers.size(); i++) {  // also those that this adds
+                limits.tick(4);
+                if (numbers[i] <= (high - 1) / p) numbers.push_back(numbers[i] * p);
+            }
+        erase_if(numbers, [=](ll k) { return k < low; });
+        return numbers;
+    };
+    return in_ranges(between, [](ll low, ll size) { return low == 1 ? max(1000LL, size) : low > LARGEST_NUMBER / 8 ? LARGEST_NUMBER : 8 * low; });
+}
+
 void read_source(const SearchPart &part, Search &search) {
     if (part.name == "numbers") search.source = all_numbers(part.numbers(1, 1)[0]);
     else if (part.name == "values") search.source = values_of(part.text);
+    else if (part.name == "powers") search.source = powers_from(part.numbers(1, 1)[0]);
+    else if (part.name == "powerful" && part.text.empty()) search.source = powerful_numbers();
+    else if (part.name == "smooth") search.source = smooth_numbers(part.numbers(1, 1)[0]);
     else if (part.name == "sums") search.source = sums_of(read_sum_rule(part.text));
     else if (part.name == "digits" || part.name == "anydigit") {
         const DigitSet set(part.numbers(2), part.name == "anydigit");
@@ -327,6 +430,54 @@ MakeCondition read_condition(const SearchPart &part, bool unproven) {
     throw runtime_error("unknown condition " + part.name);
 }
 
+// ---- records ----
+
+// Finds the values that are larger than all before them, or smaller. Conditions of a number are only tested if its value would
+// be a record, because most aren't one.
+class Records {
+public:
+    Records(const string &text, bool low, Limits &limits): limits(limits), column(ColumnFormula::read(text)), top_of(formula_in_n_and_k("numerator(" + text + ")")(limits)),
+                                                            bottom_of(formula_in_n_and_k("denominator(" + text + ")")(limits)), low(low) {}
+
+    void start(const Block &block) {
+        values = nullopt;
+        if (column) values = column->at(block.numbers, block.places, block.low, block.high, limits);
+    }
+
+    // for the i-th number of the block, which is k at place n
+    bool is_record(size_t i, ll k, ll n, const function<bool()> &fits) {
+        limits.tick(5);
+        if (values && values->is_known(i) && best_top.is_small() && best_bottom.is_small()) {
+            const ll top = values->top_at(i), bottom = values->bottom_at(i);
+            if (has_one && !is_better((i128)top * best_bottom.small(), (i128)best_top.small() * bottom)) return false;
+            if (!fits()) return false;
+            best_top = top, best_bottom = bottom;
+            return has_one = true;
+        }
+        Num top, bottom = 1;
+        if (values && values->is_known(i)) top = values->top_at(i), bottom = values->bottom_at(i);
+        else {
+            if (!fits()) return false;  // first, because the formula may only make sense for these
+            top = *top_of(n, k), bottom = *bottom_of(n, k);
+        }
+        if (has_one && !is_better(top * best_bottom, best_top * bottom)) return false;
+        if (values && values->is_known(i) && !fits()) return false;
+        best_top = top, best_bottom = bottom;
+        return has_one = true;
+    }
+
+private:
+    template <class Value>
+    bool is_better(const Value &value, const Value &before) const { return low ? value < before : before < value; }
+
+    Limits &limits;
+    optional<ColumnFormula> column;
+    FormulaValue top_of, bottom_of;
+    bool low, has_one = false;
+    Num best_top = 0, best_bottom = 1;
+    optional<Column> values;
+};
+
 // ---- the sequence ----
 
 Num term_from(const FormulaValue &formula, ll k, ll n) {
@@ -360,18 +511,23 @@ vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &gi
     vector<Condition> conditions;
     for (const MakeCondition &make : search.conditions) conditions.push_back(make(limits));
     const FormulaValue formula = give ? give(limits) : nullptr;
+    optional<Records> records;
+    if (!search.record.empty()) records.emplace(search.record, search.low, limits);
     const NextBlock next = search.source(limits);
     vector<Num> terms;
     ll found = 0;
     for (ll size = 256;; size = min(2 * size, LARGEST_BLOCK)) {
         Block block = next(size);
         const vector<unsigned> open = keep_quickly(block, conditions);
+        if (records && !block.numbers.empty()) records->start(block);
         for (size_t i = 0; i < block.numbers.size(); i++) {
             const ll k = block.numbers[i], n = block.places[i];
-            bool fits = true;
-            for (size_t c = 0; fits && open[i] >> c; c++)
-                if (open[i] >> c & 1) fits = conditions[c].alone(k, n);
-            if (!fits) continue;
+            const auto fits = [&] {
+                for (size_t c = 0; open[i] >> c; c++)
+                    if (open[i] >> c & 1 && !conditions[c].alone(k, n)) return false;
+                return true;
+            };
+            if (records ? !records->is_record(i, k, n, fits) : !fits()) continue;
             found++;
             if (all || found == count) terms.push_back(term_from(formula, k, n));
             if (found == count) return terms;
@@ -400,6 +556,12 @@ NativeSequence read_number_search(const TableRow &row) {
         else if (parts[i].name == "last") last = parts[i].numbers(1, 1)[0];
         else {
             if (last || !search->formula.empty()) throw runtime_error("a condition comes after give or last");
+            if (!search->record.empty()) throw runtime_error("a condition comes after record");
+            if (parts[i].name == "record" || parts[i].name == "lowrecord") {
+                formula_in_n_and_k(parts[i].text);  // so that one that can't be read is an error now
+                search->record = parts[i].text, search->low = parts[i].name == "lowrecord";
+                continue;
+            }
             search->conditions.push_back(read_condition(parts[i], search->unproven));
         }
     }
@@ -413,7 +575,7 @@ NativeSequence read_number_search(const TableRow &row) {
     if (*sequence.largest < offset) throw runtime_error("the largest n is too small");
     sequence.proven = !search->unproven;
     sequence.list = [=](ll n, Limits &limits) { return run(*search, give, n - offset + 1, true, limits); };
-    if (search->direct && search->conditions.empty()) {
+    if (search->direct && search->conditions.empty() && search->record.empty()) {
         if (!last) sequence.largest = 1000000000000000;
         sequence.list_up_to = 1000000;
         sequence.compute = [=](const Num &n, Limits &limits) {

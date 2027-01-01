@@ -23,6 +23,59 @@ static bool throws(const function<void()> &calculate) {
 
 static NativeSequence read(const string &text, ll offset = 0) { return transform_sequence(text, offset, {}, find_native); }
 
+// ---- records of multiplicative functions ----
+
+// the numbers up to a bound where the value is larger than for all before
+static vector<Num> records_up_to(ll bound, const function<pair<ll, ll>(ll p, int e)> &at, const function<bool(ll p)> &wanted) {
+    vector<Num> found;
+    pair<ll, ll> best{-1, 1};
+    for (ll k = 1; k <= bound; k++) {
+        ll top = 1, bottom = 1, rest = k;
+        bool fits = true;
+        for (ll p = 2; rest > 1; p++) {
+            int e = 0;
+            for (; rest % p == 0; rest /= p) e++;
+            if (e) top *= at(p, e).first, bottom *= at(p, e).second, fits &= wanted(p);
+        }
+        if (!fits || top * best.second <= best.first * bottom) continue;
+        best = {top, bottom};
+        found.push_back(k);
+    }
+    return found;
+}
+
+static void test_multiplicative_records() {
+    const auto any = [](ll) { return true; };
+    const auto check = [](const string &text, const vector<Num> &expected) {
+        CHECK(expected.size() > 8);
+        CHECK(read(text, 1).list((ll)expected.size(), no_limits) == expected);
+    };
+    check("multiplicative_records(k+1)", records_up_to(60000, [](ll, int e) { return pair{e + 1LL, 1LL}; }, any));
+    check("multiplicative_records(k+1,n>3)", records_up_to(100000, [](ll, int e) { return pair{e + 1LL, 1LL}; }, [](ll p) { return p > 3; }));
+    check("multiplicative_records(max(1,k-1))", records_up_to(300000, [](ll, int e) { return pair{max(1LL, e - 1LL), 1LL}; }, any));
+    check("multiplicative_records((n^(k+1)-1)/((n-1)*n^k))", records_up_to(60000, [](ll p, int e) {
+        ll power = 1, sum = 1;
+        for (; e; e--) power *= p, sum += power;
+        return pair{sum, power};
+    }, any));
+    // the divisors that aren't unitary
+    vector<Num> expected;
+    ll most = -1;
+    for (ll k = 1; k <= 60000; k++) {
+        ll count = 0;
+        for (ll d = 1; d * d <= k; d++)
+            if (k % d == 0 && gcd(d, k / d) > 1) count += d * d == k ? 1 : 2;
+        if (count > most) most = count, expected.push_back(k);
+    }
+    check("multiplicative_records(k+1,1,2)", expected);
+    check("skip(multiplicative_records(k+1,1,2),1)", {expected.begin() + 1, expected.end()});
+    // Further than a sweep gets: the highly composite numbers have an algorithm of their own
+    for (ll n : {100, 300}) CHECK_EQUAL(read("multiplicative_records(k+1)", 1).compute(n, no_limits).to_string(), term(2182, n).to_string());
+    CHECK(throws<EvalError>([] { read("multiplicative_records(n)", 1).list(9, no_limits); }));  // it grows with the prime
+    CHECK(throws<EvalError>([] { read("multiplicative_records(k,1,k+1)", 1).list(9, no_limits); }));
+    CHECK(throws<runtime_error>([] { read("multiplicative_records(k,1,1,1)", 1); }));
+}
+
 // The first terms, from the list of all if there is one, and each alone
 static vector<Num> first_terms(const string &text, size_t count, ll offset = 0) {
     const NativeSequence sequence = read(text, offset);
@@ -298,6 +351,28 @@ static void check_root(const string &text, const function<ll(ll)> &b, int count)
     check_transform("dirichlet_root_denominators(" + text + ")", bottoms);
 }
 
+static void test_shifted_by_dirichlet() {
+    // its Dirichlet power, one factor after the other, is the sequence without the first terms
+    const size_t count = 90;
+    for (const vector<ll> &numbers : {vector<ll>{2, 1}, {2, 1, 1, 1}, {3, 1}, {4, 1, 5}, {7, 2, -1}, {512, 1}}) {
+        string text = "shifted_by_dirichlet(";
+        for (const ll &number : numbers) text += to_string(number) + (&number == &numbers.back() ? ")" : ",");
+        const vector<Num> terms = first_terms(text, count, 1);
+        const size_t start = numbers.size() - 1;
+        for (size_t i = 0; i < start; i++) CHECK(terms[i] == Num(numbers[i + 1]));
+        vector<Num> power = terms;
+        for (ll times = 1; times < numbers[0]; times++) {
+            vector<Num> next(count, 0);
+            for (size_t i = 1; i <= count; i++)
+                for (size_t j = 1; i * j <= count; j++) next[i * j - 1] = next[i * j - 1] + power[i - 1] * terms[j - 1];
+            power = next;
+        }
+        CHECK(vector<Num>(power.begin(), power.end() - (ptrdiff_t)start) == vector<Num>(terms.begin() + (ptrdiff_t)start, terms.end()));
+    }
+    CHECK(throws<EvalError>([] { first_terms("shifted_by_dirichlet(1,1)", 3, 1); }));
+    CHECK(throws<EvalError>([] { first_terms("shifted_by_dirichlet(2)", 3, 1); }));
+}
+
 static void test_dirichlet_root() {
     check_root("terms(1,1)", [](ll) { return 1; }, 300);
     check_root("terms(1,n)", [](ll n) { return n; }, 300);
@@ -519,7 +594,7 @@ static void test_eta_product() {
 
 int main(int argc, char **argv) {
     return run_part({test_sums_and_differences, test_choices, test_convolutions, test_triangles, test_shifted, test_searches, test_inverse,
-                     test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
-                     test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
+                     test_term_by_term, test_equal_terms, test_dirichlet, test_dirichlet_root, test_shifted_by_dirichlet, test_largest, test_reading, test_record_balls, test_relations, test_superior_highly_composite, test_twin_prime_powers,
+                     test_multiplicative_records, test_entry_points, test_sums_of_triangle, test_cuban_primes, test_primorial_divisors, test_eta_product},
                     argc, argv);
 }
