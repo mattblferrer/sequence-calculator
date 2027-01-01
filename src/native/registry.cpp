@@ -4,14 +4,6 @@ static vector<NativeSequence> single_sequences() {
     return {
         {720, 1, 10000000000000, prime_count, "Counts primes without listing them, with the Lucy_Hedgehog sieve."},
         {2110, 0, 10000000, primorial, "Sieves the first n primes and multiplies them in pairs of similar size."},
-        {5, 1, ANY_64_BIT, divisor_count, "Factors n with Pollard's rho, then multiplies (exponent + 1) over its primes."},
-        {203, 1, ANY_64_BIT, divisor_sum, "Factors n with Pollard's rho, then multiplies 1 + p + ... + p^e over its primes."},
-        {10, 1, ANY_64_BIT, euler_phi, "Factors n with Pollard's rho, then multiplies p^(e-1) (p - 1) over its primes."},
-        {8683, 1, ANY_64_BIT, moebius, "Factors n with Pollard's rho: 0 if a prime repeats, otherwise -1 to the number of primes."},
-        {1221, 1, ANY_64_BIT, distinct_primes, "Factors n with Pollard's rho, then counts the different primes."},
-        {1222, 1, ANY_64_BIT, prime_factors, "Factors n with Pollard's rho, then counts the primes with repeats."},
-        {2322, 1, ANY_64_BIT, carmichael_lambda,
-         "Factors n with Pollard's rho, then takes the least common multiple of lambda(p^e) over its primes."},
         {45, 0, nullopt, fibonacci, "Fast doubling: F(2k) and F(2k+1) from F(k) and F(k+1)."},
         {32, 0, nullopt, lucas, "Fast doubling for Fibonacci numbers, then L(n) = 2 F(n+1) - F(n)."},
         {108, 0, 10000000, catalan, "binomial(2n, n) / (n + 1), with the binomial from its prime factors."},
@@ -25,7 +17,7 @@ static vector<NativeSequence> single_sequences() {
 
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
-    for (auto table : {prime_functions, simple_formulas, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table, walk_table,
+    for (auto table : {prime_functions, simple_formulas, divisor_functions, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table, walk_table, grid_table,
                        factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, prime_sequences, number_sequences, square_sums, value_sequences, greedy_sequences, power_series, structure_counts, triangles, triangle_table, triangle_functions,
                        constant_digits, formula_table, formula_functions, digit_functions, digit_sequences, digit_searches, digit_patterns, digit_powers, digit_bases, digit_maps, other_recurrences, products_and_permutations,
                        square_roots, rational_fractions, elementary_automata, automaton_cycles, plane_automata, polynomial_automata,

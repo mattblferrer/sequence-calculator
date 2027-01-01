@@ -64,4 +64,6 @@ last command, and check it with `check_native --tables trial --only ...`.
     A386470 (A048760 for A000196).
 - **Slow ones:** counting the points of an elliptic curve takes p steps, so those stop at 10^7, and so do the formulas
   that list the primes 4k + 1.
+- **Many terms at once:** each a(p^e) is only calculated once, in a list of all terms or by remembering it (P11.21). See
+  [NOTES.md](../../NOTES.md), "Factoring and multiplicative functions".
 - **`calculator.wasm`** grew from 762 KB to 837 KB.

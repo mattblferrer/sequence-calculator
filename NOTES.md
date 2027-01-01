@@ -192,13 +192,15 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   43.9 s per 100 sequences (10x slower per sequence, due to `O(D^2)` Borwein loops in `constants.cpp` and `std::map`
   lookups in `Powers::sum` in `zeta_functions.cpp`), and `gamma`/`Gamma` (1,151 sequences) take 11.5 s per 100 sequences
   (incomplete gamma series with about `6.26 * D` terms even for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)`) (P11.20).
+  P11.20 changed all three, see "Zeta and Gamma".
 - **Remaining families (`triangle` 4.8%, `compiled-in` 4.1%, `digit` 3.1%, `multiplicative` 2.6%, `automaton` 1.2%,
   `transform` 0.2%, `prime` 0.1%)** have two concentrated bottlenecks plus one upcoming one: `digit` `map` (310 sequences)
   accounts for ~47.6 s of ~55 s in `digit` due to per-term `std::vector<long long>` allocations in
   `src/native/digit_table.cpp`; `multiplicative` (2,856 sequences) has no linear-sieve `list` path and `factorize` in
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
-  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22).
+  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
+  functions".
 
 ## Power series modulo primes
 
@@ -281,6 +283,67 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 
 - **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
   earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
+
+## Zeta and Gamma
+
+P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` calculate these. D is the number of digits.
+
+- **zeta(2k)** is a Bernoulli number times a power of pi. Its denominator is known (von Staudt and Clausen), so a few digits
+  from the product over the primes are enough to know the numerator.
+- **zeta(3), zeta(5), zeta(7), ...** have a series with 3 digits from each term, like the one of Amdeberhan and Zeilberger for
+  zeta(3), but its terms are polynomials in a variable, and the coefficients are the zeta values. It is added up by binary
+  splitting. If s mod 4 is 3, half of the coefficients are 0, so zeta(7) doesn't take much longer than zeta(5).
+- **The alternating series stays** where it is faster: few digits, or a larger s. Its powers now only need divisions by short
+  numbers. For very large s, it is the product over the primes.
+- **Gamma(k/12)** comes from Gamma(1/3) and Gamma(1/4), and these from arithmetic-geometric means. All other fractions still
+  need the series for the integral, but its numbers are now rounded to D digits during the binary splitting.
+- **zeta(s, a) and L(d, s)** are sums of powers. Such a sum now goes over the primes, with the part that has no smaller
+  prime in a list, instead of a power for every number. L(d, s) is one sum with signs, instead of one for each class.
+  About 0.8 D terms are enough for the best speed, and more for whole s. With fewer, the error bound gets too large.
+- **The logarithms of all primes** up to some n: log(p) is a mean of two logarithms of numbers with smaller primes, plus a
+  short series. The larger the multiple of p that this starts from, the shorter it is, so it takes the largest one that works.
+- **Measured** on 2026-12-31, on 4 cores with AVX2. `zeta(5)` with 10,000 digits takes 35 instead of 518 ms, and `zeta(21)`
+  327 instead of 1,316. These are all 1,397 rows of the tables that use such functions, at the last n of their b-files.
+  All their digits are the same as before.
+
+  | Expressions with | Before | After |
+  |---|---|---|
+  | `Gamma(k/12)` | 31.3 s | 14.2 s |
+  | `zeta` of whole numbers | 19.1 s | 2.5 s |
+  | `L(d,s)` | 14.2 s | 9.5 s |
+  | `Gamma` of other fractions | 5.6 s | 3.2 s |
+  | all, with the other kinds | 77.8 s | 32.8 s |
+- **The largest n is higher:** 1,000,000 digits for zeta(2k), 150,000 for zeta(5) and zeta(7), 250,000 for Gamma(k/12), and
+  130,000 for other fractions. For zeta(9) and up, it goes down with the length of the series, but not below 21,000.
+  Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
+- **What is still slow:** L(d, s) and zeta(s, a) with s = 1/4 and similar, because every prime needs a root, and what uses
+  Glaisher's constant, a derivative of zeta.
+
+## Factoring and multiplicative functions
+
+P11.21 changed `factorize` in `divisors.cpp`, and lists all terms of multiplicative functions at once (`prime_powers.cpp`).
+
+- **Factoring:** trial division only by the primes up to 251, with a product instead of a division for each. Pollard's rho
+  uses `OddModulus`, and a common divisor without divisions. It has no random numbers anymore, so `limits.work()` doesn't
+  depend on what ran before. Below 4,759,123,141, `is_prime` needs three bases instead of seven.
+- **Lists:** a linear sieve finds the least prime power in each number, and then each term is a product of two earlier
+  ones. So each a(p^e) is only calculated once. A list goes up to n = 100,000 for a range on the page, or 1,000,000 for
+  d(n), sigma(n), phi(n) and the like, because after that a few terms alone are quicker.
+- **No list for about 200 of them,** where a(p) takes long, such as the points on a curve, tau, or p^(p e). For someone who
+  asks for a few terms, a list would calculate thousands of slow values. They remember their values at prime powers
+  instead, from one term of a range to the next. `is_slow` in `multiplicative_formulas.cpp` decides that.
+- **Measured** on 2026-12-31, on 4 cores with AVX2, as the time of all cores together. All terms are the same. The times
+  for factoring vary by up to a third between runs.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | `factorize`, random numbers of 14 bits | 0.44 us | 0.1 us |
+  | the same, 32 bits | 2.3 us | 1 to 1.3 us |
+  | the same, 63 bits | 28 to 33 us | 14 to 20 us |
+  | `check_native` on all 2,994 sequences of MU with a b-file | 260 s | 163 s |
+  | 139 formulas with terms of such functions | 17.6 s | 15.7 s |
+
+- **What is still slow:** the functions without a list. Their values at large primes take as long as before.
 
 ## Larger n
 

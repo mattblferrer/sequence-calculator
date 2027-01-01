@@ -264,15 +264,15 @@ Source primes_in(int id, const FindSequence &find, bool unproven) {
             before = p;
             return again || p < Num(2) || !certain_prime(p, unproven, limits) || take(p, k);
         };
-        if (!sequence->list) {
-            for (ll k = first; k <= end; k++)
-                if (!next(one(k, limits), k)) return;
-        }
-        else for (ll count = 1000, done = 0; first + done <= end; count *= 4) {  // longer and longer lists
-            const vector<Num> terms = sequence->list(min(end, first + count - 1), limits);
+        const ll listed = sequence->list ? min(end, sequence->list_up_to) : first - 1;
+        ll done = 0;
+        for (ll count = 1000; first + done <= listed; count *= 4) {  // longer and longer lists
+            const vector<Num> terms = sequence->list(min(listed, first + count - 1), limits);
             for (; done < (ll)terms.size(); done++)
                 if (!next(terms[(size_t)done], first + done)) return;
         }
+        for (ll k = first + done; k <= end; k++)
+            if (!next(one(k, limits), k)) return;
         throw EvalError(Failure::TooLarge, "there are too few primes among the terms that it can compute");
     };
 }

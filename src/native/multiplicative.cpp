@@ -8,6 +8,7 @@
 #include <numeric>
 
 #include "native/native.hpp"
+#include "native/prime_powers.hpp"
 
 using i128 = __int128;
 
@@ -651,6 +652,9 @@ vector<NativeSequence> multiplicative_functions() {
         NativeSequence sequence{row.id, row.at_zero ? 0 : 1, row.largest, compute,
                                 method + row.text + " over its prime powers p^e."};
         sequence.from_oeis = !row.counted;
+        const vector<Num> first = row.at_zero ? vector<Num>{*row.at_zero} : vector<Num>{};
+        const bool slow = row.largest <= WITH_DIAGONAL || row.id == 108951;  // at primes near 100,000
+        add_shared_prime_powers(sequence, row.value, row.odd ? 2 : 1, row.odd ? -1 : 0, first, slow);
         sequences.push_back(std::move(sequence));
     }
     return sequences;

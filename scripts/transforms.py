@@ -3,7 +3,9 @@
 usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [output folder]
        python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF [output folder]     all batches
        PT in place of TF does the partitions that have no row from power_series.py or formulas.py, such as those that are
-       counted by the difference of two others
+       counted by the difference of two others, and FF the divisors and factors that have none from formulas.py, such as
+       Dirichlet inverses. For FF, it also reads the programs in the entries, and takes about two hours
+       A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
 sequences, and transforms_by_hand.py has what it can't read. The program fit_formula (made by the native build) keeps the
@@ -34,7 +36,7 @@ from pathlib import Path
 
 import families
 import oeis_transforms
-from formulas import AT_ONCE, GROUP, TOO_MUCH, known_terms
+from formulas import AT_ONCE, GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
 from import_oeis import entries_at_head
 from power_series import end_of_bfile, run_or_reuse
 from recurrences import OUTPUT, csv_line, wrong_bfiles, write_table
@@ -43,8 +45,12 @@ from transforms_by_hand import BY_HAND
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
 
 
-def suggestions(id, text):
-    return [BY_HAND[id]] if id in BY_HAND else oeis_transforms.suggestions(text)
+def suggestions(id, text, native=None):
+    """native: only if the programs count too. It says if a sequence is native, given its number"""
+    if id in BY_HAND:
+        return [BY_HAND[id]]
+    found = oeis_transforms.suggestions(text)
+    return list(dict.fromkeys(found + oeis_transforms.from_programs(text, id, native))) if native else found
 
 
 def checksum(folder):
@@ -92,10 +98,10 @@ def line_for(id, offset, terms, answer):
     return id, csv_line([f"A{id:06}", offset, "transform", "", largest, first, formula])
 
 
-def rows_for(tool, output, entries):
+def rows_for(tool, output, entries, native=None):
     """Writes the rows into the tables, one round after the other. Gives the lines, and {A-number: why it was left out}."""
     lines = []
-    questions = {id: (id, *known_terms(id, text), suggestions(id, text)) for id, text in entries}
+    questions = {id: (id, *known_terms(id, text), suggestions(id, text, native)) for id, text in entries}
     answers = {id: ["none"] for id in questions}  # most entries say nothing that can be read, and need no fit
     write_table(output, [], stays=lambda row: int(row["sequence"][1:]) not in questions)
     found, next_ones = set(), [question for question in questions.values() if question[-1]]
@@ -111,14 +117,26 @@ def rows_for(tool, output, entries):
     return lines, {id: why_not(answer) for id, answer in answers.items() if id not in found}
 
 
+def chosen(which, ledger):
+    """(the family, the A-numbers) for a family, a batch or a list, such as TF, TF-1 or A007431,A046692"""
+    if re.fullmatch(r"A\d{6}(,A\d{6})*", which):
+        ids = {int(id[1:]) for id in which.split(",")}
+        found = {ledger[id].family if id in ledger else "none" for id in ids}
+        if len(found) > 1:
+            sys.exit(f"these sequences are of several families: {', '.join(sorted(found))}")
+        return found.pop(), ids
+    family, batch = families.parse_batch(which) if "-" in which else (families.parse_family(which), None)
+    return family, {id for id, row in ledger.items() if row.family == family and batch in (None, row.batch)}
+
+
 def main():
     if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
-    family, batch = families.parse_batch(sys.argv[3]) if "-" in sys.argv[3] else (families.parse_family(sys.argv[3]), None)
-    if family not in ("transforms", "partitions"):
-        sys.exit("only TF and PT have sequences made from others here")
-    ids = {id for id, row in families.read_ledger().items() if row.family == family and batch in (None, row.batch)}
+    ledger = families.read_ledger()
+    family, ids = chosen(sys.argv[3], ledger)
+    if family not in ("transforms", "partitions", "factor-functions"):
+        sys.exit("only TF, PT and FF have sequences made from others here")
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
@@ -128,11 +146,17 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     if not any(output.iterdir()):
         shutil.copytree(OUTPUT, output, dirs_exist_ok=True)
-    if family == "partitions":
-        have_row = {int(row["sequence"][1:]) for path in output.glob("*.csv")
-                    for row in csv.DictReader(path.open(encoding="utf-8")) if row["kind"] != "transform"}
-        entries = [(id, text) for id, text in entries if id not in have_row]
-    lines, left_out = rows_for(sys.argv[2], output, entries)
+    native = None
+    if family != "transforms":
+        kinds = {int(row["sequence"][1:]): row["kind"] for path in output.glob("*.csv")
+                 for row in csv.DictReader(path.open(encoding="utf-8"))}
+        have_row = {id for id, kind in kinds.items() if kind != "transform"}
+        if family == "factor-functions":
+            compiled_in = {id for id, row in ledger.items() if row.status == "native" and id not in kinds}
+            have_row |= compiled_in
+            native = (compiled_in | set(kinds)).__contains__
+        entries = [(id, text) for id, text in entries if id not in have_row | TOO_SLOW_TO_CHECK]
+    lines, left_out = rows_for(sys.argv[2], output, entries, native)
     print(f"{len(lines)} of {len(entries)} sequences, {sum(len(line) for _, line in lines):,} bytes")
     print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in sorted(lines)))
     for why, count in Counter(left_out.values()).most_common():

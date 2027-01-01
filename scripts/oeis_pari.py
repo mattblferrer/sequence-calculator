@@ -1452,8 +1452,11 @@ LIST_NAME = re.compile(r"is_?(?:ok|A\d+|\w*)$|ok$|(?-i:\w*Q$)", re.IGNORECASE)
 
 
 class Program:
-    def __init__(self, text, own_names, native, others=None):
+    change = staticmethod(lambda tree: tree)  # what to do with the tree of a formula before it is written
+
+    def __init__(self, text, own_names, native, others=None, change=None):
         self.functions, self.statements = dict(others or {}), []
+        if change: self.change = change
         self.own_names, self.native = own_names, native
         self.own = []  # the names of the functions that this program defines
         for line in lines_of(text):
@@ -1493,7 +1496,7 @@ class Program:
         """What read(a Translator) gives, as text. None if it can't be read"""
         translator = self.new_translator()
         try:
-            return written(read(translator))
+            return written(self.change(read(translator)))
         except (Unreadable, RecursionError):
             return None
 
@@ -1629,9 +1632,9 @@ def from_first_term(formula, text):
     return None
 
 
-def suggestions(text, id, native):
+def suggestions(text, id, native, change=None):
     """The formulas for a(n) from the PARI programs of an entry. text: the entry in the OEIS format, native: says if a
-    sequence is native, given its number"""
+    sequence is native, given its number, change: what to do with the tree of a formula before it is written"""
     blocks = [program for translate, program in programs(text) if translate is pari and len(program) <= TOO_LONG]
     offset = next((int(re.match(r"-?\d+", line[11:])[0]) for line in text.splitlines() if line.startswith("%O")), 0)
     own_names = {"a", f"A{id:06}", f"a{id:06}", f"A{id}"}
@@ -1639,7 +1642,7 @@ def suggestions(text, id, native):
     for block in blocks:
         others = Program(block, own_names, native, others).functions
     for block in blocks:
-        for formula in Program(block, own_names, native, others).formulas(offset):
+        for formula in Program(block, own_names, native, others, change).formulas(offset):
             if formula and formula != "a(n)":
                 found.setdefault(formula)
                 if later := from_first_term(formula, text):

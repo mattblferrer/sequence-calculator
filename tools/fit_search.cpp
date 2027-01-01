@@ -160,7 +160,10 @@ static string try_search(const Engine &engine, const string &kind, const Sequenc
 
 static string answer_for(const Engine &engine, const string &kind, const Sequence &sequence) {
     string reasons;
-    for (const string &text : sequence.searches)
+    vector<string> too_slow;  // the conditions of searches that took too much work, without where they start
+    for (const string &text : sequence.searches) {
+        const string conditions = text.substr(min(text.size(), text.find(';')));
+        if (!conditions.empty() && find(too_slow.begin(), too_slow.end(), conditions) != too_slow.end()) continue;
         for (const string status : {"", "unproven"}) {
             try {
                 return try_search(engine, kind, sequence, text, status);
@@ -168,6 +171,7 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
             catch (const EvalError &error) {
                 // the same search, but nothing proves that its terms are prime
                 if (string(error.what()).find("proves that it is prime") != string::npos && status.empty()) continue;
+                if (error.kind == Failure::Time) too_slow.push_back(conditions);
                 reasons += "\t" + (error.kind == Failure::Time ? "too much work" : string(error.what()));
             }
             catch (const exception &error) {
@@ -175,6 +179,7 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
             }
             break;
         }
+    }
     return "none" + reasons;
 }
 

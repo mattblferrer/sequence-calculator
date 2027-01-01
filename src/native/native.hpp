@@ -71,6 +71,7 @@ Num moebius(const Num &n, Limits &limits);
 Num distinct_primes(const Num &n, Limits &limits);
 Num prime_factors(const Num &n, Limits &limits);
 Num carmichael_lambda(const Num &n, Limits &limits);
+vector<NativeSequence> divisor_functions();   // these, without those from divisor_power_sums
 vector<NativeSequence> divisor_power_sums();  // sigma_2, sigma_3, ...
 
 // multiplicative.cpp, the family MU: a(n) is the product of a(p^e) over the prime powers p^e of n
@@ -162,6 +163,9 @@ NativeSequence read_partition(const TableRow &row);
 // walks.cpp, the family WL: walks on a lattice with a given set of steps, such as "steps=1 0 -1;region=x>=0;end=x=0"
 NativeSequence read_walk(const TableRow &row);
 
+// grids.cpp, the family GT: arrays with a condition around each element, "rows=n;columns=3;values=0..1;each=count(h+v:y=x)<2"
+NativeSequence read_grid(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
@@ -197,6 +201,7 @@ vector<NativeSequence> partition_counts();
 vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
 vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
+vector<NativeSequence> grid_table();  // grid_sequences.cpp, the sequences of GT-1
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();

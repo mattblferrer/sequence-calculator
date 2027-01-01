@@ -8,10 +8,12 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import formulas  # noqa: E402
+import oeis_pari_lists  # noqa: E402
 import power_series  # noqa: E402
 import transforms  # noqa: E402
 from oeis_transforms import suggestions  # noqa: E402
@@ -50,13 +52,132 @@ READ = {
     "Inverse permutation to A006368.": ["inverse(A006368)"],
     "a(n) = A000203(n) - 2*n.": ["A000203(n)-2*n"],
     "a(n) = A000005(A000010(n)).": ["A000005(A000010(n))"],
+    "Dirichlet convolution of A000010 with itself.": ["dirichlet(A000010,A000010)"],
+    "Dirichlet convolution of A003961 with the Dirichlet inverse of A048673, where A003961 is multiplicative.":
+        ["dirichlet(A003961,inverse_dirichlet(A048673))"],
+    "Dirichlet convolution of A000027 with A349348 (Dirichlet inverse of A252463).": ["dirichlet(A000027,A349348)"],
+    "Dirichlet inverse of A003415.": ["inverse_dirichlet(A003415)"],
+    "Dirichlet inverse of Mertens function (A002321).": ["inverse_dirichlet(A002321)"],
+    "Sum of A063994 and its Dirichlet inverse, where A063994 is a product.": ["plus(A063994,inverse_dirichlet(A063994))"],
+    "Parity of A358777, where A358777 is an inverse.": ["modulo(A358777,2)"],
+    "M\u00f6bius transform of A000040.": ["moebius_transform(A000040)", "moebius_transform(terms(1,A000040(n-1)))"],
+    "Moebius transform of A000031 (starting at term 0).": ["moebius_transform(A000031)", "moebius_transform(terms(1,A000031(n-1)))"],
+    "Inverse Moebius transform of A000040.": ["dirichlet(A000040,terms(1,1))"],
+    "Denominators of rational valued sequence whose Dirichlet convolution with itself yields Euler's phi (A000010).":
+        ["dirichlet_root_denominators(A000010)"],
+    "Numerators of the sequence whose Dirichlet convolution with itself yields A001221.": ["dirichlet_root(A001221)"],
+    "Ordinal transform of cototient (A051953).": ["ordinal(A051953)"],
+    "Number of values of k, 1 <= k <= n, with A000005(k) = A000005(n).": ["ordinal(A000005)"],
+    "Restricted growth sequence transform of A046523.": ["restricted_growth(A046523)"],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => A000005(i) = A000005(j) and "
+    "phi(i) = phi(j), for all i, j >= 1.": ["restricted_growth(terms(1,A000005(n)),terms(1,A000010(n)))"],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => A046523(A122111(i)) = A046523(A122111(j)), for "
+    "all i, j >= 1, where A122111 is a permutation.": ["restricted_growth(terms(1,A046523(A122111(n))))"],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => f(i) = f(j), where f(n) = [A000005(n), A000010(n)] "
+    "for n > 1, with f(1) = 0.":
+        ["restricted_growth(terms(1,n=1),terms(1,if(n=1,0,A000005(n))),terms(1,if(n=1,0,A000010(n))))"],
+    "Number of values of k, 1 <= k <= n, with f(k) = f(n), where f(n) = [A001222(n), A061395(n)].":
+        ["ordinal(restricted_growth(terms(1,A001222(n)),terms(1,A061395(n))))"],
+    "Number of divisors of A175050(n).": ["A000005(A175050(n))"],
+    "a(n) is the number of distinct prime factors of A095137(n).": ["A001221(A095137(n))"],
+    "Number of factorizations into composite numbers indexed by prime signatures. A050370(A025487).": ["A050370(A025487(n))"],
     # not what they look like at first
+    "Number of divisors of A175050(2*n).": [],
+    "Dirichlet convolution of A000010 with the squares.": [],
+    "Number of values of k, 1 <= k <= n, with A000005(k) = A000010(n).": [],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => A000005(i) = A000010(j), for all i, j >= 1.": [],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => A000005(i) = A000005(j) and a prime, for all i.": [],
+    "Lexicographically earliest infinite sequence such that a(i) = a(j) => f(i) = f(j), where f(n) = [A000005(n), g(n)].": [],
     "Partial sums of A000203 and A000005.": [],
     "Partial sums of primes.": [],
     "Positions of 3 in A000005 that are squares.": [],
     "Numbers k such that A000005(n) = 4.": [],
     "Conjecture: partial sums of A000203.": [],
 }
+
+
+HELPERS = """rgs_transform(invec) = { my(om = Map(), outvec = vector(length(invec)), u=1); (outvec); };
+ordinal_transform(invec) = { my(om = Map()); (outvec); };
+DirInverseCorrect(v) = { my(u=vector(#v)); u[1] = (1/v[1]); (u) };
+DirSqrt(v) = {my(n=#v, u=vector(n)); u[1]=1; u};
+"""
+RECURSION = """memo = Map();
+A000002(n) = if(1==n,1,my(v); if(mapisdefined(memo,n,&v), v, v = -sumdiv(n,d,if(d<n,A000005(n/d)*A000002(d),0)); mapput(memo,n,v); (v)));
+"""
+# PARI programs, and the transforms in them. Only A000005 and A000010 are native here.
+PROGRAMS = {
+    "v1 = rgs_transform(vector(up_to, n, [A000005(n), A000010(n)]));\nA999999(n) = v1[n];":
+        ["restricted_growth(terms(1,A000005(n)),terms(1,A000010(n)))"],
+    "Aux(n) = if(1==n,0,[A000005(n), eulerphi(n)]);\nv1 = rgs_transform(vector(up_to, n, Aux(n)));\nA999999(n) = v1[n];":
+        ["restricted_growth(terms(1,1=n),terms(1,if(1=n,0,A000005(n))),terms(1,if(1=n,0,A000010(n))))"],
+    "v1 = ordinal_transform(vector(up_to,n,A000005(n)));\nA999999(n) = v1[n];": ["ordinal(terms(1,A000005(n)))"],
+    "Aux(n) = [A000005(n), A000010(n)];\nv1 = ordinal_transform(vector(up_to,n,Aux(n)));\nA999999(n) = v1[n];":
+        ["ordinal(restricted_growth(terms(1,A000005(n)),terms(1,A000010(n))))"],
+    "v1 = DirInverseCorrect(vector(up_to,n,A000005(n)));\nA000003(n) = v1[n];\nA999999(n) = (A000005(n)+A000003(n));":
+        ["plus(terms(1,A000005(n)),inverse_dirichlet(terms(1,A000005(n))))"],
+    "v1 = DirInverseCorrect(vector(up_to,n,A000005(n)));\nv2 = rgs_transform(vector(up_to,n,[A000010(n),v1[n]]));\nA999999(n) = v2[n];":
+        ["restricted_growth(terms(1,A000010(n)),inverse_dirichlet(terms(1,A000005(n))))"],
+    "v1 = DirSqrt(vector(up_to, n, A000010(n)));\nA999999(n) = denominator(v1[n]);":
+        ["dirichlet_root_denominators(terms(1,A000010(n)))"],
+    RECURSION + "A999999(n) = sumdiv(n,d,A000010(n/d)*A000002(d));":
+        ["dirichlet(terms(1,A000010(n)),inverse_dirichlet(terms(1,A000005(n))))"],
+    RECURSION + "A999999(n) = (A000002(n)%2);": ["modulo(inverse_dirichlet(terms(1,A000005(n))),2)"],
+    "f(n) = if(1==n,1,(eulerphi(n)-sumdiv(n,d,if((d>1)&&(d<n),f(d)*f(n/d),0)))/2);\nA999999(n) = numerator(f(n));":
+        ["dirichlet_root(terms(1,A000010(n)))"],
+    # these can't be read
+    "v1 = rgs_transform(vector(up_to, n, [A000005(n), unknown(n)]));\nA999999(n) = v1[n];": [],
+    "v1 = other_transform(vector(up_to, n, A000005(n)));\nA999999(n) = v1[n];": [],
+    "A000002(n) = if(1==n,1,-sumdiv(n,d,if(d<n,A000002(d)+1,0)));\nA999999(n) = (A000002(n)%2);": [],
+    RECURSION + "A999999(n) = sumdiv(n,d,(n+d)*A000002(d));": [],
+    "v1 = DirInverseCorrect(vector(up_to,n,A000005(n)));\nA999999(n) = numerator(v1[n]);": [],
+}
+
+
+def test_programs():
+    for program, expected in PROGRAMS.items():
+        lines = "".join(f"%o A999999 {line}\n" for line in ("(PARI)\n" + HELPERS + program).split("\n"))
+        found = oeis_pari_lists.suggestions(entry("A name.", more=lines), 999999, {5, 10}.__contains__)
+        assert found[:1] == expected, (program, found)
+
+
+def test_chosen():
+    ledger = {1: SimpleNamespace(family="transforms", batch=1), 2: SimpleNamespace(family="transforms", batch=2),
+              3: SimpleNamespace(family="partitions", batch=1)}
+    assert transforms.chosen("TF", ledger) == ("transforms", {1, 2})
+    assert transforms.chosen("TF-2", ledger) == ("transforms", {2})
+    assert transforms.chosen("A000001,A000002", ledger) == ("transforms", {1, 2})
+    assert transforms.chosen("A000003", ledger) == ("partitions", {3})
+    try:
+        transforms.chosen("A000001,A000003", ledger)
+    except SystemExit as stopped:
+        assert "several families" in str(stopped)
+    else:
+        raise AssertionError("a list of several families has to stop it")
+
+
+def test_kept_answers():
+    """The answers that are kept only count as long as the tables are the same"""
+    before, group = power_series.FITTED, transforms.GROUP
+    with tempfile.TemporaryDirectory() as name:
+        power_series.FITTED, transforms.GROUP = Path(name) / "fitted", 1
+        output = Path(name) / "tables"
+        output.mkdir()
+        questions = [(1, 1, [1], ["A000002(n)"]), (2, 1, [1], ["A000001(n)"])]
+        original = subprocess.run
+        runs = []
+
+        def fake_run(command, input, **_):
+            runs.append(command)
+            return SimpleNamespace(stdout=input.split("\t")[0] + "\tnone\n")
+        subprocess.run = fake_run
+        try:
+            for text, expected in (("one", 2), ("one", 2), ("another", 4), ("one", 4)):
+                (output / "000.csv").write_text(text)
+                assert transforms.fit(sys.executable, output, questions) == {1: ["none"], 2: ["none"]}
+                assert len(runs) == expected, (text, len(runs))
+        finally:
+            subprocess.run = original
+            power_series.FITTED, transforms.GROUP = before, group
 
 
 def test_reading():
@@ -159,8 +280,11 @@ def test_reuse(tool):
 
 
 if __name__ == "__main__":
+    test_chosen()
+    test_kept_answers()
     test_reading()
     test_end_of_bfile()
+    test_programs()
     test_reuse(str(Path(sys.argv[1]).resolve()))
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
     print("ok")
