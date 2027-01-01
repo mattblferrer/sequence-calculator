@@ -127,6 +127,7 @@ add_library(engine STATIC
   src/native/transforms.cpp
   src/native/transform_functions.cpp
   src/native/modular_series.cpp
+  src/native/bernoulli_numbers.cpp
   src/native/online_series.cpp
   src/native/generating_functions.cpp
   src/native/power_series.cpp

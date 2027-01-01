@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+#include "native/bernoulli_numbers.hpp"
 #include "native/generating_functions.hpp"
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
@@ -11,33 +12,6 @@
 static vector<Num> to_nums(const vector<BigInt> &values) { return {values.begin(), values.end()}; }
 
 // ---- tangent, secant and Bernoulli numbers ----
-
-// The tangent numbers T(1), ..., T(count), where tan(x) is the sum of T(k) x^(2k - 1) / (2k - 1)!. Brent and Harvey,
-// "Fast computation of Bernoulli, tangent and secant numbers" (2011), algorithm 3. It only needs small factors.
-static vector<BigInt> tangent_numbers(ll count, Limits &limits) {
-    vector<BigInt> t{1};
-    for (ll k = 1; k < count; k++) t.push_back(t.back() * k);
-    for (ll k = 1; k < count; k++) {
-        for (ll j = k; j < count; j++) {
-            t[j] = t[j - 1] * (j - k) + t[j] * (j - k + 2);
-            limits.tick(4 * (1 + (ll)t[j].a.size()));
-        }
-    }
-    return t;
-}
-
-// The secant numbers S(0), ..., S(count - 1), where 1 / cos(x) is the sum of S(k) x^(2k) / (2k)!. Algorithm 4 there.
-static vector<BigInt> secant_numbers(ll count, Limits &limits) {
-    vector<BigInt> s{1};
-    for (ll k = 1; k < count; k++) s.push_back(s.back() * k);
-    for (ll k = 1; k < count; k++) {
-        for (ll j = k + 1; j < count; j++) {
-            s[j] = s[j - 1] * (j - k) + s[j] * (j - k + 1);
-            limits.tick(4 * (1 + (ll)s[j].a.size()));
-        }
-    }
-    return s;
-}
 
 // A000182: https://oeis.org/A000182
 static vector<Num> tangents(ll n, Limits &limits) { return to_nums(tangent_numbers(n, limits)); }
@@ -77,29 +51,17 @@ static Num bernoulli_denominator(const Num &n, Limits &limits) {
 }
 
 // A027641, their numerators: https://oeis.org/A027641
-// B(2k) = (-1)^(k - 1) 2k T(k) / (4^k (4^k - 1)), and B(1) = -1/2.
-static BigInt bernoulli_from_tangent(const BigInt &tangent, ll k, Limits &limits) {  // the numerator of B(2k)
-    BigInt power = big_pow(4, k, limits);
-    BigInt top = tangent * (2 * k) * bernoulli_denominator(2 * k, limits).to_big();
-    top = top / (power * (power - BigInt(1)));
-    return k % 2 ? top : -top;
+static vector<Num> bernoulli_numerators(ll n, Limits &limits) {
+    vector<Num> result{1, -1};  // B(1) = -1/2
+    result.resize((size_t)(n + 1));  // 0 for the other odd n
+    const vector<BigInt> even = even_bernoulli_numbers(n / 2, limits).numerators;
+    for (ll k = 1; k <= n / 2; k++) result[2 * k] = even[k];
+    return result;
 }
 
 static Num bernoulli_numerator(const Num &n, Limits &limits) {
-    if (n.is_zero()) return 1;
-    if (n == Num(1)) return -1;
-    if (n.is_odd()) return 0;
-    ll k = n.small() / 2;
-    return bernoulli_from_tangent(tangent_numbers(k, limits).back(), k, limits);
-}
-
-static vector<Num> bernoulli_numerators(ll n, Limits &limits) {
-    vector<Num> result{1, -1};
-    result.resize((size_t)(n + 1));  // 0 for the other odd n
-    if (n < 2) return result;
-    const vector<BigInt> tangents = tangent_numbers(n / 2, limits);
-    for (ll k = 1; k <= n / 2; k++) result[2 * k] = bernoulli_from_tangent(tangents[k - 1], k, limits);
-    return result;
+    if (n.is_odd() && n != Num(1)) return 0;
+    return bernoulli_numerators(n.small(), limits).back();
 }
 
 // ---- modular functions, as series in q ----
@@ -490,18 +452,19 @@ static vector<NativeSequence> legendre_coefficients() {  // A001795 to A001799, 
 }
 
 vector<NativeSequence> power_series() {
+    static const string PRIMES = "modulo many primes. Then it puts the whole numbers back together.";
     vector<NativeSequence> all{
         from_list(182, 1, 1500, tangents,
-                 "The method of Brent and Harvey for tangent numbers, which only multiplies by small factors."),
+                 "Divides the power series of sin(x) by that of cos(x), " + PRIMES),
         from_list(364, 0, 1500, secants,
-                 "The method of Brent and Harvey for secant numbers, which only multiplies by small factors."),
+                 "Divides 1 by the power series of cos(x), " + PRIMES),
         {.id = 111, .offset = 0, .largest = 3000, .compute = up_down,
-         .method = "Tangent numbers for odd n and secant numbers for even n, by the method of Brent and Harvey.",
+         .method = "The power series of tan(x) for odd n and of 1 / cos(x) for even n, " + PRIMES,
          .list = up_down_list, .slow_alone = true},
         {27642, 0, ANY_64_BIT, bernoulli_denominator,
          "Von Staudt and Clausen: multiplies the primes p for which p - 1 divides n."},
         {.id = 27641, .offset = 0, .largest = 3000, .compute = bernoulli_numerator,
-         .method = "From the tangent number for n / 2, by the method of Brent and Harvey, and the denominator.",
+         .method = "The power series of x cosh(x) / sinh(x), times the denominators, " + PRIMES,
          .list = bernoulli_numerators, .slow_alone = true},
         from_list(521, -1, 20000, j_function,
                  "E4^3 / Delta as power series, dividing by Jacobi's series for the cube of (1 - q)(1 - q^2)... eight "

@@ -9,6 +9,7 @@
 #include <regex>
 #include <set>
 
+#include "native/bernoulli_numbers.hpp"
 #include "native/expansion.hpp"
 #include "native/growth.hpp"
 #include "native/prime_sums.hpp"
@@ -390,24 +391,10 @@ static Real dottie(const Precision &precision) {
     }
 }
 
-// The tangent numbers T(n) = 1, 2, 16, 272, ... (A000182) for n = 1 to count, after a 0. Brent and Harvey, "Fast computation
-// of Bernoulli, tangent and secant numbers", 2011, algorithm "TangentNumbers"
-static vector<BigInt> tangent_numbers(ll count, Limits &limits) {
-    vector<BigInt> tangent(count + 1);
-    tangent[1] = 1;
-    for (ll n = 2; n <= count; n++) tangent[n] = tangent[n - 1] * (n - 1);
-    for (ll k = 2; k <= count; k++)
-        for (ll n = k; n <= count; n++) {
-            limits.tick(1 + (ll)tangent[n].a.size());
-            tangent[n] = tangent[n] * (n - k + 2) + tangent[n - 1] * (n - k);
-        }
-    return tangent;
-}
-
 // zeta(2), zeta(4), ..., zeta(2 count). With these,
 // zeta(2n) (1 - 4^-n) = T(n) (pi / 2)^(2n) / (2 (2n - 1)!).
 static vector<Real> even_zeta_values(ll count, const Precision &precision) {
-    const vector<BigInt> tangent = tangent_numbers(count, *precision.limits);
+    const vector<BigInt> tangent = tangent_numbers(count, *precision.limits);  // T(n) is tangent[n - 1]
     const Real circle = from(pi, precision), step = circle * circle / 4;
     Real factor = step;  // (pi / 2)^(2n) / (2n - 1)!, times BASE^limbs, so that it stays above 1
     int limbs = 0;
@@ -417,47 +404,28 @@ static vector<Real> even_zeta_values(ll count, const Precision &precision) {
         if (n > 1) factor = factor * step / ((2 * n - 2) * (2 * n - 1));
         for (; (int)factor.value.a.size() <= precision.limbs; limbs++) factor = factor.shifted(1);
         power *= 4;
-        const Real odd = Real(tangent[n].shift(precision.limbs - limbs), 1, precision) * factor / 2;
+        const Real odd = Real(tangent[n - 1].shift(precision.limbs - limbs), 1, precision) * factor / 2;
         values.push_back(odd + Real(odd.value / (power - BigInt(1)), odd.error + 1, precision));
     }
     return values;
 }
 
-// |B(2i)| = 2i T(i) / (4^i (4^i - 1)), and its denominator is the product of the primes p for which p - 1 divides 2i (von
-// Staudt and Clausen). So with the numerator, B(2i) / (2i)! only needs one product, and divisions by short numbers.
+// With the denominators, B(2i) / (2i)! only needs one product, and divisions by short numbers.
 vector<Real> bernoulli_over_factorials(size_t count, const Precision &precision) {
     Limits &limits = *precision.limits;
-    const ll last = (ll)max(count, (size_t)1);
-    vector<vector<ll>> denominators(last + 1, {1});  // short numbers with that product
-    for (ll p : primes_up_to(2 * last + 1, limits))
-        for (ll i = max(1LL, (p - 1) / 2); i <= last; i += max(1LL, (p - 1) / 2)) {
-            ll &factor = denominators[i].back();
-            if (factor * p < 4000000000LL) factor *= p;
-            else denominators[i].push_back(p);
-        }
-    vector<BigInt> numerators = tangent_numbers(last, limits);
+    const auto [numerators, denominators] = even_bernoulli_numbers((ll)count, limits);
     size_t longest = 0;
-    BigInt power = 1;  // 4^i
-    for (ll i = 1; i <= last; i++) {
-        power *= 4;
-        BigInt &top = numerators[i];
-        top *= 2 * i;
-        for (ll factor : denominators[i]) top *= factor;
-        const BigInt below = multiply(power, power - BigInt(1), limits);
-        tick_division(top, below, limits);
-        top /= below;
-        longest = max(longest, top.a.size());
-    }
+    for (const BigInt &numerator : numerators) longest = max(longest, numerator.a.size());
 
     vector<Real> result;
     const int limbs = precision.limbs + (int)longest + 1;
     BigInt inverse = BigInt(1).shift(limbs);  // 1 / (2i)!, off by less than 2, which the numerator makes less than 1 / BASE
-    for (ll i = 1; i <= last; i++) {
+    for (ll i = 1; i <= (ll)count; i++) {
         inverse /= 2 * i * (2 * i - 1);
         const int unused = (int)(longest - numerators[i].a.size());
         BigInt value = multiply(inverse.shift(-unused), numerators[i], limits).shift(unused - (int)longest - 1);
         for (ll factor : denominators[i]) value /= factor;
-        result.push_back({i % 2 ? value : -value, 3, precision});
+        result.push_back({value, 3, precision});
     }
     return result;
 }

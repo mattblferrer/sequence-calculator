@@ -233,6 +233,7 @@ P11.27 ran on the same sample, and every term still matched.
 - **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
   and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
   products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
+  This is done in another way, see "Bernoulli numbers".
 - **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
 - **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
@@ -243,8 +244,6 @@ Where to make each of these changes, and what it must keep:
   take more than a second for 0..1000.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
   `src/native/multiplicative_formulas.cpp`.
-- **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
-  `src/native/constants.cpp`.
 - **P11.29:** the loops are in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp`.
 
 ## What takes the time of the full check
@@ -488,6 +487,36 @@ P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` ca
   Before, it was 20,000 for zeta and 80,000 for Gamma. zeta(s, a) and L(d, s) stay at 10,010.
 - **What is still slow:** L(d, s) and zeta(s, a) with s = 1/4 and similar, because every prime needs a root, and what uses
   Glaisher's constant, a derivative of zeta.
+
+## Bernoulli numbers
+
+P11.28 put Bernoulli, tangent and secant numbers into `bernoulli_numbers.cpp`, instead of three copies of the same quadratic
+loop in `constants.cpp`, `power_series.cpp` and `rational_fractions.cpp`. Each list is one quotient of two power series
+modulo many primes, such as x cosh(x) / sinh(x), from the engine for power series.
+
+- **Not as one long number:** for that, every coefficient needs twice as many places as the constant, so each product would
+  have 3.3 million limbs for 1,500 numbers of 10,000 places. Modulo primes, the numbers are exact, and only as long as they
+  have to be.
+- **The numerators come directly,** because the denominators are known (von Staudt and Clausen). So nothing has to be
+  divided by 4^i (4^i - 1) anymore.
+- **The tests** still have the quadratic loop, as a second method.
+- **The number of terms in the Euler-Maclaurin formula stays,** and so does `FEW` in `zeta_functions.cpp`, where the direct
+  sum for zeta(2i) takes over. With faster Bernoulli numbers, other values for 3,000 places weren't clearly better.
+- **Measured** on 2027-01-01, on 4 cores with AVX2, as processor time. All digits and terms are the same. The constants are
+  all at 10,000 places. In a random sample of 300 constants with sums, zeta and similar functions, at the last n of their
+  b-files, `tangent_numbers` was 22% of the time. Checking them takes 132 instead of 152 s.
+
+  | | Before | After |
+  |---|---|---|
+  | 1,000 tangent numbers | 932 ms | 113 ms |
+  | 1,500 tangent numbers | 3.0 s | 0.33 s |
+  | A000111 up to 3000 | 6.4 s | 0.7 s |
+  | A027641 up to 3000 | 4.1 s | 0.3 s |
+  | `zeta(3/2)` | 5.3 s | 1.6 s |
+  | `zeta(3,1/3)` | 3.2 s | 1.0 s |
+  | `stieltjes(1)` | 5.2 s | 2.9 s |
+  | `L(-4,1/2)` | 6.5 s | 3.3 s |
+- **For few places,** it makes little difference: `zeta(3,1/3)` with 1,000 takes 5 instead of 6 ms.
 
 ## Factoring and multiplicative functions
 
