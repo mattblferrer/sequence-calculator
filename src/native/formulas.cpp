@@ -19,6 +19,15 @@
 //                                       prime in x. The gcd of no numbers is 0, and their lcm is 1
 //   sumtotient(k,x,y)                   the sum of y for each k with phi(k) = x, so sumtotient(k,n,1) is A014197(n)
 //   maxtotient(k,x,y), mintotient(k,x,y)      the largest and the smallest of these y, or 0 if there is no such k
+//   factorizations(k,x,y)               the ways to write x as a product of factors k > 1, in any order, if there are y kinds of the
+//                                       factor k. So factorizations(k,n,A008966(k)) counts those with squarefree factors. For
+//                                       y < 0, there are -y kinds, and each of these factors changes the sign of the way
+//   strictfactorizations(k,x,y)         the same if all factors are different, and
+//   orderedfactorizations(k,x,y)        if their order matters
+//   fittingfactorizations(j,k,x,c)      how many have the condition c for each two factors j <= k, also if both are the same
+//   divisorsets(k,x,m,y)                how many sets of divisors k of x have values y >= 0 that add up to m. Those with y = 0 are
+//                                       left out before, so divisorsets(k,n,n,if(k<n,k,0)) > 0 if n is pseudoperfect
+//   divisorsums(k,x,y)                  how many different sums these sets have, with 0 for the empty set
 //   order(x,m)                          the multiplicative order of x mod m, for coprime x and m
 //   abs(x), sign(x)                     sign(x) is -1, 0 or 1
 //   numerator(x), denominator(x)        of a fraction in lowest terms
@@ -68,6 +77,7 @@
 #include <unordered_map>
 
 #include "native/digit_tools.hpp"
+#include "native/divisor_sets.hpp"
 #include "native/expressions.hpp"
 #include "native/formula_blocks.hpp"
 #include "native/formula_memory.hpp"
@@ -257,8 +267,10 @@ constexpr int NEW_TERMS = 1 << 30;  // for a value that isn't the same anymore w
 int indices_in(const Node &node) {
     if (node.kind == 'v') return 1 << node.number.small();
     int found = needs_all_terms(node) ? NEW_TERMS : 0;
+    if (node.kind == FITTING_FACTORS)
+        return indices_in(node.parts[0]) | (indices_in(node.parts[2]) & ~(1 << node.number.small() | 1 << node.parts[1].number.small()));
     if (is_over_primes(node)) return indices_in(node.parts[0]) | (indices_in(node.parts[1]) & ~(7 << PRIME_INDEX));
-    const bool has_own = string("up|:;.][Wwk{}()>?_\"'").find(node.kind) != string::npos;  // an index for the last part
+    const bool has_own = string("up|:;.][Wwk{}()>?_\"'\1\2\3\5\6").find(node.kind) != string::npos;  // an index for the last part
     for (size_t i = 0; i < node.parts.size(); i++) {
         const int inside = indices_in(node.parts[i]);
         found |= has_own && i + 1 == node.parts.size() ? inside & ~(1 << node.number.small()) : inside;
@@ -363,6 +375,12 @@ struct Evaluation {
             case '_':
             case '"':
             case '\'': return over_totients(node);
+            case ANY_FACTORS:
+            case STRICT_FACTORS:
+            case ORDERED_FACTORS: return {factorizations(node)};
+            case FITTING_FACTORS: return {factorizations_that_fit(node)};
+            case DIVISOR_SETS:
+            case DIVISOR_SUMS: return {sets_of_divisors(node)};
             case '4':
             case '5':
             case '6':
@@ -535,6 +553,12 @@ struct Evaluation {
             case '7':
             case '8':
             case '9': return small_over_primes(node);
+            case ANY_FACTORS:
+            case STRICT_FACTORS:
+            case ORDERED_FACTORS:
+            case FITTING_FACTORS:
+            case DIVISOR_SETS:
+            case DIVISOR_SUMS:
             case 'u':
             case 'p':
             case '{':
@@ -1108,6 +1132,56 @@ struct Evaluation {
         }
         variable = saved;
         return total;
+    }
+
+    // ---- factorizations and sets of divisors ----
+
+    ll to_factor(const Node &node) {
+        const ll number = small_whole(exact(node));
+        if (number < 1) throw EvalError(Failure::Internal, "the formula needs the divisors of a number below 1");
+        return number;
+    }
+
+    Num factorizations(const Node &node) {
+        const ll number = to_factor(node.parts[0]);
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable;
+        bool all_small = true;
+        const auto kind = node.kind == ANY_FACTORS ? Factorizations::ANY : node.kind == STRICT_FACTORS ? Factorizations::STRICT : Factorizations::ORDERED;
+        const Num result = count_factorizations(number, kind, [&](ll factor) {
+            variable = factor;
+            return whole(one_of_many(node.parts[1], all_small));
+        }, limits);
+        variable = saved;
+        return result;
+    }
+
+    Num factorizations_that_fit(const Node &node) {
+        const ll number = to_factor(node.parts[0]);
+        Num &first = indices[(size_t)node.parts[1].number.small()], &second = indices[(size_t)node.number.small()];
+        const Num saved_first = first, saved_second = second;
+        bool all_small = true;
+        const Num result = fitting_factorizations(number, [&](ll a, ll b) {
+            first = a, second = b;
+            return !one_of_many(node.parts[2], all_small).top.is_zero();
+        }, limits);
+        first = saved_first, second = saved_second;
+        return result;
+    }
+
+    Num sets_of_divisors(const Node &node) {
+        const ll number = to_factor(node.parts[0]);
+        const ll total = node.kind == DIVISOR_SETS ? small_whole(exact(node.parts[1])) : 0;
+        Num &variable = indices[(size_t)node.number.small()];
+        const Num saved = variable;
+        bool all_small = true;
+        vector<ll> values;
+        for (ll divisor : divisors_of(number)) {
+            variable = divisor;
+            if (const ll value = small_whole(one_of_many(node.parts.back(), all_small))) values.push_back(value);
+        }
+        variable = saved;
+        return node.kind == DIVISOR_SETS ? sets_with_sum(values, total, limits) : Num(different_sums(values, limits));
     }
 
     vector<ll> divisors_of(ll number) {  // in increasing order
