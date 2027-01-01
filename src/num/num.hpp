@@ -24,7 +24,12 @@ public:
     int sign() const { return big ? big->sign : (value > 0) - (value < 0); }
     bool is_zero() const { return !big && value == 0; }
     bool is_odd() const { return big ? big->is_odd() : value % 2 != 0; }
-    ll digits() const { return big ? big->size() : BigInt(value).size(); }
+    ll digits() const {  // 0 for 0
+        if (big) return big->size();
+        ll count = 0;
+        for (ll rest = value; rest; rest /= 10) count++;
+        return count;
+    }
     ll limbs() const { return big ? (ll)big->a.size() : 1; }  // a measure of how much work it is
     string to_string() const { return big ? big->to_string() : std::to_string(value); }
 
