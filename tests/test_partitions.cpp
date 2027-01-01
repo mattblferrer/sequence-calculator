@@ -878,6 +878,20 @@ void test_counts() {
         check_weights("count=j=floor(n/3)" + each, with([](ll j, ll n) { return j == n / 3; }));
     }
     check_weights("order=composition;each=1", [&](const Chosen &c, ll) { return distinct(c) ? orders_of(c) : 0; });
+    check_weights("order=composition;each=2", [](const Chosen &c, ll) {
+        return all_parts(c, [](ll, ll m) { return m <= 2; }) ? orders_of(c) : 0;
+    }, 20);
+    check_weights("order=composition;times=m<>1;kinds=2;count=even", [](const Chosen &c, ll) {
+        // two kinds of k: the sum over i and m - i, where neither is 1, of the ways to choose which ones are of the first kind
+        ll ways = number_of_parts(c) % 2 ? 0 : orders_of(c);
+        for (const auto &[k, m] : c) {
+            ll choices = 0;
+            for (ll i = 0, choose = 1; i <= m; choose = choose * (m - i) / (i + 1), i++)
+                if (i != 1 && m - i != 1) choices += choose;
+            ways *= choices;
+        }
+        return ways;
+    }, 14);
     check_weights("order=composition;each=1;count=odd", [&](const Chosen &c, ll) {
         return distinct(c) && c.size() % 2 ? orders_of(c) : 0;
     });
@@ -962,8 +976,8 @@ void test_positions() {
 
 void test_errors() {
     for (const string rule :
-         {"parts", "parts=0,1", "parts=1,2;kinds=2", "gcd=2", "count<=0", "each=2;order=composition",
-          "times=m<2;order=composition", "times=m<2;each=1", "times=n", "times=m>1", "zeros=1", "zeros=1;order=composition;count=odd",
+         {"parts", "parts=0,1", "parts=1,2;kinds=2", "gcd=2", "count<=0", "zeros=1;order=composition;each=1;count=2",
+          "times=m<2;each=1", "times=n", "times=m>1", "zeros=1", "zeros=1;order=composition;count=odd",
           "least=k>2;count=3", "least=k>2;order=composition", "least=k>1;greatest=k>3", "parts<=3", "count>2", "count=k",
           "parts=if", "parts=if k+", "parts=values k^2", "parts=values 1 5-k", "parts=primes or", "parts=A00045",
           "parts=all where k<3 where k>1", "of=", "of=n-5", "empty=x", "with=x", "kinds=k-2", "order=sideways", "each<=2", "size=3", "parts=k^0", "parts=1^k",

@@ -202,6 +202,7 @@ vector<NativeSequence> digit_maps();
 vector<NativeSequence> partition_counts();
 vector<NativeSequence> partition_table();  // partition_sequences.cpp, the sequences of PT-1
 Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A000041
+vector<Num> all_partitions(ll n, Limits &limits);  // from 0 to n
 vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
 vector<NativeSequence> grid_table();  // grid_sequences.cpp, the sequences of GT-1
 vector<NativeSequence> number_searches();

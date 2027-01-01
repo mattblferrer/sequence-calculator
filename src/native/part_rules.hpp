@@ -69,6 +69,7 @@ struct PartRule {
     bool each_term_alone() const;       // does the rule depend on n, other than in "of"?
     optional<vector<ll>> listed() const;  // the parts, if they are only a list
     bool is_fraction() const;           // is the generating function a fraction of two polynomials? See partitions.cpp
+    bool is_plain() const;              // are these all partitions, of n or of the number that "of" says?
     vector<int> sources() const;        // the other sequences in "parts"
 
     // How many kinds of each part k from 0 to last there are for the term n, for each part of an "and"

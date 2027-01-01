@@ -172,13 +172,16 @@ private:
         for (size_t left_out = 0; left_out < (size_t)1 << conditions; left_out++) {
             Kinds kinds(size);
             for (size_t i = 0; i < groups.size(); i++)
-                if (!sets || !(left_out >> i & 1))
-                    for (ll k = 1; k < size; k++) kinds[k] = max(kinds[k], groups[i][k]);
+                for (ll k = 1; k < size; k++) kinds[k] = max(kinds[k], groups[i][k]);
             bool odd = false;
             for (size_t i = 0; i < conditions; i++) {
                 if (!(left_out >> i & 1)) continue;
                 odd = !odd;
-                if (i >= sets && rule.with[i - sets] / d < size) kinds[rule.with[i - sets] / d] = 0;
+                if (i < sets) {  // also the parts of this set that are in another one
+                    for (ll k = 1; k < size; k++)
+                        if (groups[i][k]) kinds[k] = 0;
+                }
+                else if (rule.with[i - sets] / d < size) kinds[rule.with[i - sets] / d] = 0;
             }
             f.limits.tick(size);
             const Series found = with_counts(kinds, size);
@@ -201,7 +204,11 @@ private:
                                 up_to_count(kinds, size, rule.count - 1, [&](ll j) { return j < rule.count; }));
             case Count::Exactly: return up_to_count(kinds, size, rule.count, [&](ll j) { return j == rule.count; });
             case Count::AtMost: return up_to_count(kinds, size, rule.count, [](ll) { return true; });
-            case Count::Formula: return up_to_count(kinds, size, size - 1, [&](ll j) { return all.by_count[j] != 0; });
+            case Count::Formula: {
+                ll most = size - 1;
+                while (most > 0 && !all.by_count[most]) most--;
+                return up_to_count(kinds, size, most, [&](ll j) { return all.by_count[j] != 0; });
+            }
         }
         return {};
     }
@@ -211,7 +218,7 @@ private:
     Series any_count(const Kinds &kinds, ll size, bool signs) const {
         if (!rule.composition) return rule.least.empty() && rule.greatest.empty() ? product(kinds, size, signs)
                                                                                   : by_end(kinds, size, signs);
-        if (rule.each) {
+        if (limits_uses()) {
             Series sum(size);
             const vector<Series> ways = table(kinds, size, size - 1);
             for (ll j = 0; j < (ll)ways.size(); j++) add_orders(sum, ways[j], j, signs && j % 2);
@@ -223,7 +230,9 @@ private:
         return divide(f, one, signs ? add(f, one, parts) : subtract(f, one, parts));
     }
 
-    // The ways to use one kind of the part k: weight(m) for m times, and 0 for none that are allowed
+    // For compositions with a rule for how often a part is used, the table has the partitions, and each of them has as many
+    // orders as j! / (m1! m2! ...) says for m1, m2, ... times the same part
+    bool limits_uses() const { return rule.each || has_times(); }
     bool has_times() const { return !rule.times.empty(); }
     const vector<ll> &times_of(ll k) const { return all.times[all.times.size() > 1 ? d * k : 0]; }
 
@@ -341,13 +350,16 @@ private:
             left -= limit * k;
         }
         most = min(most, count);
+        static constexpr ll MOST_NUMBERS = 50000000;  // 200 MB
+        if (most > MOST_NUMBERS / size) throw EvalError(Failure::TooLarge, "the table for the numbers of parts is too large");
         vector<Series> ways(most + 1, Series(size));
         ways[0][0] = f.one();
         for (ll k = size - 1; k >= 1; k--) {  // j parts of at least k are at least j k
             if (!kinds[k]) continue;
             const ll highest = min(most, (size - 1) / k);
             for (ll kind = 0; kind < kinds[k]; kind++) {
-                f.limits.tick(highest * size + 1);
+                const ll choices = has_times() ? highest : rule.each ? min(rule.each, highest) : 1;  // for how often k is there
+                f.limits.tick(highest * size * choices + 1);
                 if (!rule.each && !has_times()) {  // add one more k to any partition, also one that has k already
                     for (ll j = 1; j <= highest; j++)
                         for (ll m = j * k; m < size; m++) ways[j][m] = f.add(ways[j][m], ways[j - 1][m - k]);
@@ -359,10 +371,11 @@ private:
                     for (ll t = 1; t <= (rule.each ? min(rule.each, j) : j); t++) {
                         const ll weight = has_times() ? times_of(k)[t] : 1;
                         if (!weight) continue;
-                        const Residue factor = f.from(weight);
+                        const bool plain = weight == 1 && (!rule.composition || t == 1);
+                        const Residue factor = rule.composition ? f.mul(f.from(weight), f.inverse_factorial(t)) : f.from(weight);
                         for (ll m = j * k; m < size; m++) {
                             const Residue more = ways[j - t][m - t * k];
-                            ways[j][m] = f.add(ways[j][m], weight == 1 ? more : f.mul(more, factor));
+                            ways[j][m] = f.add(ways[j][m], plain ? more : f.mul(more, factor));
                         }
                     }
                 }
@@ -373,7 +386,7 @@ private:
 
     static ll f_min(ll kinds, ll each) { return kinds > LLONG_MAX / each ? LLONG_MAX : kinds * each; }
 
-    // j different parts can be in j! orders
+    // Adds the partitions into j parts, times j!, see limits_uses
     void add_orders(Series &sum, const Series &ways, ll j, bool minus) const {
         const Residue orders = minus ? f.negative(f.factorial(j)) : f.factorial(j);
         for (size_t m = 0; m < sum.size(); m++) sum[m] = f.add(sum[m], f.mul(ways[m], orders));
@@ -381,7 +394,7 @@ private:
 
     Series up_to_count(const Kinds &kinds, ll size, ll most, const function<bool(ll j)> &wanted) const {
         Series sum(size);
-        if (!rule.composition || rule.each) {
+        if (!rule.composition || limits_uses()) {
             const vector<Series> ways = table(kinds, size, most);
             for (ll j = 0; j < (ll)ways.size(); j++) {
                 if (!wanted(j)) continue;
@@ -451,7 +464,9 @@ private:
 
 // ---- the terms ----
 
-constexpr ll MOST = 10000000;  // for the number whose partitions are counted, if it isn't a linear recurrence
+// For the number whose partitions are counted, if it isn't a linear recurrence. With "of", one term can need a number far
+// above the last one, such as 2^n, so these stop where a term takes about 10 seconds.
+constexpr ll MOST = 10000000, MOST_AT_POSITIONS = 200000;
 
 Num partitioned(const PartRule &rule, const Num &n, Limits &limits) {
     if (rule.of.empty()) return n;
@@ -471,10 +486,16 @@ vector<Num> terms_by_rule(const PartRule &rule, const FindSequence &find, ll fir
     vector<ll> wanted;
     for (ll n = first; n <= last; n++) {
         const Num value = partitioned(rule, n, limits);
-        if (value > Num(MOST)) throw EvalError(Failure::TooLarge, "the number to partition is too large");
+        if (value > Num(rule.of.empty() ? MOST : MOST_AT_POSITIONS)) throw EvalError(Failure::TooLarge, "the number to partition is too large");
         wanted.push_back(value.small());
     }
     const ll size = *max_element(wanted.begin(), wanted.end()) + 1;
+    if (rule.is_plain()) {  // quicker with Euler's recurrence
+        const vector<Num> all = all_partitions(size - 1, limits);
+        vector<Num> terms;
+        for (ll m : wanted) terms.push_back(all[m]);
+        return terms;
+    }
     const Calculation calculation(rule, first, size - 1, find, limits);
     static constexpr ll SPARE = 8;  // for the Field: dividing by numbers a little above the size has to work
     const auto remainders = [&](const Field &f) {

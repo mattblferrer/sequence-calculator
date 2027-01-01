@@ -234,10 +234,8 @@ PartRule::PartRule(const string &text) {
         groups.emplace_back();
         for (const string &atom : split(group, " or ")) groups.back().push_back(read_atom(atom));
     }
-    if (composition && (each > 1 || !times.empty()))
-        throw runtime_error("compositions can only have distinct parts, or any number of each");
     if (each && !times.empty()) throw runtime_error("each and times say the same");
-    if (zeros && (!composition || each || (count_rule != Count::Exactly && count_rule != Count::AtMost)))
+    if (zeros && (!composition || each || !times.empty() || (count_rule != Count::Exactly && count_rule != Count::AtMost)))
         throw runtime_error("zeros=1 is for compositions with a count");
     if (!least.empty() || !greatest.empty()) {
         const bool table = count_rule != Count::Any && count_rule != Count::Even && count_rule != Count::Odd;
@@ -264,6 +262,13 @@ optional<vector<ll>> PartRule::listed() const {
 bool PartRule::is_fraction() const {
     return listed() && times.empty() && count_rule == Count::Any && with.empty() && least.empty() && greatest.empty() &&
            !coprime && !common_factor && !(composition && each) && !empty;
+}
+
+bool PartRule::is_plain() const {
+    return groups.size() == 1 && groups[0].size() == 1 && groups[0][0].text == "all" && !groups[0][0].negated &&
+           groups[0][0].where.empty() && kinds.empty() && kinds_formula.empty() && !each && times.empty() &&
+           count_rule == Count::Any && with.empty() && least.empty() && greatest.empty() && !composition && !coprime &&
+           !common_factor && !empty;
 }
 
 vector<int> PartRule::sources() const {
