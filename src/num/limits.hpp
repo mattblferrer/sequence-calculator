@@ -2,6 +2,8 @@
 
 // What can go wrong in a calculation, and the limits that stop one that is too long or too large.
 
+#include <algorithm>
+#include <climits>
 #include <functional>
 #include <stdexcept>
 #include <string>
@@ -14,6 +16,11 @@ struct EvalError : std::runtime_error {
     bool raising_helps;  // would the calculation go further with a higher limit?
     EvalError(Failure kind, const std::string &detail, bool raising_helps = false)
         : std::runtime_error(detail), kind(kind), raising_helps(raising_helps) {}
+};
+
+// thrown by a part that got only some work, see WorkLimit
+struct OutOfWork : EvalError {
+    OutOfWork(): EvalError(Failure::Time, "stopped because a part of the calculation took too much work") {}
 };
 
 // The code here never reads a clock itself: the caller passes one in, so it works in a terminal and in a browser.
@@ -37,8 +44,26 @@ public:
     long long work_of_proofs = 0;  // how much of it was for proofs that large numbers are prime
 
 private:
+    friend class WorkLimit;
     static constexpr long long TICKS_PER_CHECK = 5000;
     Clock clock;
     double start, max_ms;
     long long max_digits, budget = TICKS_PER_CHECK, spent = 0;
+    long long most_work = LLONG_MAX;
+};
+
+// For as long as it exists, a calculation with these limits throws OutOfWork once it took this much more work. That is
+// for a method that may not be worth it. Inside another one, it doesn't allow more than that one.
+class WorkLimit {
+public:
+    WorkLimit(Limits &limits, long long work): limits(limits), before(limits.most_work) {
+        limits.most_work = std::min(before, limits.work() + work);
+    }
+    ~WorkLimit() { limits.most_work = before; }
+    WorkLimit(const WorkLimit &) = delete;
+    WorkLimit &operator=(const WorkLimit &) = delete;
+
+private:
+    Limits &limits;
+    const long long before;
 };

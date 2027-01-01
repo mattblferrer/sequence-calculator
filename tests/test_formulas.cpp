@@ -866,6 +866,48 @@ static void test_memory_of_lists() {
     CHECK(several.work() < 4 * one.work());
 }
 
+// A sequence with a(n) = n, where a term alone and a list of them take the given work. It counts its lists.
+static NativeSequence with_work(function<ll(ll)> alone, function<ll(ll)> all, int &lists) {
+    const auto spend = [](ll work, Limits &limits) {
+        for (; work > 0; work -= 1000) limits.tick(min(work, 1000LL));
+    };
+    return {.id = 1, .largest = 1000000,
+            .compute = [=](const Num &n, Limits &limits) { return spend(alone(n.small()), limits), n; },
+            .list = [=, &lists](ll n, Limits &limits) {
+                spend(all(n), limits);
+                lists++;
+                vector<Num> terms;
+                for (ll i = 0; i <= n; i++) terms.push_back(i);
+                return terms;
+            }};
+}
+
+// What the terms of a formula with such a sequence take, from 5000 to 5150. After more of them, it always makes a list.
+static ll work_from_5000(const NativeSequence &other) {
+    const NativeSequence sequence = formula_sequence("A000001(n)+1", 0, {}, [&](int) { return &other; });
+    const ComputeOne compute = sequence.remembering();
+    Limits limits;
+    for (ll n = 5000; n <= 5150; n++) CHECK(compute(n, limits) == Num(n + 1));
+    return limits.work();
+}
+
+static void test_when_to_list() {
+    int lists = 0;
+    const ll alone = 100000, singles = 151 * alone;
+    const auto same = [=](ll) { return alone; };
+    // The list takes as long as two terms, so it is made after about 8
+    CHECK(work_from_5000(with_work(same, [](ll n) { return 25 * n; }, lists)) < singles / 8);
+    CHECK_EQUAL(lists, 3);  // with the two short ones
+    // as long as 1,000 terms, if it is linear or cubic: it costs little to find out
+    lists = 0;
+    CHECK(work_from_5000(with_work(same, [](ll n) { return 13000 * n; }, lists)) < singles * 11 / 10);
+    CHECK(work_from_5000(with_work(same, [](ll n) { return n * n * n / 4500; }, lists)) < singles * 11 / 10);
+    // The short lists are quick, but the long one isn't. It stops, and the terms are still right.
+    lists = 0;
+    CHECK(work_from_5000(with_work(same, [](ll n) { return n < 2000 ? n : 1000000000; }, lists)) < singles * 3 / 2);
+    CHECK(lists > 0);
+}
+
 // Digits can't show that a number is exactly whole, or exactly 0, so this has to end at some point
 static void test_exactly_whole() {
     for (const string &formula : {"floor(sqrt(2)*sqrt(2))", "ceiling((sqrt(5)-sqrt(5))+n)", "floor(1/(sqrt(3)*sqrt(3)-3))"}) {
@@ -1177,7 +1219,7 @@ int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_reals,     test_powers_and_factorials, test_sums,         test_bernoulli,
                                    test_stirling,  test_lattice_points,        test_digits_and_roots,
                                    test_real_formulas, test_bessel,           test_others,
-                                   test_memory,    test_memory_after_errors,  test_memory_of_lists, test_exactly_whole,
+                                   test_memory,    test_memory_after_errors,  test_memory_of_lists, test_when_to_list, test_exactly_whole,
                                    test_primes,    test_primes_of_products,   test_memory_of_searches,
                                    test_common_divisors, test_totients_and_orders, test_modular_functions};
     return run_part(tests, argc, argv);

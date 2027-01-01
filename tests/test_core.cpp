@@ -814,10 +814,37 @@ static void test_limits() {
     for (int id : {7318, 8279, 49310}) CHECK(fails(id, "500000000900000000"));
 }
 
+static void test_work_limit() {
+    Limits limits;
+    const auto stops = [&](ll work) {  // in steps of 100
+        const ll before = limits.work();
+        try {
+            for (ll i = 0; i < work; i += 100) limits.tick(100);
+            return false;
+        }
+        catch (const OutOfWork &error) {
+            CHECK(error.kind == Failure::Time && limits.work() - before <= 120000);
+            return true;
+        }
+    };
+    {
+        const WorkLimit outer(limits, 100000);
+        {
+            const WorkLimit inner(limits, 20000);
+            CHECK(!stops(10000));
+            CHECK(stops(50000));
+        }
+        CHECK(!stops(20000));  // the outer one has some left
+        const WorkLimit more(limits, 1000000);  // but this doesn't give it more
+        CHECK(stops(200000));
+    }
+    CHECK(!stops(1000000));
+}
+
 int main(int argc, char **argv) {
     const vector<void (*)()> tests{test_factor_functions, test_factor_functions_2, test_number_searches, test_large_searches,
                                    test_self_describing, test_digits, test_products, test_two_term_recurrences, test_other_recurrences,
                                    test_partitions, test_series, test_triangles, test_fractions, test_necklaces, test_trees,
-                                   test_hanging_trees, test_graphs, test_constants, test_limits};
+                                   test_hanging_trees, test_graphs, test_constants, test_limits, test_work_limit};
     return run_part(tests, argc, argv);
 }

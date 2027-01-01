@@ -2,7 +2,8 @@
 
 usage: python scripts/power_series.py path/to/oeisdata path/to/fit_series SR-2 [output folder]
        python scripts/power_series.py path/to/oeisdata path/to/fit_series SR [output folder]     all batches of SR
-       PT in place of SR does the partitions. formulas.py makes rows for those too, and the one with the larger n is kept
+       PT or PW in place of SR does the partitions, or the permutations and words. formulas.py makes rows for those too,
+       and the one with the larger n is kept
        With A002288,A007332 in place of the batch, it does only those
 
 It reads the entries from the current commit of a local clone. oeis_series.py translates the generating functions that
@@ -33,6 +34,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+from digits import beside, compiled_native
 from fetch_bfiles import OUTPUT as BFILES
 from import_oeis import entries_at_head, read_entry
 from oeis_series import suggestions
@@ -43,6 +45,7 @@ MOST_CHARACTERS = 1500  # of a formula with others put into it
 DEEPEST = 2  # sequences that are used by those that are used
 GROUP = 500  # sequences for one run of fit_series, so that a long run shows how far it is
 FITTED = Path(__file__).parent.parent / "reference" / "fitted"  # the answers for the groups of long runs
+SHARED = ("PT", "PW")  # formulas.py makes rows for these families too
 NOT_THERE = "a sequence in the formula isn't there"
 TOO_SHORT = "too much work to get to the end of the b-file"
 # One term takes about a minute, but fit_series counts less work. The first two have binomial(n^2, k^2) and
@@ -251,12 +254,15 @@ def main():
         ids = {int(id[1:]) for id in sys.argv[3].split(",")}
     elif sys.argv[3] == "SR":
         ids = {id for id, row in families.read_ledger().items() if row.family == "series"}
-    elif sys.argv[3] == "PT":
-        ids = {id for id, row in families.read_ledger().items() if row.family == "partitions"}
+    elif sys.argv[3] in SHARED:
+        family = families.parse_family(sys.argv[3])
+        ids = {id for id, row in families.read_ledger().items() if row.family == family}
+        if sys.argv[3] == "PW":  # those of PW-1 in C++ stay out of the tables, also before a full check has seen them
+            ids -= compiled_native(beside(sys.argv[2], "seqcalc"))
     else:
         batch = families.parse_batch(sys.argv[3])
         if batch[0] != "series":
-            sys.exit("only batches of SR are power series, and PT as a whole")
+            sys.exit("only batches of SR are power series, and PT and PW as a whole")
         ids = {id for id, row in families.read_ledger().items() if (row.family, row.batch) == batch}
 
     def read_entries(wanted):
@@ -266,7 +272,7 @@ def main():
     lines, left_out = rows_for(sys.argv[2], read_entries(ids), read_entries)
     output = Path(sys.argv[4]) if len(sys.argv) == 5 else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
-    if sys.argv[3] == "PT":
+    if sys.argv[3] in SHARED:
         written = set(write_better(output, lines, ids, "series"))
         print(f"{len(lines) - len(written)} more get further with another row")
         lines = [(id, line) for id, line in lines if id in written]

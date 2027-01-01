@@ -4,7 +4,8 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF [output folder]     all batches
        PT in place of TF does the partitions that have no row from power_series.py or formulas.py, such as those that are
        counted by the difference of two others, and FF the divisors and factors that have none from formulas.py, such as
-       Dirichlet inverses. For FF, it also reads the programs in the entries, and takes about two hours
+       Dirichlet inverses. For FF, it also reads the programs in the entries, and takes about two hours. PW in place of TF
+       does the permutations and words without a row
        A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
@@ -37,6 +38,7 @@ from pathlib import Path
 import factors_by_hand
 import families
 import oeis_transforms
+from digits import beside, compiled_native
 from formulas import AT_ONCE, GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
 from import_oeis import entries_at_head
 from power_series import end_of_bfile, run_or_reuse
@@ -138,8 +140,8 @@ def main():
     sys.set_int_max_str_digits(0)  # terms in b-files can have more than 4,300 digits
     ledger = families.read_ledger()
     family, ids = chosen(sys.argv[3], ledger)
-    if family not in ("transforms", "partitions", "factor-functions"):
-        sys.exit("only TF, PT and FF have sequences made from others here")
+    if family not in ("transforms", "partitions", "factor-functions", "permutations-words"):
+        sys.exit("only TF, PT, FF and PW have sequences made from others here")
     folders = sorted({f"seq/A{id // 1000:03}" for id in ids})
     entries = sorted((id, text) for id, text in entries_at_head(Path(sys.argv[1]), folders) if id in ids)
 
@@ -158,6 +160,8 @@ def main():
             compiled_in = {id for id, row in ledger.items() if row.status == "native" and id not in kinds}
             have_row |= compiled_in
             native = (compiled_in | set(kinds)).__contains__
+        if family == "permutations-words":  # the ledger doesn't have those yet that no full check has seen
+            have_row |= compiled_native(beside(sys.argv[2], "seqcalc"))
         entries = [(id, text) for id, text in entries if id not in have_row | TOO_SLOW_TO_CHECK]
     lines, left_out = rows_for(sys.argv[2], output, entries, native)
     print(f"{len(lines)} of {len(entries)} sequences, {sum(len(line) for _, line in lines):,} bytes")

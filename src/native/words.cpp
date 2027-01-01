@@ -8,7 +8,8 @@
 //     moves=-2..1;length=n        permutations of 1..n with i-2 <= p(i) <= i+1
 //     moves=-4,-2,0,1,3;length=n
 //
-// The same rules can be rows of web/data/tables, with the kind "word": see read_word. What each part means:
+// The same rules can be rows of web/data/tables, with the kind "word": see read_word, which also knows those in number_strings.cpp,
+// word_collections.cpp and substitutions.cpp. What each part means:
 //
 //     letters=   the letters, from 0 to 9. With "in order", only words where new letters come in order: so one of all those
 //                that only differ in the names of the letters
@@ -169,23 +170,11 @@ struct Rule {
     ll length(ll n) const { return per_n * n + shift; }
 };
 
-// n, 2n+1, n-1 or a number
 void read_length(const string &text, Rule &rule) {
-    rule.per_n = rule.shift = 0;
-    size_t at = 0;
-    for (int part = 0; at < text.size(); part++) {
-        int sign = 1;
-        if (text[at] == '-' || text[at] == '+') sign = text[at++] == '-' ? -1 : 1;
-        else if (part) break;
-        const size_t start = at;
-        while (at < text.size() && isdigit((unsigned char)text[at])) at++;
-        if (at - start > 6) break;
-        const ll value = at > start ? stoll(text.substr(start, at - start)) : 1;
-        if (at < text.size() && text[at] == 'n') rule.per_n += sign * value, at++;
-        else if (at > start) rule.shift += sign * value;
-        else break;
-    }
-    if (text.empty() || at != text.size() || rule.per_n < 0) throw runtime_error("can't read the length " + text);
+    const Linear length = read_linear(text);
+    rule.per_n = length.slope;
+    rule.shift = length.shift;
+    if (rule.per_n < 0) throw runtime_error("can't read the length " + text);
 }
 
 vector<int> read_moves(const string &text) {
@@ -215,20 +204,8 @@ vector<int> read_moves(const string &text) {
 }
 
 Rule read_rule(const string &text) {
-    map<string, string> parts;
-    istringstream items(text);
-    for (string item; getline(items, item, ';');) {
-        const size_t equals = item.find('=');
-        if (equals == string::npos || !parts.insert({item.substr(0, equals), item.substr(equals + 1)}).second)
-            throw runtime_error("can't read this part of the rule: " + item);
-    }
-    const auto take = [&](const string &name) {
-        const auto found = parts.find(name);
-        if (found == parts.end()) return string();
-        const string value = found->second;
-        parts.erase(found);
-        return value;
-    };
+    RuleParts parts(text);
+    const auto take = [&](const string &name) { return parts.take(name); };
     Rule rule;
     string letters = take("letters"), length = take("length");
     const string steps = take("steps"), moves = take("moves");
@@ -260,7 +237,7 @@ Rule read_rule(const string &text) {
         if (rule.kind == Rule::MOVES) throw runtime_error("moves can't have a condition");
         *condition = ConditionReader(value, rule.letters, rule.comparisons).read();
     }
-    if (!parts.empty()) throw runtime_error("unknown part of a rule: " + parts.begin()->first);
+    parts.finish();
     return rule;
 }
 
@@ -526,6 +503,46 @@ vector<Num> count_all(const Rule &rule, const vector<ll> &places, Limits &limits
 
 }  // namespace
 
+RuleParts::RuleParts(const string &text) {
+    istringstream items(text);
+    for (string item; getline(items, item, ';');) {
+        const size_t equals = item.find('=');
+        if (equals == string::npos || !parts.insert({item.substr(0, equals), item.substr(equals + 1)}).second)
+            throw runtime_error("can't read this part of the rule: " + item);
+    }
+}
+
+string RuleParts::take(const string &name) {
+    const auto found = parts.find(name);
+    if (found == parts.end()) return "";
+    const string value = found->second;
+    parts.erase(found);
+    return value;
+}
+
+void RuleParts::finish() const {
+    if (!parts.empty()) throw runtime_error("unknown part of a rule: " + parts.begin()->first);
+}
+
+Linear read_linear(const string &text) {
+    Linear result;
+    size_t at = 0;
+    for (int part = 0; at < text.size(); part++) {
+        int sign = 1;
+        if (text[at] == '-' || text[at] == '+') sign = text[at++] == '-' ? -1 : 1;
+        else if (part) break;
+        const size_t start = at;
+        while (at < text.size() && isdigit((unsigned char)text[at])) at++;
+        if (at - start > 6) break;
+        const ll value = at > start ? stoll(text.substr(start, at - start)) : 1;
+        if (at < text.size() && text[at] == 'n') result.slope += sign * value, at++;
+        else if (at > start) result.shift += sign * value;
+        else break;
+    }
+    if (text.empty() || at != text.size()) throw runtime_error("can't read " + text + ", which has to be like 2n+1");
+    return result;
+}
+
 NativeSequence word_sequence(int id, ll offset, ll largest, const string &text) {
     const auto rule = make_shared<const Rule>(read_rule(text));
     if (rule->length(offset) < 0) throw runtime_error("the first word has a length below 0");
@@ -541,9 +558,16 @@ NativeSequence word_sequence(int id, ll offset, ll largest, const string &text) 
 }
 
 // A row such as A164137,0,word,,500,,"letters=0..1;length=n;where=count(000)=count(001)": the largest n, and the rule
-NativeSequence read_word(const TableRow &row) {
+// Rules that start with something else are for the other files, see words.hpp.
+NativeSequence read_word(const TableRow &row, const FindSequence &find) {
     if (!row.status.empty() || !row.first_terms.empty()) throw runtime_error("words have no status and no first terms");
     const vector<Num> numbers = read_numbers(row.coefficients);
     if (numbers.size() != 1 || !numbers[0].is_small() || numbers[0] < Num(row.offset)) throw runtime_error("words need their largest n");
-    return word_sequence(0, row.offset, numbers[0].small(), row.formula);
+    const ll largest = numbers[0].small();
+    const string first = row.formula.substr(0, row.formula.find('='));
+    if (first == "numbers" || first == "ring" || first == "growth" || first == "inversions" || first == "bounded")
+        return number_strings(row.offset, largest, row.formula);
+    if (first == "words") return word_collections(row.offset, largest, row.formula);
+    if (first == "word") return substitution_word(row.offset, largest, row.formula, find);
+    return word_sequence(0, row.offset, largest, row.formula);
 }
