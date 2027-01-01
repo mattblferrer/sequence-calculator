@@ -125,6 +125,9 @@ FORMULAS = {
     301830: factorizations(2),
     303553: f"-sumdiv(j,max(1,{GCD_OF_EXPONENTS}),if(j>1,A008683(j)*A001055({ROOT}),0))",
     316441: factorizations(-1),
+    # the b-files of these two are wrong from n = 900 on (D40)
+    318749: fitting("and(j<k,gcd(j,k)>1)"),
+    319786: fitting("gcd(j,k)>1"),
     319058: f"sumdiv(j,max(1,{GCD_OF_EXPONENTS}),A008683(j)*{COPRIME.format(x=ROOT)})",
     320439: factorizations("gcdprimes(k,A000720(p))=1"),
     322075: factorizations("and(A008966(k),1-isprime(k))"),
