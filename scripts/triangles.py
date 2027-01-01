@@ -62,7 +62,7 @@ def fit(tool, questions, quick=False, folder=None):
     for start in range(0, len(questions), GROUP):
         lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), ";".join(layouts), *found]) + "\n"
                  for id, offset, terms, layouts, found in questions[start:start + GROUP]]
-        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, state).splitlines():
+        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, state=state).splitlines():
             _, fits, *answer = line.split("\t")
             answers.append(tuple(answer) if fits == "fits" else answer[0])
         if len(questions) > GROUP:
