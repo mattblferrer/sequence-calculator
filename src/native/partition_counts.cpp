@@ -129,6 +129,17 @@ static vector<Num> landau(ll n, Limits &limits) {
     return best;
 }
 
+// A002809, its values without repetitions: https://oeis.org/A002809
+static vector<Num> values_of_landau(ll n, Limits &limits) {
+    for (ll most = 4 * n;; most *= 2) {
+        vector<Num> values = landau(most, limits);  // they never fall
+        values.erase(unique(values.begin(), values.end()), values.end());
+        if ((ll)values.size() < n) continue;
+        values.resize((size_t)n);
+        return values;
+    }
+}
+
 // A002572, partitions of 1 into n powers of 1/2: https://oeis.org/A002572
 // Elsholtz, Heuberger and Prodinger, "The number of Huffman codes, compact trees, and sums of unit fractions", IEEE
 // Trans. Inform. Theory 59 (2013), theorem 1, with t = 2: the generating function is N / D, where D is the sum over j >=
@@ -254,6 +265,7 @@ vector<NativeSequence> partition_counts() {
         from_list(793, 0, 100000, landau,
                  "Finds the largest product of powers of different primes with a sum of at most n, one prime after the "
                  "other."),
+        from_list(2809, 1, 20000, values_of_landau, "Lists Landau's function, A000793, and leaves out the values that come again."),
         from_list(65, 0, 150000, partitions_but_one, "Euler's recurrence with pentagonal numbers, then minus 1."),
         from_list(70, 0, 150000, partition_sums, "Euler's recurrence with pentagonal numbers, then the sums of p(0) to p(n)."),
         from_list(1255, 0, 150000, partitions_squared, "Euler's recurrence with pentagonal numbers, then the squares."),

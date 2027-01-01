@@ -168,6 +168,9 @@ NativeSequence read_walk(const TableRow &row);
 // grids.cpp, the family GT: arrays with a condition around each element, "rows=n;columns=3;values=0..1;each=count(h+v:y=x)<2"
 NativeSequence read_grid(const TableRow &row);
 
+// words.cpp, the family PW: words and permutations with a condition, "letters=0..1;length=n;where=count(001)=count(010)"
+NativeSequence read_word(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
@@ -205,6 +208,7 @@ Num partitions(const Num &n, Limits &limits);  // in partition_counts.cpp, A0000
 vector<Num> all_partitions(ll n, Limits &limits);  // from 0 to n
 vector<NativeSequence> walk_table();  // walk_sequences.cpp, the sequences of WL-1
 vector<NativeSequence> grid_table();  // grid_sequences.cpp, the sequences of GT-1
+vector<NativeSequence> permutation_table();  // permutation_sequences.cpp, the sequences of PW-1
 vector<NativeSequence> number_searches();
 vector<NativeSequence> prime_sequences();
 vector<NativeSequence> number_sequences();

@@ -40,18 +40,23 @@ struct TwoTerms {
     const char *formula;
 };
 
-static Num two_terms(const TwoTerms &rule, ll n, Limits &limits) {
-    if (n == 0) return rule.first;
-    BigInt before = rule.first, value = rule.second;
-    for (ll i = 2; i <= n; i++) {
-        BigInt next = value * rule.factor1(i) + before * rule.factor2(i);
-        if (ll divisor = rule.divisor(i); divisor != 1) next /= divisor;
-        before = std::move(value);
-        value = std::move(next);
-        limits.tick(4 * (1 + (ll)value.a.size()));
-        limits.check_digits(value.size());
-    }
-    return value;
+struct LastTwo {
+    BigInt before, value;  // a(n - 1) and a(n)
+};
+
+static void next_of_two(const TwoTerms &rule, LastTwo &last, ll n, Limits &limits) {
+    BigInt next = n == 1 ? BigInt(rule.second) : last.value * rule.factor1(n) + last.before * rule.factor2(n);
+    if (ll divisor = rule.divisor(n); n > 1 && divisor != 1) next /= divisor;
+    last.before = std::move(last.value);
+    last.value = std::move(next);
+    limits.tick(4 * (1 + (ll)last.value.a.size()));
+    limits.check_digits(last.value.size());
+}
+
+static LastTwo two_terms(const TwoTerms &rule, ll n, Limits &limits) {
+    LastTwo last{0, rule.first};
+    for (ll i = 1; i <= n; i++) next_of_two(rule, last, i, limits);
+    return last;
 }
 
 static ll one(ll) { return 1; }
@@ -263,8 +268,11 @@ vector<NativeSequence> other_recurrences() {
          .method = "a(n) = a(a(n-1)) + a(n-a(n-1)), step by step, with all terms kept.", .list = hofstadter_conway_list},
     };
     for (const TwoTerms &rule : TWO_TERMS) {
-        auto compute = [&rule](const Num &n, Limits &limits) { return two_terms(rule, n.small(), limits); };
-        sequences.push_back({rule.id, 0, rule.largest, compute, string(rule.formula) + ", step by step."});
+        auto at = [&rule](ll n, Limits &limits) { return two_terms(rule, n, limits); };
+        auto next = [&rule](LastTwo &last, ll n, Limits &limits) { next_of_two(rule, last, n, limits); };
+        auto compute = [at](const Num &n, Limits &limits) -> Num { return at(n.small(), limits).value; };
+        sequences.push_back(with_steps<LastTwo>(
+            {rule.id, 0, rule.largest, compute, string(rule.formula) + ", step by step."}, at, next, 5000, rule.largest));
     }
     for (const RecurrenceRow &row : RECURRENCES) {
         NativeSequence sequence = formula_sequence(row.formula, row.offset, row.first);

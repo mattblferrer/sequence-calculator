@@ -24,6 +24,7 @@ TOTAL = "| **Total** |"
 MODELS = {
     "claude-opus-5-6": ("Opus 5.6", 4, 20, 0.2, 5, 8),
     "claude-opus-5-5": ("Opus 5.5", 4, 20, 0.2, 5, 8),
+    "claude-sonnet-5-6": ("Sonnet 5.6", 2, 10, 0.1, 2.5, 4),
     "claude-haiku-5-5": ("Haiku 5.5", 0.1, 0.5, 0.005, 0.125, 0.2),
 }
 

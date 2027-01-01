@@ -199,8 +199,8 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   `src/native/digit_table.cpp`; `multiplicative` (2,856 sequences) has no linear-sieve `list` path and `factorize` in
   `src/native/divisors.cpp` trial-divides composite numbers up to 99 and uses 128-bit `% n` in `pollard_rho` (P11.21);
   and `src/native/transforms.cpp` uses `O(N^2)` schoolbook `convolution`, `inverse_convolution`, and `binomial_transform`
-  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
-  functions".
+  ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). Both are done, see "Factoring and multiplicative
+  functions" and "Digits and transforms of sequences".
 
 Measured again for P11.24 to P11.29 on 2027-01-01, on `main` with P11.22 and P11.23 (#107 and #109), on 4 cores with AVX2.
 The sample has 2,000 formulas, and up to 400 sequences of every other kind: 5,741 in total. The prototypes of P11.25 to
@@ -215,6 +215,7 @@ P11.27 ran on the same sample, and every term still matched.
   seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
   A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
   seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+  P11.24 added lists for the others, see "Lists for compiled-in sequences".
 - **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
   sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
   WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
@@ -233,6 +234,19 @@ P11.27 ran on the same sample, and every term still matched.
 - **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
 - **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
+
+Where to make each of these changes, and what it must keep:
+
+- **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
+  take more than a second for 0..1000.
+- **P11.25:** the table goes in `src/native/primes.cpp`.
+- **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
+  after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
+- **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
+  `src/native/multiplicative_formulas.cpp`.
+- **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
+  `src/native/constants.cpp`.
+- **P11.29:** the loops are in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp`.
 
 ## What takes the time of the full check
 
@@ -263,6 +277,18 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
 - **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
 - **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
   D26 say that all are checked.
+
+What each of these changes has to do:
+
+- **P11.30:** `finish.py` saves the rows of a branch in a file for it in `docs/to_finish/`, and `full_check.py` puts them
+  into the tables. `check_native` still compares every term. The steps that were merged without rows have to run once more,
+  and several sessions can each do some of them. This changes how the full check works, so record it in
+  [DECISIONS.md](docs/DECISIONS.md).
+- **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
+- **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
+  them changed.
+- **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
+  Windows.
 
 ## Power series modulo primes
 
@@ -373,6 +399,34 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 - **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
   earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
 
+## Lists for compiled-in sequences
+
+P11.24 gave 23 compiled-in sequences a list of all terms, so that a range doesn't start again for every term. Six more
+that are calculated from them, such as A000146 and A006936, got faster too. The terms alone are calculated as before, so
+the tests compare two algorithms.
+
+| Sequences | How all terms come at once | 0..1000, before | After |
+|---|---|---|---|
+| A000110, A000670, A000311, A002493 | the engine for power series, `list_from_series` in `generating_functions.hpp` | 21 to 128 s | 0.04 to 0.5 s |
+| A027641, A004150 | one table of tangent and secant numbers | 20 to 25 s | 0.1 to 0.2 s |
+| A002195 to A002198, up to 700 | each polynomial from the one before | 22 to 24 s | 1 to 4 s |
+| A000409, up to 200 | Stirling numbers and binomials from those of the term before | 30 s | 0.2 s |
+| A002387 | `e^(n - gamma)` from the one before | 11 s | 0.1 s |
+| A000178, up to 800, and A005130 | each term from the one before | 11 and 3 s | 1.5 and 1 s |
+| A000085, A000166, A000262, A001003, A001006, A002426, A006318, A014137, A014138 | the recurrence goes on | 0.1 to 0.3 s | below 0.01 s |
+
+The times before are estimates from five terms of each, and the single terms of A002387 are also four times faster now.
+
+- **`with_steps` in `tools.hpp`** is for sequences where each term quickly gives the next one. It adds a list, and a function
+  that goes on from the last term. The list stops where it would take too much memory: all superfactorials up to 930 have
+  300 million digits together. After that, only the last term is kept.
+- **A000504** has a short formula now instead of a triangle of Stirling numbers: only three terms of a power can give x^3.
+  0..1000 takes 0.04 instead of 430 seconds, and it goes up to 100,000 instead of 1,500.
+- **No list, because no term helps with the next:** the partitions into non-integral powers (A000158, A000160, A000345,
+  A000347, A000397), the matrices counted with Burnside's lemma (A002724, A002725, A002728, A006383), the Cotesian numbers
+  A002176 to A002179, where the weights of each rule take most of the time, the cellular automata on rings (A180001, A334506,
+  A367054), tournaments (A002638), the class numbers A000927, and the continued fractions A091941 to A091944.
+
 ## Zeta and Gamma
 
 P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` calculate these. D is the number of digits.
@@ -433,6 +487,36 @@ P11.21 changed `factorize` in `divisors.cpp`, and lists all terms of multiplicat
   | 139 formulas with terms of such functions | 17.6 s | 15.7 s |
 
 - **What is still slow:** the functions without a list. Their values at large primes take as long as before.
+
+## Digits and transforms of sequences
+
+P11.22 changed `digit_table.cpp`, `transforms.cpp`, and the conversion between bases in `big_math.cpp`.
+
+- **The notes above were wrong about digits:** memory for the digits of each term hardly mattered. 91 of 99 seconds went
+  into the last digit of n! that isn't 0, in four bases, because n! was written out in that base.
+- **That digit needs no n!:** it only counts how often the primes of the base divide n!, and keeps the rest modulo the base.
+- **Other bases:** `to_base` and `from_base` take as many digits at a time as fit in 10^9, such as 29 for base 2.
+- **Counts and sums of decimal digits** of long numbers come from a table with all blocks of three digits. The first digit
+  only needs the highest limbs, unless it is too close to call.
+- **Numbers of 64 bits** have their digits in an array, and every operation changes them there. A `map` of n is 2.5 to 5
+  times faster.
+- **Convolutions, their inverse, and the binomial and boustrophedon transforms** are products of power series modulo primes
+  if that is faster (`modular_series.cpp`). `cost_modulo_primes` in `transforms.cpp` estimates this from the number of terms
+  and their length. Most change at 100 to 400 terms, triangles already at about 50. If the terms grow very fast, such as
+  2^(n^2), sums of products can stay faster up to several hundred terms.
+- **Measured** on 2027-01-01, on 4 cores with AVX2. All terms are the same.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | all 310 rows with `map`, for every n in their b-files | 99.3 s | 2.7 s |
+  | `convolution(A000045,A000108)`, 2,000 terms | 808 ms | 56 ms |
+  | `inverse_convolution(A000108)`, 2,000 terms | 3,231 ms | 51 ms |
+  | `binomial_transform(A000045)`, 2,000 terms | 479 ms | 14 ms |
+  | `boustrophedon(A000045)`, 2,000 terms | 1,415 ms | 222 ms |
+
+- **The largest n in the tables didn't change.** The rows with these transforms could go further now.
+- **What is still slow:** `shifted_by_binomial` and `shifted_by_boustrophedon`, where each term needs those before it, so
+  they still use the triangle. And a single term of a transform calculates all terms before it.
 
 ## Larger n
 

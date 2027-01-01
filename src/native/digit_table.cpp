@@ -11,7 +11,10 @@
 //   comp <id1> <id2>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <map>
+#include <span>
 #include <sstream>
 
 #include "native/digit_tools.hpp"
@@ -48,29 +51,24 @@ vector<ll> digits_msb(const Num &x, ll base, Limits &limits) {
     return d;
 }
 
-// Reconstructs a number from MSB-first digits in base b >= 2.
-Num from_digits_msb(const vector<ll> &digits, ll base, Limits &limits) {
-    if (digits.empty()) return 0;
+// Reconstructs a number from MSB-first digits in base b >= 2. The digits can be larger than the base.
+Num from_digits_msb(span<const ll> digits, ll base, Limits &limits) {
+    limits.tick((ll)digits.size());
     size_t start = 0;
-    while (start + 1 < digits.size() && digits[start] == 0) start++;
-    if (base == 10 && digits.size() - start > 18) {
+    while (start < digits.size() && digits[start] == 0) start++;
+    digits = digits.subspan(start);
+    ll value = 0;
+    bool fits = digits.size() < 64;  // otherwise it is at least 2^63
+    for (size_t i = 0; i < digits.size() && fits; i++)
+        fits = !__builtin_mul_overflow(value, base, &value) && !__builtin_add_overflow(value, digits[i], &value);
+    if (fits) return value;
+    if (base == 10) {
         string text;
-        text.reserve(digits.size() - start);
-        for (size_t i = start; i < digits.size(); i++) text += char('0' + digits[i]);
+        text.reserve(digits.size());
+        for (ll digit : digits) text += char('0' + digit);
         return Num(text);
     }
-    // Divide-and-conquer for large digit vectors so conversion stays O(M(n) log n).
-    const size_t len = digits.size() - start;
-    if (len <= 64) {
-        Num acc = 0;
-        for (size_t i = start; i < digits.size(); i++) {
-            limits.tick(1 + acc.limbs());
-            acc = acc * base + digits[i];
-        }
-        return acc;
-    }
-    vector<ll> lsb(digits.rbegin(), digits.rend() - (ptrdiff_t)start);
-    return Num(from_base(lsb, base, limits));
+    return Num(from_base(vector<ll>(digits.rbegin(), digits.rend()), base, limits));
 }
 
 // ---- 1. circular <base> <diff> ----
@@ -241,170 +239,248 @@ Source read_source(istringstream &in) {
     throw runtime_error("unknown source " + kind);
 }
 
-Num apply_digit_op(const Num &x, const string &op, ll base, ll p1, ll p2, Limits &limits) {
-    if (x < Num(0)) throw EvalError(Failure::NotAvailable, "negative input to digit op");
-    if (op == "droot") {
-        if (x.is_zero()) return 0;
-        return (x - 1) % (base - 1) + 1;
-    }
-    if (op == "last") return x % base;
-    if (op == "len") {
-        if (x.is_zero()) return 1;
-        if (base == 10) return x.digits();
-        return big_log(x.to_big(), BigInt(base), limits) + 1;
-    }
-    if (op == "count" && base == 10) {
-        const string s = x.to_string();
-        return (ll)count(s.begin(), s.end(), char('0' + p1));
-    }
-    if (op == "first") {
-        if (x.is_small()) {
-            ll v = x.small();
-            while (v >= base) v /= base;
-            return v;
-        }
-        const string s = x.to_string();
-        if (base == 10) return s[0] - '0';
-        if (s.size() >= 15 && s.size() <= 1000000) {
-            const double mant = stod(s.substr(0, 15)) / 1e14;
-            const double log_b = log10((double)base);
-            const double log_x = (log10(mant) + (double)(s.size() - 1)) / log_b;
-            const double frac = log_x - floor(log_x);
-            ll cand = (ll)floor(pow((double)base, frac));
-            cand = max(1LL, min(base - 1, cand));
-            const double lo = log((double)cand) / log((double)base);
-            const double hi = log((double)(cand + 1)) / log((double)base);
-            constexpr double EPS = 1e-6;
-            if (frac > lo + EPS && frac < hi - EPS) return cand;
-        }
-        const ll k = big_log(x.to_big(), BigInt(base), limits);
-        return Num(x.to_big() / big_pow(base, k, limits));
-    }
-    if (op == "repr") return digit_tools::written_in_base(x, base, limits);
-    if (op == "sum" && p1 == 1) return digit_sum(x.to_big(), base, limits);
+enum class Op {
+    Droot, Last, Len, First, Repr, LastNonzero, Max, Min, Count, Sum, Prod, ProdNonzero, Distinct, Runs, DistinctRuns,
+    Reverse, SortAsc, SortDesc, Swap, Replace, Omit, OmitMask, FromBase
+};
 
-    vector<ll> d = digits_msb(x, base, limits);
-    if (op == "last_nz") {
-        for (auto it = d.rbegin(); it != d.rend(); ++it)
-            if (*it != 0) return *it;
-        return 0;
-    }
-    if (op == "max") return *max_element(d.begin(), d.end());
-    if (op == "min") return *min_element(d.begin(), d.end());
-    if (op == "count") return (ll)count(d.begin(), d.end(), p1);
-    if (op == "sum") {
-        Num total = 0;
-        for (ll v : d) {
-            limits.tick(1);
-            total = total + Num(big_pow(v, p1, limits));
-        }
-        return total;
-    }
-    if (op == "prod") {
-        Num prod = 1;
-        for (ll v : d) {
-            if (v == 0) return 0;
-            limits.tick(1 + prod.limbs());
-            prod = prod * v;
-        }
-        return prod;
-    }
-    if (op == "prod_nz") {
-        Num prod = 1;
-        for (ll v : d) {
-            if (v == 0) continue;
-            limits.tick(1 + prod.limbs());
-            prod = prod * v;
-        }
-        return prod;
-    }
-    if (op == "distinct") {
-        sort(d.begin(), d.end());
-        return (ll)(unique(d.begin(), d.end()) - d.begin());
-    }
-    if (op == "runs") {
-        ll r = 1;
-        for (size_t i = 1; i < d.size(); i++)
-            if (d[i] != d[i - 1]) r++;
-        return r;
-    }
-    if (op == "druns") {
-        vector<pair<ll, ll>> runs;
-        for (size_t i = 0; i < d.size();) {
-            size_t j = i;
-            while (j < d.size() && d[j] == d[i]) j++;
-            runs.push_back({d[i], (ll)(j - i)});
-            i = j;
-        }
-        sort(runs.begin(), runs.end());
-        return (ll)(unique(runs.begin(), runs.end()) - runs.begin());
-    }
-    if (op == "rev") {
-        reverse(d.begin(), d.end());
-        return from_digits_msb(d, base, limits);
-    }
-    if (op == "sort_asc") {
-        sort(d.begin(), d.end());
-        return from_digits_msb(d, base, limits);
-    }
-    if (op == "sort_desc") {
-        sort(d.begin(), d.end(), greater<ll>());
-        return from_digits_msb(d, base, limits);
-    }
-    if (op == "swap") {
-        for (ll &v : d) {
-            if (v == p1) v = p2;
-            else if (v == p2) v = p1;
-        }
-        return from_digits_msb(d, base, limits);
-    }
-    if (op == "replace") {
-        for (ll &v : d)
-            if (v == p1) v = p2;
-        return from_digits_msb(d, base, limits);
-    }
-    if (op == "omit") {
-        vector<ll> kept;
-        for (ll v : d)
-            if (v != p1) kept.push_back(v);
-        return from_digits_msb(kept, base, limits);
-    }
-    if (op == "omit_mask") {
-        vector<ll> kept;
-        for (ll v : d)
-            if (v >= 64 || !(((uint64_t)p1 >> v) & 1ULL)) kept.push_back(v);
-        return from_digits_msb(kept, base, limits);
-    }
-    if (op == "from_base") {
-        vector<ll> dec = digits_msb(x, 10, limits);
-        return from_digits_msb(dec, base, limits);
-    }
-    throw runtime_error("unknown digit op " + op);
+Op read_op(const string &name) {
+    static const map<string, Op> OPS{
+        {"droot", Op::Droot}, {"last", Op::Last}, {"len", Op::Len}, {"first", Op::First}, {"repr", Op::Repr},
+        {"last_nz", Op::LastNonzero}, {"max", Op::Max}, {"min", Op::Min}, {"count", Op::Count}, {"sum", Op::Sum},
+        {"prod", Op::Prod}, {"prod_nz", Op::ProdNonzero}, {"distinct", Op::Distinct}, {"runs", Op::Runs},
+        {"druns", Op::DistinctRuns}, {"rev", Op::Reverse}, {"sort_asc", Op::SortAsc}, {"sort_desc", Op::SortDesc},
+        {"swap", Op::Swap}, {"replace", Op::Replace}, {"omit", Op::Omit}, {"omit_mask", Op::OmitMask},
+        {"from_base", Op::FromBase}};
+    const auto found = OPS.find(name);
+    if (found == OPS.end()) throw runtime_error("unknown digit op " + name);
+    return found->second;
 }
 
-NativeSequence map_sequence(ll offset, istringstream &in) {
-    Source src = read_source(in);
-    string op;
-    ll base = 10, p1 = 0, p2 = 0;
-    if (!(in >> op >> base) || base < 2 || base > 1000) throw runtime_error("bad map op");
-    if (op == "repr" && base > 10) throw runtime_error("repr needs base <= 10");
-    if (op == "sum" || op == "count" || op == "omit" || op == "omit_mask") {
-        if (!(in >> p1)) throw runtime_error("missing parameter for " + op);
+struct DigitOp {
+    Op op;
+    ll base, p1 = 0, p2 = 0;
+    // For "count" and "sum" in base 10: the result for each block of three digits, with its leading zeros. So long
+    // numbers, which are stored in base 10^9, need three lookups for 9 digits. Empty if a sum could be too large.
+    vector<ll> blocks = {};
+};
+
+DigitOp make_digit_op(const string &name, ll base, ll p1 = 0, ll p2 = 0) {
+    DigitOp op{read_op(name), base, p1, p2};
+    constexpr ll LARGEST_POWER = 9;  // then a digit gives at most 9^9, and a sum of 10^9 of them fits in 64 bits
+    if (base != 10 || (op.op != Op::Count && (op.op != Op::Sum || p1 < 0 || p1 > LARGEST_POWER))) return op;
+    array<ll, 10> values{};
+    for (ll digit = 0; digit < 10; digit++) {
+        values[digit] = op.op == Op::Count ? digit == p1 : 1;
+        for (ll i = 0; op.op == Op::Sum && i < p1; i++) values[digit] *= digit;
     }
-    else if (op == "swap" || op == "replace") {
-        if (!(in >> p1 >> p2)) throw runtime_error("missing parameters for " + op);
+    for (int x = 0; x < 1000; x++) op.blocks.push_back(values[x / 100] + values[x / 10 % 10] + values[x % 10]);
+    return op;
+}
+
+// The operations that only need the digits, most significant first. It changes them, so that it needs no other memory.
+Num on_digits(const DigitOp &op, span<ll> d, Limits &limits) {
+    const ll p1 = op.p1, p2 = op.p2;
+    limits.tick((ll)d.size());
+    switch (op.op) {
+        case Op::LastNonzero:
+            for (auto it = d.rbegin(); it != d.rend(); ++it)
+                if (*it != 0) return *it;
+            return 0;
+        case Op::Len: return d[0] == 0 ? 1 : (ll)d.size();
+        case Op::First: return d[0];
+        case Op::Max: return *max_element(d.begin(), d.end());
+        case Op::Min: return *min_element(d.begin(), d.end());
+        case Op::Count: return (ll)count(d.begin(), d.end(), p1);
+        case Op::Sum: {
+            Num total = 0;
+            for (ll v : d) {
+                Num power = 1;
+                for (ll i = 0; i < p1; i++) power = power * v;
+                total = total + power;
+                limits.tick(p1);
+            }
+            return total;
+        }
+        case Op::Prod:
+        case Op::ProdNonzero: {
+            if (op.op == Op::Prod && find(d.begin(), d.end(), 0) != d.end()) return 0;
+            Num product = 1;
+            for (ll v : d) {
+                if (v == 0) continue;
+                limits.tick(product.limbs());
+                product = product * v;
+            }
+            return product;
+        }
+        case Op::Distinct: sort(d.begin(), d.end()); return (ll)(unique(d.begin(), d.end()) - d.begin());
+        case Op::Runs: {
+            ll runs = 1;
+            for (size_t i = 1; i < d.size(); i++) runs += d[i] != d[i - 1];
+            return runs;
+        }
+        case Op::DistinctRuns: {  // each run becomes one number, made of its digit and its length
+            size_t runs = 0;
+            for (size_t i = 0, end; i < d.size(); i = end) {
+                for (end = i; end < d.size() && d[end] == d[i];) end++;
+                d[runs++] = (ll)(end - i) * op.base + d[i];
+            }
+            d = d.first(runs);
+            sort(d.begin(), d.end());
+            return (ll)(unique(d.begin(), d.end()) - d.begin());
+        }
+        case Op::Reverse: reverse(d.begin(), d.end()); break;
+        case Op::SortAsc: sort(d.begin(), d.end()); break;
+        case Op::SortDesc: sort(d.begin(), d.end(), greater<ll>()); break;
+        case Op::Swap:
+            for (ll &v : d) v = v == p1 ? p2 : v == p2 ? p1 : v;
+            break;
+        case Op::Replace: replace(d.begin(), d.end(), p1, p2); break;
+        case Op::Omit: d = d.first((size_t)(remove(d.begin(), d.end(), p1) - d.begin())); break;
+        case Op::OmitMask: {
+            auto is_out = [&](ll v) { return v < 64 && (((uint64_t)p1 >> v) & 1ULL); };
+            d = d.first((size_t)(remove_if(d.begin(), d.end(), is_out) - d.begin()));
+            break;
+        }
+        case Op::Repr:
+        case Op::FromBase: break;  // the same digits, but read in another base
+        default: throw EvalError(Failure::Internal, "this operation isn't on digits");
+    }
+    return from_digits_msb(d, op.op == Op::Repr ? 10 : op.base, limits);
+}
+
+// For x that doesn't fit in 64 bits
+ll first_digit_of_long(const BigInt &x, ll base, Limits &limits) {
+    if (base == 10) {
+        ll top = x.a.back();
+        while (top >= 10) top /= 10;
+        return top;
+    }
+    // x = base^(k + frac), so the first digit is floor(base^frac), unless that is too close to a whole number
+    if (x.a.size() <= 1000000) {
+        const double log_b = log10((double)base), log_x = log10_abs(x) / log_b;
+        const double frac = log_x - floor(log_x);
+        const ll candidate = clamp((ll)floor(pow((double)base, frac)), 1LL, base - 1);
+        constexpr double EPS = 1e-6;
+        if (frac > log10((double)candidate) / log_b + EPS && frac < log10((double)(candidate + 1)) / log_b - EPS)
+            return candidate;
+    }
+    const ll k = big_log(x, BigInt(base), limits);
+    return (x / big_pow(base, k, limits)).to_ll();
+}
+
+// "count" or "sum" with the table of blocks
+ll add_up_blocks(const DigitOp &op, const BigInt &x, Limits &limits) {
+    limits.tick((ll)x.a.size());
+    const vector<ll> &blocks = op.blocks;
+    ll total = 0;
+    for (size_t i = 0; i + 1 < x.a.size(); i++) {
+        const int limb = x.a[i];
+        total += blocks[(size_t)(limb / 1000000)] + blocks[(size_t)(limb / 1000 % 1000)] + blocks[(size_t)(limb % 1000)];
+    }
+    for (int top = x.a.back(); top; top /= 10) total += blocks[(size_t)(top % 10)] - 2 * blocks[0] / 3;  // without leading zeros
+    return total;
+}
+
+Num apply_digit_op(const Num &x, const DigitOp &op, Limits &limits) {
+    if (x.sign() < 0) throw EvalError(Failure::NotAvailable, "negative input to digit op");
+    const ll base = op.base;
+    if (op.op == Op::Droot) return x.is_zero() ? Num(0) : (x - 1) % (base - 1) + 1;
+    if (op.op == Op::Last) return x % base;
+    const ll digit_base = op.op == Op::FromBase ? 10 : base;
+    if (x.is_small()) {
+        array<ll, 64> digits;
+        size_t start = digits.size();
+        ll rest = x.small();
+        do digits[--start] = rest % digit_base;
+        while (rest /= digit_base);
+        return on_digits(op, span(digits).subspan(start), limits);
+    }
+    const BigInt &big = x.large();
+    if (op.op == Op::Len) return base == 10 ? (ll)big.size() : big_log(big, BigInt(base), limits) + 1;
+    if (op.op == Op::First) return first_digit_of_long(big, base, limits);
+    if (op.op == Op::Repr) return digit_tools::written_in_base(x, base, limits);
+    if (!op.blocks.empty()) return add_up_blocks(op, big, limits);
+    if (op.op == Op::Sum && op.p1 == 1) return digit_sum(big, base, limits);
+    vector<ll> digits = digits_msb(x, digit_base, limits);
+    return on_digits(op, digits, limits);
+}
+
+// The last digit of n! in a base that isn't 0, without calculating n!. For each prime p of the base, it counts how often p
+// divides n!, and the rest of n! is only needed modulo the base. Then it takes away as many factors "base" as there are.
+class LastDigitOfFactorial {
+public:
+    explicit LastDigitOfFactorial(ll base): base(base), rest(1 % base) {
+        ll left = base;
+        for (ll p = 2; left > 1; p++) {
+            if (left % p) continue;
+            primes.push_back({p, 0, 0});
+            for (; left % p == 0; left /= p) primes.back().in_base++;
+        }
+    }
+    void multiply(ll n) {  // from (n - 1)! to n!
+        for (Prime &prime : primes)
+            for (; n % prime.p == 0; n /= prime.p) prime.times++;
+        rest = rest * (n % base) % base;
+    }
+    ll digit() const {
+        ll zeros = LLONG_MAX, result = rest;
+        for (const Prime &prime : primes) zeros = min(zeros, prime.times / prime.in_base);
+        for (const Prime &prime : primes)
+            result = result * digit_tools::pow_mod(prime.p, prime.times - zeros * prime.in_base, base) % base;
+        return result;
+    }
+
+private:
+    struct Prime {
+        ll p;
+        ll in_base, times;  // how often it divides the base, and n!
+    };
+    ll base, rest;
+    vector<Prime> primes;
+};
+
+NativeSequence map_sequence(ll offset, istringstream &in) {
+    const auto at_source = in.tellg();
+    string source_kind;
+    in >> source_kind;
+    in.seekg(at_source);
+    Source src = read_source(in);
+    string name;
+    ll base = 10, p1 = 0, p2 = 0;
+    if (!(in >> name >> base) || base < 2 || base > 1000) throw runtime_error("bad map op");
+    if (name == "repr" && base > 10) throw runtime_error("repr needs base <= 10");
+    if (name == "sum" || name == "count" || name == "omit" || name == "omit_mask") {
+        if (!(in >> p1)) throw runtime_error("missing parameter for " + name);
+    }
+    else if (name == "swap" || name == "replace") {
+        if (!(in >> p1 >> p2)) throw runtime_error("missing parameters for " + name);
     }
     NativeSequence seq;
     seq.offset = offset;
     seq.largest = src.largest;
-    seq.method = op + " in base " + to_string(base) + " of " + src.label;
-    seq.compute = [=](const Num &n, Limits &limits) {
-        return apply_digit_op(src.eval(n, limits), op, base, p1, p2, limits);
-    };
+    seq.method = name + " in base " + to_string(base) + " of " + src.label;
+    if (source_kind == "fact" && name == "last_nz") {
+        auto list = [=](ll first, ll last, Limits &limits) {
+            LastDigitOfFactorial factorial(base);
+            vector<Num> all;
+            for (ll n = 0; n <= last; n++) {
+                limits.tick(20);
+                if (n > 0) factorial.multiply(n);
+                if (n >= first) all.push_back(factorial.digit());
+            }
+            return all;
+        };
+        seq.compute = [=](const Num &n, Limits &limits) { return list(n.small(), n.small(), limits).back(); };
+        seq.list = [=](ll last, Limits &limits) { return list(offset, last, limits); };
+        return seq;
+    }
+    const DigitOp op = make_digit_op(name, base, p1, p2);
+    seq.compute = [=](const Num &n, Limits &limits) { return apply_digit_op(src.eval(n, limits), op, limits); };
     if (src.list) {
         seq.list = [=](ll last, Limits &limits) {
             vector<Num> vals = src.list(offset, last, limits);
-            for (Num &v : vals) v = apply_digit_op(v, op, base, p1, p2, limits);
+            for (Num &v : vals) v = apply_digit_op(v, op, limits);
             return vals;
         };
         seq.list_up_to = src.list_up_to;
@@ -420,6 +496,7 @@ NativeSequence iter_sequence(ll offset, istringstream &in) {
     if (!(in >> start_str >> op >> base >> k) || base < 2 || base > 1000) throw runtime_error("bad iter spec");
     const Num start_val(start_str);
     const ll largest = (op == "inc_digits") ? 200 : (op == "sort_add" ? 50000 : 200000);
+    const DigitOp rev = make_digit_op("rev", base), sort_asc = make_digit_op("sort_asc", base);
     auto list = [=](ll last, Limits &limits) {
         vector<Num> all;
         all.reserve((size_t)(last - offset + 1));
@@ -429,18 +506,18 @@ NativeSequence iter_sequence(ll offset, istringstream &in) {
             if (n == last) break;
             limits.tick(1 + cur.limbs());
             if (op == "rev_add") {
-                Num r = apply_digit_op(cur, "rev", base, 0, 0, limits);
+                Num r = apply_digit_op(cur, rev, limits);
                 cur = (k == 0) ? cur + r : r + k;
             }
             else if (op == "rats") {
-                Num r = apply_digit_op(cur, "rev", base, 0, 0, limits);
-                cur = apply_digit_op(cur + r, "sort_asc", base, 0, 0, limits);
+                Num r = apply_digit_op(cur, rev, limits);
+                cur = apply_digit_op(cur + r, sort_asc, limits);
             }
             else if (op == "add_rev") {
-                cur = apply_digit_op(cur + k, "rev", base, 0, 0, limits);
+                cur = apply_digit_op(cur + k, rev, limits);
             }
             else if (op == "sort_add") {
-                Num s = apply_digit_op(cur, "sort_asc", base, 0, 0, limits);
+                Num s = apply_digit_op(cur, sort_asc, limits);
                 cur = (k == 0) ? cur + s : s + k;
             }
             else if (op == "rot_add") {

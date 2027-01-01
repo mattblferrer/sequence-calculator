@@ -1,4 +1,4 @@
-#include "native/native.hpp"
+#include "native/generating_functions.hpp"
 
 static vector<NativeSequence> single_sequences() {
     return {
@@ -7,7 +7,10 @@ static vector<NativeSequence> single_sequences() {
         {45, 0, nullopt, fibonacci, "Fast doubling: F(2k) and F(2k+1) from F(k) and F(k+1)."},
         {32, 0, nullopt, lucas, "Fast doubling for Fibonacci numbers, then L(n) = 2 F(n+1) - F(n)."},
         {108, 0, 10000000, catalan, "binomial(2n, n) / (n + 1), with the binomial from its prime factors."},
-        {110, 0, 3000, bell, "The Bell triangle, one row after the other."},
+        {.id = 110, .offset = 0, .largest = 3000, .compute = bell,
+         .method = "The Bell triangle, one row after the other. For several terms, n! times the coefficients of x^n in "
+                   "exp(exp(x)-1).",
+         .list = list_from_series("exp(exp(x)-1)", 1, 0), .slow_alone = true},
         {142, 0, nullopt, factorial, "Multiplies 1 to n in halves of similar size."},
         {984, 0, 10000000, central_binomial, "binomial(2n, n) from its prime factors, found with Legendre's formula."},
         {120, 0, nullopt, binary_ones, "Converts n to binary and counts the ones."},
@@ -17,7 +20,7 @@ static vector<NativeSequence> single_sequences() {
 
 static vector<NativeSequence> make_list() {
     vector<NativeSequence> all = single_sequences();
-    for (auto table : {prime_functions, simple_formulas, divisor_functions, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table, walk_table, grid_table,
+    for (auto table : {prime_functions, simple_formulas, divisor_functions, divisor_power_sums, multiplicative_functions, modular_forms, factor_functions, partition_counts, partition_table, walk_table, grid_table, permutation_table,
                        factor_formulas, factor_sequences, factor_searches, factor_values, number_searches, prime_sequences, number_sequences, square_sums, value_sequences, greedy_sequences, power_series, structure_counts, triangles, triangle_table, triangle_functions,
                        constant_digits, formula_table, formula_functions, digit_functions, digit_sequences, digit_searches, digit_patterns, digit_powers, digit_bases, digit_maps, other_recurrences, products_and_permutations,
                        square_roots, rational_fractions, elementary_automata, automaton_cycles, plane_automata, polynomial_automata,

@@ -478,6 +478,39 @@ static void test_growing_sequences() {
     }
 }
 
+// The lists that come from another algorithm than the terms alone, and those that go on from the last term (P11.24)
+static void test_lists() {
+    const vector<int> from_series{110, 311, 670, 2493}, in_one_pass{409, 2195, 2196, 2197, 2198, 2387, 4150, 27641};
+    const vector<int> stepping{85, 166, 178, 262, 1003, 1006, 2426, 5130, 6318, 14137, 14138};
+    for (const vector<int> &ids : {from_series, in_one_pass, stepping}) {
+        for (int id : ids) {
+            const NativeSequence &sequence = *find_native(id);
+            const ll first = sequence.offset, count = 130;
+            const vector<Num> listed = sequence.list(first + count - 1, no_limits);
+            CHECK_EQUAL(listed.size(), (size_t)count);
+            for (ll i = 0; i < count; i++) CHECK_EQUAL(listed.at((size_t)i).to_string(), sequence.compute(first + i, no_limits).to_string());
+            CHECK_EQUAL(sequence.list(first, no_limits).size(), 1u);
+        }
+    }
+    for (int id : stepping) {
+        const NativeSequence &sequence = *find_native(id);
+        const ComputeOne several = compute_several(sequence);
+        const auto check = [&](ll n) { CHECK_EQUAL(several(n, no_limits).to_string(), sequence.compute(n, no_limits).to_string()); };
+        for (ll n : {0, 1, 2, 2, 7, 90, 91, 101, 112, 40, 41, 0, 3}) check(n);  // on, the same again, far on, and back
+        // what a limit stops must not change the next terms
+        double time = 0;
+        Limits none_left([&] { return time += 1000; }, 0, 1000000);
+        try {
+            several(500, none_left);
+            CHECK(false);
+        }
+        catch (const EvalError &error) {
+            CHECK(error.kind == Failure::Time);
+        }
+        for (ll n : {41, 42, 43}) check(n);
+    }
+}
+
 static void test_large_values() {
     CHECK_EQUAL(value(40, "1000000"), "15485863");
     CHECK_EQUAL(value(40, "100000000"), "2038074743");
@@ -532,6 +565,7 @@ int main() {
     test_rules();
     test_against_definitions();
     test_growing_sequences();
+    test_lists();
     test_large_values();
     test_limits();
     return test_result();
