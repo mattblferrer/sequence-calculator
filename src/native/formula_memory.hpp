@@ -1,7 +1,7 @@
 #pragma once
 
 // What the calculation of a formula remembers. In a sum over k, or in several terms in a row, the next binomial
-// coefficient, factorial or power is often a few small factors away from the last one. Only for formulas.cpp.
+// coefficient, factorial or power is often a few small factors away from the last one. Only for use in src/native.
 
 #include <map>
 #include <memory>

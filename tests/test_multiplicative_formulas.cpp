@@ -252,6 +252,37 @@ static void test_lists() {
     CHECK_EQUAL(row("p^e").remembering()(9223372036854775807, limits).to_string(), "9223372036854775807");
 }
 
+// What a calculation remembers must not depend on the order of the terms
+static void test_memory() {
+    const string swap = "(prime(primepi(p,1,4),3,4) if p%4=1; prime(primepi(p,3,4),1,4) if p>2; 2)";
+    vector<string> formulas = {swap + "^e", "primepi(p,2,5)*100+primepi(p,1,3)+p", "A000041(p%50)+A000040(primepi(p))",
+                               "A000040(p)*A000720(p)", "sum(k,0,e,A000045(k+p%7))", "at(p+1,A000010(p^e))+1"};
+    for (const string &formula : formulas) {
+        const NativeSequence sequence = row(formula);
+        check_shared(sequence, 3000);
+        const ComputeOne several = sequence.remembering();
+        Limits limits;
+        for (ll n : {99991, 2, 50021, 99989, 13, 5, 3, 100003, 7})
+            CHECK_EQUAL(several(n, limits).to_string(), value(sequence, n));
+    }
+    // more residue classes than it remembers
+    const NativeSequence many = row("sum(k,1,60,primepi(p,1,k))+1");
+    check_shared(many, 150);
+    // one after the other, each prime of one class has the next place in it
+    const NativeSequence place = row("primepi(p,1,4)");
+    const ComputeOne places = place.remembering();
+    Limits limits;
+    ll count = 0;
+    for (ll p = 2; p < 20000; p = next_prime(p))
+        if (p % 4 == 1) CHECK_EQUAL(places(p, limits).to_string(), std::to_string(++count));
+    // the 635,436 primes 4k + 3 up to 2*10^7, and one more
+    CHECK_EQUAL(value("primepi(20000000,3,4)", 2), "635436");
+    CHECK_EQUAL(value("prime(635436,3,4)", 2), "19999999");
+    CHECK_EQUAL(value("prime(635437,3,4)", 2), "too large");
+    CHECK_EQUAL(value("primepi(20000001,3,4)", 2), "too large");
+    CHECK(value("A000040(e-1)", 2).find("before the first one of A000040") != string::npos);
+}
+
 static void test_errors() {
     CHECK_EQUAL(error_of("p^e"), "");
     for (string wrong : {"", "p^", "(p", "p)", "q", "n", "p if", "1 if p=2;", "p^e+x", "coeff(1/(1-x)", "sum(p,1,2,p)",
@@ -280,6 +311,7 @@ int main() {
     test_curves_and_forms();
     test_rows();
     test_lists();
+    test_memory();
     test_errors();
     return test_result();
 }

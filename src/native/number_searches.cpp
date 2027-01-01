@@ -288,8 +288,10 @@ static Num powerful(const Num &n, Limits &limits) {
 // Up to x there are floor(x^(1/k)) - 1 numbers m^k with m > 1. A number that is a 6th power is also a square and a cube, so
 // the Moebius function of k takes care of those that are counted more than once.
 static Num perfect_power(const Num &n, Limits &limits) {
+    static constexpr ll ROOTS = 2000, PER_POWER = 20;  // the work for all roots of a number, and to list one power
     const vector<char> mu = moebius_up_to(63, limits);
     auto count = [&](ll x) {
+        limits.tick(ROOTS);
         ll sum = 1;
         for (int k = 2; k <= 62; k++)
             if (mu[k]) sum -= mu[k] * (root_of(x, k) - 1);
@@ -299,8 +301,9 @@ static Num perfect_power(const Num &n, Limits &limits) {
         set<ll> found;
         if (low <= 1) found.insert(1);
         for (int k = 2; k <= 62; k++) {
-            const ll last = root_of(high, k);
-            for (ll m = max(low > 1 ? root_of(low - 1, k) + 1 : 1, 2LL); m <= last; m++) found.insert(power(m, k));
+            const ll last = root_of(high, k), first = max(low > 1 ? root_of(low - 1, k) + 1 : 1, 2LL);
+            limits.tick(PER_POWER * max(last - first + 1, 0LL));
+            for (ll m = first; m <= last; m++) found.insert(power(m, k));
         }
         return vector<ll>(found.begin(), found.end());
     };
