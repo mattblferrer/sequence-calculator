@@ -8,3 +8,5 @@
 NativeSequence word_sequence(int id, ll offset, ll largest, const string &rule);
 
 vector<NativeSequence> permutation_counts();  // permutation_counts.cpp
+vector<NativeSequence> word_counts();         // word_counts.cpp
+vector<NativeSequence> string_states();       // string_states.cpp
