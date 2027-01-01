@@ -101,7 +101,9 @@ static Num checked_product(const vector<ll> &primes, Limits &limits) {
 
 // A019565, the product of prime(k + 1) for every one in place k of n in binary: https://oeis.org/A019565
 static Num primes_at_ones(const Num &n, Limits &limits) {
-    vector<ll> bits = bits_of(n, limits), primes = first_primes((ll)bits.size(), limits), chosen;
+    const vector<ll> bits = bits_of(n, limits);
+    const Primes primes = first_primes((ll)bits.size(), limits);
+    vector<ll> chosen;
     for (size_t k = 0; k < bits.size(); k++)
         if (bits[k]) chosen.push_back(primes[k]);
     return checked_product(chosen, limits);
@@ -109,7 +111,8 @@ static Num primes_at_ones(const Num &n, Limits &limits) {
 
 // The product of prime(k + 1) for every one in these digits, where k is the number of zeros below it.
 static Num primes_by_zeros(const vector<ll> &bits, Limits &limits) {
-    vector<ll> primes = first_primes((ll)bits.size() + 1, limits), chosen;
+    const Primes primes = first_primes((ll)bits.size() + 1, limits);
+    vector<ll> chosen;
     size_t zeros = 0;
     for (ll bit : bits) {
         if (bit) chosen.push_back(primes[zeros]);

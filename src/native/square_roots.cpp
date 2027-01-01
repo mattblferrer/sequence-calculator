@@ -131,9 +131,8 @@ static Numbers terms_of(int id, ll shift, ll largest) {
 static Numbers primes() {
     return {100000000000, [](ll n, Limits &limits) { return nth_prime(n, limits).small(); },
             [](ll first, ll last, Limits &limits) {
-                vector<ll> found = first_primes(last, limits);
-                found.erase(found.begin(), found.begin() + (first - 1));
-                return found;
+                const Primes found = first_primes(last, limits);
+                return vector<ll>(found.begin() + (first - 1), found.end());
             }};
 }
 
@@ -748,7 +747,7 @@ static vector<NativeSequence> others() {
         {.id = 59903, .offset = 1, .largest = 1000000,
          .compute = [](const Num &n, Limits &limits) -> Num {
              const Terms terms = period(n.small(), limits);
-             const vector<ll> primes = first_primes((ll)terms.size(), limits);
+             const Primes primes = first_primes((ll)terms.size(), limits);
              BigInt result = 1;
              for (size_t i = 0; i < terms.size(); i++) result = big_mul(result, big_pow(primes[i], terms[i], limits), limits);
              return result;

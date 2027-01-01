@@ -417,7 +417,7 @@ ComputeAll prime_powers_by_digits(int exponent, bool all_in) {
 // in the digits of k^e that has no k yet.
 ComputeAll least_power_with_prime(int exponent) {
     return [=](ll last, Limits &limits) {
-        const vector<ll> primes = first_primes(last, limits);
+        const Primes primes = first_primes(last, limits);
         vector<ll> index(primes.back() + 1, -1);
         for (ll i = 0; i < last; i++) index[primes[i]] = i;
         vector<Num> all(last);

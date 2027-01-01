@@ -186,7 +186,7 @@ static Blocks half_period_primes(Limits &limits) {
 // All values phi(m) <= bound, from the products of p^(e - 1) (p - 1) over distinct primes p.
 static vector<char> totient_values(ll bound, Limits &limits) {
     vector<char> seen(bound + 1);
-    const vector<ll> primes = primes_up_to(bound + 1, limits);
+    const Primes primes = primes_up_to(bound + 1, limits);
     auto visit = [&](auto &self, size_t first, ll value) -> void {
         seen[value] = 1;
         limits.tick(1);
@@ -259,7 +259,7 @@ static vector<char> cototient_values(ll bound, Limits &limits) {
                 if (!least[m]) least[m] = p;
                 phi[m] -= phi[m] / p;
             }
-    const vector<ll> primes = primes_up_to(bound, limits);
+    const Primes primes = primes_up_to(bound, limits);
     auto mark = [&](ll p, ll y) {
         const ll value = p * y - (y % p ? (p - 1) * phi[y] : p * phi[y]);
         if (value <= bound) seen[value] = 1;

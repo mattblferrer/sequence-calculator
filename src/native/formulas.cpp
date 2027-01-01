@@ -328,7 +328,7 @@ struct Memory {
     unordered_map<const Node *, map<int, Running<Ball>>> real_totals;  // for each number of limbs
     unordered_map<const Node *, RunningSearch> searches;
     unordered_map<const Node *, Running<Exponents>> exponents;  // of a product
-    vector<ll> primes;  // all up to primes_to
+    Primes primes{nullptr, 0};  // all up to primes_to
     ll primes_to = 0;
     StirlingRow cycles{true}, groups{false};
 };
@@ -1204,7 +1204,7 @@ struct Evaluation {
 
     [[noreturn]] static void no_primes() { throw EvalError(Failure::Internal, "the formula needs the prime factors of a number below 1"); }
 
-    const vector<ll> &primes_to(ll n) {
+    const Primes &primes_to(ll n) {
         if (n > memory.primes_to) {
             n = max(n, min(2 * memory.primes_to, 100000000LL));
             memory.primes = primes_up_to(n, limits);

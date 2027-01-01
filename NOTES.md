@@ -220,6 +220,7 @@ P11.27 ran on the same sample, and every term still matched.
   sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
   WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
   `limits.work()` must still count as if the table was new, because it must not depend on what ran before.
+  This is done, see "One table of primes".
 - **Terms of other sequences in formulas** (P11.26): `OtherTerms` makes a list after more than 8 terms, but only if it was
   asked for at least 1/32 of the index, or after more than 2 if `slow_alone` is set. That isn't set for 48 compiled-in
   sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
@@ -239,7 +240,6 @@ Where to make each of these changes, and what it must keep:
 
 - **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
   take more than a second for 0..1000.
-- **P11.25:** the table goes in `src/native/primes.cpp`.
 - **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
   after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
@@ -273,7 +273,7 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
   less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
   new build.
 - **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
-  tables, and the full check starts many of them.
+  tables, and the full check starts many of them. This is done.
 - **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
 - **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
   D26 say that all are checked.
@@ -517,6 +517,28 @@ P11.22 changed `digit_table.cpp`, `transforms.cpp`, and the conversion between b
 - **The largest n in the tables didn't change.** The rows with these transforms could go further now.
 - **What is still slow:** `shifted_by_binomial` and `shifted_by_boustrophedon`, where each term needs those before it, so
   they still use the triangle. And a single term of a transform calculates all terms before it.
+
+## One table of primes
+
+P11.25 made `primes_up_to` and `first_primes` read from one table in `primes.cpp` instead of making a new sieve each time.
+
+- **The table grows** when a calculation needs more, at least to twice as far, and ends at 2^24, enough for the first
+  million primes, in 8.6 MB. Above that, each call still makes its own sieve. The array never moves, so threads read it
+  without waiting, and only one that needs more primes takes the lock.
+- **`Primes`** is what the functions return: a view of the table, or the owner of a separate sieve. Making a `vector` from it
+  is explicit, so that a copy can be seen in the code.
+- **The work is counted as before,** with the same costs in the same order, so `limits.work()` doesn't depend on what ran
+  before. It is counted before the table grows, which doesn't look at the clock but only takes some hundredths of a second.
+- **Measured** on 2027-01-01, on 4 cores. All terms are the same.
+
+  | `check_native` on | Before | After |
+  |---|---|---|
+  | one sequence, which is mostly loading all tables | 3.5 s | 1.3 s |
+  | 100 random constants with primes | 11.4 s, 31.0 s of all cores | 7.6 s, 23.7 s of all cores |
+  | 600 random sequences from the tables | 10.7 s, 26.7 s of all cores | 7.3 s, 22.2 s of all cores |
+
+- **Left out:** `primes_between` and `PrimeSieve`, which only need the small primes from the table, and the sieves in
+  `big_math.cpp` and `prime_proofs.cpp`, which aren't part of reading tables.
 
 ## Larger n
 
