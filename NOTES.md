@@ -221,7 +221,34 @@ numbers from the remainders.
   series, at the last n of their b-files, the typical one takes 20% less time and all together 10% less. All terms are the
   same.
 - **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
-  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet (P11.23).
+  6%, and the numbers from the remainders below 1%. P11.18 and P11.23 changed that.
+
+P11.23 uses SIMD for the loops of `modular_series.cpp` that still took one number at a time.
+
+- **Products with few terms and `compose`** add a multiple of one list to another: `add_multiple` in `ntt_simd.hpp`. The
+  factor is the same for the whole list, so its quotient is calculated once, as for the roots of the transforms.
+- **The sums in `reverse`** are the same as for short products, so they use `reversed_products`.
+- **Looking for the terms that aren't 0** took as long as multiplying by them. Now `few_terms` skips 16 zeros at a time.
+- **Measured** on 2027-01-01 with AVX2, and in WebAssembly with Node.js. All terms and the counted work are the same. The
+  first table has random samples at the last n of their b-files, without those that take longer than 1 second, or 0.4
+  seconds in the last row.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | 47 `reverse` | 4.4 s | 2.8 s |
+  | 56 `compose` | 5.4 s | 4.7 s |
+  | 320 power series of all kinds | 11.4 s | 10.5 s |
+
+  | 1,000 coefficients, in microseconds | Before | After | Web before | Web after |
+  |---|---|---|---|---|
+  | times 1 + 3x | 1.6 | 0.6 | 3.3 | 2.1 |
+  | times 8 terms | 7.9 | 1.7 | 13.8 | 6.2 |
+  | `reverse` | 1,337 | 794 | 2,023 | 1,394 |
+  | `compose` | 1,706 | 900 | 2,647 | 1,874 |
+
+- **What is left:** the transforms, 57% of the time of `reverse`. It and `compose` multiply by the same series again and
+  again, and transform it each time. Keeping that transform would save up to a third of them. Powers of a series with few
+  terms (`power`) still take one number at a time, and are about 6% of the time of the 320 power series.
 
 ## Equations, one coefficient after the other
 
@@ -237,7 +264,7 @@ P11.18 changed how `generating_functions.cpp` solves equations and adds up long 
   equation. Longer ones start with it. Newton's method also calculates only as many coefficients of the slope as it needs.
 - **Short divisions, exp and log** are such sums too: up to 900 coefficients, or 1,800 for exp. An exp of 300
   coefficients takes 13 instead of 112 microseconds, and a division 10 instead of 49. `reversed_products` in
-  `ntt_simd.hpp` is the sum of products with SIMD. The sums in `reverse` could use it too (P11.23).
+  `ntt_simd.hpp` is the sum of products with SIMD. The sums in `reverse` use it too since P11.23.
 - **Sums and products:** the logarithm of a factor with few terms, such as 1 - 3 x^n + x^(2n), goes straight into the total,
   also if the few terms are a sum themselves. Terms that are only a power of x need no series, and no second calculation to
   find the end of the sum. Exponents such as 2^k are calculated without `BigInt` if they fit.
