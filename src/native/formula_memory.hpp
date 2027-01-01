@@ -65,7 +65,8 @@ private:
     vector<BigInt> values;  // for k = 0, 1, ..., but not always up to n
 };
 
-// The terms of other sequences, such as in sum(k=1,n,A000040(k)). Once many were asked for, it calculates a list of them.
+// The terms of other sequences, such as in sum(k=1,n,A000040(k)). Once many were asked for, or the single ones took long
+// enough, it calculates a list of them.
 class OtherTerms {
 public:
     explicit OtherTerms(FindSequence find = find_native): find(std::move(find)) {}
@@ -79,9 +80,13 @@ public:
 private:
     static constexpr size_t MOST_REMEMBERED = 200000;  // of the terms in a map
     static constexpr ll MOST_NEAR = 1 << 20;           // of those in an array, 32 MB
+    static constexpr ll MOST_TRIED = 1 << 20;          // of those in a list that may not be worth it
+    static constexpr ll LEAST_WORK = 20000;            // of the single terms, before it tries one
     struct Terms {
         const NativeSequence *sequence = nullptr;
         ll asked = 0;
+        ll work = 0;                  // of the single terms since the last list
+        ll work_to_try = LEAST_WORK;  // when to try a list, even if it wasn't asked for many terms
         vector<Num> listed;  // from the offset on
         // Without a list: the terms from the offset on that were asked for, if they are close enough to each other for an
         // array, and the others
@@ -92,6 +97,7 @@ private:
         const Num *known(ll place) const;  // or a nullptr
     };
     Terms &terms_of(int id);
+    static bool make_list(Terms &terms, ll index, Limits &limits);  // returns whether it has this term now
 
     FindSequence find;
     unordered_map<int, Terms> terms;

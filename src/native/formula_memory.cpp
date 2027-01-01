@@ -3,6 +3,7 @@
 #include "native/formula_memory.hpp"
 
 #include <algorithm>
+#include <array>
 
 #include "native/triangle_formulas.hpp"
 #include "num/big_math.hpp"
@@ -171,6 +172,56 @@ bool OtherTerms::small_terms(int id, const ll *indices, size_t count, ll *result
     return true;
 }
 
+// Does a list up to this place take at most about this much work? It calculates two that are 16 and 8 times shorter, and
+// assumes that the work keeps growing like between them. That takes less than 1/5 of the work that is allowed.
+static bool list_takes_at_most(const NativeSequence &sequence, ll last, ll most, Limits &limits) {
+    array<double, 2> works;
+    for (int i = 0; i < 2; i++) {
+        const ll share = i ? 8 : 16, before = limits.work();
+        const WorkLimit limit(limits, most / share);  // no list takes less for each term if it is longer
+        try {
+            sequence.list(sequence.offset + last / share, limits);
+        }
+        catch (const OutOfWork &) {
+            return false;
+        }
+        works[i] = (double)max(1LL, limits.work() - before);
+    }
+    const double growth = max(2.0, works[1] / works[0]);
+    return works[1] * growth * growth * growth <= (double)most;
+}
+
+// A list of all terms is worth it once it was asked for many of them, or for a few if one alone takes as long. In other
+// cases, such as the terms from 5000 to 5200, nobody knows what the list takes, or how many terms follow. So each time
+// that the work of the single ones has doubled, it estimates that of the list, and only makes it if that is 1/4 of theirs.
+bool OtherTerms::make_list(Terms &terms, ll index, Limits &limits) {
+    const NativeSequence &sequence = *terms.sequence;
+    const ll place = index - sequence.offset;
+    const ll cap = sequence.largest ? min(*sequence.largest, sequence.list_up_to) : sequence.list_up_to;
+    if (!sequence.list || index > cap) return false;
+    const bool worth_it = sequence.slow_alone ? terms.asked > 2 : terms.asked > 8 && place / 32 <= terms.asked;
+    // Some lists reserve the memory for all terms before they count any work, so those can't be too long.
+    const bool worth_trying = !sequence.slow_alone && terms.work >= max(terms.work_to_try, place) && place <= MOST_TRIED;
+    if (!worth_it && !worth_trying) return false;
+    const ll last = min(cap, index + place / 2 + 10), allowed = terms.work / 4;
+    try {
+        if (!worth_it) {
+            terms.work_to_try = 2 * terms.work;
+            if (!list_takes_at_most(sequence, last - sequence.offset, allowed, limits)) return false;
+        }
+        const WorkLimit limit(limits, worth_it ? LLONG_MAX / 2 : allowed);  // the estimate can be too low
+        terms.listed = sequence.list(last, limits);
+        terms.work = 0;
+        terms.work_to_try = LEAST_WORK;
+        return place < (ll)terms.listed.size();
+    }
+    catch (const OutOfWork &) {}  // if it was the limit of an outer list, the next step stops too
+    catch (const EvalError &error) {
+        if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
+    }
+    return false;
+}
+
 Num OtherTerms::at(int id, ll index, Limits &limits) {
     Terms &terms = terms_of(id);
     const NativeSequence &sequence = *terms.sequence;
@@ -178,19 +229,10 @@ Num OtherTerms::at(int id, ll index, Limits &limits) {
     if (place < 0) throw EvalError(Failure::Internal, "it needs a term below the offset of another sequence");
     terms.asked++;
     if (const Num *known = terms.known(place)) return *known;
-    // A list of all terms is worth it once it was asked for many of them, or for a few if one alone takes as long.
-    const bool worth_it = sequence.slow_alone ? terms.asked > 2 : terms.asked > 8 && place / 32 <= terms.asked;
-    const ll cap = sequence.largest ? min(*sequence.largest, sequence.list_up_to) : sequence.list_up_to;
-    if (sequence.list && worth_it && index <= cap) {
-        try {
-            terms.listed = sequence.list(min(cap, index + place / 2 + 10), limits);
-            return terms.listed.at(place);
-        }
-        catch (const EvalError &error) {
-            if (error.kind != Failure::TooLarge) throw;  // maybe only the ones after it are too large
-        }
-    }
+    if (make_list(terms, index, limits)) return terms.listed[(size_t)place];
+    const ll before = limits.work();
     Num term = compute_native(sequence, index, limits);
+    terms.work += limits.work() - before;
     if (place < min(MOST_NEAR, 16 * terms.asked + 1000)) {
         if (place >= (ll)terms.near.size()) terms.near.resize((size_t)max(place + 1, min(MOST_NEAR, 2 * (ll)terms.near.size())));
         terms.near[(size_t)place] = term;
