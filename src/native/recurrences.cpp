@@ -190,7 +190,7 @@ static vector<Num> hofstadter_conway_list(ll n, Limits &limits) {
 // there are equal mod p^f already. The Chinese remainder theorem gives a(n).
 static vector<Num> congruent_list(ll n, Limits &limits) {
     vector<Num> a{0, 1, 2};  // a[0] isn't used
-    const vector<ll> primes = primes_up_to(n, limits);
+    const Primes primes = primes_up_to(n, limits);
     for (ll i = 3; i <= n; i++) {
         Num x = 0, product = 1;  // x is right mod all q so far, and product is the product of these
         for (ll p : primes) {

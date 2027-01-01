@@ -190,7 +190,7 @@ static Num squarefree_pairs(const Num &n, Limits &limits) {
 // For each prime p <= n, the gcd has the smaller of the exponents of p in k! and in n! / k!.
 static Num factorial_gcd_sum(const Num &n, Limits &limits) {
     const ll m = n.small();
-    const vector<ll> primes = primes_up_to(m, limits);
+    const Primes primes = primes_up_to(m, limits);
     vector<ll> in_n(primes.size()), in_k(primes.size());  // the exponents in n! and in k!
     for (size_t i = 0; i < primes.size(); i++)
         for (ll q = m / primes[i]; q > 0; q /= primes[i]) in_n[i] += q;

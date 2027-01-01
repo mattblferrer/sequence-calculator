@@ -63,6 +63,7 @@ endforeach()
 
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
+  target_link_libraries(test_prime_tools Threads::Threads)
 endif()
 
 if(EMSCRIPTEN)
