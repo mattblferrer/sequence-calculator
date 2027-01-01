@@ -302,6 +302,13 @@ Measured again after P11.23 on a random sample of 5,741 native sequences. Most o
 - [ ] **P11.28** Constants with `zeta`, `L` and `stieltjes`: the Bernoulli numbers from one reciprocal of a power series, instead of the quadratic loop of `tangent_numbers` in `src/native/constants.cpp` — **Deep**
 - [ ] **P11.29** Power series: calculate modulo 8 primes at once with AVX2, and 4 with SIMD128, for the loops that still take one number at a time in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp` — **Deep**
 
+The full check. Making the rows of the tables again takes most of its time now, at least 11 hours for what was merged until 2027-01-01. The measurements are in [NOTES.md](../NOTES.md), under "What takes the time of the full check":
+
+- [ ] **P11.30** Keep the rows of the tables that a branch found: `finish.py` saves them in a file for the branch in `docs/to_finish/`, and `full_check.py` puts them into the tables, instead of running the steps again. `check_native` still compares every term. The steps that were merged without rows have to run once more, and several sessions can each do some of them. This changes how the full check works, so record it in [DECISIONS.md](DECISIONS.md) — **Standard**
+- [ ] **P11.31** Time new sequences for the ledger on all cores, in `families.py`. Do it before P11.14, which times all of them — **Light**
+- [ ] **P11.32** `fetch_bfiles.py`: remember the size and date of every b-file with the right checksum, and only read those again where one of them changed — **Light**
+- [ ] **P11.33** A faster memory allocator for `check_native`, such as jemalloc or mimalloc, if the computer has one. The build must not download it, and it must still work without one, also on Windows — **Standard**
+
 ## Later
 
 - [ ] Published terms for sequences that have no algorithm yet — **Standard**

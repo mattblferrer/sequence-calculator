@@ -234,6 +234,36 @@ P11.27 ran on the same sample, and every term still matched.
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
 - **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
 
+## What takes the time of the full check
+
+Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't the slowest part anymore.
+
+| Part | Time |
+|---|---|
+| The steps of the branches merged until then, which make rows of the tables | at least 11 hours: almost 6 for NS, 2 for TF, 1.5 for FF, over 1 for PT, and about half an hour each for PS and TR, as their pull requests say |
+| Timing up to 40,000 new sequences for the ledger | about 1 hour |
+| `check_native` | about 22 minutes for 100,840 sequences, estimated from 1,788 of them, and more for the new ones |
+| Checksums of the b-files | a few minutes |
+| The other tests | 2 minutes |
+
+- **The steps only repeat what `finish.py` did** (P11.30). It makes the rows of a branch, checks them, and undoes them. Saved
+  rows can go straight into the tables: as a test, 40,000 rows were taken out and put back in 0.7 seconds, and all files
+  were the same as before. These rows have 2.7 MB, or 0.8 MB compressed.
+- **Timing four sequences at once** (P11.31) takes 11 instead of 31 seconds for 300 of them. 298 get the same n, and in the
+  median, the times are 1% longer, with 80% of them between 1% shorter and 6% longer. That was different in the
+  measurements for P11.9, where two at once made most times 1.5 times as long, so compare them again on the computer that
+  times all of them. No script calculates with these times.
+- **Checksums** (P11.32): `fetch_bfiles.py` reads every b-file of a family again each time. That takes 42 seconds for SR and
+  67 for LR if the files aren't in memory yet, and 6 for SR if they are.
+- **The memory allocator** (P11.33): with jemalloc or mimalloc in place of the one of the system, `check_native` takes 5 to 6%
+  less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
+  new build.
+- **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
+  tables, and the full check starts many of them.
+- **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
+- **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
+  D26 say that all are checked.
+
 ## Power series modulo primes
 
 P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole
