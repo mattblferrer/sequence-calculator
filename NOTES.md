@@ -376,8 +376,9 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 
 ## Lists for compiled-in sequences
 
-P11.24 gave 23 compiled-in sequences a list of all terms, so that a range doesn't start again for every term. Six more that
-are calculated from them, such as A000146 and A006936, got faster too. The terms alone are calculated as before, so the tests compare two algorithms.
+P11.24 gave 23 compiled-in sequences a list of all terms, so that a range doesn't start again for every term. Six more
+that are calculated from them, such as A000146 and A006936, got faster too. The terms alone are calculated as before, so
+the tests compare two algorithms.
 
 | Sequences | How all terms come at once | 0..1000, before | After |
 |---|---|---|---|
