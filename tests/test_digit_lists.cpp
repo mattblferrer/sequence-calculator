@@ -221,6 +221,16 @@ void test_limits() {
         too_large = error.kind == Failure::TooLarge;
     }
     CHECK(too_large);
+    // or that would be too deep, or never end
+    for (const string expression : {"len(nest(x->[x],n,100000))", "value(flat(map(x->map(y->x,range(1,10^9)),[1,n])),2)", "sum(map(x->from(x),[1,n]))"}) {
+        bool failed = false;
+        try {
+            compute_native(make_row(expression), 3, no_limits);
+        } catch (const EvalError &) {
+            failed = true;
+        }
+        report(failed, expression + " fails", __FILE__, __LINE__);
+    }
     // What can't be read, or has no value
     for (const string expression : {"count(n", "nothing(n)", "x+n", "n+", "sum(n,", "[n"}) {
         bool refused = false;

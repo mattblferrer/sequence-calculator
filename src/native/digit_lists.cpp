@@ -69,8 +69,10 @@ public:
 };
 
 // Lists can take up the memory long before the work is too much, such as those of all subsets of subsets. So it counts the values
-// that exist, where a number with many digits is as many as its size. One value takes 56 bytes.
+// that exist, where a number with many digits is as many as its size. One value takes 64 bytes.
+// A list in a list in a list ... can't be too deep either, because the calls for it go as deep.
 constexpr ll MOST_VALUES = 5000000;
+constexpr int MOST_DEPTH = 1000;
 thread_local ll values_now = 0;
 
 shared_ptr<const Items> keep(Items &&list);
@@ -79,10 +81,11 @@ struct Value {
     Num number;
     shared_ptr<const Items> items;  // for a list
     shared_ptr<Stream> stream;      // can only be read once
+    int depth = 0;                  // 1 for a list of numbers, 2 for a list of those
 
     Value(Num number = 0): number(std::move(number)) {}
     Value(ll number): number(number) {}
-    Value(Items list): items(keep(std::move(list))) {}
+    Value(Items list);
     Value(shared_ptr<Stream> stream): stream(std::move(stream)) {}
     bool is_number() const { return !items && !stream; }
 };
@@ -105,6 +108,12 @@ shared_ptr<const Items> keep(Items &&list) {
     });
     values_now += size;
     return kept;
+}
+
+Value::Value(Items list) {
+    for (const Value &value : list) depth = max(depth, value.depth);
+    if (++depth > MOST_DEPTH) fail("lists in lists that are too deep");
+    items = keep(std::move(list));
 }
 
 int compare(const Num &x, const Num &y) { return x < y ? -1 : y < x ? 1 : 0; }
@@ -409,6 +418,7 @@ private:
             for (Value item; value.stream->next(item);) {
                 limits.tick(4);
                 all.push_back(item);
+                check_memory((ll)all.size());
             }
             return all;
         }
@@ -424,6 +434,7 @@ private:
     }
     void collect(const Value &value, vector<Num> &found) {
         limits.tick();
+        if (value.stream) fail("a list without an end in another one");
         if (value.is_number()) found.push_back(value.number);
         else
             for (const Value &item : *value.items) collect(item, found);
