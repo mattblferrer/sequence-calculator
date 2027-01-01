@@ -91,7 +91,7 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   | 13 | 12 forms that aren't positive everywhere, such as x^2 + 12xy - y^2, and A214360 with a modulus above 10^8 |
   | 4 | Indices of primes in A000219 and others, where the known terms go further than the other sequence does |
 
-- **More forms, and the programs of entries (P9.6.6): 7,230 of the 16,336 without C++ code.** That is 2,534 more searches for
+- **More forms, and the programs of entries (P9.6.6): 7,234 of the 16,336 without C++ code.** That is 2,538 more searches for
   entries whose names `oeis_primes.py` can't read, and 79 more from the other readers, because more sequences are native now.
   About 800 come from names, and 1,700 from programs.
   - **`scripts/prime_forms.py` reads more names:** multifactorials such as `k!4`, repunits, `prime(k)`, Fibonacci and Lucas
@@ -102,7 +102,7 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   - **New in the language of `prime_table.cpp`:** the sources `grid` (formulas in several variables, in `grid_values.cpp`),
     `numbers <k>` and `different`, and the conditions `grid`, `nogrid` and `represented`. The latter is for quadratic forms that
     also have negative values, such as x^2 + 9xy - y^2, and reduces them to a cycle as Gauss did.
-  - **68 of the 2,534 are Unproven,** see P9.6.5, and 1,443 have a smaller largest n.
+  - **68 of the 2,538 are Unproven,** see P9.6.5, and 1,446 have a smaller largest n.
   - **About 700 searches were compared with their names by hand:** those with at most 45 known terms, except 73 simple ones
     with multifactorials, repunits or concatenations, and a part of the others, such as those with a number in the search that
     isn't in the name. All of the searches give every known term.
@@ -113,17 +113,18 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   | How many | Why |
   |---|---|
   | 656 | Too much work up to the last published term |
-  | 370 | The search gives other terms. Most names or programs have a condition that isn't read |
+  | 366 | The search gives other terms. Most names or programs have a condition that isn't read |
   | 230 | The formula fails for some number, such as one with a divisor of 0, or that needs a term below another offset |
 
   Some of these are wrong only late, and were calculated again with another program:
 
   | Sequence | Why |
   |---|---|
-  | A087870 | The b-file misses 855821 = 925^2 + 14^2 after n = 8437, and 1,642 later primes |
-  | A144255 | The b-file misses 1181709377 = 34376^2 + 1 = 27073 * 43649 after n = 8667, and 9 later ones |
-  | A225625, A225626 | From n = 3207 on, the b-files take floor(log(p)) as 16 for p = 8816959 and others where log(p) is below 16 |
   | A153636 | The b-file has primes twice if they have two such forms, such as 206411 |
   | A175075 | Its program has a loop that isn't read |
 
-  The first four could go into `tools/wrong_bfiles.csv`, if the developer decides that their b-files are wrong (D24).
+- **The b-files of A087870, A144255, A225625 and A225626 are wrong (D41),** so they are in `tools/wrong_bfiles.csv`, and the
+  sequences are native:
+  - A087870 misses 855821 = 925^2 + 14^2 after n = 8437, and many later primes.
+  - A144255 misses 1181709377 = 34376^2 + 1 = 27073 * 43649 after n = 8667, and 9 later ones.
+  - A225625 and A225626 take floor(log(p)) as 16 from n = 3207 on, for p = 8816959 and others where log(p) is below 16.
