@@ -10,6 +10,8 @@
 //     |T(n-1,k)+T(n-1,k-1)|k=0?1|k=n?1         with other values under conditions, which the entry states too
 //     [x^n]x^N/(1-x)^(N+1)                     a power series. Its conditions can also have power series after the ?
 //     [x^n*y^k]1/(1-x-x*y)                     one in two variables
+//     rows 0 0 n|b(n,i)=...;b(n,k)             a program, see programs.hpp. The ends of the rows can be programs too. If there is a
+//                                              short formula for them, the answer has that
 // Of these conditions, it only takes those that are needed, and that hold for all known terms. Up to MOST_GIVEN entries at
 // the start may be different, because recurrences often begin later. They are part of the answer.
 //
@@ -17,8 +19,8 @@
 //     A007318<tab>fits<tab>rows 0 0 n<tab>0<tab>binomial(n,k)     the layout with the largest index, how many terms come
 //                                                                 first, and the formula
 //     A000001<tab>none<tab>the reason
-// A formula without earlier entries comes before a power series, and that before a recurrence, unless the later one gets
-// further. Among equal ones, it takes the one with the least work.
+// A formula without earlier entries comes before a power series, that before a recurrence, and a program is the last, unless
+// the later one gets further. Among equal ones, it takes the one with the least work.
 //
 // usage: fit_triangle --tables DIR < suggestions      the other sequences in the formulas can also be in DIR/tables
 //        fit_triangle --layouts DIR                   prints the A-number, the offset and the layout of all native sequences.
@@ -39,6 +41,8 @@
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
 static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7, WORK_FOR_PAIRS = 6e8;
+// Less for programs: there are thousands, and each of these steps takes longer
+static constexpr double PROGRAM_AT_LARGEST = 2e7, PROGRAM_FOR_KNOWN_TERMS = 5e8;
 static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
@@ -144,7 +148,7 @@ struct Sequence {
     string answer;
 };
 
-enum class Kind { Formula, Series, Recurrence };
+enum class Kind { Formula, Series, Recurrence, Program };
 
 struct Candidate {
     string layout, formula;
@@ -251,7 +255,8 @@ static optional<Candidate> compare(const Sequence &sequence, const string &layou
         all = "if(" + borders[j].text + "," + all + ")";
         recurrence |= values[j].has_entries();
     }
-    return Candidate{layout_text, all, before, recurrence ? Kind::Recurrence : Kind::Formula, (double)limits.work()};
+    const Kind kind = formula.is_program() ? Kind::Program : recurrence ? Kind::Recurrence : Kind::Formula;
+    return Candidate{layout_text, all, before, kind, (double)limits.work()};
 }
 
 // The coefficients of a power series, to compare the start of a sequence with many layouts. They are only calculated modulo
@@ -659,6 +664,42 @@ static vector<Suggestion> with_own_layouts(const Sequence &sequence, const strin
     return found;
 }
 
+// The layout with short formulas where the ends of the rows are programs, which calculate a whole row to know its length. It
+// stays as it is if there are none for the rows with the known terms and a few more.
+static string with_short_ends(const string &layout_text, size_t known_terms) {
+    static constexpr size_t FEWEST_ROWS = 7, MORE_ROWS = 4, MOST_ROWS = 64, ROWS_FOR_ROOTS = 32;
+    vector<string> parts = split(layout_text, ' ');
+    if (parts.size() != 4 || parts[0] != "rows") return layout_text;
+    const ll first_row = stoll(parts[1]);
+    try {
+        limited(WORK_TO_COMPARE, [&](Limits &limits) {
+            Layout layout(layout_text, find_other());
+            size_t rows = 0;
+            while (rows < MOST_ROWS && (size_t)layout.row((ll)rows, limits).start < known_terms) rows++;
+            rows = max(rows + MORE_ROWS, FEWEST_ROWS);
+            for (size_t i = 2; i < parts.size(); i++) {
+                if (!Program::is_one(parts[i])) continue;
+                const EntryFormula end(parts[i], find_other());
+                vector<ll> values;
+                const auto fill = [&](size_t count) {
+                    while (values.size() < count) values.push_back(end.at(first_row + (ll)values.size(), 0, limits).small());
+                };
+                fill(rows);
+                auto found = ends_as_formula(values, first_row);
+                if (!found && rows < ROWS_FOR_ROOTS) {  // roots of n grow slowly
+                    fill(ROWS_FOR_ROOTS);
+                    found = ends_as_formula(values, first_row);
+                }
+                if (found) parts[i] = *found;
+            }
+            return true;
+        });
+    }
+    catch (const exception &) {  // too much work, or no numbers
+    }
+    return parts[0] + " " + parts[1] + " " + parts[2] + " " + parts[3];
+}
+
 static NativeSequence sequence_of(const Candidate &candidate, ll offset, const vector<Num> &first) {
     if (known_sequences) return known_sequences->triangle(candidate.layout, candidate.formula, offset, first);
     return triangle_sequence(candidate.layout, candidate.formula, offset, first);
@@ -669,7 +710,7 @@ static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
     const vector<Num> &terms = sequence.terms;
     const vector<Num> first(terms.begin(), terms.begin() + candidate.before);
     const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
-    return limited(WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
+    return limited(candidate.kind == Kind::Program ? PROGRAM_FOR_KNOWN_TERMS : WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
         if (formula.list) return formula.list(sequence.offset + (ll)terms.size() - 1, limits) == terms;
         const ComputeOne several = compute_several(formula);
         for (size_t i = 0; i < terms.size(); i++)
@@ -680,13 +721,13 @@ static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
 
 // The work for the middle of the row before this index, or for more places: this index, and three in that row. Nothing if
 // it is too much.
-static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n, bool more_places) {
+static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n, bool more_places, double most_work) {
     try {
         double most = 0;
         vector<ll> places;
         if (more_places || formula.slow_alone) places.push_back(n);
         if (!formula.slow_alone) {  // a recurrence has to calculate all of them anyway
-            limited(WORK_AT_LARGEST, [&](Limits &limits) {
+            limited(most_work, [&](Limits &limits) {
                 Layout layout(layout_text, find_other());
                 const ll index = n - formula.offset, start = index - layout.locate(index, limits).position;
                 // the row before it, or what is there of it
@@ -696,7 +737,7 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
         }
         for (const ll place : places) {
             if (place < formula.offset) continue;
-            most = max(most, limited(WORK_AT_LARGEST, [&](Limits &limits) {
+            most = max(most, limited(most_work, [&](Limits &limits) {
                 formula.compute(Num(place), limits);
                 return (double)limits.work();
             }));
@@ -710,12 +751,12 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
 
 // A number such as 100, 150, 200, 300, 500, 700, 1000: the largest index that doesn't take too much work, but at least the
 // last known one. 0 if even 10^18 is quick.
-static ll find_largest(const NativeSequence &formula, const string &layout, ll known) {
+static ll find_largest(const NativeSequence &formula, const string &layout, ll known, double most_work) {
     vector<ll> practical;
     // the search only looks at the middle of a row, so that it is quick. Is it right for the other places too?
     const auto confirmed = [&] {
         for (; !practical.empty(); practical.pop_back())
-            if (formula.slow_alone || work_at(formula, layout, practical.back(), true)) return practical.back();
+            if (formula.slow_alone || work_at(formula, layout, practical.back(), true, most_work)) return practical.back();
         return known;
     };
     double before = 0, latest = 0;  // the work for the last two
@@ -725,15 +766,15 @@ static ll find_largest(const NativeSequence &formula, const string &layout, ll k
             if (n >= HUGE_ROWS) break;
             if (n <= known) continue;
             // if the work grows as it did, the next one would be too much
-            if (before > 0 && latest * latest / before > 2 * WORK_AT_LARGEST) return confirmed();
-            const optional<double> work = work_at(formula, layout, n, false);
+            if (before > 0 && latest * latest / before > 2 * most_work) return confirmed();
+            const optional<double> work = work_at(formula, layout, n, false, most_work);
             if (!work) return confirmed();
             before = latest;
             latest = *work;
             practical.push_back(n);
         }
     }
-    return formula.slow_alone || work_at(formula, layout, practical.back(), true) ? 0 : confirmed();
+    return formula.slow_alone || work_at(formula, layout, practical.back(), true, most_work) ? 0 : confirmed();
 }
 
 static string answer_for(const Sequence &sequence, bool quick) {
@@ -745,7 +786,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
     vector<Suggestion> suggestions = sequence.suggestions;
     RowsOfTexts shared;
     for (size_t at = 0; at < suggestions.size(); at++) {
-        const Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
+        Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
         optional<EntryFormula> formula;
         unique_ptr<Coefficients> series;
         try {
@@ -756,6 +797,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
             continue;
         }
         readable = true;
+        if (Program::is_one(suggestion.layout)) suggestion.layout = with_short_ends(suggestion.layout, sequence.terms.size());
         const vector<Border> borders = series ? vector<Border>{} : read_borders(suggestion.borders);
         vector<SeriesBorder> series_borders = series ? read_series_borders(suggestion.borders, shared) : vector<SeriesBorder>{};
         const size_t before = candidates.size();
@@ -771,6 +813,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
             }
             catch (const EvalError &error) {
                 if (error.kind == Failure::Time) reason = "too much work";
+                if (error.kind == Failure::Time && formula && formula->is_program()) break;  // the other layouts need the same values
             }
             catch (const exception &) {  // a layout that makes no sense here
             }
@@ -802,7 +845,8 @@ static string answer_for(const Sequence &sequence, bool quick) {
             const vector<Num> first(sequence.terms.begin(), sequence.terms.begin() + candidate.before);
             const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
             const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
-            const ll largest = quick ? last : find_largest(formula, candidate.layout, last);
+            const double most_work = candidate.kind == Kind::Program ? PROGRAM_AT_LARGEST : WORK_AT_LARGEST;
+            const ll largest = quick ? last : find_largest(formula, candidate.layout, last, most_work);
             had.insert(candidate.kind);
             const ll reach = largest ? largest : HUGE_ROWS;
             if (reach <= furthest) continue;

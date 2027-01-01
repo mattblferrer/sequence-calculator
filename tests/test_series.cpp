@@ -7,6 +7,7 @@
 #include <numeric>
 
 #include "check.hpp"
+#include "native/bernoulli_numbers.hpp"
 #include "native/generating_functions.hpp"
 #include "native/online_series.hpp"
 #include "num/big_math.hpp"
@@ -484,6 +485,51 @@ static void test_other_definitions() {
 
 // ---- large n, by a second method ----
 
+// The tangent or secant numbers by the method of Brent and Harvey, "Fast computation of Bernoulli, tangent and secant
+// numbers", 2011, algorithms 3 and 4. It is exact and only multiplies by small factors.
+static vector<BigInt> tangents_step_by_step(ll count) {
+    vector<BigInt> t{1};
+    for (ll k = 1; k < count; k++) t.push_back(t.back() * k);
+    for (ll k = 1; k < count; k++)
+        for (ll j = k; j < count; j++) t[j] = t[j - 1] * (j - k) + t[j] * (j - k + 2);
+    return t;
+}
+static vector<BigInt> secants_step_by_step(ll count) {
+    vector<BigInt> s{1};
+    for (ll k = 1; k < count; k++) s.push_back(s.back() * k);
+    for (ll k = 1; k < count; k++)
+        for (ll j = k + 1; j < count; j++) s[j] = s[j - 1] * (j - k) + s[j] * (j - k + 1);
+    return s;
+}
+
+static void test_bernoulli_numbers() {
+    Limits limits;
+    const ll most = 601;
+    const vector<BigInt> tangents = tangents_step_by_step(most), secants = secants_step_by_step(most);
+    for (ll count : {1LL, 2LL, 3LL, 4LL, 17LL, 130LL, most}) {
+        CHECK(tangent_numbers(count, limits) == vector<BigInt>(tangents.begin(), tangents.begin() + count));
+        CHECK(secant_numbers(count, limits) == vector<BigInt>(secants.begin(), secants.begin() + count));
+        // |B(2k)| = 2k T(k) / (4^k (4^k - 1)), in lowest terms
+        const ll last = count - 1;
+        const EvenBernoulliNumbers even = even_bernoulli_numbers(last, limits);
+        CHECK_EQUAL((ll)even.numerators.size(), last + 1);
+        CHECK_EQUAL((ll)even.denominators.size(), last + 1);
+        CHECK(even.numerators[0] == BigInt(1) && product_of(even.denominators[0], limits) == BigInt(1));
+        for (ll k = 1; k <= last; k++) {
+            const BigInt power = big_pow(4, k, limits), bottom = product_of(even.denominators[k], limits);
+            const BigInt expected = tangents[k - 1] * (2 * k) * bottom, top = even.numerators[k] * (k % 2 ? 1 : -1);
+            CHECK(top * power * (power - BigInt(1)) == expected);
+            CHECK(big_gcd(top, bottom, limits) == BigInt(1));
+        }
+    }
+    const vector<BigInt> even = even_bernoulli_numbers(200, limits).numerators;
+    vector<Num> numerators{1, -1}, up_down;
+    for (ll n = 2; n <= 400; n++) numerators.push_back(n % 2 ? BigInt(0) : even[n / 2]);
+    for (ll n = 0; n <= 400; n++) up_down.push_back(n % 2 ? tangents[n / 2] : secants[n / 2]);
+    compare(27641, numerators);
+    compare(111, up_down);
+}
+
 static void test_large() {
     Limits limits;
     // a(n) from a(n - 1) and a(n - 2), which follows from a differential equation for the generating function
@@ -504,13 +550,13 @@ static void test_large() {
     compare_one(1340, big, recurrence(big, 2, 8, [](ll n) { return pair(1 - n, n + 3); }));
 
     // (1 + tan x) / (1 - tan x) = sec 2x + tan 2x, cos x / (cos x - sin x) is half of that plus 1/2, and
-    // cos(x)^2 / cos 2x = (1 + sec 2x) / 2. The up/down and tangent numbers have an algorithm of their own.
-    const Num up_down = compute_native(*find_native(111), 1200, limits);
+    // cos(x)^2 / cos 2x = (1 + sec 2x) / 2.
+    const Num up_down = secants_step_by_step(601).back();
     compare_one(831, 1200, up_down * big_pow(2, 1200, limits));
     compare_one(828, 1200, up_down * big_pow(2, 1199, limits));
     compare_one(819, 600, up_down * big_pow(2, 1199, limits));
     compare_one(816, 600, up_down * big_pow(2, 1199, limits));
-    const Num tangent = compute_native(*find_native(182), 501, limits);  // a(n) = (-1)^n n T(n) / 4^(n - 1)
+    const Num tangent = tangents_step_by_step(501).back();  // a(n) = (-1)^n n T(n) / 4^(n - 1)
     compare_one(1469, 501, -(tangent * 501 / big_pow(4, 500, limits)));
 
     // These powers of eta are Hecke eigenforms, if x^n stands for q^(dn + 1): b(pq) = b(p) b(q) for primes p and q
@@ -1487,7 +1533,8 @@ static void test_more_functions() {
 int main(int argc, char **argv) {
     const vector<void (*)()> parts{test_method, test_exponential, test_ordinary, test_polynomials, test_other_definitions,
                                    test_large, test_equations, test_more_functions,
-                                   test_terms_in_higher_powers, test_running_numbers, test_moving_products};
+                                   test_terms_in_higher_powers, test_running_numbers, test_moving_products,
+                                   test_bernoulli_numbers};
     for (int i = 0; i < (int)parts.size(); i++)
         if (argc < 2 || stoi(argv[1]) == i) parts[i]();
     return test_result();

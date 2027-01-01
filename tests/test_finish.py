@@ -12,6 +12,7 @@ import families  # noqa: E402
 import finish  # noqa: E402
 import prod  # noqa: E402
 import ready  # noqa: E402
+import recurrences  # noqa: E402
 import titles  # noqa: E402
 
 HEADER = "sequence,status,note\n"
@@ -86,6 +87,10 @@ def test_ready(repo):
     repo.save({"scripts/a.py": "1\n"})  # the steps could use it
     assert repo.left("steps") == [UNCHECKED]
     repo.quick_check("steps")
+    repo.save({"docs/to_finish/steps.csv": "A000001\n"})  # nobody can change the saved rows after the check
+    assert repo.left("steps") == [UNCHECKED]
+    repo.quick_check("steps")
+    assert repo.left("steps") == []
 
     for branch in ("code", "other-code"):  # in the same file, but without a conflict
         repo.git("switch", "--quiet", branch)
@@ -234,6 +239,147 @@ def test_checked_compiled(repo):
     assert finish.checked_compiled("main", repo.folder) == {"A000001", "A000002"}
 
 
+@in_repository
+def test_order_of_merges(repo):
+    def merge(branch, files):
+        repo.git("switch", "--quiet", "--create", branch)
+        for file, text in files.items():  # in several commits, like finish.py
+            repo.save({f"docs/to_finish/{file}": text})
+        repo.git("switch", "--quiet", "main")
+        repo.git("merge", "--quiet", "--no-ff", "--no-edit", branch)
+
+    def order():
+        return finish.merged_branches("main", repo.folder)
+
+    assert order() == []
+    merge("zeros", {"zeros.txt": "1\n", "zeros.json": "{}\n"})
+    merge("ones", {"ones.txt": "1\n", "ones.csv": "1\n", "ones.json": "{}\n"})
+    merge("code", {"code.json": "{}\n"})
+    assert order() == ["zeros", "ones", "code"]
+    # rows that were saved later don't change the order. One without a record comes last
+    merge("save-zeros", {"zeros.csv": "1\n", "by-hand.txt": "1\n", "save-zeros.json": "{}\n"})
+    assert order() == ["zeros", "ones", "code", "save-zeros", "by-hand"]
+    # after a full check, the same name can come again
+    repo.git("rm", "--quiet", "-r", "docs/to_finish")
+    repo.git("commit", "--quiet", "-m", "full check")
+    assert order() == []
+    merge("twos", {"twos.json": "{}\n"})
+    merge("zeros-2", {"zeros.json": "{}\n"})
+    assert order() == ["twos", "zeros"]
+
+
+def table_texts(folder):
+    return {path.name: path.read_text(encoding="utf-8") for path in folder.glob("*.csv")}
+
+
+def rows_in(folder):
+    return {sequence: rows for text in table_texts(folder).values() for sequence, rows in finish.read_rows(text).items()}
+
+
+def test_saved_rows():
+    def line(id, formula):
+        return id, recurrences.csv_line([f"A{id:06}", 0, "formula", "proven", "", "", formula])
+
+    def write(folder, *lines):
+        recurrences.write_table(folder, [line(*one) for one in lines], stays=lambda row: False)
+
+    with tempfile.TemporaryDirectory() as name:
+        before, after = Path(name) / "before", Path(name) / "after"
+        # the same, changed, gone with its whole file, and new with a new file
+        write(before, (1, "n"), (2, "n+1"), (3, "n"), (1500, "n^2"))
+        write(after, (1, "n"), (2, 'max(n,"a")\nb'), (4, "n,2"), (2500, "n^3"))
+        text = finish.changed_rows(rows_in(before), rows_in(after))
+        assert [row[0] for row in finish.read_rows(text).values() for row in row] \
+            == ["A000002", "A000003", "A000004", "A001500", "A002500"]
+        finish.put_rows(text, before)
+        assert table_texts(before) == table_texts(after) and len(table_texts(after)) == 2
+        finish.put_rows(text, before)  # again changes nothing
+        assert table_texts(before) == table_texts(after)
+        # nothing changed
+        nothing = finish.changed_rows(rows_in(after), rows_in(after))
+        finish.put_rows(nothing, before)
+        assert table_texts(before) == table_texts(after)
+        # the tables have other columns by now
+        for bad in ("", text.replace("first_terms", "terms", 1)):
+            try:
+                finish.put_rows(bad, before)
+            except SystemExit:
+                continue
+            raise AssertionError(bad)
+
+
+def with_fakes(fakes, test):
+    """Calls the test while these functions of finish.py are replaced."""
+    real = {name: getattr(finish, name) for name in fakes}
+    try:
+        for name, fake in fakes.items():
+            setattr(finish, name, fake)
+        test()
+    finally:
+        for name, function in real.items():
+            setattr(finish, name, function)
+
+
+def test_running_steps():
+    """Which steps run, and with which rows in the tables. The scripts are replaced by what they would write."""
+    with tempfile.TemporaryDirectory() as name:
+        root, tables, ran = Path(name), {"A000001": [["A000001", "x"]]}, []
+        folder = root / finish.TO_FINISH
+        folder.mkdir(parents=True)
+        (root / "scripts").mkdir()
+        for script in ("formulas.py", "transforms.py", "families.py"):
+            (root / "scripts" / script).touch()
+        for branch, steps in (("a", "formulas.py FF\nfamilies.py move A000009 UN\n"), ("b", "formulas.py FF\n"),
+                              ("c", "transforms.py TF\n"), ("own", "transforms.py PW\n")):
+            (folder / f"{branch}.txt").write_text(steps)
+        (folder / "a.csv").write_text("A000002")
+
+        def run_script(script, *arguments):
+            ran.append((script, *arguments))
+            if script != finish.LEDGER_SCRIPT:
+                tables[f"A{len(tables) + 1:06}"] = [[script]]
+
+        def put_rows(text):
+            ran.append(text)
+            tables[text] = [[text, "saved"]]
+
+        def run(own):
+            ran.clear()
+            return finish.run_own_steps(own, "/clone")
+
+        def test():
+            # a new branch gets the saved rows of what was merged, but those aren't its own
+            texts, changed, new = run({"own"})
+            assert ran == ["A000002", ("families.py", "move", "A000009", "UN"), ("transforms.py", "PW")]
+            assert changed == new == {"A000003"} and texts == {"own": "A000003"}
+            # what was merged later doesn't matter, the same step runs once, and saved rows are made again
+            texts, changed, new = run({"a", "b"})
+            assert ran == [("formulas.py", "FF"), ("families.py", "move", "A000009", "UN")]
+            assert changed == {"A000004"} and new == set() and texts == {"a": "A000004", "b": ""}
+            assert run(set()) == ({}, set(), set()) and ran == []
+            # the full check
+            ran.clear()
+            done = {}
+            for branch in finish.merged_branches():
+                finish.run_steps(branch, "/clone", done)
+            assert ran == ["A000002", ("families.py", "move", "A000009", "UN"), ("formulas.py", "FF"),
+                           ("transforms.py", "TF")]
+
+        with_fakes({"ROOT": root, "script": run_script, "put_rows": put_rows, "table_rows": lambda: dict(tables),
+                    "merged_branches": lambda *_: ["a", "b", "c"],
+                    "changed_rows": lambda before, after: ",".join(sorted(finish.different(before, after)))}, test)
+
+
+def test_what_can_be_saved():
+    def can(status):
+        answers = []
+        with_fakes({"git": lambda *_: (0, status.strip())}, lambda: answers.append(finish.only_rows_changed()))
+        return answers[0]
+
+    assert can("") and can(" M web/data/tables/000.csv\n?? web/data/tables/400.csv\n M docs/ledger/ledger.csv\n")
+    assert not can(" M web/data/terms/000.txt\n") and not can(" M docs/families/UN.md\n M web/data/snapshot.json\n")
+
+
 def test_steps():
     text = "# all of MU\nfetch_bfiles.py {oeisdata} MU  # a comment\n\npack_site.py {native}/seqcalc\n"
     assert finish.read_steps(text, "/clone") == [("fetch_bfiles.py", ("/clone", "MU")),
@@ -333,7 +479,8 @@ def test_pull_requests(repo):
 
 if __name__ == "__main__":
     for test in (test_ready, test_ready_after_full_check, test_prod, test_merge, test_chosen_sequences,
-                 test_checked_compiled, test_steps, test_titles, test_titles_of_commits, test_attributions,
+                 test_checked_compiled, test_order_of_merges, test_saved_rows, test_running_steps,
+                 test_what_can_be_saved, test_steps, test_titles, test_titles_of_commits, test_attributions,
                  test_pull_requests):
         test()
     print("finish tests passed")

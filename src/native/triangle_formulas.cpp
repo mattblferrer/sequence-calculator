@@ -393,7 +393,7 @@ static vector<string> parts_of_if(const string &formula) {
 }
 
 optional<SeriesInPieces> SeriesInPieces::read(const string &formula) {
-    if (formula.find("[x^") == string::npos) return nullopt;
+    if (Program::is_one(formula) || formula.find("[x^") == string::npos) return nullopt;
     SeriesInPieces result;
     string left = formula;
     const auto add = [&](const string &condition, const string &text) {
@@ -553,7 +553,8 @@ static NativeSequence from_entries(const Layout &layout, const string &text, ll 
         sequence.slow_alone = true;
         return sequence;
     }
-    sequence.method += ", with exact fractions.";
+    if (formula.is_program()) sequence.method += ". Each function in it remembers its values.";
+    else sequence.method += ", with exact fractions.";
     if (formula.has_real_numbers())
         sequence.method += " Real numbers in it get a bound on their error, and more digits until the result is certain.";
     const auto one = [offset, first](const Num &n, Layout &places, const EntryFormula &entries, Limits &limits) {
