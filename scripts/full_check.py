@@ -5,8 +5,9 @@ usage: python scripts/full_check.py path/to/oeisdata
 It takes about an hour in a cloud session, and longer the first time, to download the b-files. Other pull requests can be
 merged while it runs: the next full check covers them. The steps are
   1. make the branch full-check-... from origin/main
-  2. build, and run the steps in docs/to_finish/ of all merged branches. It then empties that folder,
-     and moves the rows in docs/ai_use/ to docs/AI_USE.md
+  2. build, and go through docs/to_finish/ in the order of the merges: put the saved rows of each branch into the tables,
+     or run its steps if it has none, which can take hours. finish.py can save them before, see there. It then empties
+     that folder, and moves the rows in docs/ai_use/ to docs/AI_USE.md
   3. get the b-files, pack the site data, and run the tests
   4. run check_native on all native sequences, and record what passed in the ledger
   5. commit. It never pushes
@@ -66,11 +67,13 @@ def main():
         return print("Everything here already passed the full check.")
     print_merged()
     finish.build(oeisdata)
-    names = finish.run_steps([file for file in waiting if file.suffix == ".txt"], oeisdata)
+    done = {}
+    for name in finish.merged_branches("HEAD"):
+        finish.run_steps(name, oeisdata, done)
     for file in waiting:
         file.unlink()
     ai_use.collect()
-    commit("Run the steps of the merged branches", "\n".join(names))
+    commit("Run the steps of the merged branches", "\n".join(dict.fromkeys(name for name, _ in done)))
     full_check(oeisdata)
     if left := ready.whats_left():
         sys.exit("\nStill not finished: " + "; ".join(left))
