@@ -17,9 +17,12 @@ Those for which no formula fits then get the generating functions that oeis_tria
 columns or Riordan arrays. They come last because a formula is quicker. What is still left over gets those of
 oeis_triangle_pairs.py: generating functions in two variables, and polynomials given by a recurrence.
 
-At last come those that are made from others: formulas with the entries or terms of any other native sequence, and what
+After that come those that are made from others: formulas with the entries or terms of any other native sequence, and what
 oeis_triangle_relations.py reads, such as matrix products and mirror images. The others can be of this family too, so it
 writes the table and tries again until a round finds no more.
+
+Those that are left over then get the programs that oeis_programs.py reads: definitions in Maple and Mathematica with helper
+functions, such as b(n,i). Another round looks for those that are made from one of these.
 
 Output, split by thousands of A-numbers, in web/data/tables if no other folder is given. src/native/tables.cpp reads it:
   008.csv  sequence,offset,kind,status,coefficients,first_terms,formula
@@ -37,6 +40,7 @@ from collections import Counter
 from pathlib import Path
 
 import families
+import oeis_programs
 import oeis_triangle_pairs
 import oeis_triangle_relations
 import oeis_triangle_series
@@ -113,8 +117,8 @@ def row(id, offset, terms, answer):
     return id, csv_line([f"A{id:06}", offset, "triangle", "", layout, " ".join(map(str, terms[:int(before)])), formula])
 
 
-def rows_from_series(reader, tool, entries, done, left_out, quick):
-    """The same as rows_for with the generating functions that a module reads, for the entries that aren't done"""
+def rows_from_series(reader, tool, entries, done, left_out, quick, folder=None):
+    """The same as rows_for with the generating functions or programs that a module reads, for the entries that aren't done"""
     lines, questions, left_out = [], [], dict(left_out)
     for id, text in entries:
         if id in done:
@@ -122,7 +126,7 @@ def rows_from_series(reader, tool, entries, done, left_out, quick):
         layouts, found = reader.suggestions(text)
         if found:
             questions.append((id, *known_terms(id, text, ALL_TERMS), layouts, found))
-    for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick), strict=True):
+    for (id, offset, terms, _, _), answer in zip(questions, fit(tool, questions, quick, folder), strict=True):
         if isinstance(answer, str):
             left_out[id] = answer
             continue
@@ -149,13 +153,22 @@ def suggestions_from_others(id, text, others, known, mentioned):
     return layouts, list(dict.fromkeys(relations + found))
 
 
-def rows_from_others(tool, output, entries, lines, left_out, quick=False):
+def rows_from_others(tool, output, entries, lines, left_out, quick=False, new=None):
     """Adds the lines of those that are made from others, also to the tables in the output folder. What other entries say
-    about them is only known from the same entries."""
+    about them is only known from the same entries. new: only tries those that have something to do with these"""
     lines, left_out, tried = list(lines), dict(left_out), {}
     mentions = oeis_triangle_relations.mentions(entries)
     ids = {id for id, _ in entries}
-    waiting = left = [(id, text) for id, text in entries if id in left_out]
+    left = [(id, text) for id, text in entries if id in left_out]
+
+    def about(found):
+        """Those left over that mention one of these, or that one of these says something about"""
+        mentioned = {other for id in found for other, _ in mentions.get(id, [])}
+        mentioned |= {id for id, said in mentions.items() if any(other in found for other, _ in said)}
+        names = {f"A{id:06}" for id in found}
+        return [(id, text) for id, text in left if id in mentioned or names & set(re.findall(r"A\d{6}", text))]
+
+    waiting = left if new is None else about(new)
     while waiting:
         others, questions = native_layouts(tool, output.parent), []
         known = {f"A{id:06}": [] for id, (_, layout) in others.items() if layout} | oeis_triangles.BUILT_IN
@@ -178,12 +191,19 @@ def rows_from_others(tool, output, entries, lines, left_out, quick=False):
         lines += found.values()
         write_table(output, sorted(lines), stays=lambda row: int(row["sequence"][1:]) not in ids)
         print(f"{len(found):,} made from others", flush=True)
-        about = {other for id in found for other, _ in mentions.get(id, [])}  # those that say something about a new one
-        about |= {id for id, said in mentions.items() if any(other in found for other, _ in said)}
-        names = {f"A{id:06}" for id in found}
         left = [(id, text) for id, text in left if id not in found]
-        waiting = [(id, text) for id, text in left if id in about or names & set(re.findall(r"A\d{6}", text))]
+        waiting = about(found)
     return sorted(lines), left_out
+
+
+def rows_from_programs(tool, output, entries, lines, left_out, quick=False):
+    """Adds the lines of those with programs, and then of those that are made from them"""
+    ids = {id for id, _ in entries}
+    more, left_out = rows_from_series(oeis_programs, tool, entries, {id for id, _ in lines}, left_out, quick, output.parent)
+    lines = sorted([*lines, *more])
+    write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
+    print(f"{len(more):,} from programs", flush=True)
+    return rows_from_others(tool, output, entries, lines, left_out, quick, {id for id, _ in more}) if more else (lines, left_out)
 
 
 def main():
@@ -213,6 +233,7 @@ def main():
         shutil.copytree(OUTPUT, output, dirs_exist_ok=True)
     write_table(output, lines, stays=lambda row: int(row["sequence"][1:]) not in ids)
     lines, left_out = rows_from_others(tool, output, entries, lines, left_out)
+    lines, left_out = rows_from_programs(tool, output, entries, lines, left_out)
     print(f"{len(lines):,} of {len(ids):,} sequences, {sum(len(line) for _, line in lines):,} bytes")
     if chosen != "TR":
         print("check them with: check_native --only " + ",".join(f"A{id:06}" for id, _ in lines))

@@ -10,6 +10,8 @@
 //     |T(n-1,k)+T(n-1,k-1)|k=0?1|k=n?1         with other values under conditions, which the entry states too
 //     [x^n]x^N/(1-x)^(N+1)                     a power series. Its conditions can also have power series after the ?
 //     [x^n*y^k]1/(1-x-x*y)                     one in two variables
+//     rows 0 0 n|b(n,i)=...;b(n,k)             a program, see programs.hpp. The ends of the rows can be programs too. If there is a
+//                                              short formula for them, the answer has that
 // Of these conditions, it only takes those that are needed, and that hold for all known terms. Up to MOST_GIVEN entries at
 // the start may be different, because recurrences often begin later. They are part of the answer.
 //
@@ -17,8 +19,8 @@
 //     A007318<tab>fits<tab>rows 0 0 n<tab>0<tab>binomial(n,k)     the layout with the largest index, how many terms come
 //                                                                 first, and the formula
 //     A000001<tab>none<tab>the reason
-// A formula without earlier entries comes before a power series, and that before a recurrence, unless the later one gets
-// further. Among equal ones, it takes the one with the least work.
+// A formula without earlier entries comes before a power series, that before a recurrence, and a program is the last, unless
+// the later one gets further. Among equal ones, it takes the one with the least work.
 //
 // usage: fit_triangle --tables DIR < suggestions      the other sequences in the formulas can also be in DIR/tables
 //        fit_triangle --layouts DIR                   prints the A-number, the offset and the layout of all native sequences.
@@ -144,7 +146,7 @@ struct Sequence {
     string answer;
 };
 
-enum class Kind { Formula, Series, Recurrence };
+enum class Kind { Formula, Series, Recurrence, Program };
 
 struct Candidate {
     string layout, formula;
@@ -251,7 +253,8 @@ static optional<Candidate> compare(const Sequence &sequence, const string &layou
         all = "if(" + borders[j].text + "," + all + ")";
         recurrence |= values[j].has_entries();
     }
-    return Candidate{layout_text, all, before, recurrence ? Kind::Recurrence : Kind::Formula, (double)limits.work()};
+    const Kind kind = formula.is_program() ? Kind::Program : recurrence ? Kind::Recurrence : Kind::Formula;
+    return Candidate{layout_text, all, before, kind, (double)limits.work()};
 }
 
 // The coefficients of a power series, to compare the start of a sequence with many layouts. They are only calculated modulo
@@ -659,6 +662,42 @@ static vector<Suggestion> with_own_layouts(const Sequence &sequence, const strin
     return found;
 }
 
+// The layout with short formulas where the ends of the rows are programs, which calculate a whole row to know its length. It
+// stays as it is if there are none for the rows with the known terms and a few more.
+static string with_short_ends(const string &layout_text, size_t known_terms) {
+    static constexpr size_t FEWEST_ROWS = 7, MORE_ROWS = 4, MOST_ROWS = 64, ROWS_FOR_ROOTS = 32;
+    vector<string> parts = split(layout_text, ' ');
+    if (parts.size() != 4 || parts[0] != "rows") return layout_text;
+    const ll first_row = stoll(parts[1]);
+    try {
+        limited(WORK_TO_COMPARE, [&](Limits &limits) {
+            Layout layout(layout_text, find_other());
+            size_t rows = 0;
+            while (rows < MOST_ROWS && (size_t)layout.row((ll)rows, limits).start < known_terms) rows++;
+            rows = max(rows + MORE_ROWS, FEWEST_ROWS);
+            for (size_t i = 2; i < parts.size(); i++) {
+                if (!Program::is_one(parts[i])) continue;
+                const EntryFormula end(parts[i], find_other());
+                vector<ll> values;
+                const auto fill = [&](size_t count) {
+                    while (values.size() < count) values.push_back(end.at(first_row + (ll)values.size(), 0, limits).small());
+                };
+                fill(rows);
+                auto found = ends_as_formula(values, first_row);
+                if (!found && rows < ROWS_FOR_ROOTS) {  // roots of n grow slowly
+                    fill(ROWS_FOR_ROOTS);
+                    found = ends_as_formula(values, first_row);
+                }
+                if (found) parts[i] = *found;
+            }
+            return true;
+        });
+    }
+    catch (const exception &) {  // too much work, or no numbers
+    }
+    return parts[0] + " " + parts[1] + " " + parts[2] + " " + parts[3];
+}
+
 static NativeSequence sequence_of(const Candidate &candidate, ll offset, const vector<Num> &first) {
     if (known_sequences) return known_sequences->triangle(candidate.layout, candidate.formula, offset, first);
     return triangle_sequence(candidate.layout, candidate.formula, offset, first);
@@ -745,7 +784,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
     vector<Suggestion> suggestions = sequence.suggestions;
     RowsOfTexts shared;
     for (size_t at = 0; at < suggestions.size(); at++) {
-        const Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
+        Suggestion suggestion = suggestions[at];  // a copy, because there can be more of them during this
         optional<EntryFormula> formula;
         unique_ptr<Coefficients> series;
         try {
@@ -756,6 +795,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
             continue;
         }
         readable = true;
+        if (Program::is_one(suggestion.layout)) suggestion.layout = with_short_ends(suggestion.layout, sequence.terms.size());
         const vector<Border> borders = series ? vector<Border>{} : read_borders(suggestion.borders);
         vector<SeriesBorder> series_borders = series ? read_series_borders(suggestion.borders, shared) : vector<SeriesBorder>{};
         const size_t before = candidates.size();
@@ -771,6 +811,7 @@ static string answer_for(const Sequence &sequence, bool quick) {
             }
             catch (const EvalError &error) {
                 if (error.kind == Failure::Time) reason = "too much work";
+                if (error.kind == Failure::Time && formula && formula->is_program()) break;  // the other layouts need the same values
             }
             catch (const exception &) {  // a layout that makes no sense here
             }
