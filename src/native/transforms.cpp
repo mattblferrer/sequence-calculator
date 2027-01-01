@@ -48,6 +48,7 @@
 #include <unordered_set>
 
 #include "native/formula_memory.hpp"
+#include "native/modular_series.hpp"
 #include "num/big_math.hpp"
 
 namespace {
@@ -129,8 +130,76 @@ vector<BigInt> to_big(const vector<Num> &terms) {
     return big;
 }
 
+// Long lists are faster as power series modulo primes, see modular_series.hpp. This keeps the terms in the form that it takes
+// the remainders from: all limbs one after the other.
+class Remainders {
+public:
+    explicit Remainders(const vector<Num> &terms, size_t count) {
+        for (size_t i = 0; i < count; i++) {
+            const BigInt big = terms[i].to_big();
+            limbs.insert(limbs.end(), big.a.begin(), big.a.end());
+            ends.push_back(limbs.size());
+            negative.push_back(big.sign < 0);
+            longest = max(longest, big.a.size());
+        }
+    }
+    size_t longest_term() const { return longest; }
+
+    // All terms modulo the prime of f: the sum of each limb times its power of 10^9
+    Series modulo(const Field &f) const {
+        Series powers(longest);  // the highest first, and with one factor 2^32 more, as reversed_products takes one away
+        Residue power = f.one();
+        for (size_t i = longest; i-- > 0; power = f.mul(power, f.from(BigInt::BASE))) powers[i] = f.from((ll)power);
+        Series result;
+        size_t start = 0;
+        for (size_t i = 0; i < ends.size(); start = ends[i++]) {
+            const size_t size = ends[i] - start;
+            const Residue value = f.reversed_products(limbs.data() + start, powers.data() + (longest - size), size);
+            result.push_back(negative[i] ? f.negative(value) : value);
+        }
+        f.limits.tick((ll)(limbs.size() / 2 + 4 * ends.size()));
+        return result;
+    }
+
+private:
+    vector<uint32_t> limbs;  // the lowest of each term first
+    vector<size_t> ends;
+    vector<bool> negative;
+    size_t longest = 0;
+};
+
+vector<Num> from_remainders(size_t count, const function<Series(const Field &)> &remainders, Limits &limits) {
+    List list(limits);
+    for (BigInt &term : whole_numbers(count, (ll)count, remainders, limits)) list.add(std::move(term));
+    return list.terms;
+}
+
+// Which way is faster is estimated from the number of terms and their limbs. All costs are roughly in nanoseconds, fitted to
+// 336 measurements with AVX2. Modulo primes, the last part is for the digits of the numbers, which takes the most time if
+// they are very long.
+double cost_modulo_primes(size_t count, double longest) {
+    const double size = (double)count, primes = longest + 4;
+    return primes * (40 * size + 500) + size * primes * primes / 8;
+}
+
+bool is_long_convolution(const vector<BigInt> &a, const vector<BigInt> &b, size_t count) {
+    double longest_a = 0, longest_b = 0, pairs = 0;
+    vector<double> sums{0};  // of the limbs of b
+    for (size_t i = 0; i < count; i++) {
+        longest_a = max(longest_a, (double)a[i].a.size()), longest_b = max(longest_b, (double)b[i].a.size());
+        sums.push_back(sums.back() + (double)b[i].a.size());
+    }
+    for (size_t i = 0; i < count; i++) pairs += (double)a[i].a.size() * sums[count - i];
+    const double size = (double)count;
+    return cost_modulo_primes(count, longest_a + longest_b) < size * (1.25 * size + 170) + 0.85 * pairs;
+}
+
 vector<Num> convolution(const Input &in, size_t count, Limits &limits) {
     const vector<BigInt> a = to_big(in.terms[0]), b = to_big(in.terms[1]);
+    if (is_long_convolution(a, b, count)) {
+        const Remainders x(in.terms[0], count), y(in.terms[1], count);
+        return from_remainders(count, [&](const Field &f) { return multiply(f, x.modulo(f), y.modulo(f)); }, limits);
+    }
     List list(limits);
     for (size_t n = 0; n < count; n++) {
         SumOfProducts sum;
@@ -144,6 +213,14 @@ vector<Num> convolution(const Input &in, size_t count, Limits &limits) {
 vector<Num> inverse_convolution(const Input &in, size_t count, Limits &limits) {
     const vector<BigInt> b = to_big(in.terms[0]);
     if (in.terms[0][0].abs() != Num(1)) throw EvalError(Failure::Internal, "the inverse of a convolution needs 1 or -1 as the first term");
+    if (is_long_convolution(b, b, count)) {  // as if c had the same size as b
+        const Remainders x(in.terms[0], count);
+        return from_remainders(count, [&](const Field &f) {
+            Series one(count);
+            one[0] = f.one();
+            return divide(f, one, x.modulo(f));
+        }, limits);
+    }
     const bool negative = b[0].sign < 0;
     List list(limits);
     list.add(in.terms[0][0]);
@@ -185,8 +262,42 @@ private:
     vector<Num> row;
 };
 
+// The same for many terms at once: with bn / n! as the coefficients, the transform is a product with exp(x), exp(-x), or
+// sec(x) + tan(x) = (1 + sin(x)) / cos(x) for the boustrophedon transform.
+Series exponential_factor(const Field &f, Triangle::Kind kind, size_t count) {
+    Series factor(count);
+    for (size_t n = 0; n < count; n++) factor[n] = f.inverse_factorial((ll)n);
+    if (kind == Triangle::InverseBinomial)
+        for (size_t n = 1; n < count; n += 2) factor[n] = f.negative(factor[n]);
+    if (kind != Triangle::Boustrophedon) return factor;
+    Series top(count), cosine(count);
+    for (size_t n = 0; n < count; n++) (n % 2 ? top : cosine)[n] = n % 4 < 2 ? factor[n] : f.negative(factor[n]);
+    top[0] = f.one();
+    return divide(f, top, cosine);
+}
+
+bool is_long_triangle(const vector<Num> &terms, size_t count) {
+    double longest = 0, limbs = 0;  // limbs is for the whole triangle
+    for (size_t n = 0; n < count; n++) {
+        longest = max(longest, (double)terms[n].limbs());
+        limbs += (double)n * longest;
+    }
+    return cost_modulo_primes(count, longest + (double)count / 30) < 11 * (double)(count * count) + 2 * limbs;  // 2^30 > 10^9
+}
+
 template <Triangle::Kind kind>
-vector<Num> by_triangle(const Input &in, size_t, Limits &limits) {
+vector<Num> by_triangle(const Input &in, size_t count, Limits &limits) {
+    if (is_long_triangle(in.terms[0], count)) {
+        const Remainders b(in.terms[0], count);
+        return from_remainders(count, [&](const Field &f) {
+            Series terms = b.modulo(f);
+            for (size_t n = 0; n < count; n++) terms[n] = f.mul(terms[n], f.inverse_factorial((ll)n));
+            terms = multiply(f, terms, exponential_factor(f, kind, count));
+            for (size_t n = 0; n < count; n++) terms[n] = f.mul(terms[n], f.factorial((ll)n));
+            limits.tick(3 * (ll)count);
+            return terms;
+        }, limits);
+    }
     Triangle triangle(kind, limits);
     List list(limits);
     for (const Num &term : in.terms[0]) list.add(triangle.next(term));
