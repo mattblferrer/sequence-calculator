@@ -144,6 +144,9 @@ NativeSequence read_automaton(const TableRow &row);
 // digit_table.cpp
 NativeSequence read_digit_function(const TableRow &row);
 
+// digit_lists.cpp, for the family DF: expressions with lists, such as sum(digits(n,10)). See there for the language.
+NativeSequence read_digit_list(const TableRow &row, const FindSequence &find = find_native);
+
 // transforms.cpp, the family TF: sequences made from others. See there for the language.
 bool is_transform(const string &text);  // of whole sequences, not a formula in n
 NativeSequence transform_sequence(const string &text, ll offset, const vector<Num> &first, const FindSequence &find);

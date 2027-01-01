@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table prime_tools prime_proofs column_formulas value_table engine)
+foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table digit_lists prime_tools prime_proofs column_formulas value_table engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
