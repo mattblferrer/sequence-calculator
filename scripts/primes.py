@@ -44,6 +44,8 @@ BY_HAND = {
     2650: "form pos 1 1 -1 1 -1 1",  # (x^5 + y^5) / (x + y)
     4087: "primes; give A004086(p)",
     4139: "primes; mod 10 1 3 7 9",
+    59287: "primes; power 8 2; nopower 16 2",  # composite numbers, such as 25761, can pass the PARI program
+    89194: "primes; if maxprimes(p-1,e)<3; if maxprimes(p+1,e)<3",
 }
 
 

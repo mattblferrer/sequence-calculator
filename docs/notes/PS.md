@@ -75,3 +75,40 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   | 81 | The search gives other terms. The names have a condition that isn't read, such as "where k is nonprime", or k can be negative (A005471, A080020) |
   | 13 | 12 forms that aren't positive everywhere, such as x^2 + 12xy - y^2, and A214360 with a modulus above 10^8 |
   | 4 | Indices of primes in A000219 and others, where the known terms go further than the other sequence does |
+
+- **More forms, and the programs of entries (P9.6.6): 7,213 of the 16,336 without C++ code.** That is 2,507 more searches for
+  entries whose names `oeis_primes.py` can't read, and 89 more from the other readers, because more sequences are native now.
+  About 800 come from names, and 1,700 from programs.
+  - **`scripts/prime_forms.py` reads more names:** multifactorials such as `k!4`, repunits, `prime(k)`, Fibonacci and Lucas
+    numbers, `floor`, several variables, consecutive primes and their sums, concatenations, and "not of the form".
+  - **`scripts/prime_programs.py` reads the PARI and Mathematica lines** with the readers of the other families, and turns
+    "the n-th number k where" into a search. It never runs a program. Most of these are in the groups of P9.6.7 to P9.6.10, so
+    fewer are left there than the checklist says.
+  - **New in the language of `prime_table.cpp`:** the sources `grid` (formulas in several variables, in `grid_values.cpp`),
+    `numbers <k>` and `different`, and the conditions `grid`, `nogrid` and `represented`. The latter is for quadratic forms that
+    also have negative values, such as x^2 + 9xy - y^2, and reduces them to a cycle as Gauss did.
+  - **394 of the 2,507 are Unproven,** see P9.6.5, and 1,426 have a smaller largest n.
+  - **About 700 searches were compared with their names by hand:** those with at most 45 known terms, except 73 simple ones
+    with multifactorials, repunits or concatenations, and a part of the others, such as those with a number in the search that
+    isn't in the name. All of the searches give every known term.
+  - **The run takes about 1.5 hours on 4 cores,** three times as long as before. Most of it is for searches that turn out to
+    be too much work.
+- **Left out by this pass,** of the 3,780 with a search:
+
+  | How many | Why |
+  |---|---|
+  | 652 | Too much work up to the last published term |
+  | 370 | The search gives other terms. Most names or programs have a condition that isn't read |
+  | 251 | The formula fails for some number, such as one with a divisor of 0, or that needs a term below another offset |
+
+  Some of these are wrong only late, and were calculated again with another program:
+
+  | Sequence | Why |
+  |---|---|
+  | A087870 | The b-file misses 855821 = 925^2 + 14^2 after n = 8437, and 1,642 later primes |
+  | A144255 | The b-file misses 1181709377 = 34376^2 + 1 = 27073 * 43649 after n = 8667, and 9 later ones |
+  | A225625, A225626 | From n = 3207 on, the b-files take floor(log(p)) as 16 for p = 8816959 and others where log(p) is below 16 |
+  | A153636 | The b-file has primes twice if they have two such forms, such as 206411 |
+  | A175075 | Its program has a loop that isn't read |
+
+  The first four could go into `tools/wrong_bfiles.csv`, if the developer decides that their b-files are wrong (D24).
