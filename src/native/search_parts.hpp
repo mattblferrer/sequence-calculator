@@ -17,8 +17,24 @@ struct SearchPart {
 vector<SearchPart> read_search(const string &line);  // at least one part
 string without_spaces_around(const string &text);
 
-// Is it prime? If only the Baillie-PSW test says so, which isn't a proof, this is an error, except with "unproven".
-bool certain_prime(const Num &value, bool unproven, Limits &limits);
+// The tests for primes in one calculation. Above 3.3 * 10^24, the Baillie-PSW test is quick, but a proof takes about 10 to 1000
+// times as long. So proofs wait until a number passes everything else. With "unproven", there are none.
+class PrimeTests {
+public:
+    PrimeTests(bool unproven, Limits &limits): unproven(unproven), limits(limits) {}
+
+    // False is certain, and true may have to wait for proven(). The hint is a number that the value is calculated from, see
+    // prove_prime in tools.hpp.
+    bool prime(const Num &value, const Num &hint);
+    bool composite(const Num &value);  // certain; also false for numbers below 2
+    bool proven();                     // proves those that wait. If it returns false, one of them isn't prime
+    void forget() { waiting.clear(); }
+
+private:
+    bool unproven;
+    Limits &limits;
+    vector<pair<Num, ll>> waiting;  // with the hints
+};
 
 // For "mod 8 1 3": which of 0, 1, ..., m - 1 are among the numbers after m
 vector<char> wanted_residues(const vector<ll> &numbers);

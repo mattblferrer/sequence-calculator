@@ -1143,11 +1143,11 @@ static void test_totients_and_orders() {
         return result;
     });
     CHECK_EQUAL(formula_sequence("2^(10^18)%(10^9+7)", 0).compute(0, no_limits).to_string(), "719476260");
-    // the test for primes works for numbers above 2^64, and says so if it can't be certain
-    const set<ll> mersenne{2, 3, 5, 7, 13, 17, 19, 31, 61};
-    check_memory("isprime(2^n-1)", 80, [&](ll n) { return (ll)mersenne.count(n); });
+    // the test for primes works for numbers above 2^64
+    const set<ll> mersenne{2, 3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127};
+    check_memory("isprime(2^n-1)", 140, [&](ll n) { return (ll)mersenne.count(n); });
     CHECK_EQUAL(formula_sequence("isprime(n/2)+isprime(-7)+isprime(-10^30)", 0).compute(7, no_limits).to_string(), "0");
-    for (const string wrong : {"order(2,2*n)", "order(2,0)", "order(2,-n)", "gcddiv(k,0,k)", "maxdiv(k,-1,k)", "isprime(2^89-1)",
+    for (const string wrong : {"order(2,2*n)", "order(2,0)", "order(2,-n)", "gcddiv(k,0,k)", "maxdiv(k,-1,k)",
                                "gcdof(k=1,n,k/2)", "lcmprimes(0,p)", "sumtotient(k,10^30,k)"}) {
         bool failed = false;
         try {

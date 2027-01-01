@@ -284,7 +284,7 @@ if __name__ == "__main__":
     test_kept_answers()
     test_reading()
     test_end_of_bfile()
-    test_reuse(str(Path(sys.argv[1]).resolve()))
     test_programs()
+    test_reuse(str(Path(sys.argv[1]).resolve()))
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
     print("ok")

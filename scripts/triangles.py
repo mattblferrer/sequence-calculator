@@ -28,6 +28,7 @@ Output, split by thousands of A-numbers, in web/data/tables if no other folder i
            explained in src/native/triangle_formulas.hpp
 """
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -43,7 +44,7 @@ import oeis_triangles
 from formulas import known_terms
 from import_oeis import entries_at_head
 from power_series import run_or_reuse
-from recurrences import OUTPUT, checksum, csv_line, write_table
+from recurrences import OUTPUT, csv_line, write_table
 
 GROUP = 400      # sequences for one run of fit_triangle, which shows how far it is
 MOST_ROUNDS = 4  # through the entries that refer to others
@@ -53,14 +54,15 @@ ALL_TERMS = 1000000  # of a b-file, which has fewer. The largest index of a row 
 def fit(tool, questions, quick=False, folder=None):
     """[(layout, how many terms come first, formula), or why there is none] for [(A-number, offset, terms, layouts, formulas)].
     folder: where "tables" with the other sequences in the formulas is"""
-    command, compared, answers = [str(Path(tool).resolve())] + ["--quick"] * quick, None, []
+    command, answers = [str(Path(tool).resolve())] + ["--quick"] * quick, []
+    state = b""
     if folder:
-        compared = [*command[1:], "--tables", checksum(folder / "tables")]
         command += ["--tables", str(folder)]
+        state = hashlib.sha256(b"".join(path.read_bytes() for path in sorted((folder / "tables").glob("*.csv")))).digest()
     for start in range(0, len(questions), GROUP):
         lines = ["\t".join([f"A{id:06}", str(offset), " ".join(map(str, terms)), ";".join(layouts), *found]) + "\n"
                  for id, offset, terms, layouts, found in questions[start:start + GROUP]]
-        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, compared).splitlines():
+        for line in run_or_reuse(command, "".join(lines), len(questions) > GROUP, state=state).splitlines():
             _, fits, *answer = line.split("\t")
             answers.append(tuple(answer) if fits == "fits" else answer[0])
         if len(questions) > GROUP:

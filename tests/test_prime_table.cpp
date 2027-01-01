@@ -107,10 +107,9 @@ void test_digits() {
                 expected.push_back(n);
         check(text, expected);
     }
-    // the repunits with 2, 19 and 23 digits are prime, and a proof for the next one needs another test
+    // the repunits with 2, 19, 23 and 317 digits are prime
     const NativeSequence repunits = search("digits 10 1");
-    CHECK_EQUAL(compute_native(repunits, 3, no_limits).to_string(), "11111111111111111111111");
-    check_error([&] { compute_native(repunits, 4, no_limits); }, "proves that it is prime");
+    CHECK_EQUAL(compute_native(repunits, 4, no_limits).to_string(), string(317, '1'));
     CHECK_EQUAL(compute_native(search("digits 10 1", "unproven"), 4, no_limits).to_string(), string(317, '1'));
     CHECK(!search("digits 10 1", "unproven").proven);
     CHECK(repunits.proven);
@@ -273,7 +272,12 @@ void test_largest() {
     CHECK_EQUAL(*search("primes; prime p+2; last 70").largest, 70LL);
     CHECK_EQUAL(*search("primes; prime p+2", "", 0).largest, 299999LL);
     CHECK_EQUAL(compute_native(search("primes; prime p+2", "", 0), 2, no_limits).to_string(), "11");
-    check_error([] { compute_native(search("terms A000045"), 1000, no_limits); }, "");
+    // The Fibonacci primes get too large for proofs, so a limit has to stop the search. It is on the work, not the time
+    const Limits *self = nullptr;
+    Limits limits([&self] { return self ? (double)self->work() : 0; }, 1e8, 1000000);
+    self = &limits;
+    check_error([&] { compute_native(search("terms A000045"), 1000, limits); }, "");
+    CHECK(limits.work_of_proofs > 0 && limits.work() < 200000000);
 }
 
 void test_errors() {

@@ -202,6 +202,95 @@ new tables are included and formulas/constants got faster, the bottlenecks shift
   ahead of the 3,600+ sequences planned in `P9.7.2` (P11.22). P11.21 is done, see "Factoring and multiplicative
   functions".
 
+Measured again for P11.24 to P11.29 on 2027-01-01, on `main` with P11.22 and P11.23 (#107 and #109), on 4 cores with AVX2.
+The sample has 2,000 formulas, and up to 400 sequences of every other kind: 5,741 in total. The prototypes of P11.25 to
+P11.27 ran on the same sample, and every term still matched.
+
+- **A few sequences take most of the time.** The slowest 1% take about 70% of the processor time of `check_native`, and the
+  slowest 5% about 91%. The median is 0.1 to 5 ms for every kind. So the shares are rough: power series 31%, formulas 29%
+  (give or take half of that), constants 20%, compiled-in sequences 7%, and everything else less than 5% each.
+- **Compiled-in sequences without a list** (P11.24): 1,243 have none, so a range calculates each term alone. Estimated from
+  five terms of each, 0..1000, or up to the largest n if that is smaller, takes more than 10 seconds for 41 of them, and 1
+  to 10 seconds for 32. The engine for power series already gives the same terms: 0..1000 takes 0.04 instead of 15.1
+  seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
+  A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
+  seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+- **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
+  sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
+  WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
+  `limits.work()` must still count as if the table was new, because it must not depend on what ran before.
+- **Terms of other sequences in formulas** (P11.26): `OtherTerms` makes a list after more than 8 terms, but only if it was
+  asked for at least 1/32 of the index, or after more than 2 if `slow_alone` is set. That isn't set for 48 compiled-in
+  sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
+  took a certain amount of work, and allows it twice that work. Checking A064741, which needs the EKG sequence A064413, took
+  0.3 instead of 76 seconds. But A250474 from 5000 to 5200 took 6.6 instead of 4.6, because it tried lists in vain.
+- **Multiplicative functions** (P11.27): `primes_with` goes through all primes again for each one, and `term` calculates
+  each term of another sequence alone. With both remembered, checking A389081 takes 0.03 instead of 5.6 seconds, and
+  A387133 0.09 instead of 6.0.
+- **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
+  and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
+  products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
+- **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
+  9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
+- **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
+
+Where to make each of these changes, and what it must keep:
+
+- **P11.22:** 64-bit operations without allocations for the `digit` `map` in `src/native/digit_table.cpp`, and an NTT with
+  SIMD for `convolution`, `inverse_convolution` and `binomial_transform` in `src/native/transforms.cpp`.
+- **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
+  take more than a second for 0..1000.
+- **P11.25:** the table goes in `src/native/primes.cpp`.
+- **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
+  after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
+- **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
+  `src/native/multiplicative_formulas.cpp`.
+- **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
+  `src/native/constants.cpp`.
+- **P11.29:** the loops are in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp`.
+
+## What takes the time of the full check
+
+Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't the slowest part anymore.
+
+| Part | Time |
+|---|---|
+| The steps of the branches merged until then, which make rows of the tables | at least 11 hours: almost 6 for NS, 2 for TF, 1.5 for FF, over 1 for PT, and about half an hour each for PS and TR, as their pull requests say |
+| Timing up to 40,000 new sequences for the ledger | about 1 hour |
+| `check_native` | about 22 minutes for 100,840 sequences, estimated from 1,788 of them, and more for the new ones |
+| Checksums of the b-files | a few minutes |
+| The other tests | 2 minutes |
+
+- **The steps only repeat what `finish.py` did** (P11.30). It makes the rows of a branch, checks them, and undoes them. Saved
+  rows can go straight into the tables: as a test, 40,000 rows were taken out and put back in 0.7 seconds, and all files
+  were the same as before. These rows have 2.7 MB, or 0.8 MB compressed.
+- **Timing four sequences at once** (P11.31) takes 11 instead of 31 seconds for 300 of them. 298 get the same n, and in the
+  median, the times are 1% longer, with 80% of them between 1% shorter and 6% longer. That was different in the
+  measurements for P11.9, where two at once made most times 1.5 times as long, so compare them again on the computer that
+  times all of them. No script calculates with these times.
+- **Checksums** (P11.32): `fetch_bfiles.py` reads every b-file of a family again each time. That takes 42 seconds for SR and
+  67 for LR if the files aren't in memory yet, and 6 for SR if they are.
+- **The memory allocator** (P11.33): with jemalloc or mimalloc in place of the one of the system, `check_native` takes 5 to 6%
+  less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
+  new build.
+- **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
+  tables, and the full check starts many of them.
+- **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
+- **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
+  D26 say that all are checked.
+
+What each of these changes has to do:
+
+- **P11.30:** `finish.py` saves the rows of a branch in a file for it in `docs/to_finish/`, and `full_check.py` puts them
+  into the tables. `check_native` still compares every term. The steps that were merged without rows have to run once more,
+  and several sessions can each do some of them. This changes how the full check works, so record it in
+  [DECISIONS.md](docs/DECISIONS.md).
+- **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
+- **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
+  them changed.
+- **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
+  Windows.
+
 ## Power series modulo primes
 
 P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole
@@ -221,7 +310,34 @@ numbers from the remainders.
   series, at the last n of their b-files, the typical one takes 20% less time and all together 10% less. All terms are the
   same.
 - **What takes the time now,** in the shorter ones of that sample: the transforms about 30%, `multiply_few` 15%, `reverse`
-  6%, and the numbers from the remainders below 1%. `multiply_few` and `reverse` don't use SIMD yet (P11.23).
+  6%, and the numbers from the remainders below 1%. P11.18 and P11.23 changed that.
+
+P11.23 uses SIMD for the loops of `modular_series.cpp` that still took one number at a time.
+
+- **Products with few terms and `compose`** add a multiple of one list to another: `add_multiple` in `ntt_simd.hpp`. The
+  factor is the same for the whole list, so its quotient is calculated once, as for the roots of the transforms.
+- **The sums in `reverse`** are the same as for short products, so they use `reversed_products`.
+- **Looking for the terms that aren't 0** took as long as multiplying by them. Now `few_terms` skips 16 zeros at a time.
+- **Measured** on 2027-01-01 with AVX2, and in WebAssembly with Node.js. All terms and the counted work are the same. The
+  first table has random samples at the last n of their b-files, without those that take longer than 1 second, or 0.4
+  seconds in the last row.
+
+  | Sample | Before | After |
+  |---|---|---|
+  | 47 `reverse` | 4.4 s | 2.8 s |
+  | 56 `compose` | 5.4 s | 4.7 s |
+  | 320 power series of all kinds | 11.4 s | 10.5 s |
+
+  | 1,000 coefficients, in microseconds | Before | After | Web before | Web after |
+  |---|---|---|---|---|
+  | times 1 + 3x | 1.6 | 0.6 | 3.3 | 2.1 |
+  | times 8 terms | 7.9 | 1.7 | 13.8 | 6.2 |
+  | `reverse` | 1,337 | 794 | 2,023 | 1,394 |
+  | `compose` | 1,706 | 900 | 2,647 | 1,874 |
+
+- **What is left:** the transforms, 57% of the time of `reverse`. It and `compose` multiply by the same series again and
+  again, and transform it each time. Keeping that transform would save up to a third of them. Powers of a series with few
+  terms (`power`) still take one number at a time, and are about 6% of the time of the 320 power series.
 
 ## Equations, one coefficient after the other
 
@@ -237,7 +353,7 @@ P11.18 changed how `generating_functions.cpp` solves equations and adds up long 
   equation. Longer ones start with it. Newton's method also calculates only as many coefficients of the slope as it needs.
 - **Short divisions, exp and log** are such sums too: up to 900 coefficients, or 1,800 for exp. An exp of 300
   coefficients takes 13 instead of 112 microseconds, and a division 10 instead of 49. `reversed_products` in
-  `ntt_simd.hpp` is the sum of products with SIMD. The sums in `reverse` could use it too (P11.23).
+  `ntt_simd.hpp` is the sum of products with SIMD. The sums in `reverse` use it too since P11.23.
 - **Sums and products:** the logarithm of a factor with few terms, such as 1 - 3 x^n + x^(2n), goes straight into the total,
   also if the few terms are a sum themselves. Terms that are only a power of x need no series, and no second calculation to
   find the end of the sum. Exponents such as 2^k are calculated without `BigInt` if they fit.

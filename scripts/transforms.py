@@ -8,9 +8,9 @@ usage: python scripts/transforms.py path/to/oeisdata path/to/fit_formula TF-1 [o
        A list, such as A007431,A046692, does only these sequences, which have to be of one family
 
 It reads the entries from the current commit of a local clone. oeis_transforms.py finds out what they say about other
-sequences, oeis_triangle_parts.py which row, column, diagonal or sum of a triangle a sequence is, and transforms_by_hand.py has
-what they can't read. The program fit_formula (made by the native build) keeps the
-one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
+sequences, oeis_triangle_parts.py which row, column, diagonal or sum of a triangle a sequence is, and
+transforms_by_hand.py and factors_by_hand.py have what they can't read. The program fit_formula (made by the native build)
+keeps the one that gives every known term with the least work. Those are the terms in the entry and in the b-file, so run
 fetch_bfiles.py for the batch first. Sequences that don't fit are left out, and the script says why.
 
 The other sequences have to be native, either in C++ or in the tables. Those of this family can also need each other, so
@@ -34,6 +34,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import factors_by_hand
 import families
 import oeis_transforms
 import oeis_triangle_parts
@@ -42,8 +43,10 @@ from formulas import AT_ONCE, GROUP, TOO_MUCH, TOO_SLOW_TO_CHECK, known_terms
 from import_oeis import entries_at_head
 from power_series import end_of_bfile, run_or_reuse
 from recurrences import OUTPUT, checksum, csv_line, longer_list, wrong_bfiles, write_table
-from transforms_by_hand import BY_HAND
+from transforms_by_hand import BY_HAND as TRANSFORMS
 from triangles import native_layouts
+
+BY_HAND = TRANSFORMS | factors_by_hand.FORMULAS
 
 NEEDS = re.compile(r"needs A(\d{6})")  # as fit_formula says that another sequence isn't native
 
