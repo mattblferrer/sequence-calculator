@@ -153,6 +153,6 @@ vector<NativeSequence> modular_forms() {
           "Factors n, finds tau of each prime with Niebur's formula from sums of divisors, and combines them with "
           "Mordell's rules."},
     };
-    add_shared_prime_powers(sequences.back(), tau_at, 1, 0, {}, true);
+    add_shared_prime_powers(sequences.back(), [] { return tau_at; }, 1, 0, {}, true);
     return sequences;
 }
