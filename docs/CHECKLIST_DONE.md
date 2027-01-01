@@ -95,6 +95,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.8.3** Whole-family pass for generating functions in one variable: rows, columns, `[x^n]` and Riordan arrays (#75)
   - [x] **P9.8.4** Engine and whole-family pass for generating functions in two variables, and rows of polynomials given by a recurrence (#91)
   - [x] **P9.8.5** Whole-family pass for triangles made from others: matrix products, powers and inverses, mirror images, and differences and sums of rows or columns (#96)
+  - [x] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica
 - **P9.9** Partitions (PT), then walks and lattices (WL), then grids and tilings (GT)
   - [x] **P9.9.1** `PT-1`: partition/composition engine and batch 1 (**Gate**) (#66)
   - [x] **P9.9.2** `PT`: what the scripts for power series and formulas can read (5,800 entries state a generating function or a formula) (#82)

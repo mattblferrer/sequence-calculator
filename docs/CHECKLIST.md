@@ -67,7 +67,6 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.7.7** `TF`: run `transforms.py` again after `FF`, `PS`, `NS` and `TR`, for those that wait for a sequence (7,538) — **Light**
   - [ ] **P9.7.8** `TF`: cutoff — **Standard**
 - [ ] **P9.8** Triangles and arrays (TR)
-  - [ ] **P9.8.6** Engine and whole-family pass for definitions with a helper recurrence, such as `b(n,i,k)` in Maple and Mathematica — **Deep**
   - [ ] **P9.8.7** Hand-coded: what is left of `TR-2` to `TR-6` — **Standard**
   - [ ] **P9.8.8** Hand-coded: the largest groups of entries that share one algorithm in the rest of `TR`, up to about 500 sequences (**Gate**: more groups as new subtasks, or the cutoff) — **Standard**
   - [ ] **P9.8.9** Cutoff for `TR`, as in D30: move what is left to `UN` or mark it `hard` — **Light**
