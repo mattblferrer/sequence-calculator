@@ -1674,6 +1674,11 @@ vector<Num> terms_of(const GeneratingFunction &row, ll first, ll last, Limits &l
     return result;
 }
 
+ComputeAll list_from_series(const string &text, int factorials, ll offset) {
+    const GeneratingFunction row{.id = 0, .offset = offset, .largest = ANY_64_BIT, .text = text, .factorials = factorials};
+    return [row](ll n, Limits &limits) { return terms_of(row, row.offset, n, limits); };
+}
+
 vector<Num> coefficients_of(const string &text, int factorials, ll term, ll first, ll last, Limits &limits) {
     const GeneratingFunction row{.id = 0, .offset = 0, .largest = last, .text = text, .factorials = factorials};
     const auto with_spare = [&](ll spare) { return terms(row, read_series(text, term), first, last, limits, spare); };

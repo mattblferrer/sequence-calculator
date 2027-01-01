@@ -365,7 +365,7 @@ Num divisible_below_root(const Num &n, Limits &limits) {
 // is about (k + 1/2 - x) / x. For small k, H(k) is added up exactly.
 
 // -1, 0 or 1 for the sign of H(k) - n, or nothing if more limbs are needed
-optional<int> harmonic_side(const BigInt &k, ll n, int limbs, Limits &limits) {
+optional<int> harmonic_side(const BigInt &k, ll n, const Ball &x, const Reals &reals) {
     if (k <= BigInt(1000)) {
         BigInt top = 0, bottom = 1;  // H(k) = top / bottom
         for (ll i = 1; BigInt(i) <= k; i++) top = top * BigInt(i) + bottom, bottom = bottom * BigInt(i);
@@ -373,8 +373,6 @@ optional<int> harmonic_side(const BigInt &k, ll n, int limbs, Limits &limits) {
         return difference.sign < 0 ? -1 : difference.is_zero() ? 0 : 1;
     }
     try {
-        const Reals reals(limbs, limits);
-        const Ball x = reals.exp(reals.minus(reals.fraction(BigInt(n), 1), reals.euler_constant()));
         const Ball big_k = reals.fraction(k, 1), d = reals.divided(reals.minus(big_k, x), x);
         // log(1 + d) = d - d^2/2 + d^3/3 - ..., with a rest below |d|^4 for |d| <= 1/2
         const Ball d2 = reals.times(d, d), d3 = reals.times(d2, d), d4 = reals.times(d2, d2);
@@ -393,35 +391,57 @@ optional<int> harmonic_side(const BigInt &k, ll n, int limbs, Limits &limits) {
     }
 }
 
-Num harmonic_above(const Num &n, Limits &limits) {
+// The least k with H(k) > n for n >= 1, where x = e^(n - gamma), or nothing if more limbs are needed
+optional<BigInt> harmonic_above(ll n, const Ball &x, const Reals &reals) {
+    const optional<BigInt> guess = reals.floor(reals.plus(x, reals.fraction(1, 2)));  // the conjectured term
+    if (!guess) return nullopt;
+    BigInt k = max(*guess, BigInt(1));
+    for (int step = 0; step < 4; step++) {
+        const optional<int> here = harmonic_side(k, n, x, reals), before = harmonic_side(k - BigInt(1), n, x, reals);
+        if (!here || !before) return nullopt;
+        if (*here <= 0) k += BigInt(1);
+        else if (*before > 0) k -= BigInt(1);
+        else return k;
+    }
+    throw EvalError(Failure::Internal, "the search for k didn't end");
+}
+
+ll digits_of_exp(ll n) { return (ll)((double)n / log(10.0)) + 2; }
+int harmonic_limbs(ll n) { return (int)(2 * digits_of_exp(n) / 9) + 4; }  // H(k) - n is about 1 / e^n
+
+Num harmonic_term(const Num &n, Limits &limits) {
     const ll target = n.small();
     if (target == 0) return 1;
-    const ll digits = (ll)((double)target / log(10.0)) + 2;  // of e^n
-    for (int limbs = (int)(2 * digits / 9) + 4;; limbs *= 2) {  // H(k) - n is about 1 / e^n
-        if (limbs > 8 * (digits / 9) + 40) throw EvalError(Failure::TooLarge, "H(k) is too close to n to decide");
+    for (int limbs = harmonic_limbs(target);; limbs *= 2) {
+        if (limbs > 8 * (digits_of_exp(target) / 9) + 40)
+            throw EvalError(Failure::TooLarge, "H(k) is too close to n to decide");
         try {
             const Reals reals(limbs, limits);
             const Ball x = reals.exp(reals.minus(reals.fraction(BigInt(target), 1), reals.euler_constant()));
-            optional<BigInt> guess = reals.floor(reals.plus(x, reals.fraction(1, 2)));  // the conjectured term
-            if (!guess) continue;
-            BigInt k = max(*guess, BigInt(1));
-            bool sure = true;
-            for (int step = 0; step < 4; step++) {  // the least k with H(k) > n
-                const optional<int> here = harmonic_side(k, target, limbs, limits);
-                const optional<int> before = harmonic_side(k - BigInt(1), target, limbs, limits);
-                if (!here || !before) {
-                    sure = false;
-                    break;
-                }
-                if (*here <= 0) k += BigInt(1);
-                else if (*before > 0) k -= BigInt(1);
-                else return Num(k);
-            }
-            if (sure) throw EvalError(Failure::Internal, "the search for k didn't end");
+            if (const optional<BigInt> k = harmonic_above(target, x, reals)) return *k;
         }
         catch (const NeedsMorePrecision &) {
         }
     }
+}
+
+// Multiplies by e for the next x. That also makes the error of x larger, but not compared to x.
+vector<Num> harmonic_terms(ll n, Limits &limits) {
+    vector<Num> terms{1};
+    const Reals reals(harmonic_limbs(n), limits);
+    const Ball e = reals.exp(reals.fraction(1, 1));
+    Ball x = reals.exp(reals.negative(reals.euler_constant()));
+    for (ll i = 1; i <= n; i++) {
+        x = reals.times(x, e);
+        optional<BigInt> k;
+        try {
+            k = harmonic_above(i, x, reals);
+        }
+        catch (const NeedsMorePrecision &) {
+        }
+        terms.push_back(k ? Num(*k) : harmonic_term(i, limits));
+    }
+    return terms;
 }
 
 // ---- class numbers ----
@@ -551,9 +571,10 @@ vector<NativeSequence> value_sequences() {
                "For each prime p = 1 mod 4, takes c^((p - 1)/4) for a c that isn't a square mod p."),
         listed(2376, 1, 1000000, fewest_powers<3>, "For each m up to n, one more than the least for m - k^3."),
         listed(2377, 1, 1000000, fewest_powers<4>, "For each m up to n, one more than the least for m - k^4."),
-        {2387, 0, 5000, harmonic_above,
-         "Euler-Maclaurin: H(k) - n is about (k + 1/2 - e^(n - gamma)) / e^(n - gamma), with a bound for the rest, in exact "
-         "intervals."},
+        {.id = 2387, .offset = 0, .largest = 5000, .compute = harmonic_term,
+         .method = "Euler-Maclaurin: H(k) - n is about (k + 1/2 - e^(n - gamma)) / e^(n - gamma), with a bound for the rest, in "
+                   "exact intervals.",
+         .list = harmonic_terms},
         {2491, 1, 100000000, tchoukaillon, "Rounds n up to the next multiple of n - 1, n - 2, ..., 1."},
         {2828, 0, ANY_64_BIT, fewest_squares,
          "Factors n: 1 for a square, 2 if the primes 3 mod 4 have even exponents, 4 for 4^a (8b + 7), and 3 for the others."},

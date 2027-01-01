@@ -5,6 +5,7 @@
 #include <map>
 #include <numeric>
 
+#include "native/generating_functions.hpp"
 #include "native/tools.hpp"
 #include "num/big_math.hpp"
 
@@ -317,9 +318,15 @@ vector<NativeSequence> triangles() {
          "Finds the row and column, then goes down to that row: S(i, j) = S(i-1, j-1) + j S(i-1, j)."},
         {8292, 1, 2001000, eulerian,
          "Finds the row and column, then goes down to that row: T(i, j) = j T(i-1, j) + (i-j+1) T(i-1, j-1)."},
-        {670, 0, 2000, fubini, "The sum of k! S(n, k) over k, with Stirling numbers of the second kind."},
-        {311, 0, 2000, schroeder_4,
-         "Counts the trees by their number of inner nodes, one row of the Ward numbers after the other."},
+        {.id = 670, .offset = 0, .largest = 2000, .compute = fubini,
+         .method = "The sum of k! S(n, k) over k, with Stirling numbers of the second kind. For several terms, n! times the "
+                   "coefficients of x^n in 1/(2-exp(x)).",
+         .list = list_from_series("1/(2-exp(x))", 1, 0), .slow_alone = true},
+        // the leaf alone, or a set of at least two smaller trees: A = x + exp(A) - 1 - A
+        {.id = 311, .offset = 0, .largest = 2000, .compute = schroeder_4,
+         .method = "Counts the trees by their number of inner nodes, one row of the Ward numbers after the other. For several "
+                   "terms, n! times the coefficients of x^n in the A(x) with 1+2*A-exp(A) = x.",
+         .list = list_from_series("reverse(1+2*x-exp(x))", 1, 0), .slow_alone = true},
         {48994, 0, 2001000, stirling_1_from_0,
          "Finds the row and column, then goes down to that row: s(i, j) = s(i-1, j-1) - (i-1) s(i-1, j)."},
         {48993, 0, 2001000, stirling_2_from_0,
