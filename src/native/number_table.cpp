@@ -32,8 +32,7 @@
 //   give <formula>              the term, if it isn't k
 //   last <n>                    the largest n, instead of the one for this kind of search
 //
-// The status is empty if all numbers are certain to be prime. If a number above 3.3 * 10^24 only passes the Baillie-PSW
-// test, which isn't a proof, the calculation stops, except with the status "unproven".
+// The status is as for primes: "unproven" if numbers above 3.3 * 10^24 aren't proven to be prime.
 //
 // Numbers are tested in blocks, which is much faster, see column_formulas.hpp. Each condition can have a quick test for a
 // block. It can leave some numbers open, and these are tested alone afterward, in order, only until there are enough terms.
@@ -68,7 +67,7 @@ struct Condition {
     function<vector<char>(const Block &block)> quick;  // a verdict for each number; empty if all are open
     function<bool(ll k, ll n)> alone;
 };
-using MakeCondition = function<Condition(Limits &limits)>;
+using MakeCondition = function<Condition(PrimeTests &primes, Limits &limits)>;
 
 struct Search {
     Source source;
@@ -342,7 +341,7 @@ vector<char> verdicts(const ColumnFormula &formula, const Block &block, Limits &
 MakeCondition if_formula(const string &text) {
     const auto formula = formula_in_n_and_k(text);
     const auto column = ColumnFormula::read(text);
-    return [=](Limits &limits) {
+    return [=](PrimeTests &, Limits &limits) {
         Condition condition;
         if (column) condition.quick = [&limits, column](const Block &block) {
             return verdicts(*column, block, limits, [](ll top, ll) { return top != 0; });
@@ -355,10 +354,10 @@ MakeCondition if_formula(const string &text) {
     };
 }
 
-MakeCondition if_prime(const string &text, bool wanted, bool unproven) {
+MakeCondition if_prime(const string &text, bool wanted) {
     const auto formula = formula_in_n_and_k(text);
     const auto column = ColumnFormula::read(text);
-    return [=](Limits &limits) {
+    return [=](PrimeTests &primes, Limits &limits) {
         Condition condition;
         if (column) condition.quick = [&limits, column, wanted](const Block &block) {
             return verdicts(*column, block, limits, [&limits, wanted](ll top, ll bottom) {
@@ -366,16 +365,16 @@ MakeCondition if_prime(const string &text, bool wanted, bool unproven) {
                 return bottom == 1 && top > 1 && is_prime(top) == wanted;
             });
         };
-        condition.alone = [&limits, value_of = formula(limits), wanted, unproven](ll k, ll n) {
+        condition.alone = [&primes, value_of = formula(limits), wanted](ll k, ll n) {
             const optional<Num> value = value_of(n, k);
-            return value && *value > Num(1) && certain_prime(*value, unproven, limits) == wanted;
+            return value && (wanted ? primes.prime(*value, k) : primes.composite(*value));
         };
         return condition;
     };
 }
 
 MakeCondition if_sum(const SumRule &rule, bool wanted) {
-    return [=](Limits &limits) {
+    return [=](PrimeTests &, Limits &limits) {
         const auto sums = make_shared<SumsOfTerms>(rule, limits);
         const auto testing = make_shared<SumsOfTerms>(rule, limits);  // it needs other tables for that
         Condition condition;
@@ -409,7 +408,7 @@ MakeCondition if_spelled(const string &text) {
     const size_t space = text.find(' ');
     if (space == string::npos || text.substr(0, space) != "begins") throw runtime_error("spelled needs begins and letters");
     const string letters = text.substr(space + 1);
-    return [=](Limits &limits) {
+    return [=](PrimeTests &, Limits &limits) {
         Condition condition;
         condition.alone = [=](ll k, ll) { return letters.find(first_letter(k)) != string::npos; };
         condition.quick = [=, &limits](const Block &block) {
@@ -422,9 +421,9 @@ MakeCondition if_spelled(const string &text) {
     };
 }
 
-MakeCondition read_condition(const SearchPart &part, bool unproven) {
+MakeCondition read_condition(const SearchPart &part) {
     if (part.name == "if") return if_formula(part.text);
-    if (part.name == "prime" || part.name == "composite") return if_prime(part.text, part.name == "prime", unproven);
+    if (part.name == "prime" || part.name == "composite") return if_prime(part.text, part.name == "prime");
     if (part.name == "sums" || part.name == "nosums") return if_sum(read_sum_rule(part.text), part.name == "sums");
     if (part.name == "spelled") return if_spelled(part.text);
     throw runtime_error("unknown condition " + part.name);
@@ -508,8 +507,9 @@ vector<unsigned> keep_quickly(Block &block, const vector<Condition> &conditions)
 }
 
 vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &give, ll count, bool all, Limits &limits) {
+    PrimeTests primes(search.unproven, limits);
     vector<Condition> conditions;
-    for (const MakeCondition &make : search.conditions) conditions.push_back(make(limits));
+    for (const MakeCondition &make : search.conditions) conditions.push_back(make(primes, limits));
     const FormulaValue formula = give ? give(limits) : nullptr;
     optional<Records> records;
     if (!search.record.empty()) records.emplace(search.record, search.low, limits);
@@ -524,8 +524,11 @@ vector<Num> run(const Search &search, const function<FormulaValue(Limits &)> &gi
             const ll k = block.numbers[i], n = block.places[i];
             const auto fits = [&] {
                 for (size_t c = 0; open[i] >> c; c++)
-                    if (open[i] >> c & 1 && !conditions[c].alone(k, n)) return false;
-                return true;
+                    if (open[i] >> c & 1 && !conditions[c].alone(k, n)) {
+                        primes.forget();
+                        return false;
+                    }
+                return primes.proven();  // only now, because a proof takes longer than all other conditions
             };
             if (records ? !records->is_record(i, k, n, fits) : !fits()) continue;
             found++;
@@ -562,7 +565,7 @@ NativeSequence read_number_search(const TableRow &row) {
                 search->record = parts[i].text, search->low = parts[i].name == "lowrecord";
                 continue;
             }
-            search->conditions.push_back(read_condition(parts[i], search->unproven));
+            search->conditions.push_back(read_condition(parts[i]));
         }
     }
     if (search->conditions.size() > 30) throw runtime_error("there are too many conditions");

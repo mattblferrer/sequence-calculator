@@ -34,11 +34,23 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
 - **How far they go:** n = 10^11 for a function of the n-th prime alone, 10^7 for conditions that only need p modulo m or a
   Kronecker symbol, 300,000 for the other conditions, and 100,000 for forms, digits and terms of another sequence. The
   slowest take about 7 seconds there, natively.
-- **Large primes.** Up to 3.3 * 10^24, Miller-Rabin with 13 bases is certain. Above that, a number is only certain to be
-  prime if the primes that divide n - 1 are known, as for A002200. Others only pass the Baillie-PSW test, which no composite
-  number is known to pass. So a search stops there with an error, unless its row has the status `unproven`. `primes.py`
-  gives it that status if the published terms need it. In PS-1, only A004051 (primes 2^a + 3^b) is Unproven. A000979 and
-  A004022 stop at the last term that others have proven to be prime. A general proof is left for P9.6.5.
+- **Large primes.** Up to 3.3 * 10^24, Miller-Rabin with 13 bases is certain. Above that, a number that passes the
+  Baillie-PSW test gets a proof, see below. A000979 and A004022 only go up to the last term that others have proven to be
+  prime, so they need none.
+- **Proofs that large numbers are prime (P9.6.5)** are in `src/native/prime_proofs.cpp`:
+  - **First the factors of n - 1 and n + 1,** as far as they are small (Brillhart, Lehmer and Selfridge). This is enough for
+    6 * 10^k - 1 or k * 2^n + 1. If n is a polynomial in k, the search passes k as a hint. Then the factors of k, k + 1,
+    k^2 + 1 and so on are found too, however large they are, which often is the whole proof for k^16 + 1 or
+    (k^17 - 1) / (k - 1).
+  - **Then the Jacobi sum test (APR-CL)** for what is missing. It uses only whole numbers, and it can't fail for a prime. ECPP
+    is faster for thousands of digits, but needs class polynomials, and these numbers are too large for our searches anyway.
+  - **How long it takes,** for an average number without a hint: 0.7 ms for 40 digits, 2 ms for 60, 20 ms for 100, 0.3 s for
+    200 and 2 s for 300. That is 10 to 1000 times as long as the test alone. Above about 1,200 digits, it gives up.
+  - **Searches wait with the proofs** until a number passes all conditions, because most don't.
+  - **`fit_search` gives a search the status `unproven`** only if its known terms take too much work with proofs, but not
+    without.
+  - **The tests** in `tests/test_prime_proofs.cpp` also try composite numbers that fool other tests, such as Arnault's with
+    397 digits, and the last step alone, because hardly any composite number gets that far.
 - **`is_prime` for 64 bits is faster,** with products modulo n that need no division (Montgomery). It takes about 0.14
   microseconds for an average number.
 - **Second methods** in `tests/test_prime_sequences.cpp`, further than the published terms: Dirichlet's formula for the
@@ -61,7 +73,10 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   - **The largest n** is lower than usual for 1,054 searches, written as `last 20000`. It is where the work reaches 5 * 10^9,
     about 5 to 7 seconds. The work is measured up to 10^8, and estimated from its growth after that. If the numbers grow fast,
     such as 2^k + 17^k, this is often the last known term.
-  - **412 are Unproven,** because their published terms go above 3.3 * 10^24. Most are values such as 6 * 10^k - 1. See P9.6.5.
+  - **108 are Unproven,** and 412 were before P9.6.5. They give all published terms, but the proofs for these take more than
+    10^10 units of work, about 10 seconds. Most are values with hundreds of digits, such as 11^k - 10^k or 2^k + 45. A few
+    have 10,000 published terms, such as the primes p where (p^16 + 1) / 2 is prime. The largest n of
+    the 304 that are Native now can be smaller than before, because the proofs count as work.
   - **`terms` can use sequences in the tables,** and not only those in C++. The page then loads their tables too.
   - **Squares mod p:** entries differ in whether they count p = 2 and the p that divide the number, so there are several
     searches for these names, and the published terms decide.

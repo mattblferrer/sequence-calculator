@@ -163,11 +163,12 @@ def test_largest_n():
     terms = [p for p in range(7, 20_000_000, 100003) if all(q % d for q in (p, 2 * p + 3) for d in range(2, int(q**0.5) + 1))]
     result, status, largest, search = fitted(terms, rare)
     assert (result, status, search) == ("fits", "", rare) and len(terms) <= int(largest) < 300000, (terms, largest)
-    # The primes 2^k - 1: a number above 3.3 * 10^24 isn't proven to be prime, and the 10th one is 2^89 - 1
+    # The primes 2^k - 1, with a proof for those above 3.3 * 10^24
     mersenne = [2**k - 1 for k in (2, 3, 5, 7, 13, 17, 19, 31, 61, 89)]
-    assert fitted(mersenne[:7], "values 1 2^k-1") == ["fits", "", "9", "values 1 2^k-1"]
     status, largest = fitted(mersenne, "values 1 2^k-1")[1:3]
-    assert status == "unproven" and int(largest) >= 10
+    assert status == "" and int(largest) >= 10
+    # A proof for a prime with 1001 digits takes too long
+    assert fitted([10**1000 + 453], "values 453 10^1000+k")[1] == "unproven"
 
 
 def test_searches_in_tables():

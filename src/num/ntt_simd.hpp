@@ -33,6 +33,17 @@ struct SplitSum {
     }
 };
 
+// to[i] = to[i] + from[i] * factor, modulo p. All numbers are below p, p is below 2^30, and the quotient is
+// floor(2^32 factor / p), see SimdNTT::Factor. The two lists can't overlap.
+inline void add_multiple_without_simd(unsigned *to, const unsigned *from, size_t count, unsigned factor, unsigned quotient,
+                                      unsigned p) {
+    for (size_t i = 0; i < count; i++) {
+        const unsigned product = from[i] * factor - (unsigned)((ull)from[i] * quotient >> 32) * p;  // below 2p
+        const unsigned sum = to[i] + product, less = min(sum, sum - 2 * p);  // a - b wraps around if a < b
+        to[i] = min(less, less - p);
+    }
+}
+
 #if defined __wasm__ || defined __x86_64__
 #define HAS_SIMD_NTT
 
@@ -415,6 +426,22 @@ struct SimdReversedProducts {
     }
 };
 
+// the same as add_multiple, below
+struct SimdMultiples {
+    static constexpr size_t COUNT = Lanes::COUNT;
+    static void add(unsigned *to, const unsigned *from, size_t count, unsigned factor, unsigned quotient, unsigned p) {
+        const Lanes::Numbers once = Lanes::all(p), twice = Lanes::all(2 * p);
+        const DynamicSimdNTT::Factor factors{Lanes::all(factor), Lanes::all(quotient)};
+        size_t i = 0;
+        for (; i + COUNT <= count; i += COUNT) {
+            const Lanes::Numbers product = DynamicSimdNTT::multiply(Lanes::load(from + i), factors, once);
+            const Lanes::Numbers sum = Lanes::add(Lanes::load(to + i), product);
+            Lanes::store(to + i, DynamicSimdNTT::reduce_once(Lanes::smaller(sum, Lanes::subtract(sum, twice)), once));
+        }
+        add_multiple_without_simd(to + i, from + i, count - i, factor, quotient, p);
+    }
+};
+
 #ifdef __clang__
 #pragma clang attribute pop
 #else
@@ -521,6 +548,13 @@ inline SplitSum reversed_products(const unsigned *a, const unsigned *b, size_t c
     if (count >= Lanes::COUNT && can_use_simd()) return SimdReversedProducts::of(a, b, count);
 #endif
     return reversed_products_without_simd(a, b, count);
+}
+
+inline void add_multiple(unsigned *to, const unsigned *from, size_t count, unsigned factor, unsigned quotient, unsigned p) {
+#ifdef HAS_SIMD_NTT
+    if (count >= Lanes::COUNT && can_use_simd()) return SimdMultiples::add(to, from, count, factor, quotient, p);
+#endif
+    add_multiple_without_simd(to, from, count, factor, quotient, p);
 }
 
 // The two halves of a product, also in the fastest way: see NTT::transformed and NTT::multiply_back. The length n is a

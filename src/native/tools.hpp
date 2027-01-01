@@ -128,6 +128,14 @@ Primality primality(const Num &n, Limits &limits);
 // Is n > 2 prime, where "primes" are all primes that divide n - 1? Certain for every n.
 bool is_prime_with_factors(const Num &n, const vector<ll> &primes, Limits &limits);
 
+// prime_proofs.cpp
+// Is n prime? Certain for every n, but slow for hundreds of digits, and an error (NO_PROOF) for about a thousand.
+constexpr const char *NO_PROOF = "a number is too large to prove that it is prime";
+bool is_certainly_prime(const Num &n, Limits &limits);
+// The proof alone, for an odd n > 10^18 without prime factors below 500 that passed the Baillie-PSW test. If n is a polynomial in
+// a number x, it is often much faster with x as a hint. Without the factors of n - 1 and n + 1, it is slower.
+bool prove_prime(const BigInt &n, Limits &limits, ll hint = 0, bool use_factors = true);
+
 // In constants.cpp: 10^places times the constant, off by less than 100
 BigInt pi_digits(ll places, Limits &limits);
 BigInt log_2_digits(ll places, Limits &limits);
