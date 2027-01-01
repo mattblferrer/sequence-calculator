@@ -73,13 +73,14 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "partition") sequence = read_partition(row);
         else if (kind == "walk") sequence = read_walk(row);
         else if (kind == "grid") sequence = read_grid(row);
+        else if (kind == "word") sequence = read_word(row);
         else if (kind == "value") sequence = read_value_search(row);
         else throw runtime_error("unknown kind " + kind);
         sequence.id = stoi(fields[0].substr(1));
         sequence.offset = row.offset;
         // not if it is our own algorithm, or a formula that we derived, because the OEIS has none
         if (kind == "automaton" || kind == "digit" || kind == "prime" || kind == "number" || kind == "partition" ||
-            kind == "value" || kind == "walk" || kind == "grid")
+            kind == "value" || kind == "walk" || kind == "grid" || kind == "word")
             sequence.from_oeis = false;
         else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // read_transform sets it itself
         return sequence;

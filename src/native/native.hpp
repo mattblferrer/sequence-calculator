@@ -166,6 +166,9 @@ NativeSequence read_walk(const TableRow &row);
 // grids.cpp, the family GT: arrays with a condition around each element, "rows=n;columns=3;values=0..1;each=count(h+v:y=x)<2"
 NativeSequence read_grid(const TableRow &row);
 
+// words.cpp, the family PW: words and permutations with a condition, "letters=0..1;length=n;where=count(001)=count(010)"
+NativeSequence read_word(const TableRow &row);
+
 // recurrences.cpp
 Num fibonacci(const Num &n, Limits &limits);
 Num lucas(const Num &n, Limits &limits);
