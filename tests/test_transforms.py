@@ -197,7 +197,9 @@ def test_rows(tool, seqcalc):
     comma = lambda terms: terms.replace(" ", ",")
     sums = list(map(int, SIGMA_SUMS.split()))
     twice = [sum(sums[:i + 1]) for i in range(len(sums))]
+    thrice = [sum(twice[:i + 1]) for i in range(len(twice))]
     entries = [
+        (900000, entry("Partial sums of A900001.", 1, ",".join(map(str, thrice)), 900000)),  # has to wait for two rounds
         (900001, entry("Partial sums of A900002.", 1, ",".join(map(str, twice)), 900001)),  # needs the next one
         (900002, entry("Partial sums of A000203.", 1, comma(SIGMA_SUMS), 900002)),
         (900003, entry("a(n) = A000203(n) + 1.", 1, "7," + ",".join(str(b - a + 1) for a, b in zip(sums, sums[1:])), 900003)),
@@ -217,7 +219,7 @@ def test_rows(tool, seqcalc):
         (output / "900.csv").write_text(header + "A900002,1,transform,,5,,sums(A000005)\n" + other, encoding="utf-8")
         lines, left_out = transforms.rows_for(tool, output, entries)
         rows = {f"A{id:06}": line.rstrip().split(",", 3)[3] for id, line in lines}
-        assert set(rows) == {"A900001", "A900002", "A900003", "A900008"}, rows
+        assert set(rows) == {"A900000", "A900001", "A900002", "A900003", "A900008"}, rows
         assert rows["A900001"].endswith(",,sums(A900002)") and rows["A900002"].endswith(",,sums(A000203)")
         assert rows["A900003"].endswith(",7,A000203(n)+1"), rows  # its first term is another one
         assert int(rows["A900002"].split(",")[1]) >= 10000
@@ -236,14 +238,53 @@ def test_rows(tool, seqcalc):
         assert terms("A900001", 60) == [sum(sum(sigma[:k]) for k in range(1, n + 1)) for n in range(1, 61)]
         assert terms("A900003", 100) == [7] + [s + 1 for s in sigma[1:]]
         # once more, for one of them: the same row, and nothing is there twice
-        assert transforms.rows_for(tool, output, entries[2:3])[0][0] in lines
+        assert transforms.rows_for(tool, output, entries[3:4])[0][0] in lines
         assert (output / "900.csv").read_text(encoding="utf-8") == table
+
+
+def test_end_of_bfile():
+    """A row goes at least to the end of a b-file that is longer than what fit_formula gets."""
+    usual = transforms.end_of_bfile
+    try:
+        for end, fitted, largest in ((524287, 300000, 524287), (1000, 300000, 300000), (None, 300000, 300000), (9, "", "")):
+            transforms.end_of_bfile = lambda id: end
+            line = transforms.line_for(900001, 0, [1, 2], ["fits", "", "1", str(fitted), "sums(A000203)"])
+            assert line == (900001, f"A900001,0,transform,,{largest},1,sums(A000203)\n"), line
+    finally:
+        transforms.end_of_bfile = usual
+
+
+def test_reuse(tool):
+    """The answers of a long run are kept, but not when the tables have changed: then more sequences are native."""
+    usual = power_series.FITTED, transforms.GROUP
+    transforms.GROUP = 1  # so that two sequences are a long run
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            power_series.FITTED = Path(folder) / "fitted"
+            output = Path(folder) / "tables"
+            output.mkdir()
+            table = output / "900.csv"
+            header = "sequence,offset,kind,status,coefficients,first_terms,formula\n"
+            table.write_text(header, encoding="utf-8")
+            questions = [(900001, 0, [1, 3, 7, 15, 31, 63, 127, 255], ["sums(A900010)"]),
+                         (900002, 1, list(map(int, SIGMA_SUMS.split())), ["sums(A000203)"])]
+            before = transforms.fit(tool, output, questions)
+            assert before[900001] == ["none", "needs A900010"] and before[900002][0] == "fits", before
+            assert transforms.fit(tool, output, questions) == before
+            assert len(list(power_series.FITTED.iterdir())) == 2  # one for each group, used twice
+            table.write_text(header + "A900010,0,recurrence,proven,2,1,\n", encoding="utf-8")
+            after = transforms.fit(tool, output, questions)
+            assert after[900001][0] == "fits" and after[900002] == before[900002], after
+    finally:
+        power_series.FITTED, transforms.GROUP = usual
 
 
 if __name__ == "__main__":
     test_chosen()
     test_kept_answers()
     test_reading()
+    test_end_of_bfile()
     test_programs()
+    test_reuse(str(Path(sys.argv[1]).resolve()))
     test_rows(*(str(Path(path).resolve()) for path in sys.argv[1:3]))
     print("ok")
