@@ -47,6 +47,39 @@ SEQUENCE = re.compile(r"\bA(\d{6})\(")
 UNSURE = re.compile(r"\b(?:conjectured|apparently|it appears|probably|presumably)\b", re.I)
 
 
+# Where a program stops at a fixed number, such as exponents up to 1000: which argument that is, and the numbers that are usual
+# there for another reason, such as the digits up to 9
+FIXED = {"range": (1, 10), "take": (1, 10), "nest": (2, 3), "fixeddigits": (2, 0)}
+
+
+def arguments(text, start):
+    """The arguments of a function, where start is the place after its ("""
+    found, depth, last = [], 0, start
+    for i in range(start, len(text)):
+        if text[i] in ")]" and depth == 0:
+            return found + [text[last:i]]
+        if text[i] == "," and depth == 0:
+            found.append(text[last:i])
+            last = i + 1
+        depth += (text[i] in "([") - (text[i] in ")]")
+    return found
+
+
+def stops(text):
+    """Whether an expression can be wrong for a larger n, because it only looks at so many numbers. The size of a base that it
+    uses, as in range(1,31), is no such number"""
+    bases = {int(base) for name in ("digits", "bits", "value") for match in re.finditer(rf"\b{name}\(", text)
+             for base in arguments(text, match.end())[1:2] if base.isdecimal()}
+    for match in re.finditer(r"\b(range|take|nest|fixeddigits)\(", text):
+        place, usual = FIXED[match[1]]
+        parts = arguments(text, match.end())
+        if len(parts) <= place or re.search(r"[a-z]", parts[place]) or parts[place].startswith("-"):
+            continue
+        if not (parts[place].isdecimal() and (int(parts[place]) <= usual or int(parts[place]) in {n for b in bases for n in (b - 1, b)})):
+            return True
+    return False
+
+
 def has_other_rows(folder):
     """The sequences with a row of another kind"""
     found = set()
@@ -116,7 +149,11 @@ def main():
                  and (question[0] not in reasons or any(reason.startswith("needs A") for reason in reasons[question[0]]))]
         found, why = fit(seqcalc.with_name("fit_search" + seqcalc.suffix), tables.parent, asked)
         reasons.update(why)
-        new = {id: csv_line([f"A{id:06}", offsets[id], "list", "", max(int(largest), published[id]), first, text]) for id, (largest, first, text) in found.items()}
+        new = {}
+        for id, (largest, first, text) in found.items():
+            # the word counts of digit_names.py have their base in range(1,31), but no digits
+            last = published[id] if stops(text) and "repeat(1," not in text else max(int(largest), published[id])
+            new[id] = csv_line([f"A{id:06}", offsets[id], "list", "", last, first, text])
         write_table(tables, sorted({**rows, **new}.items()), stays=lambda row: int(row["sequence"][1:]) not in chosen)
         passed, wrong = check(str(check_native), tables.parent, sorted(new), seconds=20)
         reasons.update({id: ["check_native: " + wrong.get(id, "no result")] for id in new.keys() - passed})
