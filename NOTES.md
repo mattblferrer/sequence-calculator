@@ -234,6 +234,21 @@ P11.27 ran on the same sample, and every term still matched.
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
 - **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
 
+Where to make each of these changes, and what it must keep:
+
+- **P11.22:** 64-bit operations without allocations for the `digit` `map` in `src/native/digit_table.cpp`, and an NTT with
+  SIMD for `convolution`, `inverse_convolution` and `binomial_transform` in `src/native/transforms.cpp`.
+- **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
+  take more than a second for 0..1000.
+- **P11.25:** the table goes in `src/native/primes.cpp`.
+- **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
+  after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
+- **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
+  `src/native/multiplicative_formulas.cpp`.
+- **P11.28:** for constants with `zeta`, `L` and `stieltjes`, replace the quadratic loop of `tangent_numbers` in
+  `src/native/constants.cpp`.
+- **P11.29:** the loops are in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp`.
+
 ## What takes the time of the full check
 
 Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't the slowest part anymore.
@@ -263,6 +278,18 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
 - **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
 - **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
   D26 say that all are checked.
+
+What each of these changes has to do:
+
+- **P11.30:** `finish.py` saves the rows of a branch in a file for it in `docs/to_finish/`, and `full_check.py` puts them
+  into the tables. `check_native` still compares every term. The steps that were merged without rows have to run once more,
+  and several sessions can each do some of them. This changes how the full check works, so record it in
+  [DECISIONS.md](docs/DECISIONS.md).
+- **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
+- **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
+  them changed.
+- **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
+  Windows.
 
 ## Power series modulo primes
 
