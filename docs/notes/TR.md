@@ -142,9 +142,9 @@ python scripts/triangles.py path\to\oeisdata build\native\fit_triangle TR    # w
   | Of these, about 50 | Kimberling's fusions and fissions of polynomial sequences, which need the rows of both as polynomials |
   | Of these, a few | Matrix logarithms, triangles with their zeros removed, and transforms of a triangle read as one sequence |
 
-- **The pass for programs (P9.8.6): 1,649 of the other 15,977.** `scripts/triangles.py` tries them last. 1,570 are programs,
-  and 79 are made from those. In about 930 of them a helper function calls itself, such as `b(n,i)` for the partitions of n into
-  parts up to i, 420 use polynomials, and 350 make a whole row as a list, such as divisors or sorted products.
+- **The pass for programs (P9.8.6): 1,689 of the other 15,977.** `scripts/triangles.py` tries them last. 1,611 are programs,
+  and 78 are made from those. In about 970 of them a helper function calls itself, such as `b(n,i)` for the partitions of n into
+  parts up to i, 440 use polynomials, and 375 make a whole row as a list, such as divisors or sorted products.
   - **The language** is explained in `src/native/programs.hpp`. A program has a `;` between its definitions, and T(n,k) comes
     last: `b(n,i)=if(n=0,1,if(i<1,0,sum(j=0,n/i,x^j*b(n-i*j,i-1))));coef(b(n,n),k)`. Values are exact numbers, polynomials and
     lists. Every function remembers its values. The ends of the rows can be programs too, such as the degree of a polynomial.
