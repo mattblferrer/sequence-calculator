@@ -364,7 +364,7 @@ static vector<NativeSequence> searches() {
         listed(107426, 1, 100000, [](ll n, Limits &limits) {  // the primes p where prime(p) / p has terms with a prime sum
             vector<Num> found;
             for (ll most = 1000;; most *= 2) {
-                const vector<ll> primes = first_primes(most, limits);
+                const Primes primes = first_primes(most, limits);
                 found.clear();
                 for (const ll p : primes) {
                     if (p > most) break;

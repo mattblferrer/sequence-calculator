@@ -7,11 +7,15 @@
 //
 // The first part is where the numbers p come from, in the order of the sequence. Each has a number k too:
 //   primes                      all primes; p is the k-th one
-//   numbers                     p = k = 1, 2, 3, ... The only source with numbers that aren't prime, besides "made"
+//   numbers <k>                 p = k = this number, the next one, ... Without it, from 1 on. The only source with numbers that
+//                               aren't prime, besides "made"
 //   made <m> <r> ...            1 and the numbers where all prime factors are one of the r mod m
 //   values <k> <formula>        the primes among the values of a formula in k, from this k on. They have to increase
+//   different <k> <formula>     the same, but a value can come several times in a row, and only counts once then
 //   form <where> <d> <c> ...    the primes (c0 x^e + c1 x^(e-1) y + ... + ce y^e) / d. The form has to be positive, and
 //                               "where" is all, nonneg or pos: x and y can be any whole numbers, only >= 0, or only > 0
+//   grid <variables> <formula>  the primes among the values of a formula in several variables, such as "p:prime x:1 p+x^2", see
+//                               grid_values.hpp
 //   digits <b> <d> ...          the primes that only have the digits d in base b
 //   terms <A-number>            the primes in an increasing sequence that is native, also in a table; p is its term for n = k
 //
@@ -19,10 +23,13 @@
 //   mod <m> <r> ...             p is one of the r mod m
 //   prime <formula>, composite <formula>       the value is prime, or it is above 1 and not prime
 //   if <formula>                the value isn't 0, such as digitsum(p,10)=7
+//   grid ..., nogrid ...        p is one of these values, or none of them. Only if the p don't decrease
 //   order <b> <k>               the order of b mod p is (p-1)/k. With k = 1, b is a primitive root
 //   root <g>                    the smallest positive primitive root mod p is g
 //   symbol <a> <s>              the Kronecker symbol (a/p) is s
 //   power <m> <a>, nopower <m> <a>             x^m = a mod p has a solution, or none
+//   represented <a> <b> <c>     p = a x^2 + b x y + c y^2 for some whole numbers x and y, also if the form has negative values too.
+//                               b^2 - 4ac must be above 0 and not a square
 //   reaches <b> <c>             b^x = c mod p has a solution
 //   rank <P> <Q> <k>            the first n > 0 where p divides U(n) is (p - (D/p))/k, for the Lucas sequence with
 //                               U(n) = P U(n-1) - Q U(n-2) and D = P^2 - 4Q. (1, -1) are the Fibonacci numbers
@@ -38,8 +45,10 @@
 #include <cmath>
 #include <numeric>
 #include <regex>
+#include <set>
 #include <sstream>
 
+#include "native/grid_values.hpp"
 #include "native/prime_sieve.hpp"
 #include "native/search_parts.hpp"
 #include "num/a_number.hpp"
@@ -143,6 +152,58 @@ bool has_rank(ll big_p, ll q, ll k, ll p, Limits &limits) {
     return true;
 }
 
+// The forms a x^2 + b xy + c y^2 with b^2 - 4ac = d > 0, for a d that isn't a square. A form has a prime p as a value exactly if
+// it is equivalent to p x^2 + B xy + C y^2, where B^2 = d mod 4p, so B is one of two numbers mod 2p. And two forms are equivalent
+// exactly if reducing them leads to the same cycle (Gauss; Cohen, A Course in Computational Algebraic Number Theory, 5.6).
+class IndefiniteForm {
+public:
+    IndefiniteForm(ll a, ll b, ll c): d(b * b - 4 * a * c), root(d > 0 ? isqrt(d) : 0) {
+        if (d <= 0 || root * root == d) throw runtime_error("b^2 - 4ac has to be above 0, and not a square");
+        pair<i128, i128> form{a, b};
+        while (!is_reduced(form)) form = next(form);
+        while (cycle.insert({(ll)form.first, (ll)form.second}).second) form = next(form);
+    }
+
+    bool represents(ll p, Limits &limits) const {
+        limits.tick(300);
+        if (p == 2) {
+            for (ll b = 0; b < 4; b++)
+                if ((b * b - d) % 8 == 0 && leads_here(2, b)) return true;
+            return false;
+        }
+        if (d % p != 0 && kronecker(d, p) != 1) return false;
+        limits.tick(3000);
+        ll b = sqrt_mod(d, p);
+        if ((b - d) % 2 != 0) b = p - b;
+        return leads_here(p, b) || leads_here(p, -b);
+    }
+
+private:
+    // the next form, for a and b alone, because c = (b^2 - d) / 4a
+    pair<i128, i128> next(const pair<i128, i128> &form) const {
+        const auto [a, b] = form;
+        const i128 c = (b * b - d) / (4 * a), size = c < 0 ? -c : c;
+        // the b' = -b mod 2|c| in (sqrt(d) - 2|c|, sqrt(d)), or in (-|c|, |c|] if |c| > sqrt(d)
+        const i128 most = size > root ? size : root;
+        i128 rest = (most + b) % (2 * size);
+        if (rest < 0) rest += 2 * size;
+        return {c, most - rest};
+    }
+    bool is_reduced(const pair<i128, i128> &form) const {  // |sqrt(d) - 2|a|| < b < sqrt(d)
+        const auto [a, b] = form;
+        const i128 twice = a < 0 ? -2 * a : 2 * a;
+        return b > 0 && b <= root && b > root - twice && b > twice - root - 1;
+    }
+    bool leads_here(ll p, ll b) const {
+        pair<i128, i128> form{p, b};
+        while (!is_reduced(form)) form = next(form);
+        return cycle.count({(ll)form.first, (ll)form.second}) > 0;
+    }
+
+    ll d, root;
+    set<pair<ll, ll>> cycle;
+};
+
 // ---- conditions ----
 
 ll small_prime(const Num &p) {
@@ -173,6 +234,12 @@ MakeCondition with_formula(const string &name, const string &text) {
     };
 }
 
+MakeCondition in_grid(const GridValues &grid, bool wanted, bool only_primes) {
+    return [=](PrimeTests &, Limits &limits) -> Condition {
+        return [=, is_value = grid.membership(only_primes, limits)](const Num &p, ll) { return is_value(p) == wanted; };
+    };
+}
+
 bool has_gaps(ll p, const vector<ll> &gaps) {
     ll at = p;
     for (ll gap : gaps) {
@@ -196,7 +263,7 @@ MakeCondition read_condition(const SearchPart &part) {
         if (any_of(gaps.begin(), gaps.end(), [](ll gap) { return gap < 1; })) throw runtime_error("a gap is at least 1");
         return for_small([=](ll p, Limits &limits) { return limits.tick(1000), has_gaps(p, gaps); });
     }
-    const vector<ll> x = part.numbers(name == "root" ? 1 : name == "rank" ? 3 : 2, 3);
+    const vector<ll> x = part.numbers(name == "root" ? 1 : name == "rank" || name == "represented" ? 3 : 2, 3);
     if (any_of(x.begin(), x.end(), [](ll value) { return llabs(value) > 1000000000; })) throw runtime_error("a number is too large");
     const auto need = [](bool fine) { if (!fine) throw runtime_error("a number has to be above 0"); };
     if (name == "order") return need(x[1] > 0), for_small([=](ll p, Limits &limits) { return has_order(x[0], x[1], p, limits); });
@@ -205,6 +272,10 @@ MakeCondition read_condition(const SearchPart &part) {
     if (name == "power" || name == "nopower") {
         const bool wanted = name == "power";
         return need(x[0] > 0), for_small([=](ll p, Limits &limits) { return limits.tick(200), is_power(x[0], x[1], p) == wanted; });
+    }
+    if (name == "represented") {
+        const auto form = make_shared<const IndefiniteForm>(x[0], x[1], x[2]);
+        return for_small([=](ll p, Limits &limits) { return form->represents(p, limits); });
     }
     if (name == "reaches") return for_small([=](ll p, Limits &limits) { return reaches(x[0], x[1], p, limits); });
     if (name == "rank") return need(x[2] > 0), for_small([=](ll p, Limits &limits) { return has_rank(x[0], x[1], x[2], p, limits); });
@@ -218,8 +289,23 @@ void all_primes(const Take &take, PrimeTests &, Limits &limits) {
     PrimeSieve(0, limits).visit([&](ll p) { return take(p, ++k); });
 }
 
-void all_numbers(const Take &take, PrimeTests &, Limits &limits) {
-    for (ll k = 1; take(k, k); k++) limits.tick(5);
+// If k is the number of primes so far, and a condition or the term depends on it, a proof can't wait until the others.
+bool is_next_prime(const Num &value, bool uses_k, PrimeTests &primes) { return primes.prime(value, 0) && (!uses_k || primes.proven()); }
+
+Source numbers_from(ll first) {
+    return [first](const Take &take, PrimeTests &, Limits &limits) {
+        for (ll k = first; take(k, k); k++) limits.tick(5);
+    };
+}
+
+Source primes_in_grid(const GridValues &grid, bool uses_k) {
+    return [=](const Take &take, PrimeTests &primes, Limits &limits) {
+        ll k = 0;
+        grid.visit([&](const Num &value) {
+            limits.tick(20);
+            return value < Num(2) || !is_next_prime(value, uses_k, primes) || take(value, ++k);
+        }, true, limits);
+    };
 }
 
 Source numbers_made_of(const vector<ll> &numbers) {
@@ -236,15 +322,18 @@ Source numbers_made_of(const vector<ll> &numbers) {
     };
 }
 
-Source values_of(const string &text) {
+Source values_of(const string &text, bool only_once) {
     const size_t space = text.find(' ');
     if (space == string::npos) throw runtime_error("values needs the first k and a formula");
     const ll first = read_ll(text.substr(0, space));
     const auto formula = formula_in_n_and_k(text.substr(space + 1));
     return [=](const Take &take, PrimeTests &primes, Limits &limits) {
         const FormulaValue value_of = formula(limits);
+        optional<Num> before;
         for (ll k = first;; k++) {
             const optional<Num> value = value_of(0, k);
+            if (only_once && value && value == before) continue;
+            if (only_once) before = value;
             if (value) limits.check_digits((double)value->digits());
             if (value && *value > Num(1) && primes.prime(*value, k) && !take(*value, k)) return;
         }
@@ -276,9 +365,6 @@ Source primes_in(int id, const FindSequence &find) {
         throw EvalError(Failure::TooLarge, "there are too few primes among the terms that it can compute");
     };
 }
-
-// If k is the number of primes so far, and a condition or the term depends on it, a proof can't wait until the others.
-bool is_next_prime(const Num &value, bool uses_k, PrimeTests &primes) { return primes.prime(value, 0) && (!uses_k || primes.proven()); }
 
 // Counts up in base b with only these digits, from the shortest numbers to the longest.
 Source primes_with_digits(const vector<ll> &numbers, bool uses_k) {
@@ -401,9 +487,16 @@ Source primes_of_form(const string &text, bool uses_k) {
 
 void read_source(const SearchPart &part, const FindSequence &find, bool uses_k, Search &search) {
     if (part.name == "primes") search.source = all_primes, search.all_primes = true;
-    else if (part.name == "numbers") search.source = all_numbers, search.only_primes = false;
+    else if (part.name == "numbers") {
+        search.source = numbers_from(part.text.empty() ? 1 : part.numbers(1, 1)[0]), search.only_primes = false;
+    }
+    else if (part.name == "grid") {
+        const GridValues grid(part.text, find);
+        search.sources = grid.sources();
+        search.source = primes_in_grid(grid, uses_k), search.largest = 100000;
+    }
     else if (part.name == "made") search.source = numbers_made_of(part.numbers(2)), search.largest = 1000000, search.only_primes = false;
-    else if (part.name == "values") search.source = values_of(part.text);
+    else if (part.name == "values" || part.name == "different") search.source = values_of(part.text, part.name == "different");
     else if (part.name == "form") search.source = primes_of_form(part.text, uses_k), search.largest = 100000;
     else if (part.name == "digits") search.source = primes_with_digits(part.numbers(2), uses_k), search.largest = 100000;
     else if (part.name == "terms") {
@@ -468,7 +561,12 @@ NativeSequence read_prime_search(const TableRow &row, const FindSequence &find) 
         else if (parts[i].name == "last") last = parts[i].numbers(1, 1)[0];
         else {
             if (last || !search->formula.empty()) throw runtime_error("a condition comes after give or last");
-            search->conditions.push_back(read_condition(parts[i]));
+            if (parts[i].name == "grid" || parts[i].name == "nogrid") {
+                const GridValues grid(parts[i].text, find);
+                search->sources.insert(search->sources.end(), grid.sources().begin(), grid.sources().end());
+                search->conditions.push_back(in_grid(grid, parts[i].name == "grid", search->only_primes));
+            }
+            else search->conditions.push_back(read_condition(parts[i]));
             only_residues &= parts[i].name == "mod" || parts[i].name == "symbol";
         }
     }

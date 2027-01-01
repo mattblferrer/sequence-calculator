@@ -58,6 +58,14 @@ static Num superfactorial(const Num &n, Limits &limits) {
     return product_of(factors, limits);
 }
 
+struct LastProduct {
+    Num value;
+};
+static LastProduct superfactorial_at(ll n, Limits &limits) { return {superfactorial(n, limits)}; }
+static void next_superfactorial(LastProduct &last, ll n, Limits &limits) {
+    last.value = big_mul(last.value.to_big(), factorial(n, limits).to_big(), limits);
+}
+
 // A002293, dissections of a polygon into pentagons, binomial(4n, n) / (3n + 1): https://oeis.org/A002293
 static Num quaternary_trees(const Num &n, Limits &limits) {
     return Num(binomial((n * 4).to_big(), n.small(), limits)) / (n * 3 + 1);
@@ -72,19 +80,26 @@ static Num swinging_factorial(const Num &n, Limits &limits) {
 // ---- sums ----
 
 // A014137, Catalan(0) + ... + Catalan(n): https://oeis.org/A014137
-static Num catalan_sum(const Num &n, Limits &limits) {
-    BigInt catalan = 1, sum = 1;
-    for (ll k = 0; k < n.small(); k++) {  // Catalan(k + 1) = Catalan(k) 2 (2k + 1) / (k + 2)
-        catalan *= 4 * k + 2;
-        catalan /= k + 2;
-        sum += catalan;
-        limits.tick(4 * (1 + (ll)sum.a.size()));
-    }
-    return sum;
+// A014138, without Catalan(0): https://oeis.org/A014138
+struct CatalanSum {
+    BigInt catalan, value;  // value is the sum up to this Catalan number, or that minus 1 for A014138
+};
+static void next_catalan_sum(CatalanSum &sum, ll n, Limits &limits) {  // Catalan(n) = Catalan(n - 1) 2 (2n - 1) / (n + 1)
+    sum.catalan *= 4 * n - 2;
+    sum.catalan /= n + 1;
+    sum.value += sum.catalan;
+    limits.tick(4 * (1 + (ll)sum.value.a.size()));
 }
 
-// A014138, without Catalan(0): https://oeis.org/A014138
-static Num catalan_sum_from_1(const Num &n, Limits &limits) { return catalan_sum(n, limits) - 1; }
+static NativeSequence catalan_sums(int id, ll first, const string &method) {
+    auto at = [first](ll n, Limits &limits) {
+        CatalanSum sum{1, first};
+        for (ll k = 1; k <= n; k++) next_catalan_sum(sum, k, limits);
+        return sum;
+    };
+    auto one = [at](const Num &n, Limits &limits) -> Num { return at(n.small(), limits).value; };
+    return with_steps<CatalanSum>({id, 0, 60000, one, method}, at, next_catalan_sum, 5000, 60000);
+}
 
 // x -> factor x + plus
 struct Step {
@@ -158,12 +173,14 @@ vector<NativeSequence> simple_formulas() {
         {201, 1, nullopt, lower_wythoff, "(n + sqrt(5 n^2)) / 2, rounded down."},
         {1950, 1, nullopt, upper_wythoff, "n + (n + sqrt(5 n^2)) / 2, rounded down."},
         {6125, 0, nullopt, labeled_graphs, "2 to the power n (n - 1) / 2, by repeated squaring."},
-        {178, 0, 2000, superfactorial, "Multiplies 2^(n-1) 3^(n-2) 4^(n-3) ... n in halves of similar size."},
+        with_steps<LastProduct>(
+            {178, 0, 2000, superfactorial, "Multiplies 2^(n-1) 3^(n-2) 4^(n-3) ... n in halves of similar size."},
+            superfactorial_at, next_superfactorial, 500, 10),
         {2293, 0, 5000000, quaternary_trees, "binomial(4n, n) / (3n + 1), with the binomial from its prime factors."},
         {56040, 0, 20000000, swinging_factorial,
          "binomial(n, n / 2) from its prime factors, times (n + 1) / 2 if n is odd."},
-        {14137, 0, 60000, catalan_sum, "Adds up the Catalan numbers, each from the one before."},
-        {14138, 0, 60000, catalan_sum_from_1, "Adds up the Catalan numbers, each from the one before, without the first."},
+        catalan_sums(14137, 1, "Adds up the Catalan numbers, each from the one before."),
+        catalan_sums(14138, 0, "Adds up the Catalan numbers, each from the one before, without the first."),
         {522, 0, 10000000, arrangements, "Repeats x -> k x + 1 for k = 1 to n, joined in halves of similar size."},
         {1008, 1, 180000, harmonic_numerator, HARMONIC},
         {2805, 1, 180000, harmonic_denominator, HARMONIC},

@@ -215,10 +215,12 @@ P11.27 ran on the same sample, and every term still matched.
   seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
   A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
   seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+  P11.24 added lists for the others, see "Lists for compiled-in sequences".
 - **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
   sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
   WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
   `limits.work()` must still count as if the table was new, because it must not depend on what ran before.
+  This is done, see "One table of primes".
 - **Terms of other sequences in formulas** (P11.26): `OtherTerms` makes a list after more than 8 terms, but only if it was
   asked for at least 1/32 of the index, or after more than 2 if `slow_alone` is set. That isn't set for 48 compiled-in
   sequences where one term takes at least a quarter of the time of the list. The prototype tries a list when the single terms
@@ -238,7 +240,6 @@ Where to make each of these changes, and what it must keep:
 
 - **P11.24:** use the engine for power series where there is a generating function, and start with the 73 sequences that
   take more than a second for 0..1000.
-- **P11.25:** the table goes in `src/native/primes.cpp`.
 - **P11.26:** in `src/native/formula_memory.cpp`, make a list as soon as the single terms took as long as one, instead of
   after a fixed number of them. Ranges where that doesn't pay off, such as A250474 from 5000 to 5200, must not get slower.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
@@ -272,7 +273,7 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
   less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
   new build.
 - **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
-  tables, and the full check starts many of them.
+  tables, and the full check starts many of them. This is done.
 - **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
 - **Not a good idea:** to leave out sequences that didn't change. A change to shared code can break any of them, and D18 and
   D26 say that all are checked.
@@ -398,6 +399,34 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 - **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
   earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
 
+## Lists for compiled-in sequences
+
+P11.24 gave 23 compiled-in sequences a list of all terms, so that a range doesn't start again for every term. Six more
+that are calculated from them, such as A000146 and A006936, got faster too. The terms alone are calculated as before, so
+the tests compare two algorithms.
+
+| Sequences | How all terms come at once | 0..1000, before | After |
+|---|---|---|---|
+| A000110, A000670, A000311, A002493 | the engine for power series, `list_from_series` in `generating_functions.hpp` | 21 to 128 s | 0.04 to 0.5 s |
+| A027641, A004150 | one table of tangent and secant numbers | 20 to 25 s | 0.1 to 0.2 s |
+| A002195 to A002198, up to 700 | each polynomial from the one before | 22 to 24 s | 1 to 4 s |
+| A000409, up to 200 | Stirling numbers and binomials from those of the term before | 30 s | 0.2 s |
+| A002387 | `e^(n - gamma)` from the one before | 11 s | 0.1 s |
+| A000178, up to 800, and A005130 | each term from the one before | 11 and 3 s | 1.5 and 1 s |
+| A000085, A000166, A000262, A001003, A001006, A002426, A006318, A014137, A014138 | the recurrence goes on | 0.1 to 0.3 s | below 0.01 s |
+
+The times before are estimates from five terms of each, and the single terms of A002387 are also four times faster now.
+
+- **`with_steps` in `tools.hpp`** is for sequences where each term quickly gives the next one. It adds a list, and a function
+  that goes on from the last term. The list stops where it would take too much memory: all superfactorials up to 930 have
+  300 million digits together. After that, only the last term is kept.
+- **A000504** has a short formula now instead of a triangle of Stirling numbers: only three terms of a power can give x^3.
+  0..1000 takes 0.04 instead of 430 seconds, and it goes up to 100,000 instead of 1,500.
+- **No list, because no term helps with the next:** the partitions into non-integral powers (A000158, A000160, A000345,
+  A000347, A000397), the matrices counted with Burnside's lemma (A002724, A002725, A002728, A006383), the Cotesian numbers
+  A002176 to A002179, where the weights of each rule take most of the time, the cellular automata on rings (A180001, A334506,
+  A367054), tournaments (A002638), the class numbers A000927, and the continued fractions A091941 to A091944.
+
 ## Zeta and Gamma
 
 P11.20 changed how `constants.cpp`, `whole_zeta.cpp` and `zeta_functions.cpp` calculate these. D is the number of digits.
@@ -488,6 +517,28 @@ P11.22 changed `digit_table.cpp`, `transforms.cpp`, and the conversion between b
 - **The largest n in the tables didn't change.** The rows with these transforms could go further now.
 - **What is still slow:** `shifted_by_binomial` and `shifted_by_boustrophedon`, where each term needs those before it, so
   they still use the triangle. And a single term of a transform calculates all terms before it.
+
+## One table of primes
+
+P11.25 made `primes_up_to` and `first_primes` read from one table in `primes.cpp` instead of making a new sieve each time.
+
+- **The table grows** when a calculation needs more, at least to twice as far, and ends at 2^24, enough for the first
+  million primes, in 8.6 MB. Above that, each call still makes its own sieve. The array never moves, so threads read it
+  without waiting, and only one that needs more primes takes the lock.
+- **`Primes`** is what the functions return: a view of the table, or the owner of a separate sieve. Making a `vector` from it
+  is explicit, so that a copy can be seen in the code.
+- **The work is counted as before,** with the same costs in the same order, so `limits.work()` doesn't depend on what ran
+  before. It is counted before the table grows, which doesn't look at the clock but only takes some hundredths of a second.
+- **Measured** on 2027-01-01, on 4 cores. All terms are the same.
+
+  | `check_native` on | Before | After |
+  |---|---|---|
+  | one sequence, which is mostly loading all tables | 3.5 s | 1.3 s |
+  | 100 random constants with primes | 11.4 s, 31.0 s of all cores | 7.6 s, 23.7 s of all cores |
+  | 600 random sequences from the tables | 10.7 s, 26.7 s of all cores | 7.3 s, 22.2 s of all cores |
+
+- **Left out:** `primes_between` and `PrimeSieve`, which only need the small primes from the table, and the sieves in
+  `big_math.cpp` and `prime_proofs.cpp`, which aren't part of reading tables.
 
 ## Larger n
 

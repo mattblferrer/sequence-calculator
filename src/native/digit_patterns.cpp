@@ -212,9 +212,9 @@ vector<Num> reversed_pairs(const vector<ll> &numbers) {
     for (size_t i = 0; i + 1 < numbers.size(); i += 2) pairs.push_back(Num(to_string(numbers[i + 1]) + to_string(numbers[i])));
     return pairs;
 }
-vector<Num> prime_pairs(ll last, Limits &limits) { return reversed_pairs(first_primes(2 * last, limits)); }
+vector<Num> prime_pairs(ll last, Limits &limits) { return reversed_pairs(vector<ll>(first_primes(2 * last, limits))); }
 vector<Num> prime_pairs_from_1(ll last, Limits &limits) {
-    vector<ll> numbers = first_primes(2 * last - 1, limits);
+    vector<ll> numbers(first_primes(2 * last - 1, limits));
     numbers.insert(numbers.begin(), 1);
     return reversed_pairs(numbers);
 }
@@ -341,7 +341,7 @@ vector<ll> all_bases(ll n, Limits &limits) {
     iota(bases.begin(), bases.end(), 2);
     return bases;
 }
-vector<ll> prime_bases(ll n, Limits &limits) { return primes_up_to(n - 1, limits); }
+vector<ll> prime_bases(ll n, Limits &limits) { return vector<ll>(primes_up_to(n - 1, limits)); }
 vector<ll> prime_power_bases(ll n, Limits &limits) {
     vector<ll> bases;
     for (ll p : primes_up_to(n - 1, limits))
@@ -385,7 +385,7 @@ ll ones_in_binary(ll x) { return digit_sum_in_base(x, 2); }
 // A007513, the first of n primes in a row where the first and the last have the same digit sum: https://oeis.org/A007513
 Num same_digit_sum(const Num &n, Limits &limits) {
     for (ll count = n.small() + 1000;; count *= 2) {
-        const vector<ll> primes = first_primes(count, limits);
+        const Primes primes = first_primes(count, limits);
         for (size_t i = 0; i + n.small() <= primes.size(); i++) {
             limits.tick(10);
             if (sum_of_digits(primes[i]) == sum_of_digits(primes[i + n.small() - 1])) return primes[i];

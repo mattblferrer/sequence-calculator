@@ -110,7 +110,7 @@ private:
     Jet zero() const { return Jet(most + 1, Real(0, precision)); }
 
     Jet sum(ll largest, ll a, const function<int(ll p)> &weight) {
-        const vector<ll> primes = primes_up_to(largest, *precision.limits);
+        const Primes primes = primes_up_to(largest, *precision.limits);
         small.clear();
         classes.assign(modulus, {});
         for (ll p : primes) {

@@ -87,7 +87,7 @@ static Real log_of_zeta(ll s, const Real &zeta) {
 }
 
 // L(0), L(1), ..., L(last), where the first two mean nothing
-static vector<Real> logarithms_without(const vector<ll> &primes, ll last, const Precision &precision) {
+static vector<Real> logarithms_without(const Primes &primes, ll last, const Precision &precision) {
     Limits &limits = *precision.limits;
     // log(1 - 1/p^s) = -(1/p^s + 1/p^(2s)/2 + ...), so this only needs their sums. From 1/2^end on, they are below 1.
     const ll end = (ll)((double)precision.places() * log2(10)) + 1;
@@ -322,7 +322,7 @@ static double log10_bound(ll n, int r, ll t) {
 }
 
 // Lambda_c(t) for each class and t = 0 to last, without the primes p <= n. Both entries 0 and 1 mean nothing.
-static vector<vector<Real>> lambdas(const Characters &group, const vector<ll> &primes, int r, ll last, const Precision &precision) {
+static vector<vector<Real>> lambdas(const Characters &group, const Primes &primes, int r, ll last, const Precision &precision) {
     Limits &limits = *precision.limits;
     const size_t count = group.residues.size();
     vector<size_t> class_of(group.q, 0);

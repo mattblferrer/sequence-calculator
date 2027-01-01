@@ -282,7 +282,8 @@ static Num unary_factorization(const Num &n, Limits &limits) {
 // The indices k are a partition. Its conjugate has a part c for each i up to the largest index, where c is how many of them
 // are at least i. That is the same c for every i after one index and up to the next.
 static Num conjugate_partition(const Num &n, Limits &limits) {
-    vector<ll> indices = prime_indices(n, limits), primes = first_primes((ll)indices.size(), limits);
+    const vector<ll> indices = prime_indices(n, limits);
+    const Primes primes = first_primes((ll)indices.size(), limits);
     BigInt product = 1;
     ll before = 0;
     for (size_t j = 0; j < indices.size(); j++) {
@@ -297,7 +298,7 @@ static Num primorial_base_log(const Num &n, Limits &limits) {
     Num sum = 0;
     for (auto [p, e] : factorize(n.small(), limits)) {
         limits.check_digits(0.3 * (double)p - 10);  // far below its length
-        sum = sum + Num(product_of(primes_up_to(p - 1, limits), limits)) * e;
+        sum = sum + Num(product_of(vector<ll>(primes_up_to(p - 1, limits)), limits)) * e;
     }
     return sum;
 }
