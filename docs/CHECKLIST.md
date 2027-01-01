@@ -88,7 +88,7 @@ For each family: write the function, do **one batch**, stop at a gate, then do t
   - [ ] **P9.9.20** `GT`: tilings, and ways to place pieces on a board (600) — **Deep**
   - [ ] **P9.9.21** `GT`: cutoff — **Standard**
 - [ ] **P9.10** Permutations and words (PW), then graphs, trees and other counts (CT)
-  - [ ] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) — **Deep**
+  - [x] **P9.10.1** `PW-1`: permutation/word engine and batch 1 (**Gate**) (#110)
   - [ ] **P9.10.2** `PW`: words and strings with a condition on their letters or substrings (2,000) — **Standard**
   - [ ] **P9.10.3** `CT-1`: symmetry-counting (Pólya/Burnside) engine and batch 1 (**Gate**) — **Deep**
   - [ ] **P9.10.4** `CT`: what the scripts for power series and formulas can read (9,400 entries state a generating function or a formula) — **Standard**
@@ -152,7 +152,6 @@ and "What takes the time of the full check".
 
 - [ ] **P11.3** Copy the new NTT to the competitive programming library, and submit it to Yosupo — **Standard**
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
-- [ ] **P11.22** Faster digit maps and convolutions — **Standard**
 - [ ] **P11.24** Lists for compiled-in sequences that have none, starting with the 73 slowest — **Standard**
 - [ ] **P11.25** One table of primes for all calculations — **Standard**
 - [ ] **P11.26** Terms of other sequences in formulas: make a list sooner, without slowing other ranges — **Standard**

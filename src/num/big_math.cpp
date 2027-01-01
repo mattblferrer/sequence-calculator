@@ -675,14 +675,38 @@ ll remove_factor(BigInt &a, const BigInt &b, Limits &limits) {
     }
 }
 
+// The largest power of a base that is at most 10^9, or the base itself if that is larger. Working in blocks of so many
+// digits needs fewer divisions of long numbers.
+struct Block {
+    ll size;
+    int digits = 1;
+    explicit Block(ll base): size(base) {
+        for (; size <= 1000000000 / base; digits++) size *= base;
+    }
+};
+
+// Divides x >= 0 by a block and returns the remainder
+static ll take_block(BigInt &x, ll size) {
+    ll rest = 0;
+    for (size_t i = x.a.size(); i-- > 0;) {
+        const ll value = rest * BigInt::BASE + x.a[i];  // below 9.3 * 10^18, as no base is above 9.2 * 10^9
+        x.a[i] = (int)(value / size);
+        rest = value % size;
+    }
+    x.trim();
+    return rest;
+}
+
 // writes the 2^level digits of x < base^(2^level) to out[pos...], where powers[i] = base^(2^i)
 static void split_digits(BigInt x, int level, ll base, const vector<BigInt> &powers, vector<ll> &out, size_t pos,
                          Limits &limits) {
     limits.tick(1 + (ll)x.a.size());
     if (level == 0 || x.a.size() <= 30) {
-        for (; !x.is_zero(); pos++) {
-            out[pos] = x.mod_small(base);
-            x /= base;
+        const Block block(base);
+        while (!x.is_zero()) {
+            limits.tick(1 + (ll)x.a.size());
+            ll part = take_block(x, block.size);
+            for (int i = 0; i < block.digits && (part || !x.is_zero()); i++, part /= base) out[pos++] = part % base;
         }
         return;
     }
@@ -705,9 +729,17 @@ vector<ll> to_base(const BigInt &a, ll base, Limits &limits) {
 }
 
 BigInt from_base(const vector<ll> &digits, ll base, Limits &limits) {
-    vector<BigInt> parts(digits.begin(), digits.end());
-    if (parts.empty()) return 0;
-    for (BigInt power = base; parts.size() > 1; power = power * power) {
+    if (digits.empty()) return 0;
+    const Block block(base);
+    vector<BigInt> parts;
+    for (size_t end = digits.size(), start; end > 0; end = start) {
+        start = (end - 1) / (size_t)block.digits * (size_t)block.digits;
+        ll part = 0;
+        for (size_t i = end; i-- > start;) part = part * base + digits[i];
+        parts.push_back(part);
+    }
+    reverse(parts.begin(), parts.end());
+    for (BigInt power = block.size; parts.size() > 1; power = power * power) {
         vector<BigInt> next;
         for (size_t i = 0; i < parts.size(); i += 2) {
             limits.tick(1 + (ll)power.a.size());
