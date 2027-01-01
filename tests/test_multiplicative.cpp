@@ -721,8 +721,32 @@ static void test_diagonal_equations() {
     }
 }
 
+// The list of all terms, and terms that remember what they share, against each term alone
+static void test_lists() {
+    vector<NativeSequence> sequences = multiplicative_functions();
+    for (const auto &others : {divisor_functions(), divisor_power_sums()}) sequences.insert(sequences.end(), others.begin(), others.end());
+    sequences.push_back(*find_native(594));
+    Limits limits;
+    for (const NativeSequence &sequence : sequences) {
+        const ll last = sequence.list ? 3000 : 200;
+        const vector<Num> listed = sequence.list ? sequence.list(last, limits) : vector<Num>{};
+        const ComputeOne several = compute_several(sequence);
+        ll wrong = 0;
+        if (sequence.list) CHECK_EQUAL((ll)listed.size(), last - sequence.offset + 1);
+        for (ll n = sequence.offset; n <= last; n++) {
+            const Num alone = compute_native(sequence, n, limits);
+            wrong += several(n, limits) != alone || (sequence.list && listed.at((size_t)(n - sequence.offset)) != alone);
+        }
+        CHECK_EQUAL("A" + std::to_string(sequence.id) + ": " + std::to_string(wrong) + " wrong",
+                    "A" + std::to_string(sequence.id) + ": 0 wrong");
+    }
+    for (int id : {5, 10, 203, 8683, 1221, 1222, 2322, 1157, 7947}) CHECK((bool)find_native(id)->list);
+    for (int id : {594, 6571, 63454, 3964, 108951}) CHECK(!find_native(id)->list);  // slow at primes
+}
+
 int main() {
     test_method();
+    test_lists();
     test_counting();
     test_divisor_sums();
     test_transforms();

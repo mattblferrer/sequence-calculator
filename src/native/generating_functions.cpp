@@ -742,11 +742,11 @@ struct Evaluator {
 
         if (!logarithm) {
             if (const auto found = monomial_or_zero(node)) {
+                f.limits.tick(TICKS_FOR_NUMBER);
                 if (found->factor == 0 || found->degree >= size) return false;
                 if (!total) return true;
                 Residue &to = total->value[(size_t)found->degree];
                 to = f.add(to, f.mul(found->factor, factor));
-                f.limits.tick(TICKS_FOR_NUMBER);
                 return true;
             }
         }
@@ -793,6 +793,7 @@ struct Evaluator {
         bool any = false;
         int zeros = 0;
         for (ll count = 0; zeros < ZEROS; count++, n = n + 1) {
+            f.limits.tick(TICKS_FOR_NUMBER);
             if (count > 2 * size + 2 * ZEROS) throw EvalError(Failure::Internal, "the sum doesn't end");
             if (inside.add_term(node.parts[1], logarithm, factor, total)) {
                 if (!total) return true;

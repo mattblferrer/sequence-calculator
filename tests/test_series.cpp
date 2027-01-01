@@ -1410,6 +1410,22 @@ static void test_more_functions() {
     CHECK_EQUAL(solved("sum(n=0,sum(d|n,1)*x^n)", 3), "divisors of something else than 1, 2, 3, ...");
     for (string bad : {"sum(e=1,x^e)", "sum(x=1,x)", "sum(n=x,x^n)", "sum(d|n,1,x)", "sum(d|x,x)", "sum(n=1,2,3,x)"})
         CHECK_EQUAL(solved(bad, 3), "cannot read the formula " + bad);
+    // nested infinite sums of zero/high-degree monomials must still tick Limits
+    {
+        const Limits *self = nullptr;
+        Limits limits([&self] { return self ? (double)self->work() : 0; }, 1e5, 1000000);
+        self = &limits;
+        const GeneratingFunction row{.id = 1, .offset = 0, .largest = 9999,
+                                     .text = "sum(i=0,sum(j=0,sum(k=0,sum(m=0,0*x^(i+j+k+m)))))", .factorials = 0};
+        bool stopped = false;
+        try {
+            terms_of(row, 0, 50, limits);
+        }
+        catch (const EvalError &error) {
+            stopped = error.kind == Failure::Time;
+        }
+        CHECK(stopped);
+    }
 }
 
 // usage: test_series [part]. Without a part, it runs them all.
