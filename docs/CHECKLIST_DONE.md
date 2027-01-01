@@ -142,3 +142,4 @@ A step with open subtasks is here without a box.
 - [x] **P11.20** Constants: fast `zeta(2k)`, binary-split odd `zeta` and flat-array Hurwitz `Powers::sum`, and AGM formulas for `Gamma(1/2)`, `Gamma(1/4)`, `Gamma(1/3)` in `src/native/constants.cpp` and `src/native/zeta_functions.cpp` (#101)
 - [x] **P11.21** 64-bit factoring and multiplicative sieves: prime-only trial division and `OddModulus` in `pollard_rho` (`src/native/divisors.cpp`), plus a linear-sieve `list` path for multiplicative functions (#104)
 - [x] **P11.23** Power series products and inverses: SIMD for `multiply_few` and for the sums in `reverse` and `compose`, in `src/native/modular_series.cpp`, and a faster search for the terms that aren't 0 (#109)
+- [x] **P11.25** One table of primes for all calculations, in `src/native/primes.cpp`

@@ -154,7 +154,6 @@ and "What takes the time of the full check".
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
 - [ ] **P11.22** Faster digit maps and convolutions — **Standard**
 - [ ] **P11.24** Lists for compiled-in sequences that have none, starting with the 73 slowest — **Standard**
-- [ ] **P11.25** One table of primes for all calculations — **Standard**
 - [ ] **P11.26** Terms of other sequences in formulas: make a list sooner, without slowing other ranges — **Standard**
 - [ ] **P11.27** Multiplicative functions: remember primes and terms of other sequences — **Standard**
 - [ ] **P11.28** Constants: Bernoulli numbers from one reciprocal of a power series — **Deep**
