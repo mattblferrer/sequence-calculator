@@ -293,18 +293,28 @@ static constexpr size_t SHORT_PRODUCT = 90, SHORT_DIVISION = 900, SHORT_EXP = 18
 static size_t few_for(size_t size) { return clamp(size / 16, FEW, FEW_FOR_LONG); }  // for a division or exp
 static ll ticks_for_short(size_t size) { return (ll)(size * (size / 8 + 10)); }
 
+static constexpr size_t AT_ONCE = 16;  // so many zeros in a row are found faster than one by one
+static bool only_zeros(const Residue *a) {
+    Residue any = 0;
+    for (size_t i = 0; i < AT_ONCE; i++) any |= a[i];
+    return any == 0;
+}
+
 // The positions of the terms that aren't 0, or nothing if there are more than that. A term with a high power of x counts
 // less, because it is only multiplied by the few terms that aren't above the last power then.
 static optional<vector<size_t>> few_terms(const Series &a, size_t most) {
     vector<size_t> found;
     found.reserve(min(most, a.size()) + 1);
     size_t rest = most * a.size();
-    for (size_t i = 0; i < a.size(); i++) {
-        if (a[i] == 0) continue;
+    for (size_t i = 0; i < a.size();) {
+        if (a[i] == 0) {
+            i += i + AT_ONCE <= a.size() && only_zeros(&a[i]) ? AT_ONCE : 1;
+            continue;
+        }
         const size_t work = a.size() - i;
         if (work > rest) return nullopt;
         rest -= work;
-        found.push_back(i);
+        found.push_back(i++);
     }
     return found;
 }
