@@ -229,7 +229,7 @@ P11.27 ran on the same sample, and every term still matched.
   This is done, see "Lists for terms of other sequences in formulas".
 - **Multiplicative functions** (P11.27): `primes_with` goes through all primes again for each one, and `term` calculates
   each term of another sequence alone. With both remembered, checking A389081 takes 0.03 instead of 5.6 seconds, and
-  A387133 0.09 instead of 6.0.
+  A387133 0.09 instead of 6.0. This is done, see "What multiplicative functions remember".
 - **Zeta functions** (P11.28): `tangent_numbers` is 15% of the time of constants. It takes 0.75 seconds for 1,000 numbers
   and 6.8 for 2,000. A reciprocal of a power series whose coefficients are packed into one `BigInt` would take about 3
   products of that length, so 3 to 10 times less. That is only an estimate from timing such a product.
@@ -543,6 +543,29 @@ P11.21 changed `factorize` in `divisors.cpp`, and lists all terms of multiplicat
   | 139 formulas with terms of such functions | 17.6 s | 15.7 s |
 
 - **What is still slow:** the functions without a list. Their values at large primes take as long as before.
+
+## What multiplicative functions remember
+
+P11.27 gives each calculation in `multiplicative_formulas.cpp` a `Memory`, which stays from one prime power to the next.
+
+- **Primes r mod m:** `ResidueClass` keeps those that it found, and sieves further when more are needed. Before, each
+  `primepi(a,r,m)` and `prime(k,r,m)` went through all primes again. The limit of 2*10^7 is the same.
+- **Terms of other sequences** come from `OtherTerms`, as in formulas, so it makes a list when that is worth it.
+- **`add_shared_prime_powers`** gets a function that starts a calculation instead of the values themselves, so nothing is
+  shared between calculations or threads.
+- **Measured** on up to four ranges of each of the 479 functions with primes r mod m or other sequences, and of 200 more.
+  All values are the same. 231 of the 2,700 ranges take at least 20% less work. The times of single terms with primes r mod m
+  are 10 to 20 times shorter, though they count more work, because a sieve counts each step and `next_prime` didn't. The
+  others take at most 3% or 400,000 units more.
+
+  | Terms | Before | After |
+  |---|---|---|
+  | `check_native` on A389081 and A387133, of which about 1.3 s is loading tables | 4.3 s | 1.4 s |
+  | A381013 from 5000 to 5200 | 104 ms | 11 ms |
+  | A267099(1000003) | 65 ms | 6 ms |
+
+- **Found, and not changed:** A265399 from about n = 100,000 on crashes, also before P11.27. Its formula has
+  `a(prevprime(p))`, so it goes down through all smaller primes, and the stack overflows.
 
 ## Digits and transforms of sequences
 

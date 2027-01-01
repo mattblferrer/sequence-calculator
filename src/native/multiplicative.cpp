@@ -654,7 +654,7 @@ vector<NativeSequence> multiplicative_functions() {
         sequence.from_oeis = !row.counted;
         const vector<Num> first = row.at_zero ? vector<Num>{*row.at_zero} : vector<Num>{};
         const bool slow = row.largest <= WITH_DIAGONAL || row.id == 108951;  // at primes near 100,000
-        add_shared_prime_powers(sequence, row.value, row.odd ? 2 : 1, row.odd ? -1 : 0, first, slow);
+        add_shared_prime_powers(sequence, [&row] { return row.value; }, row.odd ? 2 : 1, row.odd ? -1 : 0, first, slow);
         sequences.push_back(std::move(sequence));
     }
     return sequences;

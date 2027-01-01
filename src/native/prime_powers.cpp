@@ -34,12 +34,12 @@ PrimePowers sieve_prime_powers(ll last, Limits &limits) {
     return result;
 }
 
-void add_shared_prime_powers(NativeSequence &sequence, PrimePowerFunction value, ll factor, ll shift, vector<Num> first,
+void add_shared_prime_powers(NativeSequence &sequence, StartPrimePowers start, ll factor, ll shift, vector<Num> first,
                              bool slow) {
     const ll offset = sequence.offset;
     sequence.remembering = [=]() -> ComputeOne {
         auto known = make_shared<unordered_map<ll, Num>>();  // by p^e
-        return [=](const Num &n, Limits &limits) -> Num {
+        return [=, value = start()](const Num &n, Limits &limits) -> Num {
             if (n < Num(offset + (ll)first.size())) return first[(size_t)(n - Num(offset)).small()];
             Num result = 1;
             for (const auto &[p, e] : factorize((n * factor + shift).small(), limits)) {
@@ -64,7 +64,7 @@ void add_shared_prime_powers(NativeSequence &sequence, PrimePowerFunction value,
     sequence.list = [=](ll n, Limits &limits) {
         vector<Num> terms(first.begin(), first.begin() + min((ll)first.size(), n - offset + 1));
         if ((ll)terms.size() == n - offset + 1) return terms;
-        const vector<Num> f = from_prime_powers(factor * n + shift, value, multiplies<Num>(), 1, only_odd, limits);
+        const vector<Num> f = from_prime_powers(factor * n + shift, start(), multiplies<Num>(), 1, only_odd, limits);
         terms.reserve((size_t)(n - offset + 1));
         for (ll i = offset + (ll)terms.size(); i <= n; i++) terms.push_back(f[(size_t)(factor * i + shift)]);
         return terms;
