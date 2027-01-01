@@ -123,6 +123,8 @@ add_library(engine STATIC
   src/native/power_series.cpp
   src/native/two_variables.cpp
   src/native/structure_counts.cpp
+  src/native/program_values.cpp
+  src/native/programs.cpp
   src/native/triangles.cpp
   src/native/triangle_formulas.cpp
   src/native/triangle_table.cpp
