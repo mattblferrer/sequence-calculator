@@ -93,6 +93,37 @@ ll nth_by_count(ll n, double guess, const function<ll(ll)> &count, const functio
 ll nth_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);
 vector<Num> list_by_sweep(ll n, ll first, const function<vector<char>(ll, ll)> &in_block, Limits &limits);  // all n
 
+// For a sequence where each term quickly gives the next one. A State has what that needs, and the term as "value": start
+// makes the one for any n, and step changes the one for n - 1 into the one for n. This adds a list of all terms up to
+// "listed", which shouldn't take too much memory, and a function for several terms that goes on from the last one if
+// that is at most "near" steps away.
+template <class State>
+NativeSequence with_steps(NativeSequence sequence, function<State(ll n, Limits &)> start,
+                          function<void(State &, ll n, Limits &)> step, ll listed, ll near) {
+    sequence.list = [=, offset = sequence.offset](ll n, Limits &limits) {
+        vector<Num> terms;
+        if (n < offset) return terms;
+        State state = start(offset, limits);
+        terms.push_back(state.value);
+        for (ll i = offset + 1; i <= n; i++) step(state, i, limits), terms.push_back(state.value);
+        return terms;
+    };
+    sequence.list_up_to = listed;
+    sequence.remembering = [=]() -> ComputeOne {
+        auto last = make_shared<optional<pair<ll, State>>>();
+        return [=](const Num &n, Limits &limits) -> Num {
+            const ll wanted = n.small();
+            optional<pair<ll, State>> now;
+            swap(now, *last);  // so that nothing wrong is left there if a limit stops this
+            if (!now || now->first > wanted || wanted - now->first > near) now = {wanted, start(wanted, limits)};
+            while (now->first < wanted) step(now->second, now->first + 1, limits), now->first++;
+            *last = std::move(now);
+            return (*last)->second.value;
+        };
+    };
+    return sequence;
+}
+
 ll inverse_mod(ll a, ll m);  // the x in [0, m) with a x = 1 mod m, if they have no common factor
 
 // Factors start, start + step, ..., "count" numbers from 1 to 10^18, with a sieve: visit(i, p, e) for each prime power p^e

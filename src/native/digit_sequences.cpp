@@ -36,6 +36,7 @@ Num fibonacci_number(ll n, Limits &limits) { return fibonacci(n, limits); }
 Num catalan_number(ll n, Limits &limits) { return catalan(n, limits); }
 Num factorial_number(ll n, Limits &limits) { return factorial(n, limits); }
 Num up_down_number(ll n, Limits &limits) { return compute_native(*find_native(111), n, limits); }  // A000111
+vector<Num> up_down_numbers(ll last, Limits &limits) { return find_native(111)->list(last, limits); }
 Num totient(ll n, Limits &limits) { return euler_phi(n, limits); }
 
 // A000110, the Bell numbers B(0) to B(last), from the Bell triangle: each row starts with the end of the one before it,
@@ -852,7 +853,7 @@ vector<NativeSequence> digit_sequences() {
         {4096, 0, 1000000, catalan_number, written_backward, "the Catalan number binomial(2n, n) / (n + 1)"},
         {4097, 0, 3000, nullptr, decimal_digit_sum, "the Bell number B(n) with the Bell triangle", bell_numbers},
         {4098, 0, 3000, nullptr, written_backward, "the Bell number B(n) with the Bell triangle", bell_numbers},
-        {4150, 0, 3000, up_down_number, written_backward, "the Euler up/down number A000111(n)"},
+        {4150, 0, 3000, up_down_number, written_backward, "the Euler up/down number A000111(n)", up_down_numbers},
         {4152, 0, 200000, factorial_number, decimal_digit_sum, "n!"},
         {4153, 0, 200000, factorial_number, written_backward, "n!"},
         {4154, 0, 200000, factorial_number, without_trailing_zeros, "n!"},

@@ -215,6 +215,7 @@ P11.27 ran on the same sample, and every term still matched.
   seconds for the Bell numbers A000110, from `exp(exp(x)-1)`, and 0.03 instead of more than 30 for the Fubini numbers
   A000670, from `1/(2-exp(x))`. For the superfactorials A000178, one product after the other takes 0.9 instead of 10.6
   seconds up to 800. Some have no quick list, such as the partitions into non-integral powers and the counts of matrices.
+  P11.24 added lists for the others, see "Lists for compiled-in sequences".
 - **Loading the tables** (P11.25): 58% of it was `primes_up_to`, because every constant with a sum over primes makes its own
   sieve when its row is read. With one shared table, all tables take 1.1 instead of 3.1 seconds, and 1.2 instead of 3.7 in
   WebAssembly. Opening a sequence on the page reads one file: that of A382000 to A382999 takes 17 instead of 441 ms there.
@@ -397,6 +398,34 @@ P11.19 changed how `formulas.cpp` calculates `sum(k=1,n,...)`, `product(...)` an
 
 - **What is still slow:** `binomial(n*k,k)`, where the ratio isn't short, Stirling and Bernoulli numbers, sums over all
   earlier terms of a recurrence, and terms of multiplicative functions, which P11.21 is about.
+
+## Lists for compiled-in sequences
+
+P11.24 gave 23 compiled-in sequences a list of all terms, so that a range doesn't start again for every term. Six more
+that are calculated from them, such as A000146 and A006936, got faster too. The terms alone are calculated as before, so
+the tests compare two algorithms.
+
+| Sequences | How all terms come at once | 0..1000, before | After |
+|---|---|---|---|
+| A000110, A000670, A000311, A002493 | the engine for power series, `list_from_series` in `generating_functions.hpp` | 21 to 128 s | 0.04 to 0.5 s |
+| A027641, A004150 | one table of tangent and secant numbers | 20 to 25 s | 0.1 to 0.2 s |
+| A002195 to A002198, up to 700 | each polynomial from the one before | 22 to 24 s | 1 to 4 s |
+| A000409, up to 200 | Stirling numbers and binomials from those of the term before | 30 s | 0.2 s |
+| A002387 | `e^(n - gamma)` from the one before | 11 s | 0.1 s |
+| A000178, up to 800, and A005130 | each term from the one before | 11 and 3 s | 1.5 and 1 s |
+| A000085, A000166, A000262, A001003, A001006, A002426, A006318, A014137, A014138 | the recurrence goes on | 0.1 to 0.3 s | below 0.01 s |
+
+The times before are estimates from five terms of each, and the single terms of A002387 are also four times faster now.
+
+- **`with_steps` in `tools.hpp`** is for sequences where each term quickly gives the next one. It adds a list, and a function
+  that goes on from the last term. The list stops where it would take too much memory: all superfactorials up to 930 have
+  300 million digits together. After that, only the last term is kept.
+- **A000504** has a short formula now instead of a triangle of Stirling numbers: only three terms of a power can give x^3.
+  0..1000 takes 0.04 instead of 430 seconds, and it goes up to 100,000 instead of 1,500.
+- **No list, because no term helps with the next:** the partitions into non-integral powers (A000158, A000160, A000345,
+  A000347, A000397), the matrices counted with Burnside's lemma (A002724, A002725, A002728, A006383), the Cotesian numbers
+  A002176 to A002179, where the weights of each rule take most of the time, the cellular automata on rings (A180001, A334506,
+  A367054), tournaments (A002638), the class numbers A000927, and the continued fractions A091941 to A091944.
 
 ## Zeta and Gamma
 
