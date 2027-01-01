@@ -50,7 +50,11 @@ def test_maple():
     # statements in a procedure, and a row that is a list
     made = programs("%p T:= proc(n) local l; if n=1 then return 1 fi; l:= sort([seq(i*n, i=1..3)]); l[] end: seq(T(n), n=1..9);")
     row = "row_(n)=if(n=1,[1],let(l=sort(list(i=1,3,i*n)),l));"
-    assert made == [f"rows 1 1 {row}len(row_(n))|{row}row_(n)[k]"]
+    flat = row.replace("row_(n)=", "row_(n)=flat(").replace(";", ");")  # if it is a list of lists
+    assert made == [f"rows 1 1 {row}len(row_(n))|{row}row_(n)[k]", f"rows 1 1 {flat}len(row_(n))|{flat}row_(n)[k]"]
+    # a procedure that gives several items, for itself too
+    made = programs("%p T:= proc(n) option remember; `if`(n=1, 1, [n, T(`if`(n::even, n/2, 3*n+1))][]) end: seq(T(n), n=1..9);")
+    assert "T(n)=if(n=1,[1],join([n],T(if(n%2=0,n/2,3*n+1))));" in made[0], made
     # true and false aren't the x of the polynomials, which can have any name
     made = programs("%p b:= proc(x, t) option remember; `if`(x=0, 1, b(x-1, true)*`if`(t, z, 1)+b(x-1, false)) end:",
                     "%p T:= n-> seq(coeff(b(n, false), z, i), i=0..n): seq(T(n), n=0..9);")
@@ -68,6 +72,15 @@ def test_mathematica():
     # a function inside another one, and a table that goes down
     made = programs("%t T[n_, k_] := Module[{f}, f[0] = 1; f[m_] := f[m] = k*f[m-1] + 1; f[n]]; Table[T[n, k], {n, 0, 9}, {k, n, 0, -1}]")
     assert made[0] == "rows 0 0 n|T(n,k)=f1(n,k);f1(m,k)=if(m=0,1,k*f1(m-1,k)+1);T(n,n-k)", made
+
+
+def test_limits():
+    """A program for the published terms only, such as with nmax = 9, could be wrong for later ones"""
+    rows = "%t nmax = 9; row[n_] := Table[n*k, {k, 0, n}]; rows = Table[row[n], {n, 0, nmax}]; T[n_, k_] := rows[[n+1, k+1]];"
+    assert programs(f"{rows} Table[T[n, k], {{n, 0, nmax}}, {{k, 0, n}}]")[:2] == [
+        "rows 0 0 n|f_(n)=n;n*k", "rows 0 0 n|T(n,k)=row(n)[k+1];row(n)=list(k_=0,n,n*k_);T(n,k)"]
+    for index in ("{i, nmax}", "{i, 40}"):
+        assert not programs(f"%t nmax = 9; f[n_, k_] := Sum[i^k, {index}]; Table[f[n, k], {{n, 0, nmax}}, {{k, 0, n}}]"), index
 
 
 def test_left_out():
@@ -138,6 +151,7 @@ if __name__ == "__main__":
     test_trees()
     test_maple()
     test_mathematica()
+    test_limits()
     test_left_out()
     test_fit(*sys.argv[1:])
     print("all right")

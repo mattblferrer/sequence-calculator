@@ -41,6 +41,8 @@
 
 // Limits count the work, not the time, so that the result is the same on every computer. See fit_formula.cpp.
 static constexpr double WORK_AT_LARGEST = 1e8, WORK_FOR_KNOWN_TERMS = 5e9, WORK_TO_COMPARE = 2e7, WORK_FOR_PAIRS = 6e8;
+// Less for programs: there are thousands, and each of these steps takes longer
+static constexpr double PROGRAM_AT_LARGEST = 2e7, PROGRAM_FOR_KNOWN_TERMS = 5e8;
 static constexpr size_t COMPARED = 80;  // terms to tell quickly if a formula could be the sequence
 static constexpr ll MOST_GIVEN = 10;    // terms before the formula holds: the first four rows of a triangle
 static constexpr ll SPARE = 12;         // terms that the formula has to give, at the very least
@@ -708,7 +710,7 @@ static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
     const vector<Num> &terms = sequence.terms;
     const vector<Num> first(terms.begin(), terms.begin() + candidate.before);
     const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
-    return limited(WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
+    return limited(candidate.kind == Kind::Program ? PROGRAM_FOR_KNOWN_TERMS : WORK_FOR_KNOWN_TERMS, [&](Limits &limits) {
         if (formula.list) return formula.list(sequence.offset + (ll)terms.size() - 1, limits) == terms;
         const ComputeOne several = compute_several(formula);
         for (size_t i = 0; i < terms.size(); i++)
@@ -719,13 +721,13 @@ static bool gives_all(const Candidate &candidate, const Sequence &sequence) {
 
 // The work for the middle of the row before this index, or for more places: this index, and three in that row. Nothing if
 // it is too much.
-static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n, bool more_places) {
+static optional<double> work_at(const NativeSequence &formula, const string &layout_text, ll n, bool more_places, double most_work) {
     try {
         double most = 0;
         vector<ll> places;
         if (more_places || formula.slow_alone) places.push_back(n);
         if (!formula.slow_alone) {  // a recurrence has to calculate all of them anyway
-            limited(WORK_AT_LARGEST, [&](Limits &limits) {
+            limited(most_work, [&](Limits &limits) {
                 Layout layout(layout_text, find_other());
                 const ll index = n - formula.offset, start = index - layout.locate(index, limits).position;
                 // the row before it, or what is there of it
@@ -735,7 +737,7 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
         }
         for (const ll place : places) {
             if (place < formula.offset) continue;
-            most = max(most, limited(WORK_AT_LARGEST, [&](Limits &limits) {
+            most = max(most, limited(most_work, [&](Limits &limits) {
                 formula.compute(Num(place), limits);
                 return (double)limits.work();
             }));
@@ -749,12 +751,12 @@ static optional<double> work_at(const NativeSequence &formula, const string &lay
 
 // A number such as 100, 150, 200, 300, 500, 700, 1000: the largest index that doesn't take too much work, but at least the
 // last known one. 0 if even 10^18 is quick.
-static ll find_largest(const NativeSequence &formula, const string &layout, ll known) {
+static ll find_largest(const NativeSequence &formula, const string &layout, ll known, double most_work) {
     vector<ll> practical;
     // the search only looks at the middle of a row, so that it is quick. Is it right for the other places too?
     const auto confirmed = [&] {
         for (; !practical.empty(); practical.pop_back())
-            if (formula.slow_alone || work_at(formula, layout, practical.back(), true)) return practical.back();
+            if (formula.slow_alone || work_at(formula, layout, practical.back(), true, most_work)) return practical.back();
         return known;
     };
     double before = 0, latest = 0;  // the work for the last two
@@ -764,15 +766,15 @@ static ll find_largest(const NativeSequence &formula, const string &layout, ll k
             if (n >= HUGE_ROWS) break;
             if (n <= known) continue;
             // if the work grows as it did, the next one would be too much
-            if (before > 0 && latest * latest / before > 2 * WORK_AT_LARGEST) return confirmed();
-            const optional<double> work = work_at(formula, layout, n, false);
+            if (before > 0 && latest * latest / before > 2 * most_work) return confirmed();
+            const optional<double> work = work_at(formula, layout, n, false, most_work);
             if (!work) return confirmed();
             before = latest;
             latest = *work;
             practical.push_back(n);
         }
     }
-    return formula.slow_alone || work_at(formula, layout, practical.back(), true) ? 0 : confirmed();
+    return formula.slow_alone || work_at(formula, layout, practical.back(), true, most_work) ? 0 : confirmed();
 }
 
 static string answer_for(const Sequence &sequence, bool quick) {
@@ -843,7 +845,8 @@ static string answer_for(const Sequence &sequence, bool quick) {
             const vector<Num> first(sequence.terms.begin(), sequence.terms.begin() + candidate.before);
             const NativeSequence formula = sequence_of(candidate, sequence.offset, first);
             const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
-            const ll largest = quick ? last : find_largest(formula, candidate.layout, last);
+            const double most_work = candidate.kind == Kind::Program ? PROGRAM_AT_LARGEST : WORK_AT_LARGEST;
+            const ll largest = quick ? last : find_largest(formula, candidate.layout, last, most_work);
             had.insert(candidate.kind);
             const ll reach = largest ? largest : HUGE_ROWS;
             if (reach <= furthest) continue;

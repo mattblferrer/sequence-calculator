@@ -24,6 +24,9 @@ from program_trees import Maple, Mathematica
 LARGEST = 6000   # characters of a program in an entry
 LONGEST = 2500   # of a program that is written
 MOST_SUGGESTIONS = 8
+SMALLEST_LIMIT = 5   # A number with a name that is at least that, such as nmax = 20, could be the number of terms to print
+# sum(i=1,40,...) too, but sum(d=0,9,...) is about digits
+WITH_LIMIT = re.compile(r"\b(?:sum|product|list)\(\w+=(?:[^,()]|\([^()]*\))*,\d{2,},")
 ERRORS = (Unreadable, RecursionError, IndexError, ValueError, TypeError, KeyError)
 
 # Names that are never the x of polynomials
@@ -175,6 +178,14 @@ def linear(tree):
     return None
 
 
+def plus(tree, number):
+    """n for n+1 and -1"""
+    if tree[0] in ("+", "-") and tree[2][0] == "number":
+        number += tree[2][1] if tree[0] == "+" else -tree[2][1]
+        tree = tree[1]
+    return ("+" if number > 0 else "-", tree, ("number", abs(number))) if number else tree
+
+
 def without_steps(body, index):
     """The same with {i, 0, 10} for {k, 20, 0, -2}, and 20 - 2*i for k in the body"""
     if index[0] != "list" or len(index[1]) != 4 or index[1][0][0] != "name":
@@ -202,7 +213,8 @@ def iterator(tree):
     if tree[0] == "list" and tree[1] and tree[1][0][0] == "name" and len(tree[1]) in (2, 3):
         items = tree[1]
         if len(items) == 2:
-            if items[1][0] == "list" or head(items[1]) in ROWS | {"FactorInteger"}:
+            sides = items[1][1:] if items[1][0] in ("+", "-", "*") else items[1:]  # n - Range[3] is a list too
+            if any(side[0] == "list" or head(side) in ROWS | {"FactorInteger", "IntegerPartitions", "Tuples", "Subsets"} for side in sides):
                 return items[0][1], items[1], None
             return items[0][1], ("number", 1), items[1]
         return items[0][1], items[1], items[2]
@@ -219,6 +231,7 @@ class Translator:
         self.symbol = None                       # the x of the polynomials, as the program calls it
         self.count = 0
         self.outputs = []
+        self.sequences = {}                      # {(name, how many arguments): does it give several items?}
         for statement in statements:
             try:
                 self.include(with_simple_indices(statement))
@@ -337,6 +350,7 @@ class Translator:
         for other in function.outer:
             outer[other] = self.fresh(other, [*names, *outer.values()])
         written = None
+        write = self.items_of if self.functions.get(key) is function and self.gives_sequence(key) else self.text
         for arguments, condition, body in reversed(function.clauses):
             inside = {**{other: text for other, text in environment.items() if isinstance(text, Function)}, **outer}
             conditions = []
@@ -359,7 +373,7 @@ class Translator:
                     conditions.append(f"{names[i]}={self.text(argument, {}, ADDED)}")
             if condition is not None:
                 conditions.append(self.text(condition, inside))
-            value = self.text(body, inside)
+            value = write(body, inside)
             if conditions:
                 both = conditions[0]
                 for other in conditions[1:]:
@@ -482,6 +496,8 @@ class Translator:
             value = self.constants[name]
             if name in names_of(value):
                 raise Unreadable("a name that is its own value")
+            if value[0] == "number" and value[1] >= SMALLEST_LIMIT:  # nmax = 20 may only be enough for the published terms
+                raise Unreadable("a limit")
             return self.text(value, {}, ATOM)
         if self.is_symbol(name, environment):
             return "x"
@@ -514,9 +530,16 @@ class Translator:
             return any(self.is_sequence(part) for part in (tree[2][1:] if tree[0] == "call" else [value for _, value in tree[1]] + [tree[2] or ("number", 0)]))
         if tree[0] == "block":
             return self.is_sequence(tree[1][-1])
-        if tree[0] == "call" and tree[1][0] == "name" and (function := self.functions.get((tree[1][1], len(tree[2])))):
-            return function.clauses[0][2] != tree and not names_of(function.clauses[0][2]) & {tree[1][1]} and self.is_sequence(function.clauses[0][2])
+        if tree[0] == "call" and tree[1][0] == "name" and (tree[1][1], len(tree[2])) in self.functions:
+            return self.gives_sequence((tree[1][1], len(tree[2])))
         return head(tree) in ("seq", "op") and not (head(tree) == "op" and len(tree[2]) == 2)
+
+    def gives_sequence(self, key):
+        """Is that what a function of the whole program gives, at least sometimes?"""
+        if key not in self.sequences:
+            self.sequences[key] = False  # for when it calls itself
+            self.sequences[key] = any(self.is_sequence(body) for _, _, body in self.functions[key].clauses)
+        return self.sequences[key]
 
     def listed(self, items, environment):
         """The text of a list with these items"""
@@ -553,7 +576,9 @@ class Translator:
                 return f"list({index}={self.text(last[1], environment)},{self.text(last[2], environment)},{index})"
             if last[0] == "number" and last[1] <= 4:
                 return f"[{','.join([self.text(value, environment)] * last[1])}]"
-            if value[0] == "=" or last[0] == "=":
+            if last[0] == "=":  # the same as seq(value, i=1..n)
+                return self.items_of(("call", ("name", "seq"), [value, last]), environment)
+            if value[0] == "=":
                 raise Unreadable("a $")
             return f"list({index}=1,{self.text(last, environment)},{self.text(value, environment)})"
         if tree[0] == "call" and tree[1][0] == "function":
@@ -576,7 +601,9 @@ class Translator:
             text = self.over("list", index, environment, lambda inside: (self.items_of if several else self.text)(body, inside))
             return f"flat({text})" if several else text
         function = self.functions[tree[1][1], len(tree[2])]  # one that gives several
-        arguments, _, body = function.clauses[0]
+        arguments, condition, body = function.clauses[0]
+        if len(function.clauses) > 1 or condition is not None or tree[1][1] in names_of(body):
+            return self.text(tree, environment)
         return self.applied([argument[1] for argument in arguments], body, tree[2], environment, self.items_of)
 
     def applied(self, names, body, arguments, environment, write):
@@ -641,7 +668,27 @@ class Translator:
             raise Unreadable("a substitution")
         return f"at({self.text(tree, environment)},{self.text(value, environment)})"
 
+    def from_table(self, tree, environment):
+        """rows[[n+1,k+1]] for rows = Table[f[n,k], {n,0,10}, {k,0,n}] is f[n,k], without the limit 10. None for other items"""
+        value = self.constants.get(tree[1][1]) if tree[1][0] == "name" and tree[1][1] not in environment else None
+        if value is None or head(value) != "Table":
+            return None
+        body, *places = value[2]
+        names, arguments = [], []
+        for index, place in zip(tree[2], places):
+            name, first, last = iterator(place)
+            if last is None or linear(first) is None or set(linear(first)) - {None} or index[0] in ("range", "negative") or index == ("name", "All"):
+                return None
+            names.append(name)
+            arguments.append(plus(index, linear(first).get(None, 0) - 1))
+        if len(names) < len(places):
+            body = "call", ("name", "Table"), [body, *places[len(names):]]
+        text = self.applied(names, body, arguments, environment, self.text)
+        return f"{text}{''.join(f'[{self.text(index, environment)}]' for index in tree[2][len(names):])}"
+
     def item(self, tree, environment):
+        if (text := self.from_table(tree, environment)) is not None:
+            return text
         text, indices = self.text(tree[1], environment, ATOM), tree[2]
         for index in indices:
             if index == ("name", "All"):
@@ -1174,6 +1221,12 @@ class Translator:
             entry = ("call", ("name", "Table"), [tree[2][0], *inner]) if inner else tree[2][0]
             if last is None:
                 raise Unreadable("a table of a list")
+        elif head(tree) in ("Map", "map") and len(tree[2]) == 2 and head(inside := without_wrappers(tree[2][1])) in ("seq", "Table") and len(inside[2]) in (2, 3):
+            body, index, *inner = inside[2]  # Reverse /@ Table[...]
+            entry = "call", tree[2][0], [("call", ("name", "Table"), [body, *inner]) if inner else body]
+            letter, first, last = iterator(index)
+            if last is None:
+                raise Unreadable("a table of a list")
         elif head(tree) == "Array" and len(tree[2]) in (2, 3) and tree[2][1][0] != "list":
             letter, first, entry = "@n", tree[2][2] if len(tree[2]) == 3 else ("number", 1), ("call", tree[2][0], [("name", "@n")])
         elif head(tree) in ("Map", "map") and len(tree[2]) == 2 and head(tree[2][1]) == "Range" and len(tree[2][1][2]) in (1, 2):
@@ -1206,6 +1259,8 @@ class Translator:
                     needed.add(name)
                     waiting.append(self.written[name].partition("=")[2])
         program = "".join(self.written[name] + ";" for name in self.written if name in needed) + text
+        if WITH_LIMIT.search(program):
+            raise Unreadable("a limit")
         if len(program) > LONGEST:
             raise Unreadable("too long")
         return program if ";" in program else "f_(n)=n;" + program  # so that it is a program, even without functions
@@ -1324,4 +1379,6 @@ def suggestions(text):
         title = next((line for line in text.splitlines() if line.startswith("%N")), "").lower()
         part = "denominator" if "denominator" in title else "numerator"
         found, others = ([fraction_part(program, part) for program in some] + some for some in (found, others))
-    return oeis_triangles.layouts(text), list(dict.fromkeys(found))[:MOST_SUGGESTIONS] + list(dict.fromkeys(others))[:4]
+    nested = [re.sub(r"row_\(n\)=([^;]*);", r"row_(n)=flat(\1);", program) for program in found if "row_(n)=" in program]
+    found = list(dict.fromkeys(found))[:MOST_SUGGESTIONS] + list(dict.fromkeys(nested))[:3]  # a list of lists is also printed as a row
+    return oeis_triangles.layouts(text), found + list(dict.fromkeys(others))[:4]
