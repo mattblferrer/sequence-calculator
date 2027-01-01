@@ -41,8 +41,10 @@
 #include <map>
 #include <set>
 
+#include "native/formula_memory.hpp"
 #include "native/native.hpp"
 #include "native/prime_powers.hpp"
+#include "native/tools.hpp"
 #include "num/a_number.hpp"
 #include "num/big_math.hpp"
 
@@ -365,11 +367,63 @@ Num gcd_of(Num a, Num b) {
     return a.abs();
 }
 
-Num value_at(ll n, const Node &formula, Limits &limits);  // the multiplicative function with this formula
+// The primes that are r mod m, as far as they were needed
+class ResidueClass {
+public:
+    ResidueClass(ll r, ll m): r(r), m(m) {}
+
+    ll count_up_to(ll largest, Limits &limits) {
+        if (largest > LARGEST_LIST)
+            throw EvalError(Failure::TooLarge, "it would have to list all primes up to the number");
+        // a few more, so that the next prime doesn't need a sieve of its own
+        if (largest > checked) extend(max(largest, checked + checked / 8), limits);
+        limits.tick();
+        return upper_bound(primes.begin(), primes.end(), largest) - primes.begin();
+    }
+    ll nth(ll k, Limits &limits) {  // k >= 1
+        while ((ll)primes.size() < k) {
+            if (checked >= LARGEST_LIST) throw EvalError(Failure::TooLarge, "it would have to list too many primes");
+            extend(checked + max(1000LL, checked / 4), limits);
+        }
+        limits.tick();
+        return primes[(size_t)k - 1];
+    }
+
+private:
+    void extend(ll last, Limits &limits) {
+        last = min(last, LARGEST_LIST);
+        for (const ll q : primes_between(checked + 1, last, limits))
+            if (q % m == r) primes.push_back(q);
+        limits.tick(last - checked);
+        checked = last;
+    }
+
+    const ll r, m;
+    ll checked = 0;  // all primes up to this were looked at
+    vector<ll> primes;
+};
+
+// What one calculation remembers, from one prime power to the next
+class Memory {
+public:
+    ResidueClass &residue_class(ll r, ll m) {
+        if (classes.size() > MOST_CLASSES) classes.clear();
+        return classes.try_emplace({r, m}, r, m).first->second;
+    }
+    OtherTerms others;
+
+private:
+    static constexpr size_t MOST_CLASSES = 50;  // each can take 10 MB
+    map<pair<ll, ll>, ResidueClass> classes;
+};
+
+// the multiplicative function with this formula
+Num value_at(ll n, const Node &formula, Memory &memory, Limits &limits);
 
 class Evaluator {
 public:
-    Evaluator(const Node &formula, ll p, int e, Limits &limits): formula(formula), p(p), e(e), limits(limits) {}
+    Evaluator(const Node &formula, ll p, int e, Memory &memory, Limits &limits)
+        : formula(formula), p(p), e(e), memory(memory), limits(limits) {}
 
     Num run() { return whole(value(formula)); }
 
@@ -377,6 +431,7 @@ private:
     const Node &formula;
     const ll p;
     const int e;
+    Memory &memory;
     Limits &limits;
     ll index[3] = {0, 0, 0};  // the values of i, j and k
 
@@ -401,7 +456,7 @@ private:
             default: break;
         }
         Fraction x[5];  // no function has more arguments
-        if (node.kind == Kind::At) return {value_at(positive(value(node.parts[0])), node.parts[1], limits)};
+        if (node.kind == Kind::At) return {value_at(positive(value(node.parts[0])), node.parts[1], memory, limits)};
         if (node.kind == Kind::In) {
             x[0] = value(node.parts[0]);
             for (size_t i = 1; i < node.parts.size(); i++)
@@ -489,13 +544,10 @@ private:
             case Kind::PrimePi:
                 if (node.parts.size() == 1) return {prime_count(positive(x[0]), limits)};
                 check_residue(x[1], x[2]);
-                return {primes_with(small_whole(x[1]), positive(x[2]), positive(x[0]), LARGEST_LIST)};
-            case Kind::NthPrime: {
+                return {memory.residue_class(small_whole(x[1]), positive(x[2])).count_up_to(positive(x[0]), limits)};
+            case Kind::NthPrime:
                 check_residue(x[1], x[2]);
-                ll k = positive(x[0]), at = 0;
-                primes_with(small_whole(x[1]), positive(x[2]), LLONG_MAX, k, &at);
-                return {at};
-            }
+                return {memory.residue_class(small_whole(x[1]), positive(x[2])).nth(positive(x[0]), limits)};
             case Kind::Zeckendorf: return {zeckendorf(bits(x[0]))};
             case Kind::Numerator: return {lowest(x[0]).top};
             case Kind::Denominator: return {lowest(x[0]).bottom};
@@ -516,7 +568,7 @@ private:
             case Kind::Itself: {
                 ll n = positive(x[0]);
                 if (Num(n) >= whole_power(p, e)) throw EvalError(Failure::Internal, "a(n) would need itself");
-                return {value_at(n, formula, limits)};
+                return {value_at(n, formula, memory, limits)};
             }
             default: throw EvalError(Failure::Internal, "the formula has x outside of coeff()");
         }
@@ -536,20 +588,6 @@ private:
             throw EvalError(Failure::Internal, "not enough primes have this remainder");
     }
 
-    // How many primes are r mod m, up to a largest one or until there are enough of them. last gets the last of them.
-    ll primes_with(ll r, ll m, ll largest, ll enough, ll *last = nullptr) {
-        if (largest != LLONG_MAX && largest > LARGEST_LIST)
-            throw EvalError(Failure::TooLarge, "it would have to list all primes up to the number");
-        ll count = 0;
-        for (ll q = 2; q <= largest && count < enough; q = next_prime(q)) {
-            limits.tick();
-            if (q > LARGEST_LIST) throw EvalError(Failure::TooLarge, "it would have to list too many primes");
-            if (q % m != r) continue;
-            count++;
-            if (last) *last = q;
-        }
-        return count;
-    }
     // Bit k is set if the Fibonacci number F(k+2) is in the Zeckendorf representation, which takes the largest first
     static ll zeckendorf(ll n) {
         vector<ll> fibonacci = {1, 2};
@@ -597,7 +635,8 @@ private:
         if (!sequence) throw EvalError(Failure::NotAvailable, "the formula needs " + a_number(id));
         if (n < Num(sequence->offset))
             throw EvalError(Failure::Internal, "the formula needs a term before the first one of " + a_number(id));
-        return compute_native(*sequence, n, limits);
+        if (!n.is_small()) return compute_native(*sequence, n, limits);
+        return memory.others.at(id, n.small(), limits);
     }
 
     // --- fractions ---
@@ -726,10 +765,10 @@ private:
     }
 };
 
-Num value_at(ll n, const Node &formula, Limits &limits) {
+Num value_at(ll n, const Node &formula, Memory &memory, Limits &limits) {
     Num result = 1;
     for (auto [p, e] : factorize(n, limits)) {
-        result = result * Evaluator(formula, p, e, limits).run();
+        result = result * Evaluator(formula, p, e, memory, limits).run();
         if (result.is_zero()) break;
         limits.check_digits((double)result.digits());
     }
@@ -823,9 +862,13 @@ NativeSequence read_multiplicative(const TableRow &row) {
         sequence.method += " Here coeff is the coefficient of x^e in a power series.";
     sequence.compute = [=, offset = row.offset](const Num &n, Limits &limits) -> Num {
         if (n < Num(start)) return first[(n - Num(offset)).small()];
-        return value_at((n * factor + shift).small(), *formula, limits);
+        Memory memory;
+        return value_at((n * factor + shift).small(), *formula, memory, limits);
     };
-    auto value = [formula](ll p, int e, Limits &limits) { return Evaluator(*formula, p, e, limits).run(); };
-    add_shared_prime_powers(sequence, value, factor, shift, first, is_slow(*formula));
+    auto with_memory = [formula]() -> PrimePowerFunction {
+        auto memory = make_shared<Memory>();
+        return [formula, memory](ll p, int e, Limits &limits) { return Evaluator(*formula, p, e, *memory, limits).run(); };
+    };
+    add_shared_prime_powers(sequence, with_memory, factor, shift, first, is_slow(*formula));
     return sequence;
 }
