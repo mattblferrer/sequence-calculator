@@ -78,6 +78,17 @@ def test_names():
         ("2-adic valuation of A000045.", ["valuation(A000045(n),2)"]),
         ("Inverse permutation to A057889.", ["least(k->A057889(k)=n,0)", "least(k->A057889(k)=n,1)"]),
         ("Sums of distinct powers of 9.", ["value(digits(n,2),9)"]),
+        ("3-automorphic numbers ending in 2: final digits of 3*n^2 agree with n.",
+         ["distinct(map(s->at(s,1),iterate(s->let(x,at(s,1),let(p,at(s,2),[x+least(c->(3*(x+c*p)^2)%(10*p)=x+c*p,0)*p,10*p])),[2,10])))",
+          "map(s->at(s,1),iterate(s->let(x,at(s,1),let(p,at(s,2),[x+least(c->(3*(x+c*p)^2)%(10*p)=x+c*p,0)*p,10*p])),[2,10]))"]),
+        ("a(n) = 0+1+2+...+n in lunar arithmetic in base 2 written in base 2.",
+         ["if(n<2,n,value(join([first(digits(n,2))],repeat(2-1,len(digits(n,2))-1)),10))"]),
+        ("Digit '1' concatenated with a(n) is a lucky number.",
+         ["map(x->value(drop(x,1),10),filter(x->and(first(x)=1,and(len(x)>1,at(x,2)>0)),map(k->digits(A000959(k),10),from(1))))"]),
+        ("Numbers formed by concatenating 11 consecutive prime numbers.",
+         ["value(flat(map(i->digits(A000040(n+i),10),range(0,11-1))),10)"]),
+        ("The first n digits of the juxtaposition of the base-3 numbers converted to decimal.",
+         ["value(take(flat(map(k->digits(k,3),from(1))),n),3)", "value(take(flat(map(k->digits(k,3),from(0))),n),3)"]),
         ("Number of primes below n with many digits.", []),
     ]:
         assert [text for _, text in digit_names.suggestions(name, 0, 0)] == expected, name
