@@ -12,13 +12,17 @@ published terms decide.
 import re
 
 WORDS = {word: i for i, word in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-BASES = {"binary": 2, "ternary": 3, "quaternary": 4, "octal": 8, "decimal": 10, "hexadecimal": 16}
+BASES = {
+    "binary": 2, "ternary": 3, "quaternary": 4, "quinary": 5, "senary": 6,
+    "septenary": 7, "octal": 8, "nonary": 9, "decimal": 10, "duodecimal": 12, "hexadecimal": 16,
+}
 PALINDROMES = {2: 6995, 3: 14190, 4: 14192, 5: 29952, 6: 29953, 7: 29954, 8: 29803, 9: 29955, 10: 2113}
 WHERE = r",? ?where .*?d\(i\)\*(?P<b>\d+)\^i.*? representation of n"
 SIGNS = {"<": ">", "<=": ">=", ">": "<", ">=": "<=", "=": "="}  # d(i) < d(i-1) means that the digits rise from left to right
 HALF = r"\(1/2\)\*Sum ?_?(?:\{i\} ?)?\{?\|d\(i\) ?- ?e\(i\)\|\}?" + WHERE + r",? and .*? in "
 FROM = ("from(0)", "from(1)")
 BIJECTIVE = "value(at(while(x->at(x,1)>0,x->let(y,quo(at(x,1)-1,{b}),[y,join([at(x,1)-{b}*y],at(x,2))]),[{x},[]]),2),10)"
+BASE_WORD = r"binary|ternary|quaternary|quinary|senary|septenary|octal|nonary|decimal|duodecimal|hexadecimal"
 
 
 def numbers(condition):
@@ -38,6 +42,7 @@ RULES = [(re.compile(pattern, re.I), made if isinstance(made, list) else [made])
     (r"a\(n\) = n represented in bijective base-(?P<b>\d) numeration", BIJECTIVE.replace("{x}", "n")),
     (r"a\(n\) = Fibonacci\(n\) represented in bijective base-(?P<b>\d) numeration", BIJECTIVE.replace("{x}", "A000045(n)")),
     (r"(?:Remove|Omit) digits (?P<l>\d(?:, \d)+) from n", "value(filter(x->not(has([{l}],x)),digits(n,10)),10)"),
+    (r"Sums of distinct powers of (?P<c>\d+)", "value(digits(n,2),{c})"),
     # what is between neighbors
     (r"Number of i such that d\(i\) ?(?P<s>[<>]=?|=) ?d\(i-1\)" + WHERE, "count(x->x{s}0,diff(D))"),
     (r"Number of i such that \|d\(i\) ?- ?d\(i-1\)\| ?= ?(?P<k>\d+)" + WHERE, "count(x->abs(x)={k},diff(D))"),
@@ -84,7 +89,10 @@ RULES = [(re.compile(pattern, re.I), made if isinstance(made, list) else [made])
     (r"a\(n\) = \(1/2\)\*\(n-th number whose base-(?P<b>\d+) representation has exactly (?P<k>\d+) runs\)", "map(x->x/2,filter(k->len(runlengths(K))={k},from(1)))"),
     (r"Length of longest palindromic subword of \(n base (?P<b>\d+)\)", "max(map(x->len(x),filter(x->x=reverse(x),blocks(D))))"),
     (r"Length of longest contiguous block of (?P<d>\d)'s in binary expansion of n\^2", "max([0],map(x->len(x),filter(x->first(x)={d},runs(digits(n^2,2)))))"),
-    (r"Length of n-th run of digit (?P<d>\d+) in A(?P<id>\d{6})", [f"map(x->len(x),filter(x->first(x)={{d}},runs(map(k->A{{id}}(k),{start}))))" for start in FROM]),
+    (r"Length of longest contiguous block of (?P<d>\d)'s in binary expansion of n-th triangular number",
+     "max([0],map(x->len(x),filter(x->first(x)={d},runs(digits(n*(n+1)/2,2)))))"),
+    (r"(?:Run length|Length) of (?:the )?n-th run of (?:the )?digit (?P<d>\d+) in A(?P<id>\d{6})",
+     [f"map(x->len(x),filter(x->first(x)={{d}},runs(map(k->A{{id}}(k),{start}))))" for start in FROM]),
     (r"Reading binary expansion from right to left, run lengths strictly (?P<r>decrease|increase)",
      numbers("all(x->x{r}0,diff(reverse(runlengths(K))))")),
     (r"In base (?P<b>\d+), \(sum of even run lengths\) ?= ?\(sum of odd run lengths\)", numbers("sum(map(x->if(x%2=1,x,-x),runlengths(K)))=0")),
@@ -110,7 +118,148 @@ RULES = [(re.compile(pattern, re.I), made if isinstance(made, list) else [made])
     (r"Initial (?:decimal )?digit of (?P<k>\d+)\^n", "first(digits({k}^n,10))"),
     (r"Number of digits in (?P<k>\d+)\^\(n!\)", "if({k}^n!<10,1,log(10,{k}^n!)+1)"),
     (r"Parity of (?:the )?(?:sum of )?digits of n", "sum(digits(n,10))%2"),
+    # digit functions of other sequences (P9.5.10)
+    (rf"(?:Sequence |Terms of )?(?:[^()]+ \()?A(?P<id>\d{{6}})\)?(?:\(n\))? (?:as )?(?:written |shown |expressed |represented )?in (?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD}))",
+     ["value(digits(A{id}(n),{b10}),10)", *[f"value(digits(A{{id}}(n),10),{b})" for b in (2, 3, 4, 8, 5, 6, 7, 9)]]),
+    (rf"(?P<w10>{BASE_WORD}) equivalents? of (?:sequence )?A(?P<id>\d{{6}})",
+     ["value(digits(A{id}(n),{b10}),10)", *[f"value(digits(A{{id}}(n),10),{b})" for b in (2, 3, 4, 8, 5, 6, 7, 9)]]),
+    (r"Base[- ](?P<b10>\d+) representation of (?:the )?(?:terms of |primes at )?A(?P<id>\d{6})(?:\(n\))?",
+     "value(digits(A{id}(n),{b10}),10)"),
+    (r"Base[- ](?P<b10>\d+) representation of (?P<k>\d+) and the primes at A(?P<id>\d{6})",
+     [f"join([value(digits({{k}},{{b10}}),10)],map(k->value(digits(A{{id}}(k),{{b10}}),10),{start}))" for start in FROM]),
+    (rf"(?:Sum of (?:the )?(?:(?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD})) )?digits|Digit(?:al)? sum) (?:of|in) (?:the )?(?:n-th term of )?(?:sequence )?A(?P<id>\d{{6}})(?:\(n\))?",
+     "sum(digits(A{id}(n),{b10}))"),
+    (rf"Number of (?:(?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD})) )?digits (?:of|in) (?:the )?(?:n-th term of )?(?:sequence )?A(?P<id>\d{{6}})(?:\(n\))?(?: (?:written )?in (?:base[- ](?P<b2>\d+)|(?P<w2>{BASE_WORD})))?",
+     "len(digits(A{id}(n),{b10}))"),
+    (r"Product of (?:the )?non-?zero digits of (?:the )?(?:n-th term of )?A(?P<id>\d{6})(?:\(n\))?",
+     "product(filter(x->x>0,digits(A{id}(n),10)))"),
+    (r"Product of (?:the )?digits of (?:the )?(?:n-th term of )?A(?P<id>\d{6})(?:\(n\))?",
+     "product(digits(A{id}(n),10))"),
+    (rf"(?:A )?Binary encoding of (?P<d>\d)-digits in (?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD})) representation of A(?P<id>\d{{6}})(?:\(n\))?",
+     "value(map(x->x={d},digits(A{id}(n),{b10})),2)"),
+    (rf"Number of (?P<d>\d)'?s in (?:the )?(?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD})) (?:expansion|representation) of A(?P<id>\d{{6}})(?:\(n\))?",
+     "count({d},digits(A{id}(n),{b10}))"),
+    (rf"(?:Reversal|Reverse) of A(?P<id>\d{{6}})(?:\(n\))?(?: in (?:base[- ](?P<b10>\d+)|(?P<w10>{BASE_WORD})))?",
+     "value(reverse(digits(A{id}(n),{b10})),{b10})"),
+    (r"(?:First|Leading|Initial) (?:decimal )?digit of A(?P<id>\d{6})(?:\(n\))?", "first(digits(A{id}(n),10))"),
+    (r"(?:Last|Final) (?:decimal )?digit of A(?P<id>\d{6})(?:\(n\))?", "last(digits(A{id}(n),10))"),
+    (r"(?:Largest|Maximal|Maximum) (?:decimal )?digit of A(?P<id>\d{6})(?:\(n\))?", "max(digits(A{id}(n),10))"),
+    (r"(?:Smallest|Minimal|Minimum) (?:decimal )?digit of A(?P<id>\d{6})(?:\(n\))?", "min(digits(A{id}(n),10))"),
+    (r"Number of 1's minus number of 0's in first n terms of A(?P<id>\d{6})",
+     [f"totals(map(k->if(A{{id}}(k)=1,1,if(A{{id}}(k)=0,-1,0)),{start}))" for start in FROM]),
+    (r"(?P<k>\d+)-adic valuation of (?:the )?(?:n-th term of )?A(?P<id>\d{6})(?:\(n\))?", "valuation(A{id}(n),{k})"),
+    (r"Fixed points of (?:the )?(?:[^()]+ )?A(?P<id>\d{6})", [f"filter(k->A{{id}}(k)=k,{start})" for start in FROM]),
+    (r"Indices of terms in A(?P<id>\d{6}) with value (?P<k>-?\d+)", [f"filter(k->A{{id}}(k)={{k}},{start})" for start in FROM]),
+    (r"Inverse(?: permutation)? (?:to|of) A(?P<id>\d{6})", ["least(k->A{id}(k)=n,0)", "least(k->A{id}(k)=n,1)"]),
+    (r"(?:a\(n\) is (?:the )?)?Square root of A(?P<id>\d{6})(?:\(n\))?", "sqrt(A{id}(n))"),
+    (r"Digit '(?P<d>\d)' concatenated with (?:a\(n\)|n) is a prime",
+     [f"filter(k->isprime(value(join([{{d}}],digits(k,10)),10)),{start})" for start in FROM]),
+    (r"Concatenation of n and n ?\+ ?(?P<k>\d+)(?: or \{n,n\+\d+\})?", "value(join(digits(n,10),digits(n+{k},10)),10)"),
+    (r"Concatenation of n-th prime(?: number)? and n-th lucky number", "value(join(digits(A000040(n),10),digits(A000959(n),10)),10)"),
+    (r"(?:Decimal )?Concatenation of n-th lucky number and n-th prime(?: number)?", "value(join(digits(A000959(n),10),digits(A000040(n),10)),10)"),
+    (r"(?P<k>\d+)-automorphic numbers(?:: final digits of \d+\*n\^2 agree with n)?",
+     numbers("({k}*k^2)%10^len(digits(k,10))=k")),
 ]]
+
+# Outer A-numbers rewritten into BigInt-safe digit_lists expressions so composition works beyond 64-bit n.
+BIGINT_FUNCS = {
+    "A007953": "sum(digits({x},10))",
+    "A000120": "sum(digits({x},2))",
+    "A010888": "let(y,{x},if(y=0,0,1+(y-1)%9))",
+    "A007954": "product(digits({x},10))",
+    "A051801": "product(filter(d->d>0,digits({x},10)))",
+    "A055642": "len(digits({x},10))",
+    "A070939": "len(digits({x},2))",
+    "A004086": "value(reverse(digits({x},10)),10)",
+    "A030101": "value(reverse(digits({x},2)),2)",
+    "A000030": "first(digits({x},10))",
+    "A010879": "({x})%10",
+    "A054055": "max(digits({x},10))",
+    "A054054": "min(digits({x},10))",
+    "A007814": "valuation({x},2)",
+    "A007949": "valuation({x},3)",
+    "A023416": "count(0,digits({x},2))",
+    "A053735": "sum(digits({x},3))",
+    "A053737": "sum(digits({x},4))",
+    "A053824": "sum(digits({x},5))",
+    "A000217": "let(y,{x},y*(y+1)/2)",
+    "A000290": "({x})^2",
+    "A000578": "({x})^3",
+    "A000142": "({x})!",
+    **{f"A{7086 + b:06}": f"value(digits({{x}},{b}),10)" for b in range(2, 10)},
+}
+
+_ARG = r"n(?: ?[+-] ?\d+)?"
+_CALL = rf"(A\d{{6}})\(({_ARG})\)"
+_FORMULA_PATTERNS = [
+    # a(n) = Axxxxxx(Ayyyyyy(n+-c))
+    (re.compile(rf"a\(n\) ?= ?(A\d{{6}})\({_CALL}\)(?:\s*[.,;]|$|\s+-)"), "comp"),
+    # a(n) = Axxxxxx(n+-c) op Ayyyyyy(n+-d)
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?([+\-*/]) ?{_CALL}(?:\s*[.,;]|$|\s+-)"), "bin_aa"),
+    # a(n) = floor(Axxxxxx(n+-c) / (n|k))
+    (re.compile(rf"a\(n\) ?= ?floor\({_CALL} ?/ ?(n|\d+)\)(?:\s*[.,;]|$|\s+-)"), "floor_div"),
+    # a(n) = Axxxxxx(n+-c) / (n|k) or a(n)*n = Axxxxxx(n+-c)
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?/ ?(n|\d+)(?:\s*[.,;]|$|\s+-)"), "div"),
+    (re.compile(rf"a\(n\) ?\* ?n ?= ?{_CALL}(?:\s*[.,;]|$|\s+-)"), "div_n"),
+    # a(n) = Axxxxxx(n+-c)^k or k^Axxxxxx(n+-c) or Axxxxxx(n+-c)^(1/2)
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?\^ ?\(1/2\)(?:\s*[.,;]|$|\s+-)"), "sqrt"),
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?\^ ?(\d+)(?:\s*[.,;]|$|\s+-)"), "pow_k"),
+    (re.compile(rf"a\(n\) ?= ?(\d+) ?\^ ?{_CALL}(?:\s*[.,;]|$|\s+-)"), "k_pow"),
+    # a(n) = Axxxxxx(n+-c) mod k
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?(?:mod|%) ?(\d+)(?:\s*[.,;]|$|\s+-)"), "mod"),
+    # a(n) = c*Axxxxxx(n+-c) +- d, or d +- Axxxxxx(n+-c), or Axxxxxx(n+-c) +- d
+    (re.compile(rf"a\(n\) ?= ?(\d+) ?\* ?{_CALL} ?([+-]) ?(\d+)(?:\s*[.,;]|$|\s+-)"), "lin"),
+    (re.compile(rf"a\(n\) ?= ?(\d+) ?\* ?{_CALL}(?:\s*[.,;]|$|\s+-)"), "mul"),
+    (re.compile(rf"a\(n\) ?= ?(\d+) ?([+-]) ?{_CALL}(?:\s*[.,;]|$|\s+-)"), "c_op_a"),
+    (re.compile(rf"a\(n\) ?= ?{_CALL} ?([+-]) ?(\d+|n)(?:\s*[.,;]|$|\s+-)"), "a_op_c"),
+]
+
+
+def _arg(text):
+    return text.replace(" ", "")
+
+
+def formula_suggestions(text, offset):
+    """[(first terms, expression)] from factual %N and %F formulas referencing other sequences."""
+    from oeis_formulas import split_lines
+    facts, _, _ = split_lines(text)
+    found = []
+    for line in facts:
+        line = re.sub(r"\s+", " ", line.strip())
+        for pattern, kind in _FORMULA_PATTERNS:
+            for m in pattern.finditer(line):
+                if kind == "comp":
+                    outer, inner, arg = m[1], m[2], _arg(m[3])
+                    inner_expr = f"{inner}({arg})"
+                    if outer in BIGINT_FUNCS:
+                        found.append(([], BIGINT_FUNCS[outer].format(x=inner_expr)))
+                    found.append(([], f"{outer}({inner_expr})"))
+                elif kind == "bin_aa":
+                    found.append(([], f"{m[1]}({_arg(m[2])}){m[3]}{m[4]}({_arg(m[5])})"))
+                elif kind == "floor_div":
+                    found.append(([], f"quo({m[1]}({_arg(m[2])}),{m[3]})"))
+                elif kind == "div":
+                    found.append(([], f"{m[1]}({_arg(m[2])})/{m[3]}"))
+                    found.append(([], f"quo({m[1]}({_arg(m[2])}),{m[3]})"))
+                elif kind == "div_n":
+                    found.append(([], f"{m[1]}({_arg(m[2])})/n"))
+                elif kind == "sqrt":
+                    found.append(([], f"sqrt({m[1]}({_arg(m[2])}))"))
+                elif kind == "pow_k":
+                    found.append(([], f"{m[1]}({_arg(m[2])})^{m[3]}"))
+                elif kind == "k_pow":
+                    found.append(([], f"{m[1]}^{m[2]}({_arg(m[3])})"))
+                elif kind == "mod":
+                    found.append(([], f"{m[1]}({_arg(m[2])})%{m[3]}"))
+                elif kind == "lin":
+                    found.append(([], f"{m[1]}*{m[2]}({_arg(m[3])}){m[4]}{m[5]}"))
+                elif kind == "mul":
+                    found.append(([], f"{m[1]}*{m[2]}({_arg(m[3])})"))
+                elif kind == "c_op_a":
+                    found.append(([], f"{m[1]}{m[2]}{m[3]}({_arg(m[4])})"))
+                elif kind == "a_op_c":
+                    found.append(([], f"{m[1]}({_arg(m[2])}){m[3]}{m[4]}"))
+    return found
 
 
 def suggestions(name, offset, start):
@@ -126,6 +275,12 @@ def suggestions(name, offset, start):
             if value.lower() in WORDS:
                 given[key] = str(WORDS[value.lower()])
         base = given.setdefault("b", str(BASES.get(given.get("w", "").lower(), 2)))
+        if "b2" in given:
+            given["b10"] = given["b2"]
+        elif "w2" in given:
+            given["b10"] = str(BASES[given["w2"].lower()])
+        else:
+            given.setdefault("b10", str(BASES.get(given.get("w10", "").lower(), 10)))
         if "s" in given:
             given["s"] = SIGNS[given["s"]]
         if given.get("e") == "!=":
@@ -136,7 +291,7 @@ def suggestions(name, offset, start):
             given["r"] = "<" if given["r"] == "decrease" else ">"
         if given.get("c") == "":  # the 1 in "= n"
             given["c"] = "1"
-        if int(base) < 2:
+        if int(base) < 2 or int(given["b10"]) < 2:
             continue
         for text in expressions:
             if "P(" in text:

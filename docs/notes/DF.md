@@ -210,3 +210,18 @@ python scripts/digit_lists.py path\to\oeisdata build\native\seqcalc build\native
 - **Direct calculations** for the language are in `tests/test_digit_lists.cpp`, and tests of the scripts in
   `tests/test_digit_lists.py`. About 27,000 random expressions, made of parts of real ones, ran without a crash, 4,200 of them with
   the sanitizers.
+- **Digit functions of other sequences (P9.5.10): 4,310 sequences total in `kind = "list"` (485.8 KB, +216 over P9.5.9).**
+  Of the 14,330 to do in `DF`, 8,066 now have a readable name, factual formula, or program (up from 7,005):
+  - **`digit_names.py`** adds name rules for base conversions of `Axxxxxx` (`written in base b`, `octal`, `binary equivalents`,
+    `decimal equivalent`), digit sums/lengths/products/reversals/first/last/max/min/counts/binary encodings/run lengths of
+    `Axxxxxx`, `k`-adic valuations, fixed points, value-index filters, inverse permutations, square roots, sums of distinct powers,
+    `k`-automorphic numbers, and digit/prime/lucky-number concatenations.
+  - **`digit_names.formula_suggestions()`** reads factual `%N`/`%F` formulas (`a(n) = Axxxxxx(Ayyyyyy(n±c))` and simple arithmetic
+    on `Axxxxxx(n±c)`), skipping conjectured lines (D20). Outer digit-function A-numbers (`A007953`, `A000120`, `A010888`, `A007954`,
+    `A051801`, `A055642`, `A070939`, `A004086`, `A030101`, `A000030`, `A010879`, `A054055`, `A054054`, `A007088`–`A007095`, etc.)
+    are expanded directly into `BigInt`-safe `digit_lists` expressions so compositions work beyond 64-bit `n`.
+  - **`list_programs.py`** adds `RealDigits` support for well-known mathematical constants (`Pi`, `E`, `EulerGamma`, `GoldenRatio`,
+    `Sqrt[2]`, `Log[2]` in base 10 and `Pi`, `E`, `Sqrt[2]` in base 2).
+  - Additional `DF` sequences referencing `Axxxxxx` from other pending branches will be picked up automatically on the next full
+    check.
+
