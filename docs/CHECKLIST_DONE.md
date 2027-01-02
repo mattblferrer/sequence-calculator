@@ -82,6 +82,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff (#106)
   - [x] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) (#125)
   - [x] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) (#127)
+  - [x] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) (#130)
 - **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) (#64)
   - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
