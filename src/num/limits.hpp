@@ -40,6 +40,8 @@ public:
     void check_digits(double digits) const;  // throws EvalError(TooLarge); a double, so estimates can be huge
     // The costs so far. Unlike the time, this is the same on every computer.
     long long work() const { return spent + TICKS_PER_CHECK - budget; }
+    // For work that was in vain and doesn't count, because other computers don't need it
+    void take_back(long long work) { spent -= work; }
     double elapsed_ms() const { return clock ? clock() - start : 0; }
     long long work_of_proofs = 0;  // how much of it was for proofs that large numbers are prime
 

@@ -66,6 +66,15 @@ foreach(part RANGE 11)
   add_test(NAME series_${part} COMMAND test_series ${part})
 endforeach()
 
+add_executable(test_several_primes test_several_primes.cpp)  # also in parts
+target_link_libraries(test_several_primes engine)
+if(EMSCRIPTEN)
+  target_link_options(test_several_primes PRIVATE -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 5)  # the last two don't exist in WebAssembly
+  add_test(NAME several_primes_${part} COMMAND test_several_primes ${part})
+endforeach()
+
 if(NOT EMSCRIPTEN)
   target_link_libraries(test_num Threads::Threads)
   target_link_libraries(test_prime_tools Threads::Threads)
