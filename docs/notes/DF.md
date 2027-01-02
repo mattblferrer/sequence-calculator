@@ -231,5 +231,13 @@ python scripts/digit_lists.py path\to\oeisdata build\native\seqcalc build\native
     digits of base-`b` juxtapositions converted to decimal, `k`-step Reverse-and-Add and prime-factor-concatenation sequences,
     power-of-10-jumping searches for the next prime or square beginning with `a(n)`, and base-`b` palindrome digit sums for
     `b >= 11`.
-
-
+- **p-adic digits and lexicographically earliest sequences/permutations (P9.5.12): 4,505 sequences total in `kind = "list"`
+  (499.6 KB, +139 new sequences on top of P9.5.11).** Of the 14,330 to do in `DF`, 8,207 now have a readable name, factual formula,
+  or program:
+  - **`src/native/digit_lists.cpp`** adds quadratic Hensel lifting primitives `padicroot(b,k,p,q,d0)` (solving $q x^k = p$ in
+    $\mathbb{Z}_b$, including 2-adic square roots) and `padicpower(b,k,d0)` (solving $x^k = x$ in $\mathbb{Z}_b$, including CRT
+    lifting for even $b$ and odd $k$) with divide-and-conquer base-$b$ digit extraction, plus an $O(1)$-lookup `lex(c,x,L)` stream
+    for lexicographically earliest sequences of distinct integers.
+  - **`digit_names.py`** adds `padic_suggestions()` (covering `Digits of ... b-adic integer ...`, `idempotent b-adic number`,
+    `b-adic integer x = ... satisfying x^k = x`, and `b-adic integer x such that x^k = p/q` — 104 `padicroot` and 12 `padicpower`
+    rows) and `lex()` / `Axxxxxx`-conjugate permutation rules.
