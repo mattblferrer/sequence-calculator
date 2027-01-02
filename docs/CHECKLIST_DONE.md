@@ -157,3 +157,4 @@ A step with open subtasks is here without a box.
 - [x] **P11.27** Multiplicative functions: remember primes and terms of other sequences, in `src/native/multiplicative_formulas.cpp` (#120)
 - [x] **P11.28** Constants: Bernoulli numbers from a quotient of power series modulo many primes, in `src/native/bernoulli_numbers.cpp` (#121)
 - [x] **P11.29** Power series: 8 primes at once with AVX2, and 4 with SIMD128, in `src/num/several_primes.hpp` (#122)
+- [x] **P11.33** A faster memory allocator for `check_native`, if the computer has one: mimalloc or jemalloc, in `CMakeLists.txt` (#126)

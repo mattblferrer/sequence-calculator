@@ -267,9 +267,13 @@ Measured for P11.30 to P11.33 on 2027-01-01, on 4 cores. `check_native` isn't th
   times all of them. No script calculates with these times.
 - **Checksums** (P11.32): `fetch_bfiles.py` reads every b-file of a family again each time. That takes 42 seconds for SR and
   67 for LR if the files aren't in memory yet, and 6 for SR if they are.
-- **The memory allocator** (P11.33): with jemalloc or mimalloc in place of the one of the system, `check_native` takes 5 to 6%
-  less processor time, and 6 to 10% less time in total, for those 1,788 sequences. That was with `LD_PRELOAD`, without a
-  new build.
+- **The memory allocator** (P11.33, done): CMake links `check_native` with mimalloc or jemalloc if the computer has one.
+  1,585 sequences gave the same output with each of them and with the one of the system. Times vary by 20% from run to run
+  in a cloud session, so two builds ran at the same time on two cores each, then swapped, with 793 of them and 4 pairs
+  each: with mimalloc, `check_native` took 12% less processor time on average, and less in all 4 pairs, and with jemalloc 2%
+  less, and less in 3 of 4. So mimalloc is preferred. The times in the ledger come from `check_native` too, so they can be slightly shorter
+  than those of `seqcalc`, which keeps the allocator of the system. On Windows nothing changes: the programs are static
+  there, and linking one of these wouldn't replace `malloc`.
 - **One table of primes** (P11.25) also helps here, because it takes 2 of the 3 seconds that a program needs to load all
   tables, and the full check starts many of them. This is done.
 - **Tried, and no clear difference:** a build of `check_native` with a profile (`-fprofile-use`), made from 250 other sequences.
@@ -283,8 +287,6 @@ What each of these changes has to do:
 - **P11.31:** in `families.py`. Do it before P11.14, which times all sequences.
 - **P11.32:** remember the size and date of every b-file with the right checksum, and only read those again where one of
   them changed.
-- **P11.33:** such as jemalloc or mimalloc. The build must not download it, and must still work without one, also on
-  Windows.
 
 ### Saved rows
 
