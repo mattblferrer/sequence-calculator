@@ -244,6 +244,51 @@ void test_limits() {
     CHECK_EQUAL(compute_native(make_row("count(1,digits(10^n-1,2))"), 30, no_limits).to_string(), string("66"));
 }
 
+void test_padic() {
+    auto check_root = [](ll b, ll k, ll p, ll q, ll d0, int count) {
+        const string expr = "padicroot(" + to_string(b) + "," + to_string(k) + "," + to_string(p) + "," + to_string(q) + "," + to_string(d0) + ")";
+        const vector<Num> digits = make_row(expr, 0).list(count - 1, no_limits);
+        CHECK_EQUAL((int)digits.size(), count);
+        BigInt x(0), w(1);
+        for (int i = 0; i < count; i++) {
+            const ll d = digits[i].small();
+            CHECK(d >= 0 && d < b);
+            x += BigInt(d) * w;
+            w *= BigInt(b);
+        }
+        BigInt xk(1);
+        for (ll i = 0; i < k; i++) xk = (xk * x) % w;
+        BigInt rem = (BigInt(q) * xk - BigInt(p)) % w;
+        report(rem.is_zero(), expr + " satisfies q*x^k == p (mod b^N)", __FILE__, __LINE__);
+    };
+    auto check_power = [](ll b, ll k, ll d0, int count) {
+        const string expr = "padicpower(" + to_string(b) + "," + to_string(k) + "," + to_string(d0) + ")";
+        const vector<Num> digits = make_row(expr, 0).list(count - 1, no_limits);
+        CHECK_EQUAL((int)digits.size(), count);
+        BigInt x(0), w(1);
+        for (int i = 0; i < count; i++) {
+            const ll d = digits[i].small();
+            CHECK(d >= 0 && d < b);
+            x += BigInt(d) * w;
+            w *= BigInt(b);
+        }
+        BigInt xk(1);
+        for (ll i = 0; i < k; i++) xk = (xk * x) % w;
+        BigInt rem = (xk - x) % w;
+        report(rem.is_zero(), expr + " satisfies x^k == x (mod b^N)", __FILE__, __LINE__);
+    };
+
+    check_root(4, 3, 3, 1, 3, 100);
+    check_root(10, 3, 11, 3, 3, 100);
+    check_root(10, 3, -31, 9, 1, 100);
+    check_root(5, 2, -1, 1, 2, 100);
+    check_root(2, 2, -7, 1, 1, 100);
+    check_root(2, 2, -7, 1, 3, 100);
+    check_power(6, 2, 3, 100);
+    check_power(10, 5, 7, 100);
+    check_terms("lex(s->not(has(digits(at(s,4)*at(s,1),10),1)),1,[])", "2 1 3 5 4", 1);
+}
+
 }  // namespace
 
 int main() {
@@ -252,5 +297,6 @@ int main() {
     test_lists();
     test_sequences();
     test_limits();
+    test_padic();
     return test_result();
 }
