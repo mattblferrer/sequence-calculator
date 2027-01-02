@@ -7,12 +7,36 @@ A025008,0,recurrence,proven,32 -347 1372 -1056,1 32 677 11932,
 A025009,0,recurrence,proven,31 -329 1289 -990,1 31 632 10682,
 A025030,0,recurrence,proven,4 6 -10 -5 6 1 -1,1 7 28 140 658 3164 15106,
 A025031,0,recurrence,proven,32 -349 1398 -1080,1 32 675 11830,
+A025035,0,formula,,50000,,(3*n)!/(n!*(3!)^n)
+A025036,0,formula,,50000,,(4*n)!/(n!*(4!)^n)
+A025037,0,formula,,30000,,(5*n)!/(n!*(5!)^n)
+A025038,0,formula,,30000,,(6*n)!/(n!*(6!)^n)
+A025039,1,formula,,20000,,(7*n)!/(n!*(7!)^n)
+A025040,0,formula,,20000,,(8*n)!/(n!*(8!)^n)
+A025041,0,formula,,20000,,(9*n)!/(n!*(9!)^n)
+A025042,0,formula,,20000,,(10*n)!/(n!*(10!)^n)
 A025051,1,recurrence,proven,2 -1,3 5 7 8 9 11 12 13 14 15 16 17 19 20 21 23 24 25 26 27 28 29 31 32 33 34 35 36 37 38 39 40 41 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 59 60 61 62 63 64 65 66 67 68 69 71 72 73 74 75 76 77 79 80,
+A025065,0,series,,0 1 0 10000,,"1/((1-x)*product(n=1,1-x^(2*n)))"
 A025089,1,recurrence,proven,1 3 -2 0 -2 -3 1 1,0 3 4 19 32 79 127 283,
 A025098,1,formula,,20000,,"sum(k=1,floor((n+1)/2),L(k)*A000040(n-k+2))"
 A025106,1,recurrence,proven,2 1 -4 3 -2 -1 4 -3 2 -1,3 5 17 23 50 62 119 141 251 289,
 A025112,2,recurrence,proven,1 3 -3 -3 3 1 -1,3 5 22 30 73 91 172,
 A025130,0,recurrence,proven,33 -371 1527 -1188,1 33 718 12978,
+A025147,0,formula,,70000,1,A000009(n)-a(n-1)
+A025148,0,formula,,70000,1 0 0,A000009(n-3+3)-(a(n-3)+a(n-2)+a(n-1))
+A025149,0,formula,,70000,1 0 0 0 1 1,A000009(n-6+6)-(a(n-6)+a(n-5)+a(n-4)+2*a(n-3)+a(n-2)+a(n-1))
+A025150,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+9)/2)/product(k=1,n,1-x^k))"
+A025151,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+11)/2)/product(k=1,n,1-x^k))"
+A025152,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+13)/2)/product(k=1,n,1-x^k))"
+A025153,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+15)/2)/product(k=1,n,1-x^k))"
+A025154,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+17)/2)/product(k=1,n,1-x^k))"
+A025155,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(n+19)/2)/product(k=1,n,1-x^k))"
+A025157,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(3*n-1)/2)/product(k=1,n,1-x^k))"
+A025158,1,series,,0 1 0 20000,,"sum(n=1,x^(2*n^2-n)/product(k=1,n,1-x^k))"
+A025159,1,series,,0 1 0 20000,,"sum(n=1,x^(5/2*n^2-3/2*n)/product(k=1,n,1-x^k))"
+A025160,1,series,,0 1 0 20000,,"sum(n=1,x^(3*n^2-2*n)/product(k=1,n,1-x^k))"
+A025161,1,series,,0 1 0 20000,,"sum(n=1,x^(7/2*n^2-5/2*n)/product(k=1,n,1-x^k))"
+A025162,1,series,,0 1 0 50000,,"sum(n=1,x^(4*n^2-3*n)/product(k=1,n,1-x^k))"
 A025164,0,formula,,30000,1 1,a(n-2)+(2*n-1)*a(n-1)
 A025166,0,series,,1 1 0 1000,,(-exp((-x)/(1-2*x)))/(1-2*x)
 A025167,0,series,,1 1 0 1000,,exp(x/(1-2*x))/(1-2*x)
@@ -24,6 +48,7 @@ A025172,0,recurrence,proven,2 -9,1 1,
 A025173,0,recurrence,proven,4 -22 36 -81,0 1 -5 -42,
 A025174,0,formula,,1000000,,"binomial(3*n-1,n-1)"
 A025177,0,triangle,,rows 0 0 2*n 200000,1 1 0,"T(n-1,k-2)+T(n-1,k-1)+T(n-1,k)"
+A025178,1,transform,,50000,,A002426(n)-A002426(n-1)
 A025190,0,recurrence,proven,34 -395 1682 -1320,1 34 761 14126,
 A025192,0,recurrence,proven,3,1 2,
 A025201,1,formula,,,0,floor(n*log(n)-n+log(2*pi*n)/2)
@@ -41,6 +66,7 @@ A025231,1,formula,,50000,2 3,((8*n-12)*a(n-1)-(4*n-12)*a(n-2))/n
 A025232,1,formula,,50000,3 2,((12*n-18)*a(n-1)-28*(n-3)*a(n-2))/n
 A025233,0,series,,0 1 0 2000,,"product(n=1,(1+x^n)^48)"
 A025234,0,recurrence,proven,1 5 4 0 -1,1 0 4 8 28,
+A025235,0,transform,,50000,,1/2*A014431(n+2)
 A025237,0,series,,0 1 0 10000,,(1-x-sqrt(1-2*x-11*x^2))/(6*x^2)
 A025238,1,formula,,50000,3 1,((-3*((-2)*n+3))*a(n-1)-5*(n-3)*a(n-2))/n
 A025239,1,formula,,50000,2 3,(2*(2*n-3)*a(n-1)+8*(n-3)*a(n-2))/n
@@ -78,20 +104,197 @@ A025276,1,formula,,50000,1 0 0 1,(2*(2*n-3)*a(n-1)-4*(n-3)*a(n-2)+4*(n-6)*a(n-4)
 A025277,1,formula,,70000,0 0 1 1,(4-24/n)*a(n-4)+(4-18/n)*a(n-3)
 A025278,1,formula,,50000,1 -1 1 1,(2*(2*n-3)*a(n-1)-8*(n-3)*a(n-2)+6*(2*n-9)*a(n-3)-8*(n-6)*a(n-4))/n
 A025279,1,formula,,50000,1 0 -1 1,(2*(2*n-3)*a(n-1)-4*(n-3)*a(n-2)-2*(2*n-9)*a(n-3)+12*(n-6)*a(n-4))/n
+A025281,0,transform,,2000000,,"sum(k=1,n,A001414(k))"
+A025284,1,number,,,,sums 2 any 1 1 1 n^2
+A025285,1,number,,,,sums 2 any 2 2 1 n^2
+A025286,1,number,,,,sums 2 any 3 3 1 n^2
+A025287,1,number,,,,sums 2 any 4 4 1 n^2
+A025288,1,number,,,,sums 2 any 5 5 1 n^2; last 300000
+A025289,1,number,,,,sums 2 any 6 6 1 n^2
+A025290,1,number,,,,sums 2 any 7 7 1 n^2; last 30000
+A025291,1,number,,,,sums 2 any 8 8 1 n^2
+A025292,1,number,,,,sums 2 any 9 9 1 n^2; last 150000
+A025293,1,number,,,,sums 2 any 10 10 1 n^2; last 200000
+A025294,1,number,,,,sums 2 any 3 - 1 n^2
+A025295,1,number,,,,sums 2 any 4 - 1 n^2
+A025296,1,number,,,,sums 2 any 5 - 1 n^2
+A025297,1,number,,,,sums 2 any 6 - 1 n^2
+A025298,1,number,,,,sums 2 any 7 - 1 n^2
+A025299,1,number,,,,sums 2 any 8 - 1 n^2
+A025300,1,number,,,,sums 2 any 9 - 1 n^2
+A025301,1,number,,,,sums 2 any 10 - 1 n^2
+A025302,1,number,,,,sums 2 distinct 1 1 1 n^2
+A025303,1,number,,,,sums 2 distinct 2 2 1 n^2
+A025304,1,number,,,,sums 2 distinct 3 3 1 n^2
+A025305,1,number,,,,sums 2 distinct 4 4 1 n^2
+A025306,1,number,,,,sums 2 distinct 5 5 1 n^2; last 300000
+A025307,1,number,,,,sums 2 distinct 6 6 1 n^2
+A025308,1,number,,,,sums 2 distinct 7 7 1 n^2; last 30000
+A025309,1,number,,,,sums 2 distinct 8 8 1 n^2
+A025310,1,number,,,,sums 2 distinct 9 9 1 n^2; last 150000
+A025311,1,number,,,,sums 2 distinct 10 10 1 n^2; last 200000
+A025313,1,number,,,,sums 2 distinct 3 - 1 n^2
+A025314,1,number,,,,sums 2 distinct 4 - 1 n^2
+A025315,1,number,,,,sums 2 distinct 5 - 1 n^2
+A025316,1,number,,,,sums 2 distinct 6 - 1 n^2
+A025317,1,number,,,,sums 2 distinct 7 - 1 n^2
+A025318,1,number,,,,sums 2 distinct 8 - 1 n^2
+A025319,1,number,,,,sums 2 distinct 9 - 1 n^2
+A025320,1,number,,,,sums 2 distinct 10 - 1 n^2
+A025322,1,number,,,,sums 3 any 2 2 1 n^2; last 700
+A025323,1,number,,,,sums 3 any 3 3 1 n^2; last 5000
+A025324,1,number,,,,sums 3 any 4 4 1 n^2; last 7000
+A025325,1,number,,,,sums 3 any 5 5 1 n^2; last 1000
+A025326,1,number,,,,sums 3 any 6 6 1 n^2; last 2000
+A025327,1,number,,,,sums 3 any 7 7 1 n^2; last 2000
+A025328,1,number,,,,sums 3 any 8 8 1 n^2; last 2000
+A025329,1,number,,,,sums 3 any 9 9 1 n^2; last 2000
+A025330,1,number,,,,sums 3 any 10 10 1 n^2; last 5000
+A025331,1,number,,,,sums 3 any 3 - 1 n^2
+A025332,1,number,,,,sums 3 any 4 - 1 n^2
+A025333,1,number,,,,sums 3 any 5 - 1 n^2
+A025334,1,number,,,,sums 3 any 6 - 1 n^2
+A025335,1,number,,,,sums 3 any 7 - 1 n^2
+A025336,1,number,,,,sums 3 any 8 - 1 n^2
+A025337,1,number,,,,sums 3 any 9 - 1 n^2
+A025338,1,number,,,,sums 3 any 10 - 1 n^2
+A025345,1,number,,,,sums 3 distinct 7 7 1 n^2; last 1500
+A025346,1,number,,,,sums 3 distinct 8 8 1 n^2; last 3000
+A025347,1,number,,,,sums 3 distinct 9 9 1 n^2; last 2000
+A025348,1,number,,,,sums 3 distinct 10 10 1 n^2; last 3000
+A025349,1,number,,,,sums 3 distinct 3 - 1 n^2
+A025350,1,number,,,,sums 3 distinct 4 - 1 n^2
+A025351,1,number,,,,sums 3 distinct 5 - 1 n^2
+A025352,1,number,,,,sums 3 distinct 6 - 1 n^2
+A025353,1,number,,,,sums 3 distinct 7 - 1 n^2
+A025354,1,number,,,,sums 3 distinct 8 - 1 n^2
+A025355,1,number,,,,sums 3 distinct 9 - 1 n^2
+A025356,1,number,,,,sums 3 distinct 10 - 1 n^2
+A025358,1,number,,,,sums 4 any 2 2 1 n^2; last 77
+A025359,1,number,,,,sums 4 any 3 3 1 n^2; last 70
+A025360,1,number,,,,sums 4 any 4 4 1 n^2; last 77
+A025361,1,number,,,,sums 4 any 5 5 1 n^2; last 100
+A025363,1,number,,,,sums 4 any 7 7 1 n^2; last 50
+A025364,1,number,,,,sums 4 any 8 8 1 n^2; last 150
+A025365,1,number,,,,sums 4 any 9 9 1 n^2; last 100
+A025366,1,number,,,,sums 4 any 10 10 1 n^2; last 57
+A025367,1,number,,,,sums 4 any 2 - 1 n^2
+A025368,1,number,,,,sums 4 any 3 - 1 n^2
+A025369,1,number,,,,sums 4 any 4 - 1 n^2
+A025370,1,number,,,,sums 4 any 5 - 1 n^2
+A025371,1,number,,,,sums 4 any 6 - 1 n^2
+A025372,1,number,,,,sums 4 any 7 - 1 n^2
+A025373,1,number,,,,sums 4 any 8 - 1 n^2
+A025374,1,number,,,,sums 4 any 9 - 1 n^2
+A025375,1,number,,,,sums 4 any 10 - 1 n^2
+A025376,1,number,,,,sums 4 distinct 1 1 1 n^2; last 200
+A025377,1,number,,,,sums 4 distinct 2 2 1 n^2; last 100
+A025378,1,number,,,,sums 4 distinct 3 3 1 n^2; last 100
+A025379,1,number,,,,sums 4 distinct 4 4 1 n^2; last 150
+A025380,1,number,,,,sums 4 distinct 5 5 1 n^2; last 114
+A025381,1,number,,,,sums 4 distinct 6 6 1 n^2; last 100
+A025382,1,number,,,,sums 4 distinct 7 7 1 n^2; last 150
+A025383,1,number,,,,sums 4 distinct 8 8 1 n^2; last 200
+A025384,1,number,,,,sums 4 distinct 9 9 1 n^2; last 100
+A025385,1,number,,,,sums 4 distinct 10 10 1 n^2; last 100
+A025386,1,number,,,,sums 4 distinct 2 - 1 n^2
+A025387,1,number,,,,sums 4 distinct 3 - 1 n^2
+A025388,1,number,,,,sums 4 distinct 4 - 1 n^2
+A025389,1,number,,,,sums 4 distinct 5 - 1 n^2
+A025390,1,number,,,,sums 4 distinct 6 - 1 n^2
+A025391,1,number,,,,sums 4 distinct 7 - 1 n^2
+A025392,1,number,,,,sums 4 distinct 8 - 1 n^2
+A025393,1,number,,,,sums 4 distinct 9 - 1 n^2
+A025394,1,number,,,,sums 4 distinct 10 - 1 n^2
+A025395,1,number,,,,sums 3 any 1 1 1 n^3
+A025396,1,number,,,,sums 3 any 2 2 1 n^3
+A025397,1,number,,,,sums 3 any 3 3 1 n^3
+A025398,1,number,,,,sums 3 any 3 - 1 n^3
+A025399,1,number,,,,sums 3 distinct 1 1 1 n^3
+A025400,1,number,,,,sums 3 distinct 2 2 1 n^3
+A025403,1,number,,,,sums 4 any 1 1 1 n^3
+A025404,1,number,,,,sums 4 any 2 2 1 n^3
+A025405,1,number,,,,sums 4 any 3 3 1 n^3
+A025406,1,number,,,,sums 4 any 2 - 1 n^3
+A025407,1,number,,,,sums 4 any 3 - 1 n^3
+A025408,1,number,,,,sums 4 distinct 1 1 1 n^3
+A025409,1,number,,,,sums 4 distinct 2 2 1 n^3
+A025410,1,number,,,,sums 4 distinct 3 3 1 n^3
+A025411,1,number,,,,sums 4 distinct 1 - 1 n^3
+A025412,1,number,,,,sums 4 distinct 2 - 1 n^3
+A025413,1,number,,,,sums 4 distinct 3 - 1 n^3
+A025422,0,partition,,10000,,parts=k^2;count<=7
+A025423,0,partition,,10000,,parts=k^2;count<=8
+A025424,0,partition,,10000,,parts=k^2;count<=9
+A025425,0,partition,,10000,,parts=k^2;count<=10
+A025426,0,formula,,150000000,,"sum(k=1,floor(n/2),A010052(k)*A010052(n-k))"
+A025427,0,partition,,10000,,parts=k^2;count=3
+A025428,0,partition,,10000,,parts=k^2;count=4
+A025429,0,partition,,10000,,parts=k^2;count=5
+A025430,0,partition,,10000,,parts=k^2;count=6
+A025431,0,partition,,10000,,parts=k^2;count=7
+A025432,0,partition,,10000,,parts=k^2;count=8
+A025433,0,partition,,10000,,parts=k^2;count=9
+A025434,0,partition,,10000,,parts=k^2;count=10
+A025435,0,formula,,,,A000161(n)-A010052(2*n)
+A025436,0,series,,0 1 0 200000,,"(1+theta(x,x))^3/48-(1+theta(x,x))*(1+theta(x^2,x^2))/8+(1+theta(x^3,x^3))/6"
+A025437,0,partition,,1000,,parts=k^2;count=(j=4)+(j=3);each=1
+A025438,0,partition,,1000,,parts=k^2;count=(j=5)+(j=4);each=1
+A025439,0,partition,,1000,,parts=k^2;count=(j=6)+(j=5);each=1
 A025440,0,recurrence,proven,15 -80 180 -144,1 15 145 1155,
+A025441,0,formula,,150000000,,"sum(k=1,floor((n-1)/2),A010052(k)*A010052(n-k))"
+A025442,0,partition,,10000,,parts=k^2;count=3;each=1
+A025443,0,partition,,20000,,parts=k^2;count=4;each=1
+A025444,0,partition,,10000,,parts=k^2;count=5;each=1
 A025445,0,recurrence,proven,16 -89 206 -168,1 16 167 1454,
+A025446,0,partition,,100080,,parts=k^3;count<=2
+A025447,0,partition,,10000,,parts=k^3;count<=3
+A025448,0,partition,,10000,,parts=k^3;count<=4
+A025449,0,partition,,10000,,parts=k^3;count<=5
+A025450,0,partition,,10000,,parts=k^3;count<=6
+A025451,0,partition,,10000,,parts=k^3;count<=7
+A025452,0,partition,,10000,,parts=k^3;count<=8
+A025453,0,partition,,10000,,parts=k^3;count<=9
+A025454,0,partition,,10000,,parts=k^3;count<=10
+A025455,0,partition,,100000,,parts=k^3;count=2
+A025456,0,partition,,10000,,parts=k^3;count=3
+A025457,0,partition,,10000,,parts=k^3;count=4
+A025458,0,partition,,10000,,parts=k^3;count=5
+A025459,0,partition,,10000,,parts=k^3;count=6
+A025460,0,partition,,65536,,parts=k^3;count=7
+A025461,0,partition,,65536,,parts=k^3;count=8
+A025462,0,partition,,65536,,parts=k^3;count=9
+A025463,0,partition,,65536,,parts=k^3;count=10
+A025464,0,partition,,1000,,parts=k^3;each=1;count=(j=2)+(j=1)>0
+A025465,0,partition,,17073,,parts=k^3;each=1;count=(j=3)+(j=2)>0
+A025466,0,partition,,12121,,parts=k^3;each=1;count=(j=4)+(j=3)>0
 A025467,0,recurrence,proven,17 -98 232 -192,1 17 191 1813,
+A025468,0,partition,,100000,,parts=k^3;count=2;each=1
+A025469,0,partition,,17073,,parts=k^3;count=3;each=1
 A025470,0,recurrence,proven,18 -107 258 -216,1 18 217 2238,
+A025473,1,transform,,10000000000,,A006530(A000961(n))
+A025474,1,transform,,10000000000,,A001222(A000961(n))
 A025523,1,formula,,10000,,"1+sum(k=2,n,a(floor(n/k)))"
-A025527,1,formula,,200000,,A000142(n)/A003418(n)
-A025537,0,formula,,3000,,"A003418(n)*sum(k=1,n+1,1/A002944(k))"
-A025538,0,formula,,3000,,"A003418(n)*sum(k=1,n+1,(-1)^(k+1)/A002944(k))"
+A025527,1,formula,,150000,,"n!/lcmof(k=2,n,k)"
+A025528,1,transform,,700000,,sums(A069513)
+A025529,1,formula,,300000,,"sum(k=1,n,1/k)*A003418(n)"
+A025532,0,formula,,15000,,"sumprimes(lcmof(k=1,n,binomial(n,k)),e)"
+A025537,0,formula,,15000,,"A003418(n)*sum(k=1,n+1,1/(A003418(k)/k))"
+A025538,0,formula,,15000,,"A003418(n)*sum(k=1,n+1,(-1)^(k+1)/A002944(k))"
+A025541,0,formula,,10000,,"sum(k=0,n,1/binomial(2*k,k))*lcmof(k=0,n,binomial(2*k,k))"
+A025549,1,formula,,100000,,"(2*n)!/n!/2^n/lcmof(k=1,n,2*k-1)"
+A025550,1,formula,,100000,,"sum(k=1,sum(k=1,n,1),1/(2*k-1))*lcmof(k=1,n,2*k-1)"
 A025551,0,recurrence,proven,12 -27,1 6,
+A025556,1,formula,,100000,,"sumprimes(lcmof(k=1,n,k*(k+1)/2),e)"
+A025557,1,formula,,100000,,"(n+1)!/lcmof(k=1,n,sum(j=1,k,j))"
 A025558,1,formula,,2000000,,n/(n+1)*A003418(n+1)
 A025564,0,triangle,,rows 0 0 2*n 200000,1 1 2,"T(n-1,k-2)+T(n-1,k-1)+T(n-1,k)"
+A025565,1,transform,,2000,1,A025577(n)-A025577(n-1)
 A025577,1,series,,0 1 0 2000,,x/(1-x)*sqrt((1+x)/(1-3*x))
 A025579,1,recurrence,proven,3,1 2 4,
 A025581,0,triangle,,rows 0 0 n,,n-k
+A025584,1,prime,,,,primes; if not(isprime(p-2))
+A025585,1,transform,,3000,,"sum(k=0,n,(-1)^k*(n-k)^(2*n-1)*binomial(2*n,k))"
 A025592,0,recurrence,proven,22 -166 468 -113 -1066 184 192,1 7 73 687 6433 59671 550873,
 A025593,0,recurrence,proven,21 -144 302 355 -1179 -882 376 192,1 0 7 42 325 2564 21203 181070,
 A025594,0,recurrence,proven,21 -144 302 355 -1179 -882 376 192,0 1 6 43 324 2565 21202 181071,

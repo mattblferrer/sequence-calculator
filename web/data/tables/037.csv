@@ -1,7 +1,13 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A037012,0,triangle,,rows 0 0 n 3000000000000,,"binomial(n-1,k)-binomial(n-1,k-1)"
-A037027,0,triangle,,rows 0 0 n 70000000,,"sum(j=0,n-k,binomial(k+j,k)*binomial(j,n-j-k))"
+A037020,1,number,,,,numbers 1; prime A000203(k)-k
+A037027,0,triangle,,rows 0 0 n 5000000000,,"sum(j=0,n-k,binomial(k+j,k)*binomial(j,n-j-k))"
+A037029,1,prime,,,,primes; mod 666 1; last 3000000
+A037030,1,number,,,,numbers 1; prime 666*k+1
+A037032,1,formula,,70000,,"sum(k=1,n,A001221(k)*A000041(n-k))"
+A037073,1,number,,,,numbers 1; prime 18*k^2-1; prime 18*k^2+1; last 300000
 A037078,0,recurrence,proven,0 3 1 0 -3,0 1 2 3 7,
+A037082,1,prime,,,,"values 1 product(j=0,floor((k-1)/3),k-3*j)+1; last 26"
 A037085,0,formula,,,0,floor(n*pi^2)
 A037086,0,formula,,,0,floor(n*sqrt(pi))
 A037092,2,formula,,3000,,"sum(k=2,n-1,sum(j=k,floor(sqrt((n^3-1)/k)),floor((n^3-1)/(k*j))-j+1))"
@@ -9,14 +15,19 @@ A037123,0,formula,,100000000,,"sum(k=0,n,A007953(k))"
 A037126,1,triangle,,rows 1 1 n,,A000040(k)
 A037140,0,recurrence,proven,3 -2 -1 1,5 18 44 91,
 A037141,0,recurrence,proven,3 -2 -1 1,5 7 11 14,
+A037143,1,number,,,,numbers 1; if A001222(k)<3
+A037144,1,number,,,,numbers 1; if A001222(k)<4
 A037145,0,recurrence,proven,0 1 1 1 0 0 -2 -2 -1 0 1 2 2 0 0 -1 -1 -1 0 1,1 0 1 1 2 2 4 3 6 6 9 9 14 13 19 20 26 27 36 36,
 A037156,0,recurrence,proven,110 -1000,1 55,
 A037157,0,recurrence,proven,3 -2 -1 1,8 29 71 147,
+A037158,0,transform,,3000000,,F(n-3)+(11+8*n)
 A037165,1,formula,,30000000000,,A000040(n)*A000040(n+1)-A000040(n)-A000040(n+1)
 A037166,1,formula,,30000000000,,A000040(n)*A000040(n+1)-A000040(n)
 A037167,1,formula,,30000000000,,A000040(n)*A000040(n+1)-A000040(n+1)
 A037168,1,formula,,100000000000,,2*A006093(n)
 A037182,0,recurrence,proven,110 -1000,0 45,
+A037197,1,number,,,,numbers 1; if A000005(A000203(k))=A000005(k); last 10000
+A037198,1,formula,,300000,,"nth(k=6,n,prodprimes(A000203(k)-k,e+1)=A000005(k))"
 A037205,0,formula,,150000,,A000169(n+1)-1
 A037213,0,multiplicative,,,0,p^((e-0)/2) if e%2=0; 0 if e%2=1
 A037214,0,series,,0 1 0 500000,,"sum(n=0,n*x^(n^2))^2"
@@ -25,7 +36,9 @@ A037216,0,series,,0 1 0 200000,,"sum(n=0,n*x^(n^2))^4"
 A037217,0,series,,0 1 0 100000,,"sum(n=0,n*x^(n^2))^8"
 A037222,2,constant,,,,pi*e^2
 A037225,0,formula,,,,A000010(2*n+1)
+A037226,0,formula,,,,"prodprimes(2*n+1,(p-1)*p^(e-1))/order(2,2*n+1)"
 A037227,1,multiplicative,,,,2*e+1 if p=2; 1 if p>2
+A037228,1,formula,,3000000000000,,A000010(n)-A000720(n)
 A037235,0,recurrence,proven,4 -6 4 -1,0 1 4 13,
 A037236,0,recurrence,proven,4 -6 4 -1,3 12 32 68,
 A037237,0,recurrence,proven,4 -6 4 -1,3 12 31 64,
@@ -46,9 +59,40 @@ A037267,0,formula,,20,1,"2^(2^n)-binomial(2^n,2^(n-1))"
 A037269,0,recurrence,proven,0 0 0 1 1 2 0 0 -1 -2 -2 -1 0 0 2 1 1 0 0 0 -1,1 0 0 0 1 1 1 0 1 1 2 1 3 1 2 2 4 3 4 2 5 4 6 4 8,
 A037270,0,recurrence,proven,5 -10 10 -5 1,0 1 10 45 136,
 A037293,0,formula,,20,,A001405(2^n)
-A037306,1,triangle,,rows 1 1 n 5000000000000,,"sumdiv(j,gcd(n,k),A000010(j)*binomial(n/j,k/j))/n"
+A037301,1,number,,,,"numbers 0; if digitsum(k,3)=digitsum(k,2)"
+A037303,1,number,,,,"numbers 1; if digitsum(k,2)=digitsum(k,5)"
+A037304,1,number,,,,"numbers 1; if digitsum(k,2)=digitsum(k,6); last 700000"
+A037305,1,number,,,,"numbers 1; if digitsum(k,2)=digitsum(k,7)"
+A037306,1,triangle,,rows 1 1 n 1500000000000,,"sumdiv(j,gcd(n,k),A000010(j)*binomial(n/j,k/j))/n"
+A037307,1,number,,,,"numbers 1; if digitsum(k,2)=digitsum(k,9); last 700000"
+A037308,1,number,,,,"numbers 0; if digitsum(k,2)=digitsum(k,10); last 70000"
+A037310,1,number,,,,"numbers 1; if digitsum(k,3)=digitsum(k,5)"
+A037311,1,number,,,,"numbers 1; if digitsum(k,3)=digitsum(k,6)"
+A037312,1,number,,,,"numbers 1; if digitsum(k,3)=digitsum(k,7)"
+A037315,1,number,,,,"numbers 1; if digitsum(k,3)=digitsum(k,10); last 300000"
+A037316,1,number,,,,"numbers 1; if digitsum(k,4)=digitsum(k,5)"
+A037318,1,number,,,,"numbers 1; if digitsum(k,4)=digitsum(k,7)"
+A037319,1,number,,,,"numbers 1; if digitsum(k,4)=digitsum(k,8); last 300000"
+A037320,1,number,,,,"numbers 1; if digitsum(k,4)=digitsum(k,9)"
+A037321,1,number,,,,"numbers 1; if digitsum(k,10)=digitsum(k,4)"
+A037322,1,number,,,,"numbers 1; if digitsum(k,5)=digitsum(k,6)"
+A037323,1,number,,,,"numbers 1; if digitsum(k,5)=digitsum(k,7)"
+A037324,1,number,,,,"numbers 1; if digitsum(k,5)=digitsum(k,8)"
+A037325,1,number,,,,"numbers 1; if digitsum(k,5)=digitsum(k,9)"
+A037326,1,number,,,,"numbers 1; if digitsum(k,10)=digitsum(k,5)"
+A037327,1,number,,,,"numbers 1; if digitsum(k,6)=digitsum(k,7)"
+A037328,1,number,,,,"numbers 1; if digitsum(k,6)=digitsum(k,8)"
+A037329,1,number,,,,"numbers 1; if digitsum(k,6)=digitsum(k,9)"
+A037330,1,number,,,,"numbers 1; if digitsum(k,10)=digitsum(k,6)"
+A037331,1,number,,,,"numbers 1; if digitsum(k,7)=digitsum(k,8)"
+A037332,1,number,,,,"numbers 1; if digitsum(k,7)=digitsum(k,9)"
+A037334,1,number,,,,"numbers 1; if digitsum(k,8)=digitsum(k,9)"
+A037335,1,number,,,,"numbers 1; if digitsum(k,10)=digitsum(k,8)"
+A037336,1,number,,,,"numbers 1; if digitsum(k,10)=digitsum(k,9)"
+A037444,0,partition,,945,,parts=k^2;of=n^2
 A037445,1,multiplicative,,,,2^(A000120(e))
 A037451,0,recurrence,proven,3 6 -3 -1,0 1 3 16,
+A037453,1,number,,,,"numbers 1; if binomial(2*k,k)%10; last 5000"
 A037458,1,formula,,30000000,1,n-a(n-floor(sqrt(n)))
 A037480,1,recurrence,proven,3 1 -3,1 5 16,
 A037481,0,recurrence,proven,4 1 -4,0 1 6,
@@ -370,6 +414,7 @@ A037796,1,recurrence,proven,7 0 0 1 -7,3 23 162 1134 7941,
 A037797,1,recurrence,proven,8 0 0 1 -8,3 26 209 1672 13379,
 A037798,1,recurrence,proven,9 0 0 1 -9,3 29 262 2358 21225,
 A037799,1,recurrence,proven,10 0 0 1 -10,3 32 321 3210 32103,
+A037896,1,prime,,,,values 1 k^4+1; last 20000
 A037905,1,formula,,,,9-floor(n*pi)%9
 A037915,0,recurrence,proven,1 0 0 1 -1,1 1 2 3 4,
 A037944,1,series,,0 1 0 20000,,"691/(1728*250)*((1+240*sum(n=1,n^3*x^n/(1-x^n)))*(1-24*sum(n=1,n^13*x^n/(1-x^n)))-(1-504*sum(n=1,n^5*x^n/(1-x^n)))*(1+65520/691*sum(n=1,n^11*x^n/(1-x^n))))"

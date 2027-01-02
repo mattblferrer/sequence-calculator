@@ -1,11 +1,16 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
-A035002,1,triangle,,down 0 0 100000,1 1 1 2 2,"2*T((n-1)+1,(k-1))+2*T((n-1),(k-1)+1)-3*T((n-1),(k-1))"
+A035002,1,triangle,,down 0 0 150000,1 1 1 2 2,"2*T((n-1)+1,(k-1))+2*T((n-1),(k-1)+1)-3*T((n-1),(k-1))"
 A035004,1,formula,,100000000000,,A000005(A018252(n))
 A035005,1,recurrence,proven,4 -6 4 -1,0 12 56 152,
 A035006,1,recurrence,proven,4 -6 4 -1,0 8 36 96,
 A035008,0,recurrence,proven,3 -3 1,0 16 48,
+A035009,0,transform,,2000,1,1/2*A001861(n)
+A035011,0,transform,,70000,,A006318(n)-1
 A035016,0,series,,0 1 0 200000,,"theta(-x,-x)^8"
 A035024,0,series,,0 1 0 5000,,(1-81*x)^(-1/9)
+A035028,0,transform,,20000,,((n+1)*(n+3)*A001850(n+3)-(6*n^2+22*n+17)*A001850(n+2)+(n+2)*(5*n+8)*A001850(n+1))/(2*(n+1)*(n+2))
+A035034,1,number,,,,numbers 1; if k>=A000005(k)^2
+A035035,1,number,,,,numbers 1; if k>A000005(k)^2
 A035036,0,series,,0 1 0 50000,,"(theta(x,x)^4+16*x*theta(x^2,(x^2)^3)^4)*theta(-x,-x)^8"
 A035037,0,series,,0 1 0 20000,,"A004011*((theta(x,x)^4+16*x*theta(x^2,(x^2)^3)^4)*theta(-x,-x)^8)"
 A035038,0,recurrence,proven,8 -27 50 -55 36 -13 2,0 0 0 0 0 0 1,
@@ -14,13 +19,17 @@ A035040,0,recurrence,proven,10 -44 112 -182 196 -140 64 -17 2,0 0 0 0 0 0 0 0 1,
 A035041,0,recurrence,proven,11 -54 156 -294 378 -336 204 -81 19 -2,0 0 0 0 0 0 0 0 0 1,
 A035042,0,recurrence,proven,12 -65 210 -450 672 -714 540 -285 100 -21 2,0 0 0 0 0 0 0 0 0 0 1,
 A035043,0,digit,,map n swap 10 1 2,,
+A035045,0,transform,,7000,,inverse_binomial_transform(A002054)
+A035097,1,transform,,2000,,9^(n-1)*A045756(n)/n!
 A035103,1,digit,,map prime count 2 0,,
 A035104,0,recurrence,proven,2 0 -2 1,1 4 9 13,
+A035105,1,formula,,2000,,"lcmof(k=1,n,F(k))"
 A035106,1,recurrence,proven,2 0 -2 1,1 2 3 6 8,
 A035107,0,recurrence,proven,3 -2 -2 3 -1,3 9 17 29 44,
 A035109,1,multiplicative,,,,1 if p=2; (p^(e+1)+p^e-2)/(p-1) if p>2
 A035116,1,multiplicative,,,,(e+1)^2
 A035118,3,series,,0 1 0 10000,,"x^3*product(n=1,(1-x^n)^72)"
+A035119,1,transform,,150000,,"n!*((n+2)*binomial(2*n,n)/4-3*2^(2*n-3))/(3*2^(n-2))"
 A035143,1,multiplicative,,,,"1 if p=47; (1+(-1)^e)/2 if kronecker(-47,p)=-1; e+1 if kronecker(-47,p)=1"
 A035144,1,multiplicative,,,,"1 if kronecker(-46,p)=0; (1+(-1)^e)/2 if kronecker(-46,p)=-1; e+1 if kronecker(-46,p)=1"
 A035145,1,multiplicative,,,,"1 if kronecker(-45,p)=0; (1+(-1)^e)/2 if kronecker(-45,p)=-1; e+1 if kronecker(-45,p)=1"
@@ -100,6 +109,8 @@ A035226,1,multiplicative,,,,"1 if kronecker(44,p)=0; (1+(-1)^e)/2 if kronecker(4
 A035227,1,multiplicative,,,,"1 if kronecker(45,p)=0; (1+(-1)^e)/2 if kronecker(45,p)=-1; e+1 if kronecker(45,p)=1"
 A035228,1,multiplicative,,,,"1 if kronecker(46,p)=0; (1+(-1)^e)/2 if kronecker(46,p)=-1; e+1 if kronecker(46,p)=1"
 A035229,1,multiplicative,,,,"1 if p=47; (1+(-1)^e)/2 if kronecker(47,p)=-1; e+1 if kronecker(47,p)=1"
+A035253,0,transform,,700000,4 1,A060432(n-1)+4+n*(n-7)/2
+A035254,0,transform,,,-3,A002024(n)+n-3
 A035263,1,multiplicative,,,,1-(e%2) if p=2; 1 if p>2
 A035281,-1,series,,0 1 1 2000,,"(1+240*sum(n=1,n^3*x^n/(1-x^n)))*(1-504*sum(n=1,n^5*x^n/(1-x^n)))/eta(x)^24"
 A035286,1,recurrence,proven,5 -10 10 -5 1,0 0 32 156 456,
@@ -110,22 +121,104 @@ A035290,1,recurrence,proven,5 -10 10 -5 1,0 0 6 50 194 522 1142,
 A035291,1,recurrence,proven,5 -10 10 -5 1,0 0 16 88 280,
 A035292,1,multiplicative,,,,3 if p=2; (e+1)*p^e+(2*(1+(e*p-e-1)*p^e))/((p-1)^2) if p>2
 A035293,-1,series,,0 1 1 2000,,"(1+240*sum(n=1,n^3*x^n/(1-x^n)))^2/eta(x)^24"
+A035294,0,formula,,50000,,A000009(2*n)
 A035300,0,series,,0 1 0 200,,"sum(n=0,x^n/product(k=1,n+4,1-x^k))"
 A035301,0,series,,0 1 0 200,,"sum(n=0,x^n/product(k=1,n+5,1-x^k))"
 A035302,0,recurrence,proven,2 -4 4,0 1 -2,
 A035308,0,series,,0 1 0 5000,,(1-100*x)^(-1/10)
 A035316,1,multiplicative,,,,(p^(e+2)-1)/(p^2-1) if e%2=0; (p^(e+1)-1)/(p^2-1) if e%2=1
-A035317,0,triangle,,rows 0 0 n 700000000,,"sum(j=0,floor(n/2),binomial(n-2*j,k-2*j))"
-A035324,1,triangle,,rows 1 1 n 15000000,,"sum(j=k,n,j*binomial(j-1,j-k)*2^(j-k)*binomial(2*n-j-1,n-j)/n)"
+A035317,0,triangle,,rows 0 0 n 7000000000,,"sum(j=0,floor(n/2),binomial(n-2*j,k-2*j))"
+A035321,1,formula,,,,"sumdiv(k,n,(A001221(k)>1)*k)"
+A035322,1,formula,,,,"sumdiv(k,n,if(and(k<n,and(and(k>1,not(isprime(k))),not(if(sumprimes(k,1)=1,sumprimes(k,e),0)))),k,0))"
+A035324,1,triangle,,rows 1 1 n 1500000000,,"sum(j=k,n,j*binomial(j-1,j-k)*2^(j-k)*binomial(2*n-j-1,n-j)/n)"
+A035325,1,prime,unproven,,,values 0 2^k+k^2+1; last 9
 A035328,0,recurrence,proven,4 -6 4 -1,0 3 30 105,
 A035329,0,recurrence,proven,4 -6 4 -1,0 63 198 429,
+A035330,0,transform,,1500000,,"(n^2+27*n+122)*binomial(2*(n+5),n+5)/24-5*(n+8)*2^(2*n+5)"
 A035331,0,constant,,1000,,pi/1000
-A035342,1,triangle,,rows 1 1 n 20000000,,"2^(n+k)*n!/(4^n*n*k!)*sum(j=0,n-k,(j+k)*2^j*binomial(j+k-1,k-1)*binomial(2*n-j-k-1,n-1))"
-A035343,0,triangle,,rows 0 0 4*n 70000000,1,"sum(j=0,floor(k/5),(-1)^j*binomial(n,j)*binomial(n+k-1-5*j,n-1))"
+A035342,1,triangle,,rows 1 1 n 1000000000,,"2^(n+k)*n!/(4^n*n*k!)*sum(j=0,n-k,(j+k)*2^j*binomial(j+k-1,k-1)*binomial(2*n-j-k-1,n-1))"
+A035343,0,triangle,,rows 0 0 4*n 1500000000,1,"sum(j=0,floor(k/5),(-1)^j*binomial(n,j)*binomial(n+k-1-5*j,n-1))"
 A035344,0,recurrence,proven,5 -6 2,1 5 19,
 A035347,1,triangle,,rows 1 1 n 200000,,"(if(k=n,sum(j=1,n,stirling2(n,j)),binomial(n,k)*sum(j=1,k,stirling2(k,j)*(2^j-j-1)^(n-k))))"
 A035348,1,triangle,,rows 1 1 n 150000,,"sum(j=k,min(n,2^k-1),binomial(2^k-k-1,j-k)*j!*stirling2(n,j))/k!"
-A035469,1,triangle,,rows 1 1 n 100000,,"if(and(n=1,k=1),1,(3*(n-1)+k)*T((n-1),k)+T((n-1),k-1))"
+A035360,0,partition,,20000,,"parts=0,1 mod 3"
+A035361,0,partition,,20000,,"parts=0,2 mod 3"
+A035362,1,series,,0 1 0 10000,,"-1+1/((1-x)*product(n=1,(1-x^(4*n))*(1-x^(4*n+1))))"
+A035363,0,formula,,200000,,"if(n%2=0,A000041(n/2),0)"
+A035364,1,partition,,20000,,"parts=0,3 mod 4"
+A035365,1,partition,,20000,,"parts=1,2 mod 4"
+A035366,1,partition,,20000,,"parts=2,3 mod 4"
+A035367,1,partition,,20000,,"parts=0,1 mod 5"
+A035368,1,partition,,20000,,"parts=0,2 mod 5"
+A035369,1,partition,,20000,,"parts=0,3 mod 5"
+A035370,1,partition,,20000,,"parts=0,4 mod 5"
+A035371,0,series,,0 1 0 10000,,euler((1*x^1+1*x^2)/(1-x^5))
+A035372,1,partition,,20000,,"parts=1,3 mod 5"
+A035373,1,partition,,20000,,"parts=2,4 mod 5"
+A035374,1,partition,,20000,,"parts=3,4 mod 5"
+A035375,1,partition,,20000,,"parts=0,1 mod 6"
+A035376,1,partition,,20000,,"parts=0,2 mod 6"
+A035377,0,series,,0 1 0 10000,,"1/product(n=1,1-x^(3*n))"
+A035379,1,partition,,20000,,"parts=0,5 mod 6"
+A035380,1,partition,,20000,,"parts=1,2 mod 6"
+A035381,1,partition,,20000,,"parts=1,3 mod 6"
+A035382,0,series,,0 1 0 20000,,"sum(n=0,x^(3*n^2-2*n)/product(k=0,n-1,(1-x^(3*k+3))*(1-x^(3*k+1))))"
+A035384,0,series,,0 1 0 10000,,"1/product(n=1,(1-x^(6*n-4))*(1-x^(6*n-3)))"
+A035385,0,formula,,50000,,A000726(n/2)|0
+A035386,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(3*n-1))/product(k=1,n,(1-x^(3*k))*(1-x^(3*k-1))))"
+A035387,1,partition,,20000,,"parts=3,4 mod 6"
+A035388,1,partition,,20000,,"parts=3,5 mod 6"
+A035389,1,partition,,20000,,"parts=4,5 mod 6"
+A035390,1,partition,,20000,,"parts=0,1 mod 7"
+A035391,1,partition,,20000,,"parts=0,2 mod 7"
+A035392,1,partition,,20000,,"parts=0,3 mod 7"
+A035393,1,partition,,20000,,"parts=0,4 mod 7"
+A035394,1,partition,,20000,,"parts=0,5 mod 7"
+A035395,1,partition,,20000,,"parts=0,6 mod 7"
+A035396,1,partition,,20000,,"parts=1,2 mod 7"
+A035397,1,partition,,20000,,"parts=1,3 mod 7"
+A035398,1,partition,,20000,,"parts=1,4 mod 7"
+A035429,1,partition,,20000,,"parts=1,5 mod 7"
+A035430,0,partition,,20000,,"parts=1,6 mod 7"
+A035431,1,partition,,20000,,"parts=2,3 mod 7"
+A035432,1,partition,,20000,,"parts=2,4 mod 7"
+A035433,0,partition,,20000,,"parts=2,5 mod 7"
+A035434,1,partition,,20000,,"parts=2,6 mod 7"
+A035435,0,partition,,20000,,"parts=3,4 mod 7"
+A035436,1,partition,,20000,,"parts=3,5 mod 7"
+A035437,1,partition,,20000,,"parts=3,6 mod 7"
+A035438,1,partition,,20000,,"parts=4,5 mod 7"
+A035439,1,partition,,20000,,"parts=4,6 mod 7"
+A035440,1,series,,0 1 0 10000,,"product(n=0,1/((1-x^(7*n+5))*(1-x^(7*n+6))))"
+A035441,1,partition,,20000,,"parts=0,1 mod 8"
+A035442,1,partition,,20000,,"parts=0,2 mod 8"
+A035443,1,partition,,20000,,"parts=0,3 mod 8"
+A035444,0,series,,0 1 0 16384,,"1/product(n=1,1-x^(4*n))"
+A035445,1,partition,,20000,,"parts=0,5 mod 8"
+A035446,1,partition,,20000,,"parts=0,6 mod 8"
+A035447,1,partition,,20000,,"parts=0,7 mod 8"
+A035448,1,partition,,20000,,"parts=1,2 mod 8"
+A035449,1,series,,0 1 0 10000,,"product(n=0,1/((1-x^(8*n+1))*(1-x^(8*n+3))))"
+A035450,1,partition,,20000,,"parts=1,4 mod 8"
+A035451,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(4*n-3))/product(k=1,n,(1-x^(4*k))*(1-x^(4*k-3))))"
+A035452,1,partition,,20000,,"parts=1,6 mod 8"
+A035453,1,partition,,20000,,"parts=1,7 mod 8"
+A035454,1,series,,0 1 0 10000,,"product(n=0,1/((1-x^(8*n+2))*(1-x^(8*n+3))))"
+A035455,1,partition,,20000,,"parts=2,4 mod 8"
+A035456,1,partition,,20000,,"parts=2,5 mod 8"
+A035457,0,formula,,200000,,A000009(n/2)|0
+A035458,1,partition,,20000,,"parts=2,7 mod 8"
+A035459,1,partition,,20000,,"parts=3,4 mod 8"
+A035460,0,series,,0 1 0 10000,,"theta(-x^8,-(-x^8)^2)/theta(-x^3,-x^5)"
+A035461,1,partition,,20000,,"parts=3,6 mod 8"
+A035462,0,series,,0 1 0 20000,,"sum(n=0,x^(n*(4*n-1))/product(k=1,n,(1-x^(4*k))*(1-x^(4*k-1))))"
+A035463,1,partition,,20000,,"parts=4,5 mod 8"
+A035464,1,partition,,20000,,"parts=4,6 mod 8"
+A035465,1,partition,,20000,,"parts=4,7 mod 8"
+A035466,1,partition,,20000,,"parts=5,6 mod 8"
+A035467,1,partition,,20000,,"parts=5,7 mod 8"
+A035468,1,partition,,20000,,"parts=6,7 mod 8"
+A035469,1,triangle,,rows 1 1 n 150000,,"if(and(n=1,k=1),1,(3*(n-1)+k)*T((n-1),k)+T((n-1),k-1))"
 A035471,0,recurrence,proven,4 -6 4 -1,1 8 48 152 352,
 A035472,0,recurrence,proven,6 -15 20 -15 6 -1,1 12 72 356 1296 3708 8920,
 A035473,0,recurrence,proven,8 -28 56 -70 56 -28 8 -1,1 16 128 688 3072 11472 36224 99184 241664,
@@ -135,9 +228,15 @@ A035476,0,recurrence,proven,14 -91 364 -1001 2002 -3003 3432 -3003 2002 -1001 36
 A035477,0,recurrence,proven,16 -120 560 -1820 4368 -8008 11440 -12870 11440 -8008 4368 -1820 560 -120 16 -1,1 32 512 5472 44032 285088 1549824 7288544 30382080 114509600 396241408 1273082976 3829072896 10848180384 29093973504 74178420192 180482027520,
 A035508,0,recurrence,proven,4 -4 1,0 2 7,
 A035513,1,triangle,,down 1 1 20000000000000,,floor((n+floor(sqrt(5*n^2)))/2)*F(k+1)+(n-1)*F(k)
+A035520,1,transform,,150000,0 0 0,n!*A045894(n-4)/(4!*2^(n-4))
 A035523,0,digit,,iter 1 rev_add 3 0,,
 A035524,0,digit,,iter 1 rev_add 4 0,,
 A035529,1,triangle,,rows 1 1 n 100000,,"if(k=n,1,k*T(n-1,k-1)/n+3*(k+3*(n-1))*T(n-1,k)/n)"
+A035530,0,transform,,10000,,binomial_transform(A003603)
+A035531,1,transform,,,,A000120(n)+A001221(n)-1
+A035532,1,formula,,,,"2*A000010(n)-if(isprime(n),digitsum(n,2)-1,n=1)"
+A035543,0,series,,0 1 0 5000,,"product(n=1,1/((1-x^(4*n-1))*(1-x^(4*n))))*sum(n=0,x^(3*n)/product(k=1,n,(1-x^(4*k))^2))"
+A035592,0,series,,0 1 0 5000,,"sum(n=0,(-1)^n*x^(n*(n+1)/2))/product(n=1,1-x^n)^3"
 A035597,0,recurrence,proven,4 -6 4 -1,0 2 12 38,
 A035598,0,recurrence,proven,5 -10 10 -5 1,0 2 16 66 192,
 A035599,0,recurrence,proven,6 -15 20 -15 6 -1,0 2 20 102 360 1002,
@@ -148,11 +247,93 @@ A035603,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 2 36 326 19
 A035604,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,0 2 40 402 2720 14002 58728 209762 658048 1854882 4780008,
 A035605,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,0 2 44 486 3608 20330 93060 361550 1229360 3742290 10377180 26572086,
 A035606,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,0 2 48 578 4672 28610 142000 596610 2187520 7159170 21278640 58227906 148321344,
-A035607,0,triangle,,rows 1 0 n-1 50000000,1,"if(and(k=0,n>1),1,sum(j=0,k-1,binomial(n-k,j+1)*binomial(k-1,j)*2^(j+1)))"
+A035607,0,triangle,,rows 1 0 n-1 5000000000,,"if(k=0,1,sum(j=0,k-1,binomial(n-k,j+1)*binomial(k-1,j)*2^(j+1)))"
 A035608,0,recurrence,proven,2 0 -2 1,0 1 5 10,
 A035610,0,series,,0 1 0 2000,,3/(1+2*sqrt(1-12*x))
 A035613,1,recurrence,proven,1,1111111 111 21 13 12 11 10 7,
 A035615,0,formula,,,1 0,2^n-2*n*F(n-2)-(-1)^n-1
+A035618,1,series,,0 1 0 5000,,"(-1+1/product(n=1,1-x^(3*n)))*(-1+1/product(n=0,1-x^(3*n+1)))"
+A035619,1,series,,0 1 0 5000,,"(-1+1/product(n=1,1-x^(3*n)))*(-1+1/product(n=0,1-x^(3*n+2)))"
+A035620,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(3*n+1)))*(-1+1/product(n=0,1-x^(3*n+2)))"
+A035621,1,series,,0 1 0 5000,,"(-1+1/product(n=1,1-x^(4*n)))*(-1+1/product(n=0,1-x^(4*n+1)))"
+A035622,0,series,,0 1 0 5000,,"(-1+1/product(n=1,1-x^(4*n)))*(-1+1/product(n=0,1-x^(4*n+2)))"
+A035623,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(4*n+3)))*(-1+1/product(n=1,1-x^(4*n)))"
+A035624,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(4*n+1)))*(-1+1/product(n=0,1-x^(4*n+2)))"
+A035625,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(4*n+1)))*(-1+1/product(n=0,1-x^(4*n+3)))"
+A035626,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(4*n+2)))*(-1+1/product(n=0,1-x^(4*n+3)))"
+A035627,1,series,,0 1 0 5000,,"(-1+1/product(n=1,1-x^(5*n)))*(-1+1/product(n=0,1-x^(5*n+1)))"
+A035628,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+2)))*(-1+1/product(n=1,1-x^(5*n)))"
+A035629,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(5*n+3)))*(-1+1/product(n=1,1-x^(5*n)))"
+A035630,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+4)))*(-1+1/product(n=1,1-x^(5*n)))"
+A035631,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+1)))*(-1+1/product(n=0,1-x^(5*n+2)))"
+A035632,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+1)))*(-1+1/product(n=0,1-x^(5*n+3)))"
+A035633,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+1)))*(-1+1/product(n=0,1-x^(5*n+4)))"
+A035634,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(5*n+2)))*(-1+1/product(n=0,1-x^(5*n+3)))"
+A035635,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+2)))*(-1+1/product(n=0,1-x^(5*n+4)))"
+A035636,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(5*n+3)))*(-1+1/product(n=0,1-x^(5*n+4)))"
+A035637,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+1)))*(-1+1/product(n=1,1-x^(6*n)))"
+A035638,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+2)))*(-1+1/product(n=1,1-x^(6*n)))"
+A035639,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+3)))*(-1+1/product(n=1,1-x^(6*n)))"
+A035640,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+4)))*(-1+1/product(n=1,1-x^(6*n)))"
+A035641,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+5)))*(-1+1/product(n=1,1-x^(6*n)))"
+A035642,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+1)))*(-1+1/product(n=0,1-x^(6*n+2)))"
+A035643,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+1)))*(-1+1/product(n=0,1-x^(6*n+3)))"
+A035644,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+1)))*(-1+1/product(n=0,1-x^(6*n+4)))"
+A035645,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(6*n+1)))*(-1+1/product(n=0,1-x^(6*n+5)))"
+A035646,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(6*n+2)))*(-1+1/product(n=0,1-x^(6*n+3)))"
+A035647,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+2)))*(-1+1/product(n=0,1-x^(6*n+4)))"
+A035648,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(6*n+2)))*(-1+1/product(n=0,1-x^(6*n+5)))"
+A035649,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+3)))*(-1+1/product(n=0,1-x^(6*n+4)))"
+A035650,1,partition,,20000,,parts=3 mod 6 and 5 mod 6
+A035651,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+1)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035652,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+2)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035653,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+3)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035654,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+4)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035655,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+5)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035656,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+6)))*(-1+1/product(n=1,1-x^(7*n)))"
+A035657,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+1)))*(-1+1/product(n=0,1-x^(7*n+2)))"
+A035658,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+1)))*(-1+1/product(n=0,1-x^(7*n+3)))"
+A035659,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+1)))*(-1+1/product(n=0,1-x^(7*n+4)))"
+A035660,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+1)))*(-1+1/product(n=0,1-x^(7*n+5)))"
+A035661,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+6)))*(-1+1/product(n=0,1-x^(7*n+1)))"
+A035662,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+2)))*(-1+1/product(n=0,1-x^(7*n+3)))"
+A035663,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+2)))*(-1+1/product(n=0,1-x^(7*n+4)))"
+A035664,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+2)))*(-1+1/product(n=0,1-x^(7*n+5)))"
+A035665,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+2)))*(-1+1/product(n=0,1-x^(7*n+6)))"
+A035666,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+3)))*(-1+1/product(n=0,1-x^(7*n+4)))"
+A035667,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+3)))*(-1+1/product(n=0,1-x^(7*n+5)))"
+A035668,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+3)))*(-1+1/product(n=0,1-x^(7*n+6)))"
+A035669,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+4)))*(-1+1/product(n=0,1-x^(7*n+5)))"
+A035670,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+4)))*(-1+1/product(n=0,1-x^(7*n+6)))"
+A035671,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(7*n+5)))*(-1+1/product(n=0,1-x^(7*n+6)))"
+A035672,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035673,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035674,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+3)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035675,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+4)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035676,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+5)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035677,1,series,,0 1 0 20000,,"(-1+1/product(n=0,1-x^(8*n+6)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035678,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+7)))*(-1+1/product(n=1,1-x^(8*n)))"
+A035679,1,partition,,20000,,parts=1 mod 8 and 2 mod 8
+A035680,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=0,1-x^(8*n+3)))"
+A035681,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=0,1-x^(8*n+4)))"
+A035682,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=0,1-x^(8*n+5)))"
+A035683,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=0,1-x^(8*n+6)))"
+A035684,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+1)))*(-1+1/product(n=0,1-x^(8*n+7)))"
+A035685,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=0,1-x^(8*n+3)))"
+A035686,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=0,1-x^(8*n+4)))"
+A035687,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=0,1-x^(8*n+5)))"
+A035688,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=0,1-x^(8*n+6)))"
+A035689,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+2)))*(-1+1/product(n=0,1-x^(8*n+7)))"
+A035690,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+3)))*(-1+1/product(n=0,1-x^(8*n+4)))"
+A035691,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+3)))*(-1+1/product(n=0,1-x^(8*n+5)))"
+A035692,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+3)))*(-1+1/product(n=0,1-x^(8*n+6)))"
+A035693,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+3)))*(-1+1/product(n=0,1-x^(8*n+7)))"
+A035694,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+4)))*(-1+1/product(n=0,1-x^(8*n+5)))"
+A035695,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+4)))*(-1+1/product(n=0,1-x^(8*n+6)))"
+A035696,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+4)))*(-1+1/product(n=0,1-x^(8*n+7)))"
+A035697,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+5)))*(-1+1/product(n=0,1-x^(8*n+6)))"
+A035698,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+5)))*(-1+1/product(n=0,1-x^(8*n+7)))"
+A035699,1,series,,0 1 0 10000,,"(-1+1/product(n=0,1-x^(8*n+6)))*(-1+1/product(n=0,1-x^(8*n+7)))"
 A035706,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 22 242 1782 9922 44726 170610 568150 1690370 4573910 11414898 26572086,
 A035707,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,1 24 288 2312 14016 68664 284000 1022760 3281280 9545560 25534368 63521352 148321344,
 A035708,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 26 338 2938 19266 101946 454610 1761370 6065410 18892250 53972178 143027898 354870594 830764794,
@@ -160,6 +341,7 @@ A035709,0,recurrence,proven,14 -91 364 -1001 2002 -3003 3432 -3003 2002 -1001 36
 A035710,0,recurrence,proven,15 -105 455 -1365 3003 -5005 6435 -6435 5005 -3003 1365 -455 105 -15 1,1 30 450 4510 34050 207006 1057730 4680990 18347010 64797470 209070018 623207070 1732242690 4524812190 11180805570 26283115038,
 A035712,0,recurrence,proven,17 -136 680 -2380 6188 -12376 19448 -24310 24310 -19448 12376 -6188 2380 -680 136 -17 1,1 34 578 6562 56066 385186 2220098 11058466 48663554 192441122 693230658 2300164770 7094825730 20501991330 55871829570 144411206178 355761664002 838944980514,
 A035746,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,1 162 4482 53154 374274 1854882 7159170 22952610 63821826 158611106,
+A035788,1,series,,0 1 0 5000,,"(-1+1/product(n=0,1-x^(6*n+4)))*(-1+1/product(n=0,1-x^(6*n+5)))"
 A035837,0,recurrence,proven,11 -55 165 -330 462 -462 330 -165 55 -11 1,1 132 4422 68772 643632 4197468 20934474 85014204 293744154 891454124 2432878866 6078578508,
 A035838,0,recurrence,proven,12 -66 220 -495 792 -924 792 -495 220 -66 12 -1,1 156 6162 112268 1219374 9129276 51697802 235895244 907129236 3037849828 9079799742 24680519604 61908797418,
 A035839,0,recurrence,proven,13 -78 286 -715 1287 -1716 1716 -1287 715 -286 78 -13 1,1 182 8372 176722 2206932 18827718 120353324 614266354 2619716554 9654482474 31534801116 93093230958 252208679268 634756203018,
@@ -170,3 +352,50 @@ A035879,0,recurrence,proven,0 6 0 -15 0 20 0 -15 0 6 0 -1,1 0 72 32 1104 672 712
 A035881,0,recurrence,proven,0 10 0 -45 0 120 0 -210 0 252 0 -210 0 120 0 -45 0 10 0 -1,1 0 200 0 6800 512 103000 28160 935200 366080 5805032 2562560 27135920 12446720 102442360 47297536 328075840 150492160 922953480 418401280 2339194064,
 A035927,0,recurrence,proven,10 -45 120 -210 252 -210 120 -45 10 -1,0 9 54 219 714 2001 5004 11439 24309 48619,
 A035936,0,formula,,,,A000093(n+1)-A000093(n)
+A035937,0,series,,0 1 0 5000,,"theta(-x,-x^6)/theta(-x,-x^2)"
+A035938,0,series,,0 1 0 5000,,"theta(-x^2,-x^5)/theta(-x,-x^2)"
+A035939,0,series,,0 1 0 5000,,"theta(-x^3,-x^4)/theta(-x,-x^2)"
+A035941,1,partition,,20000,,"parts=not 0,2,7 mod 9"
+A035943,0,partition,,20000,,"parts=not 0,4,5 mod 9"
+A035945,1,partition,,20000,,"parts=not 0,2,9 mod 11"
+A035947,1,partition,,20000,,"parts=not 0,4,7 mod 11"
+A035948,0,partition,,20000,,"parts=not 0,5,6 mod 11"
+A035950,1,partition,,20000,,"parts=not 0,2,11 mod 13"
+A035952,1,partition,,20000,,"parts=not 0,4,9 mod 13"
+A035953,1,partition,,20000,,"parts=not 0,5,8 mod 13"
+A035954,0,partition,,20000,,"parts=not 0,6,7 mod 13"
+A035956,1,partition,,20000,,"parts=not 0,2,13 mod 15"
+A035958,1,partition,,20000,,"parts=not 0,4,11 mod 15"
+A035959,0,series,,0 1 0 10000,,euler((1*x^1+1*x^2+1*x^3+1*x^4)/(1-x^5))
+A035960,1,partition,,20000,,"parts=not 0,6,9 mod 15"
+A035961,0,partition,,20000,,"parts=not 0,7,8 mod 15"
+A035963,1,partition,,20000,,"parts=not 0,2,15 mod 17"
+A035965,1,partition,,20000,,"parts=not 0,4,13 mod 17"
+A035966,1,partition,,20000,,"parts=not 0,5,12 mod 17"
+A035967,1,partition,,20000,,"parts=not 0,6,11 mod 17"
+A035968,1,partition,,20000,,"parts=not 0,7,10 mod 17"
+A035969,0,partition,,20000,,"parts=not 0,8,9 mod 17"
+A035971,1,partition,,20000,,"parts=not 0,2,17 mod 19"
+A035973,1,partition,,20000,,"parts=not 0,4,15 mod 19"
+A035974,1,partition,,20000,,"parts=not 0,5,14 mod 19"
+A035975,1,partition,,20000,,"parts=not 0,6,13 mod 19"
+A035976,1,partition,,20000,,"parts=not 0,7,12 mod 19"
+A035977,1,partition,,20000,,"parts=not 0,8,11 mod 19"
+A035978,0,partition,,20000,,"parts=not 0,9,10 mod 19"
+A035980,1,partition,,20000,,"parts=not 0,2,19 mod 21"
+A035982,1,partition,,20000,,"parts=not 0,4,17 mod 21"
+A035983,1,partition,,20000,,"parts=not 0,5,16 mod 21"
+A035984,1,partition,,20000,,"parts=not 0,6,15 mod 21"
+A035985,0,series,,0 1 0 20000,,eta(x^7)/eta(x)
+A035986,1,partition,,20000,,"parts=not 0,8,13 mod 21"
+A035987,1,partition,,20000,,"parts=not 0,9,12 mod 21"
+A035988,0,partition,,20000,,"parts=not 0,10,11 mod 21"
+A035990,1,partition,,20000,,"parts=not 0,2,21 mod 23"
+A035992,1,partition,,20000,,"parts=not 0,4,19 mod 23"
+A035993,1,partition,,20000,,"parts=not 0,5,18 mod 23"
+A035994,1,partition,,20000,,"parts=not 0,6,17 mod 23"
+A035995,1,partition,,20000,,"parts=not 0,7,16 mod 23"
+A035996,1,partition,,20000,,"parts=not 0,8,15 mod 23"
+A035997,1,partition,,20000,,"parts=not 0,9,14 mod 23"
+A035998,1,partition,,20000,,"parts=not 0,10,13 mod 23"
+A035999,0,partition,,20000,,"parts=not 0,11,12 mod 23"

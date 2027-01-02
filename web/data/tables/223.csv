@@ -1,8 +1,10 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A223026,0,series,,0 1 0 1000,,"solve(A^8=A(x^2)^4+8*x,1)"
 A223027,0,series,,0 1 0 2000,,"sqrt(1+sum(n=1,4*x^(n^2)))"
+A223035,1,prime,,,,"primes; if floor(sqrt(sumdigits(j,p,10,j^2)))^2=sumdigits(j,p,10,j^2); last 200000"
 A223075,0,series,,0 1 0 16,,"solve(A=sum(n=0,n^n*x^n*A((2*n-1)*x)^n/n!*exp((-n)*x*A((2*n-1)*x))),1+x)"
 A223076,0,series,,0 1 0 15,,"solve(A=sum(n=0,n^n*x^n*A(2*n*x)^n/n!*exp((-n)*x*A(2*n*x))),1+x)"
+A223091,1,number,,,,numbers 53; if A000203(k-2)=A000203(k+2); last 1000
 A223139,1,constant,,,,(sqrt(13)-1)/2
 A223140,1,constant,,,,(sqrt(29)+1)/2
 A223141,1,constant,,,,(sqrt(29)-1)/2
@@ -11,14 +13,17 @@ A223143,0,series,,0 1 0 5000,,"(1+sum(n=0,9*x^(2^n)))^(1/3)"
 A223173,1,recurrence,proven,9 -26 24,-1 -3 -1,
 A223322,1,recurrence,unproven,13,12 125,
 A223346,1,recurrence,proven,0 5,6 12 28,
+A223456,1,number,,,,numbers 16; prime A000005(A000005(k)-1)-1
 A223544,1,triangle,,rows 1 1 n,,n*k-1
 A223547,0,series,,0 1 0 5000,,"sum(n=0,x^n/(1-x^n-x^(2*n))^n)"
-A223549,0,triangle,,rows 0 0 n 7000000,,"numerator(2^((-2)*n)*sum(j=k,n,2^j*binomial(2*n-2*j,n-j)*binomial(n+j,j)*binomial(j,k)))"
-A223550,0,triangle,,rows 0 0 n 7000000,,"denominator(2^((-2)*n)*sum(j=k,n,2^j*binomial(2*n-2*j,n-j)*binomial(n+j,j)*binomial(j,k)))"
+A223549,0,triangle,,rows 0 0 n 1500000000,,"numerator(2^((-2)*n)*sum(j=k,n,2^j*binomial(2*n-2*j,n-j)*binomial(n+j,j)*binomial(j,k)))"
+A223550,0,triangle,,rows 0 0 n 1500000000,,"denominator(2^((-2)*n)*sum(j=k,n,2^j*binomial(2*n-2*j,n-j)*binomial(n+j,j)*binomial(j,k)))"
 A223709,0,constant,,,,(pi-1)*(2*pi-1)/12
 A223710,0,constant,,,,(pi-2)*(pi-1)/3
 A223851,1,recurrence,proven,14 -71 154 -120,2 4 -10 -116,
 A223852,1,formula,,,,24*2^n-50*3^n+35*4^n-10*5^n+6^n
+A223888,1,number,,,,"numbers 1; if k>1; if not(isprime(k)); if digitsum(k,2)%2; if if(sumdiv(j,k,and(and(j<>1,j<k),digitsum(j,2)%2))>0,0,1); last 200000"
+A223893,1,partition,,10000,,parts=primes;count<=3;each=1
 A223895,0,series,,1 1 0 100,,"sum(n=0,1/n!*product(k=1,n,-log(1-sinh(k*x))))"
 A223896,0,series,,1 1 0 17,,"sum(n=0,(-log(1-sinh(n*x)))^n/n!)"
 A223897,0,series,,1 1 0 100,,"sum(n=0,1/n!*product(k=1,n,-log(1-sin(k*x))))"

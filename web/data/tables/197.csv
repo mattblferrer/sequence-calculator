@@ -19,6 +19,7 @@ A197034,1,constant,,,,"3+solve(x*((1/sqrt(2)*x+1/sqrt(2))^2+2/sqrt(2)*(1/sqrt(2)
 A197035,1,constant,,,,"sqrt(1+solve(x*((1/sqrt(2)*x+1/sqrt(2))^2+2/sqrt(2)*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*2/sqrt(2)*1/sqrt(2),0.477967)^2)*(1+2/sqrt(2)/(1/sqrt(2)*solve(x*((1/sqrt(2)*x+1/sqrt(2))^2+2/sqrt(2)*(1/sqrt(2)*x+1/sqrt(2)))-(1+x^2)*2/sqrt(2)*1/sqrt(2),0.477967)+1/sqrt(2)))"
 A197036,1,constant,,,,"sum(1/(4^k*factorial(k)^2),0)"
 A197037,0,constant,,,,"2*sum((1/4)^k/(factorial(2*(k+1))/(1/2*4^(k+1)*factorial(k+1))*factorial(2*(k+1))/(1/2*4^(k+1)*factorial(k+1))),0)/pi"
+A197039,1,number,,,,"numbers 1; if floor(sqrt(sumdigits(j,k,10,j^3)))^2=sumdigits(j,k,10,j^3); last 100000"
 A197049,0,recurrence,proven,1 1 3 -1 -1,1 2 4 10 18 38 78,
 A197070,0,constant,,,,3*zeta3/4
 A197071,1,constant,,,,pi/log(10)
@@ -26,6 +27,8 @@ A197080,0,fraction,,terms 0,,zeta(pi)
 A197083,0,recurrence,proven,6 -15 20 -15 6 -1,0 10 96 445 1431 3681,
 A197110,0,constant,,,,pi^4/120
 A197111,0,fraction,,terms 0,,1/cbrt(pi)
+A197125,1,number,,,,"numbers 1; if floor(sqrt(digitsum(k,10)))^2=digitsum(k,10); if floor(sqrt(sumdigits(j,k,10,j^2)))^2=sumdigits(j,k,10,j^2); last 100000"
+A197126,1,triangle,,rows 1 1 n 15000000,,"[x^n](x^N/(1-x^N)-x^(N+1)/(1-x^(N+1)))/product(n=1,1-x^n)"
 A197133,0,constant,,,,arcsin(2*sin(arcsin(3*sqrt(3)/8)/3)/sqrt(3))
 A197134,0,constant,,,,"solve(sin(x)-sin(3*x)^2,0.11)"
 A197135,-1,constant,,,,"solve(sin(x)-sin(4*x)^2,0.063)"
@@ -49,12 +52,14 @@ A197152,1,constant,,,,"3+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/2/sqrt(5/4)*
 A197153,1,constant,,,,"sqrt(1+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/2/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/2/sqrt(5/4)*1/2/sqrt(5/4),0.150911)^2)*(1+1/2/sqrt(5/4)/(1/2/sqrt(5/4)*solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/2/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/2/sqrt(5/4)*1/2/sqrt(5/4),0.150911)+1/sqrt(5/4)))"
 A197154,1,constant,,,,"4+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)"
 A197155,1,constant,,,,"sqrt(1+solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)^2)*(1+1/sqrt(5/4)/(1/2/sqrt(5/4)*solve(x*((1/2/sqrt(5/4)*x+1/sqrt(5/4))^2+1/sqrt(5/4)*(1/2/sqrt(5/4)*x+1/sqrt(5/4)))-(1+x^2)*1/sqrt(5/4)*1/2/sqrt(5/4),0.223603)+1/sqrt(5/4)))"
+A197182,0,partition,,1000,,parts=values 1 k!;of=n^2
 A197189,0,recurrence,proven,3 5,1 2,
-A197190,0,formula,,3000,2,L(A000010(n^2))
+A197190,0,formula,,3000,2,A000032(A002618(n))
 A197192,0,formula,,1000000,,"binomial(n+9,9)*7^n"
 A197193,0,recurrence,proven,77 -2695 56595 -792330 7764834 -54353838 271769190 -951192165 2219448385 -3107227739 1977326743,1 77 3234 98098 2403401 50471421 942133192 16016264264 252256162158 3727785507446 52188997104244,
 A197194,0,formula,,1000000,,"binomial(n+9,9)*9^n"
 A197208,2,triangle,,rows 2 1 n-1 500000000000,,"(binomial((n-1),(k-1)))*(binomial(n,(k+1)))*(binomial((n+1),k))"
+A197209,2,transform,,200000,,"sum(k=1,n-1,binomial(n-1,k-1)*binomial(n,k+1)*binomial(n+1,k))"
 A197219,0,formula,,15000000,2,A000032(A000010(n))
 A197220,1,fraction,,numerators 0,,e+1/e
 A197221,1,fraction,,denominators 0,,e+1/e
@@ -145,6 +150,7 @@ A197417,1,constant,,,,"solve(sin(pi*x/6)-sin(x/3)^2,3.8)"
 A197418,1,constant,,,,"solve(sin(pi*x/6)-sin(2*x/3)^2,1.4)"
 A197419,0,triangle,,rows 0 0 n 700000,,"if(k=n,numerator(1),numerator(2*binomial(n,k)*sum(j=1,n-k,stirling2(n-k,j)*(-1)^(2+j-2)*stirling1(2+j,2)/((j+1)*(j+2)))))"
 A197420,0,triangle,,rows 0 0 n 700000,,"denominator(if(n=k,1,2*binomial(n,k)*sum(j=1,n-k,stirling2(n-k,j)*(-1)^(2+j-2)*stirling1(2+j,2)/((j+1)*(2+j)))))"
+A197421,1,prime,,,,"numbers 1; prime sum(j=1,k,A000040(j)*A000040(j+1)); give sum(i=1,k,A000040(i)*A000040(i+1)); last 70000"
 A197424,0,recurrence,proven,5 15 -15 -5 1,4 36 225 1600 10816,
 A197476,1,constant,,,,"solve(cos(x)-cos(2*x)^2,1.1)"
 A197477,0,constant,,,,"solve(cos(x)-cos(3*x)^2,0.84)"
@@ -164,6 +170,7 @@ A197492,0,constant,,,,"solve(cos(x)-cos(pi*x)^2,0.81)"
 A197493,1,constant,,,,"solve(cos(x)-cos(pi*x/2)^2,1.3)"
 A197494,1,constant,,,,"solve(cos(x)-cos(pi*x/3)^2,1.5)"
 A197495,1,constant,,,,"solve(cos(x)-cos(pi*x/4)^2,1.2)"
+A197504,1,formula,,100000,,"1+2*nth(k=0,n,or(1+2*k=1,and(if(sumprimes(1+2*k,1)=1,sumprimes(1+2*k,e),0),minprimes(1+2*k,p)%4=3)))"
 A197506,1,constant,,,,"solve(cos(x)-cos(2*pi*x/3)^2,1.1)"
 A197507,0,constant,,,,"solve(cos(2*x)-cos(3*pi*x)^2,0.39)"
 A197508,0,constant,,,,"solve(cos(2*x)-cos(3*pi*x/2)^2,0.50)"
@@ -209,8 +216,12 @@ A197602,1,recurrence,proven,4 -6 4 -1,8 15 37 76 140 234 364,
 A197603,1,recurrence,proven,5 -10 10 -5 1,16 39 123 326 731 1446 2603,
 A197604,1,recurrence,proven,6 -15 20 -15 6 -1,32 97 411 1386 3802 8917 18593 35409 62785 105101 167816 257592 382408 551684 776400 1069216,
 A197605,1,recurrence,proven,7 -21 35 -35 21 -7 1,64 244 1371 5892 19770 54992 132810 287700 572042 1061520,
+A197636,1,prime,,,,primes; if ((p-1)!-(-1))%p^2<>0; last 10000
+A197640,1,number,,,,"numbers 1; if if(sum(j=6,floor(k/2),and(and(and(and(gcd(j,k-j)=1,not(isprime(j))),not(isprime(k-j))),A008966(j)),maxprimes(k-j,e)<=1))>0,0,1); last 87"
 A197649,0,recurrence,proven,6 -11 6 -1,0 1 7 31,
 A197652,1,recurrence,proven,1 1 -1,0 1 10,
+A197657,0,transform,,7000,,(A000172(n)+A000172(n+1))/3
+A197680,1,number,,,,"numbers 1; if sumprimes(k,floor(sqrt(e))^2=e)=A001221(k)"
 A197682,0,constant,,,,pi/(2+2*pi)
 A197683,0,constant,,,,pi/(2+4*pi)
 A197684,1,constant,,,,pi^2/(2+2*pi)
@@ -270,6 +281,7 @@ A197770,1,formula,,70000,,ceiling((10*n+1/n)^n)
 A197771,1,formula,,70000,,ceiling((11*n+1/n)^n)
 A197773,1,formula,,,,ceiling((n+1/n)^3)
 A197774,1,multiplicative,,,,"(-1)^root(e,2) if root(e,2)^2=e; 0"
+A197775,1,transform,,5000000,,sums(A197774)
 A197806,1,constant,,,,"solve(x^2-2*cos(x),1.0)"
 A197807,1,constant,,,,"solve(x^2-3*cos(x),1.1)"
 A197808,1,constant,,,,"solve(x^2-4*cos(x),1.2)"
@@ -318,6 +330,7 @@ A197908,1,formula,,,,ceiling((n+1/n)^9)
 A197909,1,formula,,,,ceiling((n+1/n)^10)
 A197910,1,formula,,150000,,ceiling((n+1/2)^n)
 A197916,0,recurrence,proven,1 0 0 1 -1,0 1 6 7 2,
+A197917,1,formula,,100,,"nth(k=1,n,if(sumprimes(k,floor(sqrt(e))%2)>0,0,1))"
 A197953,1,formula,,300000,,"1+sumdiv(k,n,if(k>1,k*a(n/k),0))"
 A197972,1,formula,,150000,,ceiling((n+1/3)^n)
 A197973,1,formula,,150000,,ceiling((n+1/4)^n)

@@ -1,11 +1,18 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
+A196000,1,number,,,,numbers 0; prime 90*k+19
+A196007,1,number,,,,numbers 0; prime 90*k+83
 A196018,0,series,,0 1 0 500,,"solve(A=1/(1-x)-1/(1-x*A)+1/(1-x*A^2),1)"
+A196019,2,triangle,,rows 2 0 n-2 15000,,"[x^n*y^k]solve(x=A-A^2/(1-y*A^2)/(1-y*A)/(1+A),0)"
 A196022,0,series,,1 1 0 18,,"solve(A=sum(n=0,1/n!*sum(k=0,n,binomial(n,k)*(1+x/2*A^(n-k))^(n-k)*(-1+x/2*A^k)^k)),1)"
+A196032,1,number,,,,"numbers 1; if sumdigits(j,k,4,j=0)>0"
+A196070,1,prime,,,,values 1 3^k-2^k+k+k^2-k^3; last 4
 A196081,0,recurrence,proven,0 1 0 1 0 -1,10 0 11 0 12 1,
+A196087,1,series,,0 1 0 10000,,"sum(n=1,x^(2*n)/(1-x^n)^2)*1/product(n=1,1-x^n)"
 A196125,0,series,,1 1 0 17,,"solve(A=sum(n=0,exp(A^(2*n)-1)*x^n/n!),1)"
 A196150,0,series,,0 1 0 150,,"solve(A=1/product(n=1,1-x^n*A^2),1+x)"
 A196151,0,series,,0 1 0 230,,"solve(A=sum(n=0,x^(n*(n+1)/2)*A^(2*n)/product(k=1,n,1-x^k)),1+x)"
 A196152,1,formula,,5000,,"sum(k=1,n,A002808(k)^A002808(n+1-k))"
+A196153,1,prime,,,,values 1 2*k^3+5*k^2+3*k+1
 A196191,0,series,,0 1 0 1000,,"solve(A=1/product(n=1,1-x^n/A(x^n)),1+x)"
 A196192,0,series,,0 1 0 200,,"solve(A=1/product(n=1,1-x^n*A(x^n)^2),1+x)"
 A196193,0,series,,1 1 0 160,,"1+sum(n=1,x^n/n!*product(k=1,n,(exp(k*x)-1)/(exp(x)-1)))"
@@ -14,7 +21,9 @@ A196195,0,series,,0 1 0 200,,"solve(A=(1/(1-x*A)+1/(1-x*A(-x)))/2,1+x)"
 A196196,0,series,,0 1 0 20,,"solve(A=sum(n=0,x^n*(A(n*x)+A((-n)*x))/2),1+x)"
 A196198,0,series,,1 1 0 406,,"solve(A=exp(x*exp(x/A)),1)"
 A196221,0,formula,,1000000,,"binomial(n+10,10)*9^n"
+A196226,1,formula,,70000,,"nth(k=8,n,A000203(k)%k=3+k/2)"
 A196258,0,formula,,150000,,11^n*n!
+A196273,1,prime,,,,values 1 k*2^(k-1)+1; last 20
 A196279,0,recurrence,proven,1 0 0 0 0 0 0 0 0 1 -1,0 -2 -1 0 -2 -1 0 -2 -1 0 1,
 A196280,0,recurrence,proven,80 -2880 61440 -860160 8257536 -55050240 251658240 -754974720 1342177280 -1073741824,1 80 3520 112640 2928640 65601536 1312030720 23991418880 407854120960 6525665935360,
 A196288,0,recurrence,proven,9 -36 84 -126 126 -84 36 -9 1,0 2 258 6564 65540 390630 1679622 5764808 16777224,
@@ -27,6 +36,7 @@ A196347,0,triangle,,rows 0 0 n 15000000000,,"n!*binomial(n,k)"
 A196354,0,series,,1 1 0 200,,"1+sum(n=1,2*cosh(n*x)*x^(n^2))"
 A196361,1,constant,,,,(17+7*sqrt(7))/27
 A196382,1,recurrence,proven,2 -1 1 -1,0 0 2 3,
+A196389,0,triangle,,rows 0 0 n 500000,,[x^n*y^k](1-x*y+x^2*y)/(1-x*y)^2
 A196396,0,constant,,,,"solve(exp(x)-2*cos(x),0.53)"
 A196397,0,constant,,,,"solve(exp(x)-3*cos(x),0.76)"
 A196398,0,constant,,,,"solve(exp(x)-4*cos(x),0.90)"
@@ -46,6 +56,9 @@ A196411,0,formula,,200000,,n!-n^4
 A196412,0,formula,,200000,,n!-n^5
 A196413,0,formula,,200000,,n!-n^6
 A196414,0,formula,,200000,,n!-n^7
+A196421,1,transform,,100000000000,,A000040(n)*A000217(n)
+A196445,1,number,,,,"numbers 1; if k%4=2; if or(k=2,A000010(k/2)/2%2=1); last 200000"
+A196446,1,number,,,,numbers 1; prime k; prime (k-1)^2*2^k-1; last 70
 A196457,0,series,,1 1 0 100,,"sum(n=0,exp((2^n+(-1)^n)*x)*(2^n+(-1)^n)^n*x^n/n!)"
 A196458,0,series,,1 1 0 100,,"sum(n=0,(3^n+(-1)^n)^n*exp((3^n+(-1)^n)*x)*x^n/n!)"
 A196459,0,series,,1 1 0 100,,"sum(n=0,(2^n+3^n)^n*exp((5*2^n+2*3^n)*x)*x^n/n!)"
@@ -124,7 +137,9 @@ A196625,0,constant,,,,sqrt(phi)-arcsin(1/phi)
 A196626,1,constant,,,,"solve(1-x*cos(5*x),1.1)"
 A196654,0,constant,,,,1/3+(3+sqrt(3))/(3*pi)
 A196655,0,recurrence,proven,3 -2,73 139,
+A196656,1,prime,unproven,,,values 0 33*2^k+7; last 50
 A196657,0,recurrence,proven,3 -2,127 253,
+A196658,1,prime,,,,values 0 63*2^k+1; last 30
 A196661,0,recurrence,proven,7,1 5,
 A196662,0,recurrence,proven,10,1 7,
 A196663,0,recurrence,proven,13,1 9,
@@ -162,6 +177,7 @@ A196789,0,formula,,,,"binomial(2*n+10,10)"
 A196790,10,formula,,,,"binomial(2*n-9,10)"
 A196791,0,recurrence,proven,13 -12,1 2,
 A196792,0,recurrence,proven,14 -13,1 2,
+A196793,0,transform,,150000,,((n+3)^n+n+1)/(n+2)
 A196794,0,formula,,5000,,"sum(k=0,n,binomial(n,k)*2^k*(k+1)^(n-k))"
 A196795,0,formula,,5000,,"sum(k=0,n,binomial(n,k)*3^k*(k+1)^(n-k))"
 A196816,1,constant,,,,"solve(1/(1+x^2)-cos(x),1.1)"
@@ -179,7 +195,7 @@ A196829,0,constant,,,,"solve(1/(1+x^2)-5*sin(x),0.19)"
 A196830,0,constant,,,,"solve(1/(1+x^2)-6*sin(x),0.16)"
 A196832,0,constant,,,,"1/sin(solve(x^2+2*x*tan(x)+1-0,2.5))/(1+solve(x^2+2*x*tan(x)+1-0,2.5)^2)"
 A196836,0,formula,,1500000,,(1^n+2^n+3^n+4^n)/2
-A196837,1,triangle,,rows 1 0 n-1 700000,,"(n-k)*((-1)^(n+1-(n+1-k))*stirling1(n+1,n+1-k))"
+A196837,1,triangle,,rows 1 0 n-1 700000,,"(n-k)*(-1)^(n+1-(n+1-k))*stirling1(n+1,n+1-k)"
 A196838,0,triangle,,rows 0 0 n 70000,,"numerator(binomial(n,k)*(A027641(n-k)/A027642(n-k)))"
 A196839,0,triangle,,rows 0 0 n 70000,,"denominator(binomial(n,k)*(A027641(n-k)/A027642(n-k)))"
 A196842,0,triangle,,rows 0 0 n 300000,,"if(and(n=1,k=1),1,sum(j=0,k,(-3)^j*abs((-1)^(n+2-(n+2-k+j))*stirling1(n+2,n+2-k+j))))"
@@ -195,9 +211,28 @@ A196875,1,recurrence,proven,3 -2 0 0 -1 1,1 1 1 1 4 8,
 A196876,1,recurrence,proven,3 -2 0 0 0 0 0 -1 1,1 1 1 1 1 1 1 7 14,
 A196877,1,constant,,,,pi/2*(pi^2/12+log(2)^2)
 A196878,1,constant,,,,pi/8*(6*zeta3+pi^2*log(2)+4*log(2)^3)
+A196880,0,partition,,5000,,parts=2^k;of=n^2
+A196881,0,partition,,1000,,parts=3^k;of=n^3
+A196882,0,partition,,1000,,parts=4^k;of=n^4
+A196883,0,partition,,1000,,parts=5^k;of=n^5
+A196884,0,partition,,1000,,parts=6^k;of=n^6
+A196885,0,partition,,1000,,parts=7^k;of=n^7
+A196886,0,partition,,500,,parts=8^k;of=n^8
+A196887,0,partition,,500,,parts=9^k;of=n^9
+A196888,0,partition,,400,,parts=10^k;of=n^10
+A196889,0,partition,,150,,parts=n^k;of=2^n
+A196890,0,partition,,100,,parts=n^k;of=3^n
+A196891,0,partition,,100,,parts=n^k;of=4^n
+A196892,0,partition,,50,,parts=n^k;of=5^n
+A196893,0,partition,,50,,parts=n^k;of=6^n
+A196894,0,partition,,50,,parts=n^k;of=7^n
+A196895,0,partition,,50,,parts=n^k;of=8^n
+A196896,0,partition,,50,,parts=n^k;of=9^n
+A196897,0,partition,,50,,parts=n^k;of=10^n
 A196914,0,constant,,,,"sqrt(solve(tan(x)-2*x/(x^2+1)-0,0.75)^4+6*solve(tan(x)-2*x/(x^2+1)-0,0.75)^2+1)/(solve(tan(x)-2*x/(x^2+1)-0,0.75)^4+2*solve(tan(x)-2*x/(x^2+1)-0,0.75)^2+1)"
 A196915,0,constant,,,,"-(-sin(solve(tan(x)*(x^2+1)-2*x-0,0.75))*sqrt(solve(tan(x)*(x^2+1)-2*x-0,0.75)^4+6*solve(tan(x)*(x^2+1)-2*x-0,0.75)^2+1)/(solve(tan(x)*(x^2+1)-2*x-0,0.75)^4+2*solve(tan(x)*(x^2+1)-2*x-0,0.75)^2+1))"
 A196932,1,constant,,,,sinh(1)*cosh(1)
+A196940,1,prime,,,,values 0 15*2^k-1; last 30
 A196958,0,series,,1 1 0 19,,"solve(A=sum(n=0,A^(-n^2)*exp(1/A^n-1)*x^n/n!),1)"
 A196959,0,series,,1 1 0 16,,"solve(A=sum(n=0,A^(2*n^2)*exp(A^(2*n)-1)*x^n/n!),1)"
 A196995,1,formula,,500,0,"(-1)^binomial(n,2)*2^(n^2-1)*n^(n^2)"

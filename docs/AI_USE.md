@@ -77,4 +77,48 @@ This is which tool, model, and effort level made what, and what it cost. When a 
 | #70 | Antigravity | Gemini Neon | Medium | not recorded |
 | #71 | Claude Code | Claude Opus 5.6 | High | 1.86 |
 | #72 | Claude Code | Claude Opus 5.6 | Medium | 9.96 |
-| **Total** | | | | **533.85** |
+| #73 | Claude Code | Claude Opus 5.6 | Medium | 17.04 |
+| #74 | Claude Code | Claude Haiku 5.5 | Medium | 0.07 |
+| #75 | Claude Code | Claude Opus 5.6 | Medium | 9.54 |
+| #76 | Claude Code | Claude Opus 5.6 | Medium | 0.56 |
+| #77 | Claude Code | Claude Opus 5.6 | Medium | 3.69 |
+| #78 | Claude Code | Claude Opus 5.6 | Medium | 0.46 |
+| #79 | Claude Code | Claude Opus 5.6 | Medium | 0.20 |
+| #80 | Antigravity | Gemini Neon | Medium | not recorded |
+| #81 | Claude Code | Claude Opus 5.6 | Medium | 13.82 |
+| #82 | Claude Code | Claude Opus 5.6 | Medium | 15.11 |
+| #83 | Claude Code | Claude Opus 5.6 and 5.5 | High, High | 15.61 |
+| #84 | Claude Code | Claude Opus 5.6 | High | 13.04 |
+| #85 | Antigravity | Gemini Neon | High | not recorded |
+| #86 | Claude Code | Claude Opus 5.6 | Medium | 8.75 |
+| #87 | Claude Code | Claude Opus 5.6 | Medium | 0.34 |
+| #88 | Claude Code | Claude Opus 5.6 | High | 9.47 |
+| #89 | Antigravity | Gemini Neon | Medium | not recorded |
+| #90 | Claude Code | Claude Opus 5.6 | High | 3.30 |
+| #91 | Claude Code | Claude Opus 5.6 | High | 18.25 |
+| #92 | Claude Code | Claude Opus 5.6 | High | 3.70 |
+| #93 | Antigravity | Gemini Neon | High | not recorded |
+| #94 | Claude Code | Claude Opus 5.6 | High | 9.65 |
+| #95 | Claude Code | Claude Opus 5.6 | Medium | 10.49 |
+| #96 | Claude Code | Claude Opus 5.6 | Medium | 9.04 |
+| #97 | Claude Code | Claude Opus 5.6 and Sonnet 5.6 | Medium, Medium | 13.36 |
+| #98 | Claude Code | Claude Opus 5.6 | Medium | 4.37 |
+| #99 | Claude Code | Claude Opus 5.6 | High | 7.91 |
+| #100 | Claude Code | Claude Opus 5.6 | High | 15.86 |
+| #101 | Claude Code | Claude Opus 5.6 | High | 19.72 |
+| #102 | Claude Code | Claude Opus 5.6 | Medium | 8.32 |
+| #103 | Claude Code | Claude Opus 5.6 | High | 10.89 |
+| #104 | Claude Code | Claude Opus 5.6 | Medium | 5.31 |
+| #105 | Antigravity | Gemini Neon | High | not recorded |
+| #106 | Claude Code | Claude Opus 5.6 | Medium | 22.39 |
+| #107 | Claude Code | Claude Opus 5.6 | Medium | 3.33 |
+| #109 | Claude Code | Claude Opus 5.6 | High | 2.91 |
+| #110 | Claude Code | Claude Opus 5.6 | High | 8.01 |
+| #111 | Claude Code | Claude Opus 5.6 | Medium | 12.80 |
+| #112 | Claude Code | Claude Opus 5.6 | Medium | 10.85 |
+| #113 | Claude Code | Claude Opus 5.6 | High | 4.18 |
+| #114 | Claude Code | Claude Sonnet 5.6 and Haiku 5.5 | Medium, Medium | 1.05 |
+| #115 | Claude Code | Claude Sonnet 5.6 | Medium | 0.99 |
+| #116 | Claude Code | Claude Opus 5.6 | Medium | 3.12 |
+| #117 | Claude Code | Claude Opus 5.6 | Medium | 2.96 |
+| **Total** | | | | **866.13** |

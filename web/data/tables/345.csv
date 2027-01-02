@@ -1,28 +1,50 @@
 sequence,offset,kind,status,coefficients,first_terms,formula
 A345001,1,formula,,,,A003415(n)-A033879(n)
+A345010,1,number,,,,sums 3 any 2 - 1 n^5; last 396
 A345013,1,triangle,,rows 1 0 n-1 700000000000,,"(n-k)*binomial(n,k)*binomial(2*n-k,n-1)/n"
 A345018,1,triangle,,rows 1 1 n^2,,n+k-1
 A345019,1,recurrence,proven,1 0 0 1 -1,1 2 8 9 11,
+A345023,1,transform,,100000,,4*A000070(n-1)+2*A024916(n)
 A345028,1,formula,,150000,,"sum(k=1,n,2^(floor(n/k)-1))"
 A345029,1,formula,,100000,,"sum(k=1,n,3^(floor(n/k)-1))"
 A345030,1,formula,,30000,,"sum(k=1,n,n^(floor(n/k)-1))"
 A345031,0,recurrence,proven,6 -7 -2,0 0 1,
-A345032,1,triangle,,down 1 0 200000000,,"sum(j=1,n,k^(floor(n/j)-1))"
-A345033,1,triangle,,down 1 0 200000000,,"sum(j=1,n,(-k)^(floor(n/j)-1))"
+A345032,1,triangle,,down 1 0 30000000000,,"sum(j=1,n,k^(floor(n/j)-1))"
+A345033,1,triangle,,down 1 0 30000000000,,"sum(j=1,n,(-k)^(floor(n/j)-1))"
 A345034,1,formula,,150000,,"sum(k=1,n,(-2)^(floor(n/k)-1))"
 A345035,1,formula,,100000,,"sum(k=1,n,(-3)^(floor(n/k)-1))"
 A345036,1,formula,,30000,,"sum(k=1,n,(-n)^(floor(n/k)-1))"
 A345040,0,formula,,500,,"sum(k=0,n,stirling2(n,k)^k)"
 A345041,0,formula,,300,,"sum(k=0,n,stirling2(n,k)^n)"
+A345043,1,transform,,,,A344998(n)-A344999(n)
+A345044,1,formula,,,,"lcmprimes(n,p^e-1)"
+A345045,1,transform,,,,A047994(n)/A345044(n)
+A345046,1,formula,,,,"lcmprimes(n,(p-1)^e)"
+A345047,1,transform,,,,A003958(n)/A345046(n)
+A345048,1,transform,,,,A342001(n)*A051709(n)
+A345049,1,transform,,,,A173557(n)*A345001(n)
+A345050,1,transform,,,,A345048(n)-A345049(n)
 A345052,1,multiplicative,,,,(p^2-1)*p^(e-1)
+A345054,1,number,,,,"numbers 1; if if(not(k%2),0,and(A000203(k)+A000010(k)-2*k>0,0=(A000203(k)+A000010(k)-2*k)%prodprimes(k,p-1))); last 38"
+A345059,1,formula,,,,"(n+A003415(n))/gcd(n+A003415(n),A000203(n))"
 A345066,1,constant,,,,phi^gamma
+A345068,1,formula,,,,"sumdiv(k,n,if(k>1,if(A001221(k)=1,k,1),0))"
+A345072,1,number,,,,"numbers 3; prime sumdigits(j,k-2,10,j^3); prime sumdigits(j,k,10,j^3); last 70000"
 A345075,0,series,,1 1 0 1000,,exp(x*(1+2*x)/(1-x-x^2))
 A345077,0,formula,,1000,1,"6*sum(k=1,n,binomial(n,k)*a(k-1))"
 A345078,0,formula,,1000,1,"7*sum(k=1,n,binomial(n,k)*a(k-1))"
 A345081,0,formula,,1000,1,"8*sum(k=1,n,binomial(n,k)*a(k-1))"
 A345082,1,multiplicative,,,,coeff(((1+2*x) if p=2; 1)*(1-x)/(1-p*x))
+A345083,1,number,,,,sums 3 any 6 - 1 n^3; last 50000
+A345084,1,number,,,,sums 3 any 6 6 1 n^3; last 70000
+A345085,1,number,,,,sums 3 any 7 7 1 n^3; last 15000
+A345086,1,number,,,,sums 3 any 7 - 1 n^3; last 10000
+A345087,1,number,,,,sums 3 any 8 - 1 n^3; last 5000
+A345088,1,number,,,,sums 3 any 8 8 1 n^3; last 3000
+A345090,1,formula,,15000000,,"sum(k=1,n,k^floor(1/gcd(k,2*n-k)))"
 A345091,1,formula,,,1,n+(n-2)*A000010(n)/2
 A345092,1,formula,,300000,,"sumdiv(k,n,n^(A000010(n/k)-1))"
+A345093,1,formula,,,,"if(n=1,1,sumdiv(k,n,if(floor(sqrt(k))^2=k,n^abs(prodprimes(n-floor(sqrt(k)),if(e=1,-1,0))),0)))"
 A345094,1,formula,,30000,,"sum(k=1,n,floor(n/k)^(floor(n/k)-1))"
 A345095,0,recurrence,proven,0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 -1,0 1 1 2 3 5 8 13 21 3 24 6 30 3 33 6 39 12 51 6 57 12 69 15 84 12 96 15 111 2 113 4 117 8 125 7 132 5 137 10 147 11 158 13 171 8 179 16 195 14 209 9 218 9 227 9 236 9 245 9 254 9 263 9 272 9 281 9 290 9 299 18 317 8,
 A345097,0,recurrence,proven,0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 -1,0 1 1 2 3 5 8 13 4 17 8 25 7 32 5 37 10 47 11 58 13 71 8 79 16 95 14 109 9 118 9 127 9 136 9 145 9 154 9 163 9 172 9 181 9 190 9 199 18 217 8,
@@ -35,15 +57,38 @@ A345105,0,formula,,500,,"1+3*sum(k=0,n-1,binomial(n-1,k)*a(k)*a(n-k-1))"
 A345106,1,formula,,5000,,"sum(k=1,n,k^(n-floor(n/k)))"
 A345107,1,formula,,5000,,"sum(k=1,n,(-k)^(n-floor(n/k)))"
 A345118,0,recurrence,proven,3 -3 1 -1 3 -3 1,0 4 11 20 34 50 69,
-A345123,0,triangle,,rows 0 0 n 100000,,"if(k>n,0,binomial(floor((n+k)/2),k)+if(k>0,binomial(floor((n+k-1)/2),k),0)+T(n,k+1))"
-A345127,1,formula,,150000,,"sum(k=1,floor(n/2),A008472(k*(n-k)))"
-A345128,1,formula,,150000,,"sum(k=1,floor(n/2),A008683(k*(n-k))^2)"
-A345129,1,formula,,150000,,"sum(k=1,floor(n/2),k*(n-k)*A008683(k*(n-k))^2)"
+A345119,1,number,,,,sums 3 any 9 - 1 n^3; last 1000
+A345123,0,triangle,,rows 0 0 n 150000,,"if(k>n,0,binomial(floor((n+k)/2),k)+if(k>0,binomial(floor((n+k-1)/2),k),0)+T(n,k+1))"
+A345127,1,formula,,700000,,"sum(k=1,floor(n/2),A008472(k*(n-k)))"
+A345128,1,formula,,700000,,"sum(k=1,floor(n/2),A008683(k*(n-k))^2)"
+A345129,1,formula,,700000,,"sum(k=1,floor(n/2),k*(n-k)*A008683(k*(n-k))^2)"
 A345136,1,formula,,10000,1,"sumdiv(k,n,if(k<n,binomial(n,k)*a(k),0))"
 A345139,1,formula,,500000,1,"a(n-1)+sumdiv(k,n,if(k<n,a(k),0))"
 A345140,1,formula,,1000000,1,"n-1+sumdiv(k,n-1,a(k))"
+A345146,1,number,,,,sums 4 any 9 - 1 n^3
+A345148,1,number,,,,sums 4 any 6 - 1 n^3
+A345149,1,number,,,,sums 4 any 6 6 1 n^3
+A345150,1,number,,,,sums 4 any 7 - 1 n^3
+A345151,1,number,,,,sums 4 any 7 7 1 n^3
+A345152,1,number,,,,sums 4 any 8 - 1 n^3
+A345153,1,number,,,,sums 4 any 8 8 1 n^3
+A345154,1,number,,,,sums 4 any 9 9 1 n^3
+A345155,1,number,,,,sums 4 any 10 - 1 n^3
+A345156,1,number,,,,sums 4 any 10 10 1 n^3
+A345160,1,formula,,70000,,"product(k=1,n,sumdiv(j,k,j^3))"
+A345161,1,formula,,,1,"maxprimes(n,least(k=p+1,isprime(k))-p)"
+A345174,1,number,,,,sums 5 any 6 - 1 n^3
+A345175,1,number,,,,sums 5 any 6 6 1 n^3; last 20000
 A345179,1,formula,,200000,1,"sumdiv(k,n,if(k<n,binomial(n/k,k)*a(k),0))"
+A345180,1,number,,,,sums 5 any 7 - 1 n^3
+A345181,1,number,,,,sums 5 any 7 7 1 n^3; last 100000
 A345182,1,formula,,,,"if(n%2=1,A074206(n),A074206(n)-A074206(n/2))"
+A345183,1,number,,,,sums 5 any 8 - 1 n^3
+A345184,1,number,,,,sums 5 any 8 8 1 n^3; last 100000
+A345185,1,number,,,,sums 5 any 9 - 1 n^3
+A345186,1,number,,,,sums 5 any 9 9 1 n^3; last 100000
+A345187,1,number,,,,sums 5 any 10 - 1 n^3
+A345188,1,number,,,,sums 5 any 10 10 1 n^3; last 100000
 A345200,1,series,,0 1 0 500,,"solve(A=x+x^2*exp(2*sum(n=1,A(x^n)/n)),x)"
 A345202,1,constant,,,,gamma+1/6*pi^2
 A345203,1,constant,,,,1/6*pi^2+2*zeta3
@@ -51,10 +96,14 @@ A345204,1,constant,,,,5/4+pi^2/8+zeta3
 A345207,9,recurrence,proven,20 -134 200 1502 -6120 -200 35440 -41269 -66380 141454 840 -135912 70560,1 1 2 4 11 32 117 468 2151 10722 58071 333774 2018321 12678506,
 A345208,0,constant,,,,log(2*pi)-gamma-1
 A345210,-1,constant,,,,1/12+log(2*pi)/4-2*log(glaisher)
-A345221,1,formula,,,,"sumdiv(k,n,(A000203(k)+1)%2)"
+A345211,1,number,,,,"numbers 1; if (k%2)!; if sumdiv(j,k,(-1)^j*not(j%A000005(j)))=0"
+A345219,1,formula,,500000000000,,"sumdiv(k,n,A000720(k)%2)"
+A345220,1,formula,,500000000000,,"sumdiv(k,n,not(A000720(k)%2))"
+A345221,1,formula,,,,"sumdiv(k,n,not(A000203(k)%2))"
+A345222,1,formula,,,,"if(n=1,0,sumprimes(n,A000720(e+1)))"
 A345225,0,recurrence,proven,0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 -1,1 2 2 16 1 1 1 16 1 2 2 16 1 1 1 32,
-A345229,1,triangle,,down 1 1 1000000000,,"sum(j=1,n,A000010(j)*binomial(floor(n/j)+k-1,k))"
-A345230,0,formula,,100000,,"sum(k=1,n,A000010(k)*binomial(floor(n/k)+n-1,n))"
+A345229,1,triangle,,down 1 1 70000000000,,"sum(j=1,n,A000010(j)*binomial(floor(n/j)+k-1,k))"
+A345230,0,formula,,1000000,,"sum(k=1,n,A000010(k)*binomial(floor(n/k)+n-1,n))"
 A345231,0,constant,,,,"1/sqrt(pi)*product(sqrt(prime(k)*(prime(k)-1))*log(prime(k)/(prime(k)-1)),1)"
 A345232,1,series,,0 1 0 500,,"solve(A=x+x^2/exp(sum(n=0,A(x^(1+n))/(1+n))),x)"
 A345240,1,recurrence,proven,0 0 0 0 1,1 52 158 229 278 284 304 235 289 291 300 153 251 298,
@@ -67,6 +116,7 @@ A345261,1,multiplicative,,,,(p^(e+2)-1)/(p-1)-p
 A345263,1,formula,,,,"sumdiv(k,n,k^A007947(k))"
 A345264,1,multiplicative,,,,p+1 if e=1; 2*p if e>=2
 A345265,1,formula,,,,"sumdiv(k,n,n^A007947(k))"
+A345266,1,formula,,,,"sumprimes(n,gcd(p,n/p))"
 A345268,1,formula,,15000000,,"sumdiv(k,n,k^(A000010(n/k)-1))"
 A345269,1,formula,,300000,,"sumdiv(k,n,(n/k)^(A000010(n/k)-1))"
 A345270,1,formula,,,,"sumdiv(k,n,k^A000005(n/k))"
@@ -76,42 +126,225 @@ A345274,1,formula,,,,"sumdiv(k,n,(n-k)^A000005(n/k))"
 A345275,1,formula,,70000,,"sumdiv(k,n,(n-k)^A000203(n/k))"
 A345276,1,formula,,,,"sumdiv(k,n,(n-k)^abs(A008683(n/k)))"
 A345288,1,constant,,,,"product(sqrt(1+1/(4*prime(k)*(prime(k)-1))),1)"
+A345302,1,formula,,,,"sumprimes(n,(p*(n/p)/gcd(p,(n/p))))"
+A345303,1,formula,,,,"sumprimes(n,p^min(e,2))"
+A345304,1,formula,,,,"sumprimes(n,p*(p*(n/p)/gcd(p,(n/p))))"
+A345305,1,formula,,,,"n*sumprimes(n,p^(min(2,e)-2))"
+A345306,1,formula,,,,"n*sumprimes(n,(p*(n/p)/gcd(p,(n/p)))/p)"
 A345308,1,constant,,,,"sum(log(prime(k))/(prime(k)-1)^2,1)"
-A345320,1,formula,,10000000,,"sum(k=1,n,k*(ceiling(n/k^2)-floor(n/k^2))*(1-ceiling(n/k)+floor(n/k)))"
-A345321,1,formula,,3000000,,"sum(k=1,n,k*(ceiling(n/k^3)-floor(n/k^3))*(1-ceiling(n/k)+floor(n/k)))"
+A345310,1,formula,,,,"sumprimes(n,if(e=1,p,p^p))"
+A345311,1,formula,,2000000,,"sumprimes(n,p^(p*(n/p)/gcd(p,(n/p))))"
+A345312,1,formula,,,,"sumprimes(n,(n/p)^gcd(p,n/p))"
+A345313,1,formula,,200000,,"sumprimes(n,(n/p)^(p*(n/p)/gcd(p,(n/p))))"
+A345315,1,formula,,,,"sumdiv(k,n,k^(A001222(k)=2))"
+A345320,1,formula,,,,"sumdiv(k,n,if(n%k^2,k,0))"
+A345321,1,formula,,,,"sumdiv(k,n,if(n%k^3,k,0))"
+A345329,1,number,,,,"numbers 1; if if(k%2,if(A001221(k)=1,and(sumprimes(k,if(r=1,e,0))%2,sumprimes(k,if(r=1,e,0))>1),if(A001221(k)=2,and(and(k%16=9,minprimes(k,p)%4=3),sumprimes(k,if(r=2,p,0))%4=3),0)),and(if(A001221(k)=1,A001222(k),0),k>2)); last 150000"
+A345330,1,number,,,,"numbers 1; if not(isprime(k)); if k>1; if k%2; if if(sum(j=1,A001221(k),sumprimes(sumprimes(k,if(r=j,p,0))-1,if(p=2,e,0))>sumprimes(k-1,if(p=2,e,0)))>0,0,1); last 700000"
+A345331,1,number,,,,"numbers 1; if not(isprime(k)); if k>1; if k%2; if sum(j=1,A001221(k),sumprimes(sumprimes(k,if(r=j,p,0))-1,if(p=2,e,0))>sumprimes(k-1,if(p=2,e,0)))>0"
+A345335,1,prime,,,,"primes; if digitsum(p,2)%digitsum(A000720(p),2)=0; last 30000"
+A345336,1,prime,,,,"primes; if floor(sqrt(digitsum(p^2,10)))^2=digitsum(p^2,10); if floor(sqrt(proddigits(j,p^2,10,j)))^2=proddigits(j,p^2,10,j)"
 A345339,0,recurrence,proven,2 -1,20 38,
+A345344,1,formula,,,,"sumdiv(k,n,if(floor(sqrt(k))^2=k,sumprimes(n/k,e),0))"
+A345345,1,formula,,,,"sumdiv(k,n,if(floor(sqrt(k))^2=k,sumprimes(n/k,1),0))"
+A345350,1,number,,,,values 0 n*(n+1)/2; if k%2=0; if not(isprime(k+1))
+A345351,1,number,,,,"values 1 n*(n+1)/2; prime sumdigits(j,k,10,j^3); last 200000"
+A345354,1,formula,,,,"sumprimes(n,A001221(n/p))"
+A345355,1,formula,,,,"sumprimes(n,p^A001221(n/p))"
+A345356,1,number,,,,"numbers 1; if gcd(k,30)=1; if floor(sqrt(ceiling(sqrt(k))^2-k))^2=ceiling(sqrt(k))^2-k; last 30000"
 A345360,0,formula,,150000,,n^(n+1)-n
 A345364,1,constant,,,,"sum(prime(k)*log(prime(k))^2/(prime(k)-1)^3,1)"
 A345367,0,formula,,30000,,"sum(k=0,n,binomial(4*k,k)/(3*k+1))"
 A345368,0,formula,,20000,,"sum(k=0,n,binomial(5*k,k)/(4*k+1))"
+A345371,1,formula,,,,"sumdiv(k,n,if(and(A008966(k),not(n%k^2=0)),1,0))"
+A345373,1,formula,,,,"n*sumprimes(n,(1=e)/p)"
+A345374,1,formula,,,,"sumprimes(n,if(and(e=1,A000720(p)%2),1,0))"
+A345375,1,formula,,,,"sumprimes(n,if(and(e=1,not(A000720(p)%2)),1,0))"
+A345381,1,number,,,,"numbers 1; if A001221(k)=2; if minprimes(k,e)=1; if maxprimes(k,e)>1"
 A345384,1,constant,,,,"sum(log(k)^2/(k*(k+1)),1)"
 A345385,1,constant,,,,"sum(log(k+1)^2/(k*(k+1)),1)"
+A345394,0,triangle,,down 0 0 5000,,"k![x^k]sum(n=1,n^(-(-N))*(1-exp((-4)*x))^n)/(4*sinh(x))"
 A345411,0,constant,,,,"(3+solve(x*exp(x)-(-3*1/e^3),-0.178561))/(5+solve(x*exp(x)-(-5*1/e^5),-0.034886))"
 A345412,0,constant,,,,"sum(1/(2^k*zeta(2*k)),1)"
 A345414,0,formula,,1500000,0,n^a(n-1)%100
 A345445,1,formula,,150000,,n^n-(n+1)!/2
+A345446,1,formula,,,,"sumdiv(k,n,(A001222(k)=2)*(ceiling(n/k^2)-floor(n/k^2)))"
 A345448,0,recurrence,proven,1 1 4 2,1 1 2 7,
 A345449,-1,constant,,,,(1-sqrt(23/27))/2
 A345451,1,formula,,,,A034448(n)-1
+A345452,1,number,,,,"numbers 1; if sumprimes(k,p*e)%2=0; if A001222(k)%2=0"
 A345454,0,series,,1 1 0 1000,,log(1-log(1-x)*exp(x))
 A345455,0,recurrence,proven,21 353 -32,1 7 474,
 A345456,0,recurrence,proven,21 353 -32,1 22 859,
 A345457,0,recurrence,proven,21 353 -32,1 57 1574,
 A345458,0,recurrence,proven,21 353 -32,1 127 3004,
-A345462,1,triangle,,rows 1 0 n-1 11325,,"if(k=0,n!,T(n,k-1)-(((n-k+1)+1)!*binomial(n,(n-k+1))*sum(j=0,(n-k+1)+1,(-1)^j/j!)/n))"
+A345462,1,triangle,,rows 1 0 n-1 15000,,"if(k=0,n!,T(n,k-1)-(((n-k+1)+1)!*binomial(n,(n-k+1))*sum(j=0,(n-k+1)+1,(-1)^j/j!)/n))"
 A345465,1,formula,,500,,"sumdiv(k,n,(k!)^k)"
 A345466,0,formula,,15000,,"product(k=1,n,binomial(n,floor(n/k)))"
+A345471,0,formula,,500,1 1,"if(n=0,1,least(k=a(n-1)+a(n-2),sum(j=2,n-1,if(not(gcd(a(j),k)=1),1,0))=0))"
+A345476,1,number,,,,sums 6 any 9 - 1 n^2
+A345477,1,number,,,,sums 6 any 10 - 1 n^2
 A345478,1,recurrence,proven,2 -1,7 10 13 15 16 18 19 21 22,
+A345479,1,number,,,,sums 7 any 2 - 1 n^2
+A345480,1,number,,,,sums 7 any 3 - 1 n^2
+A345481,1,number,,,,sums 7 any 4 - 1 n^2
+A345482,1,number,,,,sums 7 any 5 - 1 n^2
+A345483,1,number,,,,sums 7 any 6 - 1 n^2
+A345484,1,number,,,,sums 7 any 7 - 1 n^2
+A345485,1,number,,,,sums 7 any 8 - 1 n^2
+A345486,1,number,,,,sums 7 any 9 - 1 n^2
+A345487,1,number,,,,sums 7 any 10 - 1 n^2
 A345488,1,recurrence,proven,2 -1,8 11 14 16 17 19 20 22 23,
+A345489,1,number,,,,sums 8 any 2 - 1 n^2
+A345490,1,number,,,,sums 8 any 3 - 1 n^2
+A345491,1,number,,,,sums 8 any 4 - 1 n^2
+A345492,1,number,,,,sums 8 any 5 - 1 n^2
+A345493,1,number,,,,sums 8 any 6 - 1 n^2
+A345494,1,number,,,,sums 8 any 7 - 1 n^2
+A345495,1,number,,,,sums 8 any 8 - 1 n^2
+A345496,1,number,,,,sums 8 any 9 - 1 n^2
 A345497,1,recurrence,proven,2 -1,70 71 73 74 77 78 79 80 82 83 85 86,
 A345498,1,recurrence,proven,2 -1,9 12 15 17 18 20 21 23 24,
+A345499,1,number,,,,sums 9 any 2 - 1 n^2
+A345500,1,number,,,,sums 9 any 3 - 1 n^2
+A345501,1,number,,,,sums 9 any 4 - 1 n^2
+A345502,1,number,,,,sums 9 any 5 - 1 n^2
+A345503,1,number,,,,sums 9 any 6 - 1 n^2
+A345504,1,number,,,,sums 9 any 7 - 1 n^2
+A345505,1,number,,,,sums 9 any 8 - 1 n^2
+A345506,1,number,,,,sums 7 any 10 - 1 n^3
+A345507,1,number,,,,sums 6 any 2 - 1 n^5; last 500000
 A345508,1,recurrence,proven,2 -1,10 13 16 18 19 21 22 24 25,
 A345509,1,recurrence,proven,2 -1,25 28 31 33 34 36 37 39 40,
 A345510,1,recurrence,proven,2 -1,34 37 40 42 43 45 46 48 49,
+A345511,1,number,,,,sums 6 any 2 - 1 n^3
+A345512,1,number,,,,sums 6 any 3 - 1 n^3
+A345513,1,number,,,,sums 6 any 4 - 1 n^3
+A345514,1,number,,,,sums 6 any 5 - 1 n^3
+A345515,1,number,,,,sums 6 any 6 - 1 n^3
+A345516,1,number,,,,sums 6 any 7 - 1 n^3
+A345517,1,number,,,,sums 6 any 8 - 1 n^3
+A345518,1,number,,,,sums 6 any 9 - 1 n^3
+A345519,1,number,,,,sums 6 any 10 - 1 n^3
+A345520,1,number,,,,sums 7 any 2 - 1 n^3
+A345521,1,number,,,,sums 7 any 3 - 1 n^3
+A345522,1,number,,,,sums 7 any 4 - 1 n^3
+A345523,1,number,,,,sums 7 any 5 - 1 n^3
+A345524,1,number,,,,sums 7 any 6 - 1 n^3
+A345525,1,number,,,,sums 7 any 7 - 1 n^3
+A345526,1,number,,,,sums 7 any 8 - 1 n^3
+A345527,1,number,,,,sums 7 any 9 - 1 n^3
+A345532,1,number,,,,sums 8 any 2 - 1 n^3
+A345533,1,number,,,,sums 8 any 3 - 1 n^3
+A345534,1,number,,,,sums 8 any 4 - 1 n^3
+A345535,1,number,,,,sums 8 any 5 - 1 n^3
+A345536,1,number,,,,sums 8 any 6 - 1 n^3
+A345537,1,number,,,,sums 8 any 7 - 1 n^3
+A345538,1,number,,,,sums 8 any 8 - 1 n^3
+A345539,1,number,,,,sums 8 any 9 - 1 n^3
+A345540,1,number,,,,sums 8 any 10 - 1 n^3
+A345541,1,number,,,,sums 9 any 2 - 1 n^3
+A345542,1,number,,,,sums 9 any 3 - 1 n^3
+A345543,1,number,,,,sums 9 any 4 - 1 n^3
+A345544,1,number,,,,sums 9 any 5 - 1 n^3
+A345545,1,number,,,,sums 9 any 6 - 1 n^3
+A345546,1,number,,,,sums 9 any 7 - 1 n^3
+A345547,1,number,,,,sums 9 any 8 - 1 n^3
+A345548,1,number,,,,sums 9 any 9 - 1 n^3
+A345549,1,number,,,,sums 9 any 10 - 1 n^3
+A345550,1,number,,,,sums 10 any 2 - 1 n^3
+A345551,1,number,,,,sums 10 any 3 - 1 n^3
+A345552,1,number,,,,sums 10 any 4 - 1 n^3
+A345553,1,number,,,,sums 10 any 5 - 1 n^3
+A345554,1,number,,,,sums 10 any 6 - 1 n^3
+A345555,1,number,,,,sums 10 any 7 - 1 n^3
+A345556,1,number,,,,sums 10 any 8 - 1 n^3
+A345557,1,number,,,,sums 10 any 9 - 1 n^3
+A345558,1,number,,,,sums 10 any 10 - 1 n^3
+A345559,1,number,,,,sums 6 any 2 - 1 n^4
+A345560,1,number,,,,sums 6 any 3 - 1 n^4
+A345561,1,number,,,,sums 6 any 4 - 1 n^4
+A345562,1,number,,,,sums 6 any 5 - 1 n^4
+A345563,1,number,,,,sums 6 any 6 - 1 n^4; last 700000
+A345564,1,number,,,,sums 6 any 7 - 1 n^4; last 700000
+A345565,1,number,,,,sums 6 any 8 - 1 n^4; last 500000
+A345566,1,number,,,,sums 6 any 9 - 1 n^4; last 500000
+A345567,1,number,,,,sums 6 any 10 - 1 n^4; last 500000
+A345568,1,number,,,,sums 7 any 2 - 1 n^4
+A345569,1,number,,,,sums 7 any 3 - 1 n^4
+A345570,1,number,,,,sums 7 any 4 - 1 n^4
+A345571,1,number,,,,sums 7 any 5 - 1 n^4
+A345572,1,number,,,,sums 7 any 6 - 1 n^4
+A345573,1,number,,,,sums 7 any 7 - 1 n^4
+A345574,1,number,,,,sums 7 any 8 - 1 n^4
+A345575,1,number,,,,sums 7 any 9 - 1 n^4
+A345576,1,number,,,,sums 7 any 10 - 1 n^4
+A345577,1,number,,,,sums 8 any 2 - 1 n^4
+A345578,1,number,,,,sums 8 any 3 - 1 n^4
+A345579,1,number,,,,sums 8 any 4 - 1 n^4
+A345580,1,number,,,,sums 8 any 5 - 1 n^4
+A345581,1,number,,,,sums 8 any 6 - 1 n^4
+A345582,1,number,,,,sums 8 any 7 - 1 n^4
+A345583,1,number,,,,sums 8 any 8 - 1 n^4
+A345584,1,number,,,,sums 8 any 9 - 1 n^4
+A345585,1,number,,,,sums 8 any 10 - 1 n^4
+A345586,1,number,,,,sums 9 any 2 - 1 n^4
+A345587,1,number,,,,sums 9 any 3 - 1 n^4
+A345588,1,number,,,,sums 9 any 4 - 1 n^4
+A345589,1,number,,,,sums 9 any 5 - 1 n^4
+A345590,1,number,,,,sums 9 any 6 - 1 n^4
+A345591,1,number,,,,sums 9 any 7 - 1 n^4
+A345592,1,number,,,,sums 9 any 8 - 1 n^4
+A345593,1,number,,,,sums 9 any 9 - 1 n^4
+A345594,1,number,,,,sums 9 any 10 - 1 n^4
+A345595,1,number,,,,sums 10 any 2 - 1 n^4
+A345596,1,number,,,,sums 10 any 3 - 1 n^4
+A345597,1,number,,,,sums 10 any 4 - 1 n^4
+A345598,1,number,,,,sums 10 any 5 - 1 n^4
+A345599,1,number,,,,sums 10 any 6 - 1 n^4
+A345600,1,number,,,,sums 10 any 7 - 1 n^4
+A345601,1,number,,,,sums 10 any 8 - 1 n^4
+A345602,1,number,,,,sums 10 any 9 - 1 n^4
+A345603,1,number,,,,sums 10 any 10 - 1 n^4
+A345604,1,number,,,,sums 6 any 3 - 1 n^5; last 50000
+A345605,1,number,,,,sums 7 any 2 - 1 n^5; last 700000
+A345606,1,number,,,,sums 7 any 3 - 1 n^5; last 30000
+A345607,1,number,,,,sums 7 any 4 - 1 n^5; last 50000
+A345608,1,number,,,,sums 7 any 5 - 1 n^5; last 10000
+A345609,1,number,,,,sums 7 any 6 - 1 n^5; last 10000
+A345610,1,number,,,,sums 8 any 2 - 1 n^5
+A345611,1,number,,,,sums 8 any 3 - 1 n^5; last 100000
+A345612,1,number,,,,sums 8 any 4 - 1 n^5; last 100000
+A345613,1,number,,,,sums 8 any 5 - 1 n^5; last 30000
+A345614,1,number,,,,sums 8 any 6 - 1 n^5; last 30000
+A345615,1,number,,,,sums 8 any 7 - 1 n^5; last 3000
+A345616,1,number,,,,sums 8 any 8 - 1 n^5; last 300
+A345617,1,number,,,,sums 8 any 9 - 1 n^5; last 70
+A345618,1,number,,,,sums 8 any 10 - 1 n^5; last 70
+A345619,1,number,,,,sums 9 any 2 - 1 n^5
+A345620,1,number,,,,sums 9 any 3 - 1 n^5; last 700000
+A345621,1,number,,,,sums 9 any 4 - 1 n^5; last 200000
+A345622,1,number,,,,sums 9 any 5 - 1 n^5; last 70000
+A345623,1,number,,,,sums 9 any 6 - 1 n^5; last 20000
+A345624,1,number,,,,sums 9 any 7 - 1 n^5; last 30000
+A345625,1,number,,,,sums 9 any 8 - 1 n^5; last 30000
+A345626,1,number,,,,sums 9 any 9 - 1 n^5; last 30000
+A345627,1,number,,,,sums 9 any 10 - 1 n^5; last 10000
+A345634,1,number,,,,sums 10 any 2 - 1 n^5
+A345635,1,number,,,,sums 10 any 3 - 1 n^5
+A345636,1,number,,,,sums 10 any 4 - 1 n^5
+A345637,1,number,,,,sums 10 any 5 - 1 n^5
+A345638,1,number,,,,sums 10 any 6 - 1 n^5; last 500000
+A345639,1,number,,,,sums 10 any 7 - 1 n^5; last 300000
+A345640,1,number,,,,sums 10 any 8 - 1 n^5; last 150000
+A345641,1,number,,,,sums 10 any 9 - 1 n^5; last 70000
+A345642,1,number,,,,sums 10 any 10 - 1 n^5; last 30000
 A345644,0,constant,,,,"solve(cos(x+sqrt(-1+x^2+sqrt(1-x^2)))^2-(1-sqrt(1-x^2)),0.5)"
+A345651,4,transform,,1500,,"sum(k=4,n,binomial(k,4)*4^(k-4)*(-1)^(n-k)*stirling1(n,k))"
 A345652,0,series,,1 1 0 1000,,exp(-1+(1+x)*exp(-x))
 A345653,0,constant,,,,(sqrt(2)+arcsinh(1))/4
 A345656,0,constant,,,,"solve(1/x*log(1+x)+log(x)*1/(1+x),0.31)"
+A345663,1,number,,,,numbers 1; if A001414(k)%A007953(k)=0
 A345681,0,formula,,30000000,0,A004185(a(n-1)+n)
 A345682,1,formula,,10000,,"n!*sum(k=1,n,1/(k*floor(n/k)))"
 A345683,1,formula,,200000,,"n!*sum(k=1,n,1/floor(n/k))"
@@ -121,6 +354,7 @@ A345697,0,series,,1 1 0 500,,sqrt(1/(2*exp(x)-2*x*exp(x)-1))
 A345699,1,multiplicative,,,,a(p-1) if e=1; a(p)+a(e) if e>1
 A345701,0,recurrence,proven,4 -6 4 -1,-1 2 23 80,
 A345702,1,recurrence,proven,7 -21 35 -35 21 -7 1,-1 647 41471 472391 2654207 10124999 30233087,
+A345718,1,number,,,,sums 6 any 4 - 1 n^5; last 10000
 A345726,1,formula,,1000,,"product(k=1,n,k^(floor(n/k)^2))"
 A345727,1,formula,,30000000000,,(A000040(n)+1)*A000040(n+1)
 A345729,0,series,,0 1 0 10000,,"product(n=1,1+x^n+x^(n+2))"
@@ -130,8 +364,9 @@ A345737,0,constant,,,,"solve(tan(x)-sinh(1/sin(x)),0.98)"
 A345738,0,constant,,,,(2*catalan+1)/pi
 A345739,0,constant,,,,"solve(sin(x)+1/2*cos(x)^2*log((1+sin(x))/(1-sin(x)))-1-0,0.5)"
 A345741,1,formula,,,,n+(n-1)*A000005(n)
-A345743,1,formula,,500000,,"sum(k=1,n,n^abs(A008683(k)))"
-A345745,1,formula,,500000,,"sum(k=1,n,n^(1-A008683(k)^2))"
+A345743,1,formula,,2000000,,"sum(k=1,n,if(A008966(k),n,1))"
+A345744,1,number,,,,numbers 1; if A001222(k)>=5; if A001222(k+1)>=5
+A345745,1,formula,,2000000,,"sum(k=1,n,if(A008966(k),1,n))"
 A345746,0,constant,,,,"1/root(pi,9)"
 A345747,0,formula,,2000,,"n!*sum(k=0,floor(n/2),k^(n-2*k)/k!)"
 A345749,0,series,,1 1 0 100,,"exp(sum(n=1,A000005(n)*(exp(x)-1)^n/n))"
@@ -143,8 +378,106 @@ A345757,0,series,,1 1 0 100,,"product(n=1,(1+(exp(x)-1)^n)^(1/n!))"
 A345758,0,series,,1 1 0 100,,"exp(-sum(n=1,(exp((exp(x)-1)^n)-1)/n))"
 A345759,0,series,,1 1 0 100,,"product(n=1,1-(exp(x)-1)^n/n!)"
 A345762,0,series,,1 1 0 1000,,"exp(-sum(n=1,(exp(x^n)-1)/n))"
+A345766,1,number,,,,sums 6 any 4 4 1 n^3; last 1211
+A345767,1,number,,,,sums 6 any 5 5 1 n^3; last 1227
+A345768,1,number,,,,sums 6 any 6 6 1 n^3; last 1338
+A345769,1,number,,,,sums 6 any 7 7 1 n^3; last 1359
+A345770,1,number,,,,sums 6 any 8 8 1 n^3; last 1347
+A345771,1,number,,,,sums 6 any 9 9 1 n^3; last 1326
+A345772,1,number,,,,sums 6 any 10 10 1 n^3; last 1454
+A345773,1,number,,,,sums 7 any 1 1 1 n^3; last 324
+A345774,1,number,,,,sums 7 any 2 2 1 n^3; last 355
+A345775,1,number,,,,sums 7 any 3 3 1 n^3; last 390
+A345776,1,number,,,,sums 7 any 4 4 1 n^3; last 360
+A345777,1,number,,,,sums 7 any 5 5 1 n^3; last 351
+A345778,1,number,,,,sums 7 any 6 6 1 n^3; last 344
+A345779,1,number,,,,sums 7 any 7 7 1 n^3; last 345
+A345780,1,number,,,,sums 7 any 8 8 1 n^3; last 343
+A345781,1,number,,,,sums 7 any 9 9 1 n^3; last 338
+A345782,1,number,,,,sums 7 any 10 10 1 n^3; last 328
+A345783,1,number,,,,sums 8 any 1 1 1 n^3; last 209
+A345784,1,number,,,,sums 8 any 2 2 1 n^3; last 173
+A345785,1,number,,,,sums 8 any 3 3 1 n^3; last 198
+A345786,1,number,,,,sums 8 any 4 4 1 n^3; last 207
+A345787,1,number,,,,sums 8 any 5 5 1 n^3; last 180
+A345788,1,number,,,,sums 8 any 6 6 1 n^3; last 173
+A345789,1,number,,,,sums 8 any 7 7 1 n^3; last 174
+A345790,1,number,,,,sums 8 any 8 8 1 n^3; last 176
+A345791,1,number,,,,sums 8 any 9 9 1 n^3; last 146
+A345792,1,number,,,,sums 8 any 10 10 1 n^3; last 161
+A345793,1,number,,,,sums 9 any 1 1 1 n^3; last 176
+A345794,1,number,,,,sums 9 any 2 2 1 n^3; last 105
+A345795,1,number,,,,sums 9 any 3 3 1 n^3; last 136
+A345796,1,number,,,,sums 9 any 4 4 1 n^3; last 124
+A345797,1,number,,,,sums 9 any 5 5 1 n^3; last 108
+A345798,1,number,,,,sums 9 any 6 6 1 n^3; last 127
+A345799,1,number,,,,sums 9 any 7 7 1 n^3; last 102
+A345800,1,number,,,,sums 9 any 8 8 1 n^3; last 93
+A345801,1,number,,,,sums 9 any 9 9 1 n^3; last 86
+A345802,1,number,,,,sums 9 any 10 10 1 n^3; last 111
+A345803,1,number,,,,sums 10 any 1 1 1 n^3; last 151
+A345804,1,number,,,,sums 10 any 2 2 1 n^3; last 90
+A345805,1,number,,,,sums 10 any 3 3 1 n^3; last 93
+A345806,1,number,,,,sums 10 any 4 4 1 n^3; last 93
+A345807,1,number,,,,sums 10 any 5 5 1 n^3; last 86
+A345808,1,number,,,,sums 10 any 6 6 1 n^3; last 73
+A345809,1,number,,,,sums 10 any 7 7 1 n^3; last 78
+A345810,1,number,,,,sums 10 any 8 8 1 n^3; last 75
+A345811,1,number,,,,sums 10 any 9 9 1 n^3; last 79
+A345812,1,number,,,,sums 10 any 10 10 1 n^3; last 72
+A345813,1,number,,,,sums 6 any 1 1 1 n^4; last 300000
+A345814,1,number,,,,sums 6 any 2 2 1 n^4; last 200000
+A345815,1,number,,,,sums 6 any 3 3 1 n^4; last 200000
+A345816,1,number,,,,sums 6 any 4 4 1 n^4; last 150000
+A345817,1,number,,,,sums 6 any 5 5 1 n^4; last 100000
+A345818,1,number,,,,sums 6 any 6 6 1 n^4; last 100000
+A345819,1,number,,,,sums 6 any 7 7 1 n^4; last 100000
+A345820,1,number,,,,sums 6 any 8 8 1 n^4; last 70000
+A345821,1,number,,,,sums 6 any 9 9 1 n^4; last 70000
+A345822,1,number,,,,sums 6 any 10 10 1 n^4; last 70000
+A345823,1,number,,,,sums 7 any 1 1 1 n^4
+A345824,1,number,,,,sums 7 any 2 2 1 n^4; last 700000
+A345825,1,number,,,,sums 7 any 3 3 1 n^4; last 200000
+A345826,1,number,,,,sums 7 any 4 4 1 n^4; last 200000
+A345827,1,number,,,,sums 7 any 5 5 1 n^4; last 200000
+A345828,1,number,,,,sums 7 any 6 6 1 n^4; last 700000
+A345829,1,number,,,,sums 7 any 7 7 1 n^4; last 700000
+A345830,1,number,,,,sums 7 any 8 8 1 n^4; last 70000
+A345831,1,number,,,,sums 7 any 9 9 1 n^4; last 200000
+A345832,1,number,,,,sums 7 any 10 10 1 n^4; last 200000
+A345833,1,number,,,,sums 8 any 1 1 1 n^4; last 150000
+A345834,1,number,,,,sums 8 any 2 2 1 n^4; last 150000
+A345835,1,number,,,,sums 8 any 3 3 1 n^4; last 300000
+A345836,1,number,,,,sums 8 any 4 4 1 n^4; last 300000
+A345837,1,number,,,,sums 8 any 5 5 1 n^4
+A345838,1,number,,,,sums 8 any 6 6 1 n^4; last 200000
+A345839,1,number,,,,sums 8 any 7 7 1 n^4; last 500000
+A345840,1,number,,,,sums 8 any 8 8 1 n^4; last 500000
+A345841,1,number,,,,sums 8 any 9 9 1 n^4; last 500000
+A345842,1,number,,,,sums 8 any 10 10 1 n^4; last 70000
+A345843,1,number,,,,sums 9 any 1 1 1 n^4; last 50000
+A345844,1,number,,,,sums 9 any 2 2 1 n^4; last 50000
+A345845,1,number,,,,sums 9 any 3 3 1 n^4; last 50000
+A345846,1,number,,,,sums 9 any 4 4 1 n^4; last 50000
+A345847,1,number,,,,sums 9 any 5 5 1 n^4; last 50000
+A345848,1,number,,,,sums 9 any 6 6 1 n^4; last 70000
+A345849,1,number,,,,sums 9 any 7 7 1 n^4; last 70000
+A345850,1,number,,,,sums 9 any 8 8 1 n^4; last 70000
+A345851,1,number,,,,sums 9 any 9 9 1 n^4; last 70000
+A345852,1,number,,,,sums 9 any 10 10 1 n^4; last 200000
+A345853,1,number,,,,sums 10 any 1 1 1 n^4; last 20000
+A345854,1,number,,,,sums 10 any 2 2 1 n^4; last 20000
+A345855,1,number,,,,sums 10 any 3 3 1 n^4; last 30000
+A345856,1,number,,,,sums 10 any 4 4 1 n^4; last 30000
+A345857,1,number,,,,sums 10 any 5 5 1 n^4; last 20000
+A345858,1,number,,,,sums 10 any 6 6 1 n^4; last 20000
+A345859,1,number,,,,sums 10 any 7 7 1 n^4; last 20000
+A345860,1,number,,,,sums 10 any 8 8 1 n^4; last 10000
+A345861,1,number,,,,sums 10 any 9 9 1 n^4; last 10000
+A345862,1,number,,,,sums 10 any 10 10 1 n^4; last 10000
 A345870,0,series,,1 1 0 1000,,"exp(2*sum(n=0,(exp(x^(2*n+1))-1)/(2*n+1)))"
 A345871,0,series,,1 1 0 1000,,"exp(sum(n=0,(exp(x^(2*n+1))-1)/(2*n+1)))"
+A345875,1,number,,,,"numbers 1; if sumdigits(j,k^4,10,not(or(or(or(or(or(or(or(or(j=1,j=2),j=3),j=4),j=5),j=6),j=7),j=8),j=9)))=0; if sumdigits(j,k^4,10,j=1)>0; if sumdigits(j,k^4,10,j=2)>0; if sumdigits(j,k^4,10,j=3)>0; if sumdigits(j,k^4,10,j=4)>0; if sumdigits(j,k^4,10,j=5)>0; if sumdigits(j,k^4,10,j=6)>0; if sumdigits(j,k^4,10,j=7)>0; if sumdigits(j,k^4,10,j=8)>0; if sumdigits(j,k^4,10,j=9)>0; last 30000"
 A345876,0,formula,,3000,,"sum(k=0,n,binomial(2*n,n-k)*k^n)"
 A345877,1,formula,,15000000,1,"if(a(n-1)%2=0,a(n-1)/2,n-a(n-1))"
 A345878,1,series,,0 1 0 500,,"solve(A=x/exp(2*sum(n=1,A(x^n)/n)),x)"
@@ -157,11 +490,33 @@ A345892,1,formula,,,,n+(n-1)*(n-A000010(n))
 A345893,1,formula,,300000,,"sumdiv(k,n,n^A000010(k))"
 A345895,1,formula,,70000,,"sumdiv(k,n,n^A000203(k))"
 A345897,0,recurrence,proven,5 -10 10 -5 1,1 0 4 29 107,
+A345898,1,prime,,,,"numbers 1; if k%2; if if(A001221(k)=1,A001222(k),0); if or(or((k-1)/2=1,if(A001221((k-1)/2)=1,A001222((k-1)/2),0)),A001222((k-1)/2)=2); if or(or((k+1)/2=1,if(A001221((k+1)/2)=1,A001222((k+1)/2),0)),A001222((k+1)/2)=2); last 3000"
 A345902,0,formula,,100,1,A004185(a(n-1)*n)
+A345927,0,transform,,1000000,,(-1)^(A070939(n)-1)*A065359(n)
 A345929,1,constant,,,,3*sqrt(2)*cosh(pi*sqrt(3)/2)^2/(pi*sinh(pi*sqrt(2)))
+A345931,1,formula,,,,"gcd(n,A002034(n))"
+A345932,1,formula,,,,"A002034(n)/gcd(n,A002034(n))"
+A345933,1,formula,,,,"n/gcd(n,A002034(n))"
+A345935,1,formula,,,,"sumdiv(k,n,(A002034(k)=A002034(n)))"
+A345936,1,formula,,,,"sumdiv(k,n,(A002034(k)<A002034(n)))"
+A345937,1,formula,,,,"gcd(n-1,A047994(n))"
+A345938,1,formula,,,,"A047994(n)/gcd(n-1,A047994(n))"
+A345939,1,formula,,,,"(n-1)/gcd(n-1,A047994(n))"
+A345945,1,number,,,,"numbers 1; if not(if(sumdiv(j,k,A002034(j)=A002034(k))>0,least(j=1,and(k%j=0,A002034(j)=A002034(k)))=k,0)); last 30000"
+A345947,1,formula,,,,"gcd(if(not(n),n,if(not(bitand(n,n-1)),n+n-1,n-1)),prodprimes(n,p^(e+(2=p))-1))"
+A345948,1,formula,,,,"prodprimes(n,p^(e+(2=p))-1)/gcd(if(not(n),n,if(not(bitand(n,n-1)),n+n-1,n-1)),prodprimes(n,p^(e+(2=p))-1))"
+A345949,1,formula,,,,"if(not(n),n,if(not(bitand(n,n-1)),n+n-1,n-1))/gcd(if(not(n),n,if(not(bitand(n,n-1)),n+n-1,n-1)),prodprimes(n,p^(e+(2=p))-1))"
+A345950,1,transform,,30000000000,,"if(sumdiv(k,n,A002034(k)=A002034(n))>0,least(k=1,and(n%k=0,A002034(k)=A002034(n)))=n,0)"
+A345951,1,transform,,,,A006530(n)<A002034(n)
+A345952,1,formula,,,,"if(sumprimes(n,p^e>maxprimes(n,p))>0,1,0)"
 A345953,0,recurrence,proven,1 0 4 0 2,1 1 1 5 9,
 A345954,0,recurrence,proven,9 -30 44 -24,0 0 0 1,
+A345957,1,formula,,,,"sumdiv(k,n,2*A001222(k)=A001222(n))"
 A345963,0,recurrence,proven,21 -84 64,1 19 331,
 A345965,1,formula,,3000000,1,A000010(n)+a(n/A020639(n))
 A345969,0,series,,1 1 0 500,,1/sqrt(3-2/((1-x)*exp(x)))
 A345987,1,constant,,,,"12/pi^2*log((2*(1+sum((-1)^k*(4^k+1)/4^(k*(3*k+1)/2),1))/(1+sum((-1)^k*(2^k+1)/2^(k*(3*k+1)/2),1))))"
+A345992,1,formula,,10000000,,"gcd(n,least(k=1,not(k*(k+1)%n)))"
+A345993,1,formula,,10000000,,"gcd(n,least(k=1,not(k*(k+1)%n))+1)"
+A345994,1,transform,,10000000,,n/A346596(n)
+A345998,1,formula,,10000000,,"least(k=1,k*(k+1)%n=0)/gcd(least(k=1,k*(k+1)%n=0),n)"

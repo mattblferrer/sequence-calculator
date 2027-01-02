@@ -4,7 +4,7 @@
 
 No rule recognized these from their name.
 
-7 of 14,169 are native. [All families](README.md)
+7 of 15,151 are native. [All families](README.md)
 
 | Batch | Sequences | Done | Native so far |
 |---|---|---|---|
@@ -149,4 +149,14 @@ No rule recognized these from their name.
 | [ ] UN-139 | A392310 to A396706 | 0/100 |  |
 | [ ] UN-140 | A396707 to A403777 | 0/100 |  |
 | [ ] UN-141 | A037077 to A403784 | 1/100 | A096190 |
-| [ ] UN-142 | A349641 to A403100 | 0/81 |  |
+| [ ] UN-142 | A018189 to A403100 | 0/100 |  |
+| [ ] UN-143 | A002189 to A400898 | 0/100 |  |
+| [ ] UN-144 | A060251 to A083359 | 0/100 |  |
+| [ ] UN-145 | A083403 to A113626 | 0/100 |  |
+| [ ] UN-146 | A114084 to A161670 | 0/100 |  |
+| [ ] UN-147 | A161678 to A224787 | 0/100 |  |
+| [ ] UN-148 | A225225 to A275509 | 0/100 |  |
+| [ ] UN-149 | A276811 to A323388 | 0/100 |  |
+| [ ] UN-150 | A323441 to A345687 | 0/100 |  |
+| [ ] UN-151 | A345688 to A380574 | 0/100 |  |
+| [ ] UN-152 | A381097 to A403585 | 0/63 |  |

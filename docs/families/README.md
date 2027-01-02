@@ -13,7 +13,7 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [FM](03-formulas.md) | Formulas | 9,149 | 18,654 | 188 |
 | [SR](04-series.md) | Power series | 18,676 | 24,042 | 255 |
 | [MU](05-multiplicative.md) | Multiplicative functions | 3,009 | 3,009 | 32 |
-| [FF](06-factor-functions.md) | Divisors and factors | 2,134 | 12,401 | 126 |
+| [FF](06-factor-functions.md) | Divisors and factors | 2,134 | 11,462 | 126 |
 | [DF](07-digit-functions.md) | Digit functions | 1,351 | 15,681 | 158 |
 | [PS](08-prime-search.md) | Primes with a property | 98 | 16,370 | 164 |
 | [NS](09-number-search.md) | Numbers with a property | 17 | 35,182 | 353 |
@@ -27,10 +27,10 @@ Every OEIS sequence is in one family, by **how a term is computed**. One family 
 | [GT](17-grid-counting.md) | Grids and tilings | 1 | 36,893 | 369 |
 | [WL](18-lattice-walks.md) | Walks and lattices | 2 | 12,850 | 129 |
 | [CT](19-counting.md) | Graphs, trees and other counts | 24 | 19,122 | 193 |
-| [CA](20-cellular-automata.md) | Cellular automata | 3,656 | 4,033 | 41 |
+| [CA](20-cellular-automata.md) | Cellular automata | 3,656 | 3,990 | 41 |
 | [CD](21-constant-digits.md) | Digits of constants | 11,835 | 11,959 | 150 |
 | [CF](22-continued-fractions.md) | Continued fractions | 1,632 | 1,664 | 27 |
-| [UN](23-unsorted.md) | Unsorted | 7 | 14,169 | 142 |
+| [UN](23-unsorted.md) | Unsorted | 7 | 15,151 | 152 |
 
 Not on the checklist:
 

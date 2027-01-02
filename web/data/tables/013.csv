@@ -506,9 +506,10 @@ A013571,0,series,,1 1 0 500,,exp(arctan(x)/exp(x))
 A013572,0,series,,1 1 0 500,,exp(arcsinh(x)/exp(x))
 A013573,0,series,,1 1 0 500,,exp(arctanh(x)/exp(x))
 A013574,1,recurrence,proven,2 -2 2 -1,3 7 10 12,
+A013580,0,triangle,,rows 0 0 n 150000,,[x^n*y^k]1/(1-(1+y)*x)/(1-y*x^2)
 A013589,0,formula,,21,4,a(n-1)*(a(n-1)+1)/2
 A013609,0,triangle,,rows 0 0 n 2000000000000,,"2^k*binomial(n,k)"
-A013610,0,triangle,,rows 0 0 n 1000000000000,,"3^k*binomial(n,k)"
+A013610,0,triangle,,rows 0 0 n 1000000000000,,"(binomial(n,(n-k))*3^(n-(n-k)))"
 A013611,0,triangle,,rows 0 0 n 1000000000000,,"4^k*binomial(n,k)"
 A013612,0,triangle,,rows 0 0 n 700000000000,,"5^k*binomial(n,k)"
 A013613,0,triangle,,rows 0 0 n 700000000000,,"6^k*binomial(n,k)"
@@ -775,9 +776,13 @@ A013911,0,recurrence,proven,7962624,576,
 A013912,0,recurrence,proven,7962624,13824,
 A013913,0,recurrence,proven,7962624,331776,
 A013915,0,recurrence,proven,3 -2 -1 1,3 3 7 10,
+A013916,1,number,,,,"numbers 1; prime sum(j=1,k,A000040(j)); last 200000"
+A013918,1,prime,,,,"numbers 1; prime sum(j=1,k,A000040(j)); give sum(i=1,k,A000040(i)); last 200000"
+A013939,1,transform,,1000000,,"sum(k=1,n,floor(n/A000040(k)))"
 A013941,1,formula,,1000000,,"sum(k=1,n,floor(n/A000040(k)^3))"
 A013942,1,triangle,,rows 1 1 2*n,,floor(2*n/k)
 A013945,1,recurrence,proven,0 3 0 -3 0 1,3 2 11 5 27 10,
+A013948,1,transform,,20000,,A078649(n)-n+1
 A013973,0,series,,0 1 0 10000,,(eta(x)^8+x*32*eta(x^4)^8)*(eta(x)^16-x*512*eta(x)^8*eta(x^4)^8-x^2*8192*eta(x^4)^16)/eta(x^2)^12
 A013977,0,recurrence,proven,2 -1 2 -4 2 -1 2 -1,1 10 40 130 283 513 883 1372,
 A013978,0,recurrence,proven,0 2 2 -1 -4 -1 2 2 0 -1,1 0 10 20 40 75 130 179 283 383,
@@ -788,6 +793,6 @@ A013984,0,recurrence,proven,0 1 1 1 1 1 1,1 0 1 1 2 3 5,
 A013985,0,recurrence,proven,0 1 1 1 1 1 1 1,1 0 1 1 2 3 5 8,
 A013986,0,recurrence,proven,0 1 1 1 1 1 1 1 1,1 0 1 1 2 3 5 8 13,
 A013987,0,recurrence,proven,0 1 1 1 1 1 1 1 1 1,1 0 1 1 2 3 5 8 13 21,
-A013988,1,triangle,,rows 1 1 n 100000,,"if(and(n=1,k=1),1,(6*(n-1)-k)*T((n-1),k)+T((n-1),k-1))"
+A013988,1,triangle,,rows 1 1 n 150000,,"if(and(n=1,k=1),1,(6*(n-1)-k)*T((n-1),k)+T((n-1),k-1))"
 A013989,0,formula,,30000,,A000085(n)*(n+1)
 A013991,0,recurrence,proven,6 -6 -4 16 -16 7,1 1 4 16 72 335 1562,

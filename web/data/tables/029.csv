@@ -461,7 +461,8 @@ A029589,0,series,,1 1 0 500,,(1+sin(x)+sin(x)^2)/(1-sin(x)+sin(x)^2)
 A029594,0,series,,0 1 0 200000,,"theta(x,x)*theta(x^2,x^2)*theta(x^3,x^3)"
 A029600,0,triangle,,rows 0 0 n 200000,1 2,"if(and(n=0,k=0),1,if(k=n,3,T(n-1,k-1)+T(n-1,k)))"
 A029618,0,triangle,,rows 0 0 n 200000,1 3,"if(and(n=0,k=0),1,if(k=n,2,T(n-1,k-1)+T(n-1,k)))"
-A029635,0,triangle,,rows 0 0 n 5000000000000,2,"binomial(n,k)*(n+k)/n"
+A029635,0,triangle,,rows 0 0 n 3000000000000,2,"binomial(n,k)+binomial(n-1,k-1)"
+A029651,0,transform,,1500000,1,"3*binomial(2*n-1,n)"
 A029653,0,triangle,,rows 0 0 n 3000000000000,,"binomial(n-1,k)+binomial(n,k)"
 A029656,1,triangle,,rows 0 0 n 1000000000000,2,"binomial(n-1,k-1)+binomial(n-1,k)+binomial(n,k-1)+binomial(n,k)"
 A029680,0,series,,0 2 0 100000,,"theta(x,x)*theta(x^3,x^3)*theta(x^5,x^5)"
@@ -469,6 +470,10 @@ A029697,1,recurrence,proven,40 -144,6 120,
 A029698,1,recurrence,proven,129 -3000 10000,10 340 20860,
 A029699,1,recurrence,proven,5 -10 10 -5 1,0 1 27 120 340,
 A029700,1,recurrence,proven,7 -21 35 -35 21 -7 1,0 1 243 3936 20860 72315 197421,
+A029707,1,number,,,,numbers 1; prime A000040(k)+2; last 500000
+A029708,1,number,,,,numbers 7; if k%2=1; prime k-2; prime k+2; last 200000
+A029709,1,number,,,,numbers 2; if 4=A000040(k+1)-A000040(k)
+A029710,1,prime,,,,"primes; if least(j=p+1,isprime(j))-p=4; last 50000"
 A029711,0,formula,,150000,,n^(n+1)+(n-1)^2
 A029739,1,recurrence,proven,1 0 1 -1,1 3 4 7,
 A029744,1,recurrence,proven,0 2,1 2 3,
@@ -478,6 +483,7 @@ A029747,1,recurrence,proven,0 0 2,1 2 3 4 5,
 A029748,0,recurrence,proven,0 0 2,1 2 3 4 6 7,
 A029749,0,recurrence,proven,0 0 2,1 2 4 5 7,
 A029750,1,recurrence,proven,0 0 0 2,1 2 3 4 5 6 7,
+A029751,0,formula,,,,"if(n=0,1,(-1)^(n-1)*8*sumdiv(k,n,(-1)^(n+n/k)*k^5))"
 A029757,0,formula,,1000000,,5^n%2^n
 A029767,0,formula,,150000,0,(n-1)!*(2^n-1)
 A029769,1,series,,0 1 0 50000,,"x*eta(x^2)^12/theta(x,x)^3"
@@ -494,10 +500,13 @@ A029843,0,series,,0 1 0 10000,,"product(n=1,((1+x^(2*n-1))/(1+x^(2*n)))^6)"
 A029844,0,series,,0 1 0 10000,,"product(n=1,((1+x^(2*n-1))/(1+x^(2*n)))^7)"
 A029845,-1,series,,0 1 1 10000,,euler((8*x^1-16*x^2+8*x^3)/(1-x^4))
 A029848,0,formula,,1000000,,"1+binomial(2*n,n)+binomial(3*n,n)"
+A029854,1,formula,,20000000000,,"gcd(A000040(n)+A000040(n+1),A000040(n+1)+A000040(n+2))"
 A029858,1,recurrence,proven,4 -3,0 3,
 A029862,0,series,,0 1 0 10000,,1/(eta(x)*eta(x^2)^2)
 A029863,0,series,,0 1 0 5000,,euler((2*x^1+3*x^2)/(1-x^2))
 A029877,0,series,,0 1 1 10000,,euler(x*A001285)
+A029883,1,transform,,10000000,,2-A007413(n)
+A029887,0,transform,,1500000,,1/24*(n+2)*((n+3)*(n+4)*A000108(n+3)-3*4^(n+2))
 A029898,0,recurrence,proven,1 0 -1 1,1 1 2 4 8,
 A029906,0,recurrence,proven,0 0 0 2 0 0 0 -1,0 1 1 2 0 2 2 4,
 A029907,0,recurrence,proven,2 1 -2 -1,0 1 2 4,

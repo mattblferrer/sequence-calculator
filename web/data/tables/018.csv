@@ -81,12 +81,18 @@ A018214,0,recurrence,proven,6 -10 -10 50 -34 -66 110 0 -110 66 34 -50 10 10 -6 1
 A018215,0,recurrence,proven,8 -16,0 4,
 A018217,0,formula,,1500000,,"2*(n+1)*(4^n-binomial(2*n+1,n))"
 A018218,0,formula,,1500000,,"(n+1)*(4^n-binomial(2*n+1,n))/2"
+A018224,0,transform,,1500000,,A001405(n)^2
 A018227,1,recurrence,proven,2 1 -4 1 2 -1,2 10 18 36 54 86,
 A018240,3,recurrence,proven,-1 5 5 -2 -2 -8 -8,1 1 2 3 7 12 24,
 A018243,1,series,,0 1 0 1000,,"sum(n=1,A008683(n)/n*log(compose(((1)*x^0+(-1)*x^2)/((1)*x^0+(-1)*x^2+(-1)*x^3),x^n)))"
 A018250,0,recurrence,proven,17 -92 160,1 17 197,
+A018783,0,formula,,150000,0,"-sumdiv(k,n,if(k<n,A008683(n/k)*A000041(k),0))"
 A018804,1,multiplicative,,,,p^(e-1)*((p-1)*e+p)
-A018805,1,formula,,10000000000,,2*A002088(n)-1
+A018805,1,formula,,3000000,,"sum(k=1,n,2*A000010(k))-1"
+A018806,1,formula,,3000000,,"sum(k=1,n,A000010(k)*floor(n/k)^2)"
+A018818,1,partition,,10000,,parts=divisors
+A018819,0,formula,,5000000,1 1,a(n-2)+a(floor(n/2))
+A018825,1,number,,,,"numbers 1; if if(prodprimes(k,if(p%4=1,e+1,if(and(e%2,p>2),0,1)))<>1,not(prodprimes(k,if(p%4=1,e+1,if(and(e%2,p>2),0,1)))),if(sum(j=floor(sqrt(floor((k-1)/2)))+1,floor(sqrt(k-1)),floor(sqrt(k-j^2))^2=k-j^2)>0,0,1))"
 A018836,0,recurrence,proven,3 -3 1,1 9 41 109 205 325 473,
 A018837,0,recurrence,proven,1 0 0 1 -1,0 3 2 3 2 3 4,
 A018838,0,recurrence,proven,1 0 1 -1,0 2 4 2 4 4 4,
@@ -94,6 +100,7 @@ A018839,0,recurrence,proven,2 -1,1 8 32 88 192 304 372 416 472 540,
 A018840,0,recurrence,proven,1 0 0 0 0 1 -1,0 5 4 5 2 5 2 5 4 5 4 7 4 5 6 7 6 7 6,
 A018841,0,recurrence,proven,1 0 0 0 1 -1,0 2 4 6 4 2 4 6 6 6 4 6 6 6 8,
 A018842,0,recurrence,proven,2 -1,1 8 32 68 96 120 148,
+A018892,1,formula,,,,"sumdiv(k,n,A000010(2^A001221(k)))"
 A018896,0,formula,,1000,1 1 1 1 1 1 1 1,(a(n-1)*a(n-7)+a(n-4)^2)/a(n-8)
 A018902,0,recurrence,proven,5 -3,1 4,
 A018903,0,recurrence,proven,6 -4,1 5,

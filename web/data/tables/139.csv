@@ -3,8 +3,18 @@ A139011,0,recurrence,proven,4 -5,1 2,
 A139030,0,recurrence,proven,8 -25,1 4,
 A139031,1,recurrence,proven,8 -25,3 24,
 A139032,0,series,,0 1 0 20000,,"theta(x,x^3)*theta(-x^3,-x^3)/theta(-x^3,-(-x^3)^2)/theta(-x^9,-x^9)"
+A139035,1,prime,,,,"primes; if p>=3; if order(2,p)<>p-1; if order(-2,p)=p-1; last 200000"
+A139037,1,triangle,,rows 0 0 n 7000,1,"[x^k]sum(k=0,floor(N/2),N*(-1)^k*binomial(N-k,k)*(2*2^N*x)^(N-2*k)/(2*(N-k)))"
 A139047,0,formula,,300000,1 1,"if(gcd(a(n-1),n)=1,a(n-1)+a(n-2),1)"
 A139049,1,formula,,100000000000,,A000040(n)+6
+A139057,1,prime,,,,values 1 (k!-3)/3; last 12
+A139059,1,prime,,,,values 1 (5+k!)/5; last 300
+A139060,1,prime,,,,values 1 (4+k!)/4; last 19
+A139062,1,prime,,,,values 1 (6+k!)/6; last 30
+A139064,1,prime,,,,values 1 (7+k!)/7; last 150
+A139066,1,prime,,,,values 1 (8+k!)/8; last 11
+A139068,1,prime,unproven,,,values 1 k!/9+1; last 18
+A139070,1,prime,,,,values 1 (10+k!)/10; last 150
 A139080,1,formula,,10000,1,"least(k=1,and(not(used(k)),floor(max(k,a(n-1))/min(k,a(n-1)))=2))"
 A139085,1,series,,0 1 0 18,,"solve(2*A=3*x+x^2-reverse(A),x)"
 A139086,1,series,,0 1 0 18,,"solve(A=3*x-x^2-2*reverse(A),x)"
@@ -13,12 +23,15 @@ A139088,1,series,,0 1 0 18,,"solve(2*A=5*x-x^2-3*reverse(A),x)"
 A139089,4,formula,,15000,,A000040(n)!/9+1
 A139093,0,series,,0 1 0 500000,,"theta(x,x)*theta(-x^2,-x^2)"
 A139098,0,recurrence,proven,3 -3 1,0 8 32,
-A139130,1,formula,,500000,,"sum(k=1,n,A000005(A000005(k)))"
+A139118,1,number,,,,numbers 1; if not(isprime(A000005(k)))
+A139130,1,formula,,3000000,,"sum(k=1,n,A000005(A000005(k)))"
+A139131,1,formula,,,,"prodprimes(n*(n+1)/2,p)"
 A139135,0,series,,0 1 0 20000,,"theta(-x^3,(-x^3)^3)/theta(x,-x^2)"
 A139136,0,series,,0 1 0 5000,,"theta(-x,(-x)^3)/theta(x^3,-(x^3)^2)"
 A139137,0,series,,0 1 0 20000,,"theta(x,x)/theta(x^3,x^3)"
 A139139,1,series,,0 1 0 20000,,"(theta(x,x)/theta(x^3,x^3)-1)/2"
 A139140,0,formula,,30000000000,3,A006218(A000040(n+1))-A006218(A000040(n))
+A139141,0,transform,,20000000000,1,floor(A139140(n)/A001223(n))
 A139149,2,formula,,200000,,(n!+2)/2
 A139150,3,formula,,200000,,(n!+3)/3
 A139151,4,formula,,200000,,(n!+4)/4
@@ -52,14 +65,29 @@ A139192,3,formula,,15000,,(A000040(n)!-4)/4
 A139196,3,formula,,15000,,(A000040(n)!-8)/8
 A139198,3,formula,,15000,,A000040(n)!/10-1
 A139209,0,recurrence,proven,5 -7 2,-1 -1 -1,
+A139211,1,transform,,1000000,,sums(A003325)
 A139213,0,series,,0 1 0 20000,,"theta(x,x)*theta(-x^18,-x^18)/(theta(-x^3,-x^3)*theta(-x^6,-x^6))"
 A139214,1,series,,0 1 0 20000,,"x*theta(x^2,(x^2)^3)*theta(-x^9,(-x^9)^3)/(theta(-x^3,-x^3)*theta(-x^3,(-x^3)^3))"
 A139215,-1,series,,0 1 1 20000,,"theta(x,x^3)*theta(x^9,x^9)/(theta(x^3,(x^3)^3)*theta(x^6,(x^6)^3))"
 A139216,-1,series,,0 1 1 20000,,"theta(-x,(-x)^3)*theta(-x^9,-x^9)/(theta(-x^3,(-x^3)^3)*theta(x^6,(x^6)^3))"
+A139219,1,prime,,,,values 0 41+(k+k^2)/2; last 200000
+A139220,1,number,,,,numbers 0; prime k*(k+1)/2+41; last 700000
+A139221,1,number,,,,numbers 0; prime 41+(k+k^2)/2; prime 41+(k+k^2); last 300000
 A139222,1,recurrence,proven,2 -1,3 33,
+A139228,1,transform,,15,,A000396(n+1)-A000396(n)
+A139229,1,transform,,15,,A139228(n)/2
+A139230,1,transform,,13,,A139228(n+1)-A139228(n)
+A139233,1,transform,,13,,A139230(n)/2
+A139238,1,transform,,150000,,A034785(n+1)-A034785(n)
+A139239,1,transform,,150000,,A139238(n)/2
+A139240,1,transform,,150000,,A139238(n)/4
+A139241,1,transform,,200000,,2^A000040(n+2)-2^(A000040(n+1)+1)+2^A000040(n)
+A139242,1,transform,,200000,,A139241(n)/2
+A139243,1,transform,,200000,,A139241(n)/4
 A139244,0,formula,,20,4,a(n-1)^2-1
 A139245,1,recurrence,proven,2 -1,4 24,
 A139249,1,recurrence,proven,2 -1,6 36,
+A139256,1,transform,,15,,2*A000396(n)
 A139264,1,recurrence,proven,2 -1,7 77,
 A139267,0,recurrence,proven,3 -3 1,0 2 16,
 A139268,0,recurrence,proven,3 -3 1,0 2 18,
@@ -75,10 +103,13 @@ A139279,1,recurrence,proven,2 -1,8 48,
 A139280,1,recurrence,proven,2 -1,9 99,
 A139286,1,formula,,100000,,2^(2*A000040(n)-1)
 A139291,1,formula,,100000,,2^(2*A000040(n)-3)-1
+A139314,1,prime,,,,primes; prime 2^(2*p-1)-1; give 2^(2*p-1)-1; last 20
+A139328,1,transform,,1000000,0,A000720(2*n^2-1)-1
 A139339,1,constant,,,,sqrt(phi)
 A139340,1,constant,,,,cbrt(phi)
 A139341,1,constant,,,,exp((1+sqrt(5))/2)
 A139342,0,constant,,,,exp(-(1+sqrt(5))/2)
+A139343,2,triangle,,rows 2 0 2*n-1 20000000,,[x^k](x^2-x+1)^N-x^(N+1)*(x-1)^(N-1)
 A139345,0,constant,,,,sin(phi)
 A139346,0,constant,,,,-cos(phi)
 A139347,2,constant,,,,-tan(phi)
@@ -86,14 +117,25 @@ A139348,0,constant,,,,-1/tan(phi)
 A139349,2,constant,,,,-1/cos(phi)
 A139350,1,constant,,,,1/sin((1+sqrt(5))/2)
 A139351,0,series,,0 1 0 500000,,"1/(1-x)*sum(n=0,x^(4^n)/(1+x^(4^n)))"
+A139367,1,transform,,500000,,A102700(n)-A102342(n)
+A139368,1,transform,,500000,,A024912(n)-A102342(n)
 A139375,0,triangle,,rows 0 0 n 30000000,,"(if(k=0,F(n+1),k*sum(j=0,n-k,F(j+1)*binomial(2*(n-j)-k-1,n-j-1)/(n-j))))"
 A139376,0,series,,0 1 0 1000,,"1/((1-x^2*solve(A=1+x*A^2,1))*(1-x-x^2))"
 A139377,0,triangle,,rows 0 0 n 30000000,,"if(k=0,(floor(2^(n+2)/3)-floor(2^(n+1)/3)),sum(j=0,n-k,(floor(2^(j+2)/3)-floor(2^(j+1)/3))*k/(2*n-k-2*j)*binomial(2*n-k-2*j,n-k-j)))"
 A139380,0,series,,0 1 0 50000,,"theta(x,x)/theta(x^9,x^9)"
 A139381,-1,series,,0 1 1 20000,,"theta(-x,-x)*theta(-x,-(-x)^2)/(theta(x^5,(x^5)^3)*theta(-x^10,-(-x^10)^2))"
 A139382,1,triangle,,rows 1 1 n 50000,1,"(2^k-1)*T(n-1,k)+T(n-1,k-1)"
+A139385,1,prime,,,,"primes; if least(j=p+1,isprime(j))=p+4; if least(j=p+5,isprime(j))=p+12; last 5000"
 A139388,1,formula,,,,round((log(744+(12*(n^2-1))^3)/pi)^2)
+A139392,1,number,,,,"numbers 1; if k%2; if gcd(A000010(k),k)>1"
+A139394,1,transform,,700000,,A024899(n)-A024898(n)
 A139398,0,recurrence,proven,5 -10 10 -5 2,1 1 1 1 1,
+A139402,1,prime,,,,primes; prime 8*p+1; prime 8*p+3; last 50000
+A139403,1,prime,,,,primes; prime 8*p+3; prime 8*p+5; last 100000
+A139404,1,number,,,,numbers 0; prime 24*k+5; prime 24*k+7; last 700000
+A139405,1,number,,,,numbers 1; prime 8*k+1; prime 8*k+7; last 300000
+A139406,1,number,,,,numbers 1; prime 8*k+1; prime 8*k+5; last 300000
+A139407,1,number,,,,numbers 1; prime 8*k+3; prime 8*k+7; last 300000
 A139422,1,formula,,3000000,1 1,a(n-1)+A000005(a(n-1))+A000005(a(n-2))
 A139423,1,formula,,3000000,1 2,a(n-1)+A000005(a(n-1))+A000005(a(n-2))
 A139432,0,formula,,5000000,0,"if(a(n-1)>=A000005(n),a(n-1)-A000005(n),a(n-1)+A000005(n))"
@@ -105,17 +147,54 @@ A139464,1,formula,,200000,,n!+2*n-1
 A139468,0,formula,,30000,,"sum(k=0,n,binomial(n,3*k+1)^2)"
 A139469,0,formula,,30000,,"sum(k=0,n,binomial(n,3*k+2)^2)"
 A139482,1,recurrence,proven,3 -3 1,1 2 5 11,
+A139483,1,number,,,,numbers 0; prime 24*k+7
 A139486,0,formula,,1500,,"product(k=0,n-1,2^k+2)"
+A139487,1,number,,,,numbers 0; prime 8*k+7
+A139488,0,transform,,,,(4*n^3-3*n^2+11*n+6)/6
+A139489,1,prime,,,,form all 1 1 0 101; last 70000
+A139492,1,prime,,,,form nonneg 1 1 5 1
+A139493,1,prime,,,,form nonneg 1 1 9 1
+A139494,1,prime,,,,form nonneg 1 1 11 1
+A139495,1,prime,,,,form nonneg 1 1 12 1
+A139496,1,prime,,,,form nonneg 1 1 13 1
+A139497,1,prime,,,,form nonneg 1 1 15 1
+A139498,1,prime,,,,form nonneg 1 1 17 1
+A139499,1,prime,,,,form nonneg 1 1 19 1
+A139500,1,prime,,,,form nonneg 1 1 20 1; last 70000
+A139501,1,prime,,,,form nonneg 1 1 21 1
+A139502,1,prime,,,,form nonneg 1 1 22 1; last 70000
+A139503,1,prime,,,,form nonneg 1 1 23 1
+A139504,1,prime,,,,form nonneg 1 1 24 1
+A139505,1,prime,,,,form nonneg 1 1 25 1
+A139506,1,prime,,,,form nonneg 1 1 26 1; last 70000
+A139507,1,prime,,,,form nonneg 1 1 27 1
+A139508,1,prime,,,,form nonneg 1 1 28 1; last 70000
+A139509,1,prime,,,,form nonneg 1 1 29 1
+A139510,1,prime,,,,form nonneg 1 1 30 1; last 70000
+A139511,1,prime,,,,form nonneg 1 1 31 1
+A139512,1,prime,,,,form nonneg 1 1 32 1; last 70000
+A139513,1,prime,,,,primes; mod 20 1 3 7 9
 A139524,0,triangle,,rows 0 0 n 5000000000000,,"if(k=0,2+2^n,2*binomial(n,k))"
 A139526,2,triangle,,rows 2 0 n-2 20000000000,,"(n-1)^k*binomial(n-2,n-k-2)"
+A139527,1,number,,,,numbers 0; prime 24*k+5
+A139528,1,number,,,,numbers 0; prime 24*k+11
+A139529,1,number,,,,numbers 0; prime 24*k+13
+A139530,1,prime,,,,primes; mod 24 13
+A139531,1,number,,,,numbers 0; prime 24*k+17
+A139532,1,number,,,,numbers 0; prime 24*k+19
+A139533,1,number,,,,numbers 0; prime 24*k+11; prime 24*k+13; last 500000
+A139534,1,number,,,,numbers 0; prime 24*k+17; prime 24*k+19; last 500000
 A139541,0,formula,,50000,,A001147(n)*A001147(2*n)
 A139544,1,recurrence,proven,2 -1,1 2 4 6 10,
 A139547,0,triangle,,rows 1 1 n,,A003418(floor(n/k))
 A139548,0,triangle,,rows 0 0 2*n 1000000000000,,"2^n*binomial(2*n,k)"
 A139550,0,formula,,3000000,,A003418(floor(n/2))
+A139553,0,triangle,,rows 0 0 n,,"if(0=k,1,if(and(n>=4*k,n<4*k*A014963(k)),k,1))"
+A139554,0,formula,,7000000,,A003418(floor(n/4))
 A139557,1,formula,,100000,2,"least(k=a(n-1)+1,and(not(gcd(k,n)=1),gcd(k,n+1)=1))"
 A139558,1,formula,,70000,4,"least(k=a(n-1)+1,and(gcd(k,n)=1,not(gcd(k,n+1)=1)))"
 A139566,1,recurrence,proven,0 0 0 0 0 0 0 1,15 26 40 16 37 58 89 145 42 20 4,
+A139569,1,triangle,,rows 0 0 n 700000,3,"[x^k,N=n]2*sum(k=0,floor(N/2),N*(-1)^k*binomial(N-k,k)*(2*x)^(N-2*k)/(2*(N-k)))+1"
 A139570,0,recurrence,proven,3 -3 1,0 8 20,
 A139576,0,recurrence,proven,3 -3 1,0 11 26,
 A139577,0,recurrence,proven,3 -3 1,0 13 30,
@@ -123,6 +202,7 @@ A139578,0,recurrence,proven,3 -3 1,0 15 34,
 A139579,0,recurrence,proven,3 -3 1,0 17 38,
 A139580,0,recurrence,proven,3 -3 1,0 19 42,
 A139581,0,recurrence,proven,3 -3 1,0 21 46,
+A139582,0,formula,,100000,,2*A000041(n)
 A139592,0,recurrence,proven,2 0 -2 1,0 2 10 20,
 A139593,0,recurrence,proven,2 0 -2 1,0 3 11 22,
 A139594,0,recurrence,proven,5 -10 10 -5 1,0 1 9 39 116,
@@ -152,14 +232,42 @@ A139631,0,series,,0 1 0 10000,,"theta(x^5,x^5)/theta(x^5,-(x^5)^2)/(theta(-x^2,-
 A139632,0,series,,0 1 0 20000,,"theta(x,x)/theta(x,-x^2)*theta(-x^5,-x^5)/theta(-x^5,-(-x^5)^2)"
 A139634,1,recurrence,proven,3 -2,1 11,
 A139635,1,recurrence,proven,3 -2,1 12,
+A139639,1,number,,,,numbers 0; prime 168*k+31
 A139641,0,recurrence,proven,35 -490 3430 -12005 16807,1 35 735 12005 168070,
+A139644,1,prime,,,,form all 1 1 0 105
+A139645,1,prime,,,,form all 1 1 0 112
+A139646,1,prime,,,,form all 1 1 0 130
+A139647,1,prime,,,,form all 1 1 0 133
+A139648,1,prime,,,,form all 1 1 0 165
+A139649,1,prime,,,,form all 1 1 0 177
+A139650,1,prime,,,,form all 1 1 0 190
+A139651,1,prime,,,,form all 1 1 0 210
+A139652,1,prime,,,,form all 1 1 0 232
+A139653,1,prime,,,,form all 1 1 0 253
+A139654,1,prime,,,,form all 1 1 0 273
+A139655,1,prime,,,,form all 1 1 0 280
+A139656,1,prime,,,,form all 1 1 0 312
+A139657,1,prime,,,,form all 1 1 0 330
+A139658,1,prime,,,,form all 1 1 0 345
+A139659,1,prime,,,,form all 1 1 0 357
+A139660,1,prime,,,,form all 1 1 0 385
+A139661,1,prime,,,,form all 1 1 0 408
+A139662,1,prime,,,,form all 1 1 0 462
+A139663,1,prime,,,,form all 1 1 0 520
+A139664,1,prime,,,,form all 1 1 0 760
+A139665,1,prime,,,,form all 1 1 0 840
+A139666,1,prime,,,,form all 1 1 0 1320
+A139667,1,prime,,,,form all 1 1 0 1365
+A139668,1,prime,,,,form all 1 1 0 1848
 A139672,1,recurrence,proven,2 1 -3 0 -1 2 2 -1 0 -3 1 2 -1,1 2 5 9 17 27 44 65 97 136 191 257 346,
 A139687,0,triangle,,rows 0 0 n 3000000000000,,"binomial(ceiling(n/2)+k,k)-binomial(ceiling(n/2)+k,n+1)"
+A139690,1,transform,,30000,,A109611(n)+2
 A139697,1,recurrence,proven,3 -2,1 13,
 A139698,1,recurrence,proven,3 -2,1 26,
 A139700,1,recurrence,proven,3 -2,1 31,
 A139701,1,recurrence,proven,3 -2,1 101,
 A139702,1,series,,0 1 0 100,,"solve(x=A(x+A^2),x)"
+A139703,1,formula,,700000,,"nth(k=20,n,and(maxprimes(k,e)>1,maxprimes(k,p^e)=maxprimes(k,p)))"
 A139714,0,recurrence,proven,5 -10 10 -5 2,0 0 1 3 6,
 A139729,0,formula,,1000000,,9^n%4^n
 A139730,0,formula,,1000000,,9^n%5^n
@@ -187,19 +295,194 @@ A139757,0,recurrence,proven,4 -6 4 -1,1 18 75 196,
 A139760,0,recurrence,proven,17 -16,1 9,
 A139761,0,recurrence,proven,5 -10 10 -5 2,0 0 0 0 1,
 A139763,0,recurrence,proven,1 1 1 2,1 2 3 4,
+A139769,0,triangle,,rows 0 0 floor((n^2-n)/2) 20875,,"[x^k,N=n]product(k=1,N,derivative(sum(n=1,k,x^n)))"
+A139781,1,prime,,,,values 2 (5^k-2^k)/3; last 10
 A139782,0,recurrence,proven,4 -4 3,1 2 5,
 A139784,0,recurrence,proven,2 0 0 5 -10 0 0 -4 8,0 0 0 0 1 2 4 8 19,
+A139785,0,transform,,3000000,,"differences(A139784,1)"
 A139786,0,formula,,1000000,,7^n%6^n
 A139788,0,recurrence,proven,0 0 0 0 1,1 7 3 9 5,
 A139790,0,recurrence,proven,3 0 -4,1 2 3,
+A139791,1,number,,,,"numbers 1; if not(2*k%order(2,2*k+1)); last 300000"
 A139792,0,recurrence,proven,17 -16,1 11,
 A139798,1,recurrence,proven,6 -15 20 -15 6 -1,8 38 111 256 511 924,
 A139800,0,recurrence,proven,1 1 1 2,1 0 0 0,
+A139801,0,triangle,,rows 1 1 n-1 1000000000000,,"A139687(n,k)-A139687(n,k-1)"
 A139802,1,formula,,7,1 2,n^a(n-2)
 A139806,0,recurrence,proven,1 1 1 2,1 3 7 15,
 A139814,0,recurrence,proven,1 1 1 2,0 1 3 7,
 A139818,0,recurrence,proven,3 6 -8,0 1 1,
 A139820,0,series,,0 1 0 5000,,"(theta(-x,-x)/theta(x,x))^2"
-A139821,1,triangle,,rows 0 1 n 100000,,"if(k=1,F(n),if(k=n,n,T(n-1,k)+T(n-2,k)+T(n-1,k-1)-T(n-2,k-1)))"
+A139821,1,triangle,,rows 0 1 n 150000,,"if(k=1,F(n),if(k=n,n,T(n-1,k)+T(n-2,k)+T(n-1,k-1)-T(n-2,k-1)))"
 A139824,1,constant,,,,"sum(log(1+2/2^k)^k/factorial(k),0)"
 A139825,1,constant,,,,"sum(log(1+1/2^k)^k*3^k/factorial(k),0)"
+A139827,1,prime,,,,form all 1 2 2 17
+A139828,1,prime,,,,form all 1 6 6 7
+A139829,1,prime,,,,form all 1 4 4 11
+A139830,1,prime,,,,form all 1 7 6 7
+A139831,1,prime,,,,form all 1 2 2 23
+A139832,1,prime,,,,form all 1 7 4 7
+A139833,1,prime,,,,form all 1 2 2 29
+A139834,1,prime,,,,form all 1 6 6 11
+A139835,1,prime,,,,form all 1 2 2 43
+A139836,1,prime,,,,form all 1 10 10 11
+A139837,1,prime,,,,form all 1 4 4 23
+A139838,1,prime,,,,form all 1 8 8 13
+A139839,1,prime,,,,form all 1 2 2 47
+A139840,1,prime,,,,form all 1 6 6 17
+A139841,1,prime,,,,form all 1 2 0 51
+A139842,1,prime,,,,form all 1 3 0 34
+A139843,1,prime,,,,form all 1 6 0 17
+A139844,1,prime,,,,form all 1 2 2 53
+A139845,1,prime,,,,form all 1 3 0 35
+A139846,1,prime,,,,form all 1 5 0 21
+A139847,1,prime,,,,form all 1 6 6 19
+A139848,1,prime,,,,form all 1 7 0 15
+A139849,1,prime,,,,form all 1 10 10 13
+A139850,1,prime,,,,form all 1 11 8 11
+A139851,1,prime,,,,form all 1 4 4 29
+A139852,1,prime,,,,form all 1 7 0 16
+A139853,1,prime,,,,form all 1 11 6 11
+A139854,1,prime,,,,form all 1 3 0 40
+A139855,1,prime,,,,form all 1 4 4 31
+A139856,1,prime,,,,form all 1 5 0 24
+A139857,1,prime,,,,form all 1 8 0 15
+A139858,1,prime,,,,form all 1 8 8 17
+A139859,1,prime,,,,form all 1 11 2 11
+A139860,1,prime,,,,form all 1 12 12 13
+A139861,1,prime,,,,form all 1 2 0 65
+A139862,1,prime,,,,form all 1 5 0 26
+A139863,1,prime,,,,form all 1 10 0 13
+A139864,1,prime,,,,form all 1 2 2 67
+A139865,1,prime,,,,form all 1 7 0 19
+A139866,1,prime,,,,form all 1 13 12 13
+A139867,1,prime,,,,form all 1 2 2 83
+A139868,1,prime,,,,form all 1 3 0 55
+A139869,1,prime,,,,form all 1 5 0 33
+A139870,1,prime,,,,form all 1 6 6 29
+A139871,1,prime,,,,form all 1 10 10 19
+A139872,1,prime,,,,form all 1 11 0 15
+A139873,1,prime,,,,form all 1 13 4 13
+A139874,1,prime,,,,form all 1 3 0 56
+A139875,1,prime,,,,form all 1 4 4 43
+A139876,1,prime,,,,form all 1 7 0 24
+A139877,1,prime,,,,form all 1 8 0 21
+A139878,1,prime,,,,form all 1 8 8 23
+A139879,1,prime,,,,form all 1 12 12 17
+A139880,1,prime,,,,form all 1 13 2 13
+A139881,1,prime,,,,form all 1 2 2 89
+A139882,1,prime,,,,form all 1 3 0 59
+A139883,1,prime,,,,form all 1 6 6 31
+A139884,1,prime,,,,form all 1 2 0 95
+A139885,1,prime,,,,form all 1 5 0 38
+A139886,1,prime,,,,form all 1 10 0 19
+A139887,1,prime,,,,form all 1 2 0 105
+A139888,1,prime,,,,form all 1 3 0 70
+A139889,1,prime,,,,form all 1 5 0 42
+A139890,1,prime,,,,form all 1 6 0 35
+A139891,1,prime,,,,form all 1 7 0 30
+A139892,1,prime,,,,form all 1 10 0 21
+A139893,1,prime,,,,form all 1 14 0 15
+A139894,1,prime,,,,form all 1 4 4 59
+A139895,1,prime,,,,form all 1 8 0 29
+A139896,1,prime,,,,form all 1 8 8 31
+A139897,1,prime,,,,form all 1 3 0 80
+A139898,1,prime,,,,form all 1 4 4 61
+A139899,1,prime,,,,form all 1 5 0 48
+A139902,1,prime,,,,form all 1 16 16 19
+A139904,1,prime,,,,form all 1 2 2 127
+A139905,1,prime,,,,form all 1 11 0 23
+A139906,1,prime,,,,form all 1 17 12 17
+A139907,1,prime,,,,form all 1 2 2 137
+A139908,1,prime,,,,form all 1 3 0 91
+A139909,1,prime,,,,form all 1 6 6 47
+A139910,1,prime,,,,form all 1 7 0 39
+A139911,1,prime,,,,form all 1 13 0 21
+A139912,1,prime,,,,form all 1 14 14 23
+A139913,1,prime,,,,form all 1 17 8 17
+A139914,1,prime,,,,form all 1 4 4 71
+A139915,1,prime,,,,form all 1 5 0 56
+A139916,1,prime,,,,form all 1 7 0 40
+A139917,1,prime,,,,form all 1 8 0 35
+A139918,1,prime,,,,form all 1 8 8 37
+A139919,1,prime,,,,form all 1 17 6 17
+A139920,1,prime,,,,form all 1 19 18 19
+A139921,1,prime,,,,form all 1 3 0 104
+A139922,1,prime,,,,form all 1 4 4 79
+A139923,1,prime,,,,form all 1 8 0 39
+A139924,1,prime,,,,form all 1 8 8 41
+A139925,1,prime,,,,form all 1 12 12 29
+A139926,1,prime,,,,form all 1 13 0 24
+A139927,1,prime,,,,form all 1 19 14 19
+A139928,1,prime,,,,form all 1 2 0 165
+A139929,1,prime,,,,form all 1 3 0 110
+A139930,1,prime,,,,form all 1 5 0 66
+A139931,1,prime,,,,form all 1 6 0 55
+A139932,1,prime,,,,form all 1 10 0 33
+A139933,1,prime,,,,form all 1 11 0 30
+A139934,1,prime,,,,form all 1 15 0 22
+A139935,1,prime,,,,form all 1 2 2 173
+A139936,1,prime,,,,form all 1 3 0 115
+A139937,1,prime,,,,form all 1 5 0 69
+A139938,1,prime,,,,form all 1 6 6 59
+A139939,1,prime,,,,form all 1 10 10 37
+A139940,1,prime,,,,form all 1 15 0 23
+A139941,1,prime,,,,form all 1 19 8 19
+A139942,1,prime,,,,form all 1 2 2 179
+A139943,1,prime,,,,form all 1 3 0 119
+A139944,1,prime,,,,form all 1 6 6 61
+A139945,1,prime,,,,form all 1 7 0 51
+A139946,1,prime,,,,form all 1 14 14 29
+A139947,1,prime,,,,form all 1 17 0 21
+A139948,1,prime,,,,form all 1 19 4 19
+A139949,1,prime,,,,form all 1 2 2 193
+A139950,1,prime,,,,form all 1 5 0 77
+A139951,1,prime,,,,form all 1 7 0 55
+A139952,1,prime,,,,form all 1 10 10 41
+A139953,1,prime,,,,form all 1 11 0 35
+A139954,1,prime,,,,form all 1 14 14 31
+A139955,1,prime,,,,form all 1 22 22 23
+A139956,1,prime,,,,form all 1 3 0 136
+A139957,1,prime,,,,form all 1 4 4 103
+A139958,1,prime,,,,form all 1 8 0 51
+A139959,1,prime,,,,form all 1 8 8 53
+A139960,1,prime,,,,form all 1 12 12 37
+A139961,1,prime,,,,form all 1 17 0 24
+A139962,1,prime,,,,form all 1 23 22 23
+A139963,1,prime,,,,form all 1 2 0 231
+A139964,1,prime,,,,form all 1 3 0 154
+A139965,1,prime,,,,form all 1 6 0 77
+A139966,1,prime,,,,form all 1 7 0 66
+A139967,1,prime,,,,form all 1 11 0 42
+A139968,1,prime,,,,form all 1 14 0 33
+A139969,1,prime,,,,form all 1 21 0 22
+A139970,1,prime,,,,form all 1 4 4 131
+A139971,1,prime,,,,form all 1 5 0 104
+A139972,1,prime,,,,form all 1 8 0 65
+A139973,1,prime,,,,form all 1 8 8 67
+A139974,1,prime,,,,form all 1 13 0 40
+A139975,1,prime,,,,form all 1 20 20 31
+A139976,1,prime,,,,form all 1 23 6 23
+A139977,1,prime,,,,form all 1 4 4 191
+A139978,1,prime,,,,form all 1 5 0 152
+A139979,1,prime,,,,form all 1 8 0 95
+A139980,1,prime,,,,form all 1 8 8 97
+A139981,1,prime,,,,form all 1 19 0 40
+A139982,1,prime,,,,form all 1 20 20 43
+A139983,1,prime,,,,form all 1 29 18 29
+A139984,1,prime,,,,form all 1 3 0 280
+A139985,1,prime,,,,form all 1 4 4 211
+A139986,1,prime,,,,form all 1 5 0 168
+A139987,1,prime,,,,form all 1 7 0 120
+A139988,1,prime,,,,form all 1 8 0 105
+A139989,1,prime,,,,form all 1 8 8 107
+A139990,1,prime,,,,form all 1 12 12 73
+A139991,1,prime,,,,form all 1 15 0 56
+A139992,1,prime,,,,form all 1 20 20 47
+A139993,1,prime,,,,form all 1 21 0 40
+A139994,1,prime,,,,form all 1 24 0 35
+A139995,1,prime,,,,form all 1 24 24 41
+A139996,1,prime,,,,form all 1 28 28 37
+A139997,1,prime,,,,form all 1 29 2 29
+A139998,1,prime,,,,form all 1 31 22 31
+A139999,1,prime,,,,form all 1 3 0 440
