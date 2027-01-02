@@ -128,3 +128,16 @@ python scripts/primes.py path\to\oeisdata build\native\seqcalc build\native\chec
   - A087870 misses 855821 = 925^2 + 14^2 after n = 8437, and many later primes.
   - A144255 misses 1181709377 = 34376^2 + 1 = 27073 * 43649 after n = 8667, and 9 later ones.
   - A225625 and A225626 take floor(log(p)) as 16 from n = 3207 on, for p = 8816959 and others where log(p) is below 16.
+- **Primes with digit conditions via list expressions (P9.6.7): 1,404 new sequences (`kind = "list"`, 187.2 KB).**
+  `scripts/digit_lists.py` now also accepts `PS`, skipping any sequence that already has a `prime` row or a candidate from
+  `scripts/primes.py` so there is no overlap with `prime-forms` (P9.6.6). Of the remaining 16,270 `PS` entries, 3,830 have a
+  readable name or program, and 1,404 pass `check_native` against all published terms and b-files:
+  - **`scripts/prime_digits.py`** adds name rules for primes from merging `k` successive decimal digits of well-known constants
+    (`Pi`, `e`, `EulerGamma`, `sqrt(2)`, `sqrt(3)`, `GoldenRatio`, `Catalan`, `cos(1)`, `exp(2)`, `exp(Pi)`, `Zeta(2)`, `Pi^2`),
+    base-`b1` representations that are prime in base `b2`, base-`b` palindromic primes (filtering the native base-`b` palindrome
+    sequences `A006995`–`A029955` directly), palindromic primes by middle or internal digit (filtering `A002385`), emirps,
+    monotone-digit primes, equal-frequency two-digit primes, digit-mean and consecutive-digit-difference primes, digit-insertion
+    primes, and primes ending in or containing a given string.
+  - **`scripts/list_programs.py`** translates Mathematica and PARI programs for emirps, truncated/deletable primes, base-`b`
+    digit conditions, and other list-based prime searches that `prime_programs.py` cannot read.
+

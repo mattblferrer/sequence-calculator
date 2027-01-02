@@ -118,6 +118,29 @@ def test_stops():
     assert not gives_up("while(x->x>999,x->sum(digits(x,10)),n)")
 
 
+def test_prime_digits():
+    import prime_digits
+    for name, expected in [
+        ("Primes whose base-3 representation is also the base-10 representation of a prime.",
+         ["filter(p->isprime(value(digits(p,3),10)),map(k->A000040(k),from(1)))"]),
+        ("Primes that are palindromic in base 2 (but written here in base 10).",
+         ["filter(p->isprime(p),map(k->A006995(k),from(1)))",
+          "filter(p->let(x,digits(p,2),x=reverse(x)),map(k->A000040(k),from(1)))"]),
+        ("Palindromic primes with middle digit 4.",
+         ["filter(p->let(x,digits(p,10),and(len(x)%2=1,at(x,quo(len(x),2)+1)=4)),map(k->A002385(k),from(1)))"]),
+        ("Primes from merging of 4 successive digits in decimal expansion of Pi.",
+         ["filter(x->and(x>=1000,isprime(x)),map(i->value(map(j->A000796(i+j),range(0,3)),10),from(1)))",
+          "filter(x->isprime(x),map(i->value(map(j->A000796(i+j),range(0,3)),10),from(1)))"]),
+        ("Prime numbers ending in the prime number 13.",
+         ["filter(p->p%100=13,map(k->A000040(k),from(1)))"]),
+        ("Prime numbers containing the string 123.",
+         ["filter(p->matches(digits(p,10),[1,2,3])>0,map(k->A000040(k),from(1)))"]),
+        ("Primes with integer arithmetic mean of digits = 2 in base 10.",
+         ["filter(p->let(x,digits(p,10),sum(x)=2*len(x)),map(k->A000040(k),from(1)))"]),
+    ]:
+        assert [text for _, text in prime_digits.suggestions(name)] == expected, name
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
