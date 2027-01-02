@@ -224,4 +224,12 @@ python scripts/digit_lists.py path\to\oeisdata build\native\seqcalc build\native
     `Sqrt[2]`, `Log[2]` in base 10 and `Pi`, `E`, `Sqrt[2]` in base 2).
   - Additional `DF` sequences referencing `Axxxxxx` from other pending branches will be picked up automatically on the next full
     check.
+- **Concatenations and numbers made of given digits (P9.5.11): 4,373 sequences total in `kind = "list"` (493.7 KB, +66 new rows
+  on top of P9.5.10).** Of the 14,330 to do in `DF`, 8,138 now have a readable name, factual formula, or program:
+  - **`digit_names.py`** adds rules for 10-adic lifting of `k`-automorphic numbers ending in digit `d`, base-`b` lunar arithmetic
+    sums `0+1+...+n`, lucky-number digit concatenations (filtering `A000959`), concatenations of `k` consecutive primes, first `n`
+    digits of base-`b` juxtapositions converted to decimal, `k`-step Reverse-and-Add and prime-factor-concatenation sequences,
+    power-of-10-jumping searches for the next prime or square beginning with `a(n)`, and base-`b` palindrome digit sums for
+    `b >= 11`.
+
 
