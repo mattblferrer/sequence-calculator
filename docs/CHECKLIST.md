@@ -37,7 +37,6 @@ P1 to P8 are finished.
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
-  - [ ] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) — **Standard**
   - [ ] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) — **Standard**
   - [ ] **P9.5.12** `DF`: lexicographically earliest sequences and permutations about digits, and p-adic digits (900) — **Standard**
   - [ ] **P9.5.13** `DF`: cutoff — **Standard**

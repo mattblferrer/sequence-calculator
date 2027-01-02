@@ -27,6 +27,8 @@ def test_mathematica():
         ("a[n_] := Module[{s = 0, m = n}, While[m > 0, s = s + Mod[m, 7]; m = Floor[m/7]]; s]; Table[a[n], {n, 0, 60}]", 0,
          "at(while(x->at(x,2)>0,y->[at(y,1)+at(y,2)%7,quo(at(y,2),7)],[0,n]),1)"),
         ('Table[StringCount[IntegerString[n, 2], "11"], {n, 0, 60}]', 0, "apart(digits(n,2),[1,1])"),
+        ("Accumulate[Rest[RealDigits[Pi, 10, 120][[1]]]]", 1, "totals(drop(map(x->A000796(x),from(1)),1))"),
+        ("Mod[First[RealDigits[N[E, 100]]], 2]", 1, "A001113(n)%2"),
     ]:
         assert read(program, offset, "t")[0] == expected, program
 
@@ -67,9 +69,35 @@ def test_names():
          ["filter(k->all(x->abs(x)>=4,diff(digits(k,7))),from(0))", "filter(k->all(x->abs(x)>=4,diff(digits(k,7))),from(1))"]),
         ("a(n) = so - se, where so(se) = sum of odd(even) base-2 run lengths of n.", ["sum(map(x->if(x%2=1,x,-x),runlengths(digits(n,2))))"]),
         ("Sum of the digits of the n-th base 3 palindrome.", ["sum(digits(A014190(n),3))", "sum(digits(A014190(n+1),3))"]),
+        ("Base-4 representation of A014486.", ["value(digits(A014486(n),4),10)"]),
+        ("Sum of binary digits of A000045(n).", ["sum(digits(A000045(n),2))"]),
+        ("Number of digits of A077722(n) written in base 8.", ["len(digits(A077722(n),8))"]),
+        ("Run length of n-th run of digit 0 in A030548.",
+         ["map(x->len(x),filter(x->first(x)=0,runs(map(k->A030548(k),from(0)))))",
+          "map(x->len(x),filter(x->first(x)=0,runs(map(k->A030548(k),from(1)))))"]),
+        ("2-adic valuation of A000045.", ["valuation(A000045(n),2)"]),
+        ("Inverse permutation to A057889.", ["least(k->A057889(k)=n,0)", "least(k->A057889(k)=n,1)"]),
+        ("Sums of distinct powers of 9.", ["value(digits(n,2),9)"]),
         ("Number of primes below n with many digits.", []),
     ]:
         assert [text for _, text in digit_names.suggestions(name, 0, 0)] == expected, name
+    assert "value(digits(A036284(n),8),10)" in [text for _, text in digit_names.suggestions("Sequence A036284 written in octal.", 0, 0)]
+
+
+def test_formulas():
+    entry = (
+        "%N A004099 Sum of digits of Euler numbers.\n"
+        "%F A004099 a(n) = A007953(A000111(n)).\n"
+        "%F A004099 Conjecture: a(n) = A000120(A000045(n)).\n"
+    )
+    got = [text for _, text in digit_names.formula_suggestions(entry, 0)]
+    assert got[0] == "sum(digits(A000111(n),10))", got
+    assert "A007953(A000111(n))" in got, got
+    assert not any("A000045" in expr for expr in got), got
+
+    entry2 = "%N A999999 a(n) = 1 - A030190(n).\n%F A999999 a(n) = A033002(n)/5.\n%F A999999 a(n) = 2^A031140(n).\n"
+    got2 = [text for _, text in digit_names.formula_suggestions(entry2, 0)]
+    assert "1-A030190(n)" in got2 and "A033002(n)/5" in got2 and "2^A031140(n)" in got2, got2
 
 
 def test_stops():
