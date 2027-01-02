@@ -15,6 +15,7 @@
 //     A001300,0,partition,,1000000,,"parts=1,5,10,25,50"
 //     A005566,0,walk,,1000,,"steps=1,0 -1,0 0,1 0,-1;region=x>=0 y>=0"
 //     A297815,1,grid,,210,,"rows=n;columns=n;values=0..1;first=least;each=count(king:y=x) in 1,2"
+//     A102677,0,list,,1000000,,"count(x->x>6,digits(n,10))"
 //     A002373,3,value,,,,least prime k >= 3; prime 2*n-k
 //
 // Which columns are used depends on the kind. A multiplicative function has the status derived if its formula isn't in the
@@ -66,6 +67,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         else if (kind == "fraction") sequence = read_continued_fraction(row);
         else if (kind == "automaton") sequence = read_automaton(row);
         else if (kind == "digit") sequence = read_digit_function(row);
+        else if (kind == "list") sequence = read_digit_list(row, find);
         else if (kind == "transform") sequence = read_transform(row, find);
         else if (kind == "prime") sequence = read_prime_search(row, find);
         else if (kind == "number") sequence = read_number_search(row);
@@ -80,7 +82,7 @@ NativeSequence read_table_row(const string &line, const FindSequence &find) {
         sequence.offset = row.offset;
         // not if it is our own algorithm, or a formula that we derived, because the OEIS has none
         if (kind == "automaton" || kind == "digit" || kind == "prime" || kind == "number" || kind == "partition" ||
-            kind == "value" || kind == "walk" || kind == "grid" || kind == "word")
+            kind == "value" || kind == "walk" || kind == "grid" || kind == "word" || kind == "list")
             sequence.from_oeis = false;
         else if (kind != "transform") sequence.from_oeis = row.status != "derived";  // read_transform sets it itself
         return sequence;

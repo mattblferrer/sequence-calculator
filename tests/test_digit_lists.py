@@ -1,0 +1,97 @@
+"""Tests scripts/list_programs.py and scripts/digit_names.py, which turn programs and names of OEIS entries into expressions."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+
+import digit_names  # noqa: E402
+from digit_lists import gives_up, stops  # noqa: E402
+import list_programs  # noqa: E402
+
+
+def read(program, offset=0, language="o"):
+    """The expressions for an entry with one program, which starts with 0 or 1, like its offset"""
+    lines = "".join(f"%{language} A999999 {line}\n" for line in program.split("\n"))
+    entry = f"%I A999999\n%S A999999 {offset},1,2\n%N A999999 A test.\n{lines}%O A999999 {offset},3\n"
+    return [text for _, text in list_programs.suggestions(entry, offset, offset)]
+
+
+def test_mathematica():
+    for program, offset, expected in [
+        ("Table[Count[IntegerDigits[n], _?(# > 4 &)], {n, 0, 120}]", 0, "count(x->x>4,digits(n,10))"),
+        ("Select[Range[300], Length[Union[Length /@ Split[IntegerDigits[#, 2]]]] == 1 &]", 1,
+         "filter(x->len(unique(map(y->len(y),runs(digits(x,2)))))=1,from(1))"),
+        ("f[n_] := FromDigits[Reverse[IntegerDigits[n, 3]], 3]; Array[f, 80, 0]", 0, "value(reverse(digits(n,3)),3)"),
+        ("NestList[# + Total[IntegerDigits[#]] &, 1, 50]", 1, "iterate(x->x+sum(digits(x,10)),1)"),
+        ("a[n_] := Module[{s = 0, m = n}, While[m > 0, s = s + Mod[m, 7]; m = Floor[m/7]]; s]; Table[a[n], {n, 0, 60}]", 0,
+         "at(while(x->at(x,2)>0,y->[at(y,1)+at(y,2)%7,quo(at(y,2),7)],[0,n]),1)"),
+        ('Table[StringCount[IntegerString[n, 2], "11"], {n, 0, 60}]', 0, "apart(digits(n,2),[1,1])"),
+    ]:
+        assert read(program, offset, "t")[0] == expected, program
+
+
+def test_pari():
+    for program, offset, expected in [
+        ("(PARI) a(n) = vecsum(digits(n, 5));", 0, "sum(bits(n,5))"),
+        ("(PARI) isok(k) = #Set(digits(k, 3)) == 1;", 1, "filter(x->len(unique(bits(x,3)))=1,from(1))"),
+        ("(PARI) a(n) = my(d=digits(n), s=0); for(i=1, #d, if(d[i]%2, s+=d[i])); s;", 0,
+         "let(x,bits(n,10),fold((y,z)->if(at(x,z)%2,y+at(x,z),y),0,range(1,len(x))))"),
+        ("(PARI) a(n) = {my(c=0); while(n>9, n=vecprod(digits(n)); c++); c}", 0,
+         "at(while(x->at(x,1)>9,y->[product(bits(at(y,1),10)),at(y,2)+1],[n,0]),2)"),
+        ("(PARI) for(n=0,99,d=digits(n);p=prod(i=1,#d,d[i]);if(p>5,print1(n,\", \")))", 0, None),
+        ("(PARI) a(n) = if(n%2, 1, n%3, 2, 5);", 0, "if(n%2,1,if(n%3,2,5))"),
+        ("(PARI) A003415(n) = my(f=factor(n)); n*sum(i=1, #f~, f[i, 2]/f[i, 1]);", 1,
+         "let(x,factors(n),sum(map(y->n*at(at(x,y),2)/at(at(x,y),1),range(1,len(x)))))"),
+        ("(PARI) memo = Map();\na(n) = if(n<2,n,my(v); if(mapisdefined(memo,n,&v), v, v = a(n-1)+hammingweight(n); mapput(memo,n,v); (v)));", 0,
+         "if(n<2,n,a(n-1)+sum(bits(n,2)))"),
+        # the last function is the one for the sequence
+        ("(PARI) b(n) = sumdigits(n);\na(n) = b(n)^2;", 0, "sum(bits(n,10))^2"),
+    ]:
+        found = read(program, offset)
+        assert found if expected is None else found[0] == expected, (program, found)
+
+
+def test_unreadable():
+    for program in ('(PARI) a(n) = system("ls");', "(PARI) a(n) = unknown(n);", "(PARI) a(n) = while(n", "(Python) def a(n): return n"):
+        assert read(program) == [], program
+
+
+def test_names():
+    for name, expected in [
+        ("Number of digits >= 7 in decimal representation of n.", ["count(x->x>=7,digits(n,10))"]),
+        ("Number of i such that d(i) >= d(i-1), where Sum_{i=0..m} d(i)*2^i is the base-2 representation of n.",
+         ["count(x->x<=0,diff(digits(n,2)))"]),
+        ("a(n)=Sum{d(i)*3^i: i=0,1,...,m}, where Sum{d(i)*5^i: i=0,1,...,m} is the base 5 representation of n.", ["value(digits(n,5),3)"]),
+        ("If d,e are consecutive digits of n in base 7, then |d-e|>=4.",
+         ["filter(k->all(x->abs(x)>=4,diff(digits(k,7))),from(0))", "filter(k->all(x->abs(x)>=4,diff(digits(k,7))),from(1))"]),
+        ("a(n) = so - se, where so(se) = sum of odd(even) base-2 run lengths of n.", ["sum(map(x->if(x%2=1,x,-x),runlengths(digits(n,2))))"]),
+        ("Sum of the digits of the n-th base 3 palindrome.", ["sum(digits(A014190(n),3))", "sum(digits(A014190(n+1),3))"]),
+        ("Number of primes below n with many digits.", []),
+    ]:
+        assert [text for _, text in digit_names.suggestions(name, 0, 0)] == expected, name
+
+
+def test_stops():
+    """A program that only looks up to a fixed number can't be used further than the published terms"""
+    for text, expected in [
+        ("len(filter(x->sum(digits(2^x,10))=n,range(1,1000)))", True),
+        ("len(range(1,10^6))", True),
+        ("value(fixeddigits(n,2,8),2)", True),
+        ("value(take(range(1,90),n),10)", True),
+        ("count(x->x>4,digits(n,10))", False),
+        ("sum(map(x->count(x,digits(n,13)),range(0,12)))", False),  # all digits of base 13
+        ("sum(range(0,n))", False),
+        ("nest(x->x+1,n,2)", False),
+        ("take(digits(n,2),-20)", False),
+    ]:
+        assert stops(text) == expected, text
+    assert gives_up("at(while(x->and(at(x,1)<>1,at(x,2)<1000),y->[at(y,1)/2,at(y,2)+1],[n,0]),1)")
+    assert not gives_up("while(x->x>999,x->sum(digits(x,10)),n)")
+
+
+if __name__ == "__main__":
+    for name, test in list(globals().items()):
+        if name.startswith("test_"):
+            test()
+    print("all passed")

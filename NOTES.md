@@ -236,6 +236,7 @@ P11.27 ran on the same sample, and every term still matched.
   This is done in another way, see "Bernoulli numbers".
 - **Power series** (P11.29): about 32% of their time is in loops that take one number at a time, 28% in those with SIMD, and
   9% in memory allocations. So this can save a third at most, and it is the largest change of the six.
+  This is done, see "Power series modulo several primes at a time".
 - **`BigInt`** isn't a bottleneck anymore: from 180 to 495,000 digits, `/` takes 2.3 to 6.5 times as long as `*`.
 
 Where to make each of these changes, and what it must keep:
@@ -244,7 +245,6 @@ Where to make each of these changes, and what it must keep:
   take more than a second for 0..1000.
 - **P11.27:** remember the primes of each residue class, and the terms of other sequences, from one prime to the next, in
   `src/native/multiplicative_formulas.cpp`.
-- **P11.29:** the loops are in `src/native/generating_functions.cpp` and `src/native/modular_series.cpp`.
 
 ## What takes the time of the full check
 
@@ -352,6 +352,52 @@ P11.23 uses SIMD for the loops of `modular_series.cpp` that still took one numbe
 - **What is left:** the transforms, 57% of the time of `reverse`. It and `compose` multiply by the same series again and
   again, and transform it each time. Keeping that transform would save up to a third of them. Powers of a series with few
   terms (`power`) still take one number at a time, and are about 6% of the time of the 320 power series.
+
+## Power series modulo several primes at a time
+
+P11.29 calculates power series modulo four or eight primes at once. A number is then a `Several<4>` or `Several<8>`
+(`src/num/several_primes.hpp`), with one residue for each prime. So SIMD also helps in loops where each number depends on
+the one before it: a long division by a polynomial is 4 to 9 times as fast, and the more terms it has, the more.
+
+- **The algorithms are the same.** Those in `modular_series.cpp`, `online_series.cpp` and `generating_functions.cpp` are
+  templates for a `Field`, with one prime, or a `SeveralField`. Both have functions for the loops over lists. WebAssembly
+  only has four primes at a time, because its SIMD has four numbers.
+- **Transforms gain little,** because SIMD was fast there for one prime too: eight primes take as long as 5 to 7 single
+  ones, and four as long as eight. A recurrence with eight primes takes as long as 1.5 to 3 single ones.
+- **How many primes to use** is a guess, because how many are needed only shows at the end. Every number needs at least
+  four. So short series start with four at once, and those with more than 1,100 coefficients with four single ones. Then
+  the share of numbers that are complete says about how many primes are left: eight are used at once if that is at least
+  three, and otherwise one after the other. That was the best of about 100 rules for 643 sequences. A rule that also
+  looked at the share of the transforms was only 1% better. Groups always start at the same primes, so that their tables
+  can be used again. In WebAssembly, transforms with four primes take as long as 4 to 5 single ones, so they are never
+  better. There, the first prime is alone, and then four are used at once if less than 70% of its work was for transforms.
+- **The primes, the terms and the counted work are the same as with one prime at a time,** because `limits.work()` must
+  not depend on the computer. So the work of eight primes counts for one, and again for each of the others that is used.
+  What only the first prime needs, the terms of other sequences, counts once (`Remainders::shared_work`). There is one
+  exception that doesn't matter: a coefficient that is 0 modulo only one of the primes, by chance, can change which method
+  is used there, by a few ticks.
+- **Square roots** only exist modulo half of the primes. Now the first prime that is refused says which root it was, and
+  later primes are tested for that before the calculation. What a refused prime took doesn't count as work anymore.
+  Otherwise, it would depend on how many were used at once. So the counted work is less for sequences with roots, such as
+  A116637.
+- **Dividing by a number that is 0 modulo only some of the primes** isn't possible for all at once. Then these primes are
+  used one by one.
+- **Memory:** the lists are up to eight times as long, and getting them from the system took half of the time. So each
+  thread keeps up to 32 MB for the next lists (`ReusedMemory`). Series above 131,072 coefficients only use single primes.
+- **Measured** on 2027-01-01, on 4 cores with AVX2, and in WebAssembly with Node.js, at the last n of the b-files, on random
+  samples of power series. All terms are the same. In WebAssembly, "before" is the new code with single primes only.
+
+  | Sample | Before | After | The typical one |
+  |---|---|---|---|
+  | 653 that took below 0.25 s | 16.7 s | 11.5 s | 32% less time |
+  | 25 slower ones | 12.5 s | 7.5 s | 32% less |
+  | 160 of the 653, WebAssembly | 6.7 s | 5.9 s | 14% less |
+
+  The best 5% of the 653 take less than a third. But 31 take more than 1.2 times as long, such as A047641 (56 instead of 31
+  ms): powers of theta series and quotients of eta functions. There, almost everything is transforms, and five primes are
+  enough, which the first four don't show.
+- **What is left:** generating functions with their own C++ function (`maker`), and series in two variables still use one
+  prime at a time.
 
 ## Equations, one coefficient after the other
 

@@ -1,6 +1,6 @@
 #pragma once
 
-// The SIMD instructions that ntt_simd.hpp needs, for WebAssembly (SIMD128): four numbers at a time
+// The SIMD instructions that ntt_simd.hpp and several_primes.hpp need, for WebAssembly (SIMD128): four numbers at a time
 
 #include <wasm_simd128.h>
 
@@ -50,6 +50,16 @@ struct Lanes {
         wasm_v128_store(to, sums.first);
         wasm_v128_store(to + 2, sums.last);
     }
+
+    // (s + q p) / 2^32 for each sum s, with the q for which that is whole (Montgomery reduction). For s below 2^63 and p
+    // below 2^30, that is at most s / 2^32 + p.
+    static Numbers reduce(const Sums &sums, Numbers p, Numbers minus_inverse) {
+        const Numbers lower = wasm_i32x4_shuffle(sums.first, sums.last, 0, 2, 4, 6);
+        Sums all = sums;
+        add_products(all, wasm_i32x4_mul(lower, minus_inverse), p);
+        return wasm_i32x4_shuffle(all.first, all.last, 1, 3, 5, 7);
+    }
+    static bool all_zero(Numbers x) { return !wasm_v128_any_true(x); }
 
     // Of the eight numbers in x and y, the first K go to x, the next K to y, the next K to x, and so on.
     template <size_t K>

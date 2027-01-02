@@ -14,25 +14,37 @@
 
 struct NotOnline {};  // this can't be calculated one coefficient after the other, or not in this way
 
-struct Linear {  // value + slope * e
-    Residue value = 0, slope = 0;
+template <class F>
+struct LinearOf {  // value + slope * e
+    typename F::Number value = 0, slope = 0;
 };
 
 // The coefficients so far. Those with a slope are the last ones, because e is known before many more are needed.
-struct Coefficients {
-    Series value;
-    vector<pair<size_t, Residue>> slopes;  // of the coefficients where it isn't 0
+template <class F>
+struct CoefficientsOf {
+    SeriesOf<F> value;
+    vector<pair<size_t, typename F::Number>> slopes;  // of the coefficients where it isn't 0
 
     size_t size() const { return value.size(); }
-    Linear at(size_t n) const;
+    LinearOf<F> at(size_t n) const {
+        LinearOf<F> result{value[n]};
+        for (const auto &[at, slope] : slopes)
+            if (at == n) result.slope = slope;
+        return result;
+    }
 };
 
-class OnlineSeries;
+template <class F>
+class OnlineSeriesOf;
 
 // One of the series. Which other series it is made of depends on the kind, see online_series.cpp.
+template <class F>
 class OnlinePart {
 public:
-    explicit OnlinePart(OnlineSeries &all): all(all) {}
+    using Linear = LinearOf<F>;
+    using Coefficients = CoefficientsOf<F>;
+
+    explicit OnlinePart(OnlineSeriesOf<F> &all): all(all) {}
     virtual ~OnlinePart() = default;
     OnlinePart(const OnlinePart &) = delete;
     OnlinePart &operator=(const OnlinePart &) = delete;
@@ -56,19 +68,22 @@ protected:
     void push(Linear next) { push(known, next); }
     void push(Coefficients &to, Linear next);
 
-    OnlineSeries &all;
+    OnlineSeriesOf<F> &all;
 };
 
 // All series of an equation, with the unknown A and what is known about it
-class OnlineSeries {
+template <class F>
+class OnlineSeriesOf {
 public:
-    using Part = OnlinePart *;
+    using Part = OnlinePart<F> *;
+    using Residue = typename F::Number;
+    using Series = SeriesOf<F>;
 
-    OnlineSeries(const Field &f, const Series &start);
-    OnlineSeries(const OnlineSeries &) = delete;
-    OnlineSeries &operator=(const OnlineSeries &) = delete;
+    OnlineSeriesOf(const F &f, const Series &start);
+    OnlineSeriesOf(const OnlineSeriesOf &) = delete;
+    OnlineSeriesOf &operator=(const OnlineSeriesOf &) = delete;
 
-    const Field &f;
+    const F &f;
     Part unknown = nullptr;
     size_t known() const { return unknown->known.size() - has_variable; }  // coefficients of A
     void set_next(Residue value);  // what e is. After that, e is the coefficient after it
@@ -99,13 +114,14 @@ public:
     Part sum_of(function<ll(ll)> lowest, function<Part(ll)> term);
 
 private:
-    friend class OnlinePart;
+    friend class OnlinePart<F>;
     struct Unknown;
 
     template <class Kind, class... Arguments>
     Part make(Arguments &&...arguments);
 
     bool has_variable = false;
-    vector<unique_ptr<OnlinePart>> parts, temporary_parts;
-    vector<Coefficients *> with_slopes;
+    vector<unique_ptr<OnlinePart<F>>> parts, temporary_parts;
+    vector<CoefficientsOf<F> *> with_slopes;
 };
+using OnlineSeries = OnlineSeriesOf<Field>;

@@ -1,5 +1,5 @@
 # C++ tests: each is a program that exits with 0 if everything passed.
-foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table prime_tools prime_proofs column_formulas value_table engine)
+foreach(name num native multiplicative multiplicative_formulas automaton_table digit_table digit_lists prime_tools prime_proofs column_formulas value_table engine)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} engine)
   if(EMSCRIPTEN)  # the same tests in WebAssembly, run by the Node.js that comes with Emscripten
@@ -64,6 +64,15 @@ if(EMSCRIPTEN)
 endif()
 foreach(part RANGE 11)
   add_test(NAME series_${part} COMMAND test_series ${part})
+endforeach()
+
+add_executable(test_several_primes test_several_primes.cpp)  # also in parts
+target_link_libraries(test_several_primes engine)
+if(EMSCRIPTEN)
+  target_link_options(test_several_primes PRIVATE -sEXIT_RUNTIME)
+endif()
+foreach(part RANGE 5)  # the last two don't exist in WebAssembly
+  add_test(NAME several_primes_${part} COMMAND test_several_primes ${part})
 endforeach()
 
 if(NOT EMSCRIPTEN)
@@ -135,6 +144,7 @@ add_test(NAME read_continued_fractions COMMAND Python3::Interpreter
 
 add_test(NAME automata_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_automata.py)
 add_test(NAME digits_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digits.py)
+add_test(NAME digit_lists_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_digit_lists.py)
 add_test(NAME primes_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_primes.py $<TARGET_FILE:fit_search>)
 add_test(NAME number_searches_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_number_searches.py $<TARGET_FILE:fit_search>)
 add_test(NAME values_script COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_values.py)

@@ -37,7 +37,6 @@ P1 to P8 are finished.
 For each family: write the function, do **one batch**, stop at a gate, then do the rest. Families that work from a table alone come first, because they cover the most for the least work.
 
 - [ ] **P9.5** Divisors and factors (FF), then digit functions (DF)
-  - [ ] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) — **Standard**
   - [ ] **P9.5.10** `DF`: digit functions of the terms of other sequences (4,100) — **Standard**
   - [ ] **P9.5.11** `DF`: concatenations, and numbers made of given digits (2,700) — **Standard**
   - [ ] **P9.5.12** `DF`: lexicographically earliest sequences and permutations about digits, and p-adic digits (900) — **Standard**
@@ -148,7 +147,6 @@ and "What takes the time of the full check".
 
 - [ ] **P11.3** Copy the new NTT to the competitive programming library, and submit it to Yosupo — **Standard**
 - [ ] **P11.14** Time all native sequences again for the ledger, after P11.31 — **Light**
-- [ ] **P11.29** Power series: 8 primes at once with AVX2, and 4 with SIMD128 — **Deep**
 - [ ] **P11.31** Time new sequences for the ledger on all cores — **Light**
 - [ ] **P11.32** `fetch_bfiles.py`: only read b-files again that changed — **Light**
 - [ ] **P11.34** Save the rows of the merged steps of `FF`, `PS` and `TR`, and then of `TF` — **Light**
