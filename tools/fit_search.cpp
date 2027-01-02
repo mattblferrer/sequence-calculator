@@ -5,6 +5,9 @@
 //
 // KIND is prime or number, for the language of src/native/prime_table.cpp or number_table.cpp.
 //
+// KIND can also be list, for the language of digit_lists.cpp. Then a search is "1 2 3|expression", with the first terms before
+// the expression, and the largest n is always there. For scripts/digit_lists.py.
+//
 // Other sequences that a search needs, such as "terms A002113", can be in DIR/tables. Each line is about one sequence, with
 // tabs in between: its A-number, the offset, the terms with spaces in between, and one or more searches. The first
 // one that gives all terms is taken.
@@ -33,6 +36,8 @@ static constexpr double WORK_TO_MEASURE = 1e8;  // above this, the work for a la
 static constexpr double MOST_MEASURED = 5e8;    // the next n takes more only if the work grows very fast, so it ends there
 static constexpr double SPARE_WORK = 1.2;       // the estimate is multiplied by this
 static constexpr size_t FIRST_TERMS = 12;       // enough to tell quickly that most wrong searches are wrong
+static constexpr double PART_FOR_LISTS = 0.3;    // of the work to measure, because there are thousands of these
+static constexpr double WORK_FOR_ONE = 1e6;     // a term of a function that is quick for every n
 static constexpr ll LARGEST_LIST = 1000000;     // a list of more terms isn't measured
 
 struct Sequence {
@@ -96,8 +101,8 @@ static double work_for(const NativeSequence &search, ll count, double most_work)
 }
 
 // How many terms are practical: all that the search may give, or a number such as 20, 30, 50, 70, 100, 150, but at least
-// the known ones. Below 20, it can be any. The work is measured for a few terms, and for more, it is taken to grow like a power of their number.
-static ll practical_count(const NativeSequence &search, ll known, ll most) {
+// the known ones. part: how much of the usual work the measurements may take. Below 20, it can be any. The work is measured for a few terms, and for more, it is taken to grow like a power of their number.
+static ll practical_count(const NativeSequence &search, ll known, ll most, double part = 1) {
     ll good = min(known, most);
     double work = 0;
     vector<pair<ll, double>> measured;  // the number of terms and the work for them
@@ -113,10 +118,10 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
             for (ll digits : {10, 15, 20, 30, 50, 70})
                 if (digits * power > count) return min(most, digits * power);
     };
-    while (good < most && work < WORK_TO_MEASURE && good < LARGEST_LIST) {
+    while (good < most && work < part * WORK_TO_MEASURE && good < LARGEST_LIST) {
         const ll next = next_step(good);
         try {
-            const double latest = work_for(search, next, MOST_MEASURED);
+            const double latest = work_for(search, next, part * MOST_MEASURED);
             measured.push_back({good, work});
             work = latest, good = next;
         }
@@ -126,7 +131,7 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
             for (ll bad = next; bad - good > 1;) {
                 const ll middle = good + (bad - good) / 2;
                 try {
-                    work_for(search, middle, MOST_MEASURED);
+                    work_for(search, middle, part * MOST_MEASURED);
                     good = middle;
                 }
                 catch (const EvalError &) {
@@ -152,6 +157,44 @@ static ll practical_count(const NativeSequence &search, ll known, ll most) {
     return good;
 }
 
+// The same for a function of n in the language of digit_lists.cpp, which may be practical for any n of some length
+static ll practical_n(const NativeSequence &search, ll known) {
+    for (const ll limit : {1000000000000000LL, 1000000000000LL, 1000000000LL}) {
+        try {
+            // Numbers of several kinds, because the work can depend on the digits and on the factors
+            for (const ll n : {limit, limit - 1, limit / 7 * 6 + 1, limit / 9 * 8 + 5, limit / 11 * 10, limit / 2 + 3, limit / 3}) {
+                limited(WORK_FOR_ONE, [&](Limits &limits) { return search.compute(n, limits); });
+            }
+            return limit;
+        }
+        catch (const EvalError &) {
+        }
+    }
+    const ll count = practical_count(search, known, LARGEST_LIST, PART_FOR_LISTS);
+    return search.offset + count - 1;
+}
+
+// part: how much of the usual work it may take. It is less if others for this sequence were too slow already
+static string try_list(const Engine &engine, const Sequence &sequence, const string &text, double part) {
+    const size_t bar = text.find('|');
+    const ll last = sequence.offset + (ll)sequence.terms.size() - 1;
+    const auto read = [&](ll largest) {
+        const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + ",list,," + to_string(largest) + "," + text.substr(0, bar) + ",\"" + text.substr(bar + 1) + "\"";
+        return read_table_row(row, [&](int id) { return engine.sequence(id); });
+    };
+    const NativeSequence search = read(1000000000000000);
+    for (int source : search.sources) {
+        if (!engine.sequence(source)) throw runtime_error("needs " + a_number(source));
+        for (const NativeSequence *needed : engine.calculated_from(source))
+            if (needed->id == sequence.id) throw runtime_error("needs itself");
+    }
+    const ll count = (ll)sequence.terms.size();
+    check_first(search, sequence.terms, min(sequence.terms.size(), FIRST_TERMS), part * WORK_FOR_FIRST_TERMS / 50);
+    check_first(search, sequence.terms, sequence.terms.size(), part * WORK_FOR_KNOWN_TERMS / 10);
+    const ll largest = search.slow_alone ? sequence.offset + practical_count(search, count, LARGEST_LIST, PART_FOR_LISTS) - 1 : practical_n(search, count);
+    return "fits\t\t" + to_string(max(last, largest)) + "\t" + text;
+}
+
 static string try_search(const Engine &engine, const string &kind, const Sequence &sequence, const string &text, const string &status) {
     const string row = a_number(sequence.id) + "," + to_string(sequence.offset) + "," + kind + "," + status + ",,,\"" + text + "\"";
     const NativeSequence search = read_table_row(row, [&](int id) { return engine.sequence(id); });
@@ -174,10 +217,12 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
     string reasons;
     vector<string> too_slow;  // the conditions of searches that took too much work, without where they start
     for (const string &text : sequence.searches) {
-        const string conditions = text.substr(min(text.size(), text.find(';')));
+        // For a list, that is all before ,from(1))
+        const string conditions = kind == "list" ? text.substr(0, text.rfind(",from(")) : text.substr(min(text.size(), text.find(';')));
         if (!conditions.empty() && find(too_slow.begin(), too_slow.end(), conditions) != too_slow.end()) continue;
         for (const string status : {"", "unproven"}) {
             try {
+                if (kind == "list") return try_list(engine, sequence, text, 1.0 / (1 + 2 * (double)too_slow.size()));
                 return try_search(engine, kind, sequence, text, status);
             }
             catch (const TooManyProofs &) {
@@ -200,8 +245,8 @@ static string answer_for(const Engine &engine, const string &kind, const Sequenc
 
 int main(int argc, char **argv) {
     const string kind = argc == 3 ? argv[2] : "";
-    if (kind != "prime" && kind != "number") {
-        cerr << "usage: fit_search DIR prime|number < suggestions\n";
+    if (kind != "prime" && kind != "number" && kind != "list") {
+        cerr << "usage: fit_search DIR prime|number|list < suggestions\n";
         return 2;
     }
     ios::sync_with_stdio(false);

@@ -80,6 +80,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.5.6** `FF`: totients, multiplicative orders, gcds and lcms (1,500) (#86)
   - [x] **P9.5.7** `FF`: Dirichlet convolutions, restricted growth transforms and formulas with terms of other sequences (4,300) (#102)
   - [x] **P9.5.8** `FF`: the last groups that share an algorithm, then the cutoff (#106)
+  - [x] **P9.5.9** `DF`: counts of digits and of patterns in the expansion of n in a base (4,700) (#125)
 - **P9.6** Primes with a property (PS), then numbers with a property (NS)
   - [x] **P9.6.1** `PS-1`: prime-search engine/table format and batch 1 (**Gate**) (#64)
   - [x] **P9.6.2** `PS`: `primes.py` over the whole family, for the names that it can already read (5,100) (#77)
