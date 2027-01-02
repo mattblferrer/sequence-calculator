@@ -305,6 +305,14 @@ P11.30 is done, see D42. `finish.py` saves the rows that the steps of a branch c
   `finish.py`, it only runs once, so name these files together. TF needs the rows of FF, PS and TR, so save those first or
   name all of them at once.
 
+### The work of perfect powers
+
+**`perfect_power` doesn't count its work (P11.37).** In the full check after #117, `transforms.py ... TF` waited more than
+an hour for one sequence. A stack trace showed `fit_formula` in `find_largest`, for a formula with a sum that needs
+A001597. Each term lists the perfect powers again in `perfect_power` (`src/native/number_searches.cpp`), and
+`nth_by_count` doesn't charge `Limits` for that, so the limit on the work stops the search much too late. It did finish.
+Which sequence it was isn't known.
+
 ## Power series modulo primes
 
 P11.17 changed what `modular_series.cpp` does around the series themselves: the tables for each prime, and the whole

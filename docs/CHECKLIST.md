@@ -150,6 +150,7 @@ and "What takes the time of the full check".
 - [ ] **P11.34** Save the rows of the merged steps of `FF`, `PS` and `TR`, and then of `TF` — **Light**
 - [ ] **P11.35** Save the rows of the merged steps of `NS` — **Light**
 - [ ] **P11.36** Save the rows of the other merged steps: `PT`, `PW`, `WL` and `VS` — **Light**
+- [ ] **P11.37** `perfect_power`: count its work, so that the search for the largest n stops in time — **Standard**
 
 ## Later
 
