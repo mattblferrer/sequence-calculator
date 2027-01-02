@@ -43,6 +43,8 @@
 //   matches(L,M), apart(L,M)            how often M is a block of L, and how often if they can't overlap
 //   without(L,M), common(L,M)           sorted, each element once
 //   rotate(L,m), transpose(L), permutations(L), subsets(L), tuples(L,m), repeat(x,m), put(L,i,x)
+//   padicroot(b,k,p,q,d0), padicpower(b,k,d0)  b-adic digits of q*x^k = p or x^k = x via quadratic Hensel lifting
+//   lex(c,x,L)                          lexicographically earliest distinct integers >= x starting with L; c([m,p,pp,i])
 //
 // The digits of a number are the usual list here, so this is for the family DF. scripts/digit_lists.py makes the rows.
 
@@ -50,6 +52,7 @@
 #include <cmath>
 #include <map>
 #include <sstream>
+#include <unordered_set>
 
 #include "native/formula_memory.hpp"
 #include "native/tools.hpp"
@@ -132,6 +135,53 @@ int compare(const Value &x, const Value &y) {
 bool operator<(const Value &x, const Value &y) { return compare(x, y) < 0; }
 bool operator==(const Value &x, const Value &y) { return compare(x, y) == 0; }
 
+BigInt big_mod_pos(const BigInt &a, const BigInt &m) {
+    BigInt r = a % m;
+    return r.sign < 0 ? r + m : r;
+}
+
+BigInt big_pow_mod(BigInt base, ll exp, const BigInt &mod, Limits &limits) {
+    base = big_mod_pos(base, mod);
+    BigInt result(1);
+    for (; exp > 0; exp >>= 1) {
+        if (exp & 1) result = big_mod_pos(big_mul(result, base, limits), mod);
+        if (exp > 1) base = big_mod_pos(big_mul(base, base, limits), mod);
+    }
+    return result;
+}
+
+ll mod_inv_small(ll a, ll m) {
+    a = ((a % m) + m) % m;
+    ll t = 0, new_t = 1, r = m, new_r = a;
+    while (new_r != 0) {
+        ll q = r / new_r;
+        ll tmp = t - q * new_t; t = new_t; new_t = tmp;
+        tmp = r - q * new_r; r = new_r; new_r = tmp;
+    }
+    if (r != 1) return -1;
+    return t < 0 ? t + m : t;
+}
+
+void extract_base_digits(const BigInt &v, ll b, size_t count, vector<ll> &out, Limits &limits) {
+    if (count <= 32) {
+        BigInt cur = v, base(b), q, r;
+        for (size_t i = 0; i < count; i++) {
+            limits.tick(10 + (ll)cur.a.size());
+            BigInt::divmod(cur, base, q, r);
+            out.push_back(r.to_ll());
+            cur = std::move(q);
+        }
+        return;
+    }
+    size_t half = count / 2;
+    BigInt split = big_pow(BigInt(b), (ll)half, limits);
+    limits.tick(20 + (ll)v.a.size());
+    BigInt hi, lo;
+    BigInt::divmod(v, split, hi, lo);
+    extract_base_digits(lo, b, half, out, limits);
+    extract_base_digits(hi, b, count - half, out, limits);
+}
+
 // ---- the expression as a tree ----
 
 enum class Op {
@@ -141,7 +191,7 @@ enum class Op {
     Digits, Bits, FixedDigits, NegaDigits, MixedDigits, Balanced, Zeckendorf, ValueOf,
     Len, Sum, Product, Max, Min, Range, From, Map, Filter, Take, Drop, Join, Flat, Diff, Totals, Distinct, Iterate, Nest, While, Fold, Folds,
     Least, At, First, Last, Count, All, Any, Has, Places, Reverse, Sort, Unique, Runs, RunLengths, Tally, Parts, Blocks, Matches, Apart,
-    Without, Common, Rotate, Transpose, Permutations, Subsets, Tuples, Repeat, Put
+    Without, Common, Rotate, Transpose, Permutations, Subsets, Tuples, Repeat, Put, PadicRoot, PadicPower, Lex
 };
 
 struct Node {
@@ -178,7 +228,7 @@ const Named FUNCTIONS[] = {
     {"blocks", Op::Blocks, 1, 1}, {"matches", Op::Matches, 2, 2}, {"apart", Op::Apart, 2, 2}, {"without", Op::Without, 2, 2},
     {"common", Op::Common, 2, 2}, {"rotate", Op::Rotate, 2, 2}, {"transpose", Op::Transpose, 1, 1},
     {"permutations", Op::Permutations, 1, 1}, {"subsets", Op::Subsets, 1, 1}, {"tuples", Op::Tuples, 2, 2}, {"repeat", Op::Repeat, 2, 2},
-    {"put", Op::Put, 3, 3},
+    {"put", Op::Put, 3, 3}, {"padicroot", Op::PadicRoot, 5, 5}, {"padicpower", Op::PadicPower, 3, 3}, {"lex", Op::Lex, 3, 3, 1},
 };
 
 class Parser {
@@ -1287,6 +1337,189 @@ Value Evaluator::eval(const Node &node) {
                 next = next + step;
                 return true;
             });
+        case Op::PadicRoot:
+        case Op::PadicPower: {
+            const bool is_power = node.op == Op::PadicPower;
+            const ll b = small(parts[0]), k = small(parts[1]);
+            const BigInt p = is_power ? BigInt(0) : number(parts[2]).to_big();
+            const BigInt q = is_power ? BigInt(1) : number(parts[3]).to_big();
+            const ll d0 = small(parts[is_power ? 2 : 4]);
+            if (b < 2 || b > 1000000 || k < 2 || k > 100 || q.is_zero()) fail("invalid p-adic parameters");
+            const bool two_adic_sqrt = !is_power && b == 2 && k == 2 && (q % BigInt(2)).to_ll() != 0 && (p % BigInt(2)).to_ll() != 0;
+            if (two_adic_sqrt) {
+                if (d0 != 1 && d0 != 3) fail("2-adic sqrt needs seed 1 or 3 mod 4");
+                BigInt f0 = big_mod_pos(q * BigInt(d0 * d0) - p, BigInt(8));
+                if (!f0.is_zero()) fail("not a 2-adic square root");
+                ll u0 = mod_inv_small((q % BigInt(4)).to_ll() * d0, 4);
+                if (u0 < 0) fail("not invertible mod 4");
+                auto state = make_shared<tuple<BigInt, BigInt, BigInt, size_t, vector<ll>, size_t>>(
+                    BigInt(d0), BigInt(u0), BigInt(4), size_t{2}, vector<ll>{d0 & 1, (d0 >> 1) & 1}, size_t{0});
+                return stream([this, state, p, q](Value &item) mutable {
+                    auto &[x, u, mod, prec, buf, pos] = *state;
+                    if (pos == buf.size()) {
+                        BigInt mod2 = big_mul(mod, mod, limits);
+                        BigInt new_mod = mod2 / BigInt(2);
+                        BigInt fx = big_mod_pos(big_mul(q, big_pow_mod(x, 2, mod2, limits), limits) - p, mod2);
+                        BigInt half_fx = fx / BigInt(2);
+                        BigInt x_new = big_mod_pos(x - big_mul(u, half_fx, limits), new_mod);
+                        BigInt diff = (x_new - x) / mod;
+                        extract_base_digits(diff, 2, prec - 1, buf, limits);
+                        BigInt df = big_mod_pos(big_mul(q, x_new, limits), new_mod);
+                        u = big_mod_pos(big_mul(u, big_mod_pos(BigInt(2) - big_mul(df, u, limits), new_mod), limits), new_mod);
+                        x = std::move(x_new);
+                        mod = std::move(new_mod);
+                        prec = 2 * prec - 1;
+                    }
+                    item = buf[pos++];
+                    return true;
+                });
+            }
+            if (is_power && b % 2 == 0 && k % 2 == 1 && d0 % 2 != 0 && d0 >= 0) {
+                ll b2 = 1, m = b;
+                while (m % 2 == 0) { b2 *= 2; m /= 2; }
+                const ll s2 = (d0 % 4 == 1) ? 1 : -1;
+                const ll xm0 = d0 % m;
+                const ll x0 = ((s2 == 1 ? 1 : b2 - 1) + b2 * ((((xm0 - (s2 == 1 ? 1 : b2 - 1)) % m + m) % m) * mod_inv_small(b2 % m, m) % m)) % b;
+                if (m == 1) {
+                    auto state = make_shared<pair<ll, size_t>>(s2 == 1 ? 1 : b - 1, size_t{0});
+                    return stream([state, s2, b](Value &item) mutable {
+                        if (state->second++ == 0) item = s2 == 1 ? 1 : b - 1;
+                        else item = s2 == 1 ? 0 : b - 1;
+                        return true;
+                    });
+                }
+                BigInt f0 = big_mod_pos(big_pow_mod(BigInt(xm0), k, BigInt(m), limits) - BigInt(xm0), BigInt(m));
+                if (!f0.is_zero()) fail("not a root mod odd part of b");
+                ll df0 = k * big_pow_mod(BigInt(xm0), k - 1, BigInt(m), limits).to_ll() - 1;
+                ll um0 = mod_inv_small(df0, m);
+                ll inv20 = mod_inv_small(b2 % m, m);
+                if (um0 < 0 || inv20 < 0) fail("derivative not invertible mod odd part of b");
+                struct CrtState {
+                    BigInt x, xm, um, inv2, mod, mod2, modm;
+                    size_t prec, pos;
+                    vector<ll> buf;
+                };
+                auto state = make_shared<CrtState>(CrtState{
+                    BigInt(x0), BigInt(xm0), BigInt(um0), BigInt(inv20), BigInt(b), BigInt(b2), BigInt(m),
+                    size_t{1}, size_t{0}, vector<ll>{x0}
+                });
+                return stream([this, state, b, k, s2](Value &item) mutable {
+                    if (state->pos == state->buf.size()) {
+                        BigInt new_modm = big_mul(state->modm, state->modm, limits);
+                        BigInt xk = big_pow_mod(state->xm, k, new_modm, limits);
+                        BigInt fx = big_mod_pos(xk - state->xm, new_modm);
+                        BigInt xm_new = big_mod_pos(state->xm - big_mul(state->um, fx, limits), new_modm);
+                        BigInt xk1 = big_pow_mod(xm_new, k - 1, new_modm, limits);
+                        BigInt df = big_mod_pos(big_mul(BigInt(k), xk1, limits) - BigInt(1), new_modm);
+                        state->um = big_mod_pos(big_mul(state->um, big_mod_pos(BigInt(2) - big_mul(df, state->um, limits), new_modm), limits), new_modm);
+                        BigInt new_mod2 = big_mul(state->mod2, state->mod2, limits);
+                        BigInt inv2_sq = big_mod_pos(big_mul(state->inv2, state->inv2, limits), new_modm);
+                        state->inv2 = big_mod_pos(big_mul(inv2_sq, big_mod_pos(BigInt(2) - big_mul(new_mod2, inv2_sq, limits), new_modm), limits), new_modm);
+                        BigInt x2 = s2 == 1 ? BigInt(1) : new_mod2 - BigInt(1);
+                        BigInt t = big_mod_pos(big_mul(xm_new - x2, state->inv2, limits), new_modm);
+                        BigInt x_new = x2 + big_mul(new_mod2, t, limits);
+                        BigInt diff = (x_new - state->x) / state->mod;
+                        extract_base_digits(diff, b, state->prec, state->buf, limits);
+                        state->x = std::move(x_new);
+                        state->xm = std::move(xm_new);
+                        state->mod2 = std::move(new_mod2);
+                        state->modm = std::move(new_modm);
+                        state->mod = big_mul(state->mod, state->mod, limits);
+                        state->prec *= 2;
+                    }
+                    item = state->buf[state->pos++];
+                    return true;
+                });
+            }
+            if (d0 < 0 || d0 >= b) fail("invalid starting p-adic digit");
+            BigInt d0k = big_pow_mod(BigInt(d0), k, BigInt(b), limits);
+            BigInt f0 = is_power ? big_mod_pos(d0k - BigInt(d0), BigInt(b)) : big_mod_pos(q * d0k - p, BigInt(b));
+            if (!f0.is_zero()) fail("not a root mod b");
+            BigInt d0k1 = big_pow_mod(BigInt(d0), k - 1, BigInt(b), limits);
+            ll df0 = is_power ? (k * d0k1.to_ll() - 1) : ((q % BigInt(b)).to_ll() * (k % b) % b * d0k1.to_ll());
+            ll u0 = mod_inv_small(df0, b);
+            if (u0 < 0) fail("derivative not invertible mod b");
+            auto state = make_shared<tuple<BigInt, BigInt, BigInt, size_t, vector<ll>, size_t>>(
+                BigInt(d0), BigInt(u0), BigInt(b), size_t{1}, vector<ll>{d0}, size_t{0});
+            return stream([this, state, b, k, p, q, is_power](Value &item) mutable {
+                auto &[x, u, mod, prec, buf, pos] = *state;
+                if (pos == buf.size()) {
+                    BigInt new_mod = big_mul(mod, mod, limits);
+                    BigInt xk = big_pow_mod(x, k, new_mod, limits);
+                    BigInt fx = is_power ? big_mod_pos(xk - x, new_mod)
+                                         : big_mod_pos(big_mul(q, xk, limits) - p, new_mod);
+                    BigInt x_new = big_mod_pos(x - big_mul(u, fx, limits), new_mod);
+                    BigInt diff = (x_new - x) / mod;
+                    extract_base_digits(diff, b, prec, buf, limits);
+                    BigInt xk1 = big_pow_mod(x_new, k - 1, new_mod, limits);
+                    BigInt df = is_power ? big_mod_pos(big_mul(BigInt(k), xk1, limits) - BigInt(1), new_mod)
+                                         : big_mod_pos(big_mul(BigInt(k), big_mul(q, xk1, limits), limits), new_mod);
+                    u = big_mod_pos(big_mul(u, big_mod_pos(BigInt(2) - big_mul(df, u, limits), new_mod), limits), new_mod);
+                    x = std::move(x_new);
+                    mod = std::move(new_mod);
+                    prec *= 2;
+                }
+                item = buf[pos++];
+                return true;
+            });
+        }
+        case Op::Lex: {
+            const Node *cond = &parts[0];
+            const ll start = small(parts[1]);
+            const Value init_val = list(parts[2]);
+            struct LexState {
+                ll start, next_unused, prev, prev2, index;
+                vector<ll> init;
+                size_t init_pos = 0;
+                vector<uint8_t> used_small;
+                unordered_set<ll> used_big;
+                bool is_used(ll v) const {
+                    const ll off = v - start;
+                    if (off >= 0 && off < 2000000) return (size_t)off < used_small.size() && used_small[(size_t)off];
+                    return used_big.count(v) != 0;
+                }
+                void mark(ll v) {
+                    const ll off = v - start;
+                    if (off >= 0 && off < 2000000) {
+                        if ((size_t)off >= used_small.size()) used_small.resize(max((size_t)off + 1, used_small.size() * 2 + 64), 0);
+                        used_small[(size_t)off] = 1;
+                    } else {
+                        used_big.insert(v);
+                    }
+                }
+            };
+            auto state = make_shared<LexState>(LexState{start, start, 0, 0, 0, {}, 0, {}, {}});
+            for (const Value &v : *init_val.items) {
+                if (!v.is_number() || !v.number.is_small()) fail("lex initial terms must be small integers");
+                const ll x = v.number.small();
+                state->init.push_back(x);
+                state->mark(x);
+            }
+            return stream([this, cond, state](Value &item) mutable {
+                if (state->init_pos < state->init.size()) {
+                    const ll x = state->init[state->init_pos++];
+                    state->prev2 = state->prev;
+                    state->prev = x;
+                    state->index++;
+                    item = x;
+                    return true;
+                }
+                while (state->is_used(state->next_unused)) state->next_unused++;
+                const ll idx = state->index + 1;
+                for (ll m = state->next_unused; ; m++) {
+                    if (state->is_used(m)) continue;
+                    limits.tick(10);
+                    if (is_true(call(*cond, Value(Items{m, state->prev, state->prev2, idx})))) {
+                        state->mark(m);
+                        state->prev2 = state->prev;
+                        state->prev = m;
+                        state->index = idx;
+                        item = m;
+                        return true;
+                    }
+                }
+            });
+        }
         case Op::Join: {
             vector<Value> sources;
             bool has_stream = false;

@@ -182,6 +182,17 @@ RULES = [(re.compile(pattern, re.I), made if isinstance(made, list) else [made])
       "iterate(x->at(while(s->at(s,1)=0,s->let(p,10*at(s,2),let(r,isqrt(p*x-1)+1,if(r^2<p*(x+1),[r^2,p],[0,p]))),[0,1]),1),{k})"]),
     (r"Sum of (?:the )?digits of (?:the )?n-th base[- ](?P<b>1[1-9]|[2-9]\d) palindrome",
      "map(x->sum(digits(x,{b})),filter(k->let(d,digits(k,{b}),d=reverse(d)),from(0)))"),
+    # lexicographically earliest sequences and permutations about digits (P9.5.12)
+    (r"Permutation of (?:nonnegative|positive) integers: A(?P<c>\d{6})-conjugate of A(?P<id>\d{6})",
+     "A{c}(A{id}(A{c}(n)))"),
+    (r"Lexicographically earliest sequence of distinct positive terms such that, for any n > 0, n \* a\(n\) does not contain the digit (?P<d>\d) in decimal base",
+     "lex(s->not(has(digits(at(s,4)*at(s,1),10),{d})),1,[])"),
+    (r"Lexicographically earliest sequence of distinct positive terms such that the sum of two consecutive terms has Hamming weight >= (?P<k>\d+)",
+     "lex(s->sum(digits(at(s,2)+at(s,1),2))>={k},1,[1])"),
+    (r"Lexicographically earliest sequence of distinct positive terms such that for any n > 0, a\(n\) XOR a\(n\+1\) XOR a\(n\+2\) is prime.*",
+     "lex(s->isprime(xor(xor(at(s,3),at(s,2)),at(s,1))),1,[1,2])"),
+    (r"Lexicographically earliest sequence of distinct positive integers such that the first digit of a\(n\) is visible in a\(n\) \* a\(n\+1\)",
+     "lex(s->has(digits(at(s,2)*at(s,1),10),first(digits(at(s,2),10))),1,[1])"),
 ]]
 
 # Outer A-numbers rewritten into BigInt-safe digit_lists expressions so composition works beyond 64-bit n.
@@ -285,10 +296,66 @@ def formula_suggestions(text, offset):
     return found
 
 
+_PADIC_ROOT = re.compile(
+    r"Digits of (?:the |one of the (?:two|three|four|five|\d+) )?(?P<b>\d+)-adic integers? "
+    r"(?P<expr>(?:\([^)]+\)|-?\d+)\^\(1/\d+\)|sqrt\([^)]+\))(?:\s+that\b.*|\s*\(.*)?$",
+    re.I,
+)
+_PADIC_IDEMPOTENT = re.compile(r"Digits of an idempotent (?P<b>\d+)-adic number$", re.I)
+_PADIC_POWER = re.compile(r"(?:The )?(?P<b>\d+)-adic integer x\s*=\s*\.+\d+ satisfying x\^(?P<k>\d+) = x(?:[;,].*)?$", re.I)
+_PADIC_EQ = re.compile(
+    r"(?:The )?(?P<b>\d+)-adic integer x(?:\s*=\s*\.+\d+)? (?:such that|satisfying) x\^(?P<k>\d+) = (?P<p>-?\d+)(?:/(?P<q>-?\d+))?$",
+    re.I,
+)
+
+
+def padic_suggestions(name, start):
+    """[(first terms, expression)] for b-adic Hensel lifting of roots and x^k = x."""
+    found = []
+    if m := _PADIC_IDEMPOTENT.fullmatch(name):
+        b = int(m["b"])
+        if 2 <= b <= 100 and 0 <= start < b:
+            found.append(([], f"padicpower({b},2,{start})"))
+    if m := _PADIC_POWER.fullmatch(name):
+        b, k = int(m["b"]), int(m["k"])
+        if 2 <= b <= 100 and 2 <= k <= 12 and 0 <= start < b:
+            found.append(([], f"padicpower({b},{k},{start})"))
+            if b % 4 == 2 and k % 2 == 1 and start % 2 == 1:
+                found.append(([], f"padicpower({b},{k},{start + b})"))
+    if m := _PADIC_EQ.fullmatch(name):
+        b, k, p, q = int(m["b"]), int(m["k"]), int(m["p"]), int(m["q"] or 1)
+        if 2 <= b <= 100 and 2 <= k <= 12 and q != 0 and 0 <= start < b:
+            if b == 2 and k == 2:
+                found.append(([], f"padicroot(2,2,{p},{q},1)"))
+                found.append(([], f"padicroot(2,2,{p},{q},3)"))
+            else:
+                found.append(([], f"padicroot({b},{k},{p},{q},{start})"))
+    if m := _PADIC_ROOT.fullmatch(name):
+        b, expr = int(m["b"]), m["expr"].replace(" ", "")
+        p = q = k = None
+        if r := re.fullmatch(r"(-?\d+)\^\(1/(\d+)\)", expr):
+            p, q, k = int(r[1]), 1, int(r[2])
+        elif r := re.fullmatch(r"\((-?\d+)/(-?\d+)\)\^\(1/(\d+)\)", expr):
+            p, q, k = int(r[1]), int(r[2]), int(r[3])
+        elif r := re.fullmatch(r"\((-?\d+)/\(1-(\d+)\^(\d+)\)\)\^\(1/(\d+)\)", expr):
+            p, q, k = int(r[1]), 1 - int(r[2]) ** int(r[3]), int(r[4])
+        elif r := re.fullmatch(r"sqrt\((-?\d+)\)", expr):
+            p, q, k = int(r[1]), 1, 2
+        elif r := re.fullmatch(r"sqrt\((-?\d+)/(-?\d+)\)", expr):
+            p, q, k = int(r[1]), int(r[2]), 2
+        if p is not None and 2 <= b <= 100 and 2 <= k <= 12 and q != 0 and 0 <= start < b:
+            if b == 2 and k == 2:
+                found.append(([], f"padicroot(2,2,{p},{q},1)"))
+                found.append(([], f"padicroot(2,2,{p},{q},3)"))
+            else:
+                found.append(([], f"padicroot({b},{k},{p},{q},{start})"))
+    return found
+
+
 def suggestions(name, offset, start):
     """[(first terms, expression)] for the name of an entry"""
     name = re.sub(r"^a\(n\) ?=(?! ?(?:so\b|n rep|Fib|image|\(1/2\)\*\(n-th)) ?", "", re.sub(r"\s+", " ", name.strip()).rstrip("."))
-    found = []
+    found = padic_suggestions(name, start)
     for pattern, expressions in RULES:
         match = pattern.fullmatch(name)
         if not match:

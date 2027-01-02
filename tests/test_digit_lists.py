@@ -89,10 +89,28 @@ def test_names():
          ["value(flat(map(i->digits(A000040(n+i),10),range(0,11-1))),10)"]),
         ("The first n digits of the juxtaposition of the base-3 numbers converted to decimal.",
          ["value(take(flat(map(k->digits(k,3),from(1))),n),3)", "value(take(flat(map(k->digits(k,3),from(0))),n),3)"]),
+        ("Permutation of nonnegative integers: A059893-conjugate of A153151.", ["A059893(A153151(A059893(n)))"]),
         ("Number of primes below n with many digits.", []),
     ]:
         assert [text for _, text in digit_names.suggestions(name, 0, 0)] == expected, name
     assert "value(digits(A036284(n),8),10)" in [text for _, text in digit_names.suggestions("Sequence A036284 written in octal.", 0, 0)]
+    assert [text for _, text in digit_names.suggestions("Digits of the 4-adic integer 3^(1/3).", 0, 3)] == [
+        "padicroot(4,3,3,1,3)"
+    ]
+    assert [text for _, text in digit_names.suggestions("Digits of an idempotent 6-adic number.", 0, 3)] == [
+        "padicpower(6,2,3)"
+    ]
+    assert [text for _, text in digit_names.suggestions("Digits of one of the two 2-adic integers sqrt(-7) that ends in 01.", 0, 1)] == [
+        "padicroot(2,2,-7,1,1)",
+        "padicroot(2,2,-7,1,3)",
+    ]
+    assert [text for _, text in digit_names.suggestions("10-adic integer x = ...5807 satisfying x^5 = x.", 0, 7)] == [
+        "padicpower(10,5,7)",
+        "padicpower(10,5,17)",
+    ]
+    assert [text for _, text in digit_names.suggestions("10-adic integer x such that x^3 = -7/9.", 0, 3)] == [
+        "padicroot(10,3,-7,9,3)"
+    ]
 
 
 def test_formulas():
