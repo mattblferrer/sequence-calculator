@@ -136,14 +136,39 @@ def main():
     if output != OUTPUT and not any(output.glob("tables/*.csv")):
         shutil.copytree(OUTPUT, output / "tables", dirs_exist_ok=True)
     tables = output if output == OUTPUT else output / "tables"
-    chosen = {id for id, row in families.read_ledger().items() if row.family == "digit-functions"}
-    if sys.argv[4] != "DF":
-        chosen &= {int(name[1:]) for name in sys.argv[4].split(",")}
+    ledger = families.read_ledger()
+    if sys.argv[4] == "DF":
+        family, chosen = "digit-functions", {id for id, row in ledger.items() if row.family == "digit-functions"}
+    elif sys.argv[4] == "PS":
+        family, chosen = "prime-search", {id for id, row in ledger.items() if row.family == "prime-search"}
+    else:
+        wanted = {int(name[1:]) for name in sys.argv[4].split(",")}
+        family = next((ledger[id].family for id in wanted if id in ledger), "digit-functions")
+        chosen = {id for id in wanted if id in ledger and ledger[id].family in ("digit-functions", "prime-search")}
     chosen -= compiled_native(seqcalc) | has_other_rows(tables)
+
+    prime_searches = None
+    if family == "prime-search":
+        import prime_digits
+        import primes as prime_searches
+        chosen -= set(prime_searches.BY_HAND)
+
+    def ways_for(id, text):
+        if prime_searches is not None:
+            if prime_searches.searches(text, id, lambda _: True):
+                return []
+            entry = read_entry(text)
+            if UNSURE.search(entry["name"]):
+                return []
+            start = int(entry["terms"].split(",")[0])
+            found = prime_digits.suggestions(entry["name"]) + list_programs.suggestions(text, entry["offset"], start)
+            texts = [f"{' '.join(map(str, first))}|{expression}" for first, expression in found if not gives_up(expression)]
+            return [t for t in dict.fromkeys(texts) if f"A{id:06}(" not in t][:MOST_WAYS]
+        return ways(id, text)
 
     entries = entries_at_head(oeisdata, sorted({f"seq/A{id // 1000:03}" for id in chosen}))
     questions = [(id, *known_terms(id, text), texts) for id, text in sorted(entries)
-                 if id in chosen and "terms" in read_entry(text) and (texts := ways(id, text))]
+                 if id in chosen and "terms" in read_entry(text) and (texts := ways_for(id, text))]
     offsets = {id: offset for id, offset, _, _ in questions}
     published = {id: offset + len(terms) - 1 for id, offset, terms, _ in questions}  # the last n
     print(f"{len(questions):,} of {len(chosen):,} sequences have an expression", flush=True)
