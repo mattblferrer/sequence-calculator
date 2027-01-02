@@ -88,6 +88,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.6.4** `NS`: conditions with sigma, phi, tau or the prime factors of k, and others that names and programs give (7,866) (#95)
   - [x] **P9.6.5** After P9.6.2: prove that primes above 3.3 · 10^24 are prime (APR-CL), and run `primes.py PS` again: A004051 and 304 of the 412 searches with the status `unproven` became Native. The other 108 need too much work for a proof, and stay Unproven (#103)
   - [x] **P9.6.6** `PS`: forms that `primes.py` couldn't read, such as those with multifactorials, and the programs of entries (2,617) (#112)
+  - [x] **P9.6.7** `PS`: primes with a condition on their digits, such as emirps and truncated primes (3,200) (#128)
 - **P9.7** Transforms of other sequences (TF), once most of the sequences they need are native
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
   - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows) (#97)
