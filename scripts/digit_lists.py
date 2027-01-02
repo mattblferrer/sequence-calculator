@@ -101,6 +101,7 @@ def ways(id, text):
         return []
     start = int(entry["terms"].split(",")[0])
     found = digit_names.suggestions(entry["name"], entry["offset"], start)
+    found += digit_names.formula_suggestions(text, entry["offset"])
     for first, expression in list_programs.suggestions(text, entry["offset"], start):
         found.append((first, expression))
     texts = [f"{' '.join(map(str, first))}|{expression}" for first, expression in found if not gives_up(expression)]

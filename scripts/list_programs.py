@@ -40,6 +40,10 @@ OTHER_SEQUENCES = {
     "MoebiusMu": 8683, "PrimeOmega": 1222, "PrimeNu": 1221, "BellB": 110, "prime": 40, "primepi": 720, "eulerphi": 10,
     "fibonacci": 45, "numbpart": 41, "moebius": 8683, "bigomega": 1222, "omega": 1221, "numdiv": 5, "sqrtint": 196,
 }
+CONSTANT_DIGITS = {
+    ("Pi", 10): 796, ("E", 10): 1113, ("EulerGamma", 10): 1620, ("GoldenRatio", 10): 1622,
+    ("Sqrt2", 10): 2193, ("Log2", 10): 2162, ("Pi", 2): 4601, ("E", 2): 4593, ("Sqrt2", 2): 4539,
+}
 LISTABLE = {"Sqrt", "PolygonalNumber", "IntegerDigits", "IntegerLength", "DigitCount", "DigitSum", "IntegerReverse", "PrimeQ", "Prime", "EulerPhi", "Fibonacci", "Plus", "Times",
             "Subtract", "Divide", "Power", "Minus", "Mod", "Floor", "Factorial", "Boole", "PrimePi", "PrimeOmega", "PrimeNu", "DivisorSigma",
             "Abs", "LucasL", "CatalanNumber", "BitXor", "BitAnd", "BitOr", "GCD", "LCM", "Quotient", "Binomial", "MoebiusMu", "PartitionsP",
@@ -1424,6 +1428,8 @@ class Reader:
         if head == "Reap" or head == "Part" and head_of(arguments[0]) == "Reap":
             return self.top(arguments[0] if head == "Reap" else arguments[0][2][0], env)
         if head == "Part":
+            if len(arguments) == 2 and arguments[1] == ("number", 1) and (cid := self.real_digits_id(arguments[0])):
+                return call("map", function(lambda k: ("term", cid, k)), call("from", num(1)))
             if arguments[1] in (("name", "All"), None) and len(arguments) == 3:
                 return call("map", function(lambda x: self.read_Part(env, ("tree", x), arguments[2]), (True,)), self.top(arguments[0], env))
             if head_of(arguments[1]) == "Span" and len(arguments) == 3:
@@ -1431,6 +1437,8 @@ class Reader:
             if len(arguments) == 2 and arguments[1][0] == "number" and head_of(arguments[0]) == "Transpose":
                 return call("map", function(lambda x: call("at", x, num(arguments[1][1])), (True,)), self.top(arguments[0][2][0], env))
             raise Unreadable("a part of everything")
+        if head == "First" and len(arguments) == 1 and (cid := self.real_digits_id(arguments[0])):
+            return call("map", function(lambda k: ("term", cid, k)), call("from", num(1)))
         if head in ("NestList", "NestWhileList"):
             start = self.ev(arguments[1], env)
             return call("iterate", self.function(arguments[0], env, is_list(start)), start)
@@ -1444,6 +1452,25 @@ class Reader:
         if head in LISTABLE or head in ("==", "!=", "<", ">") or f"of_{head}" in dir(self) or getattr(self, f"read_{head}", None):
             return self.lifted(tree, env)
         raise Unreadable(f"a list from {head}")
+
+    @staticmethod
+    def real_digits_id(tree):
+        """A-number of the digits of a known constant in RealDigits[Pi, 10, ...], or None"""
+        if head_of(tree) != "RealDigits" or not tree[2]:
+            return None
+        expr = tree[2][0]
+        if head_of(expr) == "N" and expr[2]:
+            expr = expr[2][0]
+        base = tree[2][1][1] if len(tree[2]) >= 2 and tree[2][1][0] == "number" else 10
+        if expr[0] == "name":
+            key = expr[1]
+        elif head_of(expr) == "Sqrt" and expr[2] == [("number", 2)]:
+            key = "Sqrt2"
+        elif head_of(expr) == "Log" and expr[2] == [("number", 2)]:
+            key = "Log2"
+        else:
+            return None
+        return CONSTANT_DIGITS.get((key, base))
 
     def grown(self, f, start, env):
         """Nest[Append[#, g[Last[#]]] &, {1}, 99]: each step adds a term"""
@@ -1503,6 +1530,8 @@ class Reader:
             return False
         head = head_of(tree)
         if head in ("Range", "Table", "Array", "NestList", "FoldList", "vector"):
+            return True
+        if head in ("Part", "First") and tree[2] and self.real_digits_id(tree[2][0]):
             return True
         if head in ("Map", "ParallelMap", "MapApply", "apply", "select"):
             return self.is_long(tree[2][1], env)
