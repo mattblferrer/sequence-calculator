@@ -300,6 +300,19 @@ static void test_inverse() {
     check_transform("inverse(terms(0,if(n%2=0,3*n/2,if(n%4=1,(3*n+1)/4,(3*n-1)/4))))", expected);
     CHECK(throws<EvalError>([&] { first_terms("inverse(terms(1,floor(n/2)+1))", 5); }));  // a number twice
     CHECK(throws<EvalError>([&] { first_terms("inverse(terms(1,n-3))", 5); }));           // below the offset
+    // first_positions: floor(n/2) for n >= 0 hits 0 at 0, 1 at 2, 2 at 4, ...
+    check_transform("first_positions(terms(0,floor(n/2)),0)", {0, 2, 4, 6, 8, 10, 12, 14});
+    check_transform("first_positions(terms(1,floor(n/2)),1)", {2, 4, 6, 8, 10, 12});
+    // run_lengths and run_lengths_of: floor(sqrt(n)) for n >= 1 has run lengths 3, 5, 7, 9, ...
+    // and floor(n/3) for n >= 0 has run lengths 3, 3, 3, ...
+    check_transform("run_lengths(terms(1,floor(sqrt(n))))", {3, 5, 7, 9, 11, 13, 15});
+    // floor(sqrt(n)) % 2 has runs of 1 (len 3), 0 (len 5), 1 (len 7), 0 (len 9), ...
+    check_transform("run_lengths_of(modulo(terms(1,floor(sqrt(n))),2),1)", {3, 7, 11, 15, 19});
+    check_transform("run_lengths_of(modulo(terms(1,floor(sqrt(n))),2),0)", {5, 9, 13, 17, 21});
+    // fixed_points: n^2 - 3*n has fixed points where n^2 - 4*n = 0 -> n = 0, 4
+    check_transform("fixed_points(terms(0,if(n%3=0,n,n+1)))", {0, 3, 6, 9, 12, 15});
+    // prime_positions: 2*n + 1 is prime for n = 1, 2, 3, 5, 6, 8, 9, 11, 14, ...
+    check_transform("prime_positions(terms(0,2*n+1))", {1, 2, 3, 5, 6, 8, 9, 11, 14, 15});
 }
 
 static void test_term_by_term() {

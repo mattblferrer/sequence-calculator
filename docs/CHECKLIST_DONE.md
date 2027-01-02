@@ -94,6 +94,7 @@ A step with open subtasks is here without a box.
   - [x] **P9.7.1** `TF-1`: sequence-transform engine/table format and batch 1 (**Gate**) (#65)
   - [x] **P9.7.2** `TF`: `transforms.py` over the whole family, for what it can already read (3,979 rows) (#97)
   - [x] **P9.7.3** `TF`: rows, columns, diagonals and row sums of triangles, after P9.8 (1,352 more rows) (#108)
+  - [x] **P9.7.4** `TF`: names about positions, records, complements and runs that P9.7.2 couldn't read (5,400, with those of P9.7.2) (#129)
 - **P9.8** Triangles and arrays (TR)
   - [x] **P9.8.1** `TR-1`: triangle/array indexing engine/table format and batch 1 (**Gate**) (#67)
   - [x] **P9.8.2** Whole-family pass for formulas: `scripts/triangles.py` reads closed forms, sums and recurrences for T(n,k), also from Mathematica, PARI and Maple definitions, into `triangle` rows (#72)

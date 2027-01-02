@@ -109,3 +109,19 @@ python scripts/transforms.py path\to\oeisdata build\native\fit_formula TF-1    #
   n = 1000 and needs row 1000 or 2000. See P9.7.9.
 - **A326119, the alternating sums of the perfect powers, took more than half an hour,** and every run of the whole family
   waited for it. A001597 didn't count its work, so the limit didn't stop the sum. Now it does, and this takes 16 seconds.
+
+## Positions, records, complements and runs (P9.7.4)
+
+- **Five new search transforms in `src/native/transforms.cpp`:** `first_positions(b, x)` (first index where `b(n) = x, x+1, ...`
+  without requiring `b` to be a permutation), `run_lengths(b)` (lengths of runs of equal consecutive terms),
+  `run_lengths_of(b, x)` (lengths of runs of `x`), `fixed_points(b)` (`n` with `b(n) = n`), and `prime_positions(b)` (`n` where
+  `b(n)` is prime), with direct unit tests in `tests/test_transforms.cpp`.
+- **Expanded name patterns in `scripts/oeis_transforms.py`:** "Position/index of n-th k in A", "Positions/indices of k's in
+  {A(n) : n > 0}", "Positions/indices of odd/even terms / multiples of m / numbers ending in d / prime terms in A",
+  "(# 1's)-(# 0's) in first n terms of A", "First occurrence of n in A" / "Position of n in A", "Record high values / Where
+  record values occur / Positions of record values in A", "Numbers missing from / not in A", "Run lengths in A" / "Length of
+  n-th run of k's in A", and "Fixed points of A" (plus optional spaces around `=` in `START`).
+- **5,231 of 29,794 `TF` sequences fitted (300.9 KB, 5,177 saved rows, 9,433 checked with the sample and 0 failures)** before
+  the pending `TR`/`FF`/`PS`/`NS` tables are merged on the next full check; the next full check will pick up the remaining
+  entries waiting on other families automatically.
+

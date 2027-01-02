@@ -25,6 +25,11 @@
 //   record_positions(b)             and their n
 //   missing_from(b,x)               the numbers x, x+1, x+2, ... that aren't in b, which may not decrease
 //   inverse(b)                      the n with b(n) = x, for x from the offset of b on, if b is a permutation of these
+//   first_positions(b,x)            the first n with b(n) = x, x+1, x+2, ...
+//   run_lengths(b)                  the lengths of runs of equal consecutive terms in b
+//   run_lengths_of(b,x)             the lengths of runs of x in b
+//   fixed_points(b)                 the n with b(n) = n
+//   prime_positions(b)              the n where b(n) is prime
 //   plus(b,c), minus(b,c)           b(n) + c(n) and b(n) - c(n), term by term
 //   modulo(b,k)                     b(n) mod k, never negative
 //   restricted_growth(b,c,...)      the same number as for an earlier n with the same b(n), c(n), ... If there is none, it is the
@@ -377,6 +382,72 @@ vector<Num> inverse(const Input &in, size_t, Limits &) {
     return found;
 }
 
+vector<Num> first_positions(const Input &in, size_t count, Limits &limits) {
+    const vector<Num> &terms = in.terms[0];
+    const ll start = in.numbers[0];
+    vector<Num> found(count, LLONG_MIN);
+    for (size_t i = 0; i < terms.size(); i++) {
+        limits.tick(10);
+        const Num place = terms[i] - start;
+        if (place < Num(0) || place >= Num((ll)count)) continue;
+        Num &at = found[(size_t)place.small()];
+        if (at == Num(LLONG_MIN)) at = in.first + (ll)i;
+    }
+    size_t known = 0;
+    while (known < found.size() && found[known] != Num(LLONG_MIN)) known++;
+    found.resize(known);
+    return found;
+}
+
+vector<Num> run_lengths(const Input &in, size_t, Limits &limits) {
+    const vector<Num> &terms = in.terms[0];
+    vector<Num> found;
+    size_t i = 0;
+    while (i < terms.size()) {
+        size_t j = i + 1;
+        while (j < terms.size() && terms[j] == terms[i]) j++, limits.tick(10);
+        if (j == terms.size()) break;  // the last run may continue past this prefix
+        found.push_back((ll)(j - i));
+        i = j;
+    }
+    return found;
+}
+
+vector<Num> run_lengths_of(const Input &in, size_t, Limits &limits) {
+    const vector<Num> &terms = in.terms[0];
+    const Num target(in.numbers[0]);
+    vector<Num> found;
+    size_t i = 0;
+    while (i < terms.size()) {
+        size_t j = i + 1;
+        while (j < terms.size() && terms[j] == terms[i]) j++, limits.tick(10);
+        if (j == terms.size()) break;  // the last run may continue past this prefix
+        if (terms[i] == target) found.push_back((ll)(j - i));
+        i = j;
+    }
+    return found;
+}
+
+vector<Num> fixed_points(const Input &in, size_t, Limits &limits) {
+    vector<Num> found;
+    for (size_t i = 0; i < in.terms[0].size(); i++) {
+        limits.tick(10);
+        if (in.terms[0][i] == Num(in.first + (ll)i)) found.push_back(in.first + (ll)i);
+    }
+    return found;
+}
+
+vector<Num> prime_positions(const Input &in, size_t, Limits &limits) {
+    vector<Num> found;
+    for (size_t i = 0; i < in.terms[0].size(); i++) {
+        limits.tick(100);
+        const Num &term = in.terms[0][i];
+        if (!term.is_small()) throw EvalError(Failure::TooLarge, "the term is too large to test for primality here");
+        if (is_prime(term.small())) found.push_back(in.first + (ll)i);
+    }
+    return found;
+}
+
 // ---- term by term ----
 
 template <bool add>
@@ -568,6 +639,11 @@ const vector<Transform> TRANSFORMS{
     {"record_positions", 1, 0, nullptr, record_positions, "the positions of the records in #"},
     {"missing_from", 1, 1, nullptr, missing_from, "the numbers from @ on that aren't in #"},
     {"inverse", 1, 0, nullptr, inverse, "the inverse of the permutation #"},
+    {"first_positions", 1, 1, nullptr, first_positions, "the first positions of @, @+1, ... in #"},
+    {"run_lengths", 1, 0, nullptr, run_lengths, "the lengths of runs of equal terms in #"},
+    {"run_lengths_of", 1, 1, nullptr, run_lengths_of, "the lengths of runs of @ in #"},
+    {"fixed_points", 1, 0, nullptr, fixed_points, "the fixed points of #"},
+    {"prime_positions", 1, 0, nullptr, prime_positions, "the positions of primes in #"},
     {"plus", 2, 0, as_many, combined<true>, "the sum of # and $, term by term"},
     {"minus", 2, 0, as_many, combined<false>, "# minus $, term by term"},
     {"modulo", 1, 1, as_many, modulo, "# mod @"},
